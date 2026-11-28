@@ -22,7 +22,7 @@ import { privateSource, PREMIUM, MR_VOICE } from './storykit-showcase-mandi.ts';
 
 type Ok = (name: string, cond: boolean, detail?: string) => void;
 type Migration = { id: string; async?: boolean; run: (db: unknown, p: string) => unknown };
-const PUB_ID = '2026-11-27-mandis-revenge', ID = '2026-11-27-mandis-revenge-voice', DLG_ID = '2026-11-28-mandis-revenge-dialogue';
+const PUB_ID = '2026-11-27-mandis-revenge', ID = '2026-11-27-mandis-revenge-voice', DLG_ID = '2026-11-28-mandis-revenge-dialogue', J56_ID = '2026-11-28-mandis-revenge-jay56';
 const sha = (b: string | Uint8Array) => createHash('sha256').update(b).digest('hex');
 /** The bodies gamemog.com's sealed draft holds that the record has changed since (name -> the old SHA-256 and bytes). */
 export const MR_BODIES_WAS: Record<string, { hash: string; bytes: number }> = {
@@ -32,20 +32,27 @@ export const MR_BODIES_WAS: Record<string, { hash: string; bytes: number }> = {
   brick: { hash: 'dd8603fa7ca2e5668b29dc4f56f7a8a4dfbc333159e54c72ec79b3d4bb0e7d54', bytes: 2873216 },
 };
 
-/** The bodies release r43 sealed (MR_DIALOGUE_FROM's draft) that the record has changed since: Jay jmh-37 (now jmh-52). */
+/** The bodies release r44 sealed (MR_JAY56_FROM's draft) that the record has changed since: Jay jmh-52 (now jmh-56). */
+export const MR_BODIES_R44: Record<string, { hash: string; bytes: number }> = {
+  jay: { hash: 'bec733489033f1b26becb62676d221cfde6198ad327031df528ae2ea75390547', bytes: 4241528 },
+};
+
+/** The bodies release r43 sealed (MR_DIALOGUE_FROM's draft) that the record has changed since: Jay jmh-37 (now jmh-56). */
 export const MR_BODIES_R43: Record<string, { hash: string; bytes: number }> = {
   jay: { hash: '56ff0cb30be25fd9bc48c0d87d8e30fb7aa6bf99eafd68f1fee03ef4afaa8d25', bytes: 4200832 },
 };
 
 export async function runMandiVoiceChecks(ok: Ok) {
   console.log('\nMandi\'s Revenge voices (deploy/migrate.mjs ' + ID + ')');
-  const { migrate, MIGRATIONS, MR_VOICE_FROM, MR_DIALOGUE_FROM } = await import('../deploy/migrate.mjs') as { migrate: (p: string) => Promise<void> | void; MIGRATIONS: Migration[]; MR_VOICE_FROM: string; MR_DIALOGUE_FROM: string };
+  const { migrate, MIGRATIONS, MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM } = await import('../deploy/migrate.mjs') as { migrate: (p: string) => Promise<void> | void; MIGRATIONS: Migration[]; MR_VOICE_FROM: string; MR_DIALOGUE_FROM: string; MR_JAY56_FROM: string };
   const iPub = MIGRATIONS.findIndex((m) => m.id === PUB_ID), iV = MIGRATIONS.findIndex((m) => m.id === ID);
   ok('the voices are one migration of their own, async, after the publish', iPub >= 0 && iV > iPub && !!MIGRATIONS[iV].async, `${iPub} ${iV}`);
   const iD = MIGRATIONS.findIndex((m) => m.id === DLG_ID);
   ok('the dialogue pass is a migration of its own, async, after the voices (chained on release r43\'s world)', iD > iV && !!MIGRATIONS[iD]?.async && /^[0-9a-f]{64}$/.test(MR_DIALOGUE_FROM) && MR_DIALOGUE_FROM !== MR_VOICE_FROM, `${iV} ${iD}`);
-  if (iPub < 0 || iV < 0 || iD < 0) return;
-  const PUB = MIGRATIONS[iPub], V = MIGRATIONS[iV], DLG = MIGRATIONS[iD];
+  const iJ = MIGRATIONS.findIndex((m) => m.id === J56_ID);
+  ok('Jay jmh-56 (release r45) is a migration of its own, async, after the dialogue pass (chained on release r44\'s world)', iJ > iD && !!MIGRATIONS[iJ]?.async && /^[0-9a-f]{64}$/.test(MR_JAY56_FROM) && ![MR_VOICE_FROM, MR_DIALOGUE_FROM].includes(MR_JAY56_FROM), `${iD} ${iJ}`);
+  if (iPub < 0 || iV < 0 || iD < 0 || iJ < 0) return;
+  const PUB = MIGRATIONS[iPub], V = MIGRATIONS[iV], DLG = MIGRATIONS[iD], J56 = MIGRATIONS[iJ];
   const R = JSON.parse(readFileSync('deploy/migrations/mandis-revenge-story.json', 'utf8'));
   const worldText = readFileSync('deploy/migrations/mandis-revenge/world.json', 'utf8'), W = JSON.parse(worldText);
   const clips = R.files.filter((f: any) => f.kind === 'voice'), man = JSON.parse(readFileSync(MR_VOICE, 'utf8'));
@@ -155,6 +162,30 @@ export async function runMandiVoiceChecks(ok: Ok) {
       ok('... the credit is the record\'s (Mog City\'s own Kastell); title and the rest of the meta as they were',
         m.storykit.credit === R.meta.storykit.credit && !/DemuriaGT/.test(JSON.stringify(m)) && g.title === g0.title && m.title === m0.title && g.hidden === g0.hidden);
       const again = await run(DLG, db);
+      ok('... run again it is already there', /^already there/.test(again), again); }
+    { // (gamemog.com after release r44: the dialogue pass's world (MR_JAY56_FROM) sealed with every clip, Jay's body
+      // jmh-52; release r45 swaps only Jay's body)
+      const g0 = row(), m0 = JSON.parse(g0.meta), draftId = m0.storykit.pack;
+      const bp = store.blobPath(MR_JAY56_FROM, 'json');
+      mkdirSync(path.dirname(bp), { recursive: true }); writeFileSync(bp, oldText);
+      store.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(MR_JAY56_FROM, 'json', Buffer.byteLength(oldText), 1);
+      store.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(MR_JAY56_FROM, Buffer.byteLength(oldText), draftId);
+      for (const [name, w] of Object.entries(MR_BODIES_R44)) store.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(w.hash, w.bytes, draftId, name);
+      store.db.prepare('UPDATE drafts SET world = ? WHERE id = ?').run(MR_JAY56_FROM, draftId);
+      db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify({ ...m0, storykit: { ...m0.storykit, world: MR_JAY56_FROM } }), g0.id);
+      const nClips = () => (store.db.prepare("SELECT COUNT(*) n FROM files WHERE draft_id = ? AND kind = 'voice'").get(draftId) as any).n;
+      const clips0 = nClips();
+      const dlg = await run(DLG, db), note = await run(J56, db), g = row(), m = JSON.parse(g.meta), d = store.db.prepare('SELECT * FROM drafts WHERE id = ?').get(draftId) as any;
+      const was = store.db.prepare('SELECT hash FROM files WHERE draft_id = ? AND name = ?').get(draftId, `was-${MR_JAY56_FROM}.json`) as any;
+      const rec = Object.fromEntries(R.files.filter((x: any) => x.kind === 'glb').map((x: any) => [x.name, x.hash]));
+      const bodyNow = (n: string) => (store.db.prepare("SELECT hash FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").get(draftId, n) as any)?.hash;
+      ok('on release r44\'s state the dialogue pass leaves it alone and Jay jmh-56 seals the record\'s world in place, the old one kept',
+        /^left alone/.test(dlg) && m.storykit.world === R.world.hash && d.world === R.world.hash && was?.hash === MR_JAY56_FROM && g.title === g0.title && g.hidden === g0.hidden
+          && note.includes(`was ${MR_JAY56_FROM.slice(0, 12)}`), `${dlg} | ${note}`);
+      ok(`... only Jay's body changed (r44's jmh-52 -> the record's ${String(rec.jay).slice(0, 12)}), served; no clip added, every other body as it was`,
+        note.includes('0 voice clips added, 1 bodies changed (jay)') && rec.jay !== MR_BODIES_R44.jay.hash && nClips() === clips0
+          && Object.keys(rec).every((n) => bodyNow(n) === rec[n]) && store.read(`${rec.jay}.glb`)?.hash === rec.jay, note);
+      const again = await run(J56, db);
       ok('... run again it is already there', /^already there/.test(again), again); }
     db.close(); store.db.close();
   } finally {

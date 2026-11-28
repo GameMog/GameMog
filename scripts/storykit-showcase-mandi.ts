@@ -62,10 +62,12 @@ export const castBody = (id: string) => `${MR_DIR}/cast/${id}.glb`;
  * owner's call), never whatever happens to be in the character folder that day. 28 Nov (owner-approved, the story pass's
  * export): Mandi with her holes fixed (Mandi/out/mandi.glb), Jay without the overshirt (Jay/out/jay.glb, jmh-37).
  * 28 Nov (2), release 2 (owner-approved): Jay jmh-52, his shoulders shaved down to a normal drape (Jay/out/jay.glb); Mandi as she was.
+ * 28 Nov (3), release r45 (owner-approved): Jay jmh-56, jmh-52 without the shoulder correctives that ballooned his shoulders
+ * in WW-6's reunion (Jay/out/cand-jay-jmh56-nocorrectives.glb: read through MR_JAY_GLB); Mandi as she was.
  */
 export const PREMIUM_PIN: Record<string, string> = {
   mandi: '156760365f47c5e3bd889211527e60598bc3fcd12b2060bb49af0aef18241a24',
-  jay: 'bec733489033f1b26becb62676d221cfde6198ad327031df528ae2ea75390547',
+  jay: '0c11120b99328c586513891273f41f1b2c0c67a22874aaa5f831625d3dd48b02',
 };
 /**
  * Where a premium body is read from to hash it (never copied here): MR_<ID>_GLB, else the character's own folder

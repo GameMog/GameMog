@@ -2709,14 +2709,25 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => mrSealRecord(db, path, MR_DIALOGUE_FROM, { take: ['credit'] }),
   },
+  {
+    // Mandi's Revenge release r45 (28 Nov; owner-approved: "yes ship jmh-56 right after"): Jay's body only. Release r44
+    // sealed Jay jmh-52 (bec733489033), whose shoulder correctives ballooned his shoulders in WW-6's reunion; jmh-56
+    // (0c11120b9932, private, read from data/storykit-private/) is jmh-52 without them. The record's world differs from
+    // r44's (MR_JAY56_FROM) only in Jay's body address: no clip, no word, no other body changes. Sealed in place as the
+    // dialogue pass was (the old world kept as a was- row and still served); only while the game plays MR_JAY56_FROM.
+    id: '2026-11-28-mandis-revenge-jay56',
+    async: true,
+    run: (db, path) => mrSealRecord(db, path, MR_JAY56_FROM, { only: ['jay'] }),
+  },
 ];
 
 /**
  * Seal Mandi's Revenge's record (deploy/migrations/mandis-revenge-story.json) over the world FROM its game plays now:
  * 2026-11-27-mandis-revenge-voice (FROM = MR_VOICE_FROM) and 2026-11-28-mandis-revenge-dialogue (MR_DIALOGUE_FROM).
  * `take`: meta.storykit keys copied from the record's meta (else only the world, the pack and the module change).
+ * `only`: a body-only seal (2026-11-28-mandis-revenge-jay56): no clip may be new and exactly these bodies must change.
  */
-async function mrSealRecord(db, path, FROM, { take = [] } = {}) {
+async function mrSealRecord(db, path, FROM, { take = [], only = null } = {}) {
   if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
   const rec = file('mandis-revenge-story.json'), worldBytes = file('mandis-revenge/world.json');
   if (!rec || !worldBytes) throw new Error('deploy/migrations/mandis-revenge-story.json or mandis-revenge/world.json is not in this build');
@@ -2765,7 +2776,10 @@ async function mrSealRecord(db, path, FROM, { take = [] } = {}) {
     if (b.length > LIMITS.voice.each) throw new Error(`${f.src} is ${b.length} bytes, over a clip's ${LIMITS.voice.each}`);
     clips.push({ f, bytes: b });
   }
-  if (!clips.length) throw new Error('the record names no clip the store draft lacks: it is not the voiced world');
+  if (only) {
+    const changed = bodies.map((c) => c.f.name).sort().join(','), want = [...only].sort().join(',');
+    if (clips.length || changed !== want) throw new Error(`the record is not a body-only change of ${want}: ${clips.length} clips and the bodies ${changed || 'none'} are new to the store draft`);
+  } else if (!clips.length) throw new Error('the record names no clip the store draft lacks: it is not the voiced world');
   const named = new Set(R.files.map((f) => f.hash));
   for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
   if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
@@ -2831,6 +2845,11 @@ export const MR_VOICE_FROM = '0cb6f588cba073cdd52e77ea52f1bdf7b5a5f162d2a5acad8a
  * after release r43 (2026-11-27-mandis-revenge-voice's record, re-pinned to production's Chicago htc-0.15.1-hg1-b60e24988).
  */
 export const MR_DIALOGUE_FROM = '527290160044985e47b1dc9498bd6b3f52439cc2a9631a45a0669c5dc8b94b3f';
+/**
+ * Mandi's Revenge release r45 (2026-11-28-mandis-revenge-jay56): the world it replaces, what gamemog.com plays after
+ * release r44 (the dialogue pass's record, Jay jmh-52).
+ */
+export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f598eb7e2c71f36';
 
 /**
  * Jensen Heist's retitle (2026-11-21-jensen-heist-title): the words it carries now (JH_TITLE), the ones
