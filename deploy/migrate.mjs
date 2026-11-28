@@ -2692,112 +2692,145 @@ export const MIGRATIONS = [
     // not there yet
     id: '2026-11-27-mandis-revenge-voice',
     async: true,
-    async run(db, path) {
-      if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
-      const rec = file('mandis-revenge-story.json'), worldBytes = file('mandis-revenge/world.json');
-      if (!rec || !worldBytes) throw new Error('deploy/migrations/mandis-revenge-story.json or mandis-revenge/world.json is not in this build');
-      const R = JSON.parse(rec.toString('utf8'));
-      if (R.v !== 1 || R.slug !== 'mandis-revenge' || R.pack?.id !== 'mandis-revenge' || R.meta?.storykit?.showcase !== true || !Array.isArray(R.files)) throw new Error('mandis-revenge-story.json is not the Mandi\'s Revenge showcase');
-      const sha = (b) => createHash('sha256').update(b).digest('hex');
-      if (sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error('mandis-revenge/world.json is not the record\'s world');
-      const text = worldBytes.toString('utf8'), W = JSON.parse(text);
-      if (W.id !== 'mandis-revenge' || !W.voice?.clips || !Object.keys(W.voice.clips).length) throw new Error('mandis-revenge/world.json is not the voiced runner world');
-
-      const g = db.prepare("SELECT id, slug, meta FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'mandis-revenge' AND json_extract(meta, '$.storykit.showcase') = 1").get();
-      if (!g) throw new Error('waiting: Mandi\'s Revenge is not in this database yet (2026-11-27-mandis-revenge)');
-      if (g.id !== R.id) return `left alone: /g/${g.slug} is not the record's game`;
-      const meta = JSON.parse(g.meta ?? '{}');
-      if (meta.storykit?.world === R.world.hash) return `already there: /g/${g.slug} plays ${R.world.hash.slice(0, 12)}`;
-      if (meta.storykit?.world !== MR_VOICE_FROM) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${MR_VOICE_FROM.slice(0, 12)}`;
-      const { StoryStore, LIMITS } = await storykit();
-      const s = new StoryStore(join(dirname(resolve(path)), 'storykit'));
-      const d = typeof meta.storykit.pack === 'string' ? s.db.prepare("SELECT id, world, pack FROM drafts WHERE id = ? AND state = 'kept' AND game_id = ?").get(meta.storykit.pack, g.id) : null;
-      if (!d) throw new Error('Mandi\'s Revenge\'s kept store draft is not in the store');
-      if (d.world !== MR_VOICE_FROM) return `left alone: the store draft holds ${String(d.world).slice(0, 12)}, not ${MR_VOICE_FROM.slice(0, 12)}`;
-      // (every file the world names that the draft does not hold, read and checked before anything is written: each
-      // clip from this build; each changed body from this build (the side cast) or the private store (Mandi, Jay))
-      const has = s.db.prepare('SELECT 1 FROM files WHERE draft_id = ? AND hash = ? AND name = ?');
-      const CLIP = /^deploy\/migrations\/mandis-revenge\/voice\/([0-9a-f]{8}-[0-9a-f]{8})\.ogg$/;
-      const BODY = /^deploy\/migrations\/mandis-revenge\/cast\/([a-z0-9-]+)\.glb$/;
-      const PRIV = join(dirname(resolve(path)), 'storykit-private');
-      const clips = [], bodies = [];
-      for (const f of R.files) {
-        if (has.get(d.id, f.hash, f.name)) continue;
-        if (f.kind === 'glb') {
-          const priv = String(f.src) === `private:${f.hash}.glb`, m = BODY.exec(String(f.src));
-          if (f.ext !== 'glb' || !/^[0-9a-f]{64}$/.test(f.hash) || !(priv || (m && m[1] === f.name))) throw new Error(`mandis-revenge-story.json: a bad body (${f.name})`);
-          const at = priv ? join(PRIV, `${f.hash}.glb`) : f.src;
-          if (!existsSync(at)) throw new Error(priv ? `waiting: the private body ${f.name} (${f.hash.slice(0, 12)}) is not in ${PRIV} yet` : `${f.src} is not in this build`);
-          const b = readFileSync(at);
-          if (sha(b) !== f.hash || b.length !== f.bytes || b.readUInt32LE(0) !== 0x46546c67) throw new Error(`${priv ? `the private body ${f.name}` : f.src} is not the body the world names`);
-          bodies.push({ f, bytes: b });
-          continue;
-        }
-        const m = CLIP.exec(String(f.src));
-        if (f.kind !== 'voice' || !m || f.name !== `${m[1]}.ogg` || f.ext !== 'ogg' || !/^[0-9a-f]{64}$/.test(f.hash)) throw new Error(`the store draft does not hold ${f.name} (${String(f.hash).slice(0, 12)}): a bad clip`);
-        if (!existsSync(f.src)) throw new Error(`${f.src} is not in this build`);
-        const b = readFileSync(f.src);
-        if (sha(b) !== f.hash || b.length !== f.bytes || b.subarray(0, 4).toString('latin1') !== 'OggS') throw new Error(`${f.src} is not the clip the world names`);
-        if (b.length > LIMITS.voice.each) throw new Error(`${f.src} is ${b.length} bytes, over a clip's ${LIMITS.voice.each}`);
-        clips.push({ f, bytes: b });
-      }
-      if (!clips.length) throw new Error('the record names no clip the store draft lacks: it is not the voiced world');
-      const named = new Set(R.files.map((f) => f.hash));
-      for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
-      if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
-      const blobs = [[R.world.hash, 'json', worldBytes], ...clips.map((c) => [c.f.hash, 'ogg', c.bytes]), ...bodies.map((c) => [c.f.hash, 'glb', c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
-      if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for Mandi\'s Revenge\'s voices');
-      for (const [h, ext, b] of fresh) {
-        const p = s.blobPath(h, ext);
-        if (!(existsSync(p) && sha(readFileSync(p)) === h)) {
-          mkdirSync(dirname(p), { recursive: true });
-          const tmp = `${p}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
-          writeFileSync(tmp, b); renameSync(tmp, p);
-        }
-      }
-      const t = Date.now(), old = d.pack;
-      const oldBytes = s.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(MR_VOICE_FROM)?.bytes ?? 0;
-      s.db.exec('BEGIN');
-      try {
-        for (const [h, ext, b] of blobs) s.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(h, ext, b.length, t);
-        const row = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'pack', ?, ?, 'json', ?, NULL, 0, ?)");
-        row.run(d.id, `was-${MR_VOICE_FROM}.json`, MR_VOICE_FROM, oldBytes, t);
-        row.run(d.id, 'world.json', R.world.hash, worldBytes.length, t);
-        const clip = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'voice', ?, ?, 'ogg', ?, ?, 0, ?)");
-        for (const c of clips) clip.run(d.id, c.f.name, c.f.hash, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
-        // (a changed body replaces the draft's row of the same name: the old blob stays, still served to the old world)
-        const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'glb', ?, ?, 'glb', ?, NULL, 0, ?)");
-        for (const c of bodies) body.run(d.id, c.f.name, c.f.hash, c.f.bytes, t);
-        s.db.prepare('UPDATE drafts SET pack = ?, world = ?, touched_at = ? WHERE id = ?').run(JSON.stringify(R.pack), R.world.hash, t, d.id);
-        s.db.exec('COMMIT');
-      } catch (e) { s.db.exec('ROLLBACK'); throw e; }
-      try {
-        // (only the world and the module: the row's words and art stay)
-        const next = { ...meta, storykit: { ...meta.storykit, pack: d.id, world: R.world.hash } };
-        const r = db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
-        if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
-      } catch (e) {
-        // (the games row is rolled back with the transaction; the store draft goes back to the world and pack it had)
-        try {
-          s.db.exec('BEGIN');
-          s.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(MR_VOICE_FROM, oldBytes, d.id);
-          s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${MR_VOICE_FROM}.json`);
-          for (const c of clips) s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'voice' AND name = ?").run(d.id, c.f.name);
-          s.db.prepare('UPDATE drafts SET pack = ?, world = ? WHERE id = ?').run(old, MR_VOICE_FROM, d.id);
-          s.db.exec('COMMIT');
-        } catch { try { s.db.exec('ROLLBACK'); } catch { /* as it is */ } }
-        throw e;
-      }
-      return `/g/${g.slug} (hidden as it was): plays ${R.world.hash.slice(0, 12)} (was ${MR_VOICE_FROM.slice(0, 12)}, kept) in store draft ${d.id}; ${clips.length} voice clips added${bodies.length ? `, ${bodies.length} bodies changed (${bodies.map((c) => c.f.name).join(', ')})` : ''}`;
-    },
+    run: (db, path) => mrSealRecord(db, path, MR_VOICE_FROM),
+  },
+  {
+    // Mandi's Revenge's dialogue pass (28 Nov; the owner played and listened: "need to sound like normal human
+    // conversations and not robotic LLM sound bites, story needs to feel cinematic not like a chat bot"): every scene
+    // rewritten and re-voiced with the same eight voices (each now with soft, hot and live delivery registers grown from
+    // its own reference), and the credit naming Mog City's own Kastell (no longer the CC BY look-alike). Release r43 left
+    // gamemog.com playing MR_DIALOGUE_FROM (2026-11-27-mandis-revenge-voice's record, re-pinned to production's Chicago
+    // on compiler 0.15.1); this seals the record's world over it, exactly as that migration did: the old world kept as a
+    // was- row and still served, every new clip a voice file of the same kept store draft, the one body changed (Jay
+    // jmh-52, his shoulders shaved to a normal drape: bec733489033, private, read from data/storykit-private/; release r43
+    // sealed jmh-37 56ff0cb30be2) and the rest the draft already holds, the meta's credit the record's; the title, words, art and hidden stay. Only while the game
+    // plays MR_DIALOGUE_FROM; on a fresh disk 2026-11-27-mandis-revenge seals the record itself and this is "already there".
+    id: '2026-11-28-mandis-revenge-dialogue',
+    async: true,
+    run: (db, path) => mrSealRecord(db, path, MR_DIALOGUE_FROM, { take: ['credit'] }),
   },
 ];
+
+/**
+ * Seal Mandi's Revenge's record (deploy/migrations/mandis-revenge-story.json) over the world FROM its game plays now:
+ * 2026-11-27-mandis-revenge-voice (FROM = MR_VOICE_FROM) and 2026-11-28-mandis-revenge-dialogue (MR_DIALOGUE_FROM).
+ * `take`: meta.storykit keys copied from the record's meta (else only the world, the pack and the module change).
+ */
+async function mrSealRecord(db, path, FROM, { take = [] } = {}) {
+  if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
+  const rec = file('mandis-revenge-story.json'), worldBytes = file('mandis-revenge/world.json');
+  if (!rec || !worldBytes) throw new Error('deploy/migrations/mandis-revenge-story.json or mandis-revenge/world.json is not in this build');
+  const R = JSON.parse(rec.toString('utf8'));
+  if (R.v !== 1 || R.slug !== 'mandis-revenge' || R.pack?.id !== 'mandis-revenge' || R.meta?.storykit?.showcase !== true || !Array.isArray(R.files)) throw new Error('mandis-revenge-story.json is not the Mandi\'s Revenge showcase');
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  if (sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error('mandis-revenge/world.json is not the record\'s world');
+  const text = worldBytes.toString('utf8'), W = JSON.parse(text);
+  if (W.id !== 'mandis-revenge' || !W.voice?.clips || !Object.keys(W.voice.clips).length) throw new Error('mandis-revenge/world.json is not the voiced runner world');
+
+  const g = db.prepare("SELECT id, slug, meta FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'mandis-revenge' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!g) throw new Error('waiting: Mandi\'s Revenge is not in this database yet (2026-11-27-mandis-revenge)');
+  if (g.id !== R.id) return `left alone: /g/${g.slug} is not the record's game`;
+  const meta = JSON.parse(g.meta ?? '{}');
+  if (meta.storykit?.world === R.world.hash) return `already there: /g/${g.slug} plays ${R.world.hash.slice(0, 12)}`;
+  if (meta.storykit?.world !== FROM) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${FROM.slice(0, 12)}`;
+  const { StoryStore, LIMITS } = await storykit();
+  const s = new StoryStore(join(dirname(resolve(path)), 'storykit'));
+  const d = typeof meta.storykit.pack === 'string' ? s.db.prepare("SELECT id, world, pack FROM drafts WHERE id = ? AND state = 'kept' AND game_id = ?").get(meta.storykit.pack, g.id) : null;
+  if (!d) throw new Error('Mandi\'s Revenge\'s kept store draft is not in the store');
+  if (d.world !== FROM) return `left alone: the store draft holds ${String(d.world).slice(0, 12)}, not ${FROM.slice(0, 12)}`;
+  // (every file the world names that the draft does not hold, read and checked before anything is written: each
+  // clip from this build; each changed body from this build (the side cast) or the private store (Mandi, Jay))
+  const has = s.db.prepare('SELECT 1 FROM files WHERE draft_id = ? AND hash = ? AND name = ?');
+  const CLIP = /^deploy\/migrations\/mandis-revenge\/voice\/([0-9a-f]{8}-[0-9a-f]{8})\.ogg$/;
+  const BODY = /^deploy\/migrations\/mandis-revenge\/cast\/([a-z0-9-]+)\.glb$/;
+  const PRIV = join(dirname(resolve(path)), 'storykit-private');
+  const clips = [], bodies = [];
+  for (const f of R.files) {
+    if (has.get(d.id, f.hash, f.name)) continue;
+    if (f.kind === 'glb') {
+      const priv = String(f.src) === `private:${f.hash}.glb`, m = BODY.exec(String(f.src));
+      if (f.ext !== 'glb' || !/^[0-9a-f]{64}$/.test(f.hash) || !(priv || (m && m[1] === f.name))) throw new Error(`mandis-revenge-story.json: a bad body (${f.name})`);
+      const at = priv ? join(PRIV, `${f.hash}.glb`) : f.src;
+      if (!existsSync(at)) throw new Error(priv ? `waiting: the private body ${f.name} (${f.hash.slice(0, 12)}) is not in ${PRIV} yet` : `${f.src} is not in this build`);
+      const b = readFileSync(at);
+      if (sha(b) !== f.hash || b.length !== f.bytes || b.readUInt32LE(0) !== 0x46546c67) throw new Error(`${priv ? `the private body ${f.name}` : f.src} is not the body the world names`);
+      bodies.push({ f, bytes: b });
+      continue;
+    }
+    const m = CLIP.exec(String(f.src));
+    if (f.kind !== 'voice' || !m || f.name !== `${m[1]}.ogg` || f.ext !== 'ogg' || !/^[0-9a-f]{64}$/.test(f.hash)) throw new Error(`the store draft does not hold ${f.name} (${String(f.hash).slice(0, 12)}): a bad clip`);
+    if (!existsSync(f.src)) throw new Error(`${f.src} is not in this build`);
+    const b = readFileSync(f.src);
+    if (sha(b) !== f.hash || b.length !== f.bytes || b.subarray(0, 4).toString('latin1') !== 'OggS') throw new Error(`${f.src} is not the clip the world names`);
+    if (b.length > LIMITS.voice.each) throw new Error(`${f.src} is ${b.length} bytes, over a clip's ${LIMITS.voice.each}`);
+    clips.push({ f, bytes: b });
+  }
+  if (!clips.length) throw new Error('the record names no clip the store draft lacks: it is not the voiced world');
+  const named = new Set(R.files.map((f) => f.hash));
+  for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
+  if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
+  const blobs = [[R.world.hash, 'json', worldBytes], ...clips.map((c) => [c.f.hash, 'ogg', c.bytes]), ...bodies.map((c) => [c.f.hash, 'glb', c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+  if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for Mandi\'s Revenge\'s voices');
+  for (const [h, ext, b] of fresh) {
+    const p = s.blobPath(h, ext);
+    if (!(existsSync(p) && sha(readFileSync(p)) === h)) {
+      mkdirSync(dirname(p), { recursive: true });
+      const tmp = `${p}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+      writeFileSync(tmp, b); renameSync(tmp, p);
+    }
+  }
+  const t = Date.now(), old = d.pack;
+  const oldBytes = s.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(FROM)?.bytes ?? 0;
+  // (the body rows a changed body replaces, as they are now: put back if the games row cannot be updated)
+  const oldBodies = bodies.map((c) => s.db.prepare("SELECT * FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").get(d.id, c.f.name) ?? { name: c.f.name });
+  s.db.exec('BEGIN');
+  try {
+    for (const [h, ext, b] of blobs) s.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(h, ext, b.length, t);
+    const row = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'pack', ?, ?, 'json', ?, NULL, 0, ?)");
+    row.run(d.id, `was-${FROM}.json`, FROM, oldBytes, t);
+    row.run(d.id, 'world.json', R.world.hash, worldBytes.length, t);
+    const clip = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'voice', ?, ?, 'ogg', ?, ?, 0, ?)");
+    for (const c of clips) clip.run(d.id, c.f.name, c.f.hash, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
+    // (a changed body replaces the draft's row of the same name: the old blob stays, still served to the old world)
+    const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'glb', ?, ?, 'glb', ?, NULL, 0, ?)");
+    for (const c of bodies) body.run(d.id, c.f.name, c.f.hash, c.f.bytes, t);
+    s.db.prepare('UPDATE drafts SET pack = ?, world = ?, touched_at = ? WHERE id = ?').run(JSON.stringify(R.pack), R.world.hash, t, d.id);
+    s.db.exec('COMMIT');
+  } catch (e) { s.db.exec('ROLLBACK'); throw e; }
+  try {
+    // (only the world and the module: the row's words and art stay)
+    const next = { ...meta, storykit: { ...meta.storykit, ...Object.fromEntries(take.filter((k) => k in (R.meta.storykit ?? {})).map((k) => [k, R.meta.storykit[k]])), pack: d.id, world: R.world.hash } };
+    const r = db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
+    if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
+  } catch (e) {
+    // (the games row is rolled back with the transaction; the store draft goes back to the world and pack it had)
+    try {
+      s.db.exec('BEGIN');
+      s.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(FROM, oldBytes, d.id);
+      s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${FROM}.json`);
+      for (const c of clips) s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'voice' AND name = ?").run(d.id, c.f.name);
+      for (const b of oldBodies) {
+        if (b.hash) s.db.prepare("UPDATE files SET hash = ?, bytes = ?, at = ? WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(b.hash, b.bytes, b.at, d.id, b.name);
+        else s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(d.id, b.name);
+      }
+      s.db.prepare('UPDATE drafts SET pack = ?, world = ? WHERE id = ?').run(old, FROM, d.id);
+      s.db.exec('COMMIT');
+    } catch { try { s.db.exec('ROLLBACK'); } catch { /* as it is */ } }
+    throw e;
+  }
+  return `/g/${g.slug} (hidden as it was): plays ${R.world.hash.slice(0, 12)} (was ${FROM.slice(0, 12)}, kept) in store draft ${d.id}; ${clips.length} voice clips added${bodies.length ? `, ${bodies.length} bodies changed (${bodies.map((c) => c.f.name).join(', ')})` : ''}`;
+}
 
 /**
  * Mandi's Revenge's voices (2026-11-27-mandis-revenge-voice): the world it replaces, what 2026-11-27-mandis-revenge
  * sealed (the unvoiced record's, every line a subtitle).
  */
 export const MR_VOICE_FROM = '0cb6f588cba073cdd52e77ea52f1bdf7b5a5f162d2a5acad8a12213092639aec';
+/**
+ * Mandi's Revenge's dialogue pass (2026-11-28-mandis-revenge-dialogue): the world it replaces, what gamemog.com plays
+ * after release r43 (2026-11-27-mandis-revenge-voice's record, re-pinned to production's Chicago htc-0.15.1-hg1-b60e24988).
+ */
+export const MR_DIALOGUE_FROM = '527290160044985e47b1dc9498bd6b3f52439cc2a9631a45a0669c5dc8b94b3f';
 
 /**
  * Jensen Heist's retitle (2026-11-21-jensen-heist-title): the words it carries now (JH_TITLE), the ones

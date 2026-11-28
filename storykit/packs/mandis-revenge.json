@@ -169,7 +169,8 @@
      "role": "model, Look 14, one shot at this"
     },
     "say": "mandi",
-    "line": "Ring light on. Hair done. Laptop at the angle Bernie swears by. Okay, Chicago. Cast me."
+    "line": "Okay. Chin down. No... up. Bernie said up.",
+    "how": "hesitant"
    },
    {
     "set": "studio",
@@ -185,8 +186,9 @@
     "fov": 40,
     "dur": 5,
     "say": "mandi",
-    "line": "And nobody calls. Not Jay. Especially not Jay. Tonight is about me.",
-    "how": "deadpan"
+    "line": "Not tonight, Jay.",
+    "how": "deadpan",
+    "pre": 1.2
    },
    {
     "set": "lounge",
@@ -200,15 +202,35 @@
      "rel": "diego"
     },
     "fov": 36,
-    "dur": 7,
+    "dur": 10,
     "card": {
      "who": "diego",
      "is": "antagonist",
      "role": "runs the river's Duck Derby, from a riverboat"
     },
-    "say": "diego",
-    "line": "Number seven is the favourite again tonight. He has never once won. Somebody always believes. Pour the champagne.",
-    "how": "smug"
+    "lines": [
+     {
+      "who": "diego",
+      "text": "How much is on number seven tonight?"
+     },
+     {
+      "who": "brick",
+      "text": "Forty thousand, Mr. Vale. One man.",
+      "pre": 0.4
+     },
+     {
+      "who": "diego",
+      "text": "One man.",
+      "pre": 0.8,
+      "how": "smug"
+     },
+     {
+      "who": "diego",
+      "text": "Send him a drink. Something with an umbrella in it.",
+      "pre": 0.5,
+      "how": "smug"
+     }
+    ]
    },
    {
     "cam": {
@@ -1845,15 +1867,32 @@
        "lines": [
         {
          "who": "simone",
-         "line": "Look Fourteen. Mandi. Our client is on the line with his camera off. He likes to listen first."
+         "line": "...no, leave the fan on. Okay. Look Fourteen? Mandi?"
         },
         {
          "who": "player",
-         "line": "Hi, client."
+         "line": "Hi! Yes. Hi. That is me.",
+         "overlap": true
         },
         {
          "who": "simone",
-         "line": "He does not say hi. Give me summer on the lake."
+         "line": "Our client is on with us. Camera off. He likes to listen."
+        },
+        {
+         "who": "player",
+         "line": "Oh. Hi... client.",
+         "pre": 0.4,
+         "how": "hesitant"
+        },
+        {
+         "who": "simone",
+         "line": "He doesn't say hi.",
+         "how": "deadpan"
+        },
+        {
+         "who": "simone",
+         "line": "Give me summer. On the lake.",
+         "pre": 0.6
         },
         {
          "who": "player",
@@ -1861,8 +1900,8 @@
         },
         {
          "who": "bernie",
-         "line": "She's a natural. Simone, she's a nat...",
-         "cut": 0.7
+         "line": "That's it, that's it, Simone, what did I tell you, she's a natural, she's a nat...",
+         "cut": 0.72
         },
         {
          "do": "freeze",
@@ -1870,16 +1909,36 @@
         },
         {
          "who": "simone",
-         "line": "Lovely. Now give me the wind off the lake in November."
+         "line": "Is he frozen?"
+        },
+        {
+         "who": "player",
+         "line": "He's double-parked. It happens a lot."
+        },
+        {
+         "who": "simone",
+         "line": "Mm. Now November. The wind off the lake. In November."
         },
         {
          "who": "player",
          "line": "...Like this?",
-         "pre": 0.5
+         "pre": 0.9,
+         "how": "hushed"
         },
         {
          "who": "simone",
-         "line": "You shivered. Nobody shivers. Keep it."
+         "line": "You shivered.",
+         "pre": 0.5
+        },
+        {
+         "who": "player",
+         "line": "Sorry, I can do it again without the...",
+         "cut": 0.7
+        },
+        {
+         "who": "simone",
+         "line": "No. Don't. Nobody shivers. Keep it.",
+         "overlap": true
         },
         {
          "do": "unfreeze",
@@ -1887,20 +1946,30 @@
         },
         {
          "who": "bernie",
-         "line": "...tural. Did I miss it? I missed it. She's a natural."
+         "line": "...tural. Did I miss it? What'd I miss?"
         },
         {
          "who": "simone",
-         "line": "Now give me \"you forgot your keys.\""
+         "line": "Bernie.",
+         "how": "deadpan"
+        },
+        {
+         "who": "bernie",
+         "line": "Muting. I'm muting."
+        },
+        {
+         "who": "simone",
+         "line": "Give me... you forgot your keys.",
+         "pre": 0.4
         },
         {
          "who": "player",
-         "line": "I have never once forgotten my keys.",
+         "line": "I've never forgotten my keys in my life.",
          "how": "deadpan"
         },
         {
          "who": "simone",
-         "line": "That face. That's the face of a woman who forgot her keys. Yes."
+         "line": "That. That face. That's a woman who forgot her keys."
         },
         {
          "do": "share",
@@ -1916,11 +1985,12 @@
         },
         {
          "who": "player",
-         "line": "Sorry, that is not... my screen is sharing my texts."
+         "line": "Oh, no, no, that's my... why is it sharing my texts?",
+         "how": "urgent"
         },
         {
          "who": "simone",
-         "line": "Love the distraction. The glance at the phone. Keep it."
+         "line": "Leave it. The little glance at the phone. I like that."
         },
         {
          "do": "unshare",
@@ -1939,8 +2009,9 @@
         },
         {
          "who": "player",
-         "line": "Who is Diego?",
-         "how": "hushed"
+         "line": "Who's Diego?",
+         "how": "hushed",
+         "pre": 0.5
         },
         {
          "who": "simone",
@@ -1948,8 +2019,9 @@
         },
         {
          "who": "player",
-         "line": "Nobody is part of the look. Sorry. Go on.",
-         "overlap": true
+         "line": "No. Nobody is... sorry. Sorry. Keep going.",
+         "overlap": true,
+         "how": "hesitant"
         },
         {
          "do": "unshare",
@@ -1957,27 +2029,34 @@
         },
         {
          "who": "simone",
-         "line": "The client says thank you. He says he has seen enough.",
-         "pre": 0.6
+         "line": "The client says thank you. He's heard enough.",
+         "pre": 1
         },
         {
          "who": "player",
-         "line": "Is that good?"
+         "line": "Is that... good?",
+         "how": "hesitant"
         },
         {
          "who": "simone",
-         "line": "We'll be in touch."
+         "line": "We'll be in touch.",
+         "pre": 0.5
         },
         {
          "who": "bernie",
-         "line": "She said in touch! That's basically a... Mandi? Sweetheart? Can you hear me n...",
-         "cut": 0.75
+         "line": "In touch! You hear that? In touch is basically a... sweetheart? Mandi, can you hear me n...",
+         "cut": 0.8
         },
         {
          "do": "drop",
          "who": "bernie"
         }
        ]
+      },
+      {
+       "type": "voicenote",
+       "who": "jay",
+       "text": "Hey. It's me. Don't... okay, you're not picking up. That's fair. That's totally fair. Can you call me back? It's kind of a boat situation."
       },
       {
        "type": "cutscene",
@@ -2009,10 +2088,11 @@
           "rel": "mandi"
          },
          "fov": 36,
-         "dur": 3.5,
+         "dur": 4,
          "say": "mandi",
-         "line": "\"Pick up. Emergency. There is a boat.\"",
-         "how": "deadpan"
+         "line": "A boat situation.",
+         "how": "deadpan",
+         "pre": 1
         },
         {
          "cam": {
@@ -2025,10 +2105,7 @@
           "rel": "mandi"
          },
          "fov": 34,
-         "dur": 3,
-         "say": "mandi",
-         "line": "Of course there is a boat.",
-         "pre": 0.6
+         "dur": 2.5
         },
         {
          "cam": {
@@ -2041,9 +2118,7 @@
           "rel": "mandi"
          },
          "fov": 40,
-         "dur": 5,
-         "say": "mandi",
-         "line": "Okay. No time to change. Keys, phone, and his jacket. He's not getting it back either."
+         "dur": 3.5
         }
        ]
       },
@@ -2071,24 +2146,46 @@
          "lines": [
           {
            "who": "jay",
-           "text": "Mandi! You picked up. You never pick up."
+           "text": "Mandi? Oh, thank God. You picked up. You never pick up."
           },
           {
            "who": "mandi",
-           "text": "You texted emergency. And boat."
+           "text": "You said boat situation."
           },
           {
            "who": "jay",
-           "text": "Okay, so, technically, I'm kind of kidnapped.",
+           "text": "Yeah. Okay. So... technically?",
            "how": "hushed"
           },
           {
            "who": "mandi",
-           "text": "Kind of."
+           "text": "Jay."
           },
           {
            "who": "jay",
-           "text": "There's a sign round my neck. It says I owe Diego. Very nice handwriting, honestly."
+           "text": "Technically, I'm kind of kidnapped.",
+           "how": "hushed",
+           "pre": 0.4
+          },
+          {
+           "who": "mandi",
+           "text": "Kind of.",
+           "pre": 0.9,
+           "how": "deadpan"
+          },
+          {
+           "who": "jay",
+           "text": "It's a nice boat! There's a chandelier, like a real one. And they put this sign on...",
+           "cut": 0.85
+          },
+          {
+           "who": "mandi",
+           "text": "What sign?",
+           "overlap": true
+          },
+          {
+           "who": "jay",
+           "text": "Round my neck. It says I owe Diego. He did the letters himself. Honestly? Beautiful handwriting."
           },
           {
            "who": "mandi",
@@ -2096,15 +2193,41 @@
           },
           {
            "who": "jay",
-           "text": "Diego Vale. He runs the Duck Derby. On the river. With the ducks."
+           "text": "Diego Vale? The Duck Derby? On the river, with the... you know. The ducks."
           },
           {
            "who": "mandi",
-           "text": "How much, Jay?"
+           "text": "I don't know, Jay. That's why I'm asking."
+          },
+          {
+           "who": "mandi",
+           "text": "How much?",
+           "pre": 0.6
           },
           {
            "who": "jay",
-           "text": "Forty thousand. On a duck. Number seven. He was so fast in practice."
+           "text": "Okay. Before I say the number, I just want to..."
+          },
+          {
+           "who": "mandi",
+           "text": "How much.",
+           "overlap": true,
+           "how": "deadpan"
+          },
+          {
+           "who": "jay",
+           "text": "Forty.",
+           "pre": 0.8,
+           "how": "hesitant"
+          },
+          {
+           "who": "mandi",
+           "text": "Forty what?"
+          },
+          {
+           "who": "jay",
+           "text": "Thousand. On a duck. Number seven. He was so fast in practice, Mandi, you should've seen...",
+           "cut": 0.82
           },
           {
            "who": "mandi",
@@ -2112,20 +2235,21 @@
           },
           {
            "who": "jay",
-           "text": "Quackson. He's got a little racing stripe. He came eleventh. Of eleven."
+           "text": "His name's Quackson. He's got a little stripe. He came eleventh."
           },
           {
            "who": "mandi",
-           "text": "Where are you?"
+           "text": "Out of?"
           },
           {
            "who": "jay",
-           "text": "A boat with a chandelier. It smells like cologne and pond. Mandi, I think he wants me forever.",
-           "cut": 0.85
+           "text": "...Eleven.",
+           "pre": 0.7,
+           "how": "sad"
           },
           {
            "who": "brick",
-           "text": "Hello. Sorry. This is Brick. I'm going to take the phone now, Jay."
+           "text": "Hi. Sorry. Hello. This is Brick. I'm going to need the phone back now, Jay."
           },
           {
            "who": "mandi",
@@ -2133,35 +2257,42 @@
           },
           {
            "who": "brick",
-           "text": "I work for Mr. Vale. He says the number is real, and the time is midnight. Sorry about this."
+           "text": "I work for Mr. Vale. He says the number's real, and it's due at midnight. Sorry about this."
           },
           {
            "who": "mandi",
            "text": "Is he okay?",
-           "pre": 0.6
+           "pre": 0.7,
+           "how": "hushed"
           },
           {
            "who": "brick",
-           "text": "He's polishing the brass. He's very bad at it. Goodnight, Mandi."
+           "text": "He's polishing the brass.",
+           "pre": 0.5
+          },
+          {
+           "who": "brick",
+           "text": "He's not very good at it. Goodnight, Mandi."
           }
          ],
          "wrap": [
           {
            "who": "mandi",
-           "text": "I'm here. His car's here. Of course his car's here."
+           "text": "...His car's here. Of course his car's here.",
+           "how": "deadpan"
           }
          ],
          "hold": {
           "pause": [
            {
             "who": "jay",
-            "text": "Wait, who is that? Is that Bernie? Don't tell Bernie."
+            "text": "Wait, are you getting out? Don't get out. Okay. Get out."
            }
           ],
           "resume": [
            {
             "who": "jay",
-            "text": "Okay, hi, still kidnapped."
+            "text": "Hi. Still kidnapped."
            }
           ]
          }
@@ -2171,39 +2302,52 @@
          "who": "bernie",
          "auto": true,
          "inCar": true,
-         "at": 58,
+         "at": 74,
          "video": {
           "office": "car"
          },
          "lines": [
           {
            "who": "bernie",
-           "text": "Sweetheart! Simone said in touch. In touch is basically a yes. In this business that's a parade."
+           "text": "Sweetheart! 'In touch!' You know what in touch means? In this business, in touch is...",
+           "cut": 0.8
           },
           {
            "who": "mandi",
-           "text": "Bernie, Jay just got kidnapped."
+           "text": "Bernie. Jay's been kidnapped.",
+           "overlap": true
           },
           {
            "who": "bernie",
-           "text": "During the audition? Was it a good angle for you?"
+           "text": "...During the audition?",
+           "pre": 0.7
           },
           {
            "who": "mandi",
-           "text": "Bernie."
+           "text": "During the audition."
           },
           {
            "who": "bernie",
-           "text": "Sorry, sorry. Who has him?"
+           "text": "Was it at least a good angle? Sorry. Sorry, sorry, that's the business talking. Who?"
           },
           {
            "who": "mandi",
-           "text": "A man called Diego Vale. Forty thousand, on a rubber duck."
+           "text": "Somebody called Diego Vale."
           },
           {
            "who": "bernie",
-           "text": "Diego Vale. The Duck Derby. Oh, sweetheart, everybody on the river knows that guy. He's...",
-           "cut": 0.6
+           "text": "Oh, sweetheart.",
+           "pre": 0.9,
+           "how": "sad"
+          },
+          {
+           "who": "mandi",
+           "text": "What? What, 'oh, sweetheart'?"
+          },
+          {
+           "who": "bernie",
+           "text": "The duck guy. White suit, in November. Everybody on the river knows Diego, he's... he's...",
+           "cut": 0.62
           },
           {
            "who": "mandi",
@@ -2211,27 +2355,48 @@
           },
           {
            "who": "bernie",
-           "text": "...very theatrical. Wears a white suit in November. Don't sign anything he gives you."
+           "text": "...theatrical. Very theatrical. Listen to me. Whatever he hands you, you don't sign it."
           },
           {
            "who": "mandi",
-           "text": "Why would he give me anything to sign?"
+           "text": "Why would he hand me anything?"
           },
           {
            "who": "bernie",
-           "text": "Everybody gives a pretty girl a contract. That's the whole city. Where are you going?"
+           "text": "Because you're pretty and you're in trouble. In this town that's a contract waiting to happen."
           },
           {
            "who": "mandi",
-           "text": "Jay's lot. Under the Lake Street tracks. He parks there when he's hiding from me."
+           "text": "That's grim, Bernie."
           },
           {
            "who": "bernie",
-           "text": "In that outfit? It's November!"
+           "text": "That's forty years. Where are you going?"
           },
           {
            "who": "mandi",
-           "text": "The heater's on full. I've got his jacket on the seat. I'm fine."
+           "text": "Jay's lot, under the tracks on Lake. It's where he goes when he's hiding from me."
+          },
+          {
+           "who": "bernie",
+           "text": "In the bikini? It's November!"
+          },
+          {
+           "who": "mandi",
+           "text": "Heater's on. His jacket's on the seat. I'm fine."
+          },
+          {
+           "who": "bernie",
+           "text": "...You kept the jacket?",
+           "pre": 0.8
+          },
+          {
+           "who": "mandi",
+           "text": "Bernie."
+          },
+          {
+           "who": "bernie",
+           "text": "I'm just saying. You kept the jacket."
           }
          ],
          "extra": [
@@ -2242,11 +2407,11 @@
            },
            {
             "who": "mandi",
-            "text": "Is that good?"
+            "text": "What does that even mean?"
            },
            {
             "who": "bernie",
-            "text": "I don't know! I've been chewing on it for two years!"
+            "text": "I don't know! Two years, I'm still chewing on it."
            },
            {
             "who": "mandi",
@@ -2256,7 +2421,7 @@
           [
            {
             "who": "bernie",
-            "text": "Hold on, I'm double-parked and a man in a vest is writing me a poem."
+            "text": "Hold on. Hold on, there's a guy in a vest writing me a poem."
            },
            {
             "who": "mandi",
@@ -2264,7 +2429,7 @@
            },
            {
             "who": "bernie",
-            "text": "It's got a rhyme scheme. Let me call you right... I'll call you righ...",
+            "text": "It rhymes! Sir? Sir, I'm leaving, I'm le...",
             "cut": 0.7
            }
           ]
@@ -2272,24 +2437,24 @@
          "wrap": [
           {
            "who": "mandi",
-           "text": "I'm at the lot. Bernie, I'll call you after."
+           "text": "I'm here. I'll call you after."
           },
           {
            "who": "bernie",
-           "text": "Be careful, sweetheart. And smile with your eyes, in case."
+           "text": "Be careful. And smile with your eyes, in case."
           }
          ],
          "hold": {
           "pause": [
            {
             "who": "bernie",
-            "text": "Go, go. I'll hold. I've been holding my whole career."
+            "text": "Go, go. I'll hold. I've been on hold my whole career."
            }
           ],
           "resume": [
            {
             "who": "bernie",
-            "text": "You're back! What did I miss? Is he rescued?"
+            "text": "You're back! Is he rescued? What'd I miss?"
            }
           ]
          }
@@ -2314,12 +2479,14 @@
       {
        "type": "say",
        "who": "mandi",
-       "text": "A betting slip. Duck Derby. Forty thousand, number seven, \"Quackson.\" He signed it with a heart."
+       "text": "Quackson. ...He drew a little heart on it.",
+       "how": "deadpan",
+       "pre": 0.5
       },
       {
        "type": "dm",
        "from": "kiki",
-       "text": "Girl. GIRL. His story has a boat, a sign, and a man in a white suit. Who is the white suit.",
+       "text": "girl. GIRL. why is jay on a boat with a sign. who is the white suit",
        "secs": 6
       },
       {
@@ -2354,7 +2521,28 @@
        "lines": [
         {
          "who": "diego",
-         "line": "Ah. The girl in the leopard. Jay said you would come for him. He bet on it, naturally."
+         "line": "So. The girl in the leopard.",
+         "how": "smug"
+        },
+        {
+         "who": "player",
+         "line": "Where's Jay?"
+        },
+        {
+         "who": "diego",
+         "line": "Right behind me. Say hello, Jay.",
+         "pre": 0.4
+        },
+        {
+         "who": "jay",
+         "line": "Mandi! There's like ninety trophies, they're all ducks, he's making me do the little beaks...",
+         "muted": true,
+         "cut": 0.85
+        },
+        {
+         "who": "diego",
+         "line": "He's muted. He's always muted. It's the only way to enjoy him.",
+         "how": "deadpan"
         },
         {
          "who": "player",
@@ -2362,33 +2550,34 @@
         },
         {
          "who": "diego",
-         "line": "Forty thousand on number seven. Seven came eleventh, of eleven. An honest race, and an honest debt."
+         "line": "Forty thousand. On seven. Seven came eleventh, out of eleven."
         },
         {
          "who": "player",
-         "line": "I've got three hundred and twelve dollars and a ring light."
+         "line": "I have three hundred and twelve dollars."
         },
         {
          "who": "diego",
-         "line": "Then you have until midnight. Forty thousand, or Jay works it off. Forever is such a lovely word."
-        },
-        {
-         "who": "jay",
-         "line": "Mandi! He's got me polishing the duck trophies, there's like ninety of them...",
-         "muted": true
-        },
-        {
-         "who": "diego",
-         "line": "He is muted. He is always muted. It is the only way to enjoy him."
+         "line": "And a ring light. I know.",
+         "pre": 0.7
         },
         {
          "who": "player",
-         "line": "Have we met? You look at me like we have."
+         "line": "...How do you know that?",
+         "pre": 1,
+         "how": "hushed"
         },
         {
          "who": "diego",
-         "line": "I have a very good memory for faces. Yours, especially.",
-         "pre": 0.6,
+         "line": "Midnight, Mandi. Forty thousand, or Jay works it off."
+        },
+        {
+         "who": "player",
+         "line": "Works it off for how long?"
+        },
+        {
+         "who": "diego",
+         "line": "Forever is such a lovely word. Isn't it?",
          "how": "smug"
         },
         {
@@ -2397,15 +2586,16 @@
         },
         {
          "who": "diego",
-         "line": "Collateral. A man will come by to collect it, and to keep you calm. Do let him."
+         "line": "Collateral. Someone's on his way to collect it. He'll keep you calm while he does."
         },
         {
          "who": "player",
-         "line": "I'm extremely calm."
+         "line": "I'm calm."
         },
         {
          "who": "diego",
-         "line": "Regards to the leopard."
+         "line": "You are. That's what I liked.",
+         "pre": 0.6
         }
        ]
       },
@@ -2417,7 +2607,7 @@
       {
        "type": "say",
        "who": "mandi",
-       "text": "You're the man who keeps me calm? Great. Watch this.",
+       "text": "You're the one who keeps me calm?",
        "how": "deadpan"
       },
       {
@@ -2435,30 +2625,41 @@
          "type": "say",
          "at": 3,
          "who": "mandi",
-         "text": "These are slides. I am fighting you in slides.",
-         "wait": false
+         "text": "Slides. I'm doing this in slides.",
+         "wait": false,
+         "how": "angry"
         },
         {
          "type": "say",
          "at": 9,
          "who": "mandi",
-         "text": "That's for the sign round his neck.",
-         "wait": false
+         "text": "That one's for the sign!",
+         "wait": false,
+         "how": "shout"
         },
         {
          "type": "say",
          "at": 15,
          "who": "mandi",
-         "text": "And that one is for the handwriting.",
-         "wait": false
+         "text": "And the handwriting!",
+         "wait": false,
+         "how": "shout"
         }
        ]
       },
       {
        "type": "say",
        "who": "mandi",
-       "text": "Okay. Forty thousand by midnight. Kiki knows everybody. Kiki will know somebody.",
-       "wait": true
+       "text": "Okay. Okay... forty thousand.",
+       "how": "hesitant",
+       "pre": 0.6
+      },
+      {
+       "type": "say",
+       "who": "mandi",
+       "text": "Kiki. Kiki knows everybody.",
+       "wait": true,
+       "pre": 0.8
       }
      ],
      "medals": {
@@ -2515,23 +2716,43 @@
          "lines": [
           {
            "who": "kiki",
-           "text": "Girl, you're live, say hi, eleven hundred people are watching you drive in a bikini."
+           "text": "Girl! Hi! Okay, don't freak out. You're live."
           },
           {
            "who": "mandi",
-           "text": "Kiki, turn it off."
+           "text": "I'm what?"
           },
           {
            "who": "kiki",
-           "text": "Hold on, hold on, I'm turning it off. ...It's off. It's mostly off."
+           "text": "Eleven hundred people. Say hi. Wave! Don't wave, you're driving."
           },
           {
            "who": "mandi",
-           "text": "I need forty thousand dollars by midnight."
+           "text": "Kiki. Off."
           },
           {
            "who": "kiki",
-           "text": "Okay. What have you got?"
+           "text": "Turning it off. Hold on, hold on...",
+           "cut": 0.9
+          },
+          {
+           "who": "kiki",
+           "text": "It's off. It's mostly off.",
+           "pre": 0.7
+          },
+          {
+           "who": "mandi",
+           "text": "I need forty thousand dollars by midnight.",
+           "pre": 0.8
+          },
+          {
+           "who": "kiki",
+           "text": "...Okay.",
+           "pre": 1
+          },
+          {
+           "who": "kiki",
+           "text": "Okay. Tasha, don't move your hand. What have you got?"
           },
           {
            "who": "mandi",
@@ -2539,7 +2760,7 @@
           },
           {
            "who": "kiki",
-           "text": "So we're short thirty-nine thousand, six hundred and eighty-eight. I did your nails, I can do math."
+           "text": "So we're short thirty-nine thousand, six hundred and... eighty-eight. I do nails. I can count."
           },
           {
            "who": "mandi",
@@ -2547,42 +2768,73 @@
           },
           {
            "who": "kiki",
-           "text": "He says he can do eight hundred. And a lunch. He typed \"and a lunch\" four times."
+           "text": "He says he can do eight hundred. And lunch. He typed \"and lunch\" four times."
           },
           {
            "who": "mandi",
-           "text": "Tell him thank you."
+           "text": "Tell him thank you.",
+           "how": "warm"
           },
           {
            "who": "kiki",
-           "text": "Okay, real talk. My cousin runs ducks for the Derby. Every race night the runners carry the take in a yellow van."
+           "text": "Okay, so. Don't get mad.",
+           "pre": 0.6
           },
           {
            "who": "mandi",
-           "text": "The take. As in the money."
+           "text": "Why would I get mad?"
           },
           {
            "who": "kiki",
-           "text": "It leaves my block at half past. Yellow, loud, a duck on the roof. You can't miss it."
+           "text": "My cousin runs ducks for the Derby."
           },
           {
            "who": "mandi",
-           "text": "So I follow the duck van and take Diego's money to pay Diego."
+           "text": "Kiki.",
+           "overlap": true
           },
           {
            "who": "kiki",
-           "text": "Girl, that's not a crime, that's a refund."
+           "text": "Part-time! He's a temp! Anyway. Every race night, the runners drive the take around in this yellow van."
+          },
+          {
+           "who": "mandi",
+           "text": "The take. Like, the money?"
+          },
+          {
+           "who": "kiki",
+           "text": "Like the money. Leaves my block at half past. Duck on the roof."
+          },
+          {
+           "who": "mandi",
+           "text": "A duck on the roof.",
+           "how": "deadpan"
+          },
+          {
+           "who": "kiki",
+           "text": "You can't miss it."
+          },
+          {
+           "who": "mandi",
+           "text": "So I follow Diego's van... and take Diego's money... to pay Diego.",
+           "pre": 0.6,
+           "how": "hesitant"
+          },
+          {
+           "who": "kiki",
+           "text": "Girl, that's not a crime. That's a refund.",
+           "how": "tease"
           }
          ],
          "extra": [
           [
            {
             "who": "kiki",
-            "text": "My client wants to know if the leopard is real."
+            "text": "Tasha wants to know if the leopard's real."
            },
            {
             "who": "mandi",
-            "text": "It's a print, Kiki."
+            "text": "It's a print, Tasha."
            },
            {
             "who": "kiki",
@@ -2596,22 +2848,31 @@
            },
            {
             "who": "mandi",
-            "text": "At a duck race. On a boat."
+            "text": "On a boat. At a duck race."
            },
            {
             "who": "kiki",
-            "text": "That's not meeting a crime boss, that's being on a field trip with one."
+            "text": "That's not meeting a crime boss. That's a field trip."
            },
            {
             "who": "mandi",
-            "text": "He wore my jacket to it. His jacket. The one I took."
+            "text": "...He wore the jacket. My... his jacket. To the boat.",
+            "pre": 0.6
            }
           ],
           [
            {
             "who": "kiki",
+            "text": "Can I ask you something?"
+           },
+           {
+            "who": "mandi",
+            "text": "No."
+           },
+           {
+            "who": "kiki",
             "text": "Do you still love him?",
-            "pre": 0.6
+            "pre": 0.5
            },
            {
             "who": "mandi",
@@ -2633,26 +2894,27 @@
            },
            {
             "who": "mandi",
-            "text": "Forty thousand dollars on a rubber duck."
+            "text": "Forty thousand. On a rubber duck."
            },
            {
             "who": "kiki",
-            "text": "They said \"which duck.\""
+            "text": "They're asking which duck.",
+            "pre": 0.5
            },
            {
             "who": "mandi",
-            "text": "Number seven."
+            "text": "Seven."
            },
            {
             "who": "kiki",
-            "text": "They said \"oh no. Not seven.\""
+            "text": "Oh, they're all going 'oh no, not seven.'"
            }
           ]
          ],
          "wrap": [
           {
            "who": "kiki",
-           "text": "I see you on the map! The van's out front. Don't look at it. Look at it a little. Go!"
+           "text": "I see your dot! Van's out front, don't look at it. Okay, look a little. Go!"
           }
          ]
         }
@@ -2684,7 +2946,7 @@
          "lines": [
           {
            "who": "kiki",
-           "text": "Okay, I'm watching you on the map. Don't get close. Duck people are paranoid."
+           "text": "Okay, I've got you on the map. Hang back. Duck people are paranoid."
           },
           {
            "who": "mandi",
@@ -2692,15 +2954,15 @@
           },
           {
            "who": "kiki",
-           "text": "Because everybody wants the ducks! Hold on, hold on, my client's nail just popped off."
+           "text": "Because everybody wants the ducks! Hold on... Tasha. Tasha, your nail just flew off."
           },
           {
            "who": "mandi",
-           "text": "Kiki. Focus."
+           "text": "Kiki."
           },
           {
            "who": "kiki",
-           "text": "I'm focused. I can do a full set and a car chase. So what's the plan with Jay?"
+           "text": "I'm here! I can do a full set and a car chase. So what happens with Jay? After."
           },
           {
            "who": "mandi",
@@ -2712,11 +2974,20 @@
           },
           {
            "who": "mandi",
-           "text": "And then I drop him at his mother's and I go home."
+           "text": "And then I drop him at his mother's, and I go home."
           },
           {
            "who": "kiki",
-           "text": "Girl, you said that last time. And the time with the horse."
+           "text": "Girl. You said that last time.",
+           "pre": 0.7
+          },
+          {
+           "who": "mandi",
+           "text": "That was different."
+          },
+          {
+           "who": "kiki",
+           "text": "And the time with the horse."
           },
           {
            "who": "mandi",
@@ -2724,18 +2995,23 @@
           },
           {
            "who": "kiki",
-           "text": "It was a little bit your fault. You gave it a carrot. It followed you for a mile."
+           "text": "You gave it a carrot! It followed you for a mile!"
+          },
+          {
+           "who": "mandi",
+           "text": "It was a very small carrot.",
+           "how": "deadpan"
           }
          ],
          "extra": [
           [
            {
             "who": "kiki",
-            "text": "My comments are asking if you're cold."
+            "text": "The comments are asking if you're cold."
            },
            {
             "who": "mandi",
-            "text": "Tell them I'm in a heated luxury vehicle."
+            "text": "Tell them I'm in a heated vehicle."
            },
            {
             "who": "kiki",
@@ -2743,13 +3019,13 @@
            },
            {
             "who": "mandi",
-            "text": "The kind that gets my ex back."
+            "text": "The kind with seat warmers, Kiki. Focus."
            }
           ],
           [
            {
             "who": "kiki",
-            "text": "My cousin says the van guy stops for every yellow light."
+            "text": "My cousin says the van guy stops for every yellow."
            },
            {
             "who": "mandi",
@@ -2771,21 +3047,21 @@
           "tooClose": [
            {
             "who": "kiki",
-            "text": "Too close! Girl, you're on its bumper!"
+            "text": "Too close! Girl, you're on his bumper!"
            },
            {
             "who": "kiki",
-            "text": "Back off, back off, they can see your headlights."
+            "text": "Back off, back off, he'll see your lights."
            }
           ],
           "lost": [
            {
             "who": "kiki",
-            "text": "Where did it go? I lost it on the map."
+            "text": "Wait, where'd it go? I lost it."
            },
            {
             "who": "kiki",
-            "text": "Left! I think it went left. Or right. Go!"
+            "text": "Left! I think left. Or... just go!"
            }
           ],
           "hit": [
@@ -2795,7 +3071,7 @@
            },
            {
             "who": "kiki",
-            "text": "The comments heard that. The comments are worried."
+            "text": "Okay. The comments heard that."
            }
           ]
          }
@@ -2840,7 +3116,7 @@
          "type": "say",
          "at": 3,
          "who": "mandi",
-         "text": "Slides on gravel. This is how I die.",
+         "text": "Slides on gravel. Great. This is how I die.",
          "wait": false,
          "how": "hushed"
         },
@@ -2855,7 +3131,7 @@
          "type": "say",
          "at": 15,
          "who": "mandi",
-         "text": "Yes, Jay. It is.",
+         "text": "Yes, Jay.",
          "wait": false,
          "how": "hushed"
         },
@@ -2876,8 +3152,8 @@
       {
        "type": "say",
        "who": "mandi",
-       "text": "You again. How is your calm?",
-       "how": "tease"
+       "text": "Oh. You again.",
+       "how": "deadpan"
       },
       {
        "type": "fight",
@@ -2895,30 +3171,33 @@
          "type": "say",
          "at": 4,
          "who": "mandi",
-         "text": "Two of you. Fine. I did two auditions today.",
-         "wait": false
+         "text": "Two of you? Fine!",
+         "wait": false,
+         "how": "angry"
         },
         {
          "type": "say",
          "at": 14,
          "who": "mandi",
-         "text": "Is that a whistle? Did you bring a whistle to this?",
+         "text": "Is that a whistle? You brought a whistle?",
          "wait": false
         },
         {
          "type": "say",
          "at": 24,
          "who": "mandi",
-         "text": "Keys. Thank you. You've been very professional.",
-         "wait": false
+         "text": "Keys. Thank you.",
+         "wait": false,
+         "how": "deadpan"
         }
        ]
       },
       {
        "type": "say",
        "who": "mandi",
-       "text": "Got the keys. And a duffel the size of Bernie. It's going in my trunk.",
-       "wait": true
+       "text": "Okay. And what is in this bag? It weighs as much as Bernie.",
+       "wait": true,
+       "pre": 0.5
       }
      ],
      "medals": {
@@ -2990,44 +3269,57 @@
          "lines": [
           {
            "who": "brick",
-           "text": "Hello, Mandi. It's Brick. I'm the one behind you. In the black car. Sorry about this."
+           "text": "Hello, Mandi? It's Brick. I'm the one behind you. In the black car. Sorry about this."
           },
           {
            "who": "mandi",
-           "text": "Are you calling me during a chase?"
+           "text": "Are you calling me during a chase?",
+           "how": "urgent"
           },
           {
            "who": "brick",
-           "text": "I didn't want you to think it was personal. Mr. Vale would like his duffel back."
+           "text": "I didn't want you to think it was personal."
           },
           {
            "who": "mandi",
-           "text": "Tell Mr. Vale to come and get it."
+           "text": "It feels a little personal, Brick!",
+           "how": "shout"
           },
           {
            "who": "brick",
-           "text": "I am. That's this. That's what this is."
-          },
-          {
-           "who": "brick",
-           "text": "You took that corner very well. I wrote it down."
+           "text": "Mr. Vale would like his bag back. That's all this is."
           },
           {
            "who": "mandi",
-           "text": "Are you knitting while you drive?"
+           "text": "Then tell Mr. Vale to come get it."
           },
           {
            "who": "brick",
-           "text": "Only at the lights. It's a scarf. It's for my mother."
+           "text": "...He did. This is him getting it.",
+           "pre": 0.6
           },
           {
            "who": "mandi",
-           "text": "What colour?"
+           "text": "Is that... are you knitting? While you drive?"
           },
           {
            "who": "brick",
-           "text": "Leopard. She saw your audition. She thinks you have kind eyes.",
-           "pre": 0.5
+           "text": "Only at the lights. It's a scarf. For my mother."
+          },
+          {
+           "who": "mandi",
+           "text": "What colour?",
+           "pre": 0.6
+          },
+          {
+           "who": "brick",
+           "text": "Leopard.",
+           "pre": 0.7
+          },
+          {
+           "who": "brick",
+           "text": "She saw your audition. She thinks you have kind eyes.",
+           "pre": 0.4
           }
          ],
          "extra": [
@@ -3038,7 +3330,7 @@
            },
            {
             "who": "mandi",
-            "text": "No."
+            "text": "No!"
            },
            {
             "who": "brick",
@@ -3052,49 +3344,50 @@
            },
            {
             "who": "mandi",
-            "text": "Tell Mr. Vale my face is busy."
+            "text": "What does that even mean?"
            },
            {
             "who": "brick",
-            "text": "I'll tell him. He won't hear it. He only likes to listen first."
+            "text": "I don't know. He says it a lot. About you.",
+            "pre": 0.5
            }
           ]
          ],
          "wrap": [
           {
            "who": "brick",
-           "text": "Oh. I've lost you. That's on me. Have a good night, Mandi."
+           "text": "Oh. I've lost you. That's on me. Drive safe, Mandi."
           }
          ],
          "react": {
           "tooClose": [
            {
             "who": "brick",
-            "text": "I'm right behind you. Sorry. I'll drop back a little."
+            "text": "I'm right behind you. Sorry. I'll back off a bit."
            },
            {
             "who": "brick",
-            "text": "You can see my car now. It is the polite one."
+            "text": "That's me. In your mirror. The polite one."
            }
           ],
           "hit": [
            {
             "who": "brick",
-            "text": "Are you all right? That sounded expensive."
+            "text": "Are you okay? That sounded expensive."
            },
            {
             "who": "brick",
-            "text": "Please be careful. Mr. Vale wants the duffel, not you hurt."
+            "text": "Please be careful. He wants the bag, not you hurt."
            }
           ],
           "lost": [
            {
             "who": "brick",
-            "text": "Where did you go? I'm going to check the lower level. Don't tell me."
+            "text": "Where'd you go? I'm going to check the lower level. Don't tell me."
            },
            {
             "who": "brick",
-            "text": "I've lost you. That never happens. I'm impressed."
+            "text": "I lost you. That never happens."
            }
           ]
          }
@@ -3122,15 +3415,16 @@
          "type": "say",
          "at": 2,
          "who": "mandi",
-         "text": "Golf carts. He parked golf carts across the ramp.",
+         "text": "Golf carts? He parked golf carts across the ramp?",
          "wait": false
         },
         {
          "type": "say",
          "at": 7,
          "who": "mandi",
-         "text": "Okay, Kastell. Be a tank. Be a polite tank.",
-         "wait": false
+         "text": "Okay, Kastell. Be a tank.",
+         "wait": false,
+         "how": "urgent"
         },
         {
          "type": "call",
@@ -3144,65 +3438,67 @@
          "lines": [
           {
            "who": "kiki",
-           "text": "Girl. The stream saw a black car chasing you. Are you okay? Are you famous?"
+           "text": "Girl! The stream saw a black car chasing you. Are you okay? Are you famous?"
           },
           {
            "who": "mandi",
-           "text": "I'm fine. He apologised the whole way."
+           "text": "I'm fine. He apologised the whole time."
           },
           {
            "who": "kiki",
-           "text": "That was Brick. Everybody likes Brick. He knits at weddings."
+           "text": "Oh, that's Brick. Everybody likes Brick. He knits at weddings."
           },
           {
            "who": "kiki",
-           "text": "So? How much is in the duffel? Forty? Fifty? Don't tell me. Tell me."
+           "text": "So? How much is in the bag? Forty? Fifty? Don't tell me. Tell me."
           },
           {
            "who": "mandi",
-           "text": "I haven't opened it."
+           "text": "I haven't looked."
           },
           {
            "who": "kiki",
-           "text": "You stole a duffel and you didn't look in it? Who raised you?"
+           "text": "You stole a bag and you didn't look in it? Who raised you?"
           },
           {
            "who": "mandi",
-           "text": "My aunt. She also never looked in things."
+           "text": "My aunt. She never looked in anything either.",
+           "how": "deadpan"
           },
           {
            "who": "kiki",
-           "text": "Go under the street, park somewhere dark, and open it on camera. For me. For the comments."
+           "text": "Okay. Go under the street, park somewhere dark, and open it on camera. For me. For the comments."
           },
           {
            "who": "mandi",
-           "text": "No camera, Kiki."
+           "text": "No camera."
           },
           {
            "who": "kiki",
-           "text": "Half a camera."
+           "text": "Half a camera.",
+           "overlap": true
           }
          ],
          "extra": [
           [
            {
             "who": "kiki",
-            "text": "The comments are guessing. Somebody said gold. Somebody said a smaller duffel."
+            "text": "The comments are guessing. Somebody said gold. Somebody said a smaller bag."
            },
            {
             "who": "mandi",
-            "text": "Tell them I will let them know."
+            "text": "I'll let them know."
            },
            {
             "who": "kiki",
-            "text": "They will riot."
+            "text": "They're gonna riot."
            }
           ]
          ],
          "wrap": [
           {
            "who": "kiki",
-           "text": "Open it. Call me back. I'm holding my breath. I'm not, I'm doing a pedicure."
+           "text": "Open it and call me. I'm holding my breath. I'm not, I'm doing a pedicure. But spiritually."
           }
          ]
         }
@@ -3211,8 +3507,9 @@
       {
        "type": "say",
        "who": "mandi",
-       "text": "Okay. Under the street. Nobody's following. Let's see what forty thousand dollars looks like.",
-       "how": "hushed"
+       "text": "Okay. Let's see you.",
+       "how": "hushed",
+       "pre": 0.6
       },
       {
        "type": "search",
@@ -3249,10 +3546,7 @@
          },
          "fov": 42,
          "dur": 2.5,
-         "inside": true,
-         "say": "mandi",
-         "line": "...No.",
-         "how": "deadpan"
+         "inside": true
         },
         {
          "props": [
@@ -3273,11 +3567,12 @@
          "move": "push",
          "amount": 0.22,
          "fov": 42,
-         "dur": 4.5,
+         "dur": 5,
          "inside": true,
          "say": "mandi",
-         "line": "Ducks. It's all ducks. Every one of them a number seven.",
-         "pre": 0.6
+         "line": "...No.",
+         "how": "hushed",
+         "pre": 1.4
         },
         {
          "cam": {
@@ -3293,9 +3588,10 @@
          "amount": 0.1,
          "warm": true,
          "fov": 34,
-         "dur": 3.5,
+         "dur": 4.5,
          "say": "mandi",
-         "line": "I stole a duffel full of ducks. Bernie is going to love this."
+         "line": "They're all sevens.",
+         "pre": 1
         }
        ]
       },
@@ -3331,15 +3627,26 @@
        "lines": [
         {
          "who": "diego",
-         "line": "You stole my ducks."
+         "line": "You stole my ducks.",
+         "pre": 0.6
         },
         {
          "who": "player",
-         "line": "I stole your duffel. The ducks were inside."
+         "line": "I stole your bag. The ducks were in it."
         },
         {
          "who": "diego",
-         "line": "Tonight's race needs those ducks. Without them it is just a river."
+         "line": "Do you know what tonight's race is without those ducks?"
+        },
+        {
+         "who": "player",
+         "line": "...A river?",
+         "pre": 0.6
+        },
+        {
+         "who": "diego",
+         "line": "A river.",
+         "how": "deadpan"
         },
         {
          "who": "player",
@@ -3347,8 +3654,8 @@
         },
         {
          "who": "diego",
-         "line": "Because seven is the favourite. Seven is always the favourite.",
-         "pre": 0.5,
+         "line": "Because everybody bets on seven.",
+         "pre": 0.7,
          "how": "smug"
         },
         {
@@ -3357,46 +3664,56 @@
         },
         {
          "who": "jay",
-         "line": "Mandi, they're numbered. He's going to know which ones are gone. He knows all their names."
+         "line": "Mandi, they're numbered. He'll know which ones. He named them.",
+         "how": "urgent"
         },
         {
          "who": "diego",
-         "line": "I do. So. The deadline moves. Ten o'clock, not midnight. Forty thousand, and every duck."
+         "line": "I did.",
+         "pre": 0.4
+        },
+        {
+         "who": "diego",
+         "line": "So. Ten o'clock now. Not midnight. Forty thousand, and every duck."
         },
         {
          "who": "player",
-         "line": "Or what? You'll make him polish more brass?"
+         "line": "Or what?"
         },
         {
          "who": "diego",
-         "line": "Or he joins the race. Number forty-one. I have a very small life jacket."
+         "line": "Or Jay swims in tonight's race. Number forty-one."
         },
         {
          "who": "jay",
-         "line": "He's not joking. He measured me."
+         "line": "He's got a life jacket. A really small one. He measured me.",
+         "how": "scared"
         },
         {
          "who": "diego",
-         "line": "Ten o'clock, leopard. Regards."
+         "line": "Ten o'clock, leopard. Regards.",
+         "pre": 0.4
         }
        ]
       },
       {
        "type": "voicenote",
        "who": "bernie",
-       "text": "Sweetheart, Simone called. She says the client can't stop talking about the leopard. Is that good? Call me. Not now. Now's fine."
+       "text": "Sweetheart, it's me. Simone called. The client keeps asking about you. Like, a lot. Is that good? I think that's good. Call me back. Not now. Now's fine."
       },
       {
        "type": "dm",
        "from": "kiki",
-       "text": "Girl my cousin says the race is RIGGED. Every night. Says ask the accountant. Who has an accountant for ducks??",
+       "text": "girl my cousin says the race is RIGGED. every night. says ask the accountant. who has an accountant for ducks??",
        "secs": 7
       },
       {
        "type": "say",
        "who": "mandi",
-       "text": "Somebody who rounds very carefully.",
-       "wait": true
+       "text": "An accountant. For ducks.",
+       "wait": true,
+       "how": "deadpan",
+       "pre": 0.5
       }
      ],
      "medals": {
@@ -3452,8 +3769,9 @@
          "type": "say",
          "at": 4,
          "who": "mandi",
-         "text": "Come alone, bring the ducks. Sure. Totally normal text.",
-         "wait": false
+         "text": "\"Come alone. Bring the ducks.\" Sure. Totally normal.",
+         "wait": false,
+         "how": "deadpan"
         },
         {
          "type": "call",
@@ -3468,24 +3786,40 @@
          "lines": [
           {
            "who": "jay",
-           "text": "Hey. It's me. I'm in the bathroom. Diego has two bathrooms on this boat.",
+           "text": "Hey. It's me. Don't talk loud.",
            "how": "hushed"
           },
           {
            "who": "mandi",
-           "text": "Why are you calling me from a bathroom?"
+           "text": "I'm in a car, Jay. Why are you whispering?"
           },
           {
            "who": "jay",
-           "text": "Because they took my phone and this is a different phone. It was in a drawer with a duck in it."
+           "text": "I'm in a bathroom. He's got two bathrooms on this boat. Who needs two?",
+           "how": "hushed"
           },
           {
            "who": "mandi",
-           "text": "Are you okay?"
+           "text": "Whose phone is this?"
           },
           {
            "who": "jay",
-           "text": "I'm great. I'm learning brass. Mandi, there's a lady in the other bathroom. On the phone. Doing numbers."
+           "text": "I don't know. It was in a drawer. With a duck in it."
+          },
+          {
+           "who": "mandi",
+           "text": "Are you okay?",
+           "pre": 0.6,
+           "how": "warm"
+          },
+          {
+           "who": "jay",
+           "text": "Yeah. Yeah, I'm... I'm learning a lot about brass.",
+           "how": "hesitant"
+          },
+          {
+           "who": "jay",
+           "text": "Mandi, listen. There's a lady in the other bathroom. On the phone. Doing numbers."
           },
           {
            "who": "mandi",
@@ -3493,27 +3827,34 @@
           },
           {
            "who": "jay",
-           "text": "\"Forty to one. Weighted keel. Round it down.\" She sounded really tired of rounding."
+           "text": "\"Forty to one. Weighted keel. Round it down.\" She sounded so tired of rounding."
           },
           {
            "who": "mandi",
-           "text": "Jay, I got a text. Meet me at the mirror. Come alone. Bring the ducks."
+           "text": "Somebody texted me. \"Meet me at the mirror. Come alone. Bring the ducks.\""
           },
           {
            "who": "jay",
-           "text": "Oh, that's a trap. That's a hundred percent a trap. Bring snacks.",
-           "cut": 0.8
+           "text": "Okay, that's a trap. That is a hundred percent a trap."
           },
           {
            "who": "jay",
-           "text": "Somebody's knocking. Love you. I mean... bye.",
-           "how": "hushed"
+           "text": "...Bring snacks.",
+           "pre": 0.5
+          },
+          {
+           "who": "jay",
+           "text": "Someone's knocking. Love you. I mean... bye.",
+           "how": "hushed",
+           "cut": 0.92
           }
          ],
          "wrap": [
           {
            "who": "mandi",
-           "text": "He said love you. He doesn't get to say love you."
+           "text": "He doesn't get to say that.",
+           "pre": 1,
+           "how": "hushed"
           }
          ]
         },
@@ -3528,14 +3869,15 @@
          "type": "say",
          "at": 74,
          "who": "mandi",
-         "text": "Two bathrooms. Who needs two bathrooms on a boat?",
-         "wait": false
+         "text": "A lady doing numbers.",
+         "wait": false,
+         "how": "hushed"
         },
         {
          "type": "say",
          "at": 92,
          "who": "mandi",
-         "text": "A lady doing numbers. Okay. Okay, Chicago. Show me.",
+         "text": "Okay. Okay, Chicago. Show me.",
          "wait": false,
          "how": "hushed"
         }
@@ -3574,7 +3916,7 @@
         },
         {
          "who": "gloria",
-         "line": "The powder room. It has a lock and a mirror. That is all an accountant needs."
+         "line": "Powder room. It locks, it has a mirror. That's all an accountant needs."
         },
         {
          "do": "share",
@@ -3591,7 +3933,7 @@
         },
         {
          "who": "gloria",
-         "line": "Number seven was built to lose. A lead keel. He's the favourite every week, and he sinks every week."
+         "line": "Number seven was built to lose. Lead in the keel. He's the favourite every week, and he sinks every week."
         },
         {
          "who": "player",
@@ -3599,7 +3941,8 @@
         },
         {
          "who": "gloria",
-         "line": "Nobody does. That's the business."
+         "line": "Nobody does. That's the business.",
+         "pre": 0.5
         },
         {
          "do": "unshare",
@@ -3619,21 +3962,47 @@
         },
         {
          "who": "player",
-         "line": "...Velvet Lake. That's my audition.",
-         "pre": 0.7
+         "line": "...That's my audition.",
+         "pre": 1.6,
+         "how": "hushed"
         },
         {
          "who": "gloria",
-         "line": "Diego paid for it. He was the client. Camera off. He wants a face for his leather line, and he picked yours."
+         "line": "He paid for it.",
+         "pre": 0.6
+        },
+        {
+         "who": "player",
+         "line": "He was the client."
+        },
+        {
+         "who": "gloria",
+         "line": "Camera off."
         },
         {
          "who": "player",
          "line": "He likes to listen first.",
+         "pre": 0.9,
          "how": "deadpan"
         },
         {
          "who": "gloria",
-         "line": "Jay was the cheapest way in. Forty thousand. Diego thinks you are worth a great deal more."
+         "line": "He wants a face for his leather line. He picked yours a month ago."
+        },
+        {
+         "who": "player",
+         "line": "A month.",
+         "how": "hushed"
+        },
+        {
+         "who": "gloria",
+         "line": "Jay was just the cheapest way in. Forty thousand.",
+         "pre": 0.4
+        },
+        {
+         "who": "gloria",
+         "line": "Diego thinks you are worth a great deal more.",
+         "pre": 0.5
         },
         {
          "do": "unshare",
@@ -3641,11 +4010,17 @@
         },
         {
          "who": "player",
-         "line": "Why are you telling me?"
+         "line": "Why are you telling me?",
+         "pre": 0.6
         },
         {
          "who": "gloria",
-         "line": "Eleven years of his rounding. I'm done. My car's at the plaza. Get me out past his cart and I'll give you the ledger."
+         "line": "Eleven years of rounding.",
+         "pre": 0.9
+        },
+        {
+         "who": "gloria",
+         "line": "My car's at the plaza. Get me out past his cart, and the ledger is yours."
         }
        ]
       },
@@ -3680,15 +4055,15 @@
          "lines": [
           {
            "who": "gloria",
-           "text": "Stay close. I drive the speed limit, to the decimal."
+           "text": "Stay close. I drive the speed limit. To the decimal."
           },
           {
            "who": "mandi",
-           "text": "You signal for parking spaces, Gloria."
+           "text": "You signalled for a parking space, Gloria."
           },
           {
            "who": "gloria",
-           "text": "I signal for everything. It is free."
+           "text": "I signal for everything. It's free."
           },
           {
            "who": "mandi",
@@ -3696,14 +4071,19 @@
           },
           {
            "who": "gloria",
-           "text": "Eleven years. I started on a Tuesday. I have hated Tuesdays since."
+           "text": "Eleven years. I started on a Tuesday."
+          },
+          {
+           "who": "gloria",
+           "text": "I've hated Tuesdays ever since.",
+           "pre": 0.5
           }
          ],
          "extra": [
           [
            {
             "who": "gloria",
-            "text": "The cart is two cars behind you. Green. It has a horn that plays a song."
+            "text": "The cart's two cars back. Green. The horn plays a song."
            },
            {
             "who": "mandi",
@@ -3711,7 +4091,7 @@
            },
            {
             "who": "gloria",
-            "text": "You will know it when you hear it. Everyone hates it."
+            "text": "You'll know it when you hear it. Everybody hates it."
            }
           ],
           [
@@ -3725,18 +4105,18 @@
            },
            {
             "who": "mandi",
-            "text": "That's very romantic, Gloria."
+            "text": "That's kind of romantic, Gloria."
            },
            {
             "who": "gloria",
-            "text": "It is very accurate."
+            "text": "It's accurate."
            }
           ],
           [
            {
             "who": "gloria",
             "text": "Do you love him? Jay.",
-            "pre": 0.6
+            "pre": 0.7
            },
            {
             "who": "mandi",
@@ -3744,21 +4124,35 @@
            },
            {
             "who": "gloria",
-            "text": "Everything is a number. Yours is taking a long time to round."
+            "text": "Everything's a number."
+           },
+           {
+            "who": "gloria",
+            "text": "Yours is just taking a long time to round.",
+            "pre": 0.5
            }
           ]
          ],
          "wrap": [
           {
            "who": "gloria",
-           "text": "That's the harbor. I can breathe here."
+           "text": "That's the harbor."
+          },
+          {
+           "who": "mandi",
+           "text": "You okay?"
+          },
+          {
+           "who": "gloria",
+           "text": "I can breathe here.",
+           "pre": 0.8
           }
          ],
          "hold": {
           "pause": [
            {
             "who": "gloria",
-            "text": "Take it. If it is him, say nothing true."
+            "text": "Take it. If it's him, say nothing true."
            }
           ],
           "resume": [
@@ -3772,17 +4166,17 @@
           "tooClose": [
            {
             "who": "gloria",
-            "text": "You are eleven feet from my bumper. Make it twenty."
+            "text": "You're eleven feet off my bumper. Make it twenty."
            },
            {
             "who": "gloria",
-            "text": "Closer is not safer. It is just closer."
+            "text": "Closer isn't safer. It's just closer."
            }
           ],
           "hit": [
            {
             "who": "gloria",
-            "text": "That was my door. I will be adding it up later."
+            "text": "That was my door. I'll be adding that up later."
            },
            {
             "who": "gloria",
@@ -3812,7 +4206,12 @@
           },
           {
            "who": "diego",
-           "text": "Grey car. Drives the speed limit to the decimal. She is never late, and tonight she is late."
+           "text": "Grey car. Drives the speed limit, to the decimal. She is never late."
+          },
+          {
+           "who": "diego",
+           "text": "Tonight she's late.",
+           "pre": 0.6
           },
           {
            "who": "mandi",
@@ -3820,8 +4219,8 @@
           },
           {
            "who": "diego",
-           "text": "There is no better offer. I make all the offers.",
-           "pre": 0.5,
+           "text": "There are no better offers. I make all the offers.",
+           "pre": 0.7,
            "how": "smug"
           },
           {
@@ -3830,7 +4229,7 @@
           },
           {
            "who": "diego",
-           "text": "Of course. The ducks. Ten o'clock. Regards."
+           "text": "Of course you are. Ten o'clock."
           }
          ]
         }
@@ -3844,19 +4243,20 @@
       {
        "type": "say",
        "who": "gloria",
-       "text": "The ledger is yours when Jay is off that boat. I don't hand evidence to people who might lose.",
+       "text": "The ledger's yours when Jay is off that boat. I don't hand evidence to people who might lose.",
        "wait": true
       },
       {
        "type": "say",
        "who": "mandi",
-       "text": "I'm not going to lose, Gloria."
+       "text": "I'm not going to lose."
       },
       {
        "type": "say",
        "who": "gloria",
        "text": "Everybody says that. I have the numbers.",
-       "wait": true
+       "wait": true,
+       "pre": 0.5
       }
      ],
      "medals": {
@@ -3916,40 +4316,69 @@
          "lines": [
           {
            "who": "bernie",
-           "text": "Sweetheart. Sit down. Are you sitting? You're driving, you're sitting."
+           "text": "Sweetheart. Are you sitting down? You're driving. You're sitting."
           },
           {
            "who": "mandi",
-           "text": "Bernie, what is it?"
+           "text": "Bernie, what?"
           },
           {
            "who": "bernie",
-           "text": "A client wants you exclusive. Ten years. It's huge. It's the biggest offer I've ever touched."
+           "text": "An offer. Exclusive. Ten years. It's the biggest thing I ever touched, I'm shaking, look at my hand...",
+           "cut": 0.88
           },
           {
            "who": "mandi",
-           "text": "Who is the client?"
+           "text": "Who's the client?",
+           "overlap": true
           },
           {
            "who": "bernie",
-           "text": "Somebody called DV. Leather goods. Who is DV?"
+           "text": "Some outfit called DV. Leather goods. Very classy logo. Who's DV?"
           },
           {
            "who": "mandi",
            "text": "DV is the man who kidnapped Jay.",
+           "pre": 1,
+           "how": "hushed"
+          },
+          {
+           "who": "bernie",
+           "text": "...So that's a no?",
+           "pre": 0.9,
+           "how": "hesitant"
+          },
+          {
+           "who": "mandi",
+           "text": "Bernie."
+          },
+          {
+           "who": "bernie",
+           "text": "That sounds like a no. Okay. Okay, he wants a call. Tonight. Everybody on it."
+          },
+          {
+           "who": "mandi",
+           "text": "Then put him on at the pier. By the wheel."
+          },
+          {
+           "who": "mandi",
+           "text": "I want to see his face.",
            "pre": 0.5
           },
           {
            "who": "bernie",
-           "text": "...So that's a no? That sounds like a no. Let me get the details, I'll put him on a call."
+           "text": "When you say yes?"
           },
           {
            "who": "mandi",
-           "text": "Put him on at the pier. By the wheel. I want to see his face when I say it."
+           "text": "When I say it.",
+           "how": "deadpan"
           },
           {
            "who": "bernie",
-           "text": "Say what? Say yes? Sweetheart, say it with your eyes."
+           "text": "Say it with your eyes, sweetheart. Whatever it is.",
+           "pre": 0.5,
+           "how": "warm"
           }
          ],
          "extra": [
@@ -3964,17 +4393,26 @@
            },
            {
             "who": "bernie",
-            "text": "I loved Jay. He paid for lunch once. Once!"
+            "text": "I loved Jay. He bought lunch once. Once!",
+            "pre": 0.4
            }
           ],
           [
            {
             "who": "bernie",
-            "text": "Ten years. You know what I'd be in ten years? Seventy-four."
+            "text": "Ten years. You know how old I am in ten years?"
            },
            {
             "who": "mandi",
-            "text": "You're seventy-one now?"
+            "text": "Don't."
+           },
+           {
+            "who": "bernie",
+            "text": "Seventy-four."
+           },
+           {
+            "who": "mandi",
+            "text": "You're sixty-four?"
            },
            {
             "who": "bernie",
@@ -3992,14 +4430,14 @@
            },
            {
             "who": "bernie",
-            "text": "That's the face! That's the November face!"
+            "text": "That's the face! I can hear the November face!"
            }
           ]
          ],
          "wrap": [
           {
            "who": "bernie",
-           "text": "I'm conferencing everyone. Simone too. Be gracious. Be... can you hear me n...",
+           "text": "I'm patching everybody in. Simone too. Be gracious. Be... can you hear me n...",
            "cut": 0.7
           }
          ]
@@ -4016,7 +4454,7 @@
          "type": "say",
          "at": 2,
          "who": "mandi",
-         "text": "Okay. The wind off the lake in November. Keep it.",
+         "text": "Wind off the lake. In November. Keep it.",
          "wait": false,
          "how": "deadpan"
         },
@@ -4038,14 +4476,15 @@
          "type": "say",
          "at": 30,
          "who": "mandi",
-         "text": "There it is. The wheel. Lit up like it is a normal night.",
-         "wait": false
+         "text": "There it is.",
+         "wait": false,
+         "how": "hushed"
         },
         {
          "type": "say",
          "at": 44,
          "who": "mandi",
-         "text": "Okay, Diego. Camera on. Let me see you.",
+         "text": "Okay, Diego. Camera on.",
          "wait": false,
          "how": "hushed"
         }
@@ -4087,7 +4526,13 @@
        "lines": [
         {
          "who": "diego",
-         "line": "Camera on, at last. I did so enjoy your audition. The November wind. The keys."
+         "line": "Camera on, at last.",
+         "pre": 0.5
+        },
+        {
+         "who": "diego",
+         "line": "I did so enjoy your audition. The shiver. The keys.",
+         "how": "smug"
         },
         {
          "who": "player",
@@ -4095,15 +4540,26 @@
         },
         {
          "who": "diego",
-         "line": "I am always the client. Ten years as the face of DV. The debt forgiven. Jay freed. Tonight."
+         "line": "I'm always the client.",
+         "pre": 0.4
+        },
+        {
+         "who": "diego",
+         "line": "Ten years as the face of DV. The debt forgiven. Jay off my boat tonight."
         },
         {
          "who": "simone",
-         "line": "It's a very good offer. I hate that it's a very good offer."
+         "line": "It's a good offer.",
+         "pre": 0.6,
+         "how": "deadpan"
+        },
+        {
+         "who": "simone",
+         "line": "I hate that it's a good offer."
         },
         {
          "who": "bernie",
-         "line": "It's a great offer. Sweetheart, it's... is he a criminal? He seems like a criminal."
+         "line": "It's a great offer! It's... wait. Is he a criminal? He seems like a criminal."
         },
         {
          "do": "share",
@@ -4120,19 +4576,27 @@
         },
         {
          "who": "player",
-         "line": "\"Wardrobe: as auditioned.\""
+         "line": "\"Wardrobe: as auditioned.\"",
+         "how": "deadpan",
+         "pre": 0.6
         },
         {
          "who": "diego",
-         "line": "The leopard sells, leopard. I only know what sells."
+         "line": "The leopard sells. I only know what sells."
         },
         {
          "who": "player",
-         "line": "You set Jay up. Forty thousand on a duck that sinks. To get to me."
+         "line": "You set Jay up. Forty thousand on a duck that sinks. To get to me.",
+         "pre": 0.6
         },
         {
          "who": "diego",
-         "line": "I set nothing up. Jay walked onto my boat. Jay always walks onto the boat.",
+         "line": "I set nothing up. Jay walked onto my boat."
+        },
+        {
+         "who": "diego",
+         "line": "Jay always walks onto the boat.",
+         "pre": 0.6,
          "how": "smug"
         },
         {
@@ -4154,7 +4618,7 @@
         },
         {
          "text": "Sign it \"Not Today\"",
-         "reply": "Signed. N-O-T, T-O-D-A-Y. Read it slowly."
+         "reply": "Signed. Not. Today. Read it slowly."
         }
        ]
       },
@@ -4198,20 +4662,32 @@
         },
         {
          "who": "diego",
-         "line": "Ah. A no. I adore a no. It means we keep talking."
+         "line": "Ah. A no.",
+         "pre": 1
+        },
+        {
+         "who": "diego",
+         "line": "I adore a no. It means we keep talking.",
+         "how": "smug"
         },
         {
          "who": "simone",
-         "line": "For the record, that was the best take of the night.",
+         "line": "For the record?",
+         "pre": 0.5
+        },
+        {
+         "who": "simone",
+         "line": "That was the best take of the night.",
          "how": "deadpan"
         },
         {
          "who": "diego",
-         "line": "Brick is beside you, leopard. He will apologise first. He always does."
+         "line": "Brick is right behind you, Mandi. He'll apologise first. He always does."
         },
         {
          "who": "player",
-         "line": "Tell him I accept."
+         "line": "...Tell him I accept.",
+         "pre": 0.6
         }
        ]
       },
@@ -4253,26 +4729,31 @@
          "move": "push",
          "amount": 0.15,
          "fov": 55,
-         "dur": 4,
+         "dur": 4.5,
          "lines": [
           {
            "who": "brick",
-           "text": "Hello, Mandi. Sorry about this. I really am."
+           "text": "Hi, Mandi. Sorry about this. I really am."
           },
           {
            "who": "mandi",
-           "text": "Are you holding knitting?"
+           "text": "Are you holding knitting?",
+           "pre": 0.6
           }
          ]
         },
         {
          "frame": "close",
          "on": "brick",
-         "dur": 4,
+         "dur": 5.5,
          "lines": [
           {
            "who": "brick",
-           "text": "It's the scarf. For my mother. Would you hold it? I don't want it to get punched."
+           "text": "It's the scarf. For my mother."
+          },
+          {
+           "who": "brick",
+           "text": "Would you hold it? I don't want it to get punched."
           },
           {
            "who": "mandi",
@@ -4285,11 +4766,12 @@
          "frame": "ots",
          "on": "player",
          "at": "brick",
-         "dur": 3.5,
+         "dur": 5,
          "lines": [
           {
            "who": "brick",
-           "text": "That's fair. I'll put it on the bench."
+           "text": "...That's fair. I'll put it on the bench.",
+           "pre": 0.6
           },
           {
            "who": "mandi",
@@ -4297,7 +4779,8 @@
           },
           {
            "who": "brick",
-           "text": "Okay. Ready when you are."
+           "text": "Okay. Ready when you are.",
+           "pre": 0.5
           }
          ]
         },
@@ -4339,14 +4822,14 @@
          "type": "say",
          "at": 4,
          "who": "brick",
-         "text": "Sorry. Sorry. That one was mostly the wind.",
+         "text": "Sorry! Sorry. That one was mostly the wind.",
          "wait": false
         },
         {
          "type": "say",
          "at": 12,
          "who": "mandi",
-         "text": "You are very hard to dislike.",
+         "text": "You are very hard to hate, you know that?",
          "wait": false
         },
         {
@@ -4360,28 +4843,42 @@
          "type": "say",
          "at": 28,
          "who": "mandi",
-         "text": "The red hat again? Do you guys only own one hat each?",
+         "text": "The red hat again? Do you guys only own one hat?",
          "wait": false
         },
         {
          "type": "say",
          "at": 38,
          "who": "brick",
-         "text": "Please mind the scarf. Please mind the scarf.",
-         "wait": false
+         "text": "Please mind the scarf! Please mind the scarf!",
+         "wait": false,
+         "how": "shout"
         }
        ]
       },
       {
        "type": "say",
        "who": "brick",
-       "text": "Ow. Good. Mr. Vale is at the stadium lot, with the limo. Jay's washing it. I didn't tell you.",
-       "wait": true
+       "text": "Ow. Okay. Good.",
+       "pre": 0.5
+      },
+      {
+       "type": "say",
+       "who": "brick",
+       "text": "Mr. Vale's at the stadium lot. Jay's washing his limo.",
+       "pre": 0.4
+      },
+      {
+       "type": "say",
+       "who": "brick",
+       "text": "...I didn't tell you.",
+       "wait": true,
+       "pre": 0.8
       },
       {
        "type": "dm",
        "from": "kiki",
-       "text": "Girl I clipped the tear-up from your phone cam. 40K views. FORTY K. The comments want a name for the leopard",
+       "text": "girl I clipped the tear-up from your phone cam. 40K views. FORTY K. the comments want a name for the leopard",
        "secs": 7
       }
      ],
@@ -4449,15 +4946,16 @@
          "lines": [
           {
            "who": "kiki",
-           "text": "Okay, my cousin is at the stadium. He says the limo is going there. He says Jay is wearing yellow rubber gloves."
+           "text": "Okay. My cousin's at the stadium. He says the limo's headed there. He says Jay's wearing yellow rubber gloves."
           },
           {
            "who": "mandi",
-           "text": "Gloves."
+           "text": "Gloves.",
+           "how": "deadpan"
           },
           {
            "who": "kiki",
-           "text": "Yellow gloves, girl. Up to the elbow. Bring your phone up, I'm begging you."
+           "text": "Yellow gloves. Up to the elbow. Girl, if you get a picture, I'm begging you."
           },
           {
            "who": "mandi",
@@ -4465,7 +4963,7 @@
           },
           {
            "who": "kiki",
-           "text": "He's in every crew. He's a temp. He did a wedding on Thursday."
+           "text": "He's in every crew. He's a temp. He did a wedding Thursday."
           },
           {
            "who": "mandi",
@@ -4473,23 +4971,32 @@
           },
           {
            "who": "kiki",
-           "text": "Two deckhands, red hat and blue hat. Red is still sore about you. Blue has a whistle."
-          },
-          {
-           "who": "mandi",
-           "text": "We met. He uses it a lot."
+           "text": "Two deckhands. Red hat, blue hat. Red's still sore about you."
           },
           {
            "who": "kiki",
-           "text": "And Diego is not in the limo. Diego is on the boat, watching the race set up."
+           "text": "Blue has a whistle.",
+           "pre": 0.4
           },
           {
            "who": "mandi",
-           "text": "So it is just Jay and a sponge."
+           "text": "We've met. He likes the whistle."
           },
           {
            "who": "kiki",
-           "text": "Jay and a sponge and the gloves. Hold on, hold on, the stream is asking if you two are getting back together."
+           "text": "And Diego's not in the limo. He's on the boat, setting up the race."
+          },
+          {
+           "who": "mandi",
+           "text": "So it's just Jay and a sponge."
+          },
+          {
+           "who": "kiki",
+           "text": "Jay and a sponge and the gloves."
+          },
+          {
+           "who": "kiki",
+           "text": "Hold on, hold on, the stream's asking if you two are getting back together."
           },
           {
            "who": "mandi",
@@ -4497,14 +5004,23 @@
           },
           {
            "who": "kiki",
-           "text": "They don't believe you. Ninety percent don't believe you."
+           "text": "They don't believe you. Ninety percent don't believe you.",
+           "pre": 0.6
           }
          ],
          "extra": [
           [
            {
             "who": "kiki",
-            "text": "Can I say something? Last year, when he left. You were sad for like a month."
+            "text": "Can I say something? Last year. When he left."
+           },
+           {
+            "who": "mandi",
+            "text": "Kiki."
+           },
+           {
+            "who": "kiki",
+            "text": "You were sad for like a month."
            },
            {
             "who": "mandi",
@@ -4522,29 +5038,29 @@
           [
            {
             "who": "kiki",
-            "text": "What are you going to say to him?"
+            "text": "What are you gonna say to him?"
            },
            {
             "who": "mandi",
-            "text": "Hold this."
+            "text": "I don't know.",
+            "pre": 0.9,
+            "how": "hushed"
            },
            {
             "who": "kiki",
-            "text": "Hold what?"
-           },
-           {
-            "who": "mandi",
-            "text": "You'll see."
+            "text": "...Girl.",
+            "pre": 0.6,
+            "how": "warm"
            }
           ],
           [
            {
             "who": "kiki",
-            "text": "The limo has a tiny flag on the hood. Who has a flag? Is it a country?"
+            "text": "The limo has a little flag on the hood. Who has a flag? Is it a country?"
            },
            {
             "who": "mandi",
-            "text": "It's a duck, Kiki. It's a flag of a duck."
+            "text": "It's a duck, Kiki. It's a duck flag."
            }
           ],
           [
@@ -4562,31 +5078,29 @@
            },
            {
             "who": "mandi",
-            "text": "It was cold in June, Kiki."
+            "text": "It was cold in June.",
+            "pre": 0.5
            }
           ],
           [
            {
             "who": "kiki",
-            "text": "My cousin says Jay waxed the limo twice. He says it's the best it's ever looked."
+            "text": "My cousin says Jay waxed the limo twice. Best it's ever looked."
            },
            {
             "who": "mandi",
-            "text": "He was always good at the wrong things."
+            "text": "He was always good at the wrong things.",
+            "pre": 0.5
            },
            {
             "who": "kiki",
-            "text": "Girl, that is the saddest compliment."
-           },
-           {
-            "who": "mandi",
-            "text": "It's the only kind he gets."
+            "text": "That's the saddest compliment I ever heard."
            }
           ],
           [
            {
             "who": "kiki",
-            "text": "Okay. Where are you taking him after?"
+            "text": "Where are you taking him after?"
            },
            {
             "who": "mandi",
@@ -4602,13 +5116,13 @@
            },
            {
             "who": "kiki",
-            "text": "Fair."
+            "text": "...Fair."
            }
           ],
           [
            {
             "who": "kiki",
-            "text": "Okay, real talk. Are you going to cry when you see him?"
+            "text": "Are you gonna cry when you see him?"
            },
            {
             "who": "mandi",
@@ -4616,7 +5130,7 @@
            },
            {
             "who": "kiki",
-            "text": "Okay. I am. I'm going to cry on stream."
+            "text": "Okay. I am. I'm gonna cry on stream."
            }
           ],
           [
@@ -4642,18 +5156,23 @@
          "wrap": [
           {
            "who": "kiki",
-           "text": "It's parking. Okay. Okay. Go get your man. Your ex man. Go get him and then leave him."
+           "text": "It's parking. Okay. Okay. Go get your man."
+          },
+          {
+           "who": "kiki",
+           "text": "Your ex-man. Go get him, and then leave him.",
+           "pre": 0.4
           }
          ],
          "react": {
           "tooClose": [
            {
             "who": "kiki",
-            "text": "Too close, girl, a white limo has mirrors too!"
+            "text": "Too close, girl! Limos have mirrors too!"
            },
            {
             "who": "kiki",
-            "text": "Back off, you are in his rear-view."
+            "text": "Back off, you're in his rear-view."
            }
           ],
           "lost": [
@@ -4663,7 +5182,7 @@
            },
            {
             "who": "kiki",
-            "text": "Where'd it go? It's a white limo, how do you lose a white limo?"
+            "text": "Where'd it go? It's a white limo! How do you lose a white limo?"
            }
           ]
          }
@@ -4731,7 +5250,7 @@
          "type": "say",
          "at": 3,
          "who": "mandi",
-         "text": "Slides on asphalt. Very quiet. Very fashion.",
+         "text": "Slides on asphalt. Very quiet.",
          "wait": false,
          "how": "hushed"
         },
@@ -4747,7 +5266,7 @@
          "type": "say",
          "at": 18,
          "who": "mandi",
-         "text": "He is talking to the car.",
+         "text": "...He's talking to the car.",
          "wait": false,
          "how": "hushed"
         }
@@ -4819,7 +5338,7 @@
          "at": "player",
          "move": "push",
          "amount": 0.1,
-         "dur": 4.5,
+         "dur": 5.5,
          "lines": [
           {
            "who": "jay",
@@ -4829,20 +5348,20 @@
           {
            "who": "mandi",
            "text": "Jay.",
-           "pre": 0.6
+           "pre": 1.1
           }
          ]
         },
         {
          "frame": "react",
          "on": "jay",
-         "dur": 1.1
+         "dur": 1.6
         },
         {
          "frame": "ots",
          "on": "player",
          "at": "jay",
-         "dur": 4.5,
+         "dur": 5,
          "lines": [
           {
            "who": "jay",
@@ -4851,7 +5370,8 @@
           },
           {
            "who": "jay",
-           "text": "You came. You're in the bikini. You came in the bikini."
+           "text": "You came. You're... you came in the bikini.",
+           "pre": 0.6
           }
          ]
         },
@@ -4860,22 +5380,23 @@
          "on": "player",
          "dur": 3.5,
          "say": "mandi",
-         "line": "I came from an audition, Jay. You called during my audition."
+         "line": "You texted me in the middle of my audition.",
+         "pre": 0.4
         },
         {
          "frame": "ots",
          "on": "jay",
          "at": "player",
-         "dur": 4.5,
+         "dur": 5,
          "lines": [
           {
            "who": "jay",
-           "text": "I didn't call. I texted. Calling felt like a lot."
+           "text": "I didn't want to call. Calling felt like a lot."
           },
           {
            "who": "mandi",
            "text": "Are you hurt?",
-           "pre": 0.7,
+           "pre": 0.9,
            "how": "warm"
           }
          ]
@@ -4883,7 +5404,7 @@
         {
          "frame": "close",
          "on": "jay",
-         "dur": 4,
+         "dur": 5,
          "lines": [
           {
            "who": "jay",
@@ -4891,8 +5412,8 @@
           },
           {
            "who": "jay",
-           "text": "I'm really sorry, Mandi. Not the bet sorry. The other one.",
-           "pre": 0.6,
+           "text": "I'm sorry, Mandi.",
+           "pre": 1,
            "how": "sad"
           }
          ]
@@ -4900,7 +5421,20 @@
         {
          "frame": "push",
          "on": "player",
-         "dur": 2.2
+         "dur": 3.2,
+         "say": "mandi",
+         "line": "Which one?",
+         "pre": 1.2,
+         "how": "hushed"
+        },
+        {
+         "frame": "close",
+         "on": "jay",
+         "dur": 4,
+         "say": "jay",
+         "line": "Not the bet sorry. The other one.",
+         "pre": 0.7,
+         "how": "hushed"
         },
         {
          "props": [
@@ -4912,7 +5446,7 @@
          "frame": "two",
          "on": "player",
          "at": "jay",
-         "dur": 3.5,
+         "dur": 4.5,
          "act": [
           {
            "who": "player",
@@ -4925,6 +5459,7 @@
          ],
          "say": "mandi",
          "line": "I know.",
+         "pre": 1,
          "how": "warm"
         }
        ]
@@ -4937,7 +5472,7 @@
          "frame": "two",
          "on": "jay",
          "at": "player",
-         "dur": 4,
+         "dur": 5,
          "act": [
           {
            "who": "jay",
@@ -4947,7 +5482,8 @@
          "lines": [
           {
            "who": "mandi",
-           "text": "Okay. That is enough of that."
+           "text": "Okay. That's enough of that.",
+           "pre": 0.5
           },
           {
            "who": "jay",
@@ -4955,6 +5491,15 @@
            "how": "tease"
           }
          ]
+        },
+        {
+         "frame": "close",
+         "on": "player",
+         "dur": 2.5,
+         "say": "mandi",
+         "line": "Even money?",
+         "pre": 0.7,
+         "how": "deadpan"
         },
         {
          "props": [
@@ -4990,26 +5535,28 @@
          "lines": [
           {
            "who": "jay",
-           "text": "...It's wet."
+           "text": "...It's wet.",
+           "pre": 0.5
           },
           {
            "who": "mandi",
-           "text": "It's your sponge, Jay. Where are the deckhands?"
+           "text": "It's your sponge."
           }
          ]
         },
         {
          "frame": "close",
          "on": "jay",
-         "dur": 4,
+         "dur": 4.5,
          "lines": [
           {
            "who": "jay",
-           "text": "Asleep in the limo. I gave them the good towels."
+           "text": "The deckhands are asleep in the limo. I gave them the good towels."
           },
           {
            "who": "mandi",
-           "text": "Get in the car."
+           "text": "Get in the car.",
+           "pre": 0.4
           }
          ]
         }
@@ -5041,26 +5588,34 @@
          "type": "say",
          "at": 3,
          "who": "jay",
-         "text": "They woke up. I knew the towels were too good. Is that my jacket?",
+         "text": "They woke up. I knew the towels were too nice.",
+         "wait": false,
+         "how": "scared"
+        },
+        {
+         "type": "say",
+         "at": 7,
+         "who": "jay",
+         "text": "...Is that my jacket?",
          "wait": false
         },
         {
          "type": "say",
-         "at": 8,
+         "at": 9,
          "who": "mandi",
          "text": "No.",
          "wait": false
         },
         {
          "type": "say",
-         "at": 11,
+         "at": 12,
          "who": "jay",
-         "text": "It is. That's my jacket, on the seat.",
+         "text": "That's my jacket. On the seat.",
          "wait": false
         },
         {
          "type": "say",
-         "at": 14,
+         "at": 15,
          "who": "mandi",
          "text": "It's mine now.",
          "wait": false
@@ -5070,22 +5625,32 @@
          "who": "kiki",
          "auto": true,
          "inCar": true,
-         "at": 18,
+         "at": 19,
          "video": {
           "office": "greenroom"
          },
          "lines": [
           {
            "who": "kiki",
-           "text": "Is that him? Hold on, hold on. Jay. You owe me a full set."
+           "text": "Is that him? Hold on, hold on. Jay. Jay! You owe me a full set."
           },
           {
            "who": "jay",
-           "text": "Hi, Kiki. Hi, comments. Mandi. I mean it. I am really, truly, all the way sorry."
+           "text": "Hi, Kiki. Hi, comments."
+          },
+          {
+           "who": "jay",
+           "text": "Mandi. I mean it. I'm really, really sorry.",
+           "pre": 0.5
           },
           {
            "who": "mandi",
-           "text": "I am mad at you, Jay. I can be mad and drive."
+           "text": "I'm mad at you, Jay."
+          },
+          {
+           "who": "mandi",
+           "text": "I can be mad and drive.",
+           "pre": 0.4
           },
           {
            "who": "kiki",
@@ -5093,11 +5658,12 @@
           },
           {
            "who": "jay",
-           "text": "He loved me. I paid for lunch once."
+           "text": "He liked me. I bought him lunch."
           },
           {
            "who": "jay",
-           "text": "So, real quick. Can I bet on you? Tonight? I've got a really good feeling about you."
+           "text": "So, real quick. Can I bet on you? Tonight? I've got a really good feeling about you.",
+           "pre": 0.6
           },
           {
            "who": "mandi",
@@ -5111,7 +5677,8 @@
           },
           {
            "who": "jay",
-           "text": "...That's fair. That's a fair room."
+           "text": "...That's fair. That's a fair room.",
+           "pre": 0.6
           }
          ],
          "extra": [
@@ -5122,7 +5689,7 @@
            },
            {
             "who": "jay",
-            "text": "Who is Gloria?"
+            "text": "Who's Gloria?"
            },
            {
             "who": "mandi",
@@ -5130,7 +5697,7 @@
            },
            {
             "who": "jay",
-            "text": "Oh. She rounds."
+            "text": "Oh. The one who rounds."
            }
           ]
          ],
@@ -5153,13 +5720,14 @@
        "who": "jay",
        "text": "Thanks for coming to get me.",
        "how": "warm",
-       "pre": 0.6
+       "pre": 0.8
       },
       {
        "type": "say",
        "who": "mandi",
        "text": "Don't make it weird, Jay.",
-       "wait": true
+       "wait": true,
+       "pre": 0.8
       }
      ],
      "medals": {
@@ -5247,7 +5815,12 @@
        "lines": [
         {
          "who": "gloria",
-         "line": "Jay is off the boat. The ledger is yours. Here is what it proves."
+         "line": "Jay's off the boat. So. The ledger."
+        },
+        {
+         "who": "gloria",
+         "line": "Here's what it proves.",
+         "pre": 0.5
         },
         {
          "do": "share",
@@ -5263,32 +5836,50 @@
         },
         {
          "who": "kiki",
-         "line": "And I stream the race. Live. With the ledger on screen. Forty thousand people already follow the leopard."
+         "line": "And I stream the race. Live. With the ledger up on screen."
+        },
+        {
+         "who": "kiki",
+         "line": "Forty thousand people already follow the leopard.",
+         "pre": 0.3
         },
         {
          "who": "player",
-         "line": "So everybody sees it's rigged while it's rigged."
+         "line": "So everybody sees it's rigged. While it's rigged."
         },
         {
          "who": "jay",
-         "line": "What if seven wins, though?"
-        },
-        {
-         "who": "gloria",
-         "line": "Seven cannot win. Seven has a keel."
-        },
-        {
-         "who": "jay",
-         "line": "One seven can't. But we've got a duffel full of ducks. How many sevens?"
-        },
-        {
-         "who": "gloria",
-         "line": "...Nine hundred and eighty. Every spare seven he owns.",
+         "line": "Okay, but... what if seven wins?",
+         "how": "hesitant",
          "pre": 0.5
         },
         {
+         "who": "gloria",
+         "line": "Seven can't win. Seven has a keel."
+        },
+        {
+         "who": "jay",
+         "line": "One seven can't. But we've got a whole bag of them. How many sevens, Gloria?"
+        },
+        {
+         "who": "gloria",
+         "line": "...Nine hundred and eighty.",
+         "pre": 1.2
+        },
+        {
+         "who": "gloria",
+         "line": "Every spare seven he owns.",
+         "pre": 0.4
+        },
+        {
          "who": "player",
-         "line": "Jay. That is the first good bet you have ever made."
+         "line": "Jay.",
+         "pre": 0.6
+        },
+        {
+         "who": "player",
+         "line": "That's the first good bet you've ever made.",
+         "how": "warm"
         },
         {
          "who": "jay",
@@ -5304,7 +5895,7 @@
         },
         {
          "who": "player",
-         "line": "Kiki, you're in the minivan, to the Riverwalk. I'm right behind you. Then the ducks go in upstream."
+         "line": "Kiki, you lead, in the minivan. I'm right behind you. Then the ducks go in upstream."
         },
         {
          "who": "gloria",
@@ -5343,7 +5934,7 @@
          "lines": [
           {
            "who": "kiki",
-           "text": "The rig is on the roof. Do not let anyone tap me, girl, that rig was a birthday present."
+           "text": "The rig's on the roof. Nobody taps me, girl. That rig was a birthday present."
           },
           {
            "who": "jay",
@@ -5359,7 +5950,12 @@
           },
           {
            "who": "kiki",
-           "text": "Twelve thousand and climbing. They're voting on your name. Leopard is winning. Mandi is second."
+           "text": "Twelve thousand. And climbing. They're voting on your name."
+          },
+          {
+           "who": "kiki",
+           "text": "Leopard's winning. Mandi's second.",
+           "pre": 0.4
           },
           {
            "who": "jay",
@@ -5375,7 +5971,8 @@
           },
           {
            "who": "jay",
-           "text": "Mandi. While we drive. About the jacket."
+           "text": "Mandi. While we're driving. About the jacket.",
+           "pre": 0.8
           },
           {
            "who": "mandi",
@@ -5383,7 +5980,13 @@
           },
           {
            "who": "jay",
-           "text": "Okay. Later. I'll put it on the calendar. I'm still on your calendar.",
+           "text": "Okay. Later. I'll put it on the calendar.",
+           "how": "hesitant"
+          },
+          {
+           "who": "jay",
+           "text": "I'm still on your calendar, you know.",
+           "pre": 0.6,
            "how": "hesitant"
           }
          ],
@@ -5391,7 +5994,7 @@
           [
            {
             "who": "kiki",
-            "text": "Diego just commented. On my stream. He said \"Regards.\""
+            "text": "Diego just commented on my stream. He said \"Regards.\""
            },
            {
             "who": "mandi",
@@ -5419,11 +6022,11 @@
           [
            {
             "who": "kiki",
-            "text": "Okay, the comments want to know if Jay is cute."
+            "text": "Okay, the comments want to know if Jay's cute."
            },
            {
             "who": "mandi",
-            "text": "Tell them he is a liability."
+            "text": "Tell them he's a liability."
            },
            {
             "who": "jay",
@@ -5437,7 +6040,7 @@
           [
            {
             "who": "kiki",
-            "text": "My cousin's on the boat. He says Diego changed suits. Same suit, but whiter."
+            "text": "My cousin's on the boat. Diego changed suits. Same suit. Whiter."
            },
            {
             "who": "jay",
@@ -5448,7 +6051,7 @@
          "wrap": [
           {
            "who": "kiki",
-           "text": "Riverwalk! I'm setting up. Go drop the ducks upstream, by Michigan!"
+           "text": "Riverwalk! I'm setting up. Go dump the ducks upstream, by Michigan!"
           }
          ],
          "react": {
@@ -5494,14 +6097,14 @@
          "type": "say",
          "at": 3,
          "who": "jay",
-         "text": "Upstream. Okay. Which way is upstream? Rivers don't have signs.",
+         "text": "Upstream. Okay. Which way's upstream? Rivers don't have signs.",
          "wait": false
         },
         {
          "type": "say",
          "at": 8,
          "who": "mandi",
-         "text": "This river runs backwards, Jay. Upstream is the lake.",
+         "text": "This river runs backwards, Jay. Upstream's the lake.",
          "wait": false
         },
         {
@@ -5515,7 +6118,7 @@
          "type": "say",
          "at": 18,
          "who": "mandi",
-         "text": "Chicago. In 1900. Hold the duffel.",
+         "text": "Chicago. Like a hundred years ago. Carry the bag.",
          "wait": false
         },
         {
@@ -5578,11 +6181,14 @@
           {
            "who": "jay",
            "text": "Look at them go.",
-           "how": "warm"
+           "how": "warm",
+           "pre": 0.8
           },
           {
            "who": "mandi",
-           "text": "All of them sevens."
+           "text": "Go, Quackson.",
+           "pre": 1,
+           "how": "hushed"
           }
          ]
         },
@@ -5660,8 +6266,9 @@
          "type": "say",
          "at": 5,
          "who": "mandi",
-         "text": "You will not hold my jacket.",
-         "wait": false
+         "text": "You will not hold my jacket!",
+         "wait": false,
+         "how": "shout"
         },
         {
          "type": "say",
@@ -5674,29 +6281,46 @@
          "type": "say",
          "at": 26,
          "who": "mandi",
-         "text": "Third time tonight, Red. Get a new job.",
-         "wait": false
+         "text": "Third time tonight, Red! Get a new job!",
+         "wait": false,
+         "how": "angry"
         },
         {
          "type": "say",
          "at": 36,
          "who": "jay",
          "text": "They're passing the finish! The sevens are passing the finish!",
-         "wait": false
+         "wait": false,
+         "how": "shout"
         }
        ]
       },
       {
        "type": "say",
        "who": "kiki",
-       "text": "Girl. The sevens won. A thousand sevens won. The bettors are swimming after them.",
-       "wait": true
+       "text": "Girl... they won. All the sevens won.",
+       "wait": true,
+       "pre": 0.6
+      },
+      {
+       "type": "say",
+       "who": "kiki",
+       "text": "People are jumping in the river after them. I can't. I can't.",
+       "how": "tease"
       },
       {
        "type": "say",
        "who": "jay",
-       "text": "Mandi. Your duck won. Our duck. Your duck.",
-       "how": "warm"
+       "text": "Mandi. Your duck won.",
+       "how": "warm",
+       "pre": 0.6
+      },
+      {
+       "type": "say",
+       "who": "jay",
+       "text": "...Our duck. Your duck.",
+       "how": "warm",
+       "pre": 0.5
       }
      ],
      "medals": {
@@ -5765,8 +6389,9 @@
          "type": "say",
          "at": 2.6,
          "who": "jay",
-         "text": "Mandi. Mandi, the bridge is going up. The bridge is going up!",
-         "wait": false
+         "text": "Mandi. Mandi! The bridge is going up! The bridge is going up!",
+         "wait": false,
+         "how": "scared"
         },
         {
          "type": "say",
@@ -5809,7 +6434,7 @@
          "lines": [
           {
            "who": "diego",
-           "text": "Brava. Truly. A thousand sevens. I could not have staged it better."
+           "text": "Brava. Truly. A thousand sevens. I couldn't have staged it better myself."
           },
           {
            "who": "mandi",
@@ -5817,7 +6442,12 @@
           },
           {
            "who": "diego",
-           "text": "I'm relocating, with the night's take, which is still technically mine. The bridges go up at eleven for the boats."
+           "text": "Relocating. With the night's take, which is still, technically, mine."
+          },
+          {
+           "who": "diego",
+           "text": "The bridges go up at eleven. For the boats.",
+           "pre": 0.5
           },
           {
            "who": "jay",
@@ -5825,25 +6455,38 @@
           },
           {
            "who": "diego",
-           "text": "It is a duck, Jay. It is a heraldic duck.",
+           "text": "It's a duck, Jay. It's a heraldic duck.",
            "how": "deadpan"
           },
           {
            "who": "mandi",
-           "text": "Why me, Diego? Out of every face in this city."
-          },
-          {
-           "who": "diego",
-           "text": "Because you shivered. Nobody shivers. You were the only true thing on that call.",
-           "pre": 0.6
+           "text": "Why me, Diego?",
+           "pre": 0.9
           },
           {
            "who": "mandi",
-           "text": "That's the nicest thing a kidnapper has ever said to me."
+           "text": "Out of every face in this city. Why me?",
+           "pre": 0.4
           },
           {
            "who": "diego",
-           "text": "By the time the bridge comes down, I am a rumour. Regards to the leopard."
+           "text": "Because you shivered.",
+           "pre": 1.2
+          },
+          {
+           "who": "diego",
+           "text": "Nobody shivers. You were the only true thing on that call.",
+           "pre": 0.5,
+           "how": "warm"
+          },
+          {
+           "who": "mandi",
+           "text": "...That's the nicest thing a kidnapper's ever said to me.",
+           "pre": 0.9
+          },
+          {
+           "who": "diego",
+           "text": "By the time that bridge comes down, I'm a rumour. Regards, leopard."
           }
          ],
          "react": {
@@ -5881,7 +6524,8 @@
          "at": 47,
          "who": "jay",
          "text": "I'm holding the sponge!",
-         "wait": false
+         "wait": false,
+         "how": "shout"
         }
        ]
       },
@@ -5927,10 +6571,11 @@
          "frame": "two",
          "on": "diego",
          "at": "player",
-         "dur": 3.5,
+         "dur": 4,
          "say": "diego",
-         "line": "Leopard. You jumped a bridge. In slides.",
-         "how": "smug"
+         "line": "You jumped a bridge. In slides.",
+         "how": "smug",
+         "pre": 0.6
         },
         {
          "frame": "ots",
@@ -5953,22 +6598,26 @@
          "on": "player",
          "dur": 3,
          "say": "mandi",
-         "line": "In ducks.",
-         "how": "deadpan"
+         "line": "Ducks.",
+         "how": "deadpan",
+         "pre": 0.7
         },
         {
          "frame": "two",
          "on": "diego",
          "at": "player",
-         "dur": 4,
+         "dur": 5,
          "lines": [
           {
            "who": "diego",
-           "text": "Gentlemen. The leopard would like to dance."
+           "text": "Gentlemen.",
+           "pre": 0.6
           },
           {
            "who": "jay",
-           "text": "Oh no. Not Red again."
+           "text": "Oh, no. Not Red again.",
+           "overlap": true,
+           "how": "scared"
           }
          ]
         }
@@ -6006,7 +6655,7 @@
          "type": "say",
          "at": 22,
          "who": "diego",
-         "text": "Twelve years I have paid these men. Twelve.",
+         "text": "Twelve years I've paid these men. Twelve.",
          "wait": false,
          "how": "deadpan"
         }
@@ -6019,24 +6668,26 @@
         {
          "frame": "close",
          "on": "diego",
-         "dur": 4,
+         "dur": 5,
          "say": "diego",
-         "line": "I have never thrown a punch. I would like you to know I am about to.",
-         "how": "deadpan"
+         "line": "I've never thrown a punch in my life. I'd like you to know I'm about to.",
+         "how": "deadpan",
+         "pre": 0.5
         },
         {
          "frame": "ots",
          "on": "diego",
          "at": "player",
-         "dur": 3.5,
+         "dur": 4,
          "lines": [
           {
            "who": "mandi",
-           "text": "Take the jacket off, Diego. It is white."
+           "text": "Want to take the jacket off first? It's white."
           },
           {
            "who": "diego",
-           "text": "It is always white."
+           "text": "It's always white.",
+           "pre": 0.6
           }
          ]
         }
@@ -6082,8 +6733,9 @@
          "type": "say",
          "at": 24,
          "who": "mandi",
-         "text": "You set the price on my face.",
-         "wait": false
+         "text": "You put a price on my face!",
+         "wait": false,
+         "how": "angry"
         },
         {
          "type": "say",
@@ -6112,12 +6764,13 @@
          "lines": [
           {
            "who": "diego",
-           "text": "My loafers. These are Italian.",
+           "text": "My loafers! These are Italian!",
            "how": "scared"
           },
           {
            "who": "mandi",
-           "text": "Then they can swim."
+           "text": "Then they can swim.",
+           "pre": 0.4
           }
          ]
         },
@@ -6133,16 +6786,27 @@
          "frame": "two",
          "on": "jay",
          "at": "player",
-         "dur": 4.5,
+         "dur": 6,
          "lines": [
           {
            "who": "jay",
-           "text": "He's fine. He's floating. Everything in there floats."
+           "text": "Is he okay?",
+           "pre": 0.5
+          },
+          {
+           "who": "mandi",
+           "text": "He's floating.",
+           "pre": 0.6
+          },
+          {
+           "who": "jay",
+           "text": "Everything in there floats."
           },
           {
            "who": "mandi",
            "text": "Except number seven.",
-           "how": "deadpan"
+           "how": "deadpan",
+           "pre": 0.6
           }
          ]
         }
@@ -6195,20 +6859,32 @@
        "lines": [
         {
          "who": "simone",
-         "line": "The new client watched Kiki's stream. All of it. You're the face. In the leopard."
-        },
-        {
-         "who": "player",
-         "line": "...I got it?"
+         "line": "The new client watched Kiki's stream. All of it."
         },
         {
          "who": "simone",
-         "line": "You got it. Try to forget your keys more often.",
+         "line": "You're the face. In the leopard.",
+         "pre": 0.5
+        },
+        {
+         "who": "player",
+         "line": "...I got it?",
+         "pre": 0.9,
+         "how": "hushed"
+        },
+        {
+         "who": "simone",
+         "line": "You got it.",
+         "pre": 0.5
+        },
+        {
+         "who": "simone",
+         "line": "Try to forget your keys more often.",
          "how": "warm"
         },
         {
          "who": "bernie",
-         "line": "Can you hear me? Can you hear me? I can hear me! Sweetheart, you're the face!",
+         "line": "Can you hear me? I can hear me! Sweetheart, you're the face!",
          "how": "shout"
         },
         {
@@ -6242,8 +6918,14 @@
         },
         {
          "who": "player",
-         "line": "Thank you. All of you. I mean it.",
-         "pre": 0.6,
+         "line": "Thank you. All of you.",
+         "pre": 0.9,
+         "how": "warm"
+        },
+        {
+         "who": "player",
+         "line": "I mean it.",
+         "pre": 0.5,
          "how": "warm"
         },
         {
@@ -6309,42 +6991,57 @@
          "lines": [
           {
            "who": "jay",
-           "text": "Look at it. The whole city, and it's finally quiet."
+           "text": "Look at it. Whole city, and it's finally quiet."
           },
           {
            "who": "mandi",
-           "text": "First time all night."
+           "text": "First time all night.",
+           "pre": 0.7
           }
          ]
         },
         {
          "frame": "close",
          "on": "jay",
-         "dur": 4.5,
+         "dur": 5,
          "lines": [
           {
            "who": "jay",
-           "text": "I got you a coffee. It's from the cart. It's mostly hot."
+           "text": "I got you a coffee. From the cart."
           },
           {
            "who": "mandi",
-           "text": "Thank you."
+           "text": "Is it hot?"
+          },
+          {
+           "who": "jay",
+           "text": "...Mostly.",
+           "pre": 0.5
+          },
+          {
+           "who": "mandi",
+           "text": "Thank you, Jay.",
+           "how": "warm",
+           "pre": 0.5
           }
          ]
         },
         {
          "frame": "close",
          "on": "jay",
-         "dur": 4,
+         "dur": 5,
          "lines": [
           {
            "who": "jay",
            "text": "So...",
-           "how": "hesitant"
+           "how": "hesitant",
+           "pre": 0.8
           },
           {
            "who": "jay",
-           "text": "Are we back?"
+           "text": "Are we back?",
+           "pre": 0.9,
+           "how": "hesitant"
           }
          ]
         },
@@ -6365,30 +7062,32 @@
           "rel": "player"
          },
          "fov": 34,
-         "dur": 5,
+         "dur": 6,
          "say": "mandi",
          "line": "I said I'd get you back. I never said I'd take you back.",
-         "pre": 0.8
+         "pre": 1.4,
+         "how": "warm"
         },
         {
          "frame": "react",
          "on": "jay",
-         "dur": 1.2
+         "dur": 1.6
         },
         {
          "frame": "close",
          "on": "jay",
-         "dur": 4,
+         "dur": 4.5,
          "lines": [
           {
            "who": "jay",
            "text": "That's fair.",
-           "how": "sad"
+           "how": "sad",
+           "pre": 0.4
           },
           {
            "who": "jay",
            "text": "Can I at least have the jacket?",
-           "pre": 0.6
+           "pre": 0.9
           }
          ]
         },
@@ -6406,7 +7105,8 @@
          "dur": 4,
          "say": "mandi",
          "line": "No.",
-         "pre": 0.5
+         "pre": 0.9,
+         "how": "tease"
         },
         {
          "frame": "two",

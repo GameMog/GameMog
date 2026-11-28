@@ -61,10 +61,11 @@ export const castBody = (id: string) => `${MR_DIR}/cast/${id}.glb`;
  * The premium bodies the world is sealed with, by SHA-256: adopting a new build of Mandi or Jay is a change here (the
  * owner's call), never whatever happens to be in the character folder that day. 28 Nov (owner-approved, the story pass's
  * export): Mandi with her holes fixed (Mandi/out/mandi.glb), Jay without the overshirt (Jay/out/jay.glb, jmh-37).
+ * 28 Nov (2), release 2 (owner-approved): Jay jmh-52, his shoulders shaved down to a normal drape (Jay/out/jay.glb); Mandi as she was.
  */
 export const PREMIUM_PIN: Record<string, string> = {
   mandi: '156760365f47c5e3bd889211527e60598bc3fcd12b2060bb49af0aef18241a24',
-  jay: '56ff0cb30be25fd9bc48c0d87d8e30fb7aa6bf99eafd68f1fee03ef4afaa8d25',
+  jay: 'bec733489033f1b26becb62676d221cfde6198ad327031df528ae2ea75390547',
 };
 /**
  * Where a premium body is read from to hash it (never copied here): MR_<ID>_GLB, else the character's own folder
@@ -88,8 +89,8 @@ const BLURB = "Mandi Reyes is one callback from her big break when her ex, Jay, 
  * black off-roader, is adapted from a Sketchfab model credited by its author only (the model's title names a real car,
  * which the game never does); Mog City credits it in game too (its GWAGON_CREDIT).
  */
-export const MR_CREDIT = 'Every person and company in this story is invented. The black off-roader is adapted from a model by DemuriaGT '
-  + "(Sketchfab), CC BY 4.0, modified, with no maker's badges.";
+// (28 Nov: the Kastell is Mog City's own off-roader model now (release r43), not the CC BY Sketchfab look-alike it was)
+export const MR_CREDIT = "Every person and company in this story is invented. The Kastell, the black off-roader, is Mog City's own model, with no maker's badges.";
 
 const sha = (b: Uint8Array | string) => createHash('sha256').update(b).digest('hex');
 const blobUrl = (hash: string, ext: string) => `/storykit/f/${hash}.${ext}`;

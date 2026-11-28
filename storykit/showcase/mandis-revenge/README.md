@@ -43,6 +43,16 @@ node --import ./scripts/ts-resolve.mjs scripts/storykit-showcase-mandi.ts --draf
   Mandi's and Jay's call faces lip-sync with no pack change: their bodies carry the visemes, and Mog City's baked face
   (`wagmi/face-baked.js`) shapes them from the clip's level and the line's words.
 
+- **The dialogue pass** (28 Nov, the owner played and listened: "need to sound like normal human conversations and not
+  robotic LLM sound bites, story needs to feel cinematic not like a chat bot"): every scene rewritten line by line in
+  `gen.mjs`. People interrupt (`cut` on the line cut off, `overlap` on the one that steps on it), stall, trail off,
+  answer a question with a question and leave the thing unsaid. The big beats get silence (`pre`): the ducks, the
+  ledger, the reunion's "Which one?", "Because you shivered", the dawn. Each line's acting note (emotion, pace, emphasis,
+  breaths, and whether the speaker is driving, whispering, shouting or out of breath) is in `Mandi/voice/dlg/direction.json`.
+  The same eight voices were rendered from three delivery registers each (soft, hot, live), designed from the voice's own
+  description and kept only if the clone model's speaker encoder still hears that voice. Before/after excerpts and voiced
+  scene reels are in `Mandi/review/dialogue/`.
+
 ## Where it plays (keys of the town's frame; the real names are never shown)
 
 The district (built first) is the Loop and the river (2.5 km square round the spawn); the town is 4.9 km a side, from
@@ -70,12 +80,14 @@ heading, measured in the engine (r42, production Chicago), not a straight line.
 | north-ave, bridge | `bank212`, `parking73` | Michigan Ave north of the river and the bascule: the run-up, the jump, the boss fight | 0.8 km |
 | dawn, dawn-jay | `restaurant1805` + offsets = anchor `wheel` (foot) | the pier by the wheel at first light (the epilogue's `place` step puts her there); Jay 2.4 m east of her, so over his shoulder the skyline across the harbor is behind her | |
 
-The anchors (`Mandi/review/city2/ANCHORS.md`) are compiled into the `mandi-city` Chicago bundle, which production does
-not run yet; this pack is gated against and pinned to production's. So each anchored place is an `offset` (60 m at most)
-from a key both bundles have, measured in the engine (the key's own lane point and heading) to land on the anchor's
-point within a metre: on the new bundle the L, the wheel and the river wall stand there; on production's the same spot
-is the same street. Once production runs the new bundle and `town.json.gz` is re-pinned, point the aliases' `@` at the
-anchor keys and drop the offsets.
+The anchors (`Mandi/review/city2/ANCHORS.md`) are compiled into the Chicago bundle production runs since release r43
+(`htc-0.15.1-hg1-b60e24988`), but only into its `geodata.json` (the engine's `PKG.places`): its `citypackage.json`,
+which this pack is gated with (`town.json.gz`), has the same 4936 places as 0.15.0 and none of the anchor keys, so the
+gate refuses `"@": "jay-lot"` ("not a place in Chicago"; tried 28 Nov, release 2). So each anchored place stays an
+`offset` (60 m at most) from a key both have, measured in the engine (the key's own lane point and heading) to land on
+the anchor's point within a metre: the L, the wheel and the river wall stand there. Pointing the aliases' `@` at the
+anchor keys waits for a compiler that writes the anchors into `citypackage.json` too (a version bump and a production
+Chicago rebuild), then `town.json.gz` re-pinned and MR_ROUTES re-measured.
 
 Mission 1 is entirely inside the district (the spawn-district rule). None of the places is itself sensitive (the
 gate's rule).
@@ -111,8 +123,9 @@ kidnapping, which left the audition for the drive). The test drive's numbers are
   door: Jay's coupe is the search's own prop (`prop: 'sedan', propColor`), parked at the ring in red on either engine.
 - **The elevated L** over Wabash and Lake St (the studio and Jay's lot are under it; another agent's), **the wheel** on
   the pier, and **Diego going over the rail** (the finisher looks at the water while Jay calls it).
-- **The anchored places** (above) on the `mandi-city` bundle: the offsets land on the anchors' points; switching to the
-  anchor keys themselves waits for that bundle in production (and MR_ROUTES re-measured).
+- **The anchored places** (above): the offsets land on the anchors' points; switching to the anchor keys themselves
+  waits for the anchors in the town's `citypackage.json` (a compiler bump and a production Chicago rebuild), then
+  MR_ROUTES re-measured.
 - **Weather inside a mission** (the dawn after BU-8's rain) and **the time after the credits** (index.js sets midday).
 - **The GPS** still plans U-turns across divided roads and cannot reach the pier's Dock St from the city; the pack routes
   round it (headings, the pier on foot), the router itself is engine work.
