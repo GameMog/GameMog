@@ -2728,10 +2728,17 @@ export const MIGRATIONS = [
     id: '2026-11-28-mandis-revenge-base',
     run: (db, path) => mrSyncBase(db, path),
   },
+  {
+    // (the same hotfix, second half) the play page reads the town lock from meta.storykit.hometown (storyTownOf), not
+    // from meta.storykit.base, so the row's hometown lock is copied from the record too, with the base, while the row
+    // plays the record's world.
+    id: '2026-11-28-mandis-revenge-hometown',
+    run: (db, path) => mrSyncBase(db, path, ['base', 'hometown']),
+  },
 ];
 
 /** (2026-11-28-mandis-revenge-base) the games row's meta.storykit.base = the sealed record's, when it plays that world. */
-export function mrSyncBase(db, path) {
+export function mrSyncBase(db, path, keys = ['base']) {
   const rec = file('mandis-revenge-story.json');
   if (!rec) throw new Error('waiting: deploy/migrations/mandis-revenge-story.json is not in this build');
   const R = JSON.parse(rec.toString('utf8'));
@@ -2741,12 +2748,14 @@ export function mrSyncBase(db, path) {
   const base = R.meta?.storykit?.base;
   if (!base?.hometown) throw new Error('mandis-revenge-story.json names no hometown base');
   if (meta.storykit?.world !== R.world.hash) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${R.world.hash.slice(0, 12)}`;
-  const was = meta.storykit?.base?.cityBuild;
-  if (was === base.cityBuild && meta.storykit?.base?.hometown?.tiles === base.hometown.tiles) return `already there: /g/${g.slug} on ${base.cityBuild}`;
-  const next = { ...meta, storykit: { ...meta.storykit, base } };
+  const was = meta.storykit?.base?.cityBuild, wasLock = meta.storykit?.hometown?.compiler;
+  const same = keys.every((k) => JSON.stringify(meta.storykit?.[k]) === JSON.stringify(R.meta.storykit[k]));
+  if (same) return `already there: /g/${g.slug} on ${base.cityBuild}`;
+  for (const k of keys) if (!R.meta.storykit[k]) throw new Error(`mandis-revenge-story.json names no storykit.${k}`);
+  const next = { ...meta, storykit: { ...meta.storykit, ...Object.fromEntries(keys.map((k) => [k, R.meta.storykit[k]])) } };
   const r = db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify(next), g.id);
   if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
-  return `/g/${g.slug}: town pin ${was} -> ${base.cityBuild}`;
+  return `/g/${g.slug}: town pin ${keys.join('+')}: ${was} / ${wasLock} -> ${base.cityBuild}`;
 }
 
 /**
