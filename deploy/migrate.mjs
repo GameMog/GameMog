@@ -2719,7 +2719,35 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => mrSealRecord(db, path, MR_JAY56_FROM, { only: ['jay'] }),
   },
+  {
+    // Mandi's Revenge's town pin on the games row (28 Nov hotfix). The seals above replace the world but keep the row's
+    // meta.storykit.base, which still named the old Chicago (htc-0.15.0-hg1-b6f7c162d) after r43 re-pinned the world to
+    // htc-0.15.1-hg1-b60e24988. The play page builds Mog City's address from that base (storyPlaySrc), so the frame
+    // loaded the old town with the new world, Mog City refused the world, and the page played Mog City's own story.
+    // This copies the record's base onto the row, only while the row plays the record's world.
+    id: '2026-11-28-mandis-revenge-base',
+    run: (db, path) => mrSyncBase(db, path),
+  },
 ];
+
+/** (2026-11-28-mandis-revenge-base) the games row's meta.storykit.base = the sealed record's, when it plays that world. */
+export function mrSyncBase(db, path) {
+  const rec = file('mandis-revenge-story.json');
+  if (!rec) throw new Error('waiting: deploy/migrations/mandis-revenge-story.json is not in this build');
+  const R = JSON.parse(rec.toString('utf8'));
+  const g = db.prepare("SELECT id, slug, meta FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'mandis-revenge' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!g) return 'left alone: Mandi\'s Revenge is not in this database';
+  const meta = JSON.parse(g.meta ?? '{}');
+  const base = R.meta?.storykit?.base;
+  if (!base?.hometown) throw new Error('mandis-revenge-story.json names no hometown base');
+  if (meta.storykit?.world !== R.world.hash) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${R.world.hash.slice(0, 12)}`;
+  const was = meta.storykit?.base?.cityBuild;
+  if (was === base.cityBuild && meta.storykit?.base?.hometown?.tiles === base.hometown.tiles) return `already there: /g/${g.slug} on ${base.cityBuild}`;
+  const next = { ...meta, storykit: { ...meta.storykit, base } };
+  const r = db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify(next), g.id);
+  if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
+  return `/g/${g.slug}: town pin ${was} -> ${base.cityBuild}`;
+}
 
 /**
  * Seal Mandi's Revenge's record (deploy/migrations/mandis-revenge-story.json) over the world FROM its game plays now:
