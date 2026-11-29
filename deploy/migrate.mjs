@@ -2792,6 +2792,16 @@ export const MIGRATIONS = [
       return `${sealed}; ${mrSyncBase(db, path, ['base', 'hometown'])}`;
     },
   },
+  {
+    // Mandi's Revenge release r47 (29 Nov; owner-approved): six side-cast bodies swapped for the smoother-shoulder versions (Brick,
+    // Gloria, Simone, Bernie and the two deckhands, public files of deploy/migrations/mandis-revenge/cast/). Skeletons, faces
+    // and textures are untouched; Mandi, Jay, Diego and Kiki are as they were. The record's world differs from r46's (MR_R47_FROM)
+    // only in those six body addresses: no clip, no word and no score cue changes. A body-only seal, as the jay56 pass was (the old
+    // world kept as a was- row and still served); only while the game plays MR_R47_FROM (what gamemog.com plays after release r46).
+    id: '2026-11-29-mandis-revenge-r47',
+    async: true,
+    run: (db, path) => mrSealRecord(db, path, MR_R47_FROM, { only: ['bernie', 'brick', 'deckhand-blue', 'deckhand-red', 'gloria', 'simone'] }),
+  },
 ];
 
 /**
@@ -2980,6 +2990,11 @@ export const MR_DIALOGUE_FROM = '527290160044985e47b1dc9498bd6b3f52439cc2a9631a4
  * (Jay jmh-56, the dialogue pass's story).
  */
 export const MR_R46_FROM = '9c37ddb79c09baa42d4494d367248d703a074589908a212a58d39ef1e7d9f100';
+/**
+ * Mandi's Revenge release r47 (2026-11-29-mandis-revenge-r47): the world it replaces, what gamemog.com plays after release r46
+ * (the story pass 3, the film score, Mandi's white fox coat, Diego in black).
+ */
+export const MR_R47_FROM = '2aa60c35c01bc21674b54b24f916af0f13ed85597e2dcdaa9cda837edacfa109';
 export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f598eb7e2c71f36';
 
 /**
