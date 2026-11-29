@@ -140,6 +140,13 @@ function open() {
   // served to anyone.
   add('games', 'hidden', 'hidden INTEGER NOT NULL DEFAULT 0');
   add('scores', 'hidden', 'hidden INTEGER NOT NULL DEFAULT 0');
+  // New Releases is the owner's pick (29 Nov): a world is on it only while new_release is 1, ticked on /sirsheed's
+  // Worlds tab. When the column first arrives every world already there is ticked, so the list stays as it was on the
+  // day this shipped; a world published after that waits off the list until the owner ticks it.
+  if (!cols('games').includes('new_release')) {
+    db.exec('ALTER TABLE games ADD COLUMN new_release INTEGER NOT NULL DEFAULT 0');
+    db.exec('UPDATE games SET new_release = 1');
+  }
   // a kart race's score (the owner, 8 Oct; lib/runtime/kart-score.js): score holds the total the server computed,
   // kos the enemies hit, level the laps; beside them whether the race was called before the finish (est) and the share
   // of it driven, the racer (its own perfect time), the formula's version and the tier the total landed in
@@ -306,11 +313,13 @@ export type GameRow = {
   mog_prompt: string | null;
   /** the name its creator gave it at publish (10 Oct), shown as "Created by"; null for older games and unnamed ones */
   creator: string | null;
+  /** 1: on New Releases, the owner's tick on /sirsheed (29 Nov) */
+  new_release: number;
 };
 
 /** Columns that are large or binary stay out of list queries, and so do private ones (creator_player): ROW is served
  *  whole by GET /api/games. */
-const ROW = 'id, slug, title, tagline, blurb, difficulty, spec, prompt, featured, plays, created_at, format, code, meta, parent_id, root_id, generation, mog_prompt, creator';
+const ROW = 'id, slug, title, tagline, blurb, difficulty, spec, prompt, featured, plays, created_at, format, code, meta, parent_id, root_id, generation, mog_prompt, creator, new_release';
 
 export type ScoreRow = {
   id: number;

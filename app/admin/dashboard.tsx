@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminBuild, AdminScore, AdminWorld, WorldVisibility, Kpis, McKpis, McStats, Range, Row, Stats } from '@/lib/analytics';
-import { repinStory, setScore, setVisibility, signOut } from './actions';
+import { repinStory, setNewRelease, setScore, setVisibility, signOut } from './actions';
 import { LineChart } from './chart';
 import { Bar, BlurIn, MorphButton, Num, Segmented, Toasts, useToast, type Busy } from './motion';
 import { Palette, type Command } from './palette';
@@ -104,6 +104,20 @@ function Board({ stats, games, worlds: initialWorlds, builds, scores: initialSco
     }
   }, [router, toast]);
 
+  // New Releases is the owner's pick (29 Nov): a world is on it only while ticked here
+  const newRelease = useCallback(async (w: AdminWorld, on: boolean) => {
+    const was = w.new_release;
+    setWorlds((all) => all.map((x) => (x.id === w.id ? { ...x, new_release: on ? 1 : 0 } : x)));
+    try {
+      if (!(await setNewRelease(w.id, on))) throw new Error('missing');
+      toast(on ? `${w.title} is on New Releases` : `${w.title} is off New Releases`);
+      router.refresh();
+    } catch {
+      setWorlds((all) => all.map((x) => (x.id === w.id ? { ...x, new_release: was } : x)));
+      toast('That did not save. Try again.');
+    }
+  }, [router, toast]);
+
   const commands = useMemo<Command[]>(() => [
     ...TABS.map((t) => ({ id: `tab-${t.id}`, label: `Go to ${t.label}`, group: 'Tab', always: true, run: () => setTab(t.id) })),
     ...RANGE_ITEMS.map((r) => ({ id: `range-${r.id}`, label: RANGE_COMMANDS[r.id], group: 'Range', always: true, run: () => { setRange(r.id); setTab((t) => (ranged(t) ? t : 'overview')); } })),
@@ -142,7 +156,7 @@ function Board({ stats, games, worlds: initialWorlds, builds, scores: initialSco
           {tab === 'overview' && <Overview s={s} slots={slots} storykit={storykit} towns={towns} storyTowns={storyTowns} backups={backups} reconcile={reconcile} />}
           {tab === 'dares' && <Dares loop={loop} />}
           {tab === 'games' && <Games games={games} />}
-          {tab === 'worlds' && <Worlds worlds={worlds} hidden={hiddenCount} visibility={visibility} />}
+          {tab === 'worlds' && <Worlds worlds={worlds} hidden={hiddenCount} visibility={visibility} newRelease={newRelease} />}
           {tab === 'builds' && <Builds builds={builds} titles={new Map(worlds.map((w) => [w.slug, w.title]))} />}
           {tab === 'names' && <Names scores={scores} setScores={setScores} />}
           {tab === 'traffic' && <Traffic s={s} />}
@@ -573,7 +587,7 @@ function Games({ games }: { games: AdminGame[] }) {
 }
 
 /* -------------------------------------------------------------- worlds -- */
-function Worlds({ worlds, hidden, visibility }: { worlds: AdminWorld[]; hidden: number; visibility: (w: AdminWorld, v: WorldVisibility) => void }) {
+function Worlds({ worlds, hidden, visibility, newRelease }: { worlds: AdminWorld[]; hidden: number; visibility: (w: AdminWorld, v: WorldVisibility) => void; newRelease: (w: AdminWorld, on: boolean) => void }) {
   const [show, setShow] = useState<'all' | 'live' | 'hidden'>('all');
   const [q, setQ] = useState('');
   const list = worlds.filter((w) => (show === 'all' || (show === 'hidden') === !!w.hidden) && `${w.title} ${w.prompt ?? ''} ${w.mog_prompt ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -590,7 +604,11 @@ function Worlds({ worlds, hidden, visibility }: { worlds: AdminWorld[]; hidden: 
           <li key={w.id} className={w.hidden ? 'row off' : 'row'}>
             <Thumb slug={w.slug} />
             <div className="row-m">
-              <p className="row-t"><Link href={`/g/${w.slug}`} target="_blank">{w.title}</Link><span className="chip">{kindOf(w)}</span></p>
+              <p className="row-t">
+                <input type="checkbox" className="nr" checked={!!w.new_release} onChange={(e) => newRelease(w, e.target.checked)}
+                  aria-label={`Show ${w.title} in New Releases`} title="Ticked: listed in New Releases. Unticked: never in New Releases." />
+                <Link href={`/g/${w.slug}`} target="_blank">{w.title}</Link><span className="chip">{kindOf(w)}</span>
+              </p>
               <p className="row-s">{w.parent_title ? `Mog of ${w.parent_title}: ${w.mog_prompt ?? ''}` : !w.prompt || w.prompt.startsWith('first-party world') ? 'First-party world, published by GameMog' : w.prompt}</p>
               <p className="row-n">{w.plays.toLocaleString('en-US')} loads · {w.players} finished · {w.up} up, {w.down} down · {w.mogs} Mogs · {ago(w.created_at)}</p>
             </div>

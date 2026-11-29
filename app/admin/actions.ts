@@ -1,6 +1,6 @@
 'use server';
 import { cookies, headers } from 'next/headers';
-import { setScoreHidden, setWorldHidden, setWorldVisibility, type WorldVisibility } from '@/lib/analytics';
+import { setScoreHidden, setWorldHidden, setWorldNewRelease, setWorldVisibility, type WorldVisibility } from '@/lib/analytics';
 import { repinStoryWorld } from '@/lib/storykit-publish';
 import { COOKIE, adminEnabled, clearMisses, isAdmin, lockedOut, passwordMatches, recordMiss, sessionValue, signInKey } from './session';
 
@@ -40,6 +40,11 @@ export async function setVisibility(id: string, v: WorldVisibility) {
   await must();
   if (v !== 'live' && v !== 'link' && v !== 'owner') return false;
   return setWorldVisibility(String(id), v);
+}
+
+export async function setNewRelease(id: string, on: boolean) {
+  await must();
+  return setWorldNewRelease(String(id), !!on);
 }
 
 export async function setScore(id: number, hidden: boolean) {

@@ -26,7 +26,8 @@ export function sortGames(games: GameRow[], sort: ChartSort, stats: Record<strin
   };
   const out = games.filter((g) => sort === 'classic' ? g.format === 'race' : g.format !== 'race');
   if (sort === 'new-mogs') return out.filter((g) => g.parent_id).sort((a, b) => b.created_at - a.created_at);
-  if (sort === 'up-and-coming') return out.sort((a, b) => b.created_at - a.created_at);
+  // (only the worlds the owner ticked on /sirsheed's Worlds tab, 29 Nov)
+  if (sort === 'up-and-coming') return out.filter((g) => g.new_release).sort((a, b) => b.created_at - a.created_at);
   if (sort === 'top-rated') return out.sort((a, b) => rated(b) - rated(a) || b.plays - a.plays);
   if (sort === 'most-mogged') return out.sort((a, b) => (stats[b.id]?.mogs ?? 0) - (stats[a.id]?.mogs ?? 0) || b.plays - a.plays);
   return out.sort((a, b) => b.plays - a.plays || b.created_at - a.created_at);

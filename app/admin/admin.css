@@ -134,6 +134,7 @@
 .row-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-width:0}
 .row-t a{text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row-t a:hover{text-decoration:underline}
+.row-t .nr{flex:0 0 auto;width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--ink)}
 .row-s{margin-top:3px;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row-n{margin-top:4px;font-size:12px;color:var(--ink-3)}
 .row-n a{text-decoration:underline}

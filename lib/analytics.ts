@@ -303,10 +303,12 @@ export type AdminWorld = {
   id: string; slug: string; title: string; format: string; featured: number; plays: number; created_at: number; hidden: number;
   /** 1: hidden from every list but open to anyone with the link (lib/db.ts getUnlistedGameBySlug) */
   unlisted: number;
+  /** 1: on New Releases (the owner's tick, 29 Nov) */
+  new_release: number;
   parent_title: string | null; prompt: string | null; mog_prompt: string | null; players: number; up: number; down: number; mogs: number;
 };
 export const adminWorlds = () => db.prepare(`
-  SELECT g.id, g.slug, g.title, g.format, g.featured, g.plays, g.created_at, g.hidden, g.prompt, g.mog_prompt,
+  SELECT g.id, g.slug, g.title, g.format, g.featured, g.plays, g.created_at, g.hidden, g.new_release, g.prompt, g.mog_prompt,
     COALESCE(json_extract(g.meta, '$.unlisted'), 0) AS unlisted,
     (SELECT p.title FROM games p WHERE p.id = g.parent_id) AS parent_title,
     (SELECT COUNT(*) FROM plays p WHERE p.game_id = g.id) AS players,
@@ -359,5 +361,8 @@ export const setWorldVisibility = (id: string, v: WorldVisibility) =>
     ? "UPDATE games SET hidden = 1, meta = json_set(COALESCE(meta, '{}'), '$.unlisted', 1) WHERE id = ?"
     : "UPDATE games SET hidden = ?, meta = CASE WHEN meta IS NULL THEN NULL ELSE json_remove(meta, '$.unlisted') END WHERE id = ?")
     .run(...(v === 'link' ? [id] : [v === 'live' ? 0 : 1, id])).changes > 0;
+/** Tick or untick a world for New Releases (the owner, 29 Nov). */
+export const setWorldNewRelease = (id: string, on: boolean) =>
+  db.prepare('UPDATE games SET new_release = ? WHERE id = ?').run(on ? 1 : 0, id).changes > 0;
 export const setScoreHidden = (id: number, hidden: boolean) =>
   db.prepare('UPDATE scores SET hidden = ? WHERE id = ?').run(hidden ? 1 : 0, id).changes > 0;
