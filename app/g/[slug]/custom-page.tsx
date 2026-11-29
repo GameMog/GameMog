@@ -13,7 +13,6 @@ import { mcOrigin, storyOf } from '@/lib/episode';
 import { storyPageOf, isStoryCity, storyCityName } from '@/lib/storykit-site';
 import { storyPlay, storyTownName, storykitMc } from '@/lib/storykit-publish';
 import { NeedsWebGPU } from './needs-webgpu';
-import { DeskOnly } from './desk-only';
 import { YouLine } from './you-line';
 import { GameActions } from './actions';
 import { Tabs } from './tabs';
@@ -138,10 +137,8 @@ export function CustomGamePage({ game, kdiag = null, storyOpen, mogOpen = canMog
         </nav>
         <div className="gtop">
           <div className="gstage">
-            {storyWorld
-              // (a story world on a phone: the same desktop-only note as Create's, instead of the city; r7, 14 Nov)
-              ? <DeskOnly title={game.title} poster={poster}>{frame}{sfEngine ? <NeedsWebGPU title={game.title} /> : null}</DeskOnly>
-              : frame}
+            {frame}
+            {storyWorld && sfEngine ? <NeedsWebGPU title={game.title} /> : null}
           </div>
           <div className="gbar">
             <div className="gtitle">
