@@ -8,6 +8,17 @@
 // pan by bearing, a low-pass for the air (and a little more behind the camera), and doppler on what moves.
 // Nothing here knows the game: createMixer(ctx) works on an OfflineAudioContext too (the montages are rendered that way).
 export const C_SOUND = 343;
+export const CEIL_LIN = 0.72, CEIL_MAX = 0.97;
+// the output's ceiling curve over input -1..1 (a WaveShaper maps it, clamping anything beyond): identity under CEIL_LIN, then
+// a tanh bend whose slope matches at the join and which tends to CEIL_MAX
+export function ceilingCurve(n = 2049) {
+  const c = new Float32Array(n), span = CEIL_MAX - CEIL_LIN;
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x);
+    c[i] = a <= CEIL_LIN ? x : Math.sign(x) * (CEIL_LIN + span * Math.tanh((a - CEIL_LIN) / span));
+  }
+  return c;
+}
 
 export function createMixer(ctx) {
   const M = { ctx, sr: ctx.sampleRate, live: !(typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext) };
@@ -23,7 +34,11 @@ export function createMixer(ctx) {
   const trim = ctx.createGain(); trim.gain.value = 0.94;
   // (hold: the whole mix faded out for a pause, see M.hold; apart from master so a volume setting never meets it)
   const hold = ctx.createGain();
-  master.connect(hold); hold.connect(glue); glue.connect(lim); lim.connect(trim); trim.connect(ctx.destination);
+  // (29 Nov, the owner heard static and a blown-out mix: the compressors above have a 1 to 6 ms attack and so let a fast peak
+// through, and a peak past full scale is clipped by the device: harsh crackle. The last stage is a fixed curve, not a
+// compressor: clear below CEIL_LIN, then a smooth bend that ends under full scale, so nothing reaches the device past it)
+const ceiling = ctx.createWaveShaper(); ceiling.curve = ceilingCurve(); ceiling.oversample = '2x';
+master.connect(hold); hold.connect(glue); glue.connect(lim); lim.connect(trim); trim.connect(ceiling); ceiling.connect(ctx.destination);
   const LEVEL = { sfx: 0.9, amb: 0.62, music: 0.7, voice: 1 };
   const bus = {}, duckNode = {};
   // the amb bus's muffle (inside the car): a low-pass and a dip

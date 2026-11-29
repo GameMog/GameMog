@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.location ??= new URL('http://127.0.0.1:4981/?pack=x');
 const { createScoreLogic, XFADE, DUCK_SPEECH, DUCK_CALL } = await import('../wagmi/audio/score-logic.js');
-const { MAKEUP, MAKEUP_DB } = await import('../wagmi/audio/score.js');
+const { cueGain, peakOf, BUS_TRIM, LIFT_DB_MAX, CEIL_DB, HARD_DB } = await import('../wagmi/audio/score.js');
+const { ceilingCurve, CEIL_LIN, CEIL_MAX } = await import('../wagmi/audio/core.js');
 const { installScore, cuesOf } = await import('../wagmi/audio/score.js');
 const { check } = await import('../wagmi/storyrun/pack.js');
 
@@ -155,15 +156,49 @@ test('cuesOf resolves urls and drops bad cues', () => {
   assert.equal(cuesOf({ cues: { a: { url: 'x', vol: 1.5 }, b: { url: 'y', vol: 9 } } }).a.vol, 1.5);
   assert.equal(cuesOf({ cues: { b: { url: 'y', vol: 9 } } }).b.vol, 2);
 });
-test('makeup gain: +6 dB into a limiter on the music bus; stings through their own chain', async () => {
-  assert.ok(Math.abs(20 * Math.log10(MAKEUP) - 6) < 0.01 && MAKEUP_DB === 6);
-  const e = fakeEnv(); const made = []; const ctx = e.ctx;
-  ctx.createDynamicsCompressor = () => { const c = { connect() {}, disconnect() {}, threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }; made.push(c); return c; };
+const db = (g) => 20 * Math.log10(g);
+test('cue gain: from the measured peak, no fixed makeup: quiet cues lifted, loud ones left, none past the ceiling', () => {
+  // (the Mandi cues' measured true peaks, review/score/measurements.json)
+  const PK = { theme: -1.6, tension: -9.2, action: -6.3, diego: -2.6, 'sting-reveal': -1.8, riser: -3.1, reunion: -12, dawn: -2.7 };
+  for (const [n, p] of Object.entries(PK)) {
+    const g = cueGain(10 ** (p / 20), 1), after = p + db(g);
+    assert.ok(db(g) >= -1e-9 && db(g) <= LIFT_DB_MAX + 1e-9, n + ' lift ' + db(g));
+    assert.ok(after <= Math.max(p, CEIL_DB) + 1e-9, n + ' peak after ' + after);
+    assert.ok(after <= HARD_DB + 1e-9, n);
+  }
+  assert.ok(db(cueGain(10 ** (-9.2 / 20), 1)) > 6);                       // tension: lifted at least 6 dB
+  assert.ok(db(cueGain(10 ** (-12 / 20), 1)) > 7.9);                      // reunion: the full 8
+  assert.ok(db(cueGain(10 ** (-1.6 / 20), 1)) < 0.01);                    // the theme has no headroom: as it is
+  // a pack's vol multiplies but can never push a peak past the hard ceiling; an unknown peak is not lifted
+  for (const v of [0.5, 1, 2]) for (const p of [-20, -9, -3, -1.6]) assert.ok(p + db(cueGain(10 ** (p / 20), v)) <= HARD_DB + 1e-9, p + ' vol ' + v);
+  assert.ok(Math.abs(db(cueGain(10 ** (-9.2 / 20), 0.5)) - (7.2 - 6.02)) < 0.05);
+  assert.ok(Math.abs(cueGain(undefined, 1) - 1) < 1e-9 || cueGain(undefined, 1) <= 10 ** (HARD_DB / 20) + 1e-9);
+});
+test('the score is brought up by the music bus\'s own level, so it sounds at the stings\' level, not louder', () => {
+  assert.ok(Math.abs(BUS_TRIM * 0.7 - 1) < 1e-9);
+});
+test('peakOf reads the loudest sample over every channel', () => {
+  const ch = [Float32Array.of(0.1, -0.4, 0.2), Float32Array.of(0.3, 0.1, -0.7)];
+  assert.ok(Math.abs(peakOf({ numberOfChannels: 2, getChannelData: (i) => ch[i] }) - 0.7) < 1e-6);
+  assert.equal(peakOf(null), 0);
+});
+test('no compressor and no fixed makeup anywhere on the score path; the music chain ends on the music bus, stings on the master', async () => {
+  const e = fakeEnv(); let comps = 0; e.ctx.createDynamicsCompressor = () => { comps++; return { connect() {}, disconnect() {}, threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} }; };
   const S = installScore(e.W, DEF, e.opts);
-  S.fire({ music: 'tension' }); await e.frames(3);
-  assert.equal(made.length, 1); assert.equal(made[0].threshold.value, -6); assert.equal(made[0].ratio.value, 12);
-  assert.ok(e.made.gains.some((g) => Math.abs(g.gain.value - MAKEUP) < 1e-9));
-  S.fire({ sting: 'diego' }); await e.frames(3); assert.equal(made.length, 2);
+  S.fire({ music: 'tension' }); await e.frames(4); S.fire({ sting: 'diego' }); await e.frames(4);
+  assert.equal(comps, 0);
+  assert.ok(!e.made.gains.some((g) => Math.abs(g.gain.value - 1.995) < 0.01), 'no +6 dB gain stage');
+});
+test('the output ceiling curve: identity under its knee, smooth, monotonic, and never past CEIL_MAX however large the input', () => {
+  const c = ceilingCurve(), n = c.length; assert.equal(n % 2, 1);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    if (Math.abs(x) <= CEIL_LIN) assert.ok(Math.abs(c[i] - x) < 1e-6);
+    assert.ok(Math.abs(c[i]) <= CEIL_MAX + 1e-6 && Math.abs(c[i]) < 1);
+    if (i) assert.ok(c[i] >= c[i - 1] - 1e-9);
+    assert.ok(Math.abs(c[i] + c[n - 1 - i]) < 1e-6);   // odd: no DC from it
+  }
+  assert.ok(c[n - 1] > CEIL_LIN && c[n - 1] <= CEIL_MAX);
 });
 import fs from 'node:fs';
 function require_read(u) { return fs.readFileSync(u, 'utf8'); }

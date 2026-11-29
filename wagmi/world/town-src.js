@@ -40,7 +40,17 @@ export function townFromQuery(q, here = globalThis.location) {
 export async function loadTown(t, fetchFn = fetchRetry) {
   const r = await fetchFn(`${t.base}geodata.json`, { credentials: 'omit', redirect: 'error' });
   if (!r.ok) throw new Error(`town ${t.place}: ${r.status}`);
-  const b = await r.json();
+  // (the loading meter's town stage: the bundle's bytes as they come, against its length when the server says it; a body
+  // that cannot be streamed is read whole)
+  let b;
+  {
+    const total = +(r.headers && r.headers.get ? r.headers.get('content-length') : 0) || 0, ml = globalThis.mcLoad;
+    if (ml && r.body && r.body.getReader && !r.bodyUsed) {
+      const rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (total) ml.set('town', Math.min(0.97, got / total)); }
+      b = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    } else b = await r.json();
+  }
   if (!b || b.format !== BUNDLE_FORMAT || !BUNDLE_VERSIONS.includes(b.formatVersion)) throw new Error(`town ${t.place}: not a town bundle this engine reads`);
   const L = b.PKG && b.PKG.lock;
   if (!L || L.format !== 'hometown-city-lock' || L.place !== t.place || L.buildId !== t.buildId || L.tiles !== t.tiles) throw new Error(`town ${t.place}: the bundle is not the town the address names`);
@@ -48,6 +58,7 @@ export async function loadTown(t, fetchFn = fetchRetry) {
   // (a variant's bundle says which variant it is: a district bundle served as full, or the reverse, is refused)
   if (t.tv && (b.PKG.variant || 'full') !== t.tv) throw new Error(`town ${t.place}: the bundle is not the variant the address names`);
   if (!b.GEO || !b.PLACE_DATA || b.PKG.id !== t.place) throw new Error(`town ${t.place}: the bundle is incomplete`);
+  try { globalThis.mcLoad?.place(b.PKG.name); globalThis.mcLoad?.set('town', 1); } catch {}
   return { GEO: b.GEO, PLACE_DATA: b.PLACE_DATA, PKG: b.PKG };
 }
 

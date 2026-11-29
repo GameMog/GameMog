@@ -188,12 +188,12 @@
       }, true);
     })();
   </script>
-  <script src="js/net-retry.js?v=20261128-r47" defer></script>
+  <script src="js/net-retry.js?v=20261129-r48" defer></script>
   <script src="wagmi/stats.js" async></script>
   <!-- (how this machine runs the game: the graphics tier it picks, js/gfx-auto.js, and the anonymous report of it, wagmi/perf.js;
        ?v= the engine scripts' own cache stamp, v and assetVersion below: a release changes all four together, tests/gfx-auto.test.mjs) -->
-  <script src="wagmi/perf.js?v=20261128-r47" defer></script>
-  <script src="js/gfx-auto.js?v=20261128-r47" defer></script>
+  <script src="wagmi/perf.js?v=20261129-r48" defer></script>
+  <script src="js/gfx-auto.js?v=20261129-r48" defer></script>
   <meta name="theme-color" content="#0b0b0c" />
   <meta name="description" content="MOG CITY: Unfinished Business, an open-world mission game in the browser. Dan, a first-year banker at JPBank, has been fired and charged with insider trading, and the bank's security just took the laptop that proves he was set up. Get it back. Built on Slop New York (three.js WebGPU + TSL)." />
   <link rel="canonical" href="https://mc.gamemog.com/" />
@@ -229,7 +229,7 @@
       // (San Francisco's own modules from cities/sf/js; the ones both cities share as they are (the people, the touch
       // and pad controls, the cameras with their hill clearance, the culling, the lamps) from js/. Not SF's settings
       // dialog or its robotaxi ride: Mog City's pause menu and Dan's car are the game's)
-      const v = '20261128-r47';
+      const v = '20261129-r48';
       const sf = (f) => `./cities/sf/js/${f}?v=${v}`, shared = (f) => `./js/${f}?v=${v}`;
       // (a Hometown package: its own geodata.js (window.NYC.GEO, PLACE_DATA and PKG, tools/hometown/compile.py) in
       // place of San Francisco's geodata and places, then the same engine)
@@ -298,7 +298,7 @@
         sf('main.js')
       ];
     })() : (() => {
-      const assetVersion = '20261128-r47';
+      const assetVersion = '20261129-r48';
       return [
         './js/nyc-geodata.js',
         // (New York's buildings as mapped: heights, facade and roof colours, pitched roofs; tools/geo-looks.py)
@@ -532,6 +532,18 @@
     html.wg-load-done #wg-load { opacity: 0; }
     #wg-load i { position: absolute; inset: 0; background: #FFC93C; transform-origin: 0 50%; transform: scaleX(var(--wg-load, 0)); transition: transform .3s ease; }
     html:not(.wg-load-fill) #wg-load i { right: auto; width: 24%; background: linear-gradient(90deg, rgba(255,201,60,0), #FFC93C, rgba(255,201,60,0)); transition: none; animation: wgLoadSweep 1.8s cubic-bezier(.45,0,.25,1) infinite; }
+    /* the one loading meter's bar under the start gate's words ('Click or press any key to start', then 'Starting...'): filled by
+       window.mcLoad, below. Gold on a dim track, white words with a shadow: it reads on the night colours and on a phone (the
+       width never past the screen, the type no smaller than 12 px) */
+    #mc-meter { display: none; position: fixed; left: 50%; top: min(calc(66% + 52px), calc(100% - 104px)); transform: translateX(-50%); z-index: 40; pointer-events: none;
+      width: min(340px, calc(100vw - 32px)); text-align: center; font-family: 'Barlow Condensed', system-ui, sans-serif; color: #fff; }
+    html.mc-loading.wg-t #mc-meter, html.mc-loading.wg-t-start #mc-meter { display: block; }
+    #mc-meter .mm-track { height: 6px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.2); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+    #mc-meter .mm-fill { display: block; height: 100%; border-radius: inherit; background: #FFC93C; transform-origin: 0 50%; transform: scaleX(0); transition: transform .35s ease; }
+    #mc-meter .mm-label { margin-top: 8px; font-size: 14px; font-weight: 600; letter-spacing: 1px; line-height: 1.25; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    @media (max-width: 560px) { #mc-meter { top: min(calc(60% + 46px), calc(100% - 104px)); } #mc-meter .mm-label { font-size: 13px; letter-spacing: .5px; } }
+    @media (prefers-reduced-motion: reduce) { #mc-meter .mm-fill { transition: none; } }
+    #loading-stage { margin-top: 6px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; min-height: 1.3em; }
     @keyframes wgLoadSweep { from { transform: translateX(-100%); } to { transform: translateX(420%); } }
     @keyframes wgBlink { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
     /* (asked for less motion: no movement, the lockup faded in, then the line; the glint left out; a
@@ -593,14 +605,67 @@
       <span class="mta-bullet loader-bullet" aria-hidden="true">M</span>
       <div class="loader-title">MOG CITY</div>
       <div class="loader-track is-indeterminate" aria-hidden="true"><span id="loading-progress" class="loader-fill"></span></div>
-      <div id="loading-status">Loading Manhattan…</div>
+      <div id="loading-status">Loading…</div>
+      <div id="loading-stage" aria-hidden="true"></div>
     </div>
   </div>
-  <!-- (Mog City: the loading line's first words are the city's from the first frame: a Hometown town's (?city=pkg) never
-       New York's or San Francisco's, before its package or bundle has loaded and cities/pkg/js/pkg-hud.js names it) -->
+  <!-- (Mog City, 29 Nov: ONE loading meter for every screen that waits, the loading overlay's bar, the thin line, and the bar
+       under the start gate's words (#mc-meter, also under 'Starting…'). window.mcLoad: stages with a weight each, each filled
+       by a real counter (scripts, the town's bytes, the world pack, the shader jobs, the cast's bodies, the voices); the
+       bar is their weighted share, never backward, and held under 99% until mcLoad.done() (the gate is through). The place's
+       name is its own from the pack or town ('Loading Chicago…'), 'Loading…' while it is not known. Nothing here knows
+       the game: mcLoad.set(stage, 0..1), mcLoad.count(stage, done, total), mcLoad.place(name), mcLoad.done()) -->
+  <div id="mc-meter" aria-hidden="true"><div class="mm-track"><i class="mm-fill"></i></div><div class="mm-label"></div></div>
   <script>
-    (() => { const c = new URLSearchParams(location.search).get('city'), el = document.getElementById('loading-status');
-      if (el && c === 'pkg') el.textContent = 'Loading your town…'; else if (el && c === 'sf') el.textContent = 'Loading San Francisco…'; })();
+    (() => {
+      const Q = new URLSearchParams(location.search), city = Q.get('city'), pack = Q.has('pack');
+      // (weights of the stages a game can have: the share of the wait each is; ones a game has not asked for count nothing)
+      const WT = { engine: 8, town: 22, pack: 4, build: 30, cast: 10, voices: 10, score: 2, start: 3 };
+      const NAME = { engine: 'Loading the engine', town: 'Loading the city', pack: 'Loading the story', build: 'Getting the city ready', cast: 'Loading characters', voices: 'Loading voices', score: 'Loading the score', start: 'Almost there' };
+      const ORDER = Object.keys(WT), st = {}, ov = document.getElementById('loading-overlay');
+      let shown = 0, place = city === 'sf' ? 'San Francisco' : (!city || city === 'ny') && !Q.has('town') ? 'Manhattan' : '', ended = false;
+      const need = (k) => st[k] || (st[k] = { f: 0, on: true });
+      need('engine'); need('build'); need('start'); if (Q.has('town') || city === 'pkg') need('town'); if (pack) need('pack');
+      const line = () => (place ? `Loading ${place}…` : 'Loading…');
+      const value = () => {
+        let w = 0, a = 0; for (const k of ORDER) if (st[k]) { w += WT[k]; a += WT[k] * st[k].f; }
+        let v = w ? a / w : 0; v += (0.99 - v) * startF; shown = Math.max(shown, ended ? 1 : Math.min(0.99, v)); return shown;
+      };
+      const stage = () => { for (const k of ORDER) if (st[k] && st[k].f < 1) return NAME[k]; return NAME.start; };
+      let raf = 0;
+      const paint = () => {
+        raf = 0; const H = document.documentElement, v = value(), pct = Math.round(v * 100);
+        H.style.setProperty('--mc-load', v.toFixed(4)); H.style.setProperty('--wg-load', v.toFixed(3)); H.classList.add('wg-load-fill');
+        const starting = H.classList.contains('wg-t-start'), text = `${stage()} · ${pct}%`;
+        const fill = document.getElementById('loading-progress'), track = ov && ov.querySelector('.loader-track');
+        if (track) track.classList.remove('is-indeterminate');
+        if (fill) fill.style.transform = `scaleX(${v})`;
+        const s1 = document.getElementById('loading-status'); if (s1 && !ov.classList.contains('boot-error')) s1.textContent = line();
+        const s2 = document.getElementById('loading-stage'); if (s2) s2.textContent = text;
+        const m = document.getElementById('mc-meter'); if (m) { m.querySelector('.mm-fill').style.transform = `scaleX(${v})`; m.querySelector('.mm-label').textContent = (starting ? 'Starting… ' : '') + text; m.setAttribute('data-pct', pct); }
+        if (ended) H.classList.remove('mc-loading');
+      };
+      // (after the tap, while the story's first scene is made behind 'Starting...': nothing counts it, so the bar eases on toward
+      // its last few per cent, slower as it goes, never to the end: the end is mcLoad.done())
+      let startAt = 0, startF = 0;
+      const creep = () => {
+        if (!document.documentElement.classList.contains('wg-t-start')) return;
+        if (!startAt) startAt = performance.now();
+        startF = Math.max(startF, 0.9 * (1 - Math.exp(-(performance.now() - startAt) / 7000)));
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+      document.documentElement.classList.add('mc-loading');
+      window.mcLoad = {
+        // (a stage's share 0..1: never backward)
+        set(k, f) { if (!WT[k]) return; const s = need(k); s.f = Math.max(s.f, Math.min(1, +f || 0)); kick(); },
+        count(k, done, total) { this.set(k, total > 0 ? done / total : 1); },
+        expect(k) { if (WT[k]) { need(k); kick(); } },
+        place(name) { name = String(name || '').split(',')[0].trim(); if (name) { place = name; kick(); } },
+        line, done() { ended = true; for (const k of ORDER) if (st[k]) st[k].f = 1; kick(); },
+        get ended() { return ended; }, get value() { return value(); }, get stage() { return stage(); }, state: () => ({ place, shown, stages: Object.fromEntries(Object.entries(st).map(([k, s]) => [k, +s.f.toFixed(3)])) }),
+      };
+      kick(); const poll = setInterval(() => { if (ended) clearInterval(poll); else { creep(); kick(); } }, 300);
+    })();
   </script>
 
   <!-- 3D WebGPU Viewport Container -->
@@ -996,7 +1061,10 @@
     // being asked for again), the head's own)
     const net = (load, label) => (window.mcNet || window.mcScriptRetry).importRetry(load, label);
     let cityChain = Promise.resolve();
-    const addCityScript = (src) => (cityChain = cityChain.then(() => window.mcScriptRetry?.idle()).then(() => new Promise((res) => {
+    // (the loading meter's engine stage: the city's scripts run, of those the address needs)
+    let engDone = 0; const engTotal = nycAppScripts.filter((u) => !/^town:/.test(u)).length;
+    const addCityScript = (src) => (cityChain = cityChain.then(() => window.mcScriptRetry?.idle()).then(() => new Promise((res0) => {
+      const res = (v) => { try { window.mcLoad?.count('engine', ++engDone, engTotal); } catch (e) {} res0(v); };
       const s = document.createElement('script');
       s.src = src;
       s.async = false;

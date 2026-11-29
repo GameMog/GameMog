@@ -42,7 +42,9 @@ export async function createVoice(W, out) {
   function warm() {
     if (warmed || !graph()) return; warmed = true;
     const list = [...man.lines].sort((a, b) => (a.scene === 'intro' ? 0 : 1) - (b.scene === 'intro' ? 0 : 1));
-    let i = 0; const step = () => { const batch = list.slice(i, i + 4); i += 4; if (!batch.length) return; Promise.allSettled(batch.map(load)).then(() => setTimeout(step, 30)); };
+    // (the loading meter's voices stage: the lines decoded of the lines to do, window.mcLoad; the opening's first)
+    const ml = globalThis.mcLoad && !globalThis.mcLoad.ended ? globalThis.mcLoad : null; if (ml && list.length) ml.expect('voices');
+    let i = 0; const step = () => { const batch = list.slice(i, i + 4); i += 4; if (ml) ml.count('voices', Math.min(i - 4, list.length), list.length); if (!batch.length) return; Promise.allSettled(batch.map(load)).then(() => setTimeout(step, 30)); };
     step();
   }
   const filters = (kind) => {

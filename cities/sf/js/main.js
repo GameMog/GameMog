@@ -134,6 +134,8 @@ async function initApp() {
   const setLoadingProgress = (p) => {
     // (Mog City: the start gate's instant title, index.html, draws the same as a thin line: --wg-load, wg-load-fill)
     const k = Math.min(1, Math.max(0, p));
+    // (the one loading meter, index.html window.mcLoad, takes the shader jobs as its build stage and draws every bar itself)
+    if (window.mcLoad) { window.mcLoad.set('build', k); return; }
     document.documentElement.style.setProperty('--wg-load', k.toFixed(3));
     document.documentElement.classList.add('wg-load-fill');
     if (!loadingFill) return;
@@ -142,11 +144,8 @@ async function initApp() {
   };
   // (Mog City: plain words for the player while it loads, not the engine's steps)
   // (a Hometown package: its own place's name, cities/pkg)
-  const LOADING_TEXT = window.NYC.PKG ? `Loading ${String(window.NYC.PKG.name).split(',')[0]}…` : 'Loading San Francisco…';
+  if (window.NYC.PKG) window.mcLoad?.place(window.NYC.PKG.name);
 
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // (loadfix) The backend: WebGPU where the browser has it and hands out an adapter, three's WebGL 2 backend everywhere
   // else, so the city always runs: no WebGPU (an older browser, a blocked GPU), Firefox (its WebGPU's stricter shader
@@ -278,14 +277,8 @@ async function initApp() {
     };
   }
 
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
   await loadCityData(setLoadingProgress);
   markInit('data');
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // 3. Build the city: ground & curb islands, buildings, street details & traffic
   const cityGrid = buildSFGround(scene);
@@ -912,9 +905,6 @@ async function initApp() {
 
   // The loading screen stays up while the shaders compile (precompileShaders() & the warm-up frame, see the loop) and
   // until the first frame is on screen
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // (Mog City) the graphics for this load (window.NYC.quality, above): High or Low as chosen, set now before anything
   // compiles; Auto starts high and the frame times of the city's first 3 s settle it (the loop). The fork's own
@@ -1099,9 +1089,6 @@ async function initApp() {
         const job = jobs[next++];
         for (const object of job) await compile(object);
         done++;
-        if (loadingStatus) {
-          loadingStatus.textContent = `${LOADING_TEXT} ${Math.round((done / jobs.length) * 100)}%`;
-        }
         setLoadingProgress(done / jobs.length);
       }
     };
@@ -1347,6 +1334,8 @@ async function initApp() {
         initTimings = null;
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         setLoadingProgress(1);
+        // (no start gate to wait for: the loading meter is full)
+        if (!document.documentElement.classList.contains('wg-t')) window.mcLoad?.done();
         window.__NYC_APP.ready = true;
         // A still preview keeps its WebGPU context but releases the GPU between screenshot reviews.
         if (urlParams.get('still') === '1' || urlParams.get('capture') === '1') renderer.setAnimationLoop(null);

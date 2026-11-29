@@ -866,6 +866,7 @@ export function createUI() {
         // when the trailer's black is about to cover it)
         const finish = () => {
           g.classList.remove('on'); setTimeout(() => g.remove(), 900);
+          try { window.mcLoad?.done(); } catch {}
           drift.stopped = true; drift.d?.stop(!!window.WAGMI?.trailer);
           try { T?.done?.(); } catch {}
           res();

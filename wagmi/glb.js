@@ -45,6 +45,8 @@ export function loadGLB(url, bytes = null) {
   if (!p) {
     p = bytes ? gltfLoader().parseAsync(bytes, url.slice(0, url.lastIndexOf('/') + 1)) : loadRetry(() => gltfLoader().loadAsync(url), url);
     cache.set(url, p);
+    // (the loading meter's characters stage: each model asked for and each one in, window.mcLoad; nothing once the game is up)
+    try { const ml = globalThis.mcLoad; if (ml && !ml.ended) { ml.expect('cast'); const n = (ml._glb = ml._glb || { a: 0, d: 0 }); n.a++; const end = () => { n.d++; ml.count('cast', n.d, n.a); }; p.then(end, end); } } catch {}
     p.catch(() => { if (cache.get(url) === p) cache.delete(url); });
   }
   return p;

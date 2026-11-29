@@ -193,6 +193,8 @@ async function initApp() {
   // (Mog City: the start gate's instant title, index.html, draws the same as a thin line: --wg-load, wg-load-fill)
   const setLoadingProgress = (p) => {
     const k = Math.min(1, Math.max(0, p));
+    // (the one loading meter, index.html window.mcLoad, takes the shader jobs as its build stage and draws every bar itself)
+    if (window.mcLoad) { window.mcLoad.set('build', k); return; }
     document.documentElement.style.setProperty('--wg-load', k.toFixed(3));
     document.documentElement.classList.add('wg-load-fill');
     if (!loadingFill) return;
@@ -200,11 +202,7 @@ async function initApp() {
     loadingFill.style.transform = `scaleX(${k})`;
   };
   // (Mog City: plain words for the player while it loads, not the engine's steps)
-  const LOADING_TEXT = 'Loading Manhattan…';
 
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // (perf) The machine first (js/gfx-auto.js: its graphics card, the processor's quick check, the display's rate), then
   // the tier from it, before anything is built: MSAA, the shadows and the crowd are build-time
@@ -288,9 +286,6 @@ async function initApp() {
   const weather = window.NYC.createWeather ? window.NYC.createWeather(scene, lightingSystem, renderer) : null;
   markInit('lighting');
 
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // 3. Build Manhattan Geography, Iconic Landmarks, Blocks, Street Details & Traffic
   const cityGrid = buildCityGrid(scene);
@@ -821,9 +816,6 @@ async function initApp() {
 
   // The loading screen stays up while the shaders compile (precompileShaders() & the warm-up frame, see the loop) and
   // until the first frame is on screen
-  if (loadingStatus) {
-    loadingStatus.textContent = LOADING_TEXT;
-  }
 
   // Expose programmatic API for testing & inspection
   let currentFps = 60;
@@ -920,9 +912,6 @@ async function initApp() {
         const job = jobs[next++];
         for (const object of job) await compile(object);
         done++;
-        if (loadingStatus) {
-          loadingStatus.textContent = `${LOADING_TEXT} ${Math.round((done / jobs.length) * 100)}%`;
-        }
         setLoadingProgress(done / jobs.length);
       }
     };
@@ -1076,6 +1065,8 @@ async function initApp() {
         }
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         setLoadingProgress(1);
+        // (no start gate to wait for: the loading meter is full)
+        if (!document.documentElement.classList.contains('wg-t')) window.mcLoad?.done();
         window.__NYC_APP.ready = true;
       });
     }
