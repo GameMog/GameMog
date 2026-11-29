@@ -494,6 +494,8 @@ function KartPanel({ result, score, tier, gmOn, provisional = false, children }:
  */
 export function startPlay() {
   const box = document.getElementById('play');
+  // (a story world on a phone holds no game until "Play anyway", only its note: Play shows the note, ./desk-only.tsx; after the opt-in the frame carries no data-desk-only, so Play posts `play` and goes full screen, or scrolls to the frame where it cannot (an iPhone))
+  if (box?.dataset.deskOnly === '1') { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   const frame = box?.querySelector('iframe');
   frame?.contentWindow?.postMessage({ source: 'gamemog-host', type: 'play' }, frame.dataset.origin || '*');
   track('play');
