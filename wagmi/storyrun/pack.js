@@ -300,6 +300,18 @@ export function check(w) {
     if (m.weather != null && !WEATHERS.includes(m.weather)) bad(`${m.id}: weather (one of ${WEATHERS.join(', ')})`);
   }
   if (!Array.isArray(w.acts) || !w.acts.length) bad('acts');
+  // (the world's film score, wagmi/audio/score.js: { cues: { name: { url, loop, loopStart, loopEnd, bar, vol } } }; none, silent as before)
+  if (w.score != null) {
+    const c = w.score && typeof w.score === 'object' && !Array.isArray(w.score) ? w.score.cues : null;
+    if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length || Object.keys(c).length > 24) bad('score.cues: { name: { url } } (1 to 24 cues)');
+    else for (const [k, v] of Object.entries(c)) {
+      const o = typeof v === 'string' ? { url: v } : v;
+      if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(k)) bad(`score cue ${k}: name`);
+      else if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.url !== 'string' || !o.url) bad(`score cue ${k}: url`);
+      else for (const f of ['loopStart', 'loopEnd', 'bar']) if (o[f] != null && !(typeof o[f] === 'number' && o[f] >= 0)) bad(`score cue ${k}: ${f}`);
+      if (o && typeof o === 'object' && o.vol != null && !(typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 1)) bad(`score cue ${k}: vol (0 to 1)`);
+    }
+  }
   // (the world's UI theme, wagmi/storyrun/theme.js: { theme: 'glass' }; none, Mog City's own look)
   if (w.ui != null && (typeof w.ui !== 'object' || Array.isArray(w.ui) || (w.ui.theme != null && !THEMES.includes(w.ui.theme)))) bad(`ui.theme: one of ${THEMES.join(', ')}`);
   // (the horse a world rides alongside its car: { name }, wagmi/game.js the two rides)

@@ -102,6 +102,8 @@ export async function install(W) {
     return r;
   };
   const nClips = cast.registerVoices();
+  // (a world's film score, only when its pack has one: wagmi/audio/score.js)
+  if (def.score) try { (await importRetry(() => import('../audio/score.js'))).installScore(W, def, { asset: (u) => world.asset(u) }); } catch (e) { console.warn('[storyrun] score', e); }
   // the save, per world (never Mog City's own)
   const KEY = `mc.pack.${def.id}.v1`;
   // (`resume`: the mission he was in and its last checkpoint, for Continue: { id, cp } (runner.js snapshot))

@@ -90,6 +90,38 @@ export function band(state, d, dt, { near = 6, far = 60, drain = 0.12, refill = 
   return where;
 }
 
+// A convoy's rule each frame (STEPS.convoy), with the tail's fair start. state: start it {}: { k (1 calm .. 0 lost), out
+// (s outside the band), met (first contact made), sit, t, warnAt }; o: { dd (m from him to the car), inCar, rolling (in
+// a car above 2.5 m/s), held (the car is under 3 m/s: waiting, at a light), near, far (the band), speed, drain, refill,
+// leadOff }. First contact: until he is at the wheel, rolling, inside the band's far end, the car waits where it is and
+// nothing drains (owner, 28 Nov, Mandi's Revenge MP-4: "You lost Gloria's car." seconds after a call, the car gone
+// before he had moved, the same on every retry). Sat at the wheel right behind it for leadOff (8) s, it pulls out to
+// half the band and waits there (shown the way; the test drive's autopilot holds still that close). After: its pace in
+// the band, faster when he is inside the near end, slowing past 0.8 of the far end and STOPPED beyond it till he is
+// back; the bar drains outside the band (drain per s, 0.04: 25 s from full, whatever the distance; never for being
+// close to a car that is stopped) and refills in it (0.08); a warning 1.2 s out of the band, then every 5 s.
+// Returns { want (m/s for it), where: 'wait' | 'ok' | 'close' | 'far', warn: 'close' | 'far' | null }
+export function convoyRule(state, o, dt) {
+  const near = o.near ?? 6, far = o.far ?? 60, speed = o.speed || 11, dd = o.dd;
+  state.k ??= 1; state.out ??= 0; state.t = (state.t || 0) + dt;
+  if (!state.met) {
+    if (o.inCar && o.rolling && dd <= far) state.met = true;
+    else {
+      state.sit = o.inCar && dd <= far ? (state.sit || 0) + dt : 0;
+      const shy = Math.min(far * 0.8, Math.max(far * 0.5, near * 2));
+      return { want: state.sit > (o.leadOff ?? 8) && dd < shy ? speed * 0.5 : 0, where: 'wait', warn: null };
+    }
+  }
+  const where = dd > far ? 'far' : dd < near && !o.held ? 'close' : 'ok';
+  if (where === 'ok') { state.out = 0; state.k = Math.min(1, state.k + (o.refill ?? 0.08) * dt); }
+  // (past the far end the car stands and waits: nothing drains while he is closing on it, and a quarter as fast while
+  // it stands there, 100 s by default: only a player who leaves for a long time loses it)
+  else { state.out += dt; state.k = Math.max(0, state.k - (o.drain ?? 0.04) * (where === 'far' ? (o.closing ? 0 : o.held ? 0.25 : 1) : 1) * dt); }
+  let warn = null;
+  if (where !== 'ok' && state.out > 1.2 && state.t - (state.warnAt ?? -1e9) > 5) { state.warnAt = state.t; warn = where; }
+  return { want: dd > far ? 0 : dd > far * 0.8 ? speed * 0.3 : dd < near ? speed * 1.15 : speed, where, warn };
+}
+
 /* -------------------------------------------------------- a passenger's rule -- */
 // v (m/s); max (m/s); grace (s over it before it counts); state: { over (s), warned }. Returns 'ok' | 'warn' | 'over'
 export { MPH } from '../speedo.js';

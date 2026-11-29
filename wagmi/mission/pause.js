@@ -363,17 +363,20 @@ export function createPause(ui) {
   // the Sound panel's rows: its sliders (with the game's mixer), then the car radio's Mog Music on / off and, while on,
   // skip the song (wagmi/radio: the choice remembered on this device). Not on horseback: Ranger has no radio.
   const nVol = () => (W.audio?.bus ? VOLS.length : 0);
-  const radioRows = () => (!W.radio?.set || W.car?.kind === 'horse' ? [] : W.radio.on ? ['radio', 'skip'] : ['radio']);
+  const radioRows = () => [...(W.score?.has ? ['score'] : []), ...(!W.radio?.set || W.car?.kind === 'horse' ? [] : W.radio.on ? ['radio', 'skip'] : ['radio'])];
   function radioHTML() {
-    const R = W.radio, rows = radioRows(); if (!rows.length) return '';
-    const title = R.title?.();
-    return `<div class="t g">Car radio</div>` + rows.map((r, i) => {
-      const s = inPanel && sub === nVol() + i ? ' sel' : '';
+    const R = W.radio, all = radioRows(); if (!all.length) return '';
+    const title = R?.title?.();
+    // (a story world's film score: Score on / off, and ←/→ its volume, saved for the game: wagmi/audio/score.js)
+    const sc = all.map((r, i) => r !== 'score' ? '' : `<button class="opt${inPanel && sub === nVol() + i ? ' sel' : ''}" data-score="1">Score<small>${W.score.on ? `On ${Math.round(W.score.vol * 100)}%` : 'Off'}</small></button>`).join('');
+    const rows = all.filter((r) => r !== 'score'), off = all.length - rows.length;
+    return sc + (rows.length ? `<div class="t g">Car radio</div>` : '') + rows.map((r, i) => {
+      const s = inPanel && sub === nVol() + off + i ? ' sel' : '';
       return r === 'radio' ? `<button class="opt${s}" data-radio="1">Mog Music<small>${R.on ? 'On' : 'Off'}</small></button>`
         : `<button class="opt${s}" data-skip="1">Skip song<small>${title ? esc(title) : 'Next song'}</small></button>`;
-    }).join('') + `<div class="mu" style="font-size:15px">${R.on ? 'Plays in the car.' : 'Off: nothing plays in the car until you turn it on.'}</div>`;
+    }).join('') + (!rows.length ? '' : `<div class="mu" style="font-size:15px">${R.on ? 'Plays in the car.' : 'Off: nothing plays in the car until you turn it on.'}</div>`);
   }
-  function radioAct(i) { const r = radioRows()[i]; if (r === 'radio') W.radio.toggle(); else if (r === 'skip') W.radio.skip(); sub = Math.min(sub, nVol() + radioRows().length - 1); drawPanel(); }
+  function radioAct(i) { const r = radioRows()[i]; if (r === 'score') W.score.setOn(!W.score.on); else if (r === 'radio') W.radio.toggle(); else if (r === 'skip') W.radio.skip(); sub = Math.min(sub, nVol() + radioRows().length - 1); drawPanel(); }
   const subCount = () => { const id = ITEMS[sel][0]; return id === 'restart' ? checkpoints().list.length : id === 'select' ? story().length : id === 'sound' ? nVol() + radioRows().length : id === 'graphics' ? GFX().length + gfxExtra().length : id === 'title' ? 2 : 0; };
   // (from inside a cutscene: it is skipped first, as a held Space would, and has let go of the camera before the restart)
   async function leaveScene() {
@@ -474,6 +477,7 @@ export function createPause(ui) {
     if (id === 'credits') { if (up || down) panel.scrollBy({ top: up ? -90 : 90 }); else if (back || left) { inPanel = false; draw(); } return; }
     if (up || down) { sub = (sub + (up ? -1 : 1) + n) % Math.max(1, n); drawPanel(); }
     else if (id === 'sound' && (left || right) && sub < nVol()) { const k = VOLS[sub][0]; setVol(k, vol[k] + (right ? 0.1 : -0.1)); }
+    else if (id === 'sound' && (left || right) && radioRows()[sub - nVol()] === 'score') { W.score.setVol(W.score.vol + (right ? 0.1 : -0.1)); if (!W.score.on) W.score.setOn(true); drawPanel(); }
     else if (ok) enterSub();
     else if (back || left) { inPanel = false; draw(); }
   }
@@ -510,7 +514,7 @@ export function createPause(ui) {
     if (t.dataset.gfxreset) return gfxDo('reset');
     if (t.dataset.gfxlight) { inPanel = true; sub = GFX().length + gfxExtra().indexOf('light'); return gfxDo('light'); }
     if (t.dataset.reload) return location.reload();
-    if (t.dataset.radio || t.dataset.skip) { inPanel = true; const i = radioRows().indexOf(t.dataset.radio ? 'radio' : 'skip'); sub = nVol() + i; return radioAct(i); }
+    if (t.dataset.radio || t.dataset.skip || t.dataset.score) { inPanel = true; const i = radioRows().indexOf(t.dataset.score ? 'score' : t.dataset.radio ? 'radio' : 'skip'); sub = nVol() + i; return radioAct(i); }
     if (t.dataset.yes) return toTitle();
     if (t.dataset.no) { inPanel = false; return draw(); }
     if (t.classList.contains('bar')) { const k = t.parentElement.dataset.v, r = t.getBoundingClientRect(); inPanel = true; sub = VOLS.findIndex(([v]) => v === k); setVol(k, (e.clientX - r.left) / r.width); }

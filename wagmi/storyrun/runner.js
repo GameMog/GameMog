@@ -28,7 +28,7 @@ import { missions as registry } from '../mission/pause.js';
 import { place as putAt, outBesideCar } from '../intro.js';
 import { rideWanted, yours } from './rides.js';
 import { test, value, flagName } from './cond.js';
-import { createTimers, meterText, deltaText, progress, damageOf, seen as inSight, band as bandRule, speedRule, MPH, tailStart, tailRule, retryChoices, chaseOpening, standingOpens, wayThere, shortestRoute, CLEAR_WAY } from './rules.js';
+import { createTimers, meterText, deltaText, progress, damageOf, seen as inSight, band as bandRule, convoyRule, speedRule, MPH, tailStart, tailRule, retryChoices, chaseOpening, standingOpens, wayThere, shortestRoute, CLEAR_WAY } from './rules.js';
 import { createSets } from './sets.js';
 import { warmList, feedList } from './prewarm.js';
 import { createVcall } from './vcall.js';
@@ -1343,6 +1343,7 @@ export function createRunner(ctx) {
       for (let si = 0; si < live.length; si++) {
         let s = live[si];
         if (skip) break;
+        W.score?.fire(s);
         // (S5: 'single' is the grammar's close-up)
         if (s.frame === 'single') s = { ...s, frame: 'close' };
         // (the shot's set: its own, else the cutscene's; false or none, the street)
@@ -3459,7 +3460,8 @@ export function createRunner(ctx) {
     return A;
   }
   // drive A through `to` (a list of places, or 'player': to wherever he is, re-planned when it gets there and he has
-  // moved on, up to 4 times). rules: { want(D, pd) -> m/s, hit(sp), tick(D, pd, dt) -> true when done }. Far from him
+  // moved on, up to 4 times). rules: { start(D) -> m along its route to start at (the convoy's: never on top of him),
+  // want(D, pd, dt) -> m/s, hit(sp), tick(D, pd, dt) -> true when done }. Far from him
   // (300 m+, out of sight) it goes at twice its pace or more: `secs` is about how long it takes to get there.
   async function driveCar(A, to, d, t, rules = {}) {
     const { createDriver } = await importRetry(() => import('../mission/m2-drive.js'));
@@ -3471,6 +3473,7 @@ export function createRunner(ctx) {
       D.place(0); A.D = D; planned = now();
     };
     make();
+    if (rules.start) D.place(rules.start(D));
     const pace = d.secs ? D.length / d.secs : 0;
     let last = now(), told = 0;
     const blip = () => gps.blip('ally:' + A.id, { x: D.pos.x, z: D.pos.z, kind: 'friend', edge: true, name: A.name, label: true });
@@ -3480,10 +3483,13 @@ export function createRunner(ctx) {
         const tt = now(), dt = Math.min(0.05, (tt - last) / 1000); last = tt;
         if (!dt || W.cutscene) return false;
         const pd = dist(me(), D.pos.x, D.pos.z);
-        let want = rules.want ? rules.want(D, pd) : base;
+        let want = rules.want ? rules.want(D, pd, dt) : base;
         // (out of his sight it makes up the time: on along its route at the pace that gets it there in secs)
         if (!rules.want && pd > 300) { want = Math.max(want, base * 2); if (pace > D.v && D.s < D.length - 60) D.s = Math.min(D.length - 60, D.s + (pace - D.v) * dt); }
+        const s1 = D.s, v1 = D.v;
         D.step(dt, want);
+        // (told to wait, it stands still: with nothing wanted the driver's car-following still creeps at 1 m/s behind traffic)
+        if (rules.want && want <= 0 && v1 < 1.2) { D.s = s1; D.v = 0; }
         A.x = D.pos.x; A.z = D.pos.z; A.h = D.heading;
         blip();
         if (tt - told > 1000) { told = tt; host.tell('progress', { mission: M.def.id, step: d.id || null, kind: d.type, i: M.i, n: M.def.steps.length, left: Math.max(0, Math.round(D.length - D.s)) }); }
@@ -3514,41 +3520,72 @@ export function createRunner(ctx) {
     if (d.flag) M.state.flags[flagName(d.flag)] = true;
   };
   // convoy: a car to stay with to its place (Carissa's, by its ally id; else one of the story's: lead, car, colour): its
-  // route through the step's places at its pace, slowing for him when he falls behind; a band [near, far] m to keep in
-  // (a bar: WITH THEM, TOO CLOSE, TOO FAR, draining outside it, refilling in it); knocks into it are its damage (hp, 100).
-  // Out of the band too long (the bar empty): hard (the default) fails, soft costs its set and goes on, null only says
-  // so. Wrecked: fails. Done when it is there and he is in the band's far end.
+  // route through the step's places at its pace; a band [near, far] m to keep in (a bar: WITH THEM, TOO CLOSE, TOO FAR,
+  // draining outside it, refilling in it); knocks into it are its damage (hp, 100). rules.js convoyRule: a fair start
+  // (the car waits, and nothing drains, till he is rolling at the wheel inside the band's far end: CATCH UP), then it
+  // slows when he falls behind and stops for him past the far end. The story's own car starts ahead of him along its
+  // route, in the middle of the band, before its first bend (tailStart), never on top of him; an attempt that begins
+  // at this step (a retry from its checkpoint, a Continue) first puts him at the wheel on the route's first place, so
+  // he is close behind it and facing its way. On foot the objective is his car; at the wheel 'Follow <the car>' till
+  // first contact, then the pack's own objective. Out of the band too long (the bar empty): hard (the default) fails,
+  // soft costs its set and goes on, null only says so. Wrecked: fails. Done when it is there and he is in the band's
+  // far end.
   STEPS.convoy = async (d, t) => {
     const route = d.route.map((r) => placeOf(r));
     const known = d.ally && M.allies.get(d.ally);
+    if (!known && M.from === M.i) putPlayer(route[0], 'car');
+    const resumed = M.from === M.i; M.from = -1;
     const A = await storyCar(d.ally || 'convoy', d, route[0], tokens(d.name || known?.name || 'the car'));
+    if (!known) A.T.obj.visible = false; // (till it is on its start, rules.start below: built on the place he is parked on)
     const [near, far] = Array.isArray(d.band) ? d.band : [6, 60];
-    const st = { k: 1, out: 0 }, label = String(d.label || 'CONVOY').toUpperCase(), speed = d.speed || 11;
-    let hp = d.hp || 100, wrecked = false, lastHit = 0;
-    gps.objective(parts(d.objective || `Follow **${A.name}**{blue}.`, 'blue'), { follow: () => (A.D ? A.D.pos : { x: A.x, z: A.z }), name: A.name });
+    const st = {}, label = String(d.label || 'CONVOY').toUpperCase(), speed = d.speed || 11;
+    let hp = d.hp || 100, wrecked = false, lastHit = 0, shown = '', told = -1e9, pd0 = null, rate = 0, r = { want: 0, where: 'wait', warn: null };
+    const lead = { follow: () => (A.D ? A.D.pos : { x: A.x, z: A.z }), name: A.name }, horse = car.kind === 'horse';
+    // (what the screen says, by where he is: his car first, then the car to follow, then the pack's line)
+    const show = (ph) => {
+      if (ph === shown) return; shown = ph;
+      if (ph === 'foot') gps.objective(horse ? [`${rideWord('board', 'Mount')} `, { [car.label || 'your horse']: 'blue' }, '.'] : ['Get in your ', { [car.label || 'car']: 'blue' }, '.'], { follow: () => car.position, name: car.label });
+      else if (ph === 'back') gps.objective(parts(`Catch up to **${A.name}**{blue}. It waits for you.`, 'blue'), lead);
+      else gps.objective(parts(ph === 'go' && d.objective ? d.objective : `Follow **${A.name}**{blue}.${ph === 'go' ? '' : ' It waits for you.'}`, 'blue'), lead);
+    };
+    show(inCar() ? 'wait' : 'foot');
     M.convoy = { A, near, far };
     const lift = liftChase();
     try {
       await driveCar(A, known ? route : route.slice(1), { ...d, near: far }, t, {
-        want: (D, pd) => (pd > far * 0.8 ? speed * 0.3 : pd < near ? speed * 1.15 : speed),
+        start: known ? null : (D) => {
+          const s0 = tailStart({ at: (s) => D.at(s), length: D.length, car: me(), ahead: clamp((near + far) / 2, near + 7, 60), min: near + 7 });
+          A.T.obj.visible = true;
+          return s0.far ? 0 : s0.s0;
+        },
+        want: (D, pd, dt) => {
+          // (closing: the gap shrinking by over 1 m/s, smoothed. First contact is rolling TOWARD it, never away)
+          rate += ((pd - (pd0 ?? pd)) / dt - rate) * Math.min(1, dt * 4); pd0 = pd;
+          const closing = rate < -1;
+          r = convoyRule(st, { dd: pd, inCar: inCar(), rolling: inCar() && Math.abs(car.speed) > 2.5 && closing, closing, held: (D.v || 0) < 3, near, far, speed, drain: d.drain, refill: d.refill }, dt);
+          return r.want;
+        },
         hit: (sp) => {
           if (now() - lastHit < 400 || sp < 1.5) return; lastHit = now();
           hp -= sp * (d.knock ?? 7); sfx.play('hit', { gain: 0.3 });
           if (hp <= 0) wrecked = true; else ui.help(tokens(d.hitLine || `Careful: that's ${A.name}.`), 2.5);
         },
-        tick: (D, pd, dt) => {
+        tick: (D, pd) => {
           if (wrecked) throw new Fail(tokens(d.wreckWhy || `You wrecked ${A.name}.`), 'wreck');
-          const w = bandRule(st, pd, dt, { near, far, drain: d.drain ?? 0.1, refill: d.refill ?? 0.08 });
-          hud.bar(label, st.k, w === 'far' ? 'TOO FAR' : w === 'close' ? 'TOO CLOSE' : 'WITH THEM');
+          show(!inCar() ? 'foot' : !st.met ? 'wait' : r.where === 'far' ? 'back' : 'go');
+          // (said at the wheel before first contact, and again every 12 s he sits there; after a restart's title card, not under it)
+          if (st.t - told > 12 && !st.met && inCar() && st.t > (resumed ? 3.2 : 0.3)) { told = st.t; juice.alert(`Follow ${A.name}`, { sub: 'It waits for you. Stay close behind.', tone: 'yellow', secs: 2.6 }); }
+          if (r.warn) { juice.alert(r.warn === 'close' ? 'Too close' : 'Falling behind', { sub: r.warn === 'close' ? `Give ${A.name} some room.` : `Catch up to ${A.name}. It waits for you.`, tone: 'yellow', secs: 1.8 }); W.calls?.react?.(r.warn === 'close' ? 'tooClose' : 'lost'); }
+          hud.bar(label, st.k, r.where === 'wait' ? 'CATCH UP' : r.where === 'far' ? 'TOO FAR' : r.where === 'close' ? 'TOO CLOSE' : 'WITH THEM');
           if ((d.hp || hp < 100)) ui.counter('DAMAGE', `${Math.round(100 - Math.max(0, hp) / (d.hp || 100) * 100)}%`);
           if (st.k <= 0) {
             if (d.fail === 'soft') { st.k = 0.5; applySet(d.set); if (d.flag) M.state.flags[flagName(d.flag)] = true; ui.help(tokens(d.why || `You fell behind ${A.name}.`), 4); }
-            else if (d.fail !== null) throw new Fail(tokens(d.why || `You lost ${A.name}.`), 'lost');
+            else if (d.fail !== null) throw new Fail(tokens(d.why || `You lost ${A.name}.`), 'lost', { tip: ['Follow the ', { 'yellow marker': 'yellow' }, ` to ${A.name}. It stops and waits when you fall behind.`] });
           }
           return D.done && pd < far;
         },
       });
-    } finally { hud.bar(null); ui.counter(null); gps.clear(); M.convoy = null; lift(); }
+    } finally { A.T.obj.visible = true; hud.bar(null); ui.counter(null); gps.clear(); M.convoy = null; lift(); }
     if (d.flag && d.fail !== 'soft') M.state.flags[flagName(d.flag)] = true;
   };
 
@@ -3829,7 +3866,7 @@ export function createRunner(ctx) {
     const steps = def.steps;
     const find = (id) => steps.findIndex((s) => s.id === id);
     M = {
-      def, i: cp ? cp.i : 0, tok: tokOf(), sides: new Set(), npcs: new Set(), stubbed: new Set(), log: [], t0: now(), timer: createTimer(),
+      def, i: cp ? cp.i : 0, from: cp ? cp.i : -1, tok: tokOf(), sides: new Set(), npcs: new Set(), stubbed: new Set(), log: [], t0: now(), timer: createTimer(),
       // (the car's knocks going in, for the pass's DAMAGE and its medal: crash/damage.js taken)
       dmg0: +W.crash?.damage?.taken || 0, whole: !cp,
       partMods: new Map(), partStats: null, fresh: true, keep: !!cp,
@@ -3948,6 +3985,7 @@ export function createRunner(ctx) {
       let r;
       // (the step's own moment as it starts, action.js: its sting, shake, slow motion, and its camera while it runs)
       let undoFx = null; try { undoFx = action.stepFx(d); } catch (e) { console.warn('[storyrun] action', e); }
+      W.score?.fire(d);
       // (a horse alongside the car: in the ride the step wants first, rideFor)
       const run = W.rides?.dual ? (async () => { await rideFor(d, st); return d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st); })()
         : d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st);

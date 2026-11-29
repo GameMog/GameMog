@@ -73,6 +73,77 @@ test('a car to stay with: the bar drains outside the band (faster the further) a
   let n = 0; while (s.k > 0 && n < 100) { R.band(s, 400, 1, o); n++; } assert.equal(s.k, 0); assert.ok(n < 5);
 });
 
+test('a convoy: a fair start. The car waits and nothing drains until he is rolling at the wheel inside the band', () => {
+  const o = { near: 8, far: 40, speed: 12 }; // (Mandi's Revenge MP-4)
+  // (sat at the wheel 24 m behind it, a minute: it has not moved, the bar is full; MP-4 failed him 13 s in)
+  let s = {}, r;
+  for (let t = 0; t < 60; t += 0.05) { r = R.convoyRule(s, { ...o, dd: 24, inCar: true, rolling: false, held: true }, 0.05); assert.equal(r.want, 0); assert.equal(r.where, 'wait'); assert.equal(r.warn, null); }
+  assert.equal(s.k, 1); assert.ok(!s.met);
+  // (on foot 150 m off, or driving about beyond the band, two minutes: the same)
+  s = {};
+  for (let t = 0; t < 120; t += 0.05) { r = R.convoyRule(s, { ...o, dd: 150, inCar: t > 60, rolling: t > 60, held: true }, 0.05); assert.equal(r.want, 0); assert.equal(r.where, 'wait'); }
+  assert.equal(s.k, 1); assert.ok(!s.met);
+  // (on foot beside it: never a lead-off, he has no car to follow in)
+  s = {};
+  for (let t = 0; t < 60; t += 0.05) assert.equal(R.convoyRule(s, { ...o, dd: 5, inCar: false, rolling: false, held: true }, 0.05).want, 0);
+  // (first contact: rolling at the wheel inside the far end; from then it drives)
+  r = R.convoyRule(s, { ...o, dd: 24, inCar: true, rolling: true, held: true }, 0.05);
+  assert.equal(s.met, true); assert.equal(r.where, 'ok'); assert.equal(r.want, 12);
+});
+
+test('a convoy: sat at the wheel on its bumper, it pulls out to half the band after 8 s and waits there, no clock', () => {
+  const o = { near: 8, far: 40, speed: 12 }, s = {};
+  let dd = 5, moved = 0, r;
+  for (let t = 0; t < 7.9; t += 0.05) assert.equal(R.convoyRule(s, { ...o, dd, inCar: true, rolling: false, held: true }, 0.05).want, 0);
+  for (let t = 0; t < 60; t += 0.05) { r = R.convoyRule(s, { ...o, dd, inCar: true, rolling: false, held: r ? r.want === 0 : true }, 0.05); dd += r.want * 0.05; moved += r.want * 0.05; assert.equal(r.where, 'wait'); }
+  assert.ok(moved > 10, 'it led off'); assert.ok(dd >= 20 && dd < 21, `stopped at half the band (${dd.toFixed(1)} m)`); assert.equal(r.want, 0);
+  assert.equal(s.k, 1); assert.ok(!s.met);
+});
+
+test('a convoy under way: it slows, then stops for him past the far end; 25 s from full to empty; a warning first', () => {
+  const o = { near: 8, far: 40, speed: 12 }, on = { inCar: true, rolling: true, held: false };
+  const s = {}; R.convoyRule(s, { ...o, ...on, dd: 20 }, 0.05); assert.equal(s.met, true);
+  assert.equal(R.convoyRule(s, { ...o, ...on, dd: 5 }, 0.05).want, 12 * 1.15); // (inside the near end: it pulls away)
+  assert.equal(R.convoyRule(s, { ...o, ...on, dd: 20 }, 0.05).want, 12);
+  assert.ok(Math.abs(R.convoyRule(s, { ...o, ...on, dd: 35 }, 0.05).want - 3.6) < 1e-9); // (past 0.8 of the far end: slowing)
+  assert.equal(R.convoyRule(s, { ...o, ...on, dd: 41 }, 0.05).want, 0); // (past the far end: stopped, waiting)
+  // (left behind and standing still, far beyond it: the first warning 1.2 s out, then every 5 s; empty at 25 s, not 4)
+  const s2 = {}; R.convoyRule(s2, { ...o, ...on, dd: 20 }, 0.05);
+  const warns = []; let n = 0;
+  while (s2.k > 0 && n < 2000) { n++; const r = R.convoyRule(s2, { ...o, inCar: true, rolling: false, held: false, dd: 400 }, 0.05); assert.equal(r.where, 'far'); assert.equal(r.want, 0); if (r.warn) warns.push(+(n * 0.05).toFixed(2)); }
+  assert.ok(Math.abs(n * 0.05 - 25) < 0.2, `empty after ${n * 0.05} s`);
+  assert.ok(warns[0] > 1.1 && warns[0] < 1.4 && warns.length === 5, 'warned ' + warns.join(','));
+  // (while the car stands waiting for him it drains a quarter as fast, 100 s; while he is closing on it, not at all)
+  const s5 = {}; R.convoyRule(s5, { ...o, ...on, dd: 20 }, 0.05); let m = 0;
+  while (s5.k > 0 && m < 4000) { m++; R.convoyRule(s5, { ...o, inCar: true, rolling: false, held: true, dd: 400 }, 0.05); }
+  assert.ok(Math.abs(m * 0.05 - 100) < 0.5, `waiting: empty after ${m * 0.05} s`);
+  const s6 = {}; R.convoyRule(s6, { ...o, ...on, dd: 20 }, 0.05);
+  for (let k = 0; k < 2400; k++) R.convoyRule(s6, { ...o, inCar: true, rolling: true, closing: true, held: true, dd: 400 }, 0.05);
+  assert.equal(s6.k, 1);
+  // (the pack's own drain and refill still rule: 0.1 a second is 10 s)
+  const s3 = {}; R.convoyRule(s3, { ...o, ...on, dd: 20 }, 0.05);
+  for (let k = 0; k < 100; k++) R.convoyRule(s3, { ...o, ...on, dd: 60, drain: 0.1, refill: 0.5 }, 0.05);
+  assert.ok(Math.abs(s3.k - 0.5) < 1e-6);
+  R.convoyRule(s3, { ...o, ...on, dd: 20, drain: 0.1, refill: 0.5 }, 1.1); assert.equal(s3.k, 1); assert.equal(s3.out, 0);
+  // (too close counts against a car that is moving, never one stopped at a light or waiting for him)
+  const s4 = {}; R.convoyRule(s4, { ...o, ...on, dd: 20 }, 0.05);
+  assert.equal(R.convoyRule(s4, { ...o, ...on, dd: 5, held: true }, 1).where, 'ok'); assert.equal(s4.k, 1);
+  assert.equal(R.convoyRule(s4, { ...o, ...on, dd: 5 }, 1).where, 'close'); assert.ok(Math.abs(s4.k - 0.96) < 1e-9);
+});
+
+test('a convoy: the step plays by that rule, its car starts ahead of him, and a retry puts him at the wheel behind it', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'wagmi/storyrun/runner.js'), 'utf8');
+  const i0 = src.indexOf('STEPS.convoy = async'), step = src.slice(i0, src.indexOf('  /* ---', i0));
+  assert.ok(/convoyRule\(st,/.test(step) && !/bandRule\(/.test(step));
+  assert.ok(/start: known \? null : /.test(step) && /tailStart\(/.test(step));
+  assert.ok(/M\.from === M\.i\) putPlayer\(route\[0\], 'car'\)/.test(step));
+  assert.ok(/CATCH UP/.test(step));
+  // (where the car is put: in the middle of MP-4's band ahead of a player parked on its first place, on a straight)
+  const at = (s) => ({ x: 0, z: s, h: 0 });
+  const st = R.tailStart({ at, length: 1100, car: { x: 1, z: 3 }, ahead: 24, min: 15 });
+  assert.equal(st.far, false); assert.ok(st.s0 >= 15 + 3 && st.s0 <= 24 + 3.5, 's0 ' + st.s0);
+});
+
 test("a passenger's speed limit: a moment over is a warning, past the grace it counts", () => {
   const s = { over: 0 }, max = 40 / R.MPH;
   assert.equal(R.speedRule(s, max * 0.9, 1, { max, grace: 3 }), 'ok');

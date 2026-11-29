@@ -278,7 +278,9 @@ export function createGPS(W) {
         // (still on the route it had, a new plan much longer is not taken: crossing a junction straight on, a cross
         // street's lane can look like the way he is going for a moment, and the line must not flick round a block)
         const old = !force && !moved && !swap && r && gps.route && gps.route.length > 2 && offRoute(p.x, p.z, gps.route) < 10 ? onFrom(gps.route, p.x, p.z) : null;
-        gps.route = old && lengthOf(r) > lengthOf(old) + 120 ? old : r || [[p.x, p.z], [t.x, t.z]];
+        // (a car to follow that is right there: a plan round the block to its lane is no help, the straight line is)
+        const dt0 = dist(p, t), near = !!gps.dest?.follow && !gps.user && r && dt0 < 100 && lengthOf(r) > dt0 * 4 + 100;
+        gps.route = near ? [[p.x, p.z], [t.x, t.z]] : old && lengthOf(r) > lengthOf(old) + 120 ? old : r || [[p.x, p.z], [t.x, t.z]];
         gps.length = lengthOf(gps.route);
       } else if (gps.route) { gps.route = onFrom(gps.route, p.x, p.z); gps.route[gps.route.length - 1] = [t.x, t.z]; gps.length = lengthOf(gps.route); }
     },
