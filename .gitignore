@@ -53,3 +53,4 @@ data/hometown/
 
 # the town builder workflow build output (deploy/town-builder/workflow-build.sh)
 /.town-builder/
+data/phone-check/

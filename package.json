@@ -24,6 +24,7 @@
     "storykit:voice-files": "node scripts/storykit-voice-files.mjs",
     "check:runtime": "node --import ./scripts/ts-resolve.mjs scripts/runtime-check.ts",
     "check:platform": "node --import ./scripts/ts-resolve.mjs scripts/platform-check.ts",
+    "check:phone": "node --import ./scripts/ts-resolve.mjs scripts/phone-check.ts",
     "check:api": "node --import ./scripts/ts-resolve.mjs scripts/api-live-check.ts",
     "media:hero": "node --import ./scripts/ts-resolve.mjs scripts/media/record-hero.ts",
     "media:art": "node --import ./scripts/ts-resolve.mjs scripts/media/key-art.ts",
