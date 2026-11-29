@@ -57,7 +57,7 @@
     const MC_Q = new URLSearchParams(location.search);
     // ?city=pkg&town=us-<GEOID>&tc=<buildId>&ts=<tile set hash>[&tv=district-<c>-<r>|full]: a town GameMog built, its
     // bundle fetched from GameMog (wagmi/world/town-src.js; the same rule as here, checked again there); MC_TOWN its id
-    const MC_TOWN = MC_Q.get('city') === 'pkg' && /^us-[0-9]{7}$/.test(MC_Q.get('town') || '') && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(MC_Q.get('tc') || '') && /^[0-9a-f]{64}$/.test(MC_Q.get('ts') || '') && (!MC_Q.has('tv') || /^(full|district-[0-9]{1,7}-[0-9]{1,7})$/.test(MC_Q.get('tv'))) ? MC_Q.get('town') : null;
+    const MC_TOWN = MC_Q.get('city') === 'pkg' && /^us-[0-9]{7}$/.test(MC_Q.get('town') || '') && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(MC_Q.get('tc') || '') && /^[0-9a-f]{64}$/.test(MC_Q.get('ts') || '') && (!MC_Q.has('tv') || /^(full|lite|district-[0-9]{1,7}-[0-9]{1,7})$/.test(MC_Q.get('tv'))) ? MC_Q.get('town') : null;
     const MC_PKG = MC_TOWN ? null : MC_Q.get('city') === 'pkg' && /^[a-z0-9-]{1,40}$/.test(MC_Q.get('pkg') || '') ? MC_Q.get('pkg') : null;
     const MC_CITY = MC_Q.get('city') === 'sf' ? 'sf' : MC_PKG || MC_TOWN ? 'pkg' : 'ny';
   </script>
