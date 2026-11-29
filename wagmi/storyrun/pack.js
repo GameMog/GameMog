@@ -309,7 +309,7 @@ export function check(w) {
       if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(k)) bad(`score cue ${k}: name`);
       else if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.url !== 'string' || !o.url) bad(`score cue ${k}: url`);
       else for (const f of ['loopStart', 'loopEnd', 'bar']) if (o[f] != null && !(typeof o[f] === 'number' && o[f] >= 0)) bad(`score cue ${k}: ${f}`);
-      if (o && typeof o === 'object' && o.vol != null && !(typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 1)) bad(`score cue ${k}: vol (0 to 1)`);
+      if (o && typeof o === 'object' && o.vol != null && !(typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 2)) bad(`score cue ${k}: vol (0 to 2)`);
     }
   }
   // (the world's UI theme, wagmi/storyrun/theme.js: { theme: 'glass' }; none, Mog City's own look)

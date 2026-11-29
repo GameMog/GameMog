@@ -7,14 +7,20 @@
 //   a step or a cutscene shot: "music": "tension" (start), "music": null (stop), "sting": "diego" (a one-shot over all)
 //   url: a file the pack may name (Ogg Opus as .ogg), fetched the first time the cue is wanted; loop: loops (between
 //   loopStart and loopEnd s when given, else the whole file); bar: s per bar, a cue that replaces this one waits for the
-//   next bar (4 s at most); vol: 0..1 (1).
-// Loops crossfade over 1.5 s, stings play over everything, the score ducks ~9 dB under a spoken line and ~12 dB under a
+//   next bar (4 s at most); vol: 0..2 (1; above 1 is louder).
+// Loops crossfade over 1.5 s, stings play over everything, the score has +6 dB of makeup gain into a soft limiter, and ducks ~5.5 dB under a spoken line and ~8 dB under a
 // phone call. The pause menu's Sound panel has a Score on / off and volume (saved per game). A file that fails to load
 // leaves that cue silent and the game goes on.
 import { createScoreLogic } from './score-logic.js';
 export { createScoreLogic };
 
 const clamp01 = (v) => Math.max(0, Math.min(1, +v || 0));
+const clampVol = (v) => Math.max(0, Math.min(VOL_MAX, +v || 0));
+// The score's level (29 Nov, the owner: "lower than other games"). The cues are mastered -16..-24 LUFS and the radio's
+// songs sit at -16 on the same music bus, then it ducks; so +6 dB of makeup, then a compressor as a soft limiter.
+export const MAKEUP_DB = 6, VOL_MAX = 2;
+export const MAKEUP = 10 ** (MAKEUP_DB / 20);   // 1.995
+export const LIMITER = { threshold: -6, knee: 6, ratio: 12, attack: 0.003, release: 0.25 };
 
 // (the cue table a pack's `score` makes: urls resolved by asset(); a bad cue is left out)
 export function cuesOf(score, asset = (u) => u) {
@@ -25,7 +31,7 @@ export function cuesOf(score, asset = (u) => u) {
     const o = typeof v === 'string' ? { url: v } : v;
     if (!o || typeof o.url !== 'string') continue;
     const url = asset(o.url); if (!url) continue;
-    out[name] = { url, loop: !!o.loop, loopStart: +o.loopStart > 0 ? +o.loopStart : 0, loopEnd: +o.loopEnd > 0 ? +o.loopEnd : 0, bar: +o.bar > 0 ? +o.bar : 0, vol: o.vol == null ? 1 : clamp01(o.vol) };
+    out[name] = { url, loop: !!o.loop, loopStart: +o.loopStart > 0 ? +o.loopStart : 0, loopEnd: +o.loopEnd > 0 ? +o.loopEnd : 0, bar: +o.bar > 0 ? +o.bar : 0, vol: o.vol == null ? 1 : clampVol(o.vol) };
   }
   return out;
 }
@@ -53,10 +59,22 @@ export function installScore(W, def, { asset = (u) => W.asset?.(u), fetchFn = (u
     })().catch((e) => { if (!warned.has(name)) { warned.add(name); console.warn('[score] cue', name, 'unavailable:', e?.message || e); } logic.finish(name); return null; });
     bufs.set(name, p); return p;
   }
+  // (makeup gain -> limiter -> where it goes: the music chain's end is the music bus, the stings' the master)
+  function chain(ctx, dest) {
+    const mk = ctx.createGain(); mk.gain.value = MAKEUP;
+    if (ctx.createDynamicsCompressor) {
+      const c = ctx.createDynamicsCompressor();
+      for (const [k, v] of Object.entries(LIMITER)) if (c[k]) c[k].value = v;
+      mk.connect(c); c.connect(dest);
+    } else mk.connect(dest);
+    return mk;
+  }
+  let stingIn = null;
   function bus(ctx) {
     if (out && outCtx === ctx) return out;
-    out = ctx.createGain(); outCtx = ctx; out.connect(W.audio.bus?.music || ctx.destination); return out;
+    out = ctx.createGain(); outCtx = ctx; stingIn = null; out.connect(chain(ctx, W.audio.bus?.music || ctx.destination)); return out;
   }
+  const stingBus = (ctx) => { bus(ctx); return stingIn || (stingIn = chain(ctx, W.audio.bus?.master || ctx.destination)); };
   function play(name, ctx, { sting = false } = {}) {
     const p = load(name); if (!p) { starting.delete(name); return; }
     p.then((buf) => {
@@ -65,7 +83,7 @@ export function installScore(W, def, { asset = (u) => W.asset?.(u), fetchFn = (u
       const c = cues[name], g = ctx.createGain(), src = ctx.createBufferSource(); src.buffer = buf;
       if (c.loop && !sting) { src.loop = true; if (c.loopEnd > c.loopStart && c.loopEnd <= buf.duration) { src.loopStart = c.loopStart; src.loopEnd = c.loopEnd; } }
       src.connect(g); const n = { src, g, t0: ctx.currentTime, sting };
-      if (sting) { g.gain.value = c.vol * pref.vol; g.connect(W.audio.bus?.master || ctx.destination); src.onended = () => { try { g.disconnect(); } catch {} }; src.start(); return; }
+      if (sting) { g.gain.value = c.vol * pref.vol; g.connect(stingBus(ctx)); src.onended = () => { try { g.disconnect(); } catch {} }; src.start(); return; }
       g.gain.value = 0; g.connect(bus(ctx)); nodes.set(name, n);
       src.onended = () => { if (nodes.get(name) === n) { nodes.delete(name); logic.finish(name); } try { g.disconnect(); } catch {} };
       src.start();

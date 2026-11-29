@@ -9,11 +9,13 @@
 //   sting(name)         a one-shot, over everything: returns the cue's name to play (or null: unknown)
 //   finish(name)        a once-through cue came to its end (or its file failed): its layer goes, the music is none
 //   tick(dt, o)         -> { layers: [{ name, gain }], duck }  gains 0..1 (equal power), duck 0..1 for the music bus
-// Ducking: about -9 dB while a spoken line plays (a line's voice or subtitle), -12 dB under a phone call; down in 0.12 s,
-// back up over about 0.7 s.
+// Ducking: about -5.5 dB while a spoken line plays (a line's voice or subtitle), -8 dB under a phone call; down in 0.12 s,
+// back up over about 0.7 s. (29 Nov, the owner: the score was too low, so it ducked 9 / 12 dB before; the mixer's own
+// duck of the music bus under a line, 0.6, comes on top of these.)
 export const XFADE = 1.5;
-export const DUCK_SPEECH = 10 ** (-9 / 20);   // 0.355
-export const DUCK_CALL = 10 ** (-12 / 20);    // 0.251
+export const DUCK_SPEECH_DB = -5.5, DUCK_CALL_DB = -8;
+export const DUCK_SPEECH = 10 ** (DUCK_SPEECH_DB / 20);   // 0.531
+export const DUCK_CALL = 10 ** (DUCK_CALL_DB / 20);       // 0.398
 const ATTACK = 0.12, RELEASE = 0.7, BAR_WAIT = 4;
 
 export function createScoreLogic(cues = {}) {

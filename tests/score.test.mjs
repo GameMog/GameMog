@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.location ??= new URL('http://127.0.0.1:4981/?pack=x');
 const { createScoreLogic, XFADE, DUCK_SPEECH, DUCK_CALL } = await import('../wagmi/audio/score-logic.js');
+const { MAKEUP, MAKEUP_DB } = await import('../wagmi/audio/score.js');
 const { installScore, cuesOf } = await import('../wagmi/audio/score.js');
 const { check } = await import('../wagmi/storyrun/pack.js');
 
@@ -65,18 +66,19 @@ test('a once-through cue that ends, or whose file fails, leaves the music none',
   L.start('theme'); run(L, 2); L.finish('theme');
   assert.equal(L.current, null); assert.equal(run(L, 0.1).layers.length, 0);
 });
-test('ducking: about -9 dB under a line, -12 dB under a call, recovers', () => {
+test('ducking: about -5.5 dB under a line, -8 dB under a call, recovers', () => {
   const L = createScoreLogic(CUES);
   L.start('tension'); run(L, 2);
   assert.equal(run(L, 0.1).duck > 0.99, true);
   const sp = run(L, 1, { speaking: true }).duck;
   assert.ok(Math.abs(sp - DUCK_SPEECH) < 0.01, sp);
-  assert.ok(Math.abs(20 * Math.log10(sp) + 9) < 0.5);
+  assert.ok(Math.abs(20 * Math.log10(sp) + 5.5) < 0.1);
   const call = run(L, 1.5, { speaking: true, onCall: true }).duck;
   assert.ok(Math.abs(call - DUCK_CALL) < 0.01, call);
   assert.ok(run(L, 0.1, { speaking: true }).duck < 0.5, 'not instant back');
   assert.ok(run(L, 3).duck > 0.97, 'recovers');
   assert.ok(DUCK_CALL < DUCK_SPEECH);
+  assert.ok(Math.abs(20 * Math.log10(DUCK_CALL) + 8) < 0.01);
 });
 
 // ---- the glue, with a fake audio context ----
@@ -127,7 +129,7 @@ test('the score ducks under a spoken line and a call in the glue too', async () 
   S.fire({ music: 'tension' }); await e.frames(3);
   e.W.voice.left = () => 2; await e.frames(1);
   const t0 = performance.now(); while (performance.now() - t0 < 900) await e.frames(1);
-  assert.ok(S.logic.duck < 0.45, S.logic.duck);
+  assert.ok(S.logic.duck < 0.6 && S.logic.duck > 0.5, S.logic.duck);
 });
 
 // ---- a world without a score is as before ----
@@ -144,12 +146,24 @@ test('pack check: a valid score passes, bad ones are refused, none is as before'
   const base = check(w);
   const w2 = { ...w, score: DEF.score }; assert.deepEqual(check(w2), base);
   const w3 = { ...w }; assert.deepEqual(check(w3), base);
-  for (const bad of [{ cues: {} }, { cues: { 'Bad Name': { url: 'x' } } }, { cues: { a: {} } }, { cues: { a: { url: 'x', vol: 3 } } }, { cues: { a: { url: 'x', bar: -1 } } }, 'loud', []])
+  for (const bad of [{ cues: {} }, { cues: { 'Bad Name': { url: 'x' } } }, { cues: { a: {} } }, { cues: { a: { url: 'x', vol: 2.5 } } }, { cues: { a: { url: 'x', bar: -1 } } }, 'loud', []])
     assert.ok(check({ ...w, score: bad }).length > base.length, JSON.stringify(bad));
 });
 test('cuesOf resolves urls and drops bad cues', () => {
   const c = cuesOf({ cues: { a: 'x.ogg', b: { url: 'y.ogg', loop: true, bar: 2, vol: 0.5 }, c: {}, d: { url: 'z' } } }, (u) => (u === 'z' ? null : `/p/${u}`));
   assert.deepEqual(Object.keys(c), ['a', 'b']); assert.equal(c.a.url, '/p/x.ogg'); assert.equal(c.b.vol, 0.5); assert.equal(c.b.loop, true);
+  assert.equal(cuesOf({ cues: { a: { url: 'x', vol: 1.5 }, b: { url: 'y', vol: 9 } } }).a.vol, 1.5);
+  assert.equal(cuesOf({ cues: { b: { url: 'y', vol: 9 } } }).b.vol, 2);
+});
+test('makeup gain: +6 dB into a limiter on the music bus; stings through their own chain', async () => {
+  assert.ok(Math.abs(20 * Math.log10(MAKEUP) - 6) < 0.01 && MAKEUP_DB === 6);
+  const e = fakeEnv(); const made = []; const ctx = e.ctx;
+  ctx.createDynamicsCompressor = () => { const c = { connect() {}, disconnect() {}, threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }; made.push(c); return c; };
+  const S = installScore(e.W, DEF, e.opts);
+  S.fire({ music: 'tension' }); await e.frames(3);
+  assert.equal(made.length, 1); assert.equal(made[0].threshold.value, -6); assert.equal(made[0].ratio.value, 12);
+  assert.ok(e.made.gains.some((g) => Math.abs(g.gain.value - MAKEUP) < 1e-9));
+  S.fire({ sting: 'diego' }); await e.frames(3); assert.equal(made.length, 2);
 });
 import fs from 'node:fs';
 function require_read(u) { return fs.readFileSync(u, 'utf8'); }
