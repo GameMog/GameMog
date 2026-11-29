@@ -11,6 +11,7 @@ import { builderMode } from './hometown-build/access.ts';
 import { builderDeps } from './hometown-build/server.ts';
 import { bestVariant, readFrame, servingBuild } from './hometown-build/towns.ts';
 import { bundleKey, frameKey } from './hometown-tiles/keys.ts';
+import { ensureLite, LITE } from './hometown-tiles/lite.ts';
 import { storyLock } from './hometown/ids.ts';
 import { cityPackageByLock } from './hometown/towns.ts';
 import { storyUpgradeWith, upgradeWords, frameMoved, outsideDistrict, type StoryUpgrade, type UpgradeDeps } from './storykit-upgrade.ts';
@@ -140,6 +141,43 @@ export function withDrive<T extends { status: number; body: object }>(a: T, reqO
   const b = a.body as { placeId?: unknown; play?: { build: string; tilesId: string; variant: string } };
   if (!b.play || typeof b.placeId !== 'string' || !/^us-[0-9]{7}$/.test(b.placeId)) return a;
   return { ...a, body: { ...a.body, drive: townDriveUrl(b.placeId, b.play, storySite(reqOrigin)) } };
+}
+/**
+ * The phone's town (phone-ready story worlds, C2): a whole town ('full') plays its LITE bundle on a phone (4 m terrain
+ * posts, 2 m ground mask: lib/hometown-tiles/lite.ts) when one is stored at the same build and tiles; else what `play`
+ * is (a district, a town of the in-process builder, or a whole town not yet made lite: the page still plays).
+ */
+export function litePlay(play: TownPlay | null, town?: HometownLock | null): TownPlay | null {
+  if (!play || play.variant !== 'full' || !town) return play;
+  try { return builderDeps().store.has(bundleKey(town.compiler, town.place, play.tilesId, LITE, 'bundle.json')) ? { variant: LITE, tilesId: play.tilesId } : play; } catch { return play; }
+}
+/**
+ * The phone's frame address of a story world (the game page asks for it on a phone; its wiring is the page's): as
+ * storyPlay's, but a whole town on its lite bundle (&tv=lite) when one is stored. Null when storyPlay is.
+ */
+export function storyPhonePlay(meta: string | null | undefined, game: string, site = storySite()): { src: string; world: string; lite: boolean } | null {
+  const p = storyPlay(meta, game, site);
+  if (!p || storyCityOf(meta) !== 'hometown') return p && { ...p, lite: false };
+  const u = new URL(p.src), town = storyTownOf(meta);
+  if (u.searchParams.get('tv') !== 'full' || !town) return { ...p, lite: false };
+  const lite = litePlay({ variant: 'full', tilesId: u.searchParams.get('ts') ?? '' }, { ...town, compiler: u.searchParams.get('tc') ?? town.compiler });
+  if (lite?.variant !== LITE) return { ...p, lite: false };
+  u.searchParams.set('tv', LITE);
+  return { src: u.toString(), world: p.world, lite: true };
+}
+/**
+ * Make the lite bundle of the whole town a published hometown story plays (publish, app/api/games/route.ts: after the
+ * answer, once per town and build; lib/hometown-tiles/lite.ts ensureLite, a few seconds of CPU the first time). Never
+ * throws; 'made' | 'had' | null (not a hometown story on a whole town of the production builder).
+ */
+export function ensureStoryLite(meta: string | null | undefined): 'made' | 'had' | null {
+  try {
+    if (storyCityOf(meta) !== 'hometown') return null;
+    const p = storyPlay(meta, 'lite'); if (!p) return null;
+    const u = new URL(p.src), place = u.searchParams.get('town'), build = u.searchParams.get('tc'), tiles = u.searchParams.get('ts');
+    if (u.searchParams.get('tv') !== 'full' || !place || !build || !tiles) return null;
+    return ensureLite(builderDeps().store, build, place, tiles);
+  } catch (e) { console.error('storykit: the lite town', String((e as Error)?.message ?? e).slice(0, 200)); return null; }
 }
 /** The variant alone (townPlay), as before. */
 export const townVariant = (town?: HometownLock | null): string | null => townPlay(town)?.variant ?? null;
@@ -497,6 +535,30 @@ export function patchStoryWorld(slug: unknown, input: { world: unknown; files?: 
     for (const d of drafts) { const dm = JSON.parse(d.meta); db.prepare('UPDATE drafts SET meta = ? WHERE id = ?').run(JSON.stringify({ ...dm, storykit: { ...dm.storykit, world: r.hash } }), d.id); }
     db.exec('COMMIT');
     return { ...r, game: game.id, drafts: drafts.length };
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+/**
+ * A published story world's phone copies (StoryStore.phones: the backfill for worlds sealed before the work page made
+ * them): the game, and every GameMog draft that played the world it replaces, play the new sealed world.
+ */
+export function phoneStoryWorld(slug: unknown, files: { of: string; bytes: Uint8Array }[]) {
+  if (typeof slug !== 'string' || !/^[a-z0-9-]{1,80}$/.test(slug)) return { ok: false as const, status: 400, error: 'slug: a game\'s slug.' };
+  const game = db.prepare('SELECT id, meta FROM games WHERE slug = ?').get(slug) as { id: string; meta: string | null } | undefined;
+  const storeId = game ? storeDraftOf(game.meta) : null, was = game ? sealedWorldOf(game.meta) : null;
+  if (!game || !storeId || !was) return { ok: false as const, status: 404, error: 'No published story world has that slug.' };
+  const r = storyStore().phones(storeId, { from: was, files });
+  if (!r.ok) return r;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const m = JSON.parse(game.meta!) as Record<string, any>;
+    db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify({ ...m, storykit: { ...m.storykit, world: r.hash } }), game.id);
+    const drafts = db.prepare("SELECT id, meta FROM drafts WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.pack') = ? AND json_extract(meta, '$.storykit.world') = ?").all(storeId, was) as { id: string; meta: string }[];
+    for (const d of drafts) { const dm = JSON.parse(d.meta); db.prepare('UPDATE drafts SET meta = ? WHERE id = ?').run(JSON.stringify({ ...dm, storykit: { ...dm.storykit, world: r.hash } }), d.id); }
+    db.exec('COMMIT');
+    // (and its town's lite bundle for phones, the other half of making a published story phone-ready)
+    const lite = ensureStoryLite(JSON.stringify({ ...m, storykit: { ...m.storykit, world: r.hash } }));
+    return { ...r, game: game.id, drafts: drafts.length, lite };
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 

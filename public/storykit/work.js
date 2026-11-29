@@ -97,6 +97,8 @@ async function forging(src, status, world) {
   const has = new Set(status.files.filter((f) => f.kind === 'glb').map((f) => f.name));
   const heads = new Set(status.files.filter((f) => f.kind === 'art' && f.name.startsWith('head-')).map((f) => f.name.replace(/\.[a-z]+$/, '').slice(5)));
   const glbOf = Object.fromEntries(status.files.filter((f) => f.kind === 'glb').map((f) => [f.name, f.url]));
+  // (phone-ready story worlds: the people whose body is stored in this draft, and those with a phone copy of it)
+  const stored = new Set(status.files.filter((f) => f.kind === 'glb').map((f) => f.name)), phones = new Set(status.files.filter((f) => f.kind === 'phone').map((f) => f.name));
   // (a hand-built one (registry built: 'hand') is not Mog City's own, so the world carries it: its GLB stored as the
   // cast member's, as it is, never forged)
   for (const c of people) if (shipped(c)) {
@@ -104,6 +106,7 @@ async function forging(src, status, world) {
       try {
         const b = await fetch(`/storykit/${shipped(c)}`).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); });
         const f = await put('glb', c.id, new Blob([b], { type: 'model/gltf-binary' }), 'model/gltf-binary');
+        stored.add(c.id);
         log({ handBuilt: c.id, model: c.model, bytes: f.bytes });
       } catch (e) { log({ handBuiltFailed: c.id, error: String(e && e.message || e) }); }
     }
@@ -112,7 +115,7 @@ async function forging(src, status, world) {
   const card = (c, state, more = {}) => ({ id: c.id, name: c.sheet?.name || c.name || c.id, color: c.color, role: c.sheet?.role || c.role, state, ...more });
   W.cast = people.map((c) => card(c, has.has(c.id) ? 'done' : 'waiting'));
   report({ stage: 'forging', city: src.base.city, title: src.title, cast: W.cast });
-  let forge = null;
+  let forge = null, phoneOf = null;
   for (const c of people) {
     const i = W.cast.findIndex((x) => x.id === c.id);
     let ms;
@@ -124,7 +127,7 @@ async function forging(src, status, world) {
         const r = await within(forge(c.sheet), 180_000, `forging ${c.id} took over 3 minutes`);
         ms = Math.round(performance.now() - t);
         const f = await put('glb', c.id, new Blob([r.glb], { type: 'model/gltf-binary' }), 'model/gltf-binary');
-        glbOf[c.id] = f.url;
+        glbOf[c.id] = f.url; stored.add(c.id); phones.delete(c.id);
         log({ forged: c.id, ms, bytes: f.bytes });
       } catch (e) {
         log({ forgeFailed: c.id, error: String(e && e.message || e) });
@@ -143,6 +146,18 @@ async function forging(src, status, world) {
         const av = await portraitOf(glbOf[c.id], { w: 512, h: 512, bg: SKY_KEY, frame: 'avatar' });
         await put('art', 'avatar.jpg', new Blob([dataBytes(av)], { type: 'image/jpeg' }), 'image/jpeg');
       } catch (e) { log({ avatarFailed: c.id, error: String(e && e.message || e) }); }
+    }
+    // the phone copy (phone-ready story worlds): a lighter copy of the stored body (textures at most 1,024 px, clothes and
+    // shoes simplified, the face as it is: scripts/forge/phone.mjs), stored as the person's 'phone' file; the sealed
+    // world names it glbPhone and Mog City draws it on a phone. A failure leaves the body on phones too, as before.
+    if (stored.has(c.id) && !phones.has(c.id)) {
+      try {
+        phoneOf ??= import('/storykit/forge/phone.js').then((m) => m.phone);
+        const body = new Uint8Array(await fetch(glbOf[c.id]).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }));
+        const p = await within((await phoneOf)(body), 120_000, `the phone copy of ${c.id} took over 2 minutes`);
+        const f = await put('phone', c.id, new Blob([p.glb], { type: 'model/gltf-binary' }), 'model/gltf-binary');
+        phones.add(c.id); log({ phone: c.id, bytes: f.bytes, tris: p.tris });
+      } catch (e) { log({ phoneFailed: c.id, error: String(e && e.message || e) }); }
     }
     W.cast[i] = card(c, 'done', { ...(portrait ? { portrait } : {}), ...(ms ? { ms } : {}) });
     report({ cast: [W.cast[i]] });

@@ -11,7 +11,7 @@ import { publishedKartConstants, type KartDriveTrack } from '@/lib/kart-score';
 import { dna } from '@/lib/mog-dna';
 import { publishedSoundtrack, type Soundtrack, type WorldOptions } from '@/lib/world-options';
 import type { WorldSpec } from '@/lib/worldspec';
-import { sealStoryDraft, keepStoryWorld, releaseStoryWorld, storeDraftOf, storeDraftInfo } from '@/lib/storykit-publish';
+import { sealStoryDraft, keepStoryWorld, releaseStoryWorld, storeDraftOf, storeDraftInfo, ensureStoryLite } from '@/lib/storykit-publish';
 import { storykitForRequest, ownerRequest } from '@/lib/storykit-http';
 import { storykitMode } from '@/lib/storykit-switch';
 import { setWorldHidden } from '@/lib/analytics';
@@ -115,6 +115,8 @@ export async function POST(req: Request) {
     // (STORYKIT=owner: the owner's test world goes in hidden, so nobody else sees it in any list; the owner's session
     // opens it at /g/<slug>, lib/storykit-switch.ts. Set it live from /admin only once the switch is on for everyone)
     if (story && storykitMode() === 'owner') setWorldHidden(id, true);
+    // (a hometown story on a whole town: its phones' lite town made once, after this answer: lib/storykit-publish.ts)
+    if (story) { const meta = JSON.stringify({ ...JSON.parse(d.meta), ...story.meta }); setTimeout(() => ensureStoryLite(meta), 0); }
     return NextResponse.json({ id, slug, creator });
   }
 

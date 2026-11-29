@@ -13,7 +13,8 @@
 //    lashes, teeth, mouth); the old boss's suit and the chef's jacket and trousers (2048 px cloth normal maps) took them over the cap
 //   diet(glb: Uint8Array, env, { q = 85, qn = 90, budget = BUDGET }) -> Uint8Array
 export const BUDGET = Math.round(2.9 * 1048576);
-export async function diet(srcGlb, env, { q = 85, qn = 90, resample: RESAMPLE = true, budget = BUDGET } = {}) {
+// (partial: halve what may be halved even when the budget cannot be met: the phone copy, phone.mjs, which no store cap refuses)
+export async function diet(srcGlb, env, { q = 85, qn = 90, resample: RESAMPLE = true, budget = BUDGET, partial = false } = {}) {
   const { PropertyType } = env.gltf.core, { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } = env.gltf.extensions;
   const { resample, prune } = env.gltf.functions, { MeshoptEncoder, MeshoptDecoder } = env.meshopt;
   await MeshoptEncoder.ready; await MeshoptDecoder.ready;
@@ -50,7 +51,7 @@ export async function diet(srcGlb, env, { q = 85, qn = 90, resample: RESAMPLE = 
   // (each texture halved once at most; and not at all when halving every one it may halve could not fit: a GLB over by
   // its geometry stays as it is, and the store refuses it, rather than losing every texture for nothing)
   const can = async () => { let save = 0; for (const [t, s] of src) { if (!s.w) { const { info } = await env.sharp(s.img).raw().toBuffer({ resolveWithObject: true }); s.w = info.width; s.h = info.height; } if (!s.half && s.w > 512 && weight(t)) save += t.getImage().byteLength * 0.7; } return save; };
-  if (budget && glb.length > budget && glb.length - (await can()) > budget) env.log(`diet: ${(glb.length / 1048576).toFixed(2)} MB is over the budget by its geometry; textures kept`);
+  if (budget && glb.length > budget && glb.length - (await can()) > budget && !partial) env.log(`diet: ${(glb.length / 1048576).toFixed(2)} MB is over the budget by its geometry; textures kept`);
   else for (let n = 0; budget && glb.length > budget && n < 24; n++) {
     let best = null, bs = 0;
     for (const [t, s] of src) { const sc = !s.half && s.w > 512 ? t.getImage().byteLength * weight(t) : 0; if (sc > bs) { bs = sc; best = t; } }
