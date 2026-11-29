@@ -75,7 +75,7 @@ import FORGE from '../../scripts/forge/character-sheet.schema.json' with { type:
 import VEHICLE_SCHEMA from '../vehicles/vehicle-sheet.schema.json' with { type: 'json' };
 import { Validator, type Schema } from './validate.ts';
 import { PLACES, CAM_POINTS, CITY_NAME, HOMETOWN, LOCK_KEYS, foreignIn, buildsFor, type CityId, type CityTable } from './cities.ts';
-import { MOGCITY_STUBS, OPENING, SHOWCASE, SHOWCASE_PACKS, SHOWCASE_CARS, HERO_CARS, HORSE_STEPS, VCALL, VCALL_OFFICES, VCALL_EVENTS } from './schema.mjs';
+import { MOGCITY_STUBS, SCORE_STINGS, OPENING, SHOWCASE, SHOWCASE_PACKS, SHOWCASE_CARS, HERO_CARS, HORSE_STEPS, VCALL, VCALL_OFFICES, VCALL_EVENTS } from './schema.mjs';
 import { lintVoiceBlock, KOKORO_VOICES, lineHash as vdLineHash } from '../voices/voice-design.js';
 import { isBlocked } from '../../lib/names.ts';
 import { modelOf, nearVoice, can as modelCan } from './registry.ts';
@@ -287,6 +287,20 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
   clamped.push(...checked.clamped);
   if (checked.problems.length) { problems.push(...dedupe(checked.problems)); return done(null); }
   const pack: PackV2 = checked.value;
+  // 18. the film score: a step's or shot's music names a cue of the world's score (or stops it: null), its score sting names one too
+  {
+    const cues = new Set(Object.keys((pack as Json).score?.cues ?? {}));
+    const walk = (o: unknown, at: string): void => {
+      if (Array.isArray(o)) { o.forEach((v, i) => walk(v, at)); return; }
+      if (!o || typeof o !== 'object') return;
+      const r = o as Json;
+      if (typeof r.music === 'string' && !cues.has(r.music)) refuse(`${at}: music "${r.music}" is not a cue of the score`);
+      if (typeof r.sting === 'string' && (SCORE_STINGS as string[]).includes(r.sting) && !cues.has(r.sting)) refuse(`${at}: sting "${r.sting}" is not a cue of the score`);
+      for (const v of Object.values(r)) walk(v, at);
+    };
+    walk((pack as Json).opening, 'opening');
+    for (const m of ((pack as Json).acts ?? []).flatMap((a: Json) => a.missions ?? [])) walk(m.steps, String(m.id));
+  }
   const city = pack.base.city as CityId;
   // 16. a hometown (base.city 'hometown'): a town compiled from open data, gated only with its city package's table
   // (opts.city, storykit/hometown/hometown-gate.ts); the table stands in for the static lists of cities.ts
@@ -931,7 +945,7 @@ export function openingProblems(pack: PackV2, ctx: { cast: Map<string, Json>; pe
 }
 
 /** A passed v2 pack as the runner's pack format (storykit: 1): the world Mog City's runner plays (wagmi/storyrun/pack.js). */
-export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>; clips?: string; townName?: string } = {}): Json {
+export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>; clips?: string; townName?: string; score?: Record<string, string> } = {}): Json {
   // (a hometown's missions name the town, not a static city: opts.townName, its CityPackage's "Okemah, Oklahoma")
   const town = (pack.base.city as string) === HOMETOWN;
   const cityName = town ? (opts.townName || 'your town') : CITY_NAME[pack.base.city as CityId];
@@ -1059,6 +1073,8 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
     ...(pack.horse ? { horse: { name: pack.horse.name } } : {}),
     // (the action layer: Mog City's wagmi/storyrun/action.js; left out, on in a hometown world and off elsewhere)
     ...(pack.cine ? { cine: pack.cine } : {}),
+    // (the film score, Mog City's wagmi/audio/score.js: each cue's file as its address in the store (opts.score), else its file name beside the page)
+    ...((pack as Json).score?.cues ? { score: { cues: Object.fromEntries(Object.entries((pack as Json).score.cues).map(([k, c]: [string, any]) => { const { file, ...rest } = c; return [k, { url: opts.score?.[k] ?? file, ...rest }]; })) } } : {}),
     ...(sheets.some((v: Json) => v !== heroSheet) ? { rides: Object.fromEntries(sheets.filter((v: Json) => v !== heroSheet).map((v: Json) => [v.id, v])) } : {}),
     // a seen person's body: their forged GLB (opts.cast: cast id -> path next to the page) and the shared clip pack
     cast: Object.fromEntries([

@@ -2117,7 +2117,10 @@ export const MIGRATIONS = [
       try {
         // (only the world and the module: the record's meta is the retitle's, the row's words and art stay)
         const next = { ...meta, storykit: { ...meta.storykit, pack: d.id, world: R.world.hash } };
-        const r = db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
+        // (`text`: the game's own words, tagline and blurb, are the record's too, in the columns and in the meta that mirrors them)
+    if (text) Object.assign(next, { tagline: R.meta.tagline, blurb: R.meta.blurb });
+    const r = text ? db.prepare('UPDATE games SET meta = ?, code = ?, tagline = ?, blurb = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, R.meta.tagline, R.meta.blurb, g.id)
+      : db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
         if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
       } catch (e) {
         // (the games row is rolled back with the transaction; the store draft goes back to the world and pack it had)
@@ -2571,7 +2574,7 @@ export const MIGRATIONS = [
       // server's own folder: a body not there yet waits, it is never fetched)
       if (sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error('mandis-revenge/world.json is not the record\'s world');
       const PRIV = join(dirname(resolve(path)), 'storykit-private');
-      const SRC = /^(deploy\/migrations\/mandis-revenge\/cast\/[a-z0-9-]+\.glb|deploy\/migrations\/mandis-revenge\/voice\/[0-9a-f]{8}-[0-9a-f]{8}\.ogg|private:[0-9a-f]{64}\.glb)$/;
+      const SRC = /^(deploy\/migrations\/mandis-revenge\/cast\/[a-z0-9-]+\.glb|deploy\/migrations\/mandis-revenge\/voice\/[0-9a-f]{8}-[0-9a-f]{8}\.ogg|deploy\/migrations\/mandis-revenge\/score\/[a-z0-9-]+\.ogg|private:[0-9a-f]{64}\.glb)$/;
       const blobs = new Map([[R.world.hash, { ext: 'json', bytes: worldBytes }]]);
       for (const f of R.files) {
         if (!['glb', 'voice'].includes(f.kind) || !SRC.test(String(f.src)) || !/^[0-9a-f]{64}$/.test(f.hash) || f.ext !== (f.kind === 'glb' ? 'glb' : 'ogg')) throw new Error(`mandis-revenge-story.json: a bad file (${f.kind} ${f.name})`);
@@ -2735,7 +2738,90 @@ export const MIGRATIONS = [
     id: '2026-11-28-mandis-revenge-hometown',
     run: (db, path) => mrSyncBase(db, path, ['base', 'hometown']),
   },
+  {
+    // 28 Nov, the owner (the homepage's New Releases): "thumbnail needs to be rebuilt and lettering should be same size
+    // as other homepage titles". Mandi's Revenge's card was lettered by hand (cover B, 27 Nov: a 116 px title, its
+    // capitals 81 px tall on the 1280x720 card), where the other story cards carry the platform's lockup
+    // (lib/story-art.ts: 156 px, capitals 109 px tall; Colter Land's and Oaktown's to the pixel). The interim art, until
+    // the thumbnail is rebuilt with her new wardrobe: the same scene (Mandi and Jay by the Kastell, a wider frame of the
+    // 27 Nov staging, so her head is clear of the tag line), lettered by the platform's own lockup and nothing else.
+    // deploy/migrations/mandis-revenge-cover-2.jpg (the plain frame, no lettering, as a story world's cover is: the dare
+    // card and ?plain), -wide-4.jpg (the card, the share image, the frame behind Play) and -icon-2.jpg (the square).
+    // The art columns only, each swapped only where the row still has what an earlier Mandi's Revenge migration wrote
+    // (byte for byte), so art the owner has changed since is left alone; run again it is "already there". Her headshot
+    // (art_avatar), the title, the words, the world and hidden stay. It waits (unrecorded) while the game is not here.
+    id: '2026-11-28-mandis-revenge-art',
+    // (async only to run after 2026-11-27-mandis-revenge, which is: on a fresh disk the row is there by the time this runs)
+    async: true,
+    run: (db) => mrArt(db),
+  },
+  {
+    // 28 Nov: her Jump In headshot in the new look (sunglasses on): art_avatar goes from the 27 Nov sky headshot
+    // (deploy/migrations/mandis-revenge-sky.jpg, which 2026-11-27-mandis-revenge wrote) to mandis-revenge-sky-2.jpg. Only over
+    // that file: a headshot changed since is left alone; a second run says it is already there.
+    id: '2026-11-28-mandis-revenge-avatar',
+    async: true,
+    run: (db) => {
+      const was = file('mandis-revenge-sky.jpg'), now = file('mandis-revenge-sky-2.jpg');
+      if (!was || !now) throw new Error('deploy/migrations/mandis-revenge-{sky,sky-2}.jpg are not both in this build');
+      if (!(now[0] === 0xff && now[1] === 0xd8 && now[2] === 0xff)) throw new Error('the new headshot is not a JPEG');
+      const row = db.prepare("SELECT id, slug, art_avatar FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'mandis-revenge' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+      if (!row) throw new Error('waiting: Mandi\'s Revenge is not in this database yet (2026-11-27-mandis-revenge)');
+      const same = (a, b) => a != null && Buffer.from(a).equals(b);
+      if (same(row.art_avatar, now)) return `already there: /g/${row.slug} has the new headshot`;
+      if (!same(row.art_avatar, was)) return `left alone: /g/${row.slug}'s headshot is not the one its migration wrote`;
+      const r = db.prepare('UPDATE games SET art_avatar = ? WHERE id = ?').run(now, row.id);
+      if (r.changes !== 1) throw new Error(`/g/${row.slug} could not be updated`);
+      return `/g/${row.slug}: the headshot in the new look`;
+    },
+  },
+  {
+    // Mandi's Revenge release r46 (28 Nov; the owner: no push until everything is done, "a sharper most cinematic intense story,
+    // even richer dialogue, no computer monotone ... a spectacular product"): the story pass 3 (three acts, 364 lines, every one
+    // re-voiced, the film score), Mandi in her white fox coat, black sunglasses and heels (a new private body, a5142e0d, read from
+    // data/storykit-private/), Diego rebuilt in black (a new side-cast body from deploy/migrations/mandis-revenge/cast/), the score's
+    // eight cues (store files `score-<cue>.ogg` of the same kept draft, deploy/migrations/mandis-revenge/score/) and the game's
+    // words: its tagline and blurb. Sealed in place exactly as the earlier passes were (the old world kept as a was- row and still
+    // served); only while the game plays MR_R46_FROM (what gamemog.com plays after release r45). Then the games row's town pin
+    // (meta.storykit.base AND .hometown) is copied from the record as the hotfix migrations did, because a seal swaps the world
+    // and the module but never the row's pin, and the play page builds Mog City's address from the row.
+    id: '2026-11-28-mandis-revenge-r46',
+    async: true,
+    run: async (db, path) => {
+      const sealed = await mrSealRecord(db, path, MR_R46_FROM, { take: ['credit'], text: true });
+      return `${sealed}; ${mrSyncBase(db, path, ['base', 'hometown'])}`;
+    },
+  },
 ];
+
+/**
+ * (2026-11-28-mandis-revenge-art) Mandi's Revenge's art: `now` in place of `was`, the files an earlier migration put in
+ * each column (2026-11-27-mandis-revenge: the cover, the icon and, as the wide, the bridge jump; -thumb and -thumb-2:
+ * cover B as the wide). scripts/mandis-revenge-art-check.ts holds the new card to the platform's lockup.
+ */
+export const MR_ART = {
+  was: { cover: ['mandis-revenge-cover-2.jpg', 'mandis-revenge-cover.jpg'], art_wide: ['mandis-revenge-wide-4.jpg', 'mandis-revenge-wide-3.jpg', 'mandis-revenge-wide-2.jpg', 'mandis-revenge-wide.jpg'], art_icon: ['mandis-revenge-icon-2.jpg', 'mandis-revenge-icon.jpg'] },
+  now: { cover: 'mandis-revenge-cover-3.jpg', art_wide: 'mandis-revenge-wide-5.jpg', art_icon: 'mandis-revenge-icon-3.jpg' },
+};
+export function mrArt(db) {
+  const was = Object.fromEntries(Object.entries(MR_ART.was).map(([k, names]) => [k, names.map(file)]));
+  const now = Object.fromEntries(Object.entries(MR_ART.now).map(([k, name]) => [k, file(name)]));
+  if (Object.values(was).flat().some((b) => !b) || Object.values(now).some((b) => !b)) throw new Error('deploy/migrations/mandis-revenge-{cover,cover-2,cover-3,wide,wide-2,wide-3,wide-4,wide-5,icon,icon-2,icon-3}.jpg are not all in this build');
+  for (const [k, b] of Object.entries(now)) if (!(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`the new ${k} is not a JPEG`);
+  // (a wide that is the cover byte for byte reads as a plain frame: titleStoryArt would letter it again, over its lettering)
+  if (now.art_wide.equals(now.cover)) throw new Error('the new wide is the cover byte for byte');
+  const row = db.prepare("SELECT id, slug, cover, art_icon, art_wide FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'mandis-revenge' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!row) throw new Error('waiting: Mandi\'s Revenge is not in this database yet (2026-11-27-mandis-revenge)');
+  const same = (a, b) => a != null && Buffer.from(a).equals(b);
+  const keys = Object.keys(now);
+  if (keys.every((k) => same(row[k], now[k]))) return `already there: /g/${row.slug} has its art in the platform's lettering`;
+  const swap = keys.filter((k) => was[k].some((b) => same(row[k], b)));
+  if (!swap.length) return `left alone: /g/${row.slug}'s art is not what its migrations wrote`;
+  const r = db.prepare(`UPDATE games SET ${swap.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...swap.map((k) => now[k]), row.id);
+  if (r.changes !== 1) throw new Error(`/g/${row.slug} could not be updated`);
+  const kept = keys.filter((k) => !swap.includes(k) && !same(row[k], now[k]));
+  return `/g/${row.slug}: its art in the platform's lettering: ${swap.join(', ')}${kept.length ? `; left alone: its ${kept.join(', ')} (changed since)` : ''}`;
+}
 
 /** (2026-11-28-mandis-revenge-base) the games row's meta.storykit.base = the sealed record's, when it plays that world. */
 export function mrSyncBase(db, path, keys = ['base']) {
@@ -2764,7 +2850,7 @@ export function mrSyncBase(db, path, keys = ['base']) {
  * `take`: meta.storykit keys copied from the record's meta (else only the world, the pack and the module change).
  * `only`: a body-only seal (2026-11-28-mandis-revenge-jay56): no clip may be new and exactly these bodies must change.
  */
-async function mrSealRecord(db, path, FROM, { take = [], only = null } = {}) {
+async function mrSealRecord(db, path, FROM, { take = [], only = null, text: withText = false } = {}) {
   if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
   const rec = file('mandis-revenge-story.json'), worldBytes = file('mandis-revenge/world.json');
   if (!rec || !worldBytes) throw new Error('deploy/migrations/mandis-revenge-story.json or mandis-revenge/world.json is not in this build');
@@ -2790,6 +2876,7 @@ async function mrSealRecord(db, path, FROM, { take = [], only = null } = {}) {
   // clip from this build; each changed body from this build (the side cast) or the private store (Mandi, Jay))
   const has = s.db.prepare('SELECT 1 FROM files WHERE draft_id = ? AND hash = ? AND name = ?');
   const CLIP = /^deploy\/migrations\/mandis-revenge\/voice\/([0-9a-f]{8}-[0-9a-f]{8})\.ogg$/;
+  const SCORE = /^deploy\/migrations\/mandis-revenge\/score\/([a-z0-9][a-z0-9-]*)\.ogg$/;
   const BODY = /^deploy\/migrations\/mandis-revenge\/cast\/([a-z0-9-]+)\.glb$/;
   const PRIV = join(dirname(resolve(path)), 'storykit-private');
   const clips = [], bodies = [];
@@ -2805,7 +2892,9 @@ async function mrSealRecord(db, path, FROM, { take = [], only = null } = {}) {
       bodies.push({ f, bytes: b });
       continue;
     }
-    const m = CLIP.exec(String(f.src));
+    // (the film score's cues are files of the draft too: `score-<cue file>`, kind voice, meta.score)
+    const sc = SCORE.exec(String(f.src));
+    const m = sc ? [null, `score-${sc[1]}`] : CLIP.exec(String(f.src));
     if (f.kind !== 'voice' || !m || f.name !== `${m[1]}.ogg` || f.ext !== 'ogg' || !/^[0-9a-f]{64}$/.test(f.hash)) throw new Error(`the store draft does not hold ${f.name} (${String(f.hash).slice(0, 12)}): a bad clip`);
     if (!existsSync(f.src)) throw new Error(`${f.src} is not in this build`);
     const b = readFileSync(f.src);
@@ -2850,8 +2939,8 @@ async function mrSealRecord(db, path, FROM, { take = [], only = null } = {}) {
   } catch (e) { s.db.exec('ROLLBACK'); throw e; }
   try {
     // (only the world and the module: the row's words and art stay)
-    const next = { ...meta, storykit: { ...meta.storykit, ...Object.fromEntries(take.filter((k) => k in (R.meta.storykit ?? {})).map((k) => [k, R.meta.storykit[k]])), pack: d.id, world: R.world.hash } };
-    const r = db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
+    const next = { ...meta, ...(withText ? { tagline: R.meta.tagline ?? meta.tagline, blurb: R.meta.blurb ?? meta.blurb } : {}), storykit: { ...meta.storykit, ...Object.fromEntries(take.filter((k) => k in (R.meta.storykit ?? {})).map((k) => [k, R.meta.storykit[k]])), pack: d.id, world: R.world.hash } };
+    const r = withText ? db.prepare('UPDATE games SET meta = ?, code = ?, tagline = ?, blurb = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, R.meta.tagline ?? next.tagline, R.meta.blurb ?? next.blurb, g.id) : db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
     if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
   } catch (e) {
     // (the games row is rolled back with the transaction; the store draft goes back to the world and pack it had)
@@ -2886,6 +2975,11 @@ export const MR_DIALOGUE_FROM = '527290160044985e47b1dc9498bd6b3f52439cc2a9631a4
  * Mandi's Revenge release r45 (2026-11-28-mandis-revenge-jay56): the world it replaces, what gamemog.com plays after
  * release r44 (the dialogue pass's record, Jay jmh-52).
  */
+/**
+ * Mandi's Revenge release r46 (2026-11-28-mandis-revenge-r46): the world it replaces, what gamemog.com plays after release r45
+ * (Jay jmh-56, the dialogue pass's story).
+ */
+export const MR_R46_FROM = '9c37ddb79c09baa42d4494d367248d703a074589908a212a58d39ef1e7d9f100';
 export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f598eb7e2c71f36';
 
 /**

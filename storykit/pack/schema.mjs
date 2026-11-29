@@ -96,6 +96,10 @@ export const PET_MODELS = Object.entries(REGISTRY.models).filter(([, m]) => m.ki
 // (a sound as it starts), its camera, a cutscene shot's grammar (who the lens is on and who at), a mission's title slam,
 // an act's cliffhanger card. All optional; a story without them plays as before
 export const STINGS = ['siren', 'screech', 'roar', 'boom', 'hit', 'whoosh', 'crash'];
+// a world's film score (Mog City wagmi/audio/score.js, 28 Nov): the one-shot cues a step's or shot's `sting` may name besides the
+// action layer's sounds (the engine plays a sound it knows and a cue it holds, and ignores the rest); `music` names the cue that becomes the music
+export const SCORE_STINGS = ['diego', 'sting-reveal', 'riser'];
+export const SCORE = { cues: 24 };
 export const STEP_CAMS = ['low', 'hood'];
 export const FRAMES = ['ots', 'close', 'push', 'react', 'two', 'low', 'wide'];
 export const OPENING = { secs: [30, 75], lines: [2, 4], allies: 3, shots: 16, wide: 8 };
@@ -142,7 +146,7 @@ const DLV = {
 
 // fields every step can carry (missions/README.md "Fields every step can carry"), the during list added per step
 const COMMON = {
-  id: R('stepId'), if: R('cond'), checkpoint: B, at: N(0, 600, { description: 'a side step only (during, do): seconds in' }), after: R('set'), goto: R('stepId'), end: B, persist: B, until: R('stepId'),
+  music: R('music'), id: R('stepId'), if: R('cond'), checkpoint: B, at: N(0, 600, { description: 'a side step only (during, do): seconds in' }), after: R('set'), goto: R('stepId'), end: B, persist: B, until: R('stepId'),
   backdrop: O({ place: R('placeRef'), text: R('label'), sub: R('line'), color: R('colour') })
 };
 // (the action layer's moment as a step starts, on the steps a set piece is made of; cam on the car steps: $defs say what)
@@ -189,7 +193,7 @@ const SHOT_FLOTILLA = O({ id: R('slug'), at: R('placeRef'), count: I(1, 1200), l
   pour: N(0, 8), from: R('slug'), remove: B, number: S(3) }, ['id']);
 // a cutscene shot: `say` + `line` is a cast member's spoken line under the shot (a subtitle until its clip is ready)
 // (or, with no cam, a shot by its grammar: frame, on whom, at whom; the engine works the lens out from where they stand)
-const shot = O({ cam: camRef, to: camRef, look: camRef, lookTo: camRef, dur: N(0.5, 12), fov: N(20, 90), sub: R('line'), say: R('castRef'), line: R('speech'), caption: R('label'), act: setAct, ...DLV,
+const shot = O({ music: R('music'), sting: R('sting'), cam: camRef, to: camRef, look: camRef, lookTo: camRef, dur: N(0.5, 12), fov: N(20, 90), sub: R('line'), say: R('castRef'), line: R('speech'), caption: R('label'), act: setAct, ...DLV,
   lines: A(R('spoken'), 4, 2, { description: 'an exchange played in this one shot, in place of say + line: 2 to 4 lines, the speakers alternating (a two-shot or an over-the-shoulder)' }),
   frame: E(FRAMES, { description: "the shot by its grammar, in place of cam: ots (over on's shoulder onto at), close (on's face), push (pushing in on on's face), react (a quick close-up of on's reaction), two (on and at together), low (a low hero angle on on), wide (high and wide over on)" }),
   on: { ...R('slug'), description: "a frame's subject: a cast id with a body on the street, or 'player'" }, at: { ...R('slug'), description: "a frame's other person (ots: whom we look at over on's shoulder; two: who is with on)" },
@@ -421,7 +425,7 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
 
 // the opening's shots: a cutscene's (camera, a spoken line), plus the place card, a name card and the title
 const openingShot = O({
-  cam: camRef, to: camRef, look: camRef, lookTo: camRef, dur: N(0.5, 12), fov: N(20, 90), say: R('castRef'), line: R('speech'), sub: R('line'), ...DLV,
+  music: R('music'), sting: R('sting'), cam: camRef, to: camRef, look: camRef, lookTo: camRef, dur: N(0.5, 12), fov: N(20, 90), say: R('castRef'), line: R('speech'), sub: R('line'), ...DLV,
   lines: A(R('spoken'), 4, 2, { description: 'an exchange in this one shot, in place of say + line (2 to 4 lines, speakers alternating); each line counts toward the premise\'s lines' }),
   where: O({ name: R('label'), sub: R('label') }, ['name'], { description: "the place card (Mog City's 'Murray Hill' / 'E 37th St · Midtown · 5:45 PM'): the name of where we are, and under it the street, the part of town and the time" }),
   card: O({
@@ -499,6 +503,7 @@ export const SCHEMA = {
       nightWeather: E(SKY_WEATHER, { description: "the weather round the camera for every mission at night (midnight; not dusk, whose twilight is still bright) that names none of its own (Mog City js/weather.js): drizzle for a wet night. Left out, clear" }),
       blackout: E(BLACKOUTS, { description: 'the power is out there (midtown: 34th to 59th St; downtown: below 34th St; manhattan: all of it, the boroughs over the rivers lit): dark windows, street lights and billboards, dead signals, emergency cars, stranded cars, generator-lit islands. Left out, the power is on' }) }, ['time', 'season', 'weather']),
     hero: { ...R('castRef'), description: 'the player character (a cast id)' },
+    score: O({ cues: { type: 'object', minProperties: 1, maxProperties: SCORE.cues, propertyNames: R('slug'), additionalProperties: O({ file: S(64, { pattern: '^[a-z0-9][a-z0-9.-]{0,63}$' }), loop: B, loopStart: N(0, 3600), loopEnd: N(0, 3600), bar: N(0, 60), vol: N(0, 1) }, ['file']) } }, ['cues'], { description: "the world's film score (Mog City wagmi/audio/score.js): named cues, each an Ogg the sealed world serves from the store; a step's or shot's music starts one, its sting plays one over everything. Left out, silent as before" }),
     cine: O({ drift: E(['push', 'drift'], { description: 'Mog City mandi-props: every street shot without a move of its own gets a slow push (or a sideways drift)' }), amount: N(0, 1), room: { ...B, description: 'the lens keeps 1.5 m off walls where it can' }, tail: { ...B, description: 'false: the chase lens left alone while following a car' }, action: { ...B, description: "the action layer: chase cameras, speed lines, near misses held in slow motion, crash beats, title slams. On by itself in a hometown story" } }),
     opening,
     ride: { ...R('rideId'), description: 'the free-drive ride (a vehicle id); the first vehicle when left out' },
@@ -592,7 +597,8 @@ export const SCHEMA = {
     }),
     set: ONE(R('setOne'), A(R('setOne'), 6, 1)),
     actEndCard,
-    sting: E(STINGS, { description: "a sound as the step starts (a story's own moment): siren, screech (tyres), roar (an engine), boom, hit, whoosh, crash" }),
+    music: ONE(R('slug'), { type: 'null' }),
+    sting: E([...STINGS, ...SCORE_STINGS], { description: "a sound as the step starts (a story's own moment): siren, screech (tyres), roar (an engine), boom, hit, whoosh, crash" }),
     shake: N(0, 1, { description: 'the camera jolted as the step starts (0.3 a bump, 0.7 a hit)' }),
     slowmo: N(0.2, 2, { description: 'seconds of slow motion as the step starts: the moment it all goes wrong' }),
     stepCam: E(STEP_CAMS, { description: "the follow camera while the step runs: low (the low action angle, a chase), hood (the driver's view, a tense approach)" }),

@@ -377,8 +377,9 @@ export function runStoryPackChecks(ok: Ok) {
     ok("mandis-revenge: every night mission drizzles (dressing.nightWeather), and M8's bridge is a set piece: it rises (10-15 degrees) as the Kastell comes down Michigan Ave behind the limo, with the hero shot (jump), before the tail that leads onto it",
       !!P && P.dressing.nightWeather === 'drizzle' && !!br && br.near > 0 && br.to >= 10 && br.to <= 15 && !!br.jump && !!br.checkpoint && m8.steps.indexOf(br) < m8.steps.indexOf(tail8) && tail8.route.includes('@north-ave') && !m8.steps.some((x: any) => x.type === 'cutscene' && x.id === 'jump'));
     { const bad = (f: (p: any) => void) => { const q = JSON.parse(JSON.stringify(raw)); f(q); return gateHometown(q, town, { showcase: true }); };
-      const g1 = bad((q) => { q.acts[3].missions[1].weather = 'hail'; }), g2 = bad((q) => { q.dressing.nightWeather = 'snowstorm'; }), g3 = bad((q) => { q.acts[3].missions[1].steps.find((x: any) => x.type === 'bridge').at = '@nowhere'; }),
-        g4 = bad((q) => { q.acts[3].missions[1].steps.find((x: any) => x.type === 'bridge').to = 40; });
+      const bu8 = (q: any) => q.acts.flatMap((a: any) => a.missions).find((m: any) => m.id === 'BU-8');
+      const g1 = bad((q) => { bu8(q).weather = 'hail'; }), g2 = bad((q) => { q.dressing.nightWeather = 'snowstorm'; }), g3 = bad((q) => { bu8(q).steps.find((x: any) => x.type === 'bridge').at = '@nowhere'; }),
+        g4 = bad((q) => { bu8(q).steps.find((x: any) => x.type === 'bridge').to = 40; });
       ok("mandis-revenge: a mission's weather and the night's are closed words, a bridge stands at a place of the town, and a jump off a steep leaf is warned", !g1.ok && !g2.ok && !g3.ok && g4.ok && g4.warnings.some((w: string) => /degrees/.test(w)), [g1.ok, g2.ok, g3.ok, g4.warnings.join(' | ')].join(' / ')); }
     // (28 Nov, the story pass: every drive, tail and convoy leg measured on the engine's GPS and inside the owner's 2 minutes)
     { const pp = P ? mrPacingProblems(P) : ['no pack'];

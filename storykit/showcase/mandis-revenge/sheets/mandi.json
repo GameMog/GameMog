@@ -1,7 +1,7 @@
 {
  "id": "mandi",
  "name": "Mandi Reyes",
- "role": "hero: an aspiring model, still in her audition bikini",
+ "role": "hero: a model in a white bikini, white fox coat, black heels",
  "logline": "Rescued her ex for years and swore she would quit. One more night.",
  "identity": {
   "age": 27,
@@ -77,16 +77,16 @@
  },
  "wardrobe": {
   "top": {
-   "item": "tee",
-   "color": "#C9A227"
+   "item": "bikini-top",
+   "color": "#F7F4EE"
   },
   "bottom": {
-   "item": "skirt",
-   "color": "#B07A3A"
+   "item": "bikini-bottom",
+   "color": "#F7F4EE"
   },
   "shoes": {
-   "item": "sneakers",
-   "color": "#F2B6C6"
+   "item": "heels",
+   "color": "#0A0A0B"
   }
  },
  "posture": {

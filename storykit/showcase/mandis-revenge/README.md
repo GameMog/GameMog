@@ -7,9 +7,10 @@ and brand in it is invented.
 
 | file | what it is |
 |---|---|
-| `gen.mjs` | the script, as data: cast, places, opening, 8 missions in 4 acts. Every conversation is a video call (`vcall`); every side character is seen only on Mandi's foldable phone (`calls: { style: 'fold' }`, Mog City `docs/VCALL.md`), never on a card. |
+| `gen.mjs` | the script, as data: cast, places, opening, 8 missions in 3 acts (ACT I · THE DEBT: OF-1, KC-2; ACT II · THE BOOK: LL-3 to WW-6; ACT III · REVENGE: DN-7, BU-8), with act-end cards. Calls are video calls (`vcall`) or car calls; key scenes (the book room, the tracks, the offer, the price) are cutscenes; every side character is seen only on Mandi's foldable phone (`calls: { style: 'fold' }`, Mog City `docs/VCALL.md`), never on a card. |
 | `sheets.mjs` | writes `sheets/`, the seen people's Character Forge sheets |
 | `town.json.gz` | the Chicago CityPackage the pack is gated with and pinned to (`base.hometown`): production's Chicago, `htc-0.15.1-hg1-b60e24988` tiles `80596b9b…` (28 Nov, release r43, compiler 0.15.1 with the L, the wheel, the stadium, lots and anchors: its `citypackage.json`, the same 4936 places as 0.15.0's `htc-0.15.0-hg1-b6f7c162d`) |
+| `CUES.md` | the score's cue sheet: every musical moment marked in the scripts, in play order (generated from `Mandi/review/story3/scripts/`; nothing is wired in the engine yet) |
 | `LINES.md` | every spoken line, for casting (written by the script below; do not edit) |
 
 ```
@@ -22,7 +23,9 @@ node --import ./scripts/ts-resolve.mjs scripts/storykit-showcase-mandi.ts --draf
 
 ## The owner's rules this pack keeps
 
-- **Mandi never changes outfit.** The leopard bikini and the fuzzy slides, all game. She takes Jay's leather jacket off
+- **Mandi never changes outfit.** Oversized black sunglasses, a white bikini, a very large full-length white fox fur
+  coat worn open (very full and soft, never spiky; reference: kaufmanfurs.com's full-length white fox coat), black high
+  heels, all game. She takes Jay's leather jacket off
   the hook in the leaving beat and carries it (it rides on the passenger seat); she never wears it. Every jacket line
   is about the jacket on the seat.
 - **Her car is the Kastell**, Mog City's black off-roader (`{ stock: 'gwagon', label: 'Kastell', paint: '#060708' }`,
@@ -52,6 +55,18 @@ node --import ./scripts/ts-resolve.mjs scripts/storykit-showcase-mandi.ts --draf
   The same eight voices were rendered from three delivery registers each (soft, hot, live), designed from the voice's own
   description and kept only if the clone model's speaker encoder still hears that voice. Before/after excerpts and voiced
   scene reels are in `Mandi/review/dialogue/`.
+
+- **The card's lettering is the platform's lockup** (28 Nov, the owner, the homepage's New Releases: "lettering should
+  be same size as other homepage titles"; `docs/RULES.md` 1l): the card (`art_wide`) and the icon are lettered by
+  `lib/story-art.ts` and by nothing else: 156 px on the 1280x720 card, capitals 109 px tall, centred at the head with
+  the rule and the tag line; the icon the title stacked at 80 px. The cover is the plain frame, no lettering. The
+  picture is a frame staged and lit in the engine, graded by hand (the site's own grade is for plain gameplay frames),
+  with the hero's head below the tag line (the lockup's ink ends 248 px down the card). The 27 Nov card was lettered by
+  hand at 116 px; `deploy/migrations/mandis-revenge-{cover-2,wide-4,icon-2}.jpg` are the same scene in the lockup
+  (`2026-11-28-mandis-revenge-art`), until the thumbnail is rebuilt with her new wardrobe. `npm run check` holds the
+  shipped card and icon to the lockup pixel for pixel (`scripts/mandis-revenge-art-check.ts`). New art is new files:
+  the earlier migrations name theirs by SHA-256. The frames, the tool that letters them and the before/after sheet are
+  in the character folder (`Mandi/review/thumb/`).
 
 ## Where it plays (keys of the town's frame; the real names are never shown)
 
@@ -156,3 +171,28 @@ kidnapping, which left the audition for the drive). The test drive's numbers are
    `MR_MANDI_GLB` / `MR_JAY_GLB` or their own folders beside the checkout (on a machine without them the record's rows
    stand). Done 27 Nov: the town is built in production and the pack pinned to it (step 1), the record, the world, the
    side cast and the art are in; the two bodies go to the server's `data/storykit-private/` last.
+
+## Story pass 3 (28 Nov, the action-movie rewrite; branch `mandi-action`, not pushed, not exported)
+
+The owner played the live build ("story feels a bit dry and the villain looks nothing like a crime boss ... still feels
+robotic, needs to feel like a small action movie") and asked for a sharper, more cinematic three-act story with richer,
+actable dialogue and a score. Every mission and the opening were rewritten from `Mandi/review/story3/` (TREATMENT.md,
+STYLE-BIBLE.md, STAGING.md, `scripts/`, `blocks/`): Diego is rebuilt as a black-overcoat, steel-grey, cold-eyed crime boss
+(in black from collar to glove; the sheet, `sheets.mjs`, carries the new look); Mandi's coat is the full white fox; the HUD carries JAY'S
+FUND ($312 of $40,000, set in OF-1); the three act title cards are the kickers over each mission's title slam. The voices
+are NOT re-recorded: `--export` was not run, every line's clip is new (363 clips to record, `LINES.md`), and the voice
+record `deploy/migrations/mandis-revenge-voice.json` is stale until then. The medals of WW-6, DN-7 and BU-8 are the
+writers' estimates and the rest are the old ones: reset all eight after a test drive. Nothing has been played.
+
+## Release r46 (28 Nov): the score, the new bodies, the voices re-recorded
+
+- **The film score**: `score` in the pack (gen.mjs `SCORE`, wired by `wireScore`): eight cues (`deploy/migrations/mandis-revenge/score/*.ogg`, 120 bpm, a bar is 2.000 s):
+  the theme once over the opening, `tension` (64 s loop) under drives, tails and walks, `action` (32 s loop) on chases, fights and roadblocks,
+  Diego's sting at his first appearance in each mission, the riser and the reveal on the duffel (LL-3) and where an act ends,
+  `reunion` (WW-6) and `dawn` (BU-8). A step's or shot's `music` starts a cue, its `sting` plays one over everything; the engine (Mog City
+  `wagmi/audio/score.js`, release r46) crossfades and ducks under every line and call, with a Score toggle in the pause menu.
+  Each cue is a store file `score-<file>` (kind voice, meta.score) of the kept draft; the sealed world names them by `/storykit/f/<sha256>.ogg`.
+- **Bodies**: Mandi (white fox coat, sunglasses, heels; private, a5142e0d) and Diego (black overcoat; side cast, bb0ad89d) swapped by hash.
+- **Voices**: every line re-recorded with the unflattened-picked method (four takes a line, the take that fits the line chosen, no time-stretch,
+  one level per character), Diego in the new voice, Deckhand Red and Blue designed.
+- **Migration** `2026-11-28-mandis-revenge-r46` seals all of it over the world r45 left (9c37ddb79c09) and copies the row's town pin (base and hometown), tagline and blurb.

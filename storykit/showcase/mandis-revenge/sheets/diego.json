@@ -2,16 +2,16 @@
  "id": "diego",
  "name": "Diego Vale",
  "role": "boss of the river's Duck Derby, on his riverboat",
- "logline": "Dapper, theatrical, wants a leather brand of his own and a face to sell it.",
+ "logline": "Tall, grey and quiet, in black from collar to glove. He runs a rubber-duck racket the way other men run a war, and nobody laughs twice.",
  "identity": {
-  "age": 55,
+  "age": 58,
   "body": "male",
   "presentation": "man",
-  "heightCm": 178,
+  "heightCm": 192,
   "build": {
-   "frame": "medium",
+   "frame": "broad",
    "weight": "stocky",
-   "muscle": "average"
+   "muscle": "athletic"
   }
  },
  "heritage": {
@@ -29,9 +29,9 @@
   }
  },
  "face": {
-  "jaw": "average",
-  "cheeks": "full",
-  "cheekbones": "average",
+  "jaw": "square",
+  "cheeks": "average",
+  "cheekbones": "high",
   "faceWidth": "average",
   "nose": {
    "width": "average",
@@ -39,13 +39,13 @@
    "tip": "average",
    "bridge": "straight"
   },
-  "browRidge": "average",
+  "browRidge": "strong",
   "chin": {
    "projection": "average",
    "length": "average",
    "width": "average"
   },
-  "eyes": "brown",
+  "eyes": "grey-blue",
   "brows": {
    "color": "dark-brown",
    "weight": "average"
@@ -56,7 +56,7 @@
    "lips": "average",
    "width": "average",
    "cupidsBow": "average",
-   "corners": "up"
+   "corners": "down"
   },
   "ears": {
    "size": "average",
@@ -70,45 +70,44 @@
  },
  "hair": {
   "style": "slicked",
-  "color": "salt-and-pepper"
+  "color": "grey"
  },
  "facialHair": {
-  "style": "moustache"
+  "style": "none"
  },
  "wardrobe": {
   "top": {
-   "item": "suit-jacket-db",
-   "color": "#F1ECE0",
-   "accent": "#8A1C2B"
+   "item": "overcoat",
+   "color": "#0B0B0D"
   },
   "bottom": {
    "item": "suit-trousers",
-   "color": "#F1ECE0"
+   "color": "#121214"
   },
   "shoes": {
    "item": "dress",
-   "color": "#6B4226"
+   "color": "#0A0A0B"
   }
  },
  "posture": {
   "stance": "proud",
   "pace": "slow",
-  "gestures": "opens a hand like a showman, savours a pause",
+  "gestures": "perfectly still, then one slow turn of the signet ring",
   "idle": "arms",
   "walk": "walkCool"
  },
  "personality": {
   "traits": [
    "courteous",
-   "amused",
-   "theatrical",
-   "vain"
+   "cold",
+   "patient",
+   "exact"
   ],
-  "speech": "savours every word, never shouts"
+  "speech": "low and unhurried, never shouts"
  },
  "voice": {
   "id": "diego-v1",
-  "description": "smooth rich baritone, amused",
+  "description": "a low, unhurried baritone, polite and cold",
   "pitch": "low",
   "rate": "slow"
  }

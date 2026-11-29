@@ -315,6 +315,61 @@
    "$ref": "#/$defs/castRef",
    "description": "the player character (a cast id)"
   },
+  "score": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cues"
+   ],
+   "properties": {
+    "cues": {
+     "type": "object",
+     "minProperties": 1,
+     "maxProperties": 24,
+     "propertyNames": {
+      "$ref": "#/$defs/slug"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "file"
+      ],
+      "properties": {
+       "file": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+       },
+       "loop": {
+        "type": "boolean"
+       },
+       "loopStart": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3600
+       },
+       "loopEnd": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3600
+       },
+       "bar": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 60
+       },
+       "vol": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      }
+     }
+    }
+   },
+   "description": "the world's film score (Mog City wagmi/audio/score.js): named cues, each an Ogg the sealed world serves from the store; a step's or shot's music starts one, its sting plays one over everything. Left out, silent as before"
+  },
   "cine": {
    "type": "object",
    "additionalProperties": false,
@@ -714,6 +769,12 @@
        "cam"
       ],
       "properties": {
+       "music": {
+        "$ref": "#/$defs/music"
+       },
+       "sting": {
+        "$ref": "#/$defs/sting"
+       },
        "cam": {
         "$ref": "#/$defs/camRef"
        },
@@ -2787,6 +2848,16 @@
     }
    }
   },
+  "music": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/slug"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
   "sting": {
    "enum": [
     "siren",
@@ -2795,7 +2866,10 @@
     "boom",
     "hit",
     "whoosh",
-    "crash"
+    "crash",
+    "diego",
+    "sting-reveal",
+    "riser"
    ],
    "description": "a sound as the step starts (a story's own moment): siren, screech (tyres), roar (an engine), boom, hit, whoosh, crash"
   },
@@ -2834,6 +2908,9 @@
      "properties": {
       "type": {
        "const": "drive"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -2970,6 +3047,9 @@
       "type": {
        "const": "stops"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -3068,6 +3148,9 @@
       "type": {
        "const": "walk"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -3157,6 +3240,9 @@
       "type": {
        "const": "mount"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -3237,6 +3323,9 @@
      "properties": {
       "type": {
        "const": "ride"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -3354,6 +3443,9 @@
       "type": {
        "const": "dismount"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -3430,6 +3522,9 @@
      "properties": {
       "type": {
        "const": "pursuit"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -3599,6 +3694,9 @@
       "type": {
        "const": "timer"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -3715,6 +3813,9 @@
      "properties": {
       "type": {
        "const": "call"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -4153,6 +4254,9 @@
       "type": {
        "const": "voicemail"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -4245,6 +4349,9 @@
       "type": {
        "const": "voicenote"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -4336,6 +4443,9 @@
      "properties": {
       "type": {
        "const": "choice"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -4487,6 +4597,9 @@
       "type": {
        "const": "cutscene"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -4551,6 +4664,12 @@
         "additionalProperties": false,
         "required": [],
         "properties": {
+         "music": {
+          "$ref": "#/$defs/music"
+         },
+         "sting": {
+          "$ref": "#/$defs/sting"
+         },
          "cam": {
           "$ref": "#/$defs/camRef"
          },
@@ -5476,6 +5595,9 @@
       "type": {
        "const": "bridge"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -5662,6 +5784,9 @@
      "properties": {
       "type": {
        "const": "vcall"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -5980,6 +6105,9 @@
       "type": {
        "const": "place"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6061,6 +6189,9 @@
       "type": {
        "const": "set"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6134,6 +6265,9 @@
      "properties": {
       "type": {
        "const": "say"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -6266,6 +6400,9 @@
       "type": {
        "const": "wait"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6345,6 +6482,9 @@
       "type": {
        "const": "goto"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6416,6 +6556,9 @@
      "properties": {
       "type": {
        "const": "end"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -6490,6 +6633,9 @@
       "type": {
        "const": "label"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6563,6 +6709,9 @@
      "properties": {
       "type": {
        "const": "transition"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -6680,6 +6829,9 @@
      "properties": {
       "type": {
        "const": "vignette"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -6813,6 +6965,9 @@
       "type": {
        "const": "wallet"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -6918,6 +7073,9 @@
      "properties": {
       "type": {
        "const": "actEnd"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -7110,6 +7268,9 @@
       "type": {
        "const": "comfort"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -7271,6 +7432,9 @@
       "type": {
        "const": "tail"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -7413,6 +7577,9 @@
      "properties": {
       "type": {
        "const": "stealth"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -7646,6 +7813,9 @@
       "type": {
        "const": "patrol"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -7763,6 +7933,9 @@
      "properties": {
       "type": {
        "const": "convoy"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -7949,6 +8122,9 @@
       "type": {
        "const": "ally"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -8075,6 +8251,9 @@
       "type": {
        "const": "trigger"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -8199,6 +8378,9 @@
       "type": {
        "const": "beat"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -8302,6 +8484,9 @@
      "properties": {
       "type": {
        "const": "roadblock"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -8424,6 +8609,9 @@
      "properties": {
       "type": {
        "const": "passenger"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -8656,6 +8844,9 @@
       "type": {
        "const": "car"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -8758,6 +8949,9 @@
      "properties": {
       "type": {
        "const": "fight"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -8883,6 +9077,9 @@
       "type": {
        "const": "dm"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -8972,6 +9169,9 @@
      "properties": {
       "type": {
        "const": "search"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"
@@ -9107,6 +9307,9 @@
       "type": {
        "const": "tow"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -9238,6 +9441,9 @@
       "type": {
        "const": "scene"
       },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
       "id": {
        "$ref": "#/$defs/stepId"
       },
@@ -9325,6 +9531,9 @@
      "properties": {
       "type": {
        "const": "npc"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
       },
       "id": {
        "$ref": "#/$defs/stepId"

@@ -53,6 +53,8 @@ export const PREMIUM = ['mandi', 'jay'];
 export const MR_GAME = 'fb17b56f-ee22-4572-a44a-db1a205c6aee';
 export const MR_RECORD = `deploy/migrations/${MR_ID}-story.json`;
 export const MR_DIR = `deploy/migrations/${MR_ID}`;
+/** The film score's Oggs (the pack's `score.cues[*].file`), by file name: each a store file `score-<file>` of the draft (kind voice, meta.score). */
+export const MR_SCORE = `${MR_DIR}/score`;
 /** The clips' lengths and how they were made (written by --voice <dir>, from that folder's manifest.json). */
 export const MR_VOICE = `deploy/migrations/${MR_ID}-voice.json`;
 /** The side cast's forged bodies, by cast id. */
@@ -64,9 +66,10 @@ export const castBody = (id: string) => `${MR_DIR}/cast/${id}.glb`;
  * 28 Nov (2), release 2 (owner-approved): Jay jmh-52, his shoulders shaved down to a normal drape (Jay/out/jay.glb); Mandi as she was.
  * 28 Nov (3), release r45 (owner-approved): Jay jmh-56, jmh-52 without the shoulder correctives that ballooned his shoulders
  * in WW-6's reunion (Jay/out/cand-jay-jmh56-nocorrectives.glb: read through MR_JAY_GLB); Mandi as she was.
+ * 28 Nov (4), release r46 (owner-approved): Mandi in the white fox coat, sunglasses and black heels (Mandi/out/mandi.glb, a5142e0d); Jay as he was.
  */
 export const PREMIUM_PIN: Record<string, string> = {
-  mandi: '156760365f47c5e3bd889211527e60598bc3fcd12b2060bb49af0aef18241a24',
+  mandi: 'a5142e0df59f3d8b834acb9f7cc0b974da57ab153e12e962f669f1893f299b80',
   jay: '0c11120b99328c586513891273f41f1b2c0c67a22874aaa5f831625d3dd48b02',
 };
 /**
@@ -84,8 +87,8 @@ export function privateSource(id: string): string | null {
 }
 /** A body's limits (lib/storykit-store.ts LIMITS.glb.each, SHOWCASE_LIMITS.glb.total): over them is warned, not refused. */
 export const BODY_LIMITS = { each: 6 * 1024 * 1024, total: 128 * 1024 * 1024 };
-const BLURB = "Mandi Reyes is one callback from her big break when her ex, Jay, goes missing over a gambling debt to a Chicago crime boss. "
-  + 'In a leopard bikini and fuzzy slides, she takes the wheel of her black Kastell for eight missions across the Loop, the river and the lakefront, every call on her foldable phone.';
+const BLURB = "Mandi Reyes is one callback from her big break when her ex, Jay, is taken over a gambling debt to Diego Vale, a Chicago crime boss in black who runs a rubber-duck racket on the river. "
+  + 'In a white fox fur coat, black sunglasses, a white bikini and black heels, she takes the wheel of her black Kastell for eight missions across the Loop, the river and the lakefront, in three acts, with every call on her foldable phone and a score that never lets up.';
 /**
  * The world's credit line (as Jensen Return's): its CC BY 4.0 asset credited as its licence asks. The Kastell, Mog City's
  * black off-roader, is adapted from a Sketchfab model credited by its author only (the model's title names a real car,
@@ -126,6 +129,24 @@ export function voiceFiles(plan: any, some = false): FileRec[] {
   return files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
+/**
+ * The score's files (the pack's cues, each its Ogg in MR_SCORE), stored as `score-<file>` voice files with meta.score = the cue and
+ * its length. Throws on a cue whose file is not there or not an Ogg.
+ */
+export function scoreFiles(pack: any): FileRec[] {
+  const out: FileRec[] = [];
+  for (const [cue, c] of Object.entries<any>(pack.score?.cues ?? {})) {
+    const src = `${MR_SCORE}/${c.file}`;
+    if (!existsSync(src)) throw new Error(`${src}: no file for the score's cue ${cue}`);
+    const b = readFileSync(src);
+    if (String.fromCharCode(...b.subarray(0, 4)) !== 'OggS') throw new Error(`${src}: not an Ogg file`);
+    out.push({ kind: 'voice', name: `score-${c.file}`, hash: sha(b), ext: 'ogg', bytes: b.length, src, meta: { score: cue, codec: 'opus' } });
+  }
+  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+/** cue -> its address in the store */
+const scoreUrls = (fs: FileRec[]) => Object.fromEntries(fs.map((f) => [String(f.meta?.score), blobUrl(f.hash, f.ext)]));
+
 /** The runner world for a play on the Mac: the clips that are in (at their store addresses), the bodies at `cast` (id -> url). */
 export function mrDraft(cast: Record<string, string>) {
   const { town, g } = mrGate();
@@ -138,7 +159,7 @@ export function mrDraft(cast: Record<string, string>) {
   const clips: Record<string, unknown> = {};
   for (const f of voiceFiles(plan, true)) clips[f.name.replace(/\.ogg$/, '')] = { file: f.name, url: blobUrl(f.hash, f.ext), bytes: f.bytes, ...f.meta };
   const voice = { ...plan, lines: (plan.lines as any[]).map((l) => (phone.has(l.id) ? { ...l, fx: 'phone' } : l)), clips };
-  const world = { ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townName(town) }), voice };
+  const world = { ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townName(town), score: scoreUrls(scoreFiles(pack)) }), voice };
   return { world: JSON.stringify(world), plan, pack };
 }
 
@@ -183,15 +204,18 @@ export function mrWorld() {
   const plan = voicePlanOf(pack, '', cityTableOf(town));
   // (the voices: every line's clip once the voice record is in; none before it, every line a subtitle)
   files.push(...voiceFiles(plan));
+  const score = scoreFiles(pack);
+  files.push(...score);
   if (total > BODY_LIMITS.total) warnings.push(`the bodies are ${total} bytes, over ${BODY_LIMITS.total}`);
   const cast: Record<string, string> = {}, clips: Record<string, unknown> = {};
   for (const f of files) {
     if (f.kind === 'glb') cast[f.name] = blobUrl(f.hash, f.ext);
+    else if (f.meta?.score) continue;
     else clips[f.name.replace(/\.ogg$/, '')] = { file: f.name, url: blobUrl(f.hash, f.ext), bytes: f.bytes, ...f.meta };
   }
   const phone = phoneLines(pack);
   const voice = { ...plan, lines: (plan.lines as any[]).map((l) => (phone.has(l.id) ? { ...l, fx: 'phone' } : l)), clips };
-  const world = { ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townName(town) }), voice };
+  const world = { ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townName(town), score: scoreUrls(score) }), voice };
   const worldBytes = JSON.stringify(world);
   const meta = storykitMeta(pack, { tagline: pack.tagline, blurb: BLURB, people: [], brands: [] }, inheritance(pack, g.lines, null), '');
   Object.assign(meta.storykit as Record<string, unknown>, { showcase: true, credit: MR_CREDIT });

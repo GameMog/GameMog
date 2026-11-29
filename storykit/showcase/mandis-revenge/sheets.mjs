@@ -24,10 +24,11 @@ const person = (p) => ({
 });
 
 export const SHEETS = [
-  person({ id: 'mandi', name: 'Mandi Reyes', role: "hero: an aspiring model, still in her audition bikini", logline: 'Rescued her ex for years and swore she would quit. One more night.',
+  person({ id: 'mandi', name: 'Mandi Reyes', role: "hero: a model in a white bikini, white fox coat, black heels", logline: 'Rescued her ex for years and swore she would quit. One more night.',
     age: 27, body: 'female', height: 170, build: { frame: 'medium', weight: 'slim', muscle: 'athletic' }, blend: { african: 0.15, asian: 0.0, european: 0.85 },
     skin: { tone: 'light-medium', undertone: 'warm', makeup: 'natural', lipTint: 'rose' }, face: { cheekbones: 'high', eyes: 'hazel', eyeShape: 'almond', mouth: { lips: 'full' } },
-    hair: { style: 'long', color: 'brown' }, wardrobe: { top: { item: 'tee', color: '#C9A227' }, bottom: { item: 'skirt', color: '#B07A3A' }, shoes: { item: 'sneakers', color: '#F2B6C6' } },
+    hair: { style: 'long', color: 'brown' }, // (28 Nov: the owner's look, from kaufmanfurs.com's full-length white fox coat: very full, soft, long-furred, never spiky; sunglasses are a prop. The body is a private premium asset: this sheet documents the look)
+    wardrobe: { top: { item: 'bikini-top', color: '#F7F4EE' }, bottom: { item: 'bikini-bottom', color: '#F7F4EE' }, shoes: { item: 'heels', color: '#0A0A0B' } },
     posture: { stance: 'proud', pace: 'quick', gestures: 'tucks her hair back, points with her keys', idle: 'idle', walk: 'ual' }, // (Quaternius's walk: the owner, Nov 25; Mog City's wagmi/retarget.js WALK_STYLES)
     personality: { traits: ['quick', 'loyal', 'wry', 'unflappable'], speech: 'quick and wry, dead calm when she means it' },
     voice: { description: 'warm bright mezzo, quick and wry', pitch: 'mid', rate: 'quick' } }),
@@ -40,14 +41,15 @@ export const SHEETS = [
     posture: { stance: 'relaxed', pace: 'restless', gestures: 'rubs the back of his neck, grins when caught', idle: 'shift', walk: 'walk' },
     personality: { traits: ['charming', 'guilty', 'hopeful', 'reckless'], speech: 'fast when he is guilty, which is always' },
     voice: { description: 'easy sheepish tenor, fast when guilty', pitch: 'mid', rate: 'quick' } }),
-  person({ id: 'diego', name: 'Diego Vale', role: "boss of the river's Duck Derby, on his riverboat", logline: 'Dapper, theatrical, wants a leather brand of his own and a face to sell it.',
-    age: 55, body: 'male', height: 178, build: { frame: 'medium', weight: 'stocky', muscle: 'average' }, blend: { african: 0.0, asian: 0.0, european: 1.0 },
-    skin: { tone: 'light-medium', undertone: 'olive', makeup: 'none', lipTint: 'natural' }, face: { cheeks: 'full', eyeBags: 'light', mouth: { corners: 'up' } },
-    hair: { style: 'slicked', color: 'salt-and-pepper' }, beard: 'moustache',
-    wardrobe: { top: { item: 'suit-jacket-db', color: '#F1ECE0', accent: '#8A1C2B' }, bottom: { item: 'suit-trousers', color: '#F1ECE0' }, shoes: { item: 'dress', color: '#6B4226' } },
-    posture: { stance: 'proud', pace: 'slow', gestures: 'opens a hand like a showman, savours a pause', idle: 'arms', walk: 'walkCool' },
-    personality: { traits: ['courteous', 'amused', 'theatrical', 'vain'], speech: 'savours every word, never shouts' },
-    voice: { description: 'smooth rich baritone, amused', pitch: 'low', rate: 'slow' } }),
+  person({ id: 'diego', name: 'Diego Vale', role: "boss of the river's Duck Derby, on his riverboat", logline: 'Tall, grey and quiet, in black from collar to glove. He runs a rubber-duck racket the way other men run a war, and nobody laughs twice.',
+    age: 58, body: 'male', height: 192, build: { frame: 'broad', weight: 'stocky', muscle: 'athletic' }, blend: { african: 0.0, asian: 0.0, european: 1.0 },
+    skin: { tone: 'light-medium', undertone: 'olive', makeup: 'none', lipTint: 'natural' }, face: { jaw: 'square', cheekbones: 'high', browRidge: 'strong', eyes: 'grey-blue', eyeBags: 'light', mouth: { corners: 'down' } },
+    hair: { style: 'slicked', color: 'grey' },
+    // (28 Nov: rebuilt as a frightening crime boss: a long black overcoat over a dark suit, black gloves, a gold signet ring)
+    wardrobe: { top: { item: 'overcoat', color: '#0B0B0D' }, bottom: { item: 'suit-trousers', color: '#121214' }, shoes: { item: 'dress', color: '#0A0A0B' } },
+    posture: { stance: 'proud', pace: 'slow', gestures: 'perfectly still, then one slow turn of the signet ring', idle: 'arms', walk: 'walkCool' },
+    personality: { traits: ['courteous', 'cold', 'patient', 'exact'], speech: 'low and unhurried, never shouts' },
+    voice: { description: 'a low, unhurried baritone, polite and cold', pitch: 'low', rate: 'slow' } }),
   person({ id: 'kiki', name: 'Kiki Moss', role: "Mandi's best friend, a nail tech who livestreams everything", logline: 'Runs half of the city group chats from her salon chair.',
     age: 26, body: 'female', height: 160, build: { frame: 'small', weight: 'average', muscle: 'average' }, blend: { african: 0.9, asian: 0.0, european: 0.1 },
     skin: { tone: 'brown', undertone: 'warm', makeup: 'lipstick', lipTint: 'berry' }, face: { cheeks: 'full', eyes: 'dark-brown', mouth: { lips: 'full', corners: 'up' } },

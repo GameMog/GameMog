@@ -3,656 +3,383 @@
 Written by `scripts/storykit-showcase-mandi.ts --lines` from `storykit/packs/mandis-revenge.json` (do not edit by hand). Every line is a subtitle until its clip is
 recorded; a clip is named by the hash of its text and its voice (`clip` below), so a changed line needs a new clip.
 
-638 spoken lines, 628 clips to record.
+363 spoken lines, 363 clips to record.
 
 | speaker | lines |
 |---|---:|
-| Mandi Reyes | 244 |
-| Kiki Moss | 113 |
-| Jay | 86 |
-| Diego Vale | 57 |
-| Bernie Szabo | 42 |
-| Gloria Steele | 39 |
-| Brick | 34 |
-| Simone Vance | 23 |
+| Mandi Reyes | 116 |
+| Kiki Moss | 61 |
+| Diego Vale | 52 |
+| Jay | 45 |
+| Gloria Steele | 26 |
+| Brick | 19 |
+| Bernie Szabo | 14 |
+| Simone Vance | 13 |
+| Deckhand Red | 11 |
+| Deckhand Blue | 6 |
 
 | # | id | speaker | line | clip |
 |---:|---|---|---|---|
-| 1 | `OF-1.s0.q0` | Simone Vance | ...no, leave the fan on. Okay. Look Fourteen? Mandi? | `601288c2-e6c278bb` |
-| 2 | `OF-1.s0.q1` | Mandi Reyes | Hi! Yes. Hi. That is me. | `68263234-017add21` |
-| 3 | `OF-1.s0.q2` | Simone Vance | Our client is on with us. Camera off. He likes to listen. | `6d5dabc2-e6c278bb` |
-| 4 | `OF-1.s0.q3` | Mandi Reyes | Oh. Hi... client. | `230b1f0c-4bc2e7a5` |
-| 5 | `OF-1.s0.q4` | Simone Vance | He doesn't say hi. | `5e61acf8-6b0b1449` |
-| 6 | `OF-1.s0.q5` | Simone Vance | Give me summer. On the lake. | `2f3e68bc-e6c278bb` |
-| 7 | `OF-1.s0.q6` | Mandi Reyes | Summer on the lake. Okay. | `8b72c2b3-017add21` |
-| 8 | `OF-1.s0.q7` | Bernie Szabo | That's it, that's it, Simone, what did I tell you, she's a natural, she's a nat... | `00aaaa90-cbe64f3b` |
-| 9 | `OF-1.s0.q9` | Simone Vance | Is he frozen? | `03f0b42f-e6c278bb` |
-| 10 | `OF-1.s0.q10` | Mandi Reyes | He's double-parked. It happens a lot. | `ae729067-017add21` |
-| 11 | `OF-1.s0.q11` | Simone Vance | Mm. Now November. The wind off the lake. In November. | `0b82b596-e6c278bb` |
-| 12 | `OF-1.s0.q12` | Mandi Reyes | ...Like this? | `38bb48ab-0c9e1c92` |
-| 13 | `OF-1.s0.q13` | Simone Vance | You shivered. | `ecda92d4-e6c278bb` |
-| 14 | `OF-1.s0.q14` | Mandi Reyes | Sorry, I can do it again without the... | `c6d1485c-017add21` |
-| 15 | `OF-1.s0.q15` | Simone Vance | No. Don't. Nobody shivers. Keep it. | `fab747cd-e6c278bb` |
-| 16 | `OF-1.s0.q17` | Bernie Szabo | ...tural. Did I miss it? What'd I miss? | `5bd5eb26-cbe64f3b` |
-| 17 | `OF-1.s0.q18` | Simone Vance | Bernie. | `57ccbb04-6b0b1449` |
-| 18 | `OF-1.s0.q19` | Bernie Szabo | Muting. I'm muting. | `8744f54c-cbe64f3b` |
-| 19 | `OF-1.s0.q20` | Simone Vance | Give me... you forgot your keys. | `6da46a37-e6c278bb` |
-| 20 | `OF-1.s0.q21` | Mandi Reyes | I've never forgotten my keys in my life. | `21098a11-8ea3dc8e` |
-| 21 | `OF-1.s0.q22` | Simone Vance | That. That face. That's a woman who forgot her keys. | `0108f272-e6c278bb` |
-| 22 | `OF-1.s0.q24` | Mandi Reyes | Oh, no, no, that's my... why is it sharing my texts? | `adc27255-32e9789a` |
-| 23 | `OF-1.s0.q25` | Simone Vance | Leave it. The little glance at the phone. I like that. | `44eb50fd-e6c278bb` |
-| 24 | `OF-1.s0.q28` | Mandi Reyes | Who's Diego? | `678f4fe2-0c9e1c92` |
-| 25 | `OF-1.s0.q29` | Simone Vance | Is Diego part of the look? | `9e980808-e6c278bb` |
-| 26 | `OF-1.s0.q30` | Mandi Reyes | No. Nobody is... sorry. Sorry. Keep going. | `99092780-4bc2e7a5` |
-| 27 | `OF-1.s0.q32` | Simone Vance | The client says thank you. He's heard enough. | `ce9e0cdb-e6c278bb` |
-| 28 | `OF-1.s0.q33` | Mandi Reyes | Is that... good? | `a933ac52-4bc2e7a5` |
-| 29 | `OF-1.s0.q34` | Simone Vance | We'll be in touch. | `d37c31dd-e6c278bb` |
-| 30 | `OF-1.s0.q35` | Bernie Szabo | In touch! You hear that? In touch is basically a... sweetheart? Mandi, can you hear me n... | `1dd39fc9-cbe64f3b` |
-| 31 | `OF-1.s1` | Jay | Hey. It's me. Don't... okay, you're not picking up. That's fair. That's totally fair. Can you call me back? It's kind of a boat situation. | `26f55e85-dba421c0` |
-| 32 | `OF-1.s2.c0` | Mandi Reyes | A boat situation. | `ae645150-8ea3dc8e` |
-| 33 | `OF-1.s4.d0.l0` | Jay | Mandi? Oh, thank God. You picked up. You never pick up. | `cc45a79f-dba421c0` |
-| 34 | `OF-1.s4.d0.l1` | Mandi Reyes | You said boat situation. | `aecb90d1-017add21` |
-| 35 | `OF-1.s4.d0.l2` | Jay | Yeah. Okay. So... technically? | `1b0ed3a7-2062fa2f` |
-| 36 | `OF-1.s4.d0.l3` | Mandi Reyes | Jay. | `521af55b-017add21` |
-| 37 | `OF-1.s4.d0.l4` | Jay | Technically, I'm kind of kidnapped. | `a7cfba6d-2062fa2f` |
-| 38 | `OF-1.s4.d0.l5` | Mandi Reyes | Kind of. | `67eb5c06-8ea3dc8e` |
-| 39 | `OF-1.s4.d0.l6` | Jay | It's a nice boat! There's a chandelier, like a real one. And they put this sign on... | `26c32ddb-dba421c0` |
-| 40 | `OF-1.s4.d0.l7` | Mandi Reyes | What sign? | `ba6e4a59-017add21` |
-| 41 | `OF-1.s4.d0.l8` | Jay | Round my neck. It says I owe Diego. He did the letters himself. Honestly? Beautiful handwriting. | `34c090ac-dba421c0` |
-| 42 | `OF-1.s4.d0.l9` | Mandi Reyes | Who is Diego? | `cf5dcf9e-017add21` |
-| 43 | `OF-1.s4.d0.l10` | Jay | Diego Vale? The Duck Derby? On the river, with the... you know. The ducks. | `c1df03f5-dba421c0` |
-| 44 | `OF-1.s4.d0.l11` | Mandi Reyes | I don't know, Jay. That's why I'm asking. | `0155b38c-017add21` |
-| 45 | `OF-1.s4.d0.l12` | Mandi Reyes | How much? | `ff2a8bcf-017add21` |
-| 46 | `OF-1.s4.d0.l13` | Jay | Okay. Before I say the number, I just want to... | `8594c9b2-dba421c0` |
-| 47 | `OF-1.s4.d0.l14` | Mandi Reyes | How much. | `ee2a710c-8ea3dc8e` |
-| 48 | `OF-1.s4.d0.l15` | Jay | Forty. | `171e7593-69adf318` |
-| 49 | `OF-1.s4.d0.l16` | Mandi Reyes | Forty what? | `d7cb9eb8-017add21` |
-| 50 | `OF-1.s4.d0.l17` | Jay | Thousand. On a duck. Number seven. He was so fast in practice, Mandi, you should've seen... | `a7b5cb56-dba421c0` |
-| 51 | `OF-1.s4.d0.l18` | Mandi Reyes | A rubber duck. | `70e32cff-017add21` |
-| 52 | `OF-1.s4.d0.l19` | Jay | His name's Quackson. He's got a little stripe. He came eleventh. | `0bcdf47a-dba421c0` |
-| 53 | `OF-1.s4.d0.l20` | Mandi Reyes | Out of? | `6d72aa8d-017add21` |
-| 54 | `OF-1.s4.d0.l21` | Jay | ...Eleven. | `476f309e-63861574` |
-| 55 | `OF-1.s4.d0.l22` | Brick | Hi. Sorry. Hello. This is Brick. I'm going to need the phone back now, Jay. | `0d44e1b8-d1e0fdcd` |
-| 56 | `OF-1.s4.d0.l23` | Mandi Reyes | Who is this? | `c40e60a8-017add21` |
-| 57 | `OF-1.s4.d0.l24` | Brick | I work for Mr. Vale. He says the number's real, and it's due at midnight. Sorry about this. | `06fcb3ed-d1e0fdcd` |
-| 58 | `OF-1.s4.d0.l25` | Mandi Reyes | Is he okay? | `c5cf598d-0c9e1c92` |
-| 59 | `OF-1.s4.d0.l26` | Brick | He's polishing the brass. | `d33b4a31-d1e0fdcd` |
-| 60 | `OF-1.s4.d0.l27` | Brick | He's not very good at it. Goodnight, Mandi. | `fada034e-d1e0fdcd` |
-| 61 | `OF-1.s4.d0.w.l0` | Mandi Reyes | ...His car's here. Of course his car's here. | `7d7275cd-8ea3dc8e` |
-| 62 | `OF-1.s4.d0.hp.l0` | Jay | Wait, are you getting out? Don't get out. Okay. Get out. | `0057a55a-dba421c0` |
-| 63 | `OF-1.s4.d0.hr.l0` | Jay | Hi. Still kidnapped. | `5572a49c-dba421c0` |
-| 64 | `OF-1.s4.d1.l0` | Bernie Szabo | Sweetheart! 'In touch!' You know what in touch means? In this business, in touch is... | `9a8df269-cbe64f3b` |
-| 65 | `OF-1.s4.d1.l1` | Mandi Reyes | Bernie. Jay's been kidnapped. | `54678222-017add21` |
-| 66 | `OF-1.s4.d1.l2` | Bernie Szabo | ...During the audition? | `58f41833-cbe64f3b` |
-| 67 | `OF-1.s4.d1.l3` | Mandi Reyes | During the audition. | `d23d212c-017add21` |
-| 68 | `OF-1.s4.d1.l4` | Bernie Szabo | Was it at least a good angle? Sorry. Sorry, sorry, that's the business talking. Who? | `e22f894f-cbe64f3b` |
-| 69 | `OF-1.s4.d1.l5` | Mandi Reyes | Somebody called Diego Vale. | `e93cd836-017add21` |
-| 70 | `OF-1.s4.d1.l6` | Bernie Szabo | Oh, sweetheart. | `fdfab73c-21c66f14` |
-| 71 | `OF-1.s4.d1.l7` | Mandi Reyes | What? What, 'oh, sweetheart'? | `cc42d436-017add21` |
-| 72 | `OF-1.s4.d1.l8` | Bernie Szabo | The duck guy. White suit, in November. Everybody on the river knows Diego, he's... he's... | `3f056372-cbe64f3b` |
-| 73 | `OF-1.s4.d1.l9` | Mandi Reyes | Bernie? You cut out at "he's." | `ca655b72-017add21` |
-| 74 | `OF-1.s4.d1.l10` | Bernie Szabo | ...theatrical. Very theatrical. Listen to me. Whatever he hands you, you don't sign it. | `fec4a6ac-cbe64f3b` |
-| 75 | `OF-1.s4.d1.l11` | Mandi Reyes | Why would he hand me anything? | `f3ddbaf1-017add21` |
-| 76 | `OF-1.s4.d1.l12` | Bernie Szabo | Because you're pretty and you're in trouble. In this town that's a contract waiting to happen. | `ff4de4bd-cbe64f3b` |
-| 77 | `OF-1.s4.d1.l13` | Mandi Reyes | That's grim, Bernie. | `acebbec8-017add21` |
-| 78 | `OF-1.s4.d1.l14` | Bernie Szabo | That's forty years. Where are you going? | `5c77abdb-cbe64f3b` |
-| 79 | `OF-1.s4.d1.l15` | Mandi Reyes | Jay's lot, under the tracks on Lake. It's where he goes when he's hiding from me. | `981d54fc-017add21` |
-| 80 | `OF-1.s4.d1.l16` | Bernie Szabo | In the bikini? It's November! | `078e3a2a-cbe64f3b` |
-| 81 | `OF-1.s4.d1.l17` | Mandi Reyes | Heater's on. His jacket's on the seat. I'm fine. | `366ac8c5-017add21` |
-| 82 | `OF-1.s4.d1.l18` | Bernie Szabo | ...You kept the jacket? | `8a423ca0-cbe64f3b` |
-| 83 | `OF-1.s4.d1.l19` | Mandi Reyes | Bernie. | `57ccbb04-017add21` |
-| 84 | `OF-1.s4.d1.l20` | Bernie Szabo | I'm just saying. You kept the jacket. | `bb204513-cbe64f3b` |
-| 85 | `OF-1.s4.d1.e0.l0` | Bernie Szabo | You know what Simone said after your first audition? 'She's got a face that waits for you.' | `501acdb1-cbe64f3b` |
-| 86 | `OF-1.s4.d1.e0.l1` | Mandi Reyes | What does that even mean? | `b88e4649-017add21` |
-| 87 | `OF-1.s4.d1.e0.l2` | Bernie Szabo | I don't know! Two years, I'm still chewing on it. | `8e983008-cbe64f3b` |
-| 88 | `OF-1.s4.d1.e0.l3` | Mandi Reyes | Put it on my card, Bernie. | `f9ae33ff-017add21` |
-| 89 | `OF-1.s4.d1.e1.l0` | Bernie Szabo | Hold on. Hold on, there's a guy in a vest writing me a poem. | `baea8d6b-cbe64f3b` |
-| 90 | `OF-1.s4.d1.e1.l1` | Mandi Reyes | That's a ticket, Bernie. | `4a72106a-017add21` |
-| 91 | `OF-1.s4.d1.e1.l2` | Bernie Szabo | It rhymes! Sir? Sir, I'm leaving, I'm le... | `f0cc4fed-cbe64f3b` |
-| 92 | `OF-1.s4.d1.w.l0` | Mandi Reyes | I'm here. I'll call you after. | `6d005411-017add21` |
-| 93 | `OF-1.s4.d1.w.l1` | Bernie Szabo | Be careful. And smile with your eyes, in case. | `2da94877-cbe64f3b` |
-| 94 | `OF-1.s4.d1.hp.l0` | Bernie Szabo | Go, go. I'll hold. I've been on hold my whole career. | `61954bb6-cbe64f3b` |
-| 95 | `OF-1.s4.d1.hr.l0` | Bernie Szabo | You're back! Is he rescued? What'd I miss? | `17c4c98a-cbe64f3b` |
-| 96 | `OF-1.s7` | Mandi Reyes | Quackson. ...He drew a little heart on it. | `0afd79b8-8ea3dc8e` |
-| 97 | `OF-1.s9.q0` | Diego Vale | So. The girl in the leopard. | `6157a4c3-5ed1e0b6` |
-| 98 | `OF-1.s9.q1` | Mandi Reyes | Where's Jay? | `1618118f-017add21` |
-| 99 | `OF-1.s9.q2` | Diego Vale | Right behind me. Say hello, Jay. | `75c512ca-116f80ef` |
-| 100 | `OF-1.s9.q3` | Jay | Mandi! There's like ninety trophies, they're all ducks, he's making me do the little beaks... | `7da0dd32-dba421c0` |
-| 101 | `OF-1.s9.q4` | Diego Vale | He's muted. He's always muted. It's the only way to enjoy him. | `7c9f3a37-316073f1` |
-| 102 | `OF-1.s9.q5` | Mandi Reyes | What does he owe you? The real number. | `0933b00e-017add21` |
-| 103 | `OF-1.s9.q6` | Diego Vale | Forty thousand. On seven. Seven came eleventh, out of eleven. | `4f68fe47-116f80ef` |
-| 104 | `OF-1.s9.q7` | Mandi Reyes | I have three hundred and twelve dollars. | `a68282bf-017add21` |
-| 105 | `OF-1.s9.q8` | Diego Vale | And a ring light. I know. | `83d1ce35-116f80ef` |
-| 106 | `OF-1.s9.q9` | Mandi Reyes | ...How do you know that? | `4986e036-0c9e1c92` |
-| 107 | `OF-1.s9.q10` | Diego Vale | Midnight, Mandi. Forty thousand, or Jay works it off. | `a3c83b59-116f80ef` |
-| 108 | `OF-1.s9.q11` | Mandi Reyes | Works it off for how long? | `8a7d55d1-017add21` |
-| 109 | `OF-1.s9.q12` | Diego Vale | Forever is such a lovely word. Isn't it? | `14537312-5ed1e0b6` |
-| 110 | `OF-1.s9.q13` | Mandi Reyes | And his car? | `cc744b85-017add21` |
-| 111 | `OF-1.s9.q14` | Diego Vale | Collateral. Someone's on his way to collect it. He'll keep you calm while he does. | `9df26f7e-116f80ef` |
-| 112 | `OF-1.s9.q15` | Mandi Reyes | I'm calm. | `d8b4d50b-017add21` |
-| 113 | `OF-1.s9.q16` | Diego Vale | You are. That's what I liked. | `135dd491-116f80ef` |
-| 114 | `OF-1.s11` | Mandi Reyes | You're the one who keeps me calm? | `6948e7f9-8ea3dc8e` |
-| 115 | `OF-1.s12.d0` | Mandi Reyes | Slides. I'm doing this in slides. | `92ca6eec-d77c8a5e` |
-| 116 | `OF-1.s12.d1` | Mandi Reyes | That one's for the sign! | `e4ae92ee-14c4d202` |
-| 117 | `OF-1.s12.d2` | Mandi Reyes | And the handwriting! | `cd5271ad-14c4d202` |
-| 118 | `OF-1.s13` | Mandi Reyes | Okay. Okay... forty thousand. | `81e2e927-4bc2e7a5` |
-| 119 | `OF-1.s14` | Mandi Reyes | Kiki. Kiki knows everybody. | `8555206a-017add21` |
-| 120 | `KC-2.s1.d0.l0` | Kiki Moss | Girl! Hi! Okay, don't freak out. You're live. | `71d5ffde-0d6b274c` |
-| 121 | `KC-2.s1.d0.l1` | Mandi Reyes | I'm what? | `f4ecc48b-017add21` |
-| 122 | `KC-2.s1.d0.l2` | Kiki Moss | Eleven hundred people. Say hi. Wave! Don't wave, you're driving. | `a710a39a-0d6b274c` |
-| 123 | `KC-2.s1.d0.l3` | Mandi Reyes | Kiki. Off. | `a6fe2b22-017add21` |
-| 124 | `KC-2.s1.d0.l4` | Kiki Moss | Turning it off. Hold on, hold on... | `5a61b6a2-0d6b274c` |
-| 125 | `KC-2.s1.d0.l5` | Kiki Moss | It's off. It's mostly off. | `dc19352b-0d6b274c` |
-| 126 | `KC-2.s1.d0.l6` | Mandi Reyes | I need forty thousand dollars by midnight. | `575dc078-017add21` |
-| 127 | `KC-2.s1.d0.l7` | Kiki Moss | ...Okay. | `88fb8db1-0d6b274c` |
-| 128 | `KC-2.s1.d0.l8` | Kiki Moss | Okay. Tasha, don't move your hand. What have you got? | `ea8db851-0d6b274c` |
-| 129 | `KC-2.s1.d0.l9` | Mandi Reyes | Three hundred and twelve. | `84ac31e3-017add21` |
-| 130 | `KC-2.s1.d0.l10` | Kiki Moss | So we're short thirty-nine thousand, six hundred and... eighty-eight. I do nails. I can count. | `308c2d96-0d6b274c` |
-| 131 | `KC-2.s1.d0.l11` | Mandi Reyes | Is that Bernie in your comments? | `af2f9154-017add21` |
-| 132 | `KC-2.s1.d0.l12` | Kiki Moss | He says he can do eight hundred. And lunch. He typed "and lunch" four times. | `a929b480-0d6b274c` |
-| 133 | `KC-2.s1.d0.l13` | Mandi Reyes | Tell him thank you. | `9af5617b-b628452e` |
-| 134 | `KC-2.s1.d0.l14` | Kiki Moss | Okay, so. Don't get mad. | `742d4cdf-0d6b274c` |
-| 135 | `KC-2.s1.d0.l15` | Mandi Reyes | Why would I get mad? | `715a33d6-017add21` |
-| 136 | `KC-2.s1.d0.l16` | Kiki Moss | My cousin runs ducks for the Derby. | `e9cd0f10-0d6b274c` |
-| 137 | `KC-2.s1.d0.l17` | Mandi Reyes | Kiki. | `5ac2bf19-017add21` |
-| 138 | `KC-2.s1.d0.l18` | Kiki Moss | Part-time! He's a temp! Anyway. Every race night, the runners drive the take around in this yellow van. | `44ef09d0-0d6b274c` |
-| 139 | `KC-2.s1.d0.l19` | Mandi Reyes | The take. Like, the money? | `12abc7be-017add21` |
-| 140 | `KC-2.s1.d0.l20` | Kiki Moss | Like the money. Leaves my block at half past. Duck on the roof. | `a7b757d3-0d6b274c` |
-| 141 | `KC-2.s1.d0.l21` | Mandi Reyes | A duck on the roof. | `9b4a710d-8ea3dc8e` |
-| 142 | `KC-2.s1.d0.l22` | Kiki Moss | You can't miss it. | `726d795e-0d6b274c` |
-| 143 | `KC-2.s1.d0.l23` | Mandi Reyes | So I follow Diego's van... and take Diego's money... to pay Diego. | `3df9f8a3-4bc2e7a5` |
-| 144 | `KC-2.s1.d0.l24` | Kiki Moss | Girl, that's not a crime. That's a refund. | `f4369bbe-9e083b3d` |
-| 145 | `KC-2.s1.d0.e0.l0` | Kiki Moss | Tasha wants to know if the leopard's real. | `b80f0ab0-0d6b274c` |
-| 146 | `KC-2.s1.d0.e0.l1` | Mandi Reyes | It's a print, Tasha. | `e9984cfd-017add21` |
-| 147 | `KC-2.s1.d0.e0.l2` | Kiki Moss | She says that's what a real leopard would say. | `f19c022c-0d6b274c` |
-| 148 | `KC-2.s1.d0.e1.l0` | Kiki Moss | How did Jay even meet a crime boss? | `6a8ae0ec-0d6b274c` |
-| 149 | `KC-2.s1.d0.e1.l1` | Mandi Reyes | On a boat. At a duck race. | `62b081b9-017add21` |
-| 150 | `KC-2.s1.d0.e1.l2` | Kiki Moss | That's not meeting a crime boss. That's a field trip. | `92408c6d-0d6b274c` |
-| 151 | `KC-2.s1.d0.e1.l3` | Mandi Reyes | ...He wore the jacket. My... his jacket. To the boat. | `ac230db0-017add21` |
-| 152 | `KC-2.s1.d0.e2.l0` | Kiki Moss | Can I ask you something? | `6cae8e11-0d6b274c` |
-| 153 | `KC-2.s1.d0.e2.l1` | Mandi Reyes | No. | `523d6bdc-017add21` |
-| 154 | `KC-2.s1.d0.e2.l2` | Kiki Moss | Do you still love him? | `e4680b0e-0d6b274c` |
-| 155 | `KC-2.s1.d0.e2.l3` | Mandi Reyes | I'm driving, Kiki. | `e50afb6f-017add21` |
-| 156 | `KC-2.s1.d0.e2.l4` | Kiki Moss | That's not a no. | `b7e46eaf-0d6b274c` |
-| 157 | `KC-2.s1.d0.e2.l5` | Mandi Reyes | It's a driving. | `4bc33b60-017add21` |
-| 158 | `KC-2.s1.d0.e3.l0` | Kiki Moss | The comments want to know what Jay did. | `b8d30a6f-0d6b274c` |
-| 159 | `KC-2.s1.d0.e3.l1` | Mandi Reyes | Forty thousand. On a rubber duck. | `bf06ea6a-017add21` |
-| 160 | `KC-2.s1.d0.e3.l2` | Kiki Moss | They're asking which duck. | `96eb357c-0d6b274c` |
-| 161 | `KC-2.s1.d0.e3.l3` | Mandi Reyes | Seven. | `d45d4f10-017add21` |
-| 162 | `KC-2.s1.d0.e3.l4` | Kiki Moss | Oh, they're all going 'oh no, not seven.' | `e4761cd1-0d6b274c` |
-| 163 | `KC-2.s1.d0.w.l0` | Kiki Moss | I see your dot! Van's out front, don't look at it. Okay, look a little. Go! | `9ab0ead6-0d6b274c` |
-| 164 | `KC-2.s2.d0.l0` | Kiki Moss | Okay, I've got you on the map. Hang back. Duck people are paranoid. | `66cf542e-0d6b274c` |
-| 165 | `KC-2.s2.d0.l1` | Mandi Reyes | Why are duck people paranoid? | `acf84dd6-017add21` |
-| 166 | `KC-2.s2.d0.l2` | Kiki Moss | Because everybody wants the ducks! Hold on... Tasha. Tasha, your nail just flew off. | `94720e8b-0d6b274c` |
-| 167 | `KC-2.s2.d0.l3` | Mandi Reyes | Kiki. | `5ac2bf19-017add21` |
-| 168 | `KC-2.s2.d0.l4` | Kiki Moss | I'm here! I can do a full set and a car chase. So what happens with Jay? After. | `80662317-0d6b274c` |
-| 169 | `KC-2.s2.d0.l5` | Mandi Reyes | I get him off the boat. | `dbace4f8-017add21` |
-| 170 | `KC-2.s2.d0.l6` | Kiki Moss | And then? | `efc0a3f6-0d6b274c` |
-| 171 | `KC-2.s2.d0.l7` | Mandi Reyes | And then I drop him at his mother's, and I go home. | `56b35928-017add21` |
-| 172 | `KC-2.s2.d0.l8` | Kiki Moss | Girl. You said that last time. | `75d821eb-0d6b274c` |
-| 173 | `KC-2.s2.d0.l9` | Mandi Reyes | That was different. | `8d9442ae-017add21` |
-| 174 | `KC-2.s2.d0.l10` | Kiki Moss | And the time with the horse. | `de6164aa-0d6b274c` |
-| 175 | `KC-2.s2.d0.l11` | Mandi Reyes | The horse was not my fault. | `8437cf3d-017add21` |
-| 176 | `KC-2.s2.d0.l12` | Kiki Moss | You gave it a carrot! It followed you for a mile! | `c6867b7f-0d6b274c` |
-| 177 | `KC-2.s2.d0.l13` | Mandi Reyes | It was a very small carrot. | `8f77859e-8ea3dc8e` |
-| 178 | `KC-2.s2.d0.e0.l0` | Kiki Moss | The comments are asking if you're cold. | `2f8c2913-0d6b274c` |
-| 179 | `KC-2.s2.d0.e0.l1` | Mandi Reyes | Tell them I'm in a heated vehicle. | `524af2a6-017add21` |
-| 180 | `KC-2.s2.d0.e0.l2` | Kiki Moss | They're asking what kind. | `8bb8b1fe-0d6b274c` |
-| 181 | `KC-2.s2.d0.e0.l3` | Mandi Reyes | The kind with seat warmers, Kiki. Focus. | `a4042f24-017add21` |
-| 182 | `KC-2.s2.d0.e1.l0` | Kiki Moss | My cousin says the van guy stops for every yellow. | `3eb51382-0d6b274c` |
-| 183 | `KC-2.s2.d0.e1.l1` | Mandi Reyes | A careful criminal. | `7203f8c5-017add21` |
-| 184 | `KC-2.s2.d0.e1.l2` | Kiki Moss | He failed his test four times. He respects yellow now. | `bbe77155-0d6b274c` |
-| 185 | `KC-2.s2.d0.w.l0` | Kiki Moss | It stopped! The warehouses. Go slow, go quiet, and don't lose a slide. | `6308e46c-0d6b274c` |
-| 186 | `KC-2.s2.d0.rclose.l0` | Kiki Moss | Too close! Girl, you're on his bumper! | `b4bfb18e-0d6b274c` |
-| 187 | `KC-2.s2.d0.rclose.l1` | Kiki Moss | Back off, back off, he'll see your lights. | `63f8ede2-0d6b274c` |
-| 188 | `KC-2.s2.d0.rhit.l0` | Kiki Moss | Was that you or a dumpster? | `187e8a11-0d6b274c` |
-| 189 | `KC-2.s2.d0.rhit.l1` | Kiki Moss | Okay. The comments heard that. | `e16d1729-0d6b274c` |
-| 190 | `KC-2.s2.d0.rlost.l0` | Kiki Moss | Wait, where'd it go? I lost it. | `1f73ddd4-0d6b274c` |
-| 191 | `KC-2.s2.d0.rlost.l1` | Kiki Moss | Left! I think left. Or... just go! | `a1b8871f-0d6b274c` |
-| 192 | `KC-2.s5.d0` | Mandi Reyes | Slides on gravel. Great. This is how I die. | `3dbb9d37-0c9e1c92` |
-| 193 | `KC-2.s5.d2` | Mandi Reyes | Yes, Jay. | `ed9ae86a-0c9e1c92` |
-| 194 | `KC-2.s7` | Mandi Reyes | Oh. You again. | `872c91fb-8ea3dc8e` |
-| 195 | `KC-2.s8.d0` | Mandi Reyes | Two of you? Fine! | `330f2e71-d77c8a5e` |
-| 196 | `KC-2.s8.d1` | Mandi Reyes | Is that a whistle? You brought a whistle? | `3f258a0c-017add21` |
-| 197 | `KC-2.s8.d2` | Mandi Reyes | Keys. Thank you. | `4c738f68-8ea3dc8e` |
-| 198 | `KC-2.s9` | Mandi Reyes | Okay. And what is in this bag? It weighs as much as Bernie. | `9603c5ac-017add21` |
-| 199 | `LL-3.s1.d0.l0` | Brick | Hello, Mandi? It's Brick. I'm the one behind you. In the black car. Sorry about this. | `94322a33-d1e0fdcd` |
-| 200 | `LL-3.s1.d0.l1` | Mandi Reyes | Are you calling me during a chase? | `8776f811-32e9789a` |
-| 201 | `LL-3.s1.d0.l2` | Brick | I didn't want you to think it was personal. | `4614fd1e-d1e0fdcd` |
-| 202 | `LL-3.s1.d0.l3` | Mandi Reyes | It feels a little personal, Brick! | `75daf1ee-14c4d202` |
-| 203 | `LL-3.s1.d0.l4` | Brick | Mr. Vale would like his bag back. That's all this is. | `05e43d35-d1e0fdcd` |
-| 204 | `LL-3.s1.d0.l5` | Mandi Reyes | Then tell Mr. Vale to come get it. | `86d9d906-017add21` |
-| 205 | `LL-3.s1.d0.l6` | Brick | ...He did. This is him getting it. | `30239cc8-d1e0fdcd` |
-| 206 | `LL-3.s1.d0.l7` | Mandi Reyes | Is that... are you knitting? While you drive? | `e541eba7-017add21` |
-| 207 | `LL-3.s1.d0.l8` | Brick | Only at the lights. It's a scarf. For my mother. | `514186d5-d1e0fdcd` |
-| 208 | `LL-3.s1.d0.l9` | Mandi Reyes | What colour? | `60f89d2e-017add21` |
-| 209 | `LL-3.s1.d0.l10` | Brick | Leopard. | `b7093564-d1e0fdcd` |
-| 210 | `LL-3.s1.d0.l11` | Brick | She saw your audition. She thinks you have kind eyes. | `1895c408-d1e0fdcd` |
-| 211 | `LL-3.s1.d0.e0.l0` | Brick | Could you slow down a little? My needles keep rolling under the seat. | `37fef6c2-d1e0fdcd` |
-| 212 | `LL-3.s1.d0.e0.l1` | Mandi Reyes | No! | `593d76e1-017add21` |
-| 213 | `LL-3.s1.d0.e0.l2` | Brick | That's fair. I'd say no too. | `a8106c20-d1e0fdcd` |
-| 214 | `LL-3.s1.d0.e1.l0` | Brick | Mr. Vale says you have a very good face for leather. | `5dcd0d3c-d1e0fdcd` |
-| 215 | `LL-3.s1.d0.e1.l1` | Mandi Reyes | What does that even mean? | `b88e4649-017add21` |
-| 216 | `LL-3.s1.d0.e1.l2` | Brick | I don't know. He says it a lot. About you. | `63c9b8d7-d1e0fdcd` |
-| 217 | `LL-3.s1.d0.w.l0` | Brick | Oh. I've lost you. That's on me. Drive safe, Mandi. | `75104ff2-d1e0fdcd` |
-| 218 | `LL-3.s1.d0.rclose.l0` | Brick | I'm right behind you. Sorry. I'll back off a bit. | `1974190a-d1e0fdcd` |
-| 219 | `LL-3.s1.d0.rclose.l1` | Brick | That's me. In your mirror. The polite one. | `26823411-d1e0fdcd` |
-| 220 | `LL-3.s1.d0.rhit.l0` | Brick | Are you okay? That sounded expensive. | `5ab88bb7-d1e0fdcd` |
-| 221 | `LL-3.s1.d0.rhit.l1` | Brick | Please be careful. He wants the bag, not you hurt. | `93ecc266-d1e0fdcd` |
-| 222 | `LL-3.s1.d0.rlost.l0` | Brick | Where'd you go? I'm going to check the lower level. Don't tell me. | `46ab43b0-d1e0fdcd` |
-| 223 | `LL-3.s1.d0.rlost.l1` | Brick | I lost you. That never happens. | `74efd7f5-d1e0fdcd` |
-| 224 | `LL-3.s3.d0` | Mandi Reyes | Golf carts? He parked golf carts across the ramp? | `d6483839-017add21` |
-| 225 | `LL-3.s3.d1` | Mandi Reyes | Okay, Kastell. Be a tank. | `d58bf81b-32e9789a` |
-| 226 | `LL-3.s3.d2.l0` | Kiki Moss | Girl! The stream saw a black car chasing you. Are you okay? Are you famous? | `523f17ef-0d6b274c` |
-| 227 | `LL-3.s3.d2.l1` | Mandi Reyes | I'm fine. He apologised the whole time. | `e79cfb8b-017add21` |
-| 228 | `LL-3.s3.d2.l2` | Kiki Moss | Oh, that's Brick. Everybody likes Brick. He knits at weddings. | `fbdc8424-0d6b274c` |
-| 229 | `LL-3.s3.d2.l3` | Kiki Moss | So? How much is in the bag? Forty? Fifty? Don't tell me. Tell me. | `386e04ca-0d6b274c` |
-| 230 | `LL-3.s3.d2.l4` | Mandi Reyes | I haven't looked. | `99543deb-017add21` |
-| 231 | `LL-3.s3.d2.l5` | Kiki Moss | You stole a bag and you didn't look in it? Who raised you? | `a2c8366a-0d6b274c` |
-| 232 | `LL-3.s3.d2.l6` | Mandi Reyes | My aunt. She never looked in anything either. | `1af8afd7-8ea3dc8e` |
-| 233 | `LL-3.s3.d2.l7` | Kiki Moss | Okay. Go under the street, park somewhere dark, and open it on camera. For me. For the comments. | `1a0f11bd-0d6b274c` |
-| 234 | `LL-3.s3.d2.l8` | Mandi Reyes | No camera. | `e8ca43e9-017add21` |
-| 235 | `LL-3.s3.d2.l9` | Kiki Moss | Half a camera. | `79882ed0-0d6b274c` |
-| 236 | `LL-3.s3.d2.e0.l0` | Kiki Moss | The comments are guessing. Somebody said gold. Somebody said a smaller bag. | `a35b742c-0d6b274c` |
-| 237 | `LL-3.s3.d2.e0.l1` | Mandi Reyes | I'll let them know. | `46c2efe9-017add21` |
-| 238 | `LL-3.s3.d2.e0.l2` | Kiki Moss | They're gonna riot. | `4827dc28-0d6b274c` |
-| 239 | `LL-3.s3.d2.w.l0` | Kiki Moss | Open it and call me. I'm holding my breath. I'm not, I'm doing a pedicure. But spiritually. | `104b24e0-0d6b274c` |
-| 240 | `LL-3.s4` | Mandi Reyes | Okay. Let's see you. | `9ee91d94-0c9e1c92` |
-| 241 | `LL-3.s6.c1` | Mandi Reyes | ...No. | `6b4256c0-0c9e1c92` |
-| 242 | `LL-3.s6.c2` | Mandi Reyes | They're all sevens. | `c485a4fe-017add21` |
-| 243 | `LL-3.s7.q0` | Diego Vale | You stole my ducks. | `5819bbc9-116f80ef` |
-| 244 | `LL-3.s7.q1` | Mandi Reyes | I stole your bag. The ducks were in it. | `34d96eaa-017add21` |
-| 245 | `LL-3.s7.q2` | Diego Vale | Do you know what tonight's race is without those ducks? | `8d52faf0-116f80ef` |
-| 246 | `LL-3.s7.q3` | Mandi Reyes | ...A river? | `b078fd17-017add21` |
-| 247 | `LL-3.s7.q4` | Diego Vale | A river. | `cfc94ee8-316073f1` |
-| 248 | `LL-3.s7.q5` | Mandi Reyes | Why are they all sevens? | `294e4497-017add21` |
-| 249 | `LL-3.s7.q6` | Diego Vale | Because everybody bets on seven. | `b0d73dfe-5ed1e0b6` |
-| 250 | `LL-3.s7.q8` | Jay | Mandi, they're numbered. He'll know which ones. He named them. | `c98e961f-0604f223` |
-| 251 | `LL-3.s7.q9` | Diego Vale | I did. | `2ed02d51-116f80ef` |
-| 252 | `LL-3.s7.q10` | Diego Vale | So. Ten o'clock now. Not midnight. Forty thousand, and every duck. | `cbf213b8-116f80ef` |
-| 253 | `LL-3.s7.q11` | Mandi Reyes | Or what? | `4fdb0813-017add21` |
-| 254 | `LL-3.s7.q12` | Diego Vale | Or Jay swims in tonight's race. Number forty-one. | `cc72ad28-116f80ef` |
-| 255 | `LL-3.s7.q13` | Jay | He's got a life jacket. A really small one. He measured me. | `1985d321-4984f4fa` |
-| 256 | `LL-3.s7.q14` | Diego Vale | Ten o'clock, leopard. Regards. | `e3a4adad-116f80ef` |
-| 257 | `LL-3.s8` | Bernie Szabo | Sweetheart, it's me. Simone called. The client keeps asking about you. Like, a lot. Is that good? I think that's good. Call me back. Not now. Now's fine. | `1cd5853c-cbe64f3b` |
-| 258 | `LL-3.s10` | Mandi Reyes | An accountant. For ducks. | `5bbd1ee5-8ea3dc8e` |
-| 259 | `MP-4.s2.d0` | Mandi Reyes | "Come alone. Bring the ducks." Sure. Totally normal. | `e546392a-8ea3dc8e` |
-| 260 | `MP-4.s2.d1.l0` | Jay | Hey. It's me. Don't talk loud. | `901adb4e-2062fa2f` |
-| 261 | `MP-4.s2.d1.l1` | Mandi Reyes | I'm in a car, Jay. Why are you whispering? | `52953a60-017add21` |
-| 262 | `MP-4.s2.d1.l2` | Jay | I'm in a bathroom. He's got two bathrooms on this boat. Who needs two? | `bd8c795b-2062fa2f` |
-| 263 | `MP-4.s2.d1.l3` | Mandi Reyes | Whose phone is this? | `65be6234-017add21` |
-| 264 | `MP-4.s2.d1.l4` | Jay | I don't know. It was in a drawer. With a duck in it. | `5f01f562-dba421c0` |
-| 265 | `MP-4.s2.d1.l5` | Mandi Reyes | Are you okay? | `6d709def-b628452e` |
-| 266 | `MP-4.s2.d1.l6` | Jay | Yeah. Yeah, I'm... I'm learning a lot about brass. | `dba75d1b-69adf318` |
-| 267 | `MP-4.s2.d1.l7` | Jay | Mandi, listen. There's a lady in the other bathroom. On the phone. Doing numbers. | `9d2624a3-dba421c0` |
-| 268 | `MP-4.s2.d1.l8` | Mandi Reyes | What numbers? | `5d6856aa-017add21` |
-| 269 | `MP-4.s2.d1.l9` | Jay | "Forty to one. Weighted keel. Round it down." She sounded so tired of rounding. | `b2d7b382-dba421c0` |
-| 270 | `MP-4.s2.d1.l10` | Mandi Reyes | Somebody texted me. "Meet me at the mirror. Come alone. Bring the ducks." | `42979e89-017add21` |
-| 271 | `MP-4.s2.d1.l11` | Jay | Okay, that's a trap. That is a hundred percent a trap. | `a9c5a76b-dba421c0` |
-| 272 | `MP-4.s2.d1.l12` | Jay | ...Bring snacks. | `371a6c2c-dba421c0` |
-| 273 | `MP-4.s2.d1.l13` | Jay | Someone's knocking. Love you. I mean... bye. | `a8f52c74-2062fa2f` |
-| 274 | `MP-4.s2.d1.w.l0` | Mandi Reyes | He doesn't get to say that. | `67c25773-0c9e1c92` |
-| 275 | `MP-4.s2.d3` | Mandi Reyes | A lady doing numbers. | `753e3dd1-0c9e1c92` |
-| 276 | `MP-4.s2.d4` | Mandi Reyes | Okay. Okay, Chicago. Show me. | `f10a8aba-0c9e1c92` |
-| 277 | `MP-4.s3.q0` | Gloria Steele | Gloria Steele. I keep Diego's books. We have four minutes before he wonders where I am. | `32f59418-9f569e61` |
-| 278 | `MP-4.s3.q1` | Mandi Reyes | You're the lady in the other bathroom. | `d2aec071-017add21` |
-| 279 | `MP-4.s3.q2` | Gloria Steele | Powder room. It locks, it has a mirror. That's all an accountant needs. | `d523fce3-9f569e61` |
-| 280 | `MP-4.s3.q4` | Gloria Steele | Number seven was built to lose. Lead in the keel. He's the favourite every week, and he sinks every week. | `9bb64690-9f569e61` |
-| 281 | `MP-4.s3.q5` | Mandi Reyes | So Jay never had a chance. | `a3f78e2d-017add21` |
-| 282 | `MP-4.s3.q6` | Gloria Steele | Nobody does. That's the business. | `db9b8cc5-9f569e61` |
-| 283 | `MP-4.s3.q9` | Mandi Reyes | ...That's my audition. | `07781927-0c9e1c92` |
-| 284 | `MP-4.s3.q10` | Gloria Steele | He paid for it. | `9d75f692-9f569e61` |
-| 285 | `MP-4.s3.q11` | Mandi Reyes | He was the client. | `0f2f28d3-017add21` |
-| 286 | `MP-4.s3.q12` | Gloria Steele | Camera off. | `a552b84b-9f569e61` |
-| 287 | `MP-4.s3.q13` | Mandi Reyes | He likes to listen first. | `548d2a3a-8ea3dc8e` |
-| 288 | `MP-4.s3.q14` | Gloria Steele | He wants a face for his leather line. He picked yours a month ago. | `a0045866-9f569e61` |
-| 289 | `MP-4.s3.q15` | Mandi Reyes | A month. | `052215dc-0c9e1c92` |
-| 290 | `MP-4.s3.q16` | Gloria Steele | Jay was just the cheapest way in. Forty thousand. | `a65ba3b8-9f569e61` |
-| 291 | `MP-4.s3.q17` | Gloria Steele | Diego thinks you are worth a great deal more. | `7200f4ea-9f569e61` |
-| 292 | `MP-4.s3.q19` | Mandi Reyes | Why are you telling me? | `c81da3d2-017add21` |
-| 293 | `MP-4.s3.q20` | Gloria Steele | Eleven years of rounding. | `eec8f2e5-9f569e61` |
-| 294 | `MP-4.s3.q21` | Gloria Steele | My car's at the plaza. Get me out past his cart, and the ledger is yours. | `4f8bbf72-9f569e61` |
-| 295 | `MP-4.s4.d0.l0` | Gloria Steele | Stay close. I drive the speed limit. To the decimal. | `2dc183a1-9f569e61` |
-| 296 | `MP-4.s4.d0.l1` | Mandi Reyes | You signalled for a parking space, Gloria. | `19dc758f-017add21` |
-| 297 | `MP-4.s4.d0.l2` | Gloria Steele | I signal for everything. It's free. | `eccf7ca1-9f569e61` |
-| 298 | `MP-4.s4.d0.l3` | Mandi Reyes | How long have you worked for him? | `624270c0-017add21` |
-| 299 | `MP-4.s4.d0.l4` | Gloria Steele | Eleven years. I started on a Tuesday. | `1535dc3f-9f569e61` |
-| 300 | `MP-4.s4.d0.l5` | Gloria Steele | I've hated Tuesdays ever since. | `c57d5034-9f569e61` |
-| 301 | `MP-4.s4.d0.e0.l0` | Gloria Steele | The cart's two cars back. Green. The horn plays a song. | `65b1e016-9f569e61` |
-| 302 | `MP-4.s4.d0.e0.l1` | Mandi Reyes | What song? | `e1490229-017add21` |
-| 303 | `MP-4.s4.d0.e0.l2` | Gloria Steele | You'll know it when you hear it. Everybody hates it. | `8567409a-9f569e61` |
-| 304 | `MP-4.s4.d0.e1.l0` | Mandi Reyes | Why the powder room? Why not just leave? | `63d0fb66-017add21` |
-| 305 | `MP-4.s4.d0.e1.l1` | Gloria Steele | Because I wanted the ledger more than I wanted the door. | `99ab9a84-9f569e61` |
-| 306 | `MP-4.s4.d0.e1.l2` | Mandi Reyes | That's kind of romantic, Gloria. | `19e5a9ee-017add21` |
-| 307 | `MP-4.s4.d0.e1.l3` | Gloria Steele | It's accurate. | `f740c34a-9f569e61` |
-| 308 | `MP-4.s4.d0.e2.l0` | Gloria Steele | Do you love him? Jay. | `adfa276e-9f569e61` |
-| 309 | `MP-4.s4.d0.e2.l1` | Mandi Reyes | That's not a number, Gloria. | `337fa6c5-017add21` |
-| 310 | `MP-4.s4.d0.e2.l2` | Gloria Steele | Everything's a number. | `1fc998b0-9f569e61` |
-| 311 | `MP-4.s4.d0.e2.l3` | Gloria Steele | Yours is just taking a long time to round. | `ba1e754e-9f569e61` |
-| 312 | `MP-4.s4.d0.w.l0` | Gloria Steele | That's the harbor. | `b4b7dfed-9f569e61` |
-| 313 | `MP-4.s4.d0.w.l1` | Mandi Reyes | You okay? | `2637ef59-017add21` |
-| 314 | `MP-4.s4.d0.w.l2` | Gloria Steele | I can breathe here. | `198e8b7b-9f569e61` |
-| 315 | `MP-4.s4.d0.hp.l0` | Gloria Steele | Take it. If it's him, say nothing true. | `0ec0d549-9f569e61` |
-| 316 | `MP-4.s4.d0.hr.l0` | Gloria Steele | Was that him? Your voice went very flat. Good. | `53ce94af-9f569e61` |
-| 317 | `MP-4.s4.d0.rclose.l0` | Gloria Steele | You're eleven feet off my bumper. Make it twenty. | `ccfdb2b9-9f569e61` |
-| 318 | `MP-4.s4.d0.rclose.l1` | Gloria Steele | Closer isn't safer. It's just closer. | `19a42864-9f569e61` |
-| 319 | `MP-4.s4.d0.rhit.l0` | Gloria Steele | That was my door. I'll be adding that up later. | `6c9de937-9f569e61` |
-| 320 | `MP-4.s4.d0.rhit.l1` | Gloria Steele | I felt that. My spreadsheet felt that. | `741e0a94-9f569e61` |
-| 321 | `MP-4.s4.d1.l0` | Diego Vale | Leopard. A small question. Have you seen my accountant? | `9f648121-116f80ef` |
-| 322 | `MP-4.s4.d1.l1` | Mandi Reyes | I don't know your accountant. | `8c26d812-017add21` |
-| 323 | `MP-4.s4.d1.l2` | Diego Vale | Grey car. Drives the speed limit, to the decimal. She is never late. | `47029885-116f80ef` |
-| 324 | `MP-4.s4.d1.l3` | Diego Vale | Tonight she's late. | `83b93354-116f80ef` |
-| 325 | `MP-4.s4.d1.l4` | Mandi Reyes | Maybe she got a better offer. | `bfae16ca-017add21` |
-| 326 | `MP-4.s4.d1.l5` | Diego Vale | There are no better offers. I make all the offers. | `cecbf44d-5ed1e0b6` |
-| 327 | `MP-4.s4.d1.l6` | Mandi Reyes | I'm a little busy, Diego. | `5f709194-017add21` |
-| 328 | `MP-4.s4.d1.l7` | Diego Vale | Of course you are. Ten o'clock. | `dc1bb49d-116f80ef` |
-| 329 | `MP-4.s6` | Gloria Steele | The ledger's yours when Jay is off that boat. I don't hand evidence to people who might lose. | `df84f7e6-9f569e61` |
-| 330 | `MP-4.s7` | Mandi Reyes | I'm not going to lose. | `fbb20e35-017add21` |
-| 331 | `MP-4.s8` | Gloria Steele | Everybody says that. I have the numbers. | `2f172e39-9f569e61` |
-| 332 | `PP-5.s1.d0.l0` | Bernie Szabo | Sweetheart. Are you sitting down? You're driving. You're sitting. | `e35daa00-cbe64f3b` |
-| 333 | `PP-5.s1.d0.l1` | Mandi Reyes | Bernie, what? | `fa17e151-017add21` |
-| 334 | `PP-5.s1.d0.l2` | Bernie Szabo | An offer. Exclusive. Ten years. It's the biggest thing I ever touched, I'm shaking, look at my hand... | `d72dfbd2-cbe64f3b` |
-| 335 | `PP-5.s1.d0.l3` | Mandi Reyes | Who's the client? | `c27ae8ba-017add21` |
-| 336 | `PP-5.s1.d0.l4` | Bernie Szabo | Some outfit called DV. Leather goods. Very classy logo. Who's DV? | `3866ed29-cbe64f3b` |
-| 337 | `PP-5.s1.d0.l5` | Mandi Reyes | DV is the man who kidnapped Jay. | `f320e580-0c9e1c92` |
-| 338 | `PP-5.s1.d0.l6` | Bernie Szabo | ...So that's a no? | `a6b34c11-13b951b8` |
-| 339 | `PP-5.s1.d0.l7` | Mandi Reyes | Bernie. | `57ccbb04-017add21` |
-| 340 | `PP-5.s1.d0.l8` | Bernie Szabo | That sounds like a no. Okay. Okay, he wants a call. Tonight. Everybody on it. | `979a5058-cbe64f3b` |
-| 341 | `PP-5.s1.d0.l9` | Mandi Reyes | Then put him on at the pier. By the wheel. | `c4851657-017add21` |
-| 342 | `PP-5.s1.d0.l10` | Mandi Reyes | I want to see his face. | `939173f1-017add21` |
-| 343 | `PP-5.s1.d0.l11` | Bernie Szabo | When you say yes? | `3690ea5b-cbe64f3b` |
-| 344 | `PP-5.s1.d0.l12` | Mandi Reyes | When I say it. | `1d2d370c-8ea3dc8e` |
-| 345 | `PP-5.s1.d0.l13` | Bernie Szabo | Say it with your eyes, sweetheart. Whatever it is. | `44a0ee0b-6bee133f` |
-| 346 | `PP-5.s1.d0.e0.l0` | Bernie Szabo | Can I tell you something? I never liked Jay. | `fb3cc6d7-cbe64f3b` |
-| 347 | `PP-5.s1.d0.e0.l1` | Mandi Reyes | You loved Jay. | `672135f6-017add21` |
-| 348 | `PP-5.s1.d0.e0.l2` | Bernie Szabo | I loved Jay. He bought lunch once. Once! | `309237ed-cbe64f3b` |
-| 349 | `PP-5.s1.d0.e1.l0` | Bernie Szabo | Ten years. You know how old I am in ten years? | `7bca7b1f-cbe64f3b` |
-| 350 | `PP-5.s1.d0.e1.l1` | Mandi Reyes | Don't. | `10f88b19-017add21` |
-| 351 | `PP-5.s1.d0.e1.l2` | Bernie Szabo | Seventy-four. | `72213a8e-cbe64f3b` |
-| 352 | `PP-5.s1.d0.e1.l3` | Mandi Reyes | You're sixty-four? | `ffdf40ef-017add21` |
-| 353 | `PP-5.s1.d0.e1.l4` | Bernie Szabo | Don't tell Simone. She thinks I'm a hundred. | `c2092232-cbe64f3b` |
-| 354 | `PP-5.s1.d0.e2.l0` | Bernie Szabo | Is it windy there? It sounds windy. | `2f488e7a-cbe64f3b` |
-| 355 | `PP-5.s1.d0.e2.l1` | Mandi Reyes | It's the lake, Bernie. It's November. | `245e058a-017add21` |
-| 356 | `PP-5.s1.d0.e2.l2` | Bernie Szabo | That's the face! I can hear the November face! | `a2a78f6b-cbe64f3b` |
-| 357 | `PP-5.s1.d0.w.l0` | Bernie Szabo | I'm patching everybody in. Simone too. Be gracious. Be... can you hear me n... | `037a1b3f-cbe64f3b` |
-| 358 | `PP-5.s2.d0` | Mandi Reyes | Wind off the lake. In November. Keep it. | `e28e3557-8ea3dc8e` |
-| 359 | `PP-5.s2.d1` | Mandi Reyes | Slides on wet boards. Bernie, you owe me. | `3ce0124a-017add21` |
-| 360 | `PP-5.s2.d3` | Mandi Reyes | There it is. | `b4f9b824-0c9e1c92` |
-| 361 | `PP-5.s2.d4` | Mandi Reyes | Okay, Diego. Camera on. | `5bac2783-0c9e1c92` |
-| 362 | `PP-5.s3.q0` | Diego Vale | Camera on, at last. | `173616dc-116f80ef` |
-| 363 | `PP-5.s3.q1` | Diego Vale | I did so enjoy your audition. The shiver. The keys. | `f502c36f-5ed1e0b6` |
-| 364 | `PP-5.s3.q2` | Mandi Reyes | You were the client. | `13f20f49-017add21` |
-| 365 | `PP-5.s3.q3` | Diego Vale | I'm always the client. | `2586205d-116f80ef` |
-| 366 | `PP-5.s3.q4` | Diego Vale | Ten years as the face of DV. The debt forgiven. Jay off my boat tonight. | `d09a98bb-116f80ef` |
-| 367 | `PP-5.s3.q5` | Simone Vance | It's a good offer. | `855536a6-6b0b1449` |
-| 368 | `PP-5.s3.q6` | Simone Vance | I hate that it's a good offer. | `112bad10-e6c278bb` |
-| 369 | `PP-5.s3.q7` | Bernie Szabo | It's a great offer! It's... wait. Is he a criminal? He seems like a criminal. | `c88c0010-cbe64f3b` |
-| 370 | `PP-5.s3.q9` | Mandi Reyes | "Wardrobe: as auditioned." | `ea4190a7-8ea3dc8e` |
-| 371 | `PP-5.s3.q10` | Diego Vale | The leopard sells. I only know what sells. | `f3fb4103-116f80ef` |
-| 372 | `PP-5.s3.q11` | Mandi Reyes | You set Jay up. Forty thousand on a duck that sinks. To get to me. | `14f5de2d-017add21` |
-| 373 | `PP-5.s3.q12` | Diego Vale | I set nothing up. Jay walked onto my boat. | `18289bfa-116f80ef` |
-| 374 | `PP-5.s3.q13` | Diego Vale | Jay always walks onto the boat. | `e01e31a1-5ed1e0b6` |
-| 375 | `PP-5.s4.o0` | Mandi Reyes | Here's my signature. It comes in two pieces. | `b2d5c3cd-017add21` |
-| 376 | `PP-5.s4.o1` | Mandi Reyes | Signed. Not. Today. Read it slowly. | `a4fb7bf2-017add21` |
-| 377 | `PP-5.s5.q1` | Diego Vale | Ah. A no. | `5dbe077a-116f80ef` |
-| 378 | `PP-5.s5.q2` | Diego Vale | I adore a no. It means we keep talking. | `9d0cd155-5ed1e0b6` |
-| 379 | `PP-5.s5.q3` | Simone Vance | For the record? | `01f361bd-e6c278bb` |
-| 380 | `PP-5.s5.q4` | Simone Vance | That was the best take of the night. | `8a26e49d-6b0b1449` |
-| 381 | `PP-5.s5.q5` | Diego Vale | Brick is right behind you, Mandi. He'll apologise first. He always does. | `5c72e468-116f80ef` |
-| 382 | `PP-5.s5.q6` | Mandi Reyes | ...Tell him I accept. | `821fc919-017add21` |
-| 383 | `PP-5.s8.c0.l0` | Brick | Hi, Mandi. Sorry about this. I really am. | `002f96f3-d1e0fdcd` |
-| 384 | `PP-5.s8.c0.l1` | Mandi Reyes | Are you holding knitting? | `ff254a44-017add21` |
-| 385 | `PP-5.s8.c1.l0` | Brick | It's the scarf. For my mother. | `f701d02a-d1e0fdcd` |
-| 386 | `PP-5.s8.c1.l1` | Brick | Would you hold it? I don't want it to get punched. | `59d8163c-d1e0fdcd` |
-| 387 | `PP-5.s8.c1.l2` | Mandi Reyes | I'm not holding your scarf, Brick. | `35b6c82d-017add21` |
-| 388 | `PP-5.s8.c2.l0` | Brick | ...That's fair. I'll put it on the bench. | `90d88ee6-d1e0fdcd` |
-| 389 | `PP-5.s8.c2.l1` | Mandi Reyes | Thank you. | `fa18b162-017add21` |
-| 390 | `PP-5.s8.c2.l2` | Brick | Okay. Ready when you are. | `a36e7937-d1e0fdcd` |
-| 391 | `PP-5.s9.d0` | Brick | Sorry! Sorry. That one was mostly the wind. | `a08e79dd-d1e0fdcd` |
-| 392 | `PP-5.s9.d1` | Mandi Reyes | You are very hard to hate, you know that? | `9114e1e8-017add21` |
-| 393 | `PP-5.s9.d2` | Brick | Thank you. I'm trying a new stitch. | `56aab694-d1e0fdcd` |
-| 394 | `PP-5.s9.d3` | Mandi Reyes | The red hat again? Do you guys only own one hat? | `fb159401-017add21` |
-| 395 | `PP-5.s9.d4` | Brick | Please mind the scarf! Please mind the scarf! | `4fd77795-367fb26b` |
-| 396 | `PP-5.s10` | Brick | Ow. Okay. Good. | `9adcf5c8-d1e0fdcd` |
-| 397 | `PP-5.s11` | Brick | Mr. Vale's at the stadium lot. Jay's washing his limo. | `adf4a190-d1e0fdcd` |
-| 398 | `PP-5.s12` | Brick | ...I didn't tell you. | `f0e72e00-d1e0fdcd` |
-| 399 | `WW-6.s1.d0.l0` | Kiki Moss | Okay. My cousin's at the stadium. He says the limo's headed there. He says Jay's wearing yellow rubber gloves. | `a957d1b5-0d6b274c` |
-| 400 | `WW-6.s1.d0.l1` | Mandi Reyes | Gloves. | `e36544db-8ea3dc8e` |
-| 401 | `WW-6.s1.d0.l2` | Kiki Moss | Yellow gloves. Up to the elbow. Girl, if you get a picture, I'm begging you. | `8b931d43-0d6b274c` |
-| 402 | `WW-6.s1.d0.l3` | Mandi Reyes | Kiki, is your cousin in Diego's crew? | `eb584ec4-017add21` |
-| 403 | `WW-6.s1.d0.l4` | Kiki Moss | He's in every crew. He's a temp. He did a wedding Thursday. | `1c6271f6-0d6b274c` |
-| 404 | `WW-6.s1.d0.l5` | Mandi Reyes | What else does the temp know? | `242e9768-017add21` |
-| 405 | `WW-6.s1.d0.l6` | Kiki Moss | Two deckhands. Red hat, blue hat. Red's still sore about you. | `3e963e1b-0d6b274c` |
-| 406 | `WW-6.s1.d0.l7` | Kiki Moss | Blue has a whistle. | `48c09446-0d6b274c` |
-| 407 | `WW-6.s1.d0.l8` | Mandi Reyes | We've met. He likes the whistle. | `3b279bad-017add21` |
-| 408 | `WW-6.s1.d0.l9` | Kiki Moss | And Diego's not in the limo. He's on the boat, setting up the race. | `5bfdd0be-0d6b274c` |
-| 409 | `WW-6.s1.d0.l10` | Mandi Reyes | So it's just Jay and a sponge. | `566c55be-017add21` |
-| 410 | `WW-6.s1.d0.l11` | Kiki Moss | Jay and a sponge and the gloves. | `841658f7-0d6b274c` |
-| 411 | `WW-6.s1.d0.l12` | Kiki Moss | Hold on, hold on, the stream's asking if you two are getting back together. | `b67d07d6-0d6b274c` |
-| 412 | `WW-6.s1.d0.l13` | Mandi Reyes | Tell the stream no. | `af4085fc-017add21` |
-| 413 | `WW-6.s1.d0.l14` | Kiki Moss | They don't believe you. Ninety percent don't believe you. | `cd8eb0c7-0d6b274c` |
-| 414 | `WW-6.s1.d0.e0.l0` | Kiki Moss | Can I say something? Last year. When he left. | `a87b1745-0d6b274c` |
-| 415 | `WW-6.s1.d0.e0.l1` | Mandi Reyes | Kiki. | `5ac2bf19-017add21` |
-| 416 | `WW-6.s1.d0.e0.l2` | Kiki Moss | You were sad for like a month. | `50e63886-0d6b274c` |
-| 417 | `WW-6.s1.d0.e0.l3` | Mandi Reyes | Two weeks. | `9e647cc2-017add21` |
-| 418 | `WW-6.s1.d0.e0.l4` | Kiki Moss | A month. You ate cereal for dinner. | `c6daa7b8-0d6b274c` |
-| 419 | `WW-6.s1.d0.e0.l5` | Mandi Reyes | It's a good dinner. | `bc4f6d0c-017add21` |
-| 420 | `WW-6.s1.d0.e1.l0` | Kiki Moss | What are you gonna say to him? | `47edbaf8-0d6b274c` |
-| 421 | `WW-6.s1.d0.e1.l1` | Mandi Reyes | I don't know. | `4b3f475d-0c9e1c92` |
-| 422 | `WW-6.s1.d0.e1.l2` | Kiki Moss | ...Girl. | `43c286bb-86d1c242` |
-| 423 | `WW-6.s1.d0.e2.l0` | Kiki Moss | The limo has a little flag on the hood. Who has a flag? Is it a country? | `207a787d-0d6b274c` |
-| 424 | `WW-6.s1.d0.e2.l1` | Mandi Reyes | It's a duck, Kiki. It's a duck flag. | `cc41fc6d-017add21` |
-| 425 | `WW-6.s1.d0.e3.l0` | Kiki Moss | Real question. Why do you still have his jacket? | `1e59b180-0d6b274c` |
-| 426 | `WW-6.s1.d0.e3.l1` | Mandi Reyes | It was cold. | `ee8c6e3d-017add21` |
-| 427 | `WW-6.s1.d0.e3.l2` | Kiki Moss | It was June. | `d9a4281b-0d6b274c` |
-| 428 | `WW-6.s1.d0.e3.l3` | Mandi Reyes | It was cold in June. | `8d9a05a2-017add21` |
-| 429 | `WW-6.s1.d0.e4.l0` | Kiki Moss | My cousin says Jay waxed the limo twice. Best it's ever looked. | `28bb44c0-0d6b274c` |
-| 430 | `WW-6.s1.d0.e4.l1` | Mandi Reyes | He was always good at the wrong things. | `470fc399-017add21` |
-| 431 | `WW-6.s1.d0.e4.l2` | Kiki Moss | That's the saddest compliment I ever heard. | `d9319e2a-0d6b274c` |
-| 432 | `WW-6.s1.d0.e5.l0` | Kiki Moss | Where are you taking him after? | `17f5805c-0d6b274c` |
-| 433 | `WW-6.s1.d0.e5.l1` | Mandi Reyes | His mother's. | `e650897a-017add21` |
-| 434 | `WW-6.s1.d0.e5.l2` | Kiki Moss | His mother hates you. | `2fd5f30a-0d6b274c` |
-| 435 | `WW-6.s1.d0.e5.l3` | Mandi Reyes | His mother adores me. She hates him. | `dc65a323-017add21` |
-| 436 | `WW-6.s1.d0.e5.l4` | Kiki Moss | ...Fair. | `bf41ea03-0d6b274c` |
-| 437 | `WW-6.s1.d0.e6.l0` | Kiki Moss | Are you gonna cry when you see him? | `79725dec-0d6b274c` |
-| 438 | `WW-6.s1.d0.e6.l1` | Mandi Reyes | No. | `523d6bdc-017add21` |
-| 439 | `WW-6.s1.d0.e6.l2` | Kiki Moss | Okay. I am. I'm gonna cry on stream. | `d37410f7-0d6b274c` |
-| 440 | `WW-6.s1.d0.e7.l0` | Kiki Moss | The stream wants to know if you'll forgive him. | `5979c278-0d6b274c` |
-| 441 | `WW-6.s1.d0.e7.l1` | Mandi Reyes | Tell the stream I'm working on it. | `2dd759b1-017add21` |
-| 442 | `WW-6.s1.d0.e7.l2` | Kiki Moss | Girl. | `3edf8817-0d6b274c` |
-| 443 | `WW-6.s1.d0.e7.l3` | Mandi Reyes | Slowly. I'm working on it slowly. | `69ca2e3d-017add21` |
-| 444 | `WW-6.s1.d0.w.l0` | Kiki Moss | It's parking. Okay. Okay. Go get your man. | `e38678f9-0d6b274c` |
-| 445 | `WW-6.s1.d0.w.l1` | Kiki Moss | Your ex-man. Go get him, and then leave him. | `b6764f2d-0d6b274c` |
-| 446 | `WW-6.s1.d0.rclose.l0` | Kiki Moss | Too close, girl! Limos have mirrors too! | `1eddac75-0d6b274c` |
-| 447 | `WW-6.s1.d0.rclose.l1` | Kiki Moss | Back off, you're in his rear-view. | `f6556df9-0d6b274c` |
-| 448 | `WW-6.s1.d0.rlost.l0` | Kiki Moss | My cousin says you're losing it. He's waving. He's not supposed to wave. | `8cf4d13a-0d6b274c` |
-| 449 | `WW-6.s1.d0.rlost.l1` | Kiki Moss | Where'd it go? It's a white limo! How do you lose a white limo? | `a2122bfd-0d6b274c` |
-| 450 | `WW-6.s1.d1` | Mandi Reyes | A white limo in November. He wants to be seen. | `23fae9fc-017add21` |
-| 451 | `WW-6.s6.d0` | Mandi Reyes | Slides on asphalt. Very quiet. | `b8ee7015-0c9e1c92` |
-| 452 | `WW-6.s6.d1` | Jay | Hey. Hey, Mr. Limo. You're doing great. | `1aca274a-2062fa2f` |
-| 453 | `WW-6.s6.d2` | Mandi Reyes | ...He's talking to the car. | `58d0722c-0c9e1c92` |
-| 454 | `WW-6.s10.c0.l0` | Jay | ...and that, Mr. Limo, is why you never bet on a duck with feelings. | `b862fcd3-63861574` |
-| 455 | `WW-6.s10.c0.l1` | Mandi Reyes | Jay. | `521af55b-017add21` |
-| 456 | `WW-6.s10.c2.l0` | Jay | Mandi. | `b4c89112-69adf318` |
-| 457 | `WW-6.s10.c2.l1` | Jay | You came. You're... you came in the bikini. | `40661936-dba421c0` |
-| 458 | `WW-6.s10.c3` | Mandi Reyes | You texted me in the middle of my audition. | `05f3d8c7-017add21` |
-| 459 | `WW-6.s10.c4.l0` | Jay | I didn't want to call. Calling felt like a lot. | `7eac5e53-dba421c0` |
-| 460 | `WW-6.s10.c4.l1` | Mandi Reyes | Are you hurt? | `e3738b20-b628452e` |
-| 461 | `WW-6.s10.c5.l0` | Jay | Just my knees. He made me do the hubcaps. | `46987055-dba421c0` |
-| 462 | `WW-6.s10.c5.l1` | Jay | I'm sorry, Mandi. | `6dacb7a2-63861574` |
-| 463 | `WW-6.s10.c6` | Mandi Reyes | Which one? | `c13ba143-0c9e1c92` |
-| 464 | `WW-6.s10.c7` | Jay | Not the bet sorry. The other one. | `31bb6fc4-2062fa2f` |
-| 465 | `WW-6.s10.c8` | Mandi Reyes | I know. | `543caffb-b628452e` |
-| 466 | `WW-6.s11.c0.l0` | Mandi Reyes | Okay. That's enough of that. | `ca1922d8-017add21` |
-| 467 | `WW-6.s11.c0.l1` | Jay | I had you at even money to come. | `0ffc8418-7e09b65a` |
-| 468 | `WW-6.s11.c1` | Mandi Reyes | Even money? | `4d1d428a-8ea3dc8e` |
-| 469 | `WW-6.s11.c2` | Mandi Reyes | Hold this. | `d9733c16-017add21` |
-| 470 | `WW-6.s11.c3.l0` | Jay | ...It's wet. | `65a24b20-dba421c0` |
-| 471 | `WW-6.s11.c3.l1` | Mandi Reyes | It's your sponge. | `6c4f3e89-017add21` |
-| 472 | `WW-6.s11.c4.l0` | Jay | The deckhands are asleep in the limo. I gave them the good towels. | `e137c5f2-dba421c0` |
-| 473 | `WW-6.s11.c4.l1` | Mandi Reyes | Get in the car. | `867d1dff-017add21` |
-| 474 | `WW-6.s13.d0` | Jay | They woke up. I knew the towels were too nice. | `673b2fcf-4984f4fa` |
-| 475 | `WW-6.s13.d1` | Jay | ...Is that my jacket? | `079565c7-dba421c0` |
-| 476 | `WW-6.s13.d2` | Mandi Reyes | No. | `523d6bdc-017add21` |
-| 477 | `WW-6.s13.d3` | Jay | That's my jacket. On the seat. | `902a96bb-dba421c0` |
-| 478 | `WW-6.s13.d4` | Mandi Reyes | It's mine now. | `79aa6e45-017add21` |
-| 479 | `WW-6.s13.d5.l0` | Kiki Moss | Is that him? Hold on, hold on. Jay. Jay! You owe me a full set. | `87b2c874-0d6b274c` |
-| 480 | `WW-6.s13.d5.l1` | Jay | Hi, Kiki. Hi, comments. | `168bf975-dba421c0` |
-| 481 | `WW-6.s13.d5.l2` | Jay | Mandi. I mean it. I'm really, really sorry. | `307f7af9-dba421c0` |
-| 482 | `WW-6.s13.d5.l3` | Mandi Reyes | I'm mad at you, Jay. | `b7f814ce-017add21` |
-| 483 | `WW-6.s13.d5.l4` | Mandi Reyes | I can be mad and drive. | `84c69162-017add21` |
-| 484 | `WW-6.s13.d5.l5` | Kiki Moss | Bernie's in the comments. He says welcome back. He says he never liked you. | `167aebd8-0d6b274c` |
-| 485 | `WW-6.s13.d5.l6` | Jay | He liked me. I bought him lunch. | `e9004675-dba421c0` |
-| 486 | `WW-6.s13.d5.l7` | Jay | So, real quick. Can I bet on you? Tonight? I've got a really good feeling about you. | `d6f1abe3-dba421c0` |
-| 487 | `WW-6.s13.d5.l8` | Mandi Reyes | No. | `523d6bdc-017add21` |
-| 488 | `WW-6.s13.d5.l9` | Kiki Moss | No. | `523d6bdc-0d6b274c` |
-| 489 | `WW-6.s13.d5.l10` | Jay | ...That's fair. That's a fair room. | `0a09156b-dba421c0` |
-| 490 | `WW-6.s13.d5.e0.l0` | Kiki Moss | Gloria is here. She brought a binder. A big one. | `0de7f16e-0d6b274c` |
-| 491 | `WW-6.s13.d5.e0.l1` | Jay | Who's Gloria? | `5e85dec8-dba421c0` |
-| 492 | `WW-6.s13.d5.e0.l2` | Mandi Reyes | The lady in the other bathroom. | `d6299d1e-017add21` |
-| 493 | `WW-6.s13.d5.e0.l3` | Jay | Oh. The one who rounds. | `7e2e983a-dba421c0` |
-| 494 | `WW-6.s13.d5.w.l0` | Kiki Moss | You lost them! Come to the lot on Franklin, by the river. Gloria's here with the binder. | `8cdf6dbd-0d6b274c` |
-| 495 | `WW-6.s15` | Jay | Thanks for coming to get me. | `da68d857-18150e1f` |
-| 496 | `WW-6.s16` | Mandi Reyes | Don't make it weird, Jay. | `c696bc01-017add21` |
-| 497 | `DN-7.s1.q0` | Gloria Steele | Jay's off the boat. So. The ledger. | `0bafeb39-9f569e61` |
-| 498 | `DN-7.s1.q1` | Gloria Steele | Here's what it proves. | `301bf879-9f569e61` |
-| 499 | `DN-7.s1.q3` | Kiki Moss | And I stream the race. Live. With the ledger up on screen. | `2e1b4c0d-0d6b274c` |
-| 500 | `DN-7.s1.q4` | Kiki Moss | Forty thousand people already follow the leopard. | `ebc5e2d5-0d6b274c` |
-| 501 | `DN-7.s1.q5` | Mandi Reyes | So everybody sees it's rigged. While it's rigged. | `f601a531-017add21` |
-| 502 | `DN-7.s1.q6` | Jay | Okay, but... what if seven wins? | `3d981472-69adf318` |
-| 503 | `DN-7.s1.q7` | Gloria Steele | Seven can't win. Seven has a keel. | `18f05b76-9f569e61` |
-| 504 | `DN-7.s1.q8` | Jay | One seven can't. But we've got a whole bag of them. How many sevens, Gloria? | `67436f39-dba421c0` |
-| 505 | `DN-7.s1.q9` | Gloria Steele | ...Nine hundred and eighty. | `75677530-9f569e61` |
-| 506 | `DN-7.s1.q10` | Gloria Steele | Every spare seven he owns. | `472268c4-9f569e61` |
-| 507 | `DN-7.s1.q11` | Mandi Reyes | Jay. | `521af55b-017add21` |
-| 508 | `DN-7.s1.q12` | Mandi Reyes | That's the first good bet you've ever made. | `76372fd1-b628452e` |
-| 509 | `DN-7.s1.q13` | Jay | I have a system. | `18520570-dba421c0` |
-| 510 | `DN-7.s1.q14` | Bernie Szabo | I'm in! What am I in? | `30016791-cbe64f3b` |
-| 511 | `DN-7.s1.q16` | Mandi Reyes | Kiki, you lead, in the minivan. I'm right behind you. Then the ducks go in upstream. | `f5df6c70-017add21` |
-| 512 | `DN-7.s1.q17` | Gloria Steele | The race starts at eleven. I have never once seen it start late. | `bfffe4e6-9f569e61` |
-| 513 | `DN-7.s2.d0.l0` | Kiki Moss | The rig's on the roof. Nobody taps me, girl. That rig was a birthday present. | `711f1c80-0d6b274c` |
-| 514 | `DN-7.s2.d0.l1` | Jay | Whose birthday? | `1df202dd-dba421c0` |
-| 515 | `DN-7.s2.d0.l2` | Kiki Moss | Mine, Jay. From me. I deserved it. | `5cf60dca-0d6b274c` |
-| 516 | `DN-7.s2.d0.l3` | Mandi Reyes | How many are watching? | `9f484bbc-017add21` |
-| 517 | `DN-7.s2.d0.l4` | Kiki Moss | Twelve thousand. And climbing. They're voting on your name. | `6b11d838-0d6b274c` |
-| 518 | `DN-7.s2.d0.l5` | Kiki Moss | Leopard's winning. Mandi's second. | `802d50e9-0d6b274c` |
-| 519 | `DN-7.s2.d0.l6` | Jay | Can I vote? | `8565363f-dba421c0` |
-| 520 | `DN-7.s2.d0.l7` | Mandi Reyes | No. | `523d6bdc-017add21` |
-| 521 | `DN-7.s2.d0.l8` | Kiki Moss | Gloria's in the comments. She just corrected somebody's math. | `4e2eac92-0d6b274c` |
-| 522 | `DN-7.s2.d0.l9` | Jay | Mandi. While we're driving. About the jacket. | `ffaa70ec-dba421c0` |
-| 523 | `DN-7.s2.d0.l10` | Mandi Reyes | Not now, Jay. | `aeece3c8-017add21` |
-| 524 | `DN-7.s2.d0.l11` | Jay | Okay. Later. I'll put it on the calendar. | `2d17c359-69adf318` |
-| 525 | `DN-7.s2.d0.l12` | Jay | I'm still on your calendar, you know. | `45e7b180-69adf318` |
-| 526 | `DN-7.s2.d0.e0.l0` | Kiki Moss | Diego just commented on my stream. He said "Regards." | `26c3fbca-0d6b274c` |
-| 527 | `DN-7.s2.d0.e0.l1` | Mandi Reyes | Block him. | `af03db96-017add21` |
-| 528 | `DN-7.s2.d0.e0.l2` | Kiki Moss | I pinned him. Engagement is engagement. | `8edf4518-0d6b274c` |
-| 529 | `DN-7.s2.d0.e1.l0` | Jay | Did you know the river runs backwards? | `761858ac-dba421c0` |
-| 530 | `DN-7.s2.d0.e1.l1` | Mandi Reyes | Everybody knows that, Jay. | `9caf6263-017add21` |
-| 531 | `DN-7.s2.d0.e1.l2` | Jay | I didn't. I've been betting on ducks for a year. | `a70a1a88-dba421c0` |
-| 532 | `DN-7.s2.d0.e2.l0` | Kiki Moss | Okay, the comments want to know if Jay's cute. | `20cb6f36-0d6b274c` |
-| 533 | `DN-7.s2.d0.e2.l1` | Mandi Reyes | Tell them he's a liability. | `c6b85321-017add21` |
-| 534 | `DN-7.s2.d0.e2.l2` | Jay | A cute liability. | `bcaab04a-dba421c0` |
-| 535 | `DN-7.s2.d0.e2.l3` | Kiki Moss | They said that too. | `07bd49a3-0d6b274c` |
-| 536 | `DN-7.s2.d0.e3.l0` | Kiki Moss | My cousin's on the boat. Diego changed suits. Same suit. Whiter. | `5c9008e6-0d6b274c` |
-| 537 | `DN-7.s2.d0.e3.l1` | Jay | He's got four of them. Same one. I polished the buttons. | `4b7fef24-dba421c0` |
-| 538 | `DN-7.s2.d0.w.l0` | Kiki Moss | Riverwalk! I'm setting up. Go dump the ducks upstream, by Michigan! | `fe255ad1-0d6b274c` |
-| 539 | `DN-7.s2.d0.rclose.l0` | Kiki Moss | Girl, you're in my mirror. You're in all my mirrors. | `7677080d-0d6b274c` |
-| 540 | `DN-7.s2.d0.rclose.l1` | Kiki Moss | Back up, the rig is fragile, I love it. | `54b4cb7c-0d6b274c` |
-| 541 | `DN-7.s2.d0.rlost.l0` | Kiki Moss | Where are you? Stay behind me, I am the parade! | `02f56cd1-0d6b274c` |
-| 542 | `DN-7.s2.d0.rlost.l1` | Kiki Moss | You're gone! The comments think you left. Come back! | `33c60c27-0d6b274c` |
-| 543 | `DN-7.s4.d0` | Jay | Upstream. Okay. Which way's upstream? Rivers don't have signs. | `6e23ce01-dba421c0` |
-| 544 | `DN-7.s4.d1` | Mandi Reyes | This river runs backwards, Jay. Upstream's the lake. | `c8a282c2-017add21` |
-| 545 | `DN-7.s4.d2` | Jay | Who reversed a river? | `7139600f-dba421c0` |
-| 546 | `DN-7.s4.d3` | Mandi Reyes | Chicago. Like a hundred years ago. Carry the bag. | `70ee35b8-017add21` |
-| 547 | `DN-7.s4.d4` | Jay | It's so heavy. Nine hundred and eighty is a lot of sevens. | `b8aac5af-dba421c0` |
-| 548 | `DN-7.s7.c0.l0` | Jay | Look at them go. | `e8768183-18150e1f` |
-| 549 | `DN-7.s7.c0.l1` | Mandi Reyes | Go, Quackson. | `9a26c768-0c9e1c92` |
-| 550 | `DN-7.s7.c1.l0` | Kiki Moss | Forty-one thousand watching. Hold on, hold on, the comments just found out about the keel. | `59609bc1-0d6b274c` |
-| 551 | `DN-7.s7.c1.l1` | Mandi Reyes | And Diego? | `14fd37ef-017add21` |
-| 552 | `DN-7.s7.c1.l2` | Kiki Moss | Diego just found out about the comments. | `4c8c8081-0d6b274c` |
-| 553 | `DN-7.s7.c2` | Kiki Moss | Girl. Two deckhands, running your way. They're not here for the race. | `31578b75-0d6b274c` |
-| 554 | `DN-7.s10.d0` | Jay | I'll hold your jacket! | `772dfb64-dba421c0` |
-| 555 | `DN-7.s10.d1` | Mandi Reyes | You will not hold my jacket! | `e6e81bf9-14c4d202` |
-| 556 | `DN-7.s10.d2` | Jay | Behind you! The red one! The other red one! | `4cf3ed7d-dba421c0` |
-| 557 | `DN-7.s10.d3` | Mandi Reyes | Third time tonight, Red! Get a new job! | `b0fb9c61-d77c8a5e` |
-| 558 | `DN-7.s10.d4` | Jay | They're passing the finish! The sevens are passing the finish! | `8a3da9b6-77f61b81` |
-| 559 | `DN-7.s11` | Kiki Moss | Girl... they won. All the sevens won. | `3a2a0a57-0d6b274c` |
-| 560 | `DN-7.s12` | Kiki Moss | People are jumping in the river after them. I can't. I can't. | `5d614144-9e083b3d` |
-| 561 | `DN-7.s13` | Jay | Mandi. Your duck won. | `6281a25c-18150e1f` |
-| 562 | `DN-7.s14` | Jay | ...Our duck. Your duck. | `8a81b092-18150e1f` |
-| 563 | `BU-8.s1.d0` | Jay | The bells. Those are the bridge bells. | `b9ae219f-dba421c0` |
-| 564 | `BU-8.s1.d1` | Jay | Mandi. Mandi! The bridge is going up! The bridge is going up! | `1f72738c-4984f4fa` |
-| 565 | `BU-8.s1.d2` | Mandi Reyes | I know. | `543caffb-8ea3dc8e` |
-| 566 | `BU-8.s2.d0.l0` | Diego Vale | Brava. Truly. A thousand sevens. I couldn't have staged it better myself. | `34755ec6-116f80ef` |
-| 567 | `BU-8.s2.d0.l1` | Mandi Reyes | You're running. | `4c9db6af-017add21` |
-| 568 | `BU-8.s2.d0.l2` | Diego Vale | Relocating. With the night's take, which is still, technically, mine. | `a1ef99e1-116f80ef` |
-| 569 | `BU-8.s2.d0.l3` | Diego Vale | The bridges go up at eleven. For the boats. | `c84eefae-116f80ef` |
-| 570 | `BU-8.s2.d0.l4` | Jay | He's got a tiny flag on the hood. That's how you know he's evil. | `e439fa59-dba421c0` |
-| 571 | `BU-8.s2.d0.l5` | Diego Vale | It's a duck, Jay. It's a heraldic duck. | `e787262f-316073f1` |
-| 572 | `BU-8.s2.d0.l6` | Mandi Reyes | Why me, Diego? | `a165858c-017add21` |
-| 573 | `BU-8.s2.d0.l7` | Mandi Reyes | Out of every face in this city. Why me? | `7dbf56ff-017add21` |
-| 574 | `BU-8.s2.d0.l8` | Diego Vale | Because you shivered. | `73f0a680-116f80ef` |
-| 575 | `BU-8.s2.d0.l9` | Diego Vale | Nobody shivers. You were the only true thing on that call. | `b840b755-8a393967` |
-| 576 | `BU-8.s2.d0.l10` | Mandi Reyes | ...That's the nicest thing a kidnapper's ever said to me. | `e01095c8-017add21` |
-| 577 | `BU-8.s2.d0.l11` | Diego Vale | By the time that bridge comes down, I'm a rumour. Regards, leopard. | `5d942d9e-116f80ef` |
-| 578 | `BU-8.s2.d0.rclose.l0` | Diego Vale | So close, leopard. Mind the paint. | `02709a59-116f80ef` |
-| 579 | `BU-8.s2.d0.rclose.l1` | Diego Vale | I can see your face in my mirror. Still a natural. | `d3a99939-116f80ef` |
-| 580 | `BU-8.s2.d0.rlost.l0` | Diego Vale | Gone already? I am disappointed. | `0c805a3c-116f80ef` |
-| 581 | `BU-8.s2.d0.rlost.l1` | Diego Vale | Over here, leopard. I am the white one. | `ce4a087f-116f80ef` |
-| 582 | `BU-8.s2.d1` | Mandi Reyes | Hold on to something. | `72670064-017add21` |
-| 583 | `BU-8.s2.d2` | Jay | I'm holding the sponge! | `4d6447a5-77f61b81` |
-| 584 | `BU-8.s9.c0` | Diego Vale | You jumped a bridge. In slides. | `8758a23e-5ed1e0b6` |
-| 585 | `BU-8.s9.c1.l0` | Mandi Reyes | Forty thousand, Diego. Jay's debt. | `257929ee-017add21` |
-| 586 | `BU-8.s9.c1.l1` | Diego Vale | Paid in what, exactly? | `b288b9fd-116f80ef` |
-| 587 | `BU-8.s9.c2` | Mandi Reyes | Ducks. | `06152d0d-8ea3dc8e` |
-| 588 | `BU-8.s9.c3.l0` | Diego Vale | Gentlemen. | `1ec4e87a-116f80ef` |
-| 589 | `BU-8.s9.c3.l1` | Jay | Oh, no. Not Red again. | `d30d4c5f-4984f4fa` |
-| 590 | `BU-8.s10.d0` | Diego Vale | Do be quick, gentlemen. The bridge is closing. | `cf6a4cf0-116f80ef` |
-| 591 | `BU-8.s10.d1` | Jay | Get him, Mandi! Not Diego yet. The other one! | `0a853516-dba421c0` |
-| 592 | `BU-8.s10.d2` | Diego Vale | Twelve years I've paid these men. Twelve. | `aafd0e17-316073f1` |
-| 593 | `BU-8.s11.c0` | Diego Vale | I've never thrown a punch in my life. I'd like you to know I'm about to. | `4bd1a19f-316073f1` |
-| 594 | `BU-8.s11.c1.l0` | Mandi Reyes | Want to take the jacket off first? It's white. | `81a4fe12-017add21` |
-| 595 | `BU-8.s11.c1.l1` | Diego Vale | It's always white. | `fd39d21c-116f80ef` |
-| 596 | `BU-8.s12.d0` | Diego Vale | Was that one? Did I throw one? | `a0155c53-116f80ef` |
-| 597 | `BU-8.s12.d1` | Mandi Reyes | That was a wave, Diego. | `7c6f0c91-017add21` |
-| 598 | `BU-8.s12.d2` | Diego Vale | Forty to one, leopard. I set every price in this city. | `5ba0c246-116f80ef` |
-| 599 | `BU-8.s12.d3` | Mandi Reyes | You put a price on my face! | `f5f20242-d77c8a5e` |
-| 600 | `BU-8.s12.d4` | Diego Vale | And I was right. Look at you. | `73140ff3-116f80ef` |
-| 601 | `BU-8.s12.d5` | Jay | Mandi, he's by the rail! The rail! | `ab4e5e72-dba421c0` |
-| 602 | `BU-8.s13.c0.l0` | Diego Vale | My loafers! These are Italian! | `364343f0-fc567fb2` |
-| 603 | `BU-8.s13.c0.l1` | Mandi Reyes | Then they can swim. | `012a6c94-017add21` |
-| 604 | `BU-8.s13.c1` | Jay | He fell in! He fell in the river with all the sevens! | `56c507ea-77f61b81` |
-| 605 | `BU-8.s13.c2.l0` | Jay | Is he okay? | `c5cf598d-dba421c0` |
-| 606 | `BU-8.s13.c2.l1` | Mandi Reyes | He's floating. | `f5a54248-017add21` |
-| 607 | `BU-8.s13.c2.l2` | Jay | Everything in there floats. | `f34e1d72-dba421c0` |
-| 608 | `BU-8.s13.c2.l3` | Mandi Reyes | Except number seven. | `8f99adc6-8ea3dc8e` |
-| 609 | `BU-8.s15.q0` | Simone Vance | The new client watched Kiki's stream. All of it. | `7f160866-e6c278bb` |
-| 610 | `BU-8.s15.q1` | Simone Vance | You're the face. In the leopard. | `bba05587-e6c278bb` |
-| 611 | `BU-8.s15.q2` | Mandi Reyes | ...I got it? | `f38358b8-0c9e1c92` |
-| 612 | `BU-8.s15.q3` | Simone Vance | You got it. | `86ff7ccf-e6c278bb` |
-| 613 | `BU-8.s15.q4` | Simone Vance | Try to forget your keys more often. | `7ba0dc10-273e762f` |
-| 614 | `BU-8.s15.q5` | Bernie Szabo | Can you hear me? I can hear me! Sweetheart, you're the face! | `419f5fa1-99f8d4a1` |
-| 615 | `BU-8.s15.q6` | Bernie Szabo | I'm crying. My signal works and I'm crying. | `283ef2d6-cbe64f3b` |
-| 616 | `BU-8.s15.q7` | Kiki Moss | GIRL! | `5176b1e6-0e472086` |
-| 617 | `BU-8.s15.q9` | Gloria Steele | The ledger is with the river police. I rounded nothing. | `dca36daf-9f569e61` |
-| 618 | `BU-8.s15.q11` | Mandi Reyes | Thank you. All of you. | `2b0b1265-b628452e` |
-| 619 | `BU-8.s15.q12` | Mandi Reyes | I mean it. | `b6c66834-b628452e` |
-| 620 | `BU-8.s15.q13` | Kiki Moss | She means it. Chat, she means it. Screenshot it. | `92368216-0d6b274c` |
-| 621 | `BU-8.s19.c0.l0` | Jay | Look at it. Whole city, and it's finally quiet. | `64ceb7cf-dba421c0` |
-| 622 | `BU-8.s19.c0.l1` | Mandi Reyes | First time all night. | `31735663-017add21` |
-| 623 | `BU-8.s19.c1.l0` | Jay | I got you a coffee. From the cart. | `e91d84b7-dba421c0` |
-| 624 | `BU-8.s19.c1.l1` | Mandi Reyes | Is it hot? | `0115f7ba-017add21` |
-| 625 | `BU-8.s19.c1.l2` | Jay | ...Mostly. | `920e0259-dba421c0` |
-| 626 | `BU-8.s19.c1.l3` | Mandi Reyes | Thank you, Jay. | `6daec6b2-b628452e` |
-| 627 | `BU-8.s19.c2.l0` | Jay | So... | `e0005e93-69adf318` |
-| 628 | `BU-8.s19.c2.l1` | Jay | Are we back? | `d6a960bf-69adf318` |
-| 629 | `BU-8.s19.c3` | Mandi Reyes | I said I'd get you back. I never said I'd take you back. | `406b6364-b628452e` |
-| 630 | `BU-8.s19.c5.l0` | Jay | That's fair. | `1f069072-63861574` |
-| 631 | `BU-8.s19.c5.l1` | Jay | Can I at least have the jacket? | `69a176c0-dba421c0` |
-| 632 | `BU-8.s19.c6` | Mandi Reyes | No. | `523d6bdc-45317ca9` |
-| 633 | `OPEN.c1` | Mandi Reyes | Okay. Chin down. No... up. Bernie said up. | `fa30fe52-4bc2e7a5` |
-| 634 | `OPEN.c2` | Mandi Reyes | Not tonight, Jay. | `3f8332a5-8ea3dc8e` |
-| 635 | `OPEN.c3.l0` | Diego Vale | How much is on number seven tonight? | `42b73671-116f80ef` |
-| 636 | `OPEN.c3.l1` | Brick | Forty thousand, Mr. Vale. One man. | `7e35d16c-d1e0fdcd` |
-| 637 | `OPEN.c3.l2` | Diego Vale | One man. | `beb808bb-5ed1e0b6` |
-| 638 | `OPEN.c3.l3` | Diego Vale | Send him a drink. Something with an umbrella in it. | `a5ec9243-5ed1e0b6` |
+| 1 | `OF-1.s0.q0` | Bernie Szabo | Don't mind me if I go dark on you, sweetheart. I'm parked under the L and the signal's garbage, so if I freeze, that's the tracks, not me. | `123c32f3-6bee133f` |
+| 2 | `OF-1.s0.q1` | Simone Vance | Okay, Look Fourteen, thank you for staying late. The client has his camera off. He won't say hello, he never does, so just forget him. | `066f3033-e6c278bb` |
+| 3 | `OF-1.s0.q2` | Mandi Reyes | Honestly, a man who won't say hello is my favorite kind of client. He can't tell me to smile. | `c5c864c6-b628452e` |
+| 4 | `OF-1.s0.q3` | Simone Vance | Mm. The coat. Is that you, or the look? | `0a65f543-e6c278bb` |
+| 5 | `OF-1.s0.q4` | Mandi Reyes | It's the heating. It's been dead since October, and I've done three auditions in this coat. The coat's getting more work than I am. | `063ccb56-b628452e` |
+| 6 | `OF-1.s0.q5` | Simone Vance | Keep it. Right. You're on a platform, the last train's gone, you're not sure it was ever coming, and somebody said they'd meet you. Don't play it. Just stand there. | `2d426d2f-e6c278bb` |
+| 7 | `OF-1.s0.q7` | Simone Vance | Mm. Most girls reach for the phone by now, and you didn't. Take yours out, would you? Humor me. | `16ff0daa-e6c278bb` |
+| 8 | `OF-1.s0.q9` | Simone Vance | Don't put it away. Don't look up. That's it. Stay right there, that's the one. | `5b241276-e6c278bb` |
+| 9 | `OF-1.s0.q13` | Jay | Mandi? Mandi, it's me, don't hang up. They said I could have one call and it had to be this one, and I don't know how they even - | `be9cf8d2-4984f4fa` |
+| 10 | `OF-1.s0.q14` | Jay | I owe a man called Vale, Mandi, and he's standing right behind me, and I think I'm out of - | `aeb410e9-4984f4fa` |
+| 11 | `OF-1.s0.q18` | Simone Vance | Who - Mandi, I don't know who that was. Stay where you are, I'm going to ask the client. | `da12ce0b-87c34388` |
+| 12 | `OF-1.s0.q19` | Mandi Reyes | No. I've wanted this campaign for two years, Simone. I'm sorry. I have to go. | `2def3c66-32e9789a` |
+| 13 | `OF-1.s0.q21` | Simone Vance | He's written back. One line. 'Thank you. I've heard enough.' | `510ee376-e6c278bb` |
+| 14 | `OF-1.s4.d0.l0` | Jay | You picked up. I didn't think you would. Okay - I know what you said in June, I know, I'm not going to - | `915feebc-4984f4fa` |
+| 15 | `OF-1.s4.d0.l1` | Mandi Reyes | Jay. Where are you, and who has you? Start there. | `5507ec0a-32e9789a` |
+| 16 | `OF-1.s4.d0.l2` | Jay | A man called Diego Vale. He runs the duck race on the river, and I put forty thousand dollars on a duck, Mandi. I know. | `41bfcbd5-4984f4fa` |
+| 17 | `OF-1.s4.d0.l3` | Mandi Reyes | I'm not saying anything. I'm driving. What did he say would happen? | `6b3c9889-017add21` |
+| 18 | `OF-1.s4.d0.l4` | Jay | Eleven tonight, the last race. Whoever has not paid goes in off the start line with the ducks. I laughed. And then he said it, and he was so gentle about it that I stopped. | `d0c05711-2062fa2f` |
+| 19 | `OF-1.s4.d0.l5` | Mandi Reyes | Did you sign anything? | `40dcff99-017add21` |
+| 20 | `OF-1.s4.d0.l6` | Jay | A slip. I left my copy in the car, under the Lake Street tracks. And they gave me a duck, Mandi. Number forty-one, rubber, it's in the glovebox. Don't laugh. | `60a1812b-4984f4fa` |
+| 21 | `OF-1.s4.d0.l7` | Mandi Reyes | I'm not laughing. | `37fd91ca-b628452e` |
+| 22 | `OF-1.s4.d0.l8` | Brick | Miss Reyes. It's Brick. I think that's enough for Jay. | `cf950e3e-d1e0fdcd` |
+| 23 | `OF-1.s4.d0.l9` | Mandi Reyes | Put him back on. Now. | `e2ca9654-32e9789a` |
+| 24 | `OF-1.s4.d0.l10` | Brick | In a minute. Mr. Vale's at the lot already, and he thought you'd like to see it. Drive carefully, Miss Reyes. It's wet. | `c3f94836-d1e0fdcd` |
+| 25 | `OF-1.s4.d0.hp.l0` | Jay | Mandi? Are you there? If you hang up I won't - just put it down, leave it, I only want to hear the engine. | `346191e8-4984f4fa` |
+| 26 | `OF-1.s4.d0.hr.l0` | Jay | You're back. Sorry. It's so quiet in here, nobody's said a word since you went. | `d09cfb86-4984f4fa` |
+| 27 | `OF-1.s4.d0.rhit.l0` | Jay | Was that you? Mandi, say something. Say anything, say you are furious with me. | `4f18fd79-4984f4fa` |
+| 28 | `OF-1.s4.d0.rhit.l1` | Jay | Don't stop. Please don't stop, I can hear the engine, keep it where I can hear it. | `4dac8fb6-4984f4fa` |
+| 29 | `OF-1.s12.c1` | Diego Vale | You were quick, Miss Reyes. I told Brick you'd stop and make three calls first, and you didn't make one. | `f88a785b-116f80ef` |
+| 30 | `OF-1.s12.c2` | Mandi Reyes | Where's Jay? | `1618118f-017add21` |
+| 31 | `OF-1.s12.c3` | Diego Vale | Warm, and dry, and somewhere I can hear him if I want to. He's number forty-one in tonight's book. Brick left you his copy in the glovebox, so you'd have something to read. | `965a5883-116f80ef` |
+| 32 | `OF-1.s12.c5` | Mandi Reyes | That's my name on the guarantor line. I never signed this. | `6ac615c3-017add21` |
+| 33 | `OF-1.s12.c7` | Diego Vale | No. I did. I wrote it a little before eight, and you'd have signed it anyway. You should get that heating seen to, Miss Reyes. A woman shouldn't have to audition in her coat. | `59edffca-116f80ef` |
+| 34 | `OF-1.s12.c9.l0` | Diego Vale | Brick. Let Jay hear her, and tell Blue it's time. | `01098e0e-116f80ef` |
+| 35 | `OF-1.s12.c9.l1` | Brick | Blue. Go ahead. | `a03b71ca-d1e0fdcd` |
+| 36 | `OF-1.s12.c10` | Jay | Mandi? Mandi, don't listen to him, get in the car and just drive, he's only doing this so you'll come - | `2bec9ef4-4984f4fa` |
+| 37 | `OF-1.s13.c1` | Mandi Reyes | Stop it. Whatever Blue's doing, make him stop. I'll bring you the money, all of it, I don't care how. | `68be85ee-d834dfb7` |
+| 38 | `OF-1.s13.c2` | Diego Vale | Blue's only turned out a light, Miss Reyes. I wanted to see what you'd do when somebody frightened you. Red. | `f80f2097-116f80ef` |
+| 39 | `OF-1.s14.d0` | Deckhand Red | He's watching, so I can't go easy on you. Stay down the first time, will you? It's quicker for both of us. | `02b3c776-ca0f6fff` |
+| 40 | `OF-1.s14.d1` | Diego Vale | Slower, Red. I'm in no hurry. | `b207677f-79637ce7` |
+| 41 | `OF-1.s14.d2` | Mandi Reyes | Is that what he pays you for? | `4c01573f-32e9789a` |
+| 42 | `OF-1.s15.c1` | Diego Vale | Thank you, Brick. Forty-one is Jay's, Miss Reyes. This one is forty-two, in case he's late. I do like to have the next number ready. | `9cda1323-8a393967` |
+| 43 | `OF-1.s15.c2` | Mandi Reyes | Forty thousand by eleven, and Jay walks out of there with me. Say it. | `049ef7ef-017add21` |
+| 44 | `OF-1.s15.c3` | Diego Vale | Under the Michigan Avenue bridge, at eleven. Wear the coat, Miss Reyes. It's a cold river. | `4486b30c-116f80ef` |
+| 45 | `OF-1.s21` | Bernie Szabo | Sweetheart, it's Bernie. Kiki called me. There's eight hundred in the coffee tin and it's yours, and I want lunch out of it. Don't sign a thing, you hear me? Not a thing. | `197bef56-cbe64f3b` |
+| 46 | `KC-2.s1.d0.l0` | Kiki Moss | No, listen, don't hang up. I watched Jay's story till it disappeared, and I've got Marguerite under the dryer, so I'm whispering. How far out are you? | `fb526f0e-6faa19d6` |
+| 47 | `KC-2.s1.d0.l1` | Mandi Reyes | Ten minutes. Kiki, where does Diego Vale's money go at the end of the night? | `831277e5-32e9789a` |
+| 48 | `KC-2.s1.d0.l2` | Kiki Moss | My ladies' husbands pay him, every month, whatever day it is. I do their nails in my kitchen with the blinds down, and when his car pulls up outside, they stop talking. All of them. Mid-sentence. | `1af290f0-0d6b274c` |
+| 49 | `KC-2.s1.d0.l3` | Mandi Reyes | What car? | `69301a82-017add21` |
+| 50 | `KC-2.s1.d0.l4` | Kiki Moss | A yellow SUV, behind my block, engine running, a man in the back with a duffel. Last spring a man followed it home, and his wife found his cane hooked on the Riverwalk rail. Just the cane, Mandi. | `bafca84e-854a745b` |
+| 51 | `KC-2.s1.d0.l5` | Mandi Reyes | Then that's the bag I want. | `54437def-017add21` |
+| 52 | `KC-2.s1.d0.l6` | Kiki Moss | Mandi, no - no. There are men at the other end who don't say sorry first, and he'll know it was you before you've found your keys. Let me ring someone. Please. | `096c58c7-6faa19d6` |
+| 53 | `KC-2.s1.d0.l7` | Mandi Reyes | Who would you ring, Kiki? Tell me the road. That's all I'm asking you for. | `6330889a-b628452e` |
+| 54 | `KC-2.s1.d0.l8` | Kiki Moss | Lake Street, all the way west, to the warehouses. He never speeds. If you get hurt, I'm never doing your nails again. | `7bf4523b-0d6b274c` |
+| 55 | `KC-2.s1.d0.e0.l0` | Kiki Moss | You know what this is, don't you? It's the horse again. Jay's horse, last place by a mile, and you stood at that rail till they walked it off. | `30453ee1-86d1c242` |
+| 56 | `KC-2.s1.d0.e0.l1` | Mandi Reyes | It was limping, Kiki. Somebody had to look. | `f33538aa-b628452e` |
+| 57 | `KC-2.s1.d0.e0.l2` | Kiki Moss | And you went back at dawn to see if it had been fed. You go back, Mandi. That's the whole trouble with you. | `5a62a74f-180aa117` |
+| 58 | `KC-2.s1.d0.e0.l3` | Mandi Reyes | It had been fed. The stable boy said nobody had ever come back to ask before. | `52091823-93e5c803` |
+| 59 | `KC-2.s1.d0.e1.l0` | Kiki Moss | Eleven thousand people watch me do nails every night. If anything happens to you, I'll go live and say your name to every one of them. | `60df12d4-6faa19d6` |
+| 60 | `KC-2.s1.d0.e1.l1` | Mandi Reyes | Keep the phone in your pocket tonight. I don't want his men looking at your window. | `360e2e30-017add21` |
+| 61 | `KC-2.s1.d0.e1.l2` | Kiki Moss | It stays in my pocket. I'm not turning it off. | `65ce0ab8-0d6b274c` |
+| 62 | `KC-2.s1.d0.w.l0` | Kiki Moss | I can see your lights. Park by the hydrant and don't come up, it's pulling out now. | `29135fd1-6faa19d6` |
+| 63 | `KC-2.s1.d0.w.l1` | Kiki Moss | And if a judge asks, it wasn't stealing. It was a refund. I'll swear to it. | `5d1d5448-9e083b3d` |
+| 64 | `KC-2.s1.d0.hp.l0` | Kiki Moss | Mandi? Go on, I'll hold. Just don't let him see you. | `4c79ad7c-15fd9a5e` |
+| 65 | `KC-2.s1.d0.hr.l0` | Kiki Moss | You are back. Tell me you only stopped for the light. | `2f65b596-6faa19d6` |
+| 66 | `KC-2.s2.d0.l0` | Kiki Moss | I've got your dot, and you're sitting on his tail. Too close. Let another car in between you, any car. He checks his mirrors, I've watched him do it from my window. | `66480150-6faa19d6` |
+| 67 | `KC-2.s2.d0.l1` | Mandi Reyes | Better? | `fbd624b0-017add21` |
+| 68 | `KC-2.s2.d0.l2` | Kiki Moss | Better. Two men on the lot, one at the gate and one on the dock. They don't touch the bag. They just sit on it till the morning count. | `4ee18fa6-6faa19d6` |
+| 69 | `KC-2.s2.d0.l3` | Mandi Reyes | So it is a bag and two men. | `a6c48b90-017add21` |
+| 70 | `KC-2.s2.d0.l4` | Kiki Moss | It's never just two men. Text me from the lot, even if it's only a full stop. I'll have my phone in my hand the whole time. | `83999538-15fd9a5e` |
+| 71 | `KC-2.s2.d0.w.l0` | Kiki Moss | It's stopped. Go slow. Leave the engine off, and - Mandi? Breathe. | `da10f5d4-15fd9a5e` |
+| 72 | `KC-2.s2.d0.rclose.l0` | Kiki Moss | Too close! He'll see your lights, drop back. | `ba40f949-6faa19d6` |
+| 73 | `KC-2.s2.d0.rclose.l1` | Kiki Moss | Mandi, back off. You're on his bumper. | `800146c5-6faa19d6` |
+| 74 | `KC-2.s2.d0.rhit.l0` | Kiki Moss | Was that you? Please tell me that was you and not him. | `bfd4f75f-854a745b` |
+| 75 | `KC-2.s2.d0.rhit.l1` | Kiki Moss | Was that a car or a bin? Whatever it was, keep moving. | `7c1e1561-854a745b` |
+| 76 | `KC-2.s2.d0.rlost.l0` | Kiki Moss | I've lost your dot. Keep going west, he doesn't turn off, I promise you he doesn't. | `96b30799-6faa19d6` |
+| 77 | `KC-2.s2.d0.rlost.l1` | Kiki Moss | Where did it go? Mandi, tell me you can still see him. | `c62b1863-6faa19d6` |
+| 78 | `KC-2.s5.say` | Deckhand Red | Dock, you there? Gate's dead. Somebody tell Blue a smoke is five minutes, not a career. | `652006c5-ca0f6fff` |
+| 79 | `KC-2.s11.d0` | Deckhand Red | That's the count, it comes out of my pay if it's short. Put it down and walk, and I'll tell him it was a dog. | `6dba4a00-e3b4c472` |
+| 80 | `KC-2.s11.d1` | Mandi Reyes | Tell him it wasn't a dog. | `7707a71e-32e9789a` |
+| 81 | `LL-3.s1.say` | Deckhand Blue | Brick, it's Blue. She's got the bag, she's in a black truck with the engine running, and I couldn't stop her. Tell him I couldn't stop her. | `0d382d70-0fdb9fc9` |
+| 82 | `LL-3.s4.d0.l0` | Brick | Miss Reyes, it's Brick. You've got something of Mr. Vale's in the back of that truck, and I'd like it on the road behind you. It's all he has asked me for tonight. | `37105dfd-d1e0fdcd` |
+| 83 | `LL-3.s4.d0.l1` | Mandi Reyes | My friend is in a room in that building, and your boss just told me what the bag is worth to him. I'm not leaving it on a road for you, Brick, not until I've seen it. | `b6263cf2-32e9789a` |
+| 84 | `LL-3.s4.d0.l2` | Brick | Then I'll tell him you said no, and he won't be surprised. I'm two cars behind you, Miss Reyes, and I'm in no hurry. | `fa754cf2-d1e0fdcd` |
+| 85 | `LL-3.s4.d0.rhit.l0` | Brick | I heard that from here, Miss Reyes. A car won't take that twice. | `e99c3669-d1e0fdcd` |
+| 86 | `LL-3.s4.d0.rhit.l1` | Brick | That one will have to be explained to Mr. Vale, and I'd rather you explained it. | `a5128d97-d1e0fdcd` |
+| 87 | `LL-3.s4.d0.rlost.l0` | Brick | That isn't the road I'd have chosen. Every ramp on this side of the river ends at one of his lots, Miss Reyes. | `8f313f69-d1e0fdcd` |
+| 88 | `LL-3.s4.d0.rlost.l1` | Brick | Go round the block as often as you like. There's nowhere in this part of the city to put a bag that size. | `8b996b05-d1e0fdcd` |
+| 89 | `LL-3.s4.d1.say` | Mandi Reyes | Okay, Kastell. Be a tank. | `d58bf81b-32e9789a` |
+| 90 | `LL-3.s6.c1` | Mandi Reyes | No. | `523d6bdc-0c9e1c92` |
+| 91 | `LL-3.s6.c2` | Mandi Reyes | There's no money in here. He had Brick chase me across half the city for ducks, and every one of them has a seven on it. | `d3fd9092-0c9e1c92` |
+| 92 | `LL-3.s7.c0` | Deckhand Blue | She took it out of the SUV while Red and I were round the back, Mr. Vale. We went after her, and she put us both on the ground. | `08753540-0fdb9fc9` |
+| 93 | `LL-3.s7.c1` | Diego Vale | I know what she did, Blue. I was at the far end of the lot in the car, and I watched you go round the back for a cigarette. | `19437114-116f80ef` |
+| 94 | `LL-3.s7.c2` | Deckhand Blue | Give me till eleven, Mr. Vale, I know the truck, it's a black one, I saw the plate, I'll find her and I'll bring it back and I'll bring her too, I swear it, nine years and I've never once. | `25e11379-0fdb9fc9` |
+| 95 | `LL-3.s7.c3` | Diego Vale | Nine years, Blue, and I never once had to tell you what was in that bag. Brick. Not his hands, he'll be driving for me at half past nine. | `09f6fe6a-116f80ef` |
+| 96 | `LL-3.s9.l0` | Diego Vale | I'm not upset about the bag, Miss Reyes, and I'd like you to hear that from me. Blue has a broken nose, and Jay watched him get it. | `4f2d51f8-116f80ef` |
+| 97 | `LL-3.s9.l1` | Mandi Reyes | Then you know I haven't got your money. What does it cost to get Jay out of that room? | `e929ec23-32e9789a` |
+| 98 | `LL-3.s9.l2` | Diego Vale | The river is forty-one degrees tonight. A man Jay's size keeps the use of his hands in it for about ten minutes, and the race goes off at eleven. | `22f3280a-116f80ef` |
+| 99 | `LL-3.s9.l3` | Mandi Reyes | That isn't a price, Mr. Vale. You've told me what happens to Jay if I do nothing, and not one word about what I'm supposed to do. | `c5236a71-017add21` |
+| 100 | `LL-3.s9.l4` | Diego Vale | Be at the end of the pier below the wheel at half past nine. Jay will be standing beside me, and I'll give you the price then, in person. Leave the bag in your car, Miss Reyes. | `ba85b873-116f80ef` |
+| 101 | `LL-3.s11` | Mandi Reyes | Somebody inside that house is frightened enough to text a stranger. I know exactly how that feels. | `232481a1-0c9e1c92` |
+| 102 | `MP-4.s1.d0.l0` | Jay | There was a phone in a drawer, Mandi, and the man at the door has his back to me. Blue's on a crate with a towel on his face, and they told him he still drives tonight. | `016f18e9-2062fa2f` |
+| 103 | `MP-4.s1.d0.l1` | Mandi Reyes | Diego told me about Blue's nose. I took that bag without knowing anyone would pay for it, and I'm going to say that to Blue's face when this is over. | `4115ce44-b628452e` |
+| 104 | `MP-4.s1.d0.l2` | Jay | Brick put the towel on himself and held it there, and that was somehow the worst part, he was so careful with him. Where are you, I can hear wipers. | `8741277a-2062fa2f` |
+| 105 | `MP-4.s1.d0.l3` | Mandi Reyes | I'm on Wacker in the rain, about to meet a woman who says she keeps his books. Tell me what they've got you doing back there. | `7f358646-32e9789a` |
+| 106 | `MP-4.s1.d0.l4` | Jay | A bench, and a tub of lead, and I'm pouring it down a hole in the bottom of one duck a cupful at a time, and Mandi, it's seven. It's my duck. I'm making my own bet sink. | `1e9d4258-4984f4fa` |
+| 107 | `MP-4.s1.d0.l5` | Mandi Reyes | Then keep pouring, and keep your face still, and don't give Brick a reason to look at you. I'm going to find out who she is, and then I'm coming to get you. | `3a5f2e44-32e9789a` |
+| 108 | `MP-4.s1.d0.l6` | Jay | She's a trap, you know. Nobody in that house is on our side, and you're going anyway, aren't you. You've got your voice on. | `3e6e98b2-2062fa2f` |
+| 109 | `MP-4.s1.d0.l7` | Mandi Reyes | Your jacket's on my passenger seat, folded, and it still smells like the bar. I'm not giving it to anyone but you. | `006115f7-b628452e` |
+| 110 | `MP-4.s1.d0.w.l0` | Jay | Somebody's coming down the hall, so I'm putting it back where I found it. I'm trying, Mandi. I'm really trying to be worth the drive. | `b3bfb5a8-2062fa2f` |
+| 111 | `MP-4.s3.q0` | Gloria Steele | Please don't speak until I've finished, because I'll only manage this once. The seven in tonight's race has lead glued inside its keel, and he's been selling it at forty to one. | `1127a8d6-feaf6b11` |
+| 112 | `MP-4.s3.q2` | Mandi Reyes | Jay is pouring that lead right now. He called me from a drawer phone ten minutes ago, and I didn't understand what I was hearing until you said keel. | `a5808b66-017add21` |
+| 113 | `MP-4.s3.q3` | Gloria Steele | Then you've seen half of it. The ducks in your trunk are the practice sevens, the ones he floats for the crowd, and on the night the real seven is the only one that sinks. | `85930ef2-9f569e61` |
+| 114 | `MP-4.s3.q4` | Mandi Reyes | He stood at the far end of that lot and watched me carry them off, Gloria. A man who needed those ducks would have stopped me at the gate. | `55a524a9-017add21` |
+| 115 | `MP-4.s3.q6` | Gloria Steele | I don't know why he let you, and it frightens me that I don't. This next page is the one he doesn't know I copied, so please look at it quickly. | `4cc9f237-feaf6b11` |
+| 116 | `MP-4.s3.q8` | Mandi Reyes | Look Fourteen is my number, and DV is the client who watched from behind a dark screen. He paid for that afternoon on October twenty-eighth, and I shivered for him like I'd earned it. | `9943168a-0c9e1c92` |
+| 117 | `MP-4.s3.q9` | Gloria Steele | There's a contract in his desk with your name already typed on it, and it was printed before you ever walked into the room. | `93f58e29-9f569e61` |
+| 118 | `MP-4.s3.q10` | Mandi Reyes | The guarantor line on Jay's slip says M. Reyes, in a hand that isn't his or mine, and I've carried it in my pocket all night. I've been hunting forty thousand dollars for a man who never wanted it. | `0e8205e6-017add21` |
+| 119 | `MP-4.s3.q11` | Gloria Steele | Jay was the cheap way in, Miss Reyes. It was never the forty thousand he wanted. It was you owing him. | `9f3759aa-feaf6b11` |
+| 120 | `MP-4.s3.q13` | Mandi Reyes | Then I'm done paying him back. Whatever happens next is going to cost him something. | `a84ff1ba-32e9789a` |
+| 121 | `MP-4.s3.q15` | Gloria Steele | There is one thing he pays for that isn't in the book. On the first of every month for nineteen years, the same sum has gone to the bridge house on Michigan Avenue, to a man named Walter. | `c76e365b-9f569e61` |
+| 122 | `MP-4.s3.q16` | Mandi Reyes | Nineteen years is a long time to pay a man at a bridge. What did he tell you it was for? | `9797b0f4-017add21` |
+| 123 | `MP-4.s3.q17` | Gloria Steele | I asked once, in my first year. He said it was for the bridge, and then he didn't finish the sentence, and I have never heard him leave one unfinished before or since. | `f4ec3924-9f569e61` |
+| 124 | `MP-4.s3.q19` | Gloria Steele | I'm not going back to that house tonight. Follow me to the harbor drive and stay close, and I'll send you the one rule he has never broken. | `b3c89f7f-9f569e61` |
+| 125 | `MP-4.s3.q20` | Mandi Reyes | Then go, and I'll be right behind you. If a car turns in that you don't like, I'll put mine in the way. | `dec03056-32e9789a` |
+| 126 | `MP-4.s5.d0.l0` | Gloria Steele | I'm taking Wacker, because the lights are timed and he knows I know it. Stay right behind me, and if I go through one, you come with me. | `ac2ade49-feaf6b11` |
+| 127 | `MP-4.s5.d0.l1` | Mandi Reyes | I'm on your bumper. Tell me the second you see a car you recognise. | `9c269fe0-32e9789a` |
+| 128 | `MP-4.s5.d0.l2` | Gloria Steele | I signed the registration for every car he owns, and one of them has just turned onto Wacker behind us. | `5b86afcb-9f569e61` |
+| 129 | `MP-4.s5.d0.l3` | Mandi Reyes | I can see it. Don't look back, Gloria, and don't slow down. | `9cf35a92-32e9789a` |
+| 130 | `MP-4.s5.d0.l4` | Gloria Steele | There's a red light ahead, and I have never run one in my life, and I'm going through this one. Stay right behind me. | `62a5e48e-7d4ed084` |
+| 131 | `MP-4.s5.d0.w.l0` | Gloria Steele | This is the harbor drive. Please don't come to my window, Miss Reyes, because if they're watching, that's the car they'll look at. | `e4ebbbbc-feaf6b11` |
+| 132 | `MP-4.s5.d0.hp.l0` | Gloria Steele | That's another line coming in, so take it. I'll slow down at the next corner, but I won't stop. | `397cfa01-feaf6b11` |
+| 133 | `MP-4.s5.d0.hr.l0` | Gloria Steele | You were gone a long time. I think I know who that was, and you don't need to tell me. | `05402aa3-9f569e61` |
+| 134 | `MP-4.s5.d0.rclose.l0` | Gloria Steele | You're right on my bumper. Drop back a little, or you'll be the first thing anyone sees. | `438c2680-9f569e61` |
+| 135 | `MP-4.s5.d0.rclose.l1` | Gloria Steele | I can't think with your grille in my mirror. A little more room, please. | `0d4995e6-9f569e61` |
+| 136 | `MP-4.s5.d0.rhit.l0` | Gloria Steele | Careful, the book is on the seat behind me. I'd rather it didn't end up in the road. | `192c629f-9f569e61` |
+| 137 | `MP-4.s5.d0.rhit.l1` | Gloria Steele | That was my back door. I know you didn't mean it, but once is enough. | `a0035161-9f569e61` |
+| 138 | `MP-4.s5.d1.l0` | Diego Vale | Gloria has kept my books for eleven years, Miss Reyes, and she has never once been late. Her phone is on Wacker tonight, and so is yours. | `e239c3e2-116f80ef` |
+| 139 | `MP-4.s5.d1.l1` | Mandi Reyes | She's driving home, and I'm driving behind her. If you've got a problem with that, you can take it up with me. | `53fec342-017add21` |
+| 140 | `MP-4.s5.d1.l2` | Diego Vale | I'll take it up with her. Two of my cars are already on their way, and I'd sooner you weren't beside her when they arrive. | `828924bb-116f80ef` |
+| 141 | `MP-4.s7.c0.l0` | Gloria Steele | I've never run a red light before tonight, and I kept waiting for the car to refuse. The book stays with me, because it's the only thing in my life that's mine. | `391cada0-7d4ed084` |
+| 142 | `MP-4.s7.c0.l1` | Mandi Reyes | Then keep it, and keep driving. Go somewhere with police in it, Gloria, and don't tell me where. | `66ecd1c3-b628452e` |
+| 143 | `MP-4.s7.c1` | Gloria Steele | There's one rule he has never broken, and I'm sending it to your phone now. Read it before you decide what to do next. | `294bd78c-feaf6b11` |
+| 144 | `MP-4.s7.c2` | Mandi Reyes | He wants me at the end of a pier at half past nine, with a pen in my hand. I'll read your page on the way, and I'll walk out there knowing more than he thinks I do. | `83905f12-017add21` |
+| 145 | `PP-5.s1.d0.l0` | Bernie Szabo | Kiki told me he wants to see you tonight, and I've been sitting here with the engine off trying to say something I should have said fifteen years ago. I'm no good at it, so bear with me. | `961e6059-6bee133f` |
+| 146 | `PP-5.s1.d0.l1` | Mandi Reyes | Take your time, Bernie. I've got the whole drive, and I'd rather hear it from you than from anybody. | `be23df36-b628452e` |
+| 147 | `PP-5.s1.d0.l2` | Bernie Szabo | There was a girl, nineteen years old, and I put her on one of his shows. Oh, sweetheart, she was so pleased. She came home with a contract she couldn't read, and by spring I couldn't find her. | `31d2a1b6-cbe64f3b` |
+| 148 | `PP-5.s1.d0.l3` | Mandi Reyes | You never told me that. I've known you for six years, and you've never said a word. | `68154706-017add21` |
+| 149 | `PP-5.s1.d0.l4` | Bernie Szabo | I never told anybody. I called it the business, and I stopped booking girls on his shows and never asked myself why. Whatever he puts in front of you, don't sign it, and call me after. | `dcbfa7de-0db5a243` |
+| 150 | `PP-5.s1.d0.l5` | Mandi Reyes | I'm not signing anything, Bernie. I'm going to get Jay, and then I'm going to call you from the car. | `70a3e1a3-32e9789a` |
+| 151 | `PP-5.s1.d0.l6` | Bernie Szabo | I'll be here with the phone on my knee. It's a cold night for sitting, but I've got a thermos, so don't you worry about me. | `d43cc7e8-6bee133f` |
+| 152 | `PP-5.s1.d0.w.l0` | Bernie Szabo | Go on, then. I'll keep the phone on my knee. | `77ec0ba7-6bee133f` |
+| 153 | `PP-5.s2.l0` | Simone Vance | Mandi, it's Simone Vance. Ten minutes ago I found out who has been paying my invoices since spring, and I thought you should hear it before you see what he's brought. | `3f256945-e6c278bb` |
+| 154 | `PP-5.s2.l1` | Mandi Reyes | I worked that out in the car, about the time I understood the shiver. He's at the end of the pier, and I'm at the bottom of it. | `78a18069-017add21` |
+| 155 | `PP-5.s2.l2` | Simone Vance | I cashed his cheques for six years and never asked who signed them. Nobody told me to look away, Mandi. I did that on my own. | `9cf6b877-e6c278bb` |
+| 156 | `PP-5.s2.l3` | Mandi Reyes | You asked tonight, and that's more than most people would. What's in the paper he's brought? | `52865e57-b628452e` |
+| 157 | `PP-5.s2.l4` | Simone Vance | It's longer than you think, and the third line is the one that matters. I've sent you the terms, so read that one twice. | `507f9523-e6c278bb` |
+| 158 | `PP-5.s2.l5` | Mandi Reyes | I'll read it on the boards in front of him, and then I'll give it back. Thank you for ringing me yourself, Simone. | `b3995959-017add21` |
+| 159 | `PP-5.s2.l6` | Simone Vance | Then go and say no to his face, Mandi. You were the only thing I saw today that wasn't squinting, and I'd like to tell you so properly when this is over. | `3fa9a4b3-e6c278bb` |
+| 160 | `PP-5.s9.d0` | Mandi Reyes | Whatever happens out there, I'm not letting him see me count my steps. | `07b4342a-0c9e1c92` |
+| 161 | `PP-5.s9.d2` | Mandi Reyes | He looks smaller out there than he does in my head, and I'm going to have to say no with him watching. | `956f5a51-0c9e1c92` |
+| 162 | `PP-5.s9.d3.say` | Diego Vale | Take your time, Miss Reyes. I've been here an hour, and I am in no hurry. | `1d580170-79637ce7` |
+| 163 | `PP-5.s10.c1` | Diego Vale | Thank you for walking out, Miss Reyes. Bernie Szabo told you in the car to hand back whatever I gave you, and he was right to say it, but you'll want to hear mine before you decide. | `63eba34f-116f80ef` |
+| 164 | `PP-5.s10.c2` | Mandi Reyes | Then you've been listening to my calls. Say what you brought me out here to say, Mr. Vale. | `e7cccad0-017add21` |
+| 165 | `PP-5.s10.c3` | Diego Vale | A man loses his house on a horse and the whole street knows by Friday. Lose it on a rubber duck, and he comes to me in the dark and asks for another week, and never mentions it again. | `aa711c1e-116f80ef` |
+| 166 | `PP-5.s10.c5` | Diego Vale | In all the years I've run it, nobody has called the police about a rubber duck, Miss Reyes. They are ashamed, and I have never had to ask them to be. | `8d4b6111-116f80ef` |
+| 167 | `PP-5.s10.c6` | Mandi Reyes | You could have had forty thousand dollars out of Jay by Friday, and you know it. Why does it have to be me standing on this pier? | `8127650e-017add21` |
+| 168 | `PP-5.s10.c7` | Diego Vale | I chose you on the twenty-eighth of October, from a list, before I had seen your face. Thirty women squinted at that fan, and you were the first to shiver, and it pleased me to find I was right. | `05814c64-116f80ef` |
+| 169 | `PP-5.s10.c8` | Jay | Don't sign it. I was in the back room for an hour, and I read a drawer full of these. Every one has a number on it, and every number's still working it off, so don't, whatever he does to me. | `3abfbcde-4984f4fa` |
+| 170 | `PP-5.s10.c9` | Diego Vale | One signature, and Jay walks to your car now. Refuse, and he walks the other way, and I'll write down that you were given the choice. | `bf8f5cc2-116f80ef` |
+| 171 | `PP-5.s11.o0` | Mandi Reyes | I'm not signing it. Give me Jay, and keep your paper. | `9deb67cd-017add21` |
+| 172 | `PP-5.s11.o1` | Mandi Reyes | No. You put my name on Jay's slip without asking me, and you're not getting it on anything else. | `a27d31c5-017add21` |
+| 173 | `PP-5.s12.c0` | Diego Vale | Then I'll write it down as you gave it, Miss Reyes. Jay, go back to the car. | `296b46e6-116f80ef` |
+| 174 | `PP-5.s12.c1` | Mandi Reyes | Jay, look at me. I'm coming back for you before this night is over, and when I do, you're getting in my car. | `a87b3584-0c9e1c92` |
+| 175 | `PP-5.s14.c1` | Diego Vale | Brick, Red, Blue. You have forty seconds. | `3aa557f5-116f80ef` |
+| 176 | `PP-5.s17.d0` | Brick | Hands up, Miss Reyes. I'd like you to be able to use them afterwards. | `30b86f2b-0ac1b4e1` |
+| 177 | `PP-5.s17.d1` | Deckhand Red | Where did she learn that? Blue, get round the side of her! | `caa8fdde-e3b4c472` |
+| 178 | `PP-5.s17.d2` | Deckhand Blue | My eye's swollen shut, Brick, I can't see her on my left! | `c314c842-0fdb9fc9` |
+| 179 | `PP-5.s17.d3` | Mandi Reyes | Not the coat! Let go of the coat, Red! | `d337282b-14c4d202` |
+| 180 | `PP-5.s17.d4` | Brick | You're better than he told us, Miss Reyes. I'd keep that to yourself. | `a176a483-0ac1b4e1` |
+| 181 | `PP-5.s19.c0.l0` | Brick | They move him from the stadium lot at ten, in the car you saw him get into. I wasn't asked to tell you that, and if anyone asks, I didn't. | `53440331-d1e0fdcd` |
+| 182 | `PP-5.s19.c0.l1` | Mandi Reyes | Why would you tell me that? | `17a66e16-b628452e` |
+| 183 | `PP-5.s19.c1` | Brick | Because I hit a man tonight who stood next to me for nine years, and I'd like to have done one thing since that I could tell my mother. | `c6c31b4b-d1e0fdcd` |
+| 184 | `PP-5.s19.c2` | Mandi Reyes | Then go home, Brick. Don't be where he can find you. | `ab0a1f79-b628452e` |
+| 185 | `PP-5.s19.c3` | Brick | I'll be where I always am, Miss Reyes. | `a2278a97-d1e0fdcd` |
+| 186 | `WW-6.s2.d0.l0` | Kiki Moss | Mrs. Dolan's under the dryer, so I'm talking to the wall. She thinks I'm ordering a cake. Dee called from the stadium, and it's bad, but it could be worse. | `a6b60de8-15fd9a5e` |
+| 187 | `WW-6.s2.d0.l1` | Mandi Reyes | Tell me the bad part first. What does your cousin know about the limousine in front of me? | `4121f248-0c9e1c92` |
+| 188 | `WW-6.s2.d0.l2` | Kiki Moss | Jay's in the back. They'll make him wash it with a bucket in the rain until ten, so he's cold and slow when they walk him to the river. | `a74ebec1-15fd9a5e` |
+| 189 | `WW-6.s2.d0.l3` | Mandi Reyes | So that's what the bucket is for. How many men are in that lot, and which way do they walk? | `f5e4c594-d77c8a5e` |
+| 190 | `WW-6.s2.d0.l4` | Kiki Moss | Two deckhands, a red cap and a blue cap, walking the rows in a circle. Dee says the blue one is the man Brick hit, and he flinches when anybody laughs. | `60c86237-15fd9a5e` |
+| 191 | `WW-6.s2.d0.l5` | Mandi Reyes | Then I leave the Kastell by the wall and go in on foot, on the dark side. I'm not coming out without him. | `d2507c78-32e9789a` |
+| 192 | `WW-6.s2.d0.l6` | Kiki Moss | I'm not telling you not to go. I'm telling you I'll be the one handing you tissues next week, when you've forgiven him again. | `82a039c0-15fd9a5e` |
+| 193 | `WW-6.s2.d0.l7` | Mandi Reyes | I said I was done in June, and I meant it. I'm only going because nobody should be washing a limousine in the rain in November. | `b0a245c6-b628452e` |
+| 194 | `WW-6.s2.d0.e0.l0` | Kiki Moss | Bernie's parked on Dearborn, and he texted me one word, which was sweetheart. I don't think he knew what to put after it. | `3467ce23-15fd9a5e` |
+| 195 | `WW-6.s2.d0.e0.l1` | Mandi Reyes | Tell him I'm all right, and that I haven't signed anything. | `39b06cbc-b628452e` |
+| 196 | `WW-6.s2.d0.e1.l0` | Kiki Moss | And if he won't come? He gets stubborn when he's embarrassed. | `0c421d3d-15fd9a5e` |
+| 197 | `WW-6.s2.d0.e1.l1` | Mandi Reyes | Then he can be embarrassed in the car. He doesn't get a vote once he's in the Kastell. | `38133521-0c9e1c92` |
+| 198 | `WW-6.s2.d0.w.l0` | Kiki Moss | Okay. That's the lot, right there. Go and get him, and I'll go back to my cake. | `43cc1162-86d1c242` |
+| 199 | `WW-6.s2.d0.rclose.l0` | Kiki Moss | You're on his bumper. Back off, he's got a mirror and he knows how to use it. | `ed2b8c32-15fd9a5e` |
+| 200 | `WW-6.s2.d0.rclose.l1` | Kiki Moss | He just looked in his mirror. Drop back a block. | `1fc6792e-15fd9a5e` |
+| 201 | `WW-6.s2.d0.rlost.l0` | Kiki Moss | You've lost him. The stadium's north, keep going up the lake. | `2a27acb5-15fd9a5e` |
+| 202 | `WW-6.s2.d0.rlost.l1` | Kiki Moss | Look for the black roof, not the taillights. | `6f86a9ee-15fd9a5e` |
+| 203 | `WW-6.s2.d0.rspot.l0` | Kiki Moss | They saw you. The man in front is on the radio, so turn off and come back around. | `33c00e7e-15fd9a5e` |
+| 204 | `WW-6.s2.d0.rspot.l1` | Kiki Moss | He's watching you in his mirror. Take the next street and wait. | `c19e6316-15fd9a5e` |
+| 205 | `WW-6.s7.d0` | Deckhand Red | Ten o'clock, then we hand him over and I go home to my own bed. Blue, you take the back row, and I'll take the front. | `8ff2c1e7-e4a5213a` |
+| 206 | `WW-6.s7.d1` | Jay | That's the door done, and the roof's next, and then the other side, and if I keep my hands moving they might stay mine. | `e892a623-4984f4fa` |
+| 207 | `WW-6.s7.d2` | Mandi Reyes | Don't look at his hands. Just keep walking. | `ce3c0e7b-0c9e1c92` |
+| 208 | `WW-6.s7.d3` | Deckhand Blue | I'm checking the corners twice, Red. If anything goes wrong tonight, they're going to say it was me. | `e548c911-a6576294` |
+| 209 | `WW-6.s7.d4` | Deckhand Red | Then check them again. Switch with me, I'll do the back, and keep your eyes up this time. | `e2f4141e-e4a5213a` |
+| 210 | `WW-6.s12.c0.l0` | Jay | You came. I told the limousine you would, about an hour ago, and I think that's the only reason I kept washing it. | `8fe75372-69adf318` |
+| 211 | `WW-6.s12.c0.l1` | Mandi Reyes | Put the sponge down, Jay. Red and Blue are around the back, and they'll be past the front of this car in a minute. | `ab09f058-0c9e1c92` |
+| 212 | `WW-6.s12.c2.l0` | Jay | I would, but I can't feel my fingers. I only know I'm holding it because I can see it. | `b593d2a8-63861574` |
+| 213 | `WW-6.s12.c2.l1` | Mandi Reyes | Then don't hold anything. Are you hurt anywhere that isn't your hands? | `b334303c-b628452e` |
+| 214 | `WW-6.s12.c3` | Jay | My knees, from the hubcaps. The one in the blue cap lent me his scarf for ten minutes and then took it back, and he said sorry when he did. | `f99b7f1d-63861574` |
+| 215 | `WW-6.s12.c4.l0` | Jay | I'm sorry, Mandi. For tonight, and the forty thousand, and for calling you every time I'm in trouble and never when I'm not. | `38d78eb3-63861574` |
+| 216 | `WW-6.s12.c4.l1` | Mandi Reyes | Not those. You've been rehearsing those since the bucket. Which one are you really sorry about? | `a970a1a4-0c9e1c92` |
+| 217 | `WW-6.s12.c5` | Jay | June. The rent, and you finding out from the landlord, in the hallway, with the laundry. I couldn't pick up the phone and tell you myself. | `4ae17414-63861574` |
+| 218 | `WW-6.s12.c6` | Mandi Reyes | I know you are. Don't read anything into this, I'm only holding on because you're freezing. | `e73b4776-b628452e` |
+| 219 | `WW-6.s12.c7` | Jay | I did the roof, though. The man said he'd know if I skipped it, and I wanted you to know I didn't. | `3e36e46a-2062fa2f` |
+| 220 | `WW-6.s12.c8` | Mandi Reyes | That's all you get until we're out of this lot. The Kastell's behind the third row. Walk beside me, and when I say get in, get in. | `aee4eddd-32e9789a` |
+| 221 | `WW-6.s14.d0` | Jay | Left here! No, the other left, the one with the light! | `68bac59b-4984f4fa` |
+| 222 | `WW-6.s14.d1` | Mandi Reyes | Hands on the dash, Jay. I'm going through. | `39233911-32e9789a` |
+| 223 | `WW-6.s14.d3` | Jay | I've lived in this city my whole life and I've never seen this street! | `0afdaaf2-4984f4fa` |
+| 224 | `WW-6.s14.d4` | Mandi Reyes | There's a gap between those two cars. Hold on, I'm taking it! | `a142c36b-14c4d202` |
+| 225 | `WW-6.s14.d5` | Jay | Right at the lights! Your other right, the one past the bus! No, straight, keep going, you're doing great! | `837dded3-4984f4fa` |
+| 226 | `WW-6.s15.c0.l0` | Jay | That's my jacket, on your seat. I left it on the hook by your door in June, and I told myself it was so I'd have to come back. | `7743c623-18150e1f` |
+| 227 | `WW-6.s15.c0.l1` | Mandi Reyes | It was raining and it was hanging by my door. Don't read anything into it. You can put it on when your hands work. | `e96c06b6-b628452e` |
+| 228 | `WW-6.s15.c1` | Jay | Thank you for coming to get me. Nobody has ever driven across this city in the rain for me, and I wanted you to know I noticed. | `d0425a20-18150e1f` |
+| 229 | `WW-6.s15.c2` | Mandi Reyes | Don't be nice to me yet. Wait until we're somewhere with a door that locks. | `e60891f4-0c9e1c92` |
+| 230 | `WW-6.s16.q0` | Kiki Moss | Everybody's here, so I'm saying it first. Jay is sitting in Mandi's car with both arms attached, and I've finally stopped shaking. | `64a35604-86d1c242` |
+| 231 | `WW-6.s16.q1` | Bernie Szabo | I'm parked on Dearborn, sweetheart, and I'm not hanging up until somebody tells me it's over. | `6782e75a-6bee133f` |
+| 232 | `WW-6.s16.q2` | Mandi Reyes | Not yet, Bernie, the race is still at eleven. But look at him on that screen. He's out. | `1c36e661-b628452e` |
+| 233 | `WW-6.s16.q5` | Diego Vale | Miss Moss. The gray sedan on your curb has been there since you started streaming. I would keep the door locked. | `eefeb5f0-79637ce7` |
+| 234 | `WW-6.s16.q6` | Kiki Moss | I thought it was somebody's husband. | `507cc27a-854a745b` |
+| 235 | `WW-6.s16.q7` | Diego Vale | Gloria. Eleven years you've kept my book, and you were never late. Your sister's address is in it, in your handwriting. | `df9abcb5-79637ce7` |
+| 236 | `WW-6.s16.q8` | Gloria Steele | I haven't moved, and I haven't started the car. Please leave my sister out of this. | `4d104bf7-7d4ed084` |
+| 237 | `WW-6.s16.q9` | Diego Vale | Bernie. Forty years behind that desk, and I never came by. There are two of my men at your window now. | `0777dc9e-79637ce7` |
+| 238 | `WW-6.s16.q10` | Bernie Szabo | Mandi, there are two men at my window, standing in the rain, and one of them just said my name. | `df9779bf-63c8601a` |
+| 239 | `WW-6.s16.q14` | Diego Vale | That was one window, Miss Reyes. I have two more. | `134f891d-316073f1` |
+| 240 | `WW-6.s16.q15` | Mandi Reyes | Take them away from those windows. You'll have the forty thousand before the race goes off, every dollar of it. | `789271f0-d834dfb7` |
+| 241 | `WW-6.s16.q16` | Diego Vale | The cars go home when forty-one is standing at the start line. Eleven o'clock, Miss Reyes. | `ced5ab96-79637ce7` |
+| 242 | `WW-6.s16.q18` | Kiki Moss | He's gone. Mandi, there's a man getting out of that car, tell me what to do and I'll do exactly that. | `5d6d5977-854a745b` |
+| 243 | `WW-6.s16.q19` | Mandi Reyes | I don't have a plan yet. Lock the door and don't open it, not for a knock, not for a badge. | `d4ab5fd9-32e9789a` |
+| 244 | `WW-6.s19.c0` | Jay | There's a man at Kiki's window, two at Bernie's, and one behind Gloria. I'm the only thing any of them want, so they can have me. | `06a8daa9-2062fa2f` |
+| 245 | `WW-6.s19.c1.l0` | Mandi Reyes | I said I'd get you back, Jay, and I'm not handing you over. Get in the car, we'll find Bernie, we'll think of some way that doesn't end with you in the river. | `b7f13c41-32e9789a` |
+| 246 | `WW-6.s19.c1.l1` | Jay | If I go in the river, he leaves them alone. I made that deal back in the lot, with the bucket, and I'm keeping it. | `af55f65b-2062fa2f` |
+| 247 | `WW-6.s19.c2` | Mandi Reyes | Then take the jacket. It's raining, and you're in a wet shirt. | `0f01fc67-0c9e1c92` |
+| 248 | `WW-6.s19.c3` | Jay | Leave it on the seat. If I wear it down there I won't want to give it back. Keep it dry for me. | `95b6ab94-18150e1f` |
+| 249 | `DN-7.s1` | Bernie Szabo | They took the car and they hurt my dialing hand, so I'm sending you the eight hundred with the other one, and you're not to worry about me. | `b8d58bcf-cbe64f3b` |
+| 250 | `DN-7.s3.q0` | Mandi Reyes | I have eleven hundred and twelve dollars and a trunk full of ducks. I've spent all night trying to hand that man his money, and he doesn't want it. | `755c7f7d-b628452e` |
+| 251 | `DN-7.s3.q1` | Kiki Moss | I'm in the van with the rig, and the car from my curb followed me around the block. So whatever we're doing, we're doing it with company. | `0dd4ed09-854a745b` |
+| 252 | `DN-7.s3.q2` | Gloria Steele | I only know what's on the page. The book stays open until the whistle, and it takes any bet on seven. | `048b97fa-feaf6b11` |
+| 253 | `DN-7.s3.q3` | Mandi Reyes | Any bet on seven. Not on his duck, Gloria, just on seven. And I have nine hundred and eighty of them in my trunk. | `5380c682-32e9789a` |
+| 254 | `DN-7.s3.q4` | Gloria Steele | His is the only one with lead in it, so it's forty to one for the house on a duck that can't possibly win. | `4ef9c264-7d4ed084` |
+| 255 | `DN-7.s3.q5` | Mandi Reyes | Mine can. They float, and his goes to the bottom at the first bend, so I pour mine in at the upstream wall. | `97b27441-32e9789a` |
+| 256 | `DN-7.s3.q6` | Mandi Reyes | Eleven hundred and twelve dollars at forty to one is forty-four thousand, four hundred and eighty. Jay's debt is forty of it, and the rest is mine. | `499a2483-b628452e` |
+| 257 | `DN-7.s3.q7` | Gloria Steele | He can't refuse a winning bet and still call it a book. But he'll ask who told you the rule, and the answer is me. | `27f061da-7d4ed084` |
+| 258 | `DN-7.s3.q9` | Kiki Moss | Then everyone's going to be watching when he answers. I've got fifty-eight thousand people on this stream, and every one of them is on your side. | `4d484f15-6faa19d6` |
+| 259 | `DN-7.s3.q11` | Mandi Reyes | Kiki, you lead in the van, and I'll be right behind you. Gloria, stay where you are. I'll place the bet myself, and then I'll pour. | `f0551982-32e9789a` |
+| 260 | `DN-7.s3.q12` | Gloria Steele | I'll be here. I'm staying on this line until you've poured. | `f90370d1-feaf6b11` |
+| 261 | `DN-7.s4.l0` | Deckhand Red | This is the book. Give me a name, a number, and what you want on. | `321d212f-e4a5213a` |
+| 262 | `DN-7.s4.l1` | Mandi Reyes | Mandi Reyes. Number seven, to win, at forty to one. Eleven hundred and twelve dollars, which is everything I have. | `046d4ea2-32e9789a` |
+| 263 | `DN-7.s4.l2` | Deckhand Red | Seven to win, from you. I'll have to put that to Mr. Vale. | `daf652c7-ddbca11d` |
+| 264 | `DN-7.s4.l3` | Diego Vale | Taken. Seven to win, eleven hundred and twelve dollars, forty to one. Come to the river and watch it go down. | `87c7f3e4-79637ce7` |
+| 265 | `DN-7.s6.d0.l0` | Kiki Moss | Okay, everybody, say hi to my friend's car right behind me. She's about to do something completely insane, so stay with me. | `9ac44c99-6faa19d6` |
+| 266 | `DN-7.s6.d0.l1` | Mandi Reyes | Keep the camera on the road and keep talking. As long as they're watching, nobody wants to be the first to touch you. | `847a89b3-32e9789a` |
+| 267 | `DN-7.s6.d0.l2` | Kiki Moss | In the comments half of them are telling me to turn around, and the other half want to know what's in your trunk. | `e5c2a7e2-6faa19d6` |
+| 268 | `DN-7.s6.d0.l3` | Kiki Moss | Two black cars just turned in behind us, an SUV and a sedan with a dent in the door. They're not looking at you, Mandi, they're looking at me. | `d04169ad-854a745b` |
+| 269 | `DN-7.s6.d0.l4` | Mandi Reyes | Don't speed up and don't stop. I'm right behind you, and anything that wants the van has to get through me first. | `42681ed9-32e9789a` |
+| 270 | `DN-7.s6.d0.l5` | Kiki Moss | I can see the driver in my mirror, and he isn't even trying to hide. He wants me to know it's him. | `81c74b58-854a745b` |
+| 271 | `DN-7.s6.d0.l6` | Mandi Reyes | Thank you for doing this, Kiki. You could have stayed in your chair. | `89cb5951-b628452e` |
+| 272 | `DN-7.s6.d0.e0.l0` | Kiki Moss | Gloria's in the comments under a name she thinks is secret, and she just corrected a stranger's arithmetic. I'd know that comma anywhere. | `8ef513af-86d1c242` |
+| 273 | `DN-7.s6.d0.e0.l1` | Mandi Reyes | Tell her it's the only reason I'm not afraid of this plan. | `df63c0b2-b628452e` |
+| 274 | `DN-7.s6.d0.e1.l0` | Kiki Moss | Did you eat anything today? Because you're about to run along a river carrying a duffel, and I want you to have had something. | `6669c582-15fd9a5e` |
+| 275 | `DN-7.s6.d0.e1.l1` | Mandi Reyes | After this I'll eat whatever Bernie orders, and I'll finish it. | `96bbf516-b628452e` |
+| 276 | `DN-7.s6.d0.w.l0` | Kiki Moss | That's the Riverwalk. I'm parking where the cameras can see the water, so take the bag along the wall and don't stop for anyone. | `35a509a2-6faa19d6` |
+| 277 | `DN-7.s6.d0.rclose.l0` | Kiki Moss | You're in my mirror, and you're about to kiss my bumper on camera. | `50467071-6faa19d6` |
+| 278 | `DN-7.s6.d0.rclose.l1` | Kiki Moss | Give me a car length. The rig is on the roof. | `0966bb66-6faa19d6` |
+| 279 | `DN-7.s6.d0.rhit.l0` | Kiki Moss | Was that you? Tell me that was you. | `43cccb89-854a745b` |
+| 280 | `DN-7.s6.d0.rhit.l1` | Kiki Moss | Was that them or us? Tell me you're still driving. | `59220610-854a745b` |
+| 281 | `DN-7.s6.d0.rlost.l0` | Kiki Moss | Where are you? The comments think you've gone home. | `e1fd136e-6faa19d6` |
+| 282 | `DN-7.s6.d0.rlost.l1` | Kiki Moss | Stay behind me. The whole stream is looking at an empty road. | `05a194b4-6faa19d6` |
+| 283 | `DN-7.s8.d0` | Mandi Reyes | Nine hundred and eighty ducks. It's the first time tonight I know exactly what I'm carrying. | `5d1f8dbe-0c9e1c92` |
+| 284 | `DN-7.s8.d2.say` | Deckhand Red | Here she comes. | `db8e17a2-e4a5213a` |
+| 285 | `DN-7.s12.d0` | Brick | The bag, please. I don't want to do this twice in one night. | `94ab8656-0ac1b4e1` |
+| 286 | `DN-7.s12.d1` | Deckhand Red | She's fast, Brick! Nobody said she'd be fast! | `686a189e-560f30bf` |
+| 287 | `DN-7.s12.d2` | Mandi Reyes | You can have the rest of my night. You can't have this bag! | `2309309f-14c4d202` |
+| 288 | `DN-7.s12.d3` | Deckhand Blue | Brick, she's getting up again. She keeps getting up! | `fabdbd43-0fdb9fc9` |
+| 289 | `DN-7.s12.d4` | Brick | That's enough. Put it down, and I'll let you walk. | `e9661266-0ac1b4e1` |
+| 290 | `DN-7.s15.c0` | Kiki Moss | They're away from the upstream wall, everybody, nine hundred and eighty little sevens on the black water, turning and bobbing, and everything in there floats! | `5395cb7f-6faa19d6` |
+| 291 | `DN-7.s15.c1` | Kiki Moss | Diego's ducks are still up on the bridge, so right now there's nobody in this race but ours, and the current is taking them, all of them, down the river! | `0dcc72d7-6faa19d6` |
+| 292 | `DN-7.s15.c3.l0` | Kiki Moss | They're around the bend now, and they're all still coming, I can't tell where one stops and the next begins! | `de59f264-6faa19d6` |
+| 293 | `DN-7.s15.c3.l1` | Kiki Moss | Wait. Where's his seven? Diego's seven was at the front, and it's gone, it's gone under, it went straight to the bottom! | `c6df1e7e-0e472086` |
+| 294 | `DN-7.s15.c5` | Kiki Moss | A seven's across the line, everybody, a seven, and I'm crying on camera and I don't care, because the winner is number seven! | `55fc310c-0e472086` |
+| 295 | `DN-7.s23.c1` | Diego Vale | A seven won. It will be paid in full, Miss Reyes, because it's written in the book, and I keep what's written. | `c260cd22-8a393967` |
+| 296 | `DN-7.s23.c2` | Mandi Reyes | Then pay it now. Kiki's camera is on this wall, and fifty-eight thousand people want to see it. Jay's forty thousand comes off, and he walks. | `fec99602-d77c8a5e` |
+| 297 | `DN-7.s23.c3` | Diego Vale | Jay's debt was never the forty thousand. Somebody told you what was inside my seven, and that is a debt that isn't paid in money. | `581876cf-79637ce7` |
+| 298 | `DN-7.s23.c4` | Jay | He's right. I told you, from the back room, and I'd do it again. Stay on that side of the wall, Mandi. Please. | `aa2ab536-63861574` |
+| 299 | `DN-7.s23.c5` | Diego Vale | Forty-one. The car. | `cebaf761-79637ce7` |
+| 300 | `BU-8.s1.d0` | Diego Vale | Put it up, Walter. | `e32302fb-79637ce7` |
+| 301 | `BU-8.s1.d1` | Mandi Reyes | Okay, Kastell. Be a tank one more time. | `3302c1ad-32e9789a` |
+| 302 | `BU-8.s2.d0.l0` | Diego Vale | Brick has two cars coming up behind you, Miss Reyes. I want you to understand that you are not the one chasing. | `91fcf752-79637ce7` |
+| 303 | `BU-8.s2.d0.l1` | Mandi Reyes | Pull over and put Jay out on the curb, and I'll go home. Otherwise I'm staying on your bumper until he's out of that car. | `785e3076-d77c8a5e` |
+| 304 | `BU-8.s2.d0.l2` | Jay | Mandi, he's on a second phone with somebody at the bridge, he keeps saying Walter, and I think he's going to ask him to put the bridge up. | `1ecf28a3-4984f4fa` |
+| 305 | `BU-8.s2.d0.l3` | Diego Vale | Walter has been on my books for nineteen years, and I have never asked him for anything. Tonight I will. | `6e16aea9-79637ce7` |
+| 306 | `BU-8.s2.d0.rclose.l0` | Diego Vale | That is close enough. Jay isn't wearing his belt, and my driver doesn't brake for anyone. | `88b2f8ba-79637ce7` |
+| 307 | `BU-8.s2.d0.rclose.l1` | Diego Vale | Back off. Brick drives the way he does everything else, and Jay is in the car with him. | `2f10ade4-79637ce7` |
+| 308 | `BU-8.s2.d0.rhit.l0` | Jay | Mandi, are you okay? They hit you, they're right behind you! | `36ea3786-4984f4fa` |
+| 309 | `BU-8.s2.d0.rhit.l1` | Jay | That was close, that was so close, keep going, keep going! | `864f9fec-4984f4fa` |
+| 310 | `BU-8.s2.d0.rlost.l0` | Diego Vale | You've fallen too far back to matter. | `efbfc1c0-79637ce7` |
+| 311 | `BU-8.s2.d0.rlost.l1` | Diego Vale | I would have thought you'd try harder for him. | `f681a876-79637ce7` |
+| 312 | `BU-8.s3.d0` | Mandi Reyes | Thank you, Kastell. Now let me go and get him. | `d0cd2480-0c9e1c92` |
+| 313 | `BU-8.s9.c1` | Diego Vale | That bridge has gone up on my word for nineteen years, and nothing has ever crossed it that I didn't send. I'm told that was you. | `52cd5f32-79637ce7` |
+| 314 | `BU-8.s9.c2` | Mandi Reyes | The book says seven won, and I'm here to collect. Open that car door and let Jay out. | `f4d69634-d77c8a5e` |
+| 315 | `BU-8.s9.c3` | Diego Vale | The money is in the bag on the back seat, next to Jay, and neither of them is leaving this bridge. | `aa0b4050-79637ce7` |
+| 316 | `BU-8.s9.c4` | Mandi Reyes | Then you'd better have more than two men. I'm taking both, and Jay comes first. | `e2816d2a-d77c8a5e` |
+| 317 | `BU-8.s9.c5` | Diego Vale | Mind her face, Blue. The rest is yours. | `7438015c-79637ce7` |
+| 318 | `BU-8.s10.d0` | Deckhand Red | He's watching us, lady. If you don't go down, I do. | `70a519c1-560f30bf` |
+| 319 | `BU-8.s10.d1` | Diego Vale | Get up, Blue, and finish what you were paid for. | `3fbe91bf-79637ce7` |
+| 320 | `BU-8.s10.d2` | Mandi Reyes | Get out of my way! He's in that car, and he's freezing! | `322391a6-14c4d202` |
+| 321 | `BU-8.s11.c0` | Diego Vale | Thank you, Brick. | `9a907235-79637ce7` |
+| 322 | `BU-8.s11.c2` | Brick | No, Mr. Vale. Not over ducks, and not after Blue. I've done a great many things for you since I was twenty-five, and I won't do this one. | `fdcf4339-0ac1b4e1` |
+| 323 | `BU-8.s11.c3` | Diego Vale | Twenty-five years, Brick, and you pick tonight. Fine. Then I'll do it myself. | `0da5a241-79637ce7` |
+| 324 | `BU-8.s13.d0` | Diego Vale | That's enough of that. | `db3b8a16-79637ce7` |
+| 325 | `BU-8.s13.d1` | Mandi Reyes | You made him wash your car in the rain! | `2120bf48-14c4d202` |
+| 326 | `BU-8.s13.d2` | Diego Vale | Brick said you'd stay on your feet. I should have listened. | `06cc8136-79637ce7` |
+| 327 | `BU-8.s15.c0` | Diego Vale | Those are police on the lower drive. An hour ago I would have had them turned around, and tonight I can't. | `01b08d21-79637ce7` |
+| 328 | `BU-8.s15.c1` | Mandi Reyes | You told me the river is forty-one degrees tonight, and that a man keeps the use of his hands for about ten minutes. | `b59c0d2d-0c9e1c92` |
+| 329 | `BU-8.s15.c2` | Diego Vale | I'll remember that. | `d3a8d4f1-316073f1` |
+| 330 | `BU-8.s15.c4` | Brick | He went in on his own, and he's holding a piling. The boats are coming. Here's the bag, Mandi. Take Jay home. | `b85d0b7a-0ac1b4e1` |
+| 331 | `BU-8.s15.c5` | Mandi Reyes | Come here. You're out, it's over, and you're freezing. Come on, I've got you. | `f7a7bc0e-b628452e` |
+| 332 | `BU-8.s15.c6.l0` | Jay | You came to the pier, and then the stadium, and now here, and I don't know what a person says to someone who does that. | `12e2f753-63861574` |
+| 333 | `BU-8.s15.c6.l1` | Mandi Reyes | Not yet. Rain first. | `4ab18d30-b628452e` |
+| 334 | `BU-8.s15.c7` | Jay | Nine hundred and eighty ducks in that river, and every one of them floats except the one I built. | `23260cbd-18150e1f` |
+| 335 | `BU-8.s17.q0` | Kiki Moss | They watched all of it, Mandi, the bet and the pour and the bridge. Look at the chat, it's been in capital letters since you jumped. | `32ab4294-86d1c242` |
+| 336 | `BU-8.s17.q2` | Bernie Szabo | I'm calling you with my left hand, sweetheart, and it works better than I thought it would. Come and see me when you've slept. | `987f1ab1-6bee133f` |
+| 337 | `BU-8.s17.q4` | Gloria Steele | The river police have my ledger, every page just as I kept it, and I rounded nothing. They're out on the water now, looking for him. | `872760f4-feaf6b11` |
+| 338 | `BU-8.s17.q5` | Mandi Reyes | Thank you, all of you. I'm taking Jay to his mother's when it's light, then I'm sleeping until Monday, and after that I owe Bernie a lunch. | `5d12986a-b628452e` |
+| 339 | `BU-8.s17.q6` | Simone Vance | I cast for that man for six years and never asked who was paying, and I'm done with that. Come to my studio on Monday at nine, and bring the coat. | `26cd693b-c17c6fff` |
+| 340 | `BU-8.s17.q7` | Simone Vance | The job is yours, and it isn't a favor. You were cold on that call and you kept working, and that's the only reference I've ever wanted. | `3ea64626-273e762f` |
+| 341 | `BU-8.s17.q8` | Mandi Reyes | Nine o'clock, Simone. I'll bring the coat, and I'll try not to squint. | `a40f0a16-45317ca9` |
+| 342 | `BU-8.s17.q9` | Kiki Moss | She means it, chat. Screenshot it, and then everybody go to bed. Some of us have clients at nine. | `7b1d143a-86d1c242` |
+| 343 | `BU-8.s21.c0.l0` | Jay | Listen to that. Nothing. I've lived here thirty years, and I don't think I've ever stood still long enough to hear it. | `f30bae28-18150e1f` |
+| 344 | `BU-8.s21.c0.l1` | Mandi Reyes | That's the lake. It does that before anyone's awake and trying to sell you something. | `46abdb05-b628452e` |
+| 345 | `BU-8.s21.c1.l0` | Jay | I went to get you a coffee, and I stood at the cart for ten minutes trying to work out what to say. I came back with nothing. | `624986c5-18150e1f` |
+| 346 | `BU-8.s21.c1.l1` | Mandi Reyes | Is that what you were doing over there? I thought you'd run. | `d76ced2d-45317ca9` |
+| 347 | `BU-8.s21.c2` | Jay | I want to ask if we're back together. I've been practicing it for ten minutes, and it still sounds terrible. | `80b9b552-63861574` |
+| 348 | `BU-8.s21.c3` | Mandi Reyes | I said I'd get you back, Jay. I never said I'd take you back. | `fb2c9296-b628452e` |
+| 349 | `BU-8.s21.c5.l0` | Jay | I thought that's what you'd say. I came over anyway, because I wanted to hear it from you. | `6f953e24-63861574` |
+| 350 | `BU-8.s21.c5.l1` | Jay | Can I at least have the jacket? It's the only thing of mine left in your apartment. | `c6ff4ac3-2062fa2f` |
+| 351 | `BU-8.s21.c6.l0` | Mandi Reyes | No. The jacket's mine now. You can have it back after you've gone a month without a bet. | `1ee0939e-45317ca9` |
+| 352 | `BU-8.s21.c6.l1` | Jay | A month. I've never gone a month. | `b3a03da7-18150e1f` |
+| 353 | `BU-8.s21.c7` | Mandi Reyes | Then you'd better start tonight. It's a very good jacket. | `a603d452-b628452e` |
+| 354 | `OPEN.c2` | Diego Vale | Sunday, at the river. You had a grey scarf, and you bought your mother a coffee, and you laughed at the man in the duck suit. I noticed because almost nobody does. | `36d2add1-116f80ef` |
+| 355 | `OPEN.c3` | Jay | Mr. Vale, I can get the forty thousand, I swear. I only need till Monday, and if I could just call her, she'd listen to - | `e34221ba-4984f4fa` |
+| 356 | `OPEN.c4.l0` | Diego Vale | Not Monday, Jay. | `a3932d48-79637ce7` |
+| 357 | `OPEN.c4.l1` | Brick | Four times he rang her, Mr. Vale, before I took the phone off him. She never picks up. | `62465268-d1e0fdcd` |
+| 358 | `OPEN.c5` | Diego Vale | Give it back to him. Let him call her once more, and then we'll find him something she can't hang up on. | `716a63c2-79637ce7` |
+| 359 | `OPEN.c7.l0` | Bernie Szabo | You've got the coat on? Good. And don't sit there like it's the dentist's, sweetheart. Let them see you like it. | `caeb2589-6bee133f` |
+| 360 | `OPEN.c7.l1` | Mandi Reyes | It's a laptop, Bernie. It can't smell fear. | `30e63569-b628452e` |
+| 361 | `OPEN.c8.l0` | Bernie Szabo | Is that him? | `f8f1546d-6bee133f` |
+| 362 | `OPEN.c8.l1` | Mandi Reyes | That's five. I told him in June, Bernie. I told him I meant it. | `7d39009d-93e5c803` |
+| 363 | `OPEN.c8.l2` | Bernie Szabo | I know what you told him. I was in the car. | `53f90fa9-cbe64f3b` |
