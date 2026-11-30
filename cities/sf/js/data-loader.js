@@ -58,6 +58,9 @@ async function loadCityData(onProgress) {
   // (town-features.js: the mapped blocks standing where a town's wheel or stadium is built have no height)
   if (window.NYC.suppressTownFeatureBuildings) window.NYC.suppressTownFeatureBuildings(DATA);
   window.NYC.Terrain.load(DATA.terrain.header, DATA.terrain.q);
+  // (29 Nov, phone memory: the raw Uint16 samples, and the file under them, let go once Terrain has its heights: nothing
+  // reads DATA.terrain.q after this)
+  DATA.terrain.q = null;
   window.NYC.installRegionTerrain(fullRegion);
   dataLoaded(DATA);
   return DATA;

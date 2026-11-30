@@ -658,6 +658,9 @@ function createPkgBuilder() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.computeVertexNormals();
+    // (29 Nov, phone memory: the builder's own number lists let go once copied into the geometry: buildings.js keeps the
+    // builder in scope, and the two lists were ~150 MB of the page's JS heap in a Hometown town)
+    pos.length = 0; col.length = 0;
     const mat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.0, side: THREE.DoubleSide });
     const me = new THREE.Mesh(g, mat);
     me.name = name;

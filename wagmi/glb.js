@@ -51,3 +51,11 @@ export function loadGLB(url, bytes = null) {
   }
   return p;
 }
+
+// (29 Nov, phone memory) a model let go: the cache forgets it, so its parsed file (every geometry's arrays, its images,
+// the file's own bytes under the parser) is freed once nothing else holds it, and a later loadGLB fetches and parses it
+// again. For a body no longer standing (wagmi/storyrun/cast.js, a story's person let go past its MAX, their geometry and
+// textures already disposed); never for a model still in use (a holder keeps its own result, it just isn't shared again)
+export function releaseGLB(url) { return cache.delete(url); }
+// (the models cached now: their urls)
+export const cachedGLBs = () => [...cache.keys()];

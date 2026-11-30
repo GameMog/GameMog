@@ -11,7 +11,7 @@
 // Loops crossfade over 1.5 s, stings play over everything, each cue is lifted by its own measured peak (up to 8 dB, none past -2 dBFS) with no compressor, and the score ducks ~5.5 dB under a spoken line and ~8 dB under a
 // phone call. The pause menu's Sound panel has a Score on / off and volume (saved per game). A file that fails to load
 // leaves that cue silent and the game goes on.
-import { createScoreLogic } from './score-logic.js';
+import { createScoreLogic } from './score-logic.js'; import { budget } from '../mem.js';
 export { createScoreLogic };
 
 const clamp01 = (v) => Math.max(0, Math.min(1, +v || 0));
@@ -70,7 +70,16 @@ export function installScore(W, def, { asset = (u) => W.asset?.(u), fetchFn = (u
   const starting = new Set();   // cues asked for and not yet sounding
   let out = null, outCtx = null, last = performance.now(), warned = new Set();
   const ctxOf = () => { try { return W.audio?.ctx || null; } catch { return null; } };
+  // (29 Nov, phone memory: on a phone the cues sounding now and the one asked for last are kept decoded, the rest let
+  // go and fetched again when next wanted (a decoded minute of stereo is ~23 MB); elsewhere up to 8 are kept)
+  const KEEP = budget(1, 8), used = [];
+  function trimCues(name) {
+    const i = used.indexOf(name); if (i >= 0) used.splice(i, 1); used.push(name);
+    const keep = new Set([...nodes.keys(), ...starting, ...used.slice(-1 - KEEP)]);
+    for (const n of [...bufs.keys()]) if (!keep.has(n)) { bufs.delete(n); const j = used.indexOf(n); if (j >= 0) used.splice(j, 1); }
+  }
   function load(name) {
+    trimCues(name);
     if (bufs.has(name)) return bufs.get(name);
     const ctx = ctxOf(); if (!ctx) return null;
     const p = (async () => {

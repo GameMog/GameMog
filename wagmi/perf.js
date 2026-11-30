@@ -19,6 +19,20 @@
 // a local GameMog: ?statsto=<http://localhost:port>, or the ?host= that frames it when that is local.
 // The engines call window.mcPerf?.init / frame / quality / mark / event; every call is wrapped: never in the game's way.
 (() => {
+  // (29 Nov, the tab killed for its memory: iPhone Safari reloads a tab that held too much, with no pagehide. A boot
+  // marker in sessionStorage, set now and cleared on pagehide (a reload, a link, the tab closed), found still set at
+  // boot says this tab was killed: window.mcLite = true for the rest of the tab's session (wagmi/mem.js keeps less;
+  // the phone render tier reads it too), reported in the load beacon (oom). A bfcache return sets it again)
+  try {
+    const ss = sessionStorage, BOOT = 'mc.boot', LITE = 'mc.lite';
+    const killed = ss.getItem(BOOT) === '1';
+    if (killed) ss.setItem(LITE, '1');
+    window.mcOOM = killed;
+    if (ss.getItem(LITE) === '1' || /[?&]lite=1\b/.test(location.search)) window.mcLite = true;
+    ss.setItem(BOOT, '1');
+    addEventListener('pagehide', () => { try { ss.removeItem(BOOT); } catch (e) { /* blocked */ } });
+    addEventListener('pageshow', (e) => { if (e.persisted) try { ss.setItem(BOOT, '1'); } catch (er) { /* blocked */ } });
+  } catch (e) { /* no sessionStorage */ }
   const noop = () => {};
   const stub = { on: false, code: '', init: noop, frame: noop, quality: noop, mark: noop, event: noop, flush: noop };
   window.mcPerf = stub;
@@ -76,6 +90,7 @@
       const p = probe || {}, g = p.gpu || {};
       return {
         k: 'load', engine: engine(), town: (Q.get('town') || Q.get('pkg') || '').slice(0, 40) || null, pack: Q.has('pack') || Q.has('story'),
+        oom: !!window.mcOOM, lite: !!window.mcLite,
         ttfb: nav ? Math.round(nav.responseStart) : null, marks: load.marks, phases: load.phases, outcome: load.outcome,
         errors: load.errors, rejections: load.rejections, lost: load.lost, stalls: allStalls, stallSecs: Math.round(allStallSecs * 10) / 10,
         browser: p.browser, bver: p.bver, os: p.os, phone: !!p.phone, cores: p.cores, mem: p.mem, screen: p.screen, view: p.view, dpr: p.dpr,

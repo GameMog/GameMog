@@ -24,6 +24,7 @@
 //   stats()              counts, bytes, queue, loads, evictions, the slowest load (ms)
 //   dispose()            every tile unloaded
 // A tile: { key, ix, iz, lod, bounds: { minX, maxX, minZ, maxZ }, bytes, layers, ring, lastWanted }.
+import { budget as memBudget } from '../mem.js';
 export const LODS = ['far', 'mid', 'near'];
 const rank = (lod) => LODS.indexOf(lod);
 
@@ -32,7 +33,8 @@ export function createTileManager(source, opts = {}) {
   // ring radii in tiles (Chebyshev: a square of side 2r + 1 round the player's tile)
   const rings = { near: 1, mid: 2, far: 4, ...(opts.rings || {}) };
   // the LRU's budget: tiles and bytes kept in memory, rings included (a ring always wins over the budget)
-  const budget = { tiles: 160, bytes: 96e6, ...(opts.budget || {}) };
+  // (29 Nov, phone memory: 40 MB on a phone or a tab back from being killed, wagmi/mem.js; 96 MB elsewhere)
+  const budget = { tiles: 160, bytes: memBudget(40e6, 96e6), ...(opts.budget || {}) };
   const concurrency = Math.max(1, opts.concurrency || 2);
   const now = opts.now || (() => (globalThis.performance ? performance.now() : Date.now()));
   const tiles = new Map(); // gridKey -> tile

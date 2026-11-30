@@ -309,6 +309,9 @@ function makeRoadsideMaskTexture() {
   tex.generateMipmaps = false;
   tex.flipY = false;
   tex.needsUpdate = true;
+  // (29 Nov, phone memory: this copy of the mask is the GPU's only (gameplay reads DATA.groundMask.mask, the compiled
+  // one), so its bytes are let go once uploaded)
+  tex.onUpdate = () => { tex.onUpdate = null; if (tex.image) tex.image.data = null; };
   return (roadsideTexture = tex);
 }
 

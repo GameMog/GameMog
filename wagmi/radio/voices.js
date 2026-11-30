@@ -13,15 +13,37 @@
 // lines) has no recording: shown, it is spoken by the browser's speechSynthesis in the character's voice from the pack
 // ({ pitch, rate, prefer }, an English voice picked once per speaker), ducking the music as a recording does. It never
 // goes through the phone or video filters (it is not in the Web Audio graph). Mog City's own pack never gets here.
-import { S as story } from '../story/index.js'; import { fetchRetry } from '../net.js';
+import { S as story } from '../story/index.js'; import { fetchRetry } from '../net.js'; import { budget } from '../mem.js';
 
 export async function createVoice(W, out) {
   const key = (speaker, text) => `${String(speaker).toLowerCase()}|${String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}`;
   let man = { lines: [] };
-  try { const r = await fetchRetry('assets/voice/manifest.json', { cache: 'no-cache' }); if (r.ok) man = await r.json(); } catch {}
+  // (a story world, ?pack=: its own clips only (clip() below); Mog City's own lines are never fetched or decoded there)
+  const PACKED = (() => { try { return new URLSearchParams(location.search).has('pack'); } catch { return false; } })();
+  if (!PACKED) try { const r = await fetchRetry('assets/voice/manifest.json', { cache: 'no-cache' }); if (r.ok) man = await r.json(); } catch {}
   const byKey = new Map(man.lines.map((l) => [key(l.speaker, l.text), l]));
   const fxOf = {}; // a speaker's call sound, set at run time (else the manifest's)
   const bufs = new Map();
+  // (29 Nov, phone memory: the decoded lines are an LRU, ~24 MB on a phone and 96 MB elsewhere (wagmi/mem.js): every line
+  // decoded and kept was ~610 MB in a story world. bufs' order is the recency (a line asked for, played or decoded ahead
+  // goes to the end); past the budget the oldest decoded lines are let go, never one sounding now or still loading. A line
+  // let go is decoded again when it is next wanted, and lines are decoded AHEAD of the one playing (AHEAD, in the order
+  // they are listed: a world's lines are in its story's order), so a line is ready when its subtitle comes up)
+  const BUDGET = budget(24e6, 96e6), AHEAD = budget(8, 24);
+  const sizes = new Map(); let held = 0;
+  const order = [];
+  function touch(id) { const p = bufs.get(id); if (p) { bufs.delete(id); bufs.set(id, p); } }
+  function trim() {
+    if (held <= BUDGET) return;
+    const busy = new Set(); for (const p of live) busy.add(p.l.id); if (shown) busy.add(shown.id);
+    for (const id of bufs.keys()) {
+      if (held <= BUDGET) break;
+      if (!sizes.has(id) || busy.has(id)) continue;
+      held -= sizes.get(id); sizes.delete(id); bufs.delete(id);
+      const l = byId.get(id); if (l) l.again = true;
+    }
+  }
+  const byId = new Map();
   let ctx = null, bus = null, ana = null, data = null;
   function graph() {
     if (ctx) return true;
@@ -33,15 +55,27 @@ export async function createVoice(W, out) {
   function load(l) {
     if (!bufs.has(l.id)) {
       if (!graph()) return Promise.reject(new Error('no audio'));
-      bufs.set(l.id, fetchRetry(l.file).then((r) => { if (!r.ok) throw new Error(l.file); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch((e) => { bufs.delete(l.id); throw e; }));
-    }
+      byId.set(l.id, l);
+      const p = fetchRetry(l.file).then((r) => { if (!r.ok) throw new Error(l.file); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b))
+        .then((buf) => { if (bufs.get(l.id) === p) { const n = buf.length * buf.numberOfChannels * 4; sizes.set(l.id, n); held += n; trim(); } return buf; })
+        .catch((e) => { if (bufs.get(l.id) === p) bufs.delete(l.id); throw e; });
+      bufs.set(l.id, p);
+    } else touch(l.id);
     return bufs.get(l.id);
+  }
+  // (the lines after this one, decoded ahead a few at a time)
+  function ahead(l) {
+    const i = order.indexOf(l); if (i < 0) return;
+    const next = order.slice(i + 1, i + 1 + AHEAD);
+    let k = 0; const step = () => { const batch = next.slice(k, k + 2); k += 2; if (batch.length) Promise.allSettled(batch.map(load)).then(() => setTimeout(step, 30)); };
+    step();
   }
   // (the lines decoded ahead, a few at a time, once there is sound: the opening's first)
   let warmed = false;
   function warm() {
     if (warmed || !graph()) return; warmed = true;
-    const list = [...man.lines].sort((a, b) => (a.scene === 'intro' ? 0 : 1) - (b.scene === 'intro' ? 0 : 1));
+    // (the first lines only, the opening's first: the rest are decoded ahead as the story plays, ahead())
+    const list = order.slice(0, AHEAD);
     // (the loading meter's voices stage: the lines decoded of the lines to do, window.mcLoad; the opening's first)
     const ml = globalThis.mcLoad && !globalThis.mcLoad.ended ? globalThis.mcLoad : null; if (ml && list.length) ml.expect('voices');
     let i = 0; const step = () => { const batch = list.slice(i, i + 4); i += 4; if (ml) ml.count('voices', Math.min(i - 4, list.length), list.length); if (!batch.length) return; Promise.allSettled(batch.map(load)).then(() => setTimeout(step, 30)); };
@@ -84,13 +118,14 @@ export async function createVoice(W, out) {
   function play(l, cue = null) {
     if (!graph()) return;
     warm();
-    const asked = ctx.currentTime;
+    const asked = ctx.currentTime, again = !bufs.has(l.id) && !!l.again;
     load(l).then((buf) => {
       // (still the line on screen; started late by however long the load took, so it keeps to the picture)
       if (shown !== l) return;
       const over = !!(cue && (cue.overlap || cue.cut));
       const left = cur ? cur.end - ctx.currentTime : 0, wait = !over && left > 0 && left <= HOLD ? left + 0.04 : 0;
-      const late = wait ? 0 : Math.max(0, ctx.currentTime - asked); if (late > buf.duration - 0.2) return;
+      // (a line let go by the LRU and decoded again starts from its top, not late by the decode)
+      const late = wait || again ? 0 : Math.max(0, ctx.currentTime - asked); if (late > buf.duration - 0.2) return;
       if (cue?.overlap) { /* the line before plays on under this one */ } else if (cue?.cut) V.stop(0.12); else if (!wait) V.stop(0.05);
       if (!l.dur) l.dur = buf.duration; // (a world's clip: its length known once decoded, wagmi/storyrun)
       const src = ctx.createBufferSource(); src.buffer = buf;
@@ -116,7 +151,8 @@ export async function createVoice(W, out) {
       const me = (cur = { src, g, l, end: ctx.currentTime + wait + secs, how: cue?.how || null });
       live.add(me);
       V.log.push({ id: l.id, at: +(performance.now() / 1000).toFixed(3), late: +late.toFixed(3), wait: +wait.toFixed(3), intro: W.intro?.t != null ? +W.intro.t.toFixed(2) : null, ...(cue?.how ? { how: cue.how } : {}), ...(muted ? { muted: true } : {}) }); if (V.log.length > 60) V.log.shift();
-      src.onended = () => { live.delete(me); if (cur === me) cur = null; };
+      src.onended = () => { live.delete(me); if (cur === me) cur = null; trim(); };
+      ahead(l);
       if (out.via() === 'mixer') W.audio.duck('music', 0.6, wait + secs + 0.2); else W.radio?.duck?.(0.3, wait + secs + 0.2);
       // (a story world's line dips the effects and the street under it: a creature's roar, a fight's hits, the car's
       // engine or the traffic never bury the words. 14 Nov: the street was left at full level under the cast's lines,
@@ -233,11 +269,15 @@ export async function createVoice(W, out) {
     clip(speaker, text, file, { dur = 0, fx = null } = {}) {
       const k = key(speaker, text); if (!file || (byKey.has(k) && !byKey.get(k).pack)) return false;
       const l = { id: 'pack:' + k, speaker, text, file, dur, fx, pack: true };
-      byKey.set(k, l); man.lines.push(l);
+      byKey.set(k, l); man.lines.push(l); order.push(l);
       return true;
     },
     warm,
+    // (the decoded lines kept: their count and bytes, against the budget)
+    mem: () => ({ lines: sizes.size, bytes: held, budget: BUDGET }),
   };
+  // (Mog City's own lines, in the order they come: the opening's first)
+  for (const l of [...man.lines].sort((a, b) => (a.scene === 'intro' ? 0 : 1) - (b.scene === 'intro' ? 0 : 1))) order.push(l);
   // (decoding needs the sound up: the first key or click after the gate)
   const kick = () => { if (out.ctx()) warm(); };
   for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, kick, { passive: true });

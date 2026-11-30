@@ -15,7 +15,7 @@
 //   figure: { name, root, head(v) (their eyes' world point), heading, at(x, z, h), dispose() }
 // At most MAX bodies are kept (the oldest let go past it: geometry and textures disposed).
 import * as THREE from 'three/webgpu';
-import { loadGLB } from '../glb.js';
+import { loadGLB, releaseGLB } from '../glb.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { createFace, dropFace } from '../face.js';
 import { relaxArms } from '../combat/suitarms.js';
@@ -43,7 +43,7 @@ const SUIT_CLIP = { idle: 'suitIdle', talk: 'suitIdle', phone: 'suitIdle', walk:
 const F0 = { 'mogcity/dan': 110, 'mogcity/jane': 205, 'mogcity/mrbig': 95, 'mogcity/gears': 92, 'mogcity/fiona': 230 };
 
 export function createCast(W, world) {
-  const def = world.def, live = new Map(), order = [], doubles = new Map(), pins = new Map(), building = new Map();
+  const def = world.def, live = new Map(), order = [], doubles = new Map(), pins = new Map(), building = new Map(), bodyUrls = new Map();
   const touch = (name) => { const i = order.indexOf(name); if (i >= 0 && i < order.length - 1) { order.splice(i, 1); order.push(name); } };
   const scene = W.app.scene, cm = W.app.controllerManager;
   let danClips = null;
@@ -173,10 +173,15 @@ export function createCast(W, world) {
     const fk = c.face && typeof c.face === 'object' ? c.face : {}, num = (v, a, b, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
     try { face = createFace(W, { speaker: name, inner, bones, head: true, open: num(fk.open, 0.2, 0.7, 0.45), smile: num(fk.smile, 0, 0.4, 0), stern: fk.stern === true }); } catch (err) { console.warn('[storyrun] face', name, err.message); }
     scene.add(root);
+    bodyUrls.set(name, url);
     const f = figureOf(name, root, mixer, bones, own, face, () => {
       scene.remove(root);
       if (face) try { dropFace(W, face); } catch {}
       inner.traverse((o) => { if (o.isMesh) { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { for (const k of Object.keys(m)) if (m[k]?.isTexture) m[k].dispose(); m.dispose?.(); } } });
+      // (29 Nov, phone memory: a forged body's parsed file let go with it, when no one else standing wears it; Mog City's
+      // own people (the fights' Suits, Jane, Mr. Big) stay cached, the game itself uses them)
+      if (bodyUrls.get(name) === url) bodyUrls.delete(name);
+      if (!nat && ![...bodyUrls.values()].includes(url)) releaseGLB(url);
     });
     // (its clips by name, Dan's under its own: a fight's puppet (runner.js STEPS.fight) crossfades them itself)
     f.clip = clip;

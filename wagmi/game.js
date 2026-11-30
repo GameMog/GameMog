@@ -1619,6 +1619,8 @@ let last = performance.now();
 })();
 WAGMI.ready = true;
 console.log('[wagmi] Dan and the car are in');
+// (the lite profile, a phone: the static city's geometry let go on the CPU once the GPU has it, wagmi/mem.js)
+importRetry(() => import('./mem.js')).then((m) => m.sweepStaticGeometry(() => WAGMI.world?.app?.scene, () => WAGMI.world?.app?.renderer)).catch(() => {});
 // the cold open's music (wagmi/trailer.js) asked for from here, alongside the rest of the game, not once the intro is in:
 // on a first visit it is the last thing the trailer waits for. The intro takes it (intro.js: WAGMI.trailerEarly; null
 // where there is no trailer: ?trailer=0, ?nointro, ?nogate, a mission switch)

@@ -266,6 +266,9 @@ function buildElevated(scene, network) {
     const m = new THREE.Mesh(g, tieMat); m.receiveShadow = true;
     m.userData.cx = c.cx; m.userData.cz = c.cz; group.add(m); meshes.push(m); tris += c.tie.length / 9;
   }
+  // (29 Nov, phone memory: the chunks' number lists let go once in the meshes: kept in this scope by onRoad's closure,
+  // they were ~260 MB of the page's JS heap in a town with an elevated line)
+  chunks.clear();
   // the light pools under the bents: additive discs on the street, slatted by the ties, only at night
   let poolMesh = null;
   if (pools.length) {

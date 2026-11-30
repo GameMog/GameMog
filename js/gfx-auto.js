@@ -436,5 +436,5 @@
   // a short code for this browser tab's session, for a friend to read out ("my code is 7F3K"): wagmi/perf.js's session
   const sessionCode = () => { try { return (window.mcPerf && window.mcPerf.code) || ''; } catch (e) { return ''; } };
 
-  window.mcGfx = { probe, pick, classify, adapt, setChoice, resetLearned, learn, store, sessionCode, ORDER, DOWN, UP, CPU_SLOW_MS, STALL_RUN_S };
+  window.mcGfx = { probe, isPhone, pick, classify, adapt, setChoice, resetLearned, learn, store, sessionCode, ORDER, DOWN, UP, CPU_SLOW_MS, STALL_RUN_S };
 })();
