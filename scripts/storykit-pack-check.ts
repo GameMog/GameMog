@@ -11,7 +11,7 @@ import { showcaseProblems, SHOWCASE_ID, SHOWCASE_RECORD } from './storykit-showc
 import { jhProblems, jhGate, jhBodyProblems, JH_RECORD, JH_DIR, BODIES, BODY_SOURCES, JH_CREDIT } from './storykit-showcase-jensen.ts';
 import { mrGate, mrProblems, mrPacingProblems, PREMIUM, MR_RECORD, MR_LEG_MAX } from './storykit-showcase-mandi.ts';
 import { gateHometown } from '../storykit/hometown/hometown-gate.ts';
-import { gatePack, toRunnerPack, lineHash, type GateResult } from '../storykit/pack/gate.ts';
+import { gatePack, toRunnerPack, lineHash, isLicensed, type GateResult } from '../storykit/pack/gate.ts';
 import { PLACES, CAM_POINTS, HOTEL_WEEK_SF } from '../storykit/pack/cities.ts';
 import { SCHEMA, SHOWCASE, SHOWCASE_PACKS, MOGCITY_STUBS, HERO_CARS, HERO_CAR_IDS, SET_ROOMS } from '../storykit/pack/schema.mjs';
 import { voiceStatus, saveVoiceClip, readManifest } from '../storykit/pack/voice-store.mjs';
@@ -276,6 +276,19 @@ export function runStoryPackChecks(ok: Ok) {
     ok(`a Mog of a showcase (${SHOWCASE_PACKS[0]}) is held to the showcase's limits, not a Create's (${mog.acts.flatMap((a: any) => a.missions).length} missions pass)`, r.ok, r.problems.slice(0, 3).join(' | '));
     const deeper = { ...long('pt-mog-2'), parent: 'pt-mog' }, r2 = gatePack(deeper, { parent: r.pack, showcaseLine: true }), r3 = gatePack(deeper, { parent: r.pack });
     ok('a Mog of that Mog keeps them when the store traced its line to the showcase (showcaseLine), and only then', r2.ok && !r3.ok && r3.problems.some((x) => /the limit is 6|at most 9/.test(x)), [...r2.problems, ...r3.problems].slice(0, 3).join(' | ')); }
+  // 19. licensed names (the owner, 30 Nov): only an owner-published showcase may name real brands, with his attestation
+  { const LIC = { names: ['Waymo', 'PlayStation'], attestation: 'The owner confirmed in writing that this world may name these brands.', by: 'owner', date: '2026-11-30' };
+    const sc = gatePack({ ...long(SHOWCASE_PACKS[0]), licensed: LIC }, { showcase: true });
+    ok('a showcase may carry `licensed` (names and the owner\'s attestation)', sc.ok, sc.problems.slice(0, 3).join(' | '));
+    const cr = gatePack(onMc((p) => { p.licensed = LIC; }));
+    ok('a Create is refused `licensed`: real brands stay refused by default', !cr.ok && cr.problems.some((x) => /^licensed: real names are licensed only/.test(x)), cr.problems.join(' | '));
+    const parent = gatePack(long(SHOWCASE_PACKS[0]), { showcase: true }).pack!;
+    const mg = gatePack({ ...long('pt-mog'), parent: SHOWCASE_PACKS[0], licensed: LIC }, { parent });
+    ok('a Mog of a showcase is refused `licensed`', !mg.ok && mg.problems.some((x) => /^licensed:/.test(x)), mg.problems.join(' | '));
+    const weak = gatePack({ ...long(SHOWCASE_PACKS[0]), licensed: { ...LIC, attestation: 'yes' } }, { showcase: true });
+    const notOwner = gatePack({ ...long(SHOWCASE_PACKS[0]), licensed: { ...LIC, by: 'creator' } }, { showcase: true });
+    ok('a licence needs the owner\'s written attestation (by: owner)', !weak.ok && !notOwner.ok, [...weak.problems, ...notOwner.problems].slice(0, 2).join(' | '));
+    ok('isLicensed reads whole words of the licensed names, any case', isLicensed('waymo', LIC) && isLicensed('PLAYSTATION', LIC) && !isLicensed('reddit', LIC) && !isLicensed('way', LIC)); }
   { const r = gatePack({ ...play(), id: SHOWCASE_PACKS[0] });
     ok(`no Create may take a showcase's id (${SHOWCASE_PACKS[0]})`, !r.ok && r.problems.some((x) => /id of one of GameMog's own worlds/.test(x)), r.problems.join(' | ')); }
   { const users = ['lib', 'app'].flatMap((d) => readdirSync(d, { recursive: true }).map(String).filter((f) => /\.(ts|tsx|mjs|js)$/.test(f)).map((f) => `${d}/${f}`)).filter((f) => /showcase\s*:/.test(R(f)));

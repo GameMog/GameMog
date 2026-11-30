@@ -3,12 +3,13 @@
  "id": "hotel-week",
  "title": "Hotel Week",
  "kicker": "SAN FRANCISCO",
- "tagline": "He waited 13 years to play the game. He spent a week living it.",
+ "tagline": "He waited 13 years to play GTA. He spent a week living it.",
  "credits": {
   "lines": [
    "Every person, company and officer in this story is invented. The task force, the security contractor and every business are fictional.",
    "Jake is a stylised original model, made with the permission of the man who inspired him.",
-   "Driftline, the Halcyon and the game are fictional. San Francisco is real."
+   "GTA VI, PlayStation, Waymo and the Clift Royal Sonesta are named with permission. No GTA VI gameplay, footage or artwork is shown.",
+   "The story and its events are fiction. San Francisco is real."
   ],
   "cast": [
    {
@@ -3086,7 +3087,7 @@
    "sheet": {
     "id": "ocampo",
     "name": "Ocampo",
-    "role": "Mr. Ocampo, the Halcyon's night clerk",
+    "role": "Mr. Ocampo, the Clift's night clerk",
     "logline": "Asks Room 1412 how long now, every night.",
     "identity": {
      "age": 63,
@@ -3305,7 +3306,7 @@
    "id": "driftline",
    "color": "#E8F1F5",
    "voiceOnly": true,
-   "name": "Driftline",
+   "name": "Waymo",
    "role": "the robotaxi's voice",
    "voice": {
     "id": "driftline-v1",
@@ -3727,7 +3728,7 @@
         },
         {
          "id": "console",
-         "label": "the console",
+         "label": "the PlayStation",
          "say": {
           "who": "jake",
           "text": "Hi. Don't be nervous. Neither of us has done this before.",
@@ -3821,11 +3822,11 @@
         },
         {
          "who": "dana",
-         "text": "Did you unpack the console before your clothes?"
+         "text": "Did you unpack the PlayStation before your clothes?"
         },
         {
          "who": "jake",
-         "text": "The console doesn't wrinkle."
+         "text": "The PlayStation doesn't wrinkle."
         },
         {
          "who": "dana",
@@ -3896,7 +3897,7 @@
        "prompt": "Dana's list",
        "options": [
         {
-         "text": "Book a robotaxi to Reyes Market"
+         "text": "Book a Waymo to Reyes Market"
         },
         {
          "text": "Text her a thumbs-up, then book it"
@@ -3916,7 +3917,7 @@
         "@civiccenter"
        ],
        "closure": "@powell",
-       "voice": "Driftline",
+       "voice": "Waymo",
        "view": "window",
        "hazards": true,
        "talk": [
@@ -9687,7 +9688,7 @@
         "@vn_broadway",
         "@powell"
        ],
-       "voice": "Driftline",
+       "voice": "Waymo",
        "view": "cabin",
        "app": {
         "destination": [
@@ -11315,10 +11316,10 @@
            },
            {
             "id": "console",
-            "label": "the console",
+            "label": "the PS5",
             "say": {
              "who": "jake",
-             "text": "Nobody searches a console."
+             "text": "Nobody searches a PlayStation."
             },
             "need": true
            }
@@ -12051,7 +12052,7 @@
          },
          "fov": 38,
          "say": "junie",
-         "line": "He booked a hotel for a week to play the game. Four million people saw it. It's my lock screen."
+         "line": "He booked a hotel for a week to play GTA. Four million people saw it. It's my lock screen."
         },
         {
          "cam": {
@@ -14674,7 +14675,7 @@
         "@halcyon"
        ],
        "radius": 14,
-       "objective": "**Drive** to the Halcyon",
+       "objective": "**Drive** to the Clift",
        "bonus": 0,
        "during": [
         {
@@ -14967,7 +14968,7 @@
       {
        "type": "actEnd",
        "title": "HOTEL WEEK",
-       "heading": "He waited 13 years to play the game. He spent a week living it.",
+       "heading": "He waited 13 years to play GTA. He spent a week living it.",
        "story": [
         "Doug is in custody. Price was detained at his own signing. Victor reopens on Saturday, and his book is in evidence.",
         "The case will run for years. The countdown reached zero with Jake in Room 1412, laughing."
@@ -14995,5 +14996,19 @@
     }
    ]
   }
- ]
+ ],
+ "licensed": {
+  "names": [
+   "GTA VI",
+   "GTA",
+   "PlayStation",
+   "PS5",
+   "Waymo",
+   "Clift Royal Sonesta",
+   "Clift"
+  ],
+  "attestation": "The owner confirmed in writing on 30 Nov 2026 that Hotel Week has permission to name GTA VI, Waymo, the Clift Royal Sonesta and PlayStation. No GTA VI gameplay, footage or artwork and no real logo is shown; Reddit is not named.",
+  "by": "owner",
+  "date": "2026-11-30"
+ }
 }

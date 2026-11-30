@@ -67,6 +67,13 @@
  *      boost only on a sports car; so every mission on it is one that car can do. In a hometown, Mog City draws it as
  *      the town fleet's realistic model (toRunnerPack: fleetCar). Left out, the story's own car as before.
  *
+ *  19. licensed names (the owner, 30 Nov, for Hotel Week): a world names no real company, brand or product by default (the
+ *      builder's names check, lib/storykit-build.ts; a showcase's own script). `licensed` lists the real names one world
+ *      may say, with the owner's written attestation (who granted it and when, `by: 'owner'`, `date`): only a showcase
+ *      gated as one (GameMog's own world, SHOWCASE_PACKS, published by the owner from the repo) may carry it. A Create, a
+ *      Mog (of a showcase too), the store and the builder are refused it, so the default stays: real brands refused.
+ *      isLicensed(word, licensed) tells a showcase's brand check which real names the pack may say.
+ *
  * toRunnerPack(pack) turns a passed pack into the runner's pack format (storykit: 1, with its engine): what the store
  * seals as a world and Mog City's runner plays (Mog City wagmi/storyrun/pack.js).
  */
@@ -250,6 +257,30 @@ export function frameworkProblems(pack: PackV2, parent: PackV2): string[] {
   return out;
 }
 
+/** Rule 19: the pack's `licensed` (the real names it may say, attested by the owner): only on an owner-published showcase. */
+export function licensedProblems(lic: Json, o: { showcase: boolean }): string[] {
+  if (lic == null) return [];
+  if (!o.showcase) return ["licensed: real names are licensed only in GameMog's own showcase worlds, published by the owner; a Create or a Mog names no real company, brand or product (give each an original name)."];
+  const out: string[] = [];
+  const att = typeof lic.attestation === 'string' ? lic.attestation.trim() : '';
+  if (att.length < 40) out.push("licensed.attestation: the owner's written attestation is required (what was granted, for which names, and when).");
+  if (lic.by !== 'owner') out.push('licensed.by: only the owner attests a licence ("owner").');
+  const seen = new Set<string>();
+  for (const n of Array.isArray(lic.names) ? lic.names : []) {
+    const k = String(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!k) out.push(`licensed.names: "${n}" is not a name.`);
+    else if (seen.has(k)) out.push(`licensed.names: "${n}" is listed twice.`);
+    seen.add(k);
+  }
+  return out;
+}
+/** Whether a real brand's word, found in a pack's text, is one of the pack's licensed names (a whole word of one, any case). */
+export function isLicensed(word: string, lic: Json): boolean {
+  const w = ' ' + String(word).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  if (!w.trim()) return false;
+  return (Array.isArray(lic?.names) ? lic.names : []).some((n: unknown) => (' ' + String(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ').includes(w));
+}
+
 /**
  * The gate. `parent` is the pack a Mog remixes (its base and framework must be kept). `own`: Mog City's own story as a
  * world (storykit/packs/mog-city.json), whose title is Mog City's; only the repo's own checks pass it.
@@ -269,6 +300,8 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
   // a Mog of a showcase (its parent is one, or the store traced its parents back to one) keeps the showcase's limits
   const show = !!opts.showcase || !!opts.showcaseLine || (!!opts.parent && SHOWCASE_PACKS.includes(opts.parent.id));
   const maxBytes = show ? SHOWCASE.bytes : LIMIT_BYTES;
+  // 19. licensed names: only an owner-published showcase may carry them (the default refuses real brands); said first
+  for (const p of licensedProblems((input as Json).licensed, { showcase: !!opts.showcase && !opts.parent && !opts.showcaseLine })) refuse(p);
   if (bytes > maxBytes) { refuse(`The pack is ${bytes} bytes; the limit is ${maxBytes}.`); return done(null); }
   // a likeness field anywhere, even one the schema would only call unknown, gets its own refusal
   scanKeys(input, '', (at, k, o) => {

@@ -1,14 +1,14 @@
 // Hotel Week: writes storykit/packs/hotel-week.json (Story Kit v2, a showcase on Mog City's San Francisco, sf-mogcity-1)
 // from the screenplay (script/: every spoken line, written once) and the campaign (campaign.mjs: the clock, the light,
 // objectives and state). Fourteen missions and seven nights in three acts; the nights are missions of their own (N1..N7)
-// so each has its countdown, its ritual and its checkpoint. Every person, business and brand in it is invented or a
-// fictional substitute (HotelWeek/SUBSTITUTIONS.md). Run from the GameMog checkout:
+// so each has its countdown, its ritual and its checkpoint. Every person and business in it is invented; every brand is a
+// real name the owner licensed in writing (the pack's `licensed`; HotelWeek/SUBSTITUTIONS.md). Run from the GameMog checkout:
 //   node storykit/showcase/hotel-week/sheets.mjs     # writes sheets/
 //   node storykit/showcase/hotel-week/gen.mjs        # writes the pack
 //   node --import ./scripts/ts-resolve.mjs scripts/storykit-showcase-hotel.ts --gate
 // Jake's body is a private premium asset (made with his real-life counterpart's consent), never in this repo.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { byId, spoken } from './script/index.mjs';
+import { byId, spoken, words, LICENSED } from './script/index.mjs';
 import { UNITS, LIGHTS, FAVORS, WEEK } from './campaign.mjs';
 import { VOICES } from './sheets.mjs';
 
@@ -50,7 +50,7 @@ const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victo
   park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
   rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman' };
 const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
-  driftline: ['Driftline', "the robotaxi's voice"] };
+  driftline: [words('{WAYMO}'), "the robotaxi's voice"] };
 const cast = [
   ...Object.keys(ANCHOR).map((id) => ({ id, color: COLOR[id], anchor: ANCHOR[id], sheet: sheet(id), voice: VOICES[id], speech: SPEECH[id] })),
   ...Object.entries(HEARD).map(([id, [name, role]]) => ({ id, color: COLOR[id], voiceOnly: true, name, role, voice: VOICES[id], speech: SPEECH[id] })),
@@ -252,7 +252,8 @@ const mission = (id, o) => {
 {
   const u = unit('M01'); CUR = u;
   const room = byId('M01.room'), roomLines = lines('M01.room');
-  const LABELS = ['the laptop', 'the television', 'the console', 'the controller', 'the watch', 'the USB stick', 'the reservation', 'the door sign', 'the window', 'the suitcase', 'the countdown'];
+  const LABELS = ['the laptop', 'the television', words('the {PS}'), 'the controller', 'the watch', 'the USB stick', 'the reservation', 'the door sign', 'the window', 'the suitcase', 'the countdown'];
+  const ITEM_IDS = ['laptop', 'television', 'console', 'controller', 'watch', 'usb-stick', 'reservation', 'door-sign', 'window', 'suitcase', 'countdown'];
   if (roomLines.length !== LABELS.length) throw new Error(`M01.room has ${roomLines.length} lines, ${LABELS.length} things`);
   mission('M01', { start: '@halcyon', stakes: 'Seven nights, one game, thirteen years of waiting. And an errand.', passLine: 'The robotaxi waits at the kerb with its hazards on.',
     steps: [
@@ -264,10 +265,10 @@ const mission = (id, o) => {
         lines: lines('M01.call').map((l) => ({ who: l.who === HERO ? P : l.who, line: l.text, ...(l.how && l.how !== 'muted' ? { how: l.how } : {}), ...(l.muted ? { muted: true } : {}), ...(l.pre ? { pre: l.pre } : {}) }))
           .flatMap((l, i) => (i === 2 ? [l, { do: 'unmute', who: 'priya' }] : [l])) },
       clock('16:40', 'afternoon', 0),
-      { type: 'explore', interior: 'hotel-room', objective: '**Look round** the room', items: roomLines.map((l, i) => ({ id: LABELS[i].replace(/^the /, '').replace(/ /g, '-').toLowerCase(), label: LABELS[i], say: { who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}) }, need: ['the countdown', 'the window'].includes(LABELS[i]) })) },
+      { type: 'explore', interior: 'hotel-room', objective: '**Look round** the room', items: roomLines.map((l, i) => ({ id: ITEM_IDS[i], label: LABELS[i], say: { who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}) }, need: ['the countdown', 'the window'].includes(LABELS[i]) })) },
       callStep('M01.dana', 'dana', { pickup: true }),
-      { type: 'choice', prompt: "Dana's list", options: [{ text: 'Book a robotaxi to Reyes Market' }, { text: 'Text her a thumbs-up, then book it' }], default: 0, timeout: 12 },
-      { type: 'robotaxi', id: 'ride1', from: '@halcyon', to: '@reyes-market', via: ['@unionsquare', '@chinatown', '@civiccenter'], closure: '@powell', voice: 'Driftline', view: 'window',
+      { type: 'choice', prompt: "Dana's list", options: [{ text: words('Book a {WAYMO} to Reyes Market') }, { text: 'Text her a thumbs-up, then book it' }], default: 0, timeout: 12 },
+      { type: 'robotaxi', id: 'ride1', from: '@halcyon', to: '@reyes-market', via: ['@unionsquare', '@chinatown', '@civiccenter'], closure: '@powell', voice: words('{WAYMO}'), view: 'window',
         hazards: true, talk: TALK(lines('M01.ride')), objective: '**Ride** through the city to Reyes Market', checkpoint: true,
         during: [{ type: 'feed', at: 40, title: 'Thirteen years. Do not disturb.', views: '4.1M', comments: FEED_LEGEND, every: 1.2 },
           { type: 'dm', at: 70, name: 'Marcus', text: 'Priya says the number didn\'t move. It was always that number.', secs: 5 },
@@ -468,7 +469,7 @@ const mission = (id, o) => {
       ...setScene('door', 'M08.door', { interior: 'glass-house', people: [HERO, 'mercer'] }),
       { type: 'fight', enemies: ['mercer'], arena: '@glass-house', win: 'survive', timer: 25, rules: 'lesson', hp: 100, objective: '**Survive** Mercer', why: 'Mercer caught him at the door.', sting: 'hit' },
       clock('21:08', 'blue-hour', 0),
-      { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@halcyon', via: ['@vn_broadway', '@powell'], voice: 'Driftline', view: 'cabin',
+      { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@halcyon', via: ['@vn_broadway', '@powell'], voice: words('{WAYMO}'), view: 'cabin',
         app: { destination: [{ label: '495 Geary', to: '@halcyon' }, { label: 'Reyes Market', to: '@reyes-market' }, { label: 'City Hall', to: '@city-hall' }],
           addStop: [{ label: 'Union Square', at: '@unionsquare', secs: 4 }], reroute: [{ label: 'Over the hill', via: ['@nobhill'] }, { label: 'Down Van Ness', via: ['@vanness'] }],
           pullOver: true, lock: true, hazards: true },
@@ -551,7 +552,7 @@ const mission = (id, o) => {
       ...setScene('bus', 'N5.ritual', { interior: 'night-bus', people: [HERO], from: 0, to: 1 }),
       ritual(u, 'countdown', {
         lobby: setScene('lobby5', 'N5.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 1, to: 2 }),
-        room: [{ type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: 'the console', say: R[2], need: true }] }],
+        room: [{ type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: words('the {PS5}'), say: R[2], need: true }] }],
         countdown: [{ type: 'countdown', at: '43:00:00', glance: 6 }],
         call: [callStep('N5.ritual', 'dana', { from: 3, pickup: true })],
         window: [clock('05:20', 'dawn', 30)] }, { caller: 'dana' }),
@@ -673,7 +674,7 @@ const mission = (id, o) => {
       { type: 'drive', to: '@jake-house', radius: 10, objective: '**Double back** home' },
       ...setScene('counter', 'M14.counter', { interior: 'kitchen', people: [HERO, 'dana'] }),
       clock('23:20', 'clear-night', 0),
-      { type: 'drive', to: ['@reyes-market', '@city-hall', '@emb_mission', '@halcyon'], radius: 14, objective: '**Drive** to the Halcyon', bonus: 0,
+      { type: 'drive', to: ['@reyes-market', '@city-hall', '@emb_mission', '@halcyon'], radius: 14, objective: words('**Drive** to {CLIFT}'), bonus: 0,
         during: [{ type: 'voicemail', at: 30, who: 'victor', text: DL[0].text, secs: 6 }, { type: 'dm', at: 70, from: 'park', text: "Statement typed. It's five lines long.", secs: 6 }] },
     ] });
   void D;
@@ -695,7 +696,7 @@ const mission = (id, o) => {
         { cam: { rel: HERO, right: 0.2, up: 0.05, fwd: 1.0 }, look: { rel: HERO }, fov: 30, dur: 1.2, caption: '00:00:01' },
         { cam: { rel: HERO, right: -0.3, up: 0.05, fwd: 1.1 }, look: { rel: HERO }, fov: 30, dur: 6, warm: true },
       ] },
-      { type: 'actEnd', title: 'HOTEL WEEK', heading: 'He waited 13 years to play the game. He spent a week living it.',
+      { type: 'actEnd', title: 'HOTEL WEEK', heading: words('He waited 13 years to play {GTA}. He spent a week living it.'),
         story: ['Doug is in custody. Price was detained at his own signing. Victor reopens on Saturday, and his book is in evidence.', 'The case will run for years. The countdown reached zero with Jake in Room 1412, laughing.'],
         stats: [{ label: 'Nights', value: '7' }, { label: 'Favors filmed', value: String(FAVORS.length) }, { label: 'Made it with', value: '4 minutes' }, { label: 'Waited', value: '13 years' }] },
     ] });
@@ -719,11 +720,12 @@ order.forEach((id, i) => { if (order[i + 1]) M[id].next = order[i + 1]; });
 const clean = (v) => (Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)])) : v);
 
 const pack = clean({
-  storykit: 2, id: 'hotel-week', title: 'Hotel Week', kicker: 'SAN FRANCISCO', tagline: 'He waited 13 years to play the game. He spent a week living it.',
+  storykit: 2, id: 'hotel-week', title: 'Hotel Week', kicker: 'SAN FRANCISCO', tagline: words('He waited 13 years to play {GTA}. He spent a week living it.'),
   credits: { lines: [
     'Every person, company and officer in this story is invented. The task force, the security contractor and every business are fictional.',
     'Jake is a stylised original model, made with the permission of the man who inspired him.',
-    'Driftline, the Halcyon and the game are fictional. San Francisco is real.',
+    'GTA VI, PlayStation, Waymo and the Clift Royal Sonesta are named with permission. No GTA VI gameplay, footage or artwork is shown.',
+    'The story and its events are fiction. San Francisco is real.',
   ], cast: [
     { name: 'Jake', role: 'Hotel Guy' }, { name: 'Dana', role: 'his wife' }, { name: 'Officer Doug', role: 'a friend of the city' },
     { name: 'Victor Reyes', role: 'Reyes Market' }, { name: 'Inspector Elena Park', role: 'investigator' }, { name: 'Officer Mateo Ruiz', role: 'a young officer' },
@@ -739,6 +741,7 @@ const pack = clean({
   hud: { calm: true, meters: ['doug', 'dana', 'park', 'ruiz'].map((id) => ({ id, label: id.toUpperCase(), kind: 'hidden', start: id === 'dana' ? 5 : 0, min: -20, max: 20 })) },
   cine: { drift: 'push', room: true },
   places, cast, vehicles, acts,
+  licensed: LICENSED,
 });
 writeFileSync(OUT, JSON.stringify(pack, null, 1) + '\n');
 console.log('wrote', OUT, JSON.stringify(pack).length, 'bytes,', order.length, 'missions');

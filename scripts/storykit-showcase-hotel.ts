@@ -14,7 +14,7 @@
  * pack, no real brand in it, and the continuity ledger. --lines writes the casting sheet: every spoken line, by speaker.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gatePack } from '../storykit/pack/gate.ts';
+import { gatePack, isLicensed } from '../storykit/pack/gate.ts';
 import { PLACES } from '../storykit/pack/cities.ts';
 // @ts-ignore (plain ES modules)
 import { UNITS, FAVORS, problems as campaignProblems } from '../storykit/showcase/hotel-week/campaign.mjs';
@@ -25,8 +25,12 @@ import { ledgerProblems } from '../storykit/showcase/hotel-week/ledger.mjs';
 
 export const HW_ID = 'hotel-week';
 export const HW_PACK = `storykit/packs/${HW_ID}.json`;
-/** Real brands the build never names (HotelWeek/SUBSTITUTIONS.md): whole words, any case. */
-export const BRANDS = /\b(gta|grand theft|waymo|clift|sonesta|playstation|ps5|ps4|reddit|sfpd|nypd)\b/i;
+/**
+ * Real brands, refused by default (HotelWeek/SUBSTITUTIONS.md): whole words, any case. The pack may say only those its
+ * `licensed` names cover (the owner's written attestation, 30 Nov: GTA VI, PlayStation, Waymo, the Clift Royal Sonesta;
+ * gate.ts rule 19); Reddit, the city's real police and every other brand stay refused.
+ */
+export const BRANDS = /\b(gta|grand theft|waymo|clift|sonesta|playstation|ps5|ps4|reddit|sfpd|nypd)\b/gi;
 
 type Json = any;
 const missionsOf = (p: Json): Json[] => (p.acts || []).flatMap((a: Json) => a.missions || []);
@@ -65,9 +69,11 @@ export function hwProblems(pack: Json): string[] {
   // every spoken line of the screenplay is in the pack
   const text = JSON.stringify(pack);
   for (const sc of SCENES as Json[]) for (const l of spoken(sc)) if (!text.includes(JSON.stringify(l.text).slice(1, -1))) out.push(`${sc.id}: "${l.text.slice(0, 50)}" is not in the pack`);
-  // no real brand anywhere in what the build shows or says
-  const walk = (v: Json, at: string) => { if (typeof v === 'string') { const m = BRANDS.exec(v); if (m) out.push(`${at}: names "${m[0]}" (a real brand; the build uses its substitute)`); } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${at}.${k}`); };
-  walk(pack, 'pack');
+  // no real brand anywhere in what the build shows or says, but the names the owner licensed (`licensed`, kept out of the walk)
+  const lic = pack.licensed;
+  const walk = (v: Json, at: string) => { if (typeof v === 'string') { for (const m of v.matchAll(BRANDS)) if (!isLicensed(m[0], lic)) out.push(`${at}: names "${m[0]}" (a real brand the pack is not licensed to name; the build uses its substitute)`); } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${at}.${k}`); };
+  const { licensed: _licensed, ...rest } = pack;
+  walk(rest, 'pack');
   return out;
 }
 

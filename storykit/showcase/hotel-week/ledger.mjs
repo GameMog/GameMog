@@ -22,7 +22,7 @@ export const LEDGER = [
   { what: '"Send it to me. You lose things" makes Dana\'s copy the only one left', plant: ['M06.video', 'Because you lose things. Send it.'], payoff: ['M09.dana', "He didn't wipe mine."], also: [['M12.dana', 'Park has everything: the video']] },
   { what: '"Congratulations, Dad" as a threat becomes "Enjoy your game, Dad" as a gift', plant: ['N3.ritual', 'Congratulations, Dad.'], payoff: ['N7.ritual', 'Enjoy your game, Dad.'] },
   { what: '"I\'m explaining how this looks" becomes "Now it looks"', plant: ['N3.ritual', "I'm explaining how this looks."], payoff: ['M09.doug', 'Now it looks.'] },
-  { what: 'The USB drive in the console holds the bridge recording', plant: ['M01.room', 'The spare drive in the back'], payoff: ['N5.ritual', 'He copies the recording from his phone to the USB drive'], end: ['N6.ritual', 'hands it through the door'] },
+  { what: 'The USB drive in the {PS5} holds the bridge recording', plant: ['M01.room', 'The spare drive in the back'], payoff: ['N5.ritual', 'He copies the recording from his phone to the USB drive'], end: ['N6.ritual', 'hands it through the door'] },
   { what: '"He drew" becomes "I\'m not saying it again"', plant: ['M10.bridge', 'He drew.'], payoff: ['M11.rain', "I'm not saying it again."] },
   { what: 'Jake never pays for the vegetables, and Victor "wrote it down"', plant: ['M02.towel', 'presses it down hard'], payoff: ['M13.victor', 'I wrote it down.'], end: ['M14.drive', 'You still owe me for the vegetables'] },
   { what: 'Fame frames Jake on Day Five and saves him on Day Six', plant: ['M09.news', 'Hotel Guy is now at the center'], payoff: ['M11.booth', "That's Hotel Guy"] },

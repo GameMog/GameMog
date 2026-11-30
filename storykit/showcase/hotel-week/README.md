@@ -24,9 +24,11 @@ node storykit/showcase/hotel-week/narrative.mjs --canon <canon.json> --out <NARR
 
 ## The rules this pack keeps
 
-- **Brands.** Real brands are never written here. The screenplay writes a token (`{WAYMO}`, `{CLIFT}`, `{GTA}` ...), the build
-  says the fictional substitute (`script/dsl.mjs` `BUILD_WORDS`: Driftline, the Halcyon, the game, the console), and the gate
-  script refuses any real brand in the pack.
+- **Brands.** The screenplay writes a token (`{WAYMO}`, `{CLIFT}`, `{GTA}` ...) and the build says `script/dsl.mjs`
+  `BUILD_WORDS`. The owner confirmed in writing (30 Nov) that Hotel Week may name GTA VI, PlayStation, Waymo and the Clift
+  Royal Sonesta: the pack lists them in `licensed` (`LICENSED`: the names and the owner's attestation), which the gate accepts
+  only on an owner-published showcase (`storykit/pack/gate.ts` rule 19). The gate script refuses every other real brand in
+  the pack, Reddit included (the build says "the internet"). No GTA VI gameplay, footage or artwork and no real logo is shown.
 - **One clock.** The countdown is the hours to midnight at the end of Day Seven; every mission and night starts with its
   countdown, and `time` steps move the clock on (the sky follows it: Mog City's campaign clock, HotelWeek/CONTRACT.md).
 - **The passenger seat.** Jake rides all week (`robotaxi`, `ridealong`) and drives only when Doug tells him to (Missions 03

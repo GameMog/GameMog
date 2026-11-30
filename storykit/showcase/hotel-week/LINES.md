@@ -20,8 +20,8 @@
 | 14 | `M01.s1.q14` | Marcus | Go. Get out of here. If the building catches fire we'll email. |
 | 15 | `M01.s1.q15` | Jake | If the building catches fire, put it on mute. |
 | 16 | `M01.s4.l0` | Jake | Room fourteen-twelve. Gaming suite. |
-| 17 | `M01.s4.l1` | Dana | Did you unpack the console before your clothes? |
-| 18 | `M01.s4.l2` | Jake | The console doesn't wrinkle. |
+| 17 | `M01.s4.l1` | Dana | Did you unpack the PlayStation before your clothes? |
+| 18 | `M01.s4.l2` | Jake | The PlayStation doesn't wrinkle. |
 | 19 | `M01.s4.l3` | Dana | My mother sent me your post. Half the comments say you're a legend. The other half say you're cheating on me. |
 | 20 | `M01.s4.l4` | Jake | Thirteen years, Dana. |
 | 21 | `M01.s4.l5` | Dana | I know. I was there for nine of them. You get your week. But I sat through every launch, every board meeting and every "five more minutes." |
@@ -73,7 +73,7 @@
 | 67 | `M02.s11.c2` | Jake | I have groceries. My wife is waiting on... |
 | 68 | `M02.s11.c3` | Doug | Broccoli. Peppers. Avocados. We'll get you home before those avocados go bad. |
 | 69 | `M02.s11.c4` | Jake | Okay. Ten minutes. |
-| 70 | `M02.s11.c5` | Driftline | Your trip has ended. Thank you for riding. |
+| 70 | `M02.s11.c5` | Waymo | Your trip has ended. Thank you for riding. |
 | 71 | `M02.s14.c1` | Doug | We have a witness. |
 | 72 | `M02.s14.c2` | Mercer | Doug, I didn't, he grabbed my... |
 | 73 | `M02.s14.c3` | Doug | Not on the phone, Ray. Sit there. Don't move the car. |
@@ -365,7 +365,7 @@
 | 359 | `M11.s14.c2` | Auntie | I've seen his face. I'm trying to forget it. |
 | 360 | `M11.s14.c3` | Junie | No, look. That's him. That's Hotel Guy. "Thirteen years. Do not disturb." That's the dude from the internet! |
 | 361 | `M11.s14.c4` | Sal | Who? |
-| 362 | `M11.s14.c5` | Junie | He booked a hotel for a week to play the game. Four million people saw it. It's my lock screen. |
+| 362 | `M11.s14.c5` | Junie | He booked a hotel for a week to play GTA. Four million people saw it. It's my lock screen. |
 | 363 | `M11.s14.c6` | Auntie | Is that true? |
 | 364 | `M11.s14.c7` | Jake | It's one room. Not the whole hotel. |
 | 365 | `M11.s14.c8` | Junie | Say it. Say the thing. |
@@ -436,7 +436,7 @@
 | 430 | `M13.s15.c7` | Jake | How many of these things does the city have? |
 | 431 | `M13.s15.c8` | Ruiz | The robot cars? Hundreds. Why? |
 | 432 | `M13.s15.c9` | Jake | Because they all stop exactly where you tell them. And then they wait. |
-| 433 | `M13.s15.c10` | Driftline | I will wait here with my hazard lights on. |
+| 433 | `M13.s15.c10` | Waymo | I will wait here with my hazard lights on. |
 | 434 | `M13.s15.c11` | Ruiz | What are they going to do? |
 | 435 | `M13.s16.c0` | Jake | Nothing. Very patiently. |
 | 436 | `M13.s20.c1` | Ruiz | Sir. I can't go in with you. A cop walks in there before the warrant, and Price's lawyers own everything we find. |

@@ -312,8 +312,8 @@
   "blood-draw": "blood drawn and logged at 09:51 at the clinic on Post Street (M09)",
   "hotel-camera": "the hotel camera: Jake sober at 17:00 and in Doug's car at 17:02 on Day Four (named by Park, M09)",
   "port-permit": "Rosa's detail: a port parking permit on the gray van's windshield (M09)",
-  "bridge-recording": "Jake's phone recording of the shooting under the bridge (M10), copied to the USB drive in the console (N5)",
-  "usb-drive": "the spare USB drive in the back of the console (M01): holds the bridge recording (N5), handed to Ruiz (N6)",
+  "bridge-recording": "Jake's phone recording of the shooting under the bridge (M10), copied to the USB drive in the PS5 (N5)",
+  "usb-drive": "the spare USB drive in the back of the PS5 (M01): holds the bridge recording (N5), handed to Ruiz (N6)",
   "watch-recording": "the open call on Jake's watch to Park's recorder: Doug's last ride (M11)",
   "ruiz-testimony": "Ruiz's testimony (M11 onward)",
   "robotaxi-footage": "the robotaxi company's warrant return: outside Reyes Market (Doug's car around the corner, eleven minutes early) and under the bridge (M13)",
@@ -1801,7 +1801,7 @@
     },
     {
      "id": "usb",
-     "text": "Copy the recording to the drive in the console"
+     "text": "Copy the recording to the drive in the PS5"
     },
     {
      "id": "call",

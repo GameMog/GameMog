@@ -185,7 +185,7 @@ export const SHEETS = [
     posture: { stance: 'upright', pace: 'steady', gestures: 'one finger on the table', idle: 'arms', walk: 'walk' },
     personality: { traits: ['clear', 'firm'], speech: 'clear and firm' },
     voiceSheet: { description: 'a clear firm mezzo', pitch: 'mid', rate: 'steady' } }),
-  person({ id: 'ocampo', name: 'Ocampo', role: "Mr. Ocampo, the Halcyon's night clerk", logline: 'Asks Room 1412 how long now, every night.',
+  person({ id: 'ocampo', name: 'Ocampo', role: "Mr. Ocampo, the Clift's night clerk", logline: 'Asks Room 1412 how long now, every night.',
     age: 63, body: 'male', height: 166, build: M('small', 'average', 'average'), blend: { african: 0.0, asian: 1.0, european: 0.0 },
     skin: { tone: 'light-medium', undertone: 'warm', makeup: 'none', lipTint: 'natural' }, face: { eyeBags: 'light', mouth: { corners: 'up' } },
     hair: { style: 'side-part', color: 'grey' },

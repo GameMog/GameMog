@@ -608,6 +608,10 @@ export const SCHEMA = {
     // first mission's start; season: the light's season (June: the sun sets at 8:35 p.m.)
     clock: O({ unlock: S(12, { pattern: '^D[1-8] [0-2][0-9]:[0-5][0-9]$' }), start: S(9, { pattern: '^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$' }),
       rate: N(0, 120, { description: 'game minutes a real second while a mission plays (0.25 when left out; 0 holds it)' }), sunrise: S(5), sunset: S(5) }, ['unlock', 'start'], { description: 'the launch countdown and the clock the sky follows (Mog City storyrun clock)' }),
+    licensed: O({ names: A(S(40, { minLength: 2 }), 12, 1, { uniqueItems: true, description: "each real name as the world says it ('GTA VI', 'Waymo')" }),
+      attestation: S(400, { minLength: 40, description: "the owner's written attestation: what was granted, for which names, and when" }),
+      by: E(['owner']), date: S(10, { pattern: '^20[0-9]{2}-[01][0-9]-[0-3][0-9]$' }) }, ['names', 'attestation', 'by', 'date'],
+      { description: "the real companies, brands and products this world may name, attested in writing by the owner. Only GameMog's own showcase worlds, gated as one, may carry it (gate.ts rule 19): a Create or a Mog is refused it, and names no real brand" }),
     horse: O({ name: S(24, { pattern: "^[A-Z][A-Za-z' .-]{0,23}$", description: "the horse's name, on the HUD and in the words ('Dusty')" }) }, ['name'],
       { description: "the hero's horse, saddled alongside the hero's car (a hometown story on Mog City's engine, in horse country: a ranch, a farm, a rodeo town): the mount, ride and dismount steps ride him. Never a vehicle" }),
     heroCar: E(HERO_CAR_IDS, { description: "the player's car as the creator picked it on Create (left out: the story's own). The hero's ride (ride, or the first vehicle) is then a vehicle sheet of that kind of car (gate.ts), and in a hometown Mog City draws it as the town fleet's realistic model of that name" }),

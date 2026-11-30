@@ -296,7 +296,7 @@ DOUG*: So what does a Hotel Guy do when he's not in a hotel?
 JAKE*: Artificial intelligence. I build companies that build software that... it's easier if I say robots.
 DOUG*: Robots. Like the cars with nobody in them.
 JAKE*: Like those.
-> A Driftline crossover sits at the light beside them, empty, dome turning. Doug looks at it the way he would look at a man in a hoodie.
+> A {WAYMO} sits at the light beside them, empty, dome turning. Doug looks at it the way he would look at a man in a hoodie.
 DOUG*: You can automate a car. You can't automate judgment.
 JAKE*: Depends who's doing the judging.
 DOUG*: (laughing) Okay. Okay, Hotel Guy. I'm going to enjoy you.

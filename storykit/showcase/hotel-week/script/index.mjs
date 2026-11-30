@@ -2,4 +2,4 @@
 import './act1.mjs';
 import './act2.mjs';
 import './act3.mjs';
-export { SCENES, byId, spoken, words, buildText, BUILD_WORDS, SPEAKERS, DELIVERY } from './dsl.mjs';
+export { SCENES, byId, spoken, words, buildText, BUILD_WORDS, LICENSED, SPEAKERS, DELIVERY } from './dsl.mjs';

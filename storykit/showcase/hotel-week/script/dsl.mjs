@@ -18,14 +18,24 @@
 //   + text                 the same speaker goes on: one utterance, a separate subtitle (a pack line is 200 characters)
 //   text ||| build text    the build says it differently (a verb the gate reads as a ride's: towed; a bike word in a car)
 //   (words)                inside a line: how it is said or what is done; kept in the narrative, cut from the build's subtitle
-// Brand tokens ({GTA6}, {GTA}, {CLIFT}, {Clift}, {WAYMO}, {PS}, {PS5}, {REDDIT}): the build's fictional substitutes
-// (HotelWeek/SUBSTITUTIONS.md); the narrative renderer reads the canonical words from a private file outside this repo.
+// Brand tokens ({GTA6}, {GTA}, {CLIFT}, {Clift}, {WAYMO}, {PS}, {PS5}, {REDDIT}): the build's words for the real names
+// (HotelWeek/SUBSTITUTIONS.md). The owner confirmed in writing on 30 Nov that the game may name GTA VI, Waymo, the Clift
+// Royal Sonesta and PlayStation (LICENSED, the pack's `licensed` field, which only an owner-published showcase may carry);
+// Reddit is never named: the build says "the internet". The narrative renderer reads the canonical words from a private
+// file outside this repo (only Reddit differs now).
 
 export const DELIVERY = ['warm', 'tease', 'deadpan', 'urgent', 'angry', 'shout', 'scared', 'hushed', 'hesitant', 'sad', 'smug'];
 
 export const BUILD_WORDS = {
-  GTA6: 'the game', GTA: 'the game', CLIFT: 'the Halcyon', Clift: 'Halcyon', WAYMO: 'Driftline', PS: 'console', PS5: 'console',
+  GTA6: 'GTA VI', GTA: 'GTA', CLIFT: 'the Clift', Clift: 'Clift', WAYMO: 'Waymo', PS: 'PlayStation', PS5: 'PS5',
   REDDIT: 'the internet',
+};
+
+/** The real names the build says, attested by the owner (the pack's `licensed`; storykit/pack/gate.ts rule 19). */
+export const LICENSED = {
+  names: ['GTA VI', 'GTA', 'PlayStation', 'PS5', 'Waymo', 'Clift Royal Sonesta', 'Clift'],
+  attestation: 'The owner confirmed in writing on 30 Nov 2026 that Hotel Week has permission to name GTA VI, Waymo, the Clift Royal Sonesta and PlayStation. No GTA VI gameplay, footage or artwork and no real logo is shown; Reddit is not named.',
+  by: 'owner', date: '2026-11-30',
 };
 
 export const SPEAKERS = {
