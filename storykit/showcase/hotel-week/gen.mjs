@@ -116,17 +116,33 @@ const STATE = { 'N3.ritual': { bar: 'low' }, 'M09.news': { water: true, note: tr
   'M02.towel': { after: true }, 'M02.doug': { after: true }, 'M02.favor1': { after: true }, 'M13.falls': { bill: true }, 'M06.dinner': { dinner: true, ultrasound: false },
   'M06.video': { dinner: true, ultrasound: false }, 'M14.home': { ultrasound: 'fridge' }, 'M14.counter': { ultrasound: 'fridge', groceries: true }, 'M13.victor': { victor: true },
   'N6.ritual': { chair: true }, 'N4.ritual': { mussed: true } };
+// where people stand in the places crew's rooms (their marks, rooms-hw.js: [x, z] from the room's middle), and how
+const STAND = {
+  'hotel-lobby': { ocampo: { at: [4.3, 1.6], face: 'jake' }, jake: { at: [2.9, 1.6], face: 'ocampo' }, doug: { at: [-3.6, -0.85], pose: 'leanBar', face: 'jake' } },
+  'reyes-market': { victor: { at: [2.9, -1.4] }, jake: { at: [-0.15, -2.0] }, mercer: { at: [1.7, -1.4] }, kessler: { at: [1.2, 1.6] }, doug: { at: [1.6, -0.6] } },
+  'noodle-counter': { hoang: { at: [-1.2, 0.6] }, doug: { at: [-0.05, -0.55], pose: 'sit' }, jake: { at: [-0.05, 0.3], pose: 'sit' } },
+  'jake-kitchen': { dana: { at: [-0.2, -0.05], pose: 'sit' }, jake: { at: [0.8, 1.25], pose: 'sit' } },
+  'hospital-room': { victor: { at: [-0.6, -0.3], pose: 'sit' }, jake: { at: [0.95, 0.4], pose: 'sit' } },
+  bakery: { park: { at: [-0.6, -2.9], pose: 'sit' }, jake: { at: [-0.6, -1.7], pose: 'sit' } },
+  'city-hall-rotunda': { price: { at: [0, -1.6] }, rosa: { at: [-1.4, -1.2] }, advocate: { at: [1.4, -1.2] }, doug: { at: [6.6, -2.0] }, mercer: { at: [7.4, -2.0] },
+    jake: { at: [-1.0, 7.2] }, park: { at: [-0.1, 3.0] } },
+  'body-shop-booth': { jake: { at: [0, -0.6], pose: 'kneel' }, doug: { at: [0, 2.2] } },
+};
 function setOf(interior, light, people, sid) {
   const others = people.filter((p) => p !== HERO);
   const room = ROOMS[interior] || OLDER[interior] || interior;
   const def = { room, light: setLight(light), people: [] };
   if (OLDER[interior]) def.interior = interior;
+  if (people.includes(HERO)) def.people.push({ who: HERO, at: [0, 1.2], face: others[0] || 0, pose: 'idle', look: others[0] || 'lens' });
+  others.forEach((p, i) => def.people.push({ who: p, at: [Math.round(((i - (others.length - 1) / 2) * 1.5) * 10) / 10, -0.6], face: people.includes(HERO) ? HERO : 0, pose: 'talk' }));
   const sc = sid ? byId(sid) : null;
   if (sc && CUR) { def.time = sc.clock; def.day = dayAt(CUR, sc.clock); if (CUR.weather === 'rain') def.weather = 'rain'; else if (CUR.weather === 'mist') def.weather = 'fog'; }
   if (HOTEL.has(interior) && CUR) def.night = CUR.kind === 'night' ? Number(CUR.id.slice(1)) : Math.max(1, CUR.day - 1);
   if (sc && STATE[sc.id]) Object.assign(def, STATE[sc.id]);
-  if (people.includes(HERO)) def.people.push({ who: HERO, at: [0, 1.2], face: others[0] || 0, pose: 'idle', look: others[0] || 'lens' });
-  others.forEach((p, i) => def.people.push({ who: p, at: [Math.round(((i - (others.length - 1) / 2) * 1.5) * 10) / 10, -0.6], face: people.includes(HERO) ? HERO : 0, pose: 'talk' }));
+  // (on the room's marks where the places crew gave them: the counter, the stools, the kitchen table, the lectern)
+  for (const p of def.people) { const m = STAND[room]?.[p.who]; if (m) { p.at = m.at; if (m.pose) p.pose = m.pose; if (m.face && people.includes(m.face)) p.face = m.face; } }
+  // (in the rotunda the hearing's Jake is at the back and Park's is on the aisle: two people, one mark each)
+  if (room === 'city-hall-rotunda' && people.includes('park')) { const j = def.people.find((p) => p.who === HERO); if (j) j.at = [0.8, 3.0]; }
   if (room === 'stage') def.house = 'calm';
   return def;
 }

@@ -100,8 +100,8 @@
      {
       "who": "hoang",
       "at": [
-       -0.7,
-       -0.6
+       -1.2,
+       0.6
       ],
       "face": 0,
       "pose": "talk"
@@ -109,11 +109,11 @@
      {
       "who": "doug",
       "at": [
-       0.8,
-       -0.6
+       -0.05,
+       -0.55
       ],
       "face": 0,
-      "pose": "talk"
+      "pose": "sit"
      }
     ]
    },
@@ -140,11 +140,11 @@
      {
       "who": "dana",
       "at": [
-       0,
-       -0.6
+       -0.2,
+       -0.05
       ],
       "face": 0,
-      "pose": "talk"
+      "pose": "sit"
      }
     ]
    }
@@ -4072,8 +4072,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "victor",
           "pose": "idle",
@@ -4082,8 +4082,8 @@
          {
           "who": "victor",
           "at": [
-           0,
-           -0.6
+           2.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4203,8 +4203,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "victor",
           "pose": "idle",
@@ -4213,8 +4213,8 @@
          {
           "who": "victor",
           "at": [
-           -1.5,
-           -0.6
+           2.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4222,8 +4222,8 @@
          {
           "who": "mercer",
           "at": [
-           0,
-           -0.6
+           1.7,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4231,8 +4231,8 @@
          {
           "who": "kessler",
           "at": [
-           1.5,
-           -0.6
+           1.2,
+           1.6
           ],
           "face": "jake",
           "pose": "talk"
@@ -4365,8 +4365,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "victor",
           "pose": "idle",
@@ -4375,8 +4375,8 @@
          {
           "who": "victor",
           "at": [
-           0,
-           -0.6
+           2.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4498,8 +4498,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "doug",
           "pose": "idle",
@@ -4508,7 +4508,7 @@
          {
           "who": "doug",
           "at": [
-           -0.7,
+           1.6,
            -0.6
           ],
           "face": "jake",
@@ -4517,8 +4517,8 @@
          {
           "who": "victor",
           "at": [
-           0.8,
-           -0.6
+           2.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4709,8 +4709,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "doug",
           "pose": "idle",
@@ -4719,7 +4719,7 @@
          {
           "who": "doug",
           "at": [
-           -0.7,
+           1.6,
            -0.6
           ],
           "face": "jake",
@@ -4728,8 +4728,8 @@
          {
           "who": "victor",
           "at": [
-           0.8,
-           -0.6
+           2.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -4773,8 +4773,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.15,
+           -2
           ],
           "face": "doug",
           "pose": "idle",
@@ -4783,7 +4783,7 @@
          {
           "who": "doug",
           "at": [
-           0,
+           1.6,
            -0.6
           ],
           "face": "jake",
@@ -5460,8 +5460,8 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
              "face": "ocampo",
              "pose": "idle",
@@ -5470,8 +5470,8 @@
             {
              "who": "ocampo",
              "at": [
-              0,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
@@ -5744,27 +5744,27 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.05,
+           0.3
           ],
           "face": "doug",
-          "pose": "idle",
+          "pose": "sit",
           "look": "doug"
          },
          {
           "who": "doug",
           "at": [
-           -0.7,
-           -0.6
+           -0.05,
+           -0.55
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          },
          {
           "who": "hoang",
           "at": [
-           0.8,
-           -0.6
+           -1.2,
+           0.6
           ],
           "face": "jake",
           "pose": "talk"
@@ -6792,8 +6792,8 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
              "face": "ocampo",
              "pose": "idle",
@@ -6802,8 +6802,8 @@
             {
              "who": "ocampo",
              "at": [
-              0,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
@@ -7095,21 +7095,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.95,
+           0.4
           ],
           "face": "victor",
-          "pose": "idle",
+          "pose": "sit",
           "look": "victor"
          },
          {
           "who": "victor",
           "at": [
-           0,
-           -0.6
+           -0.6,
+           -0.3
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "08:30",
@@ -7296,21 +7296,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.95,
+           0.4
           ],
           "face": "victor",
-          "pose": "idle",
+          "pose": "sit",
           "look": "victor"
          },
          {
           "who": "victor",
           "at": [
-           0,
-           -0.6
+           -0.6,
+           -0.3
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "08:30",
@@ -7400,8 +7400,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -1,
+           7.2
           ],
           "face": "rosa",
           "pose": "idle",
@@ -7410,8 +7410,8 @@
          {
           "who": "rosa",
           "at": [
-           -3,
-           -0.6
+           -1.4,
+           -1.2
           ],
           "face": "jake",
           "pose": "talk"
@@ -7419,8 +7419,8 @@
          {
           "who": "advocate",
           "at": [
-           -1.5,
-           -0.6
+           1.4,
+           -1.2
           ],
           "face": "jake",
           "pose": "talk"
@@ -7429,7 +7429,7 @@
           "who": "price",
           "at": [
            0,
-           -0.6
+           -1.6
           ],
           "face": "jake",
           "pose": "talk"
@@ -7437,8 +7437,8 @@
          {
           "who": "doug",
           "at": [
-           1.5,
-           -0.6
+           6.6,
+           -2
           ],
           "face": "jake",
           "pose": "talk"
@@ -7446,8 +7446,8 @@
          {
           "who": "mercer",
           "at": [
-           3,
-           -0.6
+           7.4,
+           -2
           ],
           "face": "jake",
           "pose": "talk"
@@ -7581,8 +7581,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           3
           ],
           "face": "park",
           "pose": "idle",
@@ -7591,8 +7591,8 @@
          {
           "who": "park",
           "at": [
-           -0.7,
-           -0.6
+           -0.1,
+           3
           ],
           "face": "jake",
           "pose": "talk"
@@ -7600,8 +7600,8 @@
          {
           "who": "doug",
           "at": [
-           0.8,
-           -0.6
+           6.6,
+           -2
           ],
           "face": "jake",
           "pose": "talk"
@@ -7789,21 +7789,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           1.25
           ],
           "face": "dana",
-          "pose": "idle",
+          "pose": "sit",
           "look": "dana"
          },
          {
           "who": "dana",
           "at": [
-           0,
-           -0.6
+           -0.2,
+           -0.05
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "19:10",
@@ -7991,21 +7991,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           1.25
           ],
           "face": "dana",
-          "pose": "idle",
+          "pose": "sit",
           "look": "dana"
          },
          {
           "who": "dana",
           "at": [
-           0,
-           -0.6
+           -0.2,
+           -0.05
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "19:10",
@@ -8131,21 +8131,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           1.25
           ],
           "face": "dana",
-          "pose": "idle",
+          "pose": "sit",
           "look": "dana"
          },
          {
           "who": "dana",
           "at": [
-           0,
-           -0.6
+           -0.2,
+           -0.05
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "19:50",
@@ -8382,27 +8382,27 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
-             "face": "doug",
+             "face": "ocampo",
              "pose": "idle",
              "look": "doug"
             },
             {
              "who": "doug",
              "at": [
-              -0.7,
-              -0.6
+              -3.6,
+              -0.85
              ],
              "face": "jake",
-             "pose": "talk"
+             "pose": "leanBar"
             },
             {
              "who": "ocampo",
              "at": [
-              0.8,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
@@ -8593,27 +8593,27 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
-             "face": "doug",
+             "face": "ocampo",
              "pose": "idle",
              "look": "doug"
             },
             {
              "who": "doug",
              "at": [
-              -0.7,
-              -0.6
+              -3.6,
+              -0.85
              ],
              "face": "jake",
-             "pose": "talk"
+             "pose": "leanBar"
             },
             {
              "who": "ocampo",
              "at": [
-              0.8,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
@@ -8789,21 +8789,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.6,
+           -1.7
           ],
           "face": "park",
-          "pose": "idle",
+          "pose": "sit",
           "look": "park"
          },
          {
           "who": "park",
           "at": [
-           0,
-           -0.6
+           -0.6,
+           -2.9
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "10:00",
@@ -8990,21 +8990,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           -0.6,
+           -1.7
           ],
           "face": "park",
-          "pose": "idle",
+          "pose": "sit",
           "look": "park"
          },
          {
           "who": "park",
           "at": [
-           0,
-           -0.6
+           -0.6,
+           -2.9
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "10:00",
@@ -9792,8 +9792,8 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           2.9,
+           1.6
           ],
           "face": "ocampo",
           "pose": "idle",
@@ -9802,8 +9802,8 @@
          {
           "who": "ocampo",
           "at": [
-           0,
-           -0.6
+           4.3,
+           1.6
           ],
           "face": "jake",
           "pose": "talk"
@@ -11131,8 +11131,8 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
              "face": "ocampo",
              "pose": "idle",
@@ -11141,8 +11141,8 @@
             {
              "who": "ocampo",
              "at": [
-              0,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
@@ -11694,17 +11694,17 @@
           "who": "jake",
           "at": [
            0,
-           1.2
+           -0.6
           ],
           "face": "doug",
-          "pose": "idle",
+          "pose": "kneel",
           "look": "doug"
          },
          {
           "who": "doug",
           "at": [
-           -2.2,
-           -0.6
+           0,
+           2.2
           ],
           "face": "jake",
           "pose": "talk"
@@ -11809,10 +11809,10 @@
           "who": "jake",
           "at": [
            0,
-           1.2
+           -0.6
           ],
           "face": "junie",
-          "pose": "idle",
+          "pose": "kneel",
           "look": "junie"
          },
          {
@@ -12029,10 +12029,10 @@
           "who": "jake",
           "at": [
            0,
-           1.2
+           -0.6
           ],
           "face": "junie",
-          "pose": "idle",
+          "pose": "kneel",
           "look": "junie"
          },
          {
@@ -13013,8 +13013,8 @@
          {
           "who": "hoang",
           "at": [
-           -0.7,
-           -0.6
+           -1.2,
+           0.6
           ],
           "face": 0,
           "pose": "talk"
@@ -13022,11 +13022,11 @@
          {
           "who": "doug",
           "at": [
-           0.8,
-           -0.6
+           -0.05,
+           -0.55
           ],
           "face": 0,
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "11:00",
@@ -13691,21 +13691,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           1.25
           ],
           "face": "dana",
-          "pose": "idle",
+          "pose": "sit",
           "look": "dana"
          },
          {
           "who": "dana",
           "at": [
-           0,
-           -0.6
+           -0.2,
+           -0.05
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "23:00",
@@ -13858,21 +13858,21 @@
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.8,
+           1.25
           ],
           "face": "dana",
-          "pose": "idle",
+          "pose": "sit",
           "look": "dana"
          },
          {
           "who": "dana",
           "at": [
-           0,
-           -0.6
+           -0.2,
+           -0.05
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          }
         ],
         "time": "23:12",
@@ -14028,8 +14028,8 @@
             {
              "who": "jake",
              "at": [
-              0,
-              1.2
+              2.9,
+              1.6
              ],
              "face": "ocampo",
              "pose": "idle",
@@ -14038,8 +14038,8 @@
             {
              "who": "ocampo",
              "at": [
-              0,
-              -0.6
+              4.3,
+              1.6
              ],
              "face": "jake",
              "pose": "talk"
