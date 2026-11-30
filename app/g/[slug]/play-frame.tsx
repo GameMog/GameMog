@@ -356,6 +356,35 @@ export function PlayFrame({ slug, gameId, poster, src: base0 = `/g/${slug}/play`
       try { const u = new URL(location.href); u.searchParams.delete('play'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch {}
     } else setTap(true);
   }, [dare, live]);
+  // A story world on a device with no element full screen (an iPhone, 29 Nov): its Play, or the poster's tap, makes the
+  // frame take the screen itself (app/globals.css .g-pseudo, inside the safe areas), the page under it held still, with
+  // a Close back to the page. A computer's Play still takes the frame full screen (startPlay), and nothing here runs.
+  useEffect(() => {
+    if (!episode || dare) return;
+    const onPlay = () => { if (!canFullscreen(box.current)) setPseudo(true); };
+    addEventListener('gamemog:play', onPlay);
+    return () => removeEventListener('gamemog:play', onPlay);
+  }, [episode, dare]);
+  const storyPseudo = episode && !dare && pseudo;
+  useEffect(() => {
+    if (!storyPseudo) return;
+    const html = document.documentElement;
+    html.classList.add('g-pseudo-on');
+    // (the frame is the screen now: the game hears its own resize, and the keyboard and focus go to it)
+    ref.current?.focus();
+    return () => html.classList.remove('g-pseudo-on');
+  }, [storyPseudo]);
+  // (the frame's messages: Mog City saying the page ran out of memory and reloaded, for the phone note, ./desk-only.tsx)
+  useEffect(() => {
+    if (!episode) return;
+    const on = (e: MessageEvent) => {
+      if (!ref.current || e.source !== ref.current.contentWindow || e.origin !== mc) return;
+      const d = e.data;
+      if (d && d.source === 'gamemog' && d.type === 'oom') { try { sessionStorage.setItem(OOM_KEY, '1'); } catch { /* not kept */ } dispatchEvent(new CustomEvent('gamemog:oom')); }
+    };
+    addEventListener('message', on);
+    return () => removeEventListener('message', on);
+  }, [episode, mc]);
   const over = fs || pseudo || frameH >= 400;
   // (a phone's small frame: the result is a sheet just under it, brought into view)
   useEffect(() => { if (outcome && !over) sheet.current?.scrollIntoView({ block: 'nearest' }); }, [outcome, over]);
@@ -392,7 +421,7 @@ export function PlayFrame({ slug, gameId, poster, src: base0 = `/g/${slug}/play`
           the way Roblox shows a thumbnail before its video. A grey box here
           was the first thing every game page showed. */}
       {held && <KartDiagCard slug={slug} switches={diag.switches} onStart={() => setHeld(false)} />}
-      <div id="play" ref={box} className={dare ? `gframe gl-fill${pseudo ? ' gl-pseudo' : ''}` : 'gframe'}>
+      <div id="play" ref={box} className={dare ? `gframe gl-fill${pseudo ? ' gl-pseudo' : ''}` : `gframe${storyPseudo ? ' g-pseudo' : ''}`}>
         {src !== null && !held && <iframe
           ref={ref}
           src={src}
@@ -418,6 +447,11 @@ export function PlayFrame({ slug, gameId, poster, src: base0 = `/g/${slug}/play`
         {dare && tap && !outcome && <DareStart view={dare} onPlay={startPlay} />}
         {over && answer}
         {pseudo && (ended || outcome) && <DareExit onExit={() => setPseudo(false)} />}
+        {storyPseudo && (
+          <button type="button" className="g-close" onClick={() => { setPseudo(false); requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'center' })); }} aria-label="Close the game and return to the page" title="Close">
+            <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        )}
       </div>
       {!over && answer && <div ref={sheet}>{answer}</div>}
       {diag.switches.length > 0 && <p className="t-meta dim" style={{ marginTop: 6 }}>Diagnostics on: {diag.switches.join(', ')}. <a href={`/g/${slug}?kdiag=info`}>Device info</a></p>}
@@ -494,16 +528,21 @@ function KartPanel({ result, score, tier, gmOn, provisional = false, children }:
  */
 export function startPlay() {
   const box = document.getElementById('play');
-  // (a story world on a phone holds no game until "Play anyway", only its note: Play shows the note, ./desk-only.tsx; after the opt-in the frame carries no data-desk-only, so Play posts `play` and goes full screen, or scrolls to the frame where it cannot (an iPhone))
+  // (a story world's frame before the page knows whether it is on a phone holds no game yet, ./desk-only.tsx: Play only
+  // brings it into view; then the frame carries no data-desk-only, so Play posts `play` and goes full screen, or, where
+  // it cannot (an iPhone), the frame takes the screen itself on 'gamemog:play', PlayFrame)
   if (box?.dataset.deskOnly === '1') { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   const frame = box?.querySelector('iframe');
   frame?.contentWindow?.postMessage({ source: 'gamemog-host', type: 'play' }, frame.dataset.origin || '*');
   track('play');
-  if (box?.requestFullscreen) box.requestFullscreen().catch(() => box.scrollIntoView({ block: 'center' }));
+  if (box && canFullscreen(box)) box.requestFullscreen().catch(() => box.scrollIntoView({ block: 'center' }));
   else box?.scrollIntoView({ block: 'center' });
   frame?.focus();
   dispatchEvent(new CustomEvent('gamemog:play'));
 }
+
+/** The tab session's note that Mog City ran out of memory here and reloaded (Mog City's { type: 'oom' }, or set as `mc.oom` by its page). */
+export const OOM_KEY = 'mc.oom';
 
 /** Whether this element can go full screen (an iPhone's cannot: only a video can). */
 const canFullscreen = (el: HTMLElement | null) => !!document.fullscreenEnabled && typeof el?.requestFullscreen === 'function';

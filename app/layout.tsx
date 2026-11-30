@@ -12,7 +12,9 @@ export const metadata: Metadata = {
   ...pageMeta({ description: DEFAULT_DESCRIPTION, path: '/' }),
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F2F4F7' };
+// (viewport-fit=cover: a story world's frame on an iPhone takes the whole screen and keeps to its safe areas itself,
+// app/globals.css .g-pseudo; every other page keeps its content inside them as before, its padding unchanged)
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F2F4F7', viewportFit: 'cover' };
 
 /** Figtree (interface) and Hubot Sans (titles) are bundled locally under the SIL Open Font License. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -77,6 +77,8 @@ body{
   -webkit-font-smoothing:antialiased;
   /* the footer sits on the bottom of the window however short the page */
   min-height:100vh;display:flex;flex-direction:column;
+  /* (viewport-fit=cover, app/layout.tsx: a phone on its side keeps the page clear of the notch; zero everywhere else) */
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
 }
 body>main{flex:1 0 auto;width:100%;min-width:0}
 a{color:inherit;text-decoration:none}
@@ -121,7 +123,7 @@ h2,.t-h2{font-family:var(--display);font-size:24px;font-weight:700;line-height:3
    header, large links on hairlines, a thin cross to close */
 .menubtn{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:40px;background:none;border:0;padding:0;cursor:pointer;font-size:11px;font-weight:600;line-height:13px;color:var(--ink)}
 .menubtn:hover{color:var(--ink-2)}
-.sitemenu{position:fixed;left:0;right:0;bottom:0;z-index:59;overflow-y:auto;background:var(--surface);border-top:1px solid var(--line)}
+.sitemenu{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);z-index:59;overflow-y:auto;background:var(--surface);border-top:1px solid var(--line)}
 .sitemenu ul{list-style:none;margin:0;padding:8px 0 48px;max-width:880px}
 .sitemenu li{border-bottom:1px solid var(--line)}
 .sitemenu a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;font-family:var(--display);font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
@@ -348,6 +350,21 @@ button.tag:hover{border-color:var(--ink)}
 .gframe .poster[data-hide="1"]{display:none}
 .gframe:fullscreen{background:#000;border-radius:0}
 .gframe:fullscreen iframe{height:100%;aspect-ratio:auto}
+/* (an iPhone has no element full screen: a story world's Play makes the frame take the screen itself, inside the
+   safe areas (the notch, the island, the home bar; app/layout.tsx viewport-fit=cover), with a Close back to the page:
+   ./g/[slug]/play-frame.tsx) */
+.gstage .gframe.g-pseudo,.gframe.g-pseudo{position:fixed;inset:0;z-index:2147483000;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;
+  aspect-ratio:auto;border-radius:0;box-shadow:none;background:#000;box-sizing:border-box;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.gframe.g-pseudo .poster{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.g-pseudo-on,html.g-pseudo-on body{overflow:hidden;overscroll-behavior:none}
+/* (the Close sits in Mog City's top band on a phone, between its radar (top left) and its toolbar (top right, 204px with
+   its Brief: wagmi/mission/pause.js), upright or sideways; over a cutscene, on its black bar) */
+.g-close{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 16px);right:calc(env(safe-area-inset-right) + 226px);
+  display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:var(--pill);
+  background:rgba(10,10,14,.66);color:#fff;cursor:pointer}
+@media (max-width:500px){.g-close{right:auto;left:calc(env(safe-area-inset-left) + 122px)}}
+.g-close svg{display:block}
 .stall{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;padding:10px 12px;border-radius:var(--r);
   background:#1B1C22;color:#FFFFFF;font-size:14px;line-height:1.45}
 .stall a{color:#FFFFFF;text-decoration:underline;font-weight:600}
