@@ -265,7 +265,7 @@
    "verb": "carry",
    "label": "Carried the market's recorder out to Doug's car",
    "place": "reyes-market",
-   "filmedBy": "a man across Eddy St"
+   "filmedBy": "a man across Ellis St"
   },
   {
    "id": "envelope",
@@ -612,7 +612,7 @@
     },
     {
      "after": "rideDoug",
-     "at": "in Doug's passenger seat on Eddy St"
+     "at": "in Doug's passenger seat on Ellis St"
     }
    ],
    "completion": "Jake leaves the bag on his own doorstep and signs a four-line statement; Doug runs him back to the hotel. The player has seen Doug's call to the shooter.",

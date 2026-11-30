@@ -198,7 +198,7 @@ PRICE: Doug, if this comes back to me, then you and I are going to...
 
 scene('M13.falls', { title: 'A single morning', clock: '11:00', light: 'hard-day', where: 'noodle-counter', kind: 'street' }, `
 > Doug's support falls away in a single morning. Auntie's shop is shuttered and empty, the roll-up door padlocked, the radio gone. Ruiz's locker at the station is cleared out, the door hanging open, one hanger swinging.
-> At the noodle counter on Larkin, the owner sets down a bowl and, for the first time in twenty-two years, a bill.
+> At the noodle counter on Hyde, the owner sets down a bowl and, for the first time in twenty-two years, a bill.
 HOANG: Eleven fifty.
 ~ 1.2
 > Doug looks at the slip of paper for a long time. He puts a twenty on the counter.

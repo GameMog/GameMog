@@ -11,7 +11,7 @@ scene('M01.open', { title: 'The city wakes up', clock: '08:00', light: 'fog-morn
 > Three blocks from the glass, people sleep in doorways under sleeping bags beaded with fog. The camera does not linger and does not look away.
 > Union Square. Geary and Taylor. The fourteenth floor of a hotel, one window lit.
 // The opening sells safety. Nothing here is a threat, except the one man who is everywhere.
-> Larkin Street, the Tenderloin. A coffee window opens. An unmarked grey sedan idles at the kerb.
+> Hyde Street, the Tenderloin. The steam window of a noodle counter slides open. An unmarked grey sedan idles at the kerb.
 HOANG: Officer. Two, like always. On the house.
 DOUG/warm: Everything's on the house, Hoang. That's what a house is for.
 > Doug takes the two iced coffees. Hoang's smile stays on his face a moment after the car has gone.
@@ -145,7 +145,7 @@ KESSLER/urgent: What did you do? What did you do?
 
 scene('M02.towel', { title: 'The dish towel', clock: '18:04', light: 'golden', where: 'reyes-market', kind: 'street' }, `
 > Jake crawls round the counter. Victor is on his back between the shelves, a dark wet patch spreading under his shoulder. A dish towel hangs off the coffee machine. Jake folds it and presses it down hard with both hands, and calls the ambulance with his chin on the phone.
-JAKE/urgent: Hi. Yes. Reyes Market, Eddy Street. A man's been shot. He's breathing. He's talking. Please hurry.
+JAKE/urgent: Hi. Yes. Reyes Market, Ellis Street. A man's been shot. He's breathing. He's talking. Please hurry.
 VICTOR*: They came back for the records.
 JAKE*: Don't talk. Help's coming.
 VICTOR*: That's what I'm afraid of.
@@ -213,8 +213,8 @@ JAKE: I run a company. Ockams. We make software. It's... it'd take the whole rid
 DOUG: We've got the whole ride. Where's the hotel, the big one on Geary?
 JAKE: Four ninety-five. Fourteenth floor.
 DOUG/warm: Fourteen. Nice. Good light up there. And the wife's at home. Where's home?
-JAKE: Noe Valley.
-DOUG: Noe. Strollers and lemon trees. She okay with this? The week?
+JAKE: The Mission. Guerrero, by the park.
+DOUG: Guerrero. Palm trees and strollers. She okay with this? The week?
 JAKE/deadpan: She made the comparison.
 DOUG: What comparison?
 JAKE: Never mind. Long story. Thirteen years long.
@@ -228,7 +228,7 @@ DOUG/warm: In this city? It's the only thing that does.
 `);
 
 scene('M02.door', { title: 'The doorstep', clock: '19:42', light: 'golden', where: 'jake-house', kind: 'street' }, `
-> Noe Valley at golden hour: lemon trees over the fences, a kid's bike on its side on a lawn. Doug parks across Jake's driveway with the engine running.
+> Guerrero Street at golden hour: palm trees down the median, a kid's bike on its side on a lawn. Doug parks across Jake's driveway with the engine running.
 > Jake sets the bag on the doorstep and turns to go. The door opens anyway. Dana, barefoot, a pencil through her hair, her hand flat on the frame so it only opens a foot. She sees the car before she sees him.
 DANA*: Why is there a cop parked in front of our house?
 JAKE*: There was a robbery at the market. I'm fine. I'm a witness.
@@ -306,7 +306,7 @@ DOUG: He's got a passenger. Drink your coffee.
 `);
 
 scene('M03.noodle', { title: 'Like family', clock: '08:40', light: 'morning', where: 'noodle-counter', kind: 'street' }, `
-> A noodle counter on Larkin: eight stools, a steam window, a calendar from a bank that no longer exists. Breakfast pho. The owner, Mr. Hoang, comes round the counter to take Doug's hand in both of his.
+> Kim's, a noodle counter on Hyde Street, named for Mr. Hoang's late wife: eight stools, a steam window, a calendar from a bank that no longer exists. Breakfast pho. The owner, Mr. Hoang, comes round the counter to take Doug's hand in both of his.
 HOANG: Officer Doug. And a friend. Sit, sit.
 DOUG: This is Jake. He's famous.
 HOANG: Famous for what?

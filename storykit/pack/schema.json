@@ -514,7 +514,20 @@
          "office-lot",
          "office-green",
          "office-car",
-         "office-house"
+         "office-house",
+         "hotel-lobby",
+         "hotel-elevator",
+         "hotel-hallway-14",
+         "room-1412",
+         "reyes-market",
+         "noodle-counter",
+         "city-hall-rotunda",
+         "glass-house-reception",
+         "hospital-room",
+         "bakery",
+         "jake-kitchen",
+         "body-shop-booth",
+         "cold-storage-office"
         ]
        },
        "interior": {
@@ -780,6 +793,117 @@
          "sign"
         ],
         "description": "stage only: the side screens, a stand-in figure under LIVE (figure, the default) or the set's sign"
+       },
+       "time": {
+        "type": "string",
+        "maxLength": 5,
+        "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+        "description": "the hour through the room's windows ('19:30')"
+       },
+       "day": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7
+       },
+       "night": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7
+       },
+       "weather": {
+        "enum": [
+         "clear",
+         "fog",
+         "rain",
+         "overcast"
+        ]
+       },
+       "bar": {
+        "enum": [
+         "low"
+        ]
+       },
+       "floor": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 40
+       },
+       "ultrasound": {
+        "oneOf": [
+         {
+          "enum": [
+           "desk",
+           "tv",
+           "fridge"
+          ]
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       },
+       "dnd": {
+        "type": "boolean"
+       },
+       "usb": {
+        "type": "boolean"
+       },
+       "tv": {
+        "type": "boolean"
+       },
+       "chain": {
+        "type": "boolean"
+       },
+       "water": {
+        "type": "boolean"
+       },
+       "note": {
+        "type": "boolean"
+       },
+       "laptop": {
+        "type": "boolean"
+       },
+       "controller": {
+        "type": "boolean"
+       },
+       "suitcaseOpen": {
+        "type": "boolean"
+       },
+       "mussed": {
+        "type": "boolean"
+       },
+       "groceries": {
+        "type": "boolean"
+       },
+       "shuttered": {
+        "type": "boolean"
+       },
+       "after": {
+        "type": "boolean"
+       },
+       "victor": {
+        "type": "boolean"
+       },
+       "bill": {
+        "type": "boolean"
+       },
+       "dinner": {
+        "type": "boolean"
+       },
+       "drink": {
+        "type": "boolean"
+       },
+       "tray": {
+        "type": "boolean"
+       },
+       "chair": {
+        "type": "boolean"
+       },
+       "card": {
+        "type": "boolean"
+       },
+       "ringing": {
+        "type": "boolean"
        }
       },
       "description": "a set: the room (or closed exterior) the cutscene is staged in, its light (else the mission's time), its people and where they stand"
@@ -5414,7 +5538,20 @@
           "office-lot",
           "office-green",
           "office-car",
-          "office-house"
+          "office-house",
+          "hotel-lobby",
+          "hotel-elevator",
+          "hotel-hallway-14",
+          "room-1412",
+          "reyes-market",
+          "noodle-counter",
+          "city-hall-rotunda",
+          "glass-house-reception",
+          "hospital-room",
+          "bakery",
+          "jake-kitchen",
+          "body-shop-booth",
+          "cold-storage-office"
          ]
         },
         "interior": {
@@ -5680,6 +5817,117 @@
           "sign"
          ],
          "description": "stage only: the side screens, a stand-in figure under LIVE (figure, the default) or the set's sign"
+        },
+        "time": {
+         "type": "string",
+         "maxLength": 5,
+         "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+         "description": "the hour through the room's windows ('19:30')"
+        },
+        "day": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 7
+        },
+        "night": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 7
+        },
+        "weather": {
+         "enum": [
+          "clear",
+          "fog",
+          "rain",
+          "overcast"
+         ]
+        },
+        "bar": {
+         "enum": [
+          "low"
+         ]
+        },
+        "floor": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 40
+        },
+        "ultrasound": {
+         "oneOf": [
+          {
+           "enum": [
+            "desk",
+            "tv",
+            "fridge"
+           ]
+          },
+          {
+           "type": "boolean"
+          }
+         ]
+        },
+        "dnd": {
+         "type": "boolean"
+        },
+        "usb": {
+         "type": "boolean"
+        },
+        "tv": {
+         "type": "boolean"
+        },
+        "chain": {
+         "type": "boolean"
+        },
+        "water": {
+         "type": "boolean"
+        },
+        "note": {
+         "type": "boolean"
+        },
+        "laptop": {
+         "type": "boolean"
+        },
+        "controller": {
+         "type": "boolean"
+        },
+        "suitcaseOpen": {
+         "type": "boolean"
+        },
+        "mussed": {
+         "type": "boolean"
+        },
+        "groceries": {
+         "type": "boolean"
+        },
+        "shuttered": {
+         "type": "boolean"
+        },
+        "after": {
+         "type": "boolean"
+        },
+        "victor": {
+         "type": "boolean"
+        },
+        "bill": {
+         "type": "boolean"
+        },
+        "dinner": {
+         "type": "boolean"
+        },
+        "drink": {
+         "type": "boolean"
+        },
+        "tray": {
+         "type": "boolean"
+        },
+        "chair": {
+         "type": "boolean"
+        },
+        "card": {
+         "type": "boolean"
+        },
+        "ringing": {
+         "type": "boolean"
         }
        },
        "description": "a set: the room (or closed exterior) the cutscene is staged in, its light (else the mission's time), its people and where they stand"

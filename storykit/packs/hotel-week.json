@@ -94,7 +94,7 @@
   "stage": [],
   "sets": {
    "coffee": {
-    "room": "pizzeria",
+    "room": "noodle-counter",
     "light": "day",
     "people": [
      {
@@ -115,11 +115,10 @@
       "face": 0,
       "pose": "talk"
      }
-    ],
-    "interior": "noodle-counter"
+    ]
    },
    "room": {
-    "room": "apartment",
+    "room": "room-1412",
     "light": "day",
     "people": [
      {
@@ -132,11 +131,10 @@
       "pose": "idle",
       "look": "lens"
      }
-    ],
-    "interior": "hotel-room"
+    ]
    },
    "kitchen": {
-    "room": "office-kitchen",
+    "room": "jake-kitchen",
     "light": "day",
     "people": [
      {
@@ -148,8 +146,7 @@
       "face": 0,
       "pose": "talk"
      }
-    ],
-    "interior": "kitchen"
+    ]
    }
   },
   "shots": [
@@ -378,6 +375,30 @@
   "room": true
  },
  "places": {
+  "station": {
+   "@": "goldengate_ave",
+   "name": "the district station lot, Golden Gate Ave"
+  },
+  "hyde-st": {
+   "@": "goldengate_ave",
+   "name": "Hyde St at Golden Gate Ave"
+  },
+  "polk-block": {
+   "@": "larkin_eddy",
+   "name": "round the block from Larkin & Eddy"
+  },
+  "market-st": {
+   "@": "market",
+   "name": "Market St"
+  },
+  "water-edge": {
+   "@": "pier48",
+   "name": "the water's edge, the end of the pier"
+  },
+  "corner-grocery": {
+   "@": "valencia_15",
+   "name": "the grocery on Valencia St"
+  },
   "bridge-path": {
    "@": "bridge-lot",
    "name": "the path along the seawall",
@@ -4045,7 +4066,7 @@
        "type": "cutscene",
        "id": "aisle",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4068,7 +4089,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:00",
+        "day": 1
        },
        "shots": [
         {
@@ -4175,7 +4197,7 @@
        "type": "cutscene",
        "id": "robbery",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4216,7 +4238,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:03",
+        "day": 1
        },
        "shots": [
         {
@@ -4336,7 +4359,7 @@
        "type": "cutscene",
        "id": "towel",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4359,7 +4382,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:04",
+        "day": 1,
+        "after": true
        },
        "shots": [
         {
@@ -4387,7 +4412,7 @@
          },
          "fov": 38,
          "say": "jake",
-         "line": "Hi. Yes. Reyes Market, Eddy Street. A man's been shot. He's breathing. He's talking. Please hurry.",
+         "line": "Hi. Yes. Reyes Market, Ellis Street. A man's been shot. He's breathing. He's talking. Please hurry.",
          "how": "urgent"
         },
         {
@@ -4467,7 +4492,7 @@
        "type": "cutscene",
        "id": "doug",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4499,7 +4524,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:05",
+        "day": 1,
+        "after": true
        },
        "shots": [
         {
@@ -4676,7 +4703,7 @@
        "type": "cutscene",
        "id": "doug-1",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4708,7 +4735,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:05",
+        "day": 1,
+        "after": true
        },
        "shots": [
         {
@@ -4738,7 +4767,7 @@
        "type": "cutscene",
        "id": "favor1",
        "set": {
-        "room": "pizzeria",
+        "room": "reyes-market",
         "light": "golden",
         "people": [
          {
@@ -4761,7 +4790,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "market"
+        "time": "18:09",
+        "day": 1,
+        "after": true
        },
        "shots": [
         {
@@ -4826,8 +4857,8 @@
        "id": "recorder",
        "label": "Carried the market's recorder out to Doug's car",
        "verb": "carry",
-       "filmedBy": "a man across Eddy St",
-       "where": "Eddy St",
+       "filmedBy": "a man across Ellis St",
+       "where": "Ellis St",
        "to": "@reyes-market",
        "objective": "**Carry** the recorder out to Doug's car"
       },
@@ -4915,7 +4946,9 @@
           "face": 0,
           "pose": "talk"
          }
-        ]
+        ],
+        "time": "18:16",
+        "day": 1
        },
        "shots": [
         {
@@ -5029,11 +5062,11 @@
         },
         {
          "who": "jake",
-         "text": "Noe Valley."
+         "text": "The Mission. Guerrero, by the park."
         },
         {
          "who": "doug",
-         "text": "Noe. Strollers and lemon trees. She okay with this? The week?"
+         "text": "Guerrero. Palm trees and strollers. She okay with this? The week?"
         },
         {
          "who": "jake",
@@ -5261,7 +5294,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "station"
+        "interior": "station",
+        "time": "20:30",
+        "day": 1
        },
        "shots": [
         {
@@ -5419,7 +5454,7 @@
           "type": "cutscene",
           "id": "lobby1",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -5442,7 +5477,9 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-lobby"
+           "time": "22:55",
+           "day": 1,
+           "night": 1
           },
           "shots": [
            {
@@ -5701,7 +5738,7 @@
        "type": "cutscene",
        "id": "noodle",
        "set": {
-        "room": "pizzeria",
+        "room": "noodle-counter",
         "light": "day",
         "people": [
          {
@@ -5733,7 +5770,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "noodle-counter"
+        "time": "08:40",
+        "day": 2
        },
        "shots": [
         {
@@ -5919,7 +5957,7 @@
        "label": "Honked twice at the cold-storage side door",
        "verb": "honk",
        "filmedBy": "a dock worker on a forklift",
-       "where": "Illinois St",
+       "where": "Terry A. Francois Blvd",
        "cue": 6,
        "objective": "**Tap the horn twice** if anyone comes out of the side door"
       },
@@ -6250,7 +6288,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "restaurant"
+        "interior": "restaurant",
+        "time": "13:00",
+        "day": 2
        },
        "shots": [
         {
@@ -6458,7 +6498,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "restaurant"
+        "interior": "restaurant",
+        "time": "13:00",
+        "day": 2
        },
        "shots": [
         {
@@ -6744,7 +6786,7 @@
           "type": "cutscene",
           "id": "lobby2",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -6767,7 +6809,9 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-lobby"
+           "time": "23:00",
+           "day": 2,
+           "night": 2
           },
           "shots": [
            {
@@ -6833,7 +6877,7 @@
           "type": "cutscene",
           "id": "news2",
           "set": {
-           "room": "apartment",
+           "room": "room-1412",
            "light": "night",
            "people": [
             {
@@ -6847,7 +6891,9 @@
              "look": "lens"
             }
            ],
-           "interior": "hotel-room"
+           "time": "23:00",
+           "day": 2,
+           "night": 2
           },
           "shots": [
            {
@@ -7043,7 +7089,7 @@
        "type": "cutscene",
        "id": "victor",
        "set": {
-        "room": "apartment",
+        "room": "hospital-room",
         "light": "day",
         "people": [
          {
@@ -7066,7 +7112,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "hospital-room"
+        "time": "08:30",
+        "day": 3
        },
        "shots": [
         {
@@ -7243,7 +7290,7 @@
        "type": "cutscene",
        "id": "victor-1",
        "set": {
-        "room": "apartment",
+        "room": "hospital-room",
         "light": "day",
         "people": [
          {
@@ -7266,7 +7313,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "hospital-room"
+        "time": "08:30",
+        "day": 3
        },
        "shots": [
         {
@@ -7346,7 +7394,7 @@
        "type": "cutscene",
        "id": "hearing",
        "set": {
-        "room": "stage",
+        "room": "city-hall-rotunda",
         "light": "day",
         "people": [
          {
@@ -7405,8 +7453,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "hearing-room",
-        "house": "calm"
+        "time": "10:00",
+        "day": 3
        },
        "shots": [
         {
@@ -7448,7 +7496,7 @@
          },
          "fov": 38,
          "say": "rosa",
-         "line": "I have a flower shop on Eddy, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things."
+         "line": "I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things."
         },
         {
          "cam": {
@@ -7527,7 +7575,7 @@
        "type": "cutscene",
        "id": "park",
        "set": {
-        "room": "steps",
+        "room": "city-hall-rotunda",
         "light": "day",
         "people": [
          {
@@ -7559,7 +7607,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "rotunda"
+        "time": "11:40",
+        "day": 3
        },
        "shots": [
         {
@@ -7734,7 +7783,7 @@
        "type": "cutscene",
        "id": "dinner",
        "set": {
-        "room": "office-kitchen",
+        "room": "jake-kitchen",
         "light": "golden",
         "people": [
          {
@@ -7757,7 +7806,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "kitchen"
+        "time": "19:10",
+        "day": 3,
+        "dinner": true,
+        "ultrasound": false
        },
        "shots": [
         {
@@ -7933,7 +7985,7 @@
        "type": "cutscene",
        "id": "dinner-1",
        "set": {
-        "room": "office-kitchen",
+        "room": "jake-kitchen",
         "light": "golden",
         "people": [
          {
@@ -7956,7 +8008,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "kitchen"
+        "time": "19:10",
+        "day": 3,
+        "dinner": true,
+        "ultrasound": false
        },
        "shots": [
         {
@@ -8070,7 +8125,7 @@
        "type": "cutscene",
        "id": "video",
        "set": {
-        "room": "office-kitchen",
+        "room": "jake-kitchen",
         "light": "night",
         "people": [
          {
@@ -8093,7 +8148,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "kitchen"
+        "time": "19:50",
+        "day": 3,
+        "dinner": true,
+        "ultrasound": false
        },
        "shots": [
         {
@@ -8318,7 +8376,7 @@
           "type": "cutscene",
           "id": "bar",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -8350,7 +8408,10 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-bar"
+           "time": "23:00",
+           "day": 3,
+           "night": 3,
+           "bar": "low"
           },
           "shots": [
            {
@@ -8526,7 +8587,7 @@
           "type": "cutscene",
           "id": "bar-1",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -8558,7 +8619,10 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-bar"
+           "time": "23:00",
+           "day": 3,
+           "night": 3,
+           "bar": "low"
           },
           "shots": [
            {
@@ -8613,7 +8677,7 @@
           "type": "cutscene",
           "id": "hallway3",
           "set": {
-           "room": "lobby",
+           "room": "hotel-hallway-14",
            "light": "night",
            "people": [
             {
@@ -8627,7 +8691,7 @@
              "look": "lens"
             }
            ],
-           "interior": "hotel-corridor"
+           "night": 3
           },
           "shots": [
            {
@@ -8719,7 +8783,7 @@
        "type": "cutscene",
        "id": "bakery",
        "set": {
-        "room": "pizzeria",
+        "room": "bakery",
         "light": "day",
         "people": [
          {
@@ -8742,7 +8806,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "bakery"
+        "time": "10:00",
+        "day": 4
        },
        "shots": [
         {
@@ -8919,7 +8984,7 @@
        "type": "cutscene",
        "id": "bakery-1",
        "set": {
-        "room": "pizzeria",
+        "room": "bakery",
         "light": "day",
         "people": [
          {
@@ -8942,7 +9007,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "bakery"
+        "time": "10:00",
+        "day": 4
        },
        "shots": [
         {
@@ -9132,7 +9198,7 @@
        "type": "cutscene",
        "id": "party",
        "set": {
-        "room": "office-exec",
+        "room": "glass-house-reception",
         "light": "night",
         "people": [
          {
@@ -9164,7 +9230,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "glass-house"
+        "time": "20:00",
+        "day": 4
        },
        "shots": [
         {
@@ -9282,7 +9349,7 @@
        "type": "cutscene",
        "id": "terrace",
        "set": {
-        "room": "office-exec",
+        "room": "glass-house-reception",
         "light": "night",
         "people": [
          {
@@ -9323,7 +9390,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "glass-house"
+        "time": "20:50",
+        "day": 4
        },
        "shots": [
         {
@@ -9452,7 +9520,7 @@
        "type": "cutscene",
        "id": "door",
        "set": {
-        "room": "office-exec",
+        "room": "glass-house-reception",
         "light": "night",
         "people": [
          {
@@ -9475,7 +9543,8 @@
           "pose": "talk"
          }
         ],
-        "interior": "glass-house"
+        "time": "20:58",
+        "day": 4
        },
        "shots": [
         {
@@ -9717,7 +9786,7 @@
        "type": "cutscene",
        "id": "lobby4",
        "set": {
-        "room": "lobby",
+        "room": "hotel-lobby",
         "light": "night",
         "people": [
          {
@@ -9740,7 +9809,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "hotel-lobby"
+        "time": "01:00",
+        "day": 5,
+        "night": 4,
+        "mussed": true
        },
        "shots": [
         {
@@ -9776,7 +9848,7 @@
        "type": "cutscene",
        "id": "hall4",
        "set": {
-        "room": "lobby",
+        "room": "hotel-hallway-14",
         "light": "night",
         "people": [
          {
@@ -9799,7 +9871,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "hotel-corridor"
+        "time": "01:00",
+        "day": 5,
+        "night": 4,
+        "mussed": true
        },
        "shots": [
         {
@@ -9948,7 +10023,7 @@
        "type": "cutscene",
        "id": "news",
        "set": {
-        "room": "apartment",
+        "room": "room-1412",
         "light": "day",
         "people": [
          {
@@ -9962,7 +10037,12 @@
           "look": "lens"
          }
         ],
-        "interior": "hotel-room"
+        "time": "09:08",
+        "day": 5,
+        "night": 4,
+        "water": true,
+        "note": true,
+        "mussed": true
        },
        "shots": [
         {
@@ -10364,7 +10444,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "flower-shop"
+        "interior": "flower-shop",
+        "time": "19:00",
+        "day": 5,
+        "weather": "fog"
        },
        "shots": [
         {
@@ -10996,7 +11079,10 @@
           "look": "lens"
          }
         ],
-        "interior": "night-bus"
+        "interior": "night-bus",
+        "time": "02:00",
+        "day": 6,
+        "weather": "fog"
        },
        "shots": [
         {
@@ -11039,7 +11125,7 @@
           "type": "cutscene",
           "id": "lobby5",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -11062,7 +11148,10 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-lobby"
+           "time": "02:00",
+           "day": 6,
+           "weather": "fog",
+           "night": 5
           },
           "shots": [
            {
@@ -11341,7 +11430,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "office"
+        "interior": "office",
+        "time": "11:00",
+        "day": 6,
+        "weather": "rain"
        },
        "shots": [
         {
@@ -11595,7 +11687,7 @@
        "type": "cutscene",
        "id": "shop",
        "set": {
-        "room": "garage",
+        "room": "body-shop-booth",
         "light": "night",
         "people": [
          {
@@ -11645,7 +11737,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "body-shop"
+        "time": "19:00",
+        "day": 6,
+        "weather": "rain"
        },
        "shots": [
         {
@@ -11708,7 +11802,7 @@
        "type": "cutscene",
        "id": "booth",
        "set": {
-        "room": "garage",
+        "room": "body-shop-booth",
         "light": "night",
         "people": [
          {
@@ -11749,7 +11843,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "paint-booth"
+        "time": "19:08",
+        "day": 6,
+        "weather": "rain"
        },
        "shots": [
         {
@@ -11926,7 +12022,7 @@
        "type": "cutscene",
        "id": "booth-1",
        "set": {
-        "room": "garage",
+        "room": "body-shop-booth",
         "light": "night",
         "people": [
          {
@@ -11967,7 +12063,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "paint-booth"
+        "time": "19:08",
+        "day": 6,
+        "weather": "rain"
        },
        "shots": [
         {
@@ -12573,7 +12671,7 @@
           "type": "cutscene",
           "id": "hall6",
           "set": {
-           "room": "lobby",
+           "room": "hotel-hallway-14",
            "light": "night",
            "people": [
             {
@@ -12596,7 +12694,10 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-corridor"
+           "time": "01:00",
+           "day": 7,
+           "night": 6,
+           "chair": true
           },
           "shots": [
            {
@@ -12742,7 +12843,7 @@
        "type": "cutscene",
        "id": "morning",
        "set": {
-        "room": "apartment",
+        "room": "room-1412",
         "light": "day",
         "people": [
          {
@@ -12756,7 +12857,9 @@
           "look": "lens"
          }
         ],
-        "interior": "hotel-room"
+        "time": "08:00",
+        "day": 7,
+        "night": 6
        },
        "shots": [
         {
@@ -12804,7 +12907,9 @@
           "face": 0,
           "pose": "talk"
          }
-        ]
+        ],
+        "time": "08:30",
+        "day": 7
        },
        "shots": [
         {
@@ -12902,7 +13007,7 @@
        "type": "cutscene",
        "id": "bill",
        "set": {
-        "room": "pizzeria",
+        "room": "noodle-counter",
         "light": "day",
         "people": [
          {
@@ -12924,7 +13029,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "noodle-counter"
+        "time": "11:00",
+        "day": 7,
+        "bill": true
        },
        "shots": [
         {
@@ -13035,7 +13142,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "office"
+        "interior": "office",
+        "time": "13:00",
+        "day": 7
        },
        "shots": [
         {
@@ -13166,7 +13275,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "office"
+        "interior": "office",
+        "time": "16:00",
+        "day": 7
        },
        "shots": [
         {
@@ -13230,7 +13341,7 @@
        "type": "cutscene",
        "id": "victor13",
        "set": {
-        "room": "garage",
+        "room": "cold-storage-office",
         "light": "golden",
         "people": [
          {
@@ -13262,7 +13373,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "cold-storage"
+        "time": "18:30",
+        "day": 7,
+        "victor": true
        },
        "shots": [
         {
@@ -13572,7 +13685,7 @@
        "type": "cutscene",
        "id": "home14",
        "set": {
-        "room": "office-kitchen",
+        "room": "jake-kitchen",
         "light": "night",
         "people": [
          {
@@ -13595,7 +13708,9 @@
           "pose": "talk"
          }
         ],
-        "interior": "kitchen"
+        "time": "23:00",
+        "day": 7,
+        "ultrasound": "fridge"
        },
        "shots": [
         {
@@ -13715,13 +13830,13 @@
       },
       {
        "type": "drive",
-       "to": "@noe-grocery",
+       "to": "@corner-grocery",
        "radius": 10,
-       "objective": "**Drive** to the grocery on 24th Street"
+       "objective": "**Drive** to the grocery on Valencia Street"
       },
       {
        "type": "search",
-       "at": "@noe-grocery",
+       "at": "@corner-grocery",
        "label": "buy broccoli and avocados",
        "secs": 2.5,
        "prop": "crate",
@@ -13737,7 +13852,7 @@
        "type": "cutscene",
        "id": "counter",
        "set": {
-        "room": "office-kitchen",
+        "room": "jake-kitchen",
         "light": "night",
         "people": [
          {
@@ -13760,7 +13875,10 @@
           "pose": "talk"
          }
         ],
-        "interior": "kitchen"
+        "time": "23:12",
+        "day": 7,
+        "ultrasound": "fridge",
+        "groceries": true
        },
        "shots": [
         {
@@ -13904,7 +14022,7 @@
           "type": "cutscene",
           "id": "lobby7",
           "set": {
-           "room": "lobby",
+           "room": "hotel-lobby",
            "light": "night",
            "people": [
             {
@@ -13927,7 +14045,12 @@
              "pose": "talk"
             }
            ],
-           "interior": "hotel-lobby"
+           "time": "23:56",
+           "day": 7,
+           "night": 7,
+           "dnd": true,
+           "tv": true,
+           "ultrasound": "tv"
           },
           "shots": [
            {
@@ -14060,7 +14183,7 @@
        "type": "cutscene",
        "id": "zero",
        "set": {
-        "room": "apartment",
+        "room": "room-1412",
         "light": "night",
         "people": [
          {
@@ -14074,7 +14197,7 @@
           "look": "lens"
          }
         ],
-        "interior": "hotel-room"
+        "night": 7
        },
        "shots": [
         {

@@ -57,7 +57,7 @@ export const LIGHTS = {
 // The favor log (the four engines: the passenger seat). Every favor the player does, where, and who filmed it; Mission
 // 09's news plays the log back in this order, then the reception.
 export const FAVORS = [
-  { id: 'recorder', unit: 'M02', verb: 'carry', label: "Carried the market's recorder out to Doug's car", place: 'reyes-market', filmedBy: 'a man across Eddy St' },
+  { id: 'recorder', unit: 'M02', verb: 'carry', label: "Carried the market's recorder out to Doug's car", place: 'reyes-market', filmedBy: 'a man across Ellis St' },
   { id: 'envelope', unit: 'M03', verb: 'hold', label: 'Held an envelope while Doug tied his shoe', place: 'hyde-st', filmedBy: 'a teenager across Hyde St' },
   { id: 'horn', unit: 'M03', verb: 'honk', label: 'Honked twice at the cold-storage side door', place: 'cold-storage', filmedBy: 'a dock worker on a forklift' },
   { id: 'block', unit: 'M03', verb: 'drive', label: "Drove Doug's unmarked car round the block", place: 'polk-block', filmedBy: 'a woman walking a dog' },
@@ -107,7 +107,7 @@ export const UNITS = [
     scenes: ['M02.aisle', 'M02.robbery', 'M02.towel', 'M02.doug', 'M02.favor1', 'M02.ridein', 'M02.witness', 'M02.circle', 'M02.door', 'M02.statement'],
     objectives: [['survive', 'Survive the robbery'], ['film', 'Film the shooter through the window'], ['help', 'Help Victor'], ['doug', 'Talk to Doug'],
       ['carry', 'Carry the recorder to his car'], ['rideDoug', 'Ride with Doug'], ['deliver', 'Deliver the groceries']],
-    checkpoints: [['help', 'kneeling by Victor, the towel pressed down'], ['rideDoug', "in Doug's passenger seat on Eddy St"]],
+    checkpoints: [['help', 'kneeling by Victor, the towel pressed down'], ['rideDoug', "in Doug's passenger seat on Ellis St"]],
     completion: "Jake leaves the bag on his own doorstep and signs a four-line statement; Doug runs him back to the hotel. The player has seen Doug's call to the shooter.",
     recovery: 'Jake is never a combatant in the robbery: staying down is the only way through, and a restart puts him behind the produce bin.',
     favors: ['recorder'], evidence: { add: ['robbery-video', 'statement', 'recorder'] }, safeLost: ['store'],

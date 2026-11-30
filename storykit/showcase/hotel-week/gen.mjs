@@ -59,6 +59,13 @@ const VOICE_ONLY = new Set(Object.keys(HEARD));
 
 // ── places: the city's own keys (cities.ts PLACES.sf, Hotel Week's with them: HOTEL_WEEK_SF) and two aliases of them ──
 const places = {
+  // (the story's places that Mog City's place library has no key of its own for: each an existing San Francisco key)
+  station: { '@': 'goldengate_ave', name: 'the district station lot, Golden Gate Ave' },
+  'hyde-st': { '@': 'goldengate_ave', name: 'Hyde St at Golden Gate Ave' },
+  'polk-block': { '@': 'larkin_eddy', name: 'round the block from Larkin & Eddy' },
+  'market-st': { '@': 'market', name: 'Market St' },
+  'water-edge': { '@': 'pier48', name: "the water's edge, the end of the pier" },
+  'corner-grocery': { '@': 'valencia_15', name: 'the grocery on Valencia St' },
   // (the seawall's path out of the lot, walked to in the fog: a sub-place of the lot)
   'bridge-path': { '@': 'bridge-lot', name: 'the path along the seawall', offset: { right: 0, fwd: 55 } },
   // (Park's borrowed office: the floor above the clinic)
@@ -98,15 +105,26 @@ const clock = (to, light, blend = 0) => ({ type: 'time', at: `D${dayAt(CUR, to)}
 const SKY = { 5: 'overcast', 6: 'storm' };
 
 // a set: its fallback room and Hotel Week's interior, its light and its people (the hero first, the others in an arc facing him)
-const ROOMS = { 'hotel-room': 'apartment', 'hotel-lobby': 'lobby', 'hotel-bar': 'lobby', 'hotel-corridor': 'lobby', market: 'pizzeria', 'flower-shop': 'pizzeria',
-  'noodle-counter': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', 'glass-house': 'office-exec', 'body-shop': 'garage', 'paint-booth': 'garage',
-  'hospital-room': 'apartment', 'hearing-room': 'stage', rotunda: 'steps', bakery: 'pizzeria', clinic: 'bank-office', office: 'office-exec', kitchen: 'office-kitchen',
-  'night-bus': 'office-van', 'cold-storage': 'garage' };
-function setOf(interior, light, people) {
+// the story's interiors: the places crew's room where Mog City has one (rooms-hw.js), else an older room with the wanted interior named
+const ROOMS = { 'hotel-room': 'room-1412', 'hotel-lobby': 'hotel-lobby', 'hotel-bar': 'hotel-lobby', 'hotel-corridor': 'hotel-hallway-14', market: 'reyes-market',
+  'noodle-counter': 'noodle-counter', 'glass-house': 'glass-house-reception', 'body-shop': 'body-shop-booth', 'paint-booth': 'body-shop-booth',
+  'hospital-room': 'hospital-room', 'hearing-room': 'city-hall-rotunda', rotunda: 'city-hall-rotunda', bakery: 'bakery', kitchen: 'jake-kitchen', 'cold-storage': 'cold-storage-office' };
+const OLDER = { 'flower-shop': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', clinic: 'bank-office', office: 'office-exec', 'night-bus': 'office-van' };
+const HOTEL = new Set(['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor']);
+// each room's state in a scene (rooms-hw.js reads them: the night's chain, the glass of water, the note, the sign...)
+const STATE = { 'N3.ritual': { bar: 'low' }, 'M09.news': { water: true, note: true, mussed: true }, 'N7.ritual': { dnd: true, tv: true, ultrasound: 'tv' },
+  'M02.towel': { after: true }, 'M02.doug': { after: true }, 'M02.favor1': { after: true }, 'M13.falls': { bill: true }, 'M06.dinner': { dinner: true, ultrasound: false },
+  'M06.video': { dinner: true, ultrasound: false }, 'M14.home': { ultrasound: 'fridge' }, 'M14.counter': { ultrasound: 'fridge', groceries: true }, 'M13.victor': { victor: true },
+  'N6.ritual': { chair: true }, 'N4.ritual': { mussed: true } };
+function setOf(interior, light, people, sid) {
   const others = people.filter((p) => p !== HERO);
-  const room = ROOMS[interior] || interior;
+  const room = ROOMS[interior] || OLDER[interior] || interior;
   const def = { room, light: setLight(light), people: [] };
-  if (ROOMS[interior]) def.interior = interior;
+  if (OLDER[interior]) def.interior = interior;
+  const sc = sid ? byId(sid) : null;
+  if (sc && CUR) { def.time = sc.clock; def.day = dayAt(CUR, sc.clock); if (CUR.weather === 'rain') def.weather = 'rain'; else if (CUR.weather === 'mist') def.weather = 'fog'; }
+  if (HOTEL.has(interior) && CUR) def.night = CUR.kind === 'night' ? Number(CUR.id.slice(1)) : Math.max(1, CUR.day - 1);
+  if (sc && STATE[sc.id]) Object.assign(def, STATE[sc.id]);
   if (people.includes(HERO)) def.people.push({ who: HERO, at: [0, 1.2], face: others[0] || 0, pose: 'idle', look: others[0] || 'lens' });
   others.forEach((p, i) => def.people.push({ who: p, at: [Math.round(((i - (others.length - 1) / 2) * 1.5) * 10) / 10, -0.6], face: people.includes(HERO) ? HERO : 0, pose: 'talk' }));
   if (room === 'stage') def.house = 'calm';
@@ -119,7 +137,7 @@ const shotLine = (l) => ({ say: l.who, line: l.text, ...(l.how ? { how: l.how } 
 // that is heard and never seen is played over whoever it is said to); at most 12 shots a cutscene
 function setScene(id, sid, { interior, people, from = 0, to = Infinity, light, stand = {}, sting, first = true, extra } = {}) {
   const sc = byId(sid), ls = lines(sid, from, to), lit = light || sc.light;
-  const set = setOf(interior, lit, people);
+  const set = setOf(interior, lit, people, sid);
   const shots = first ? [wideOn(people.includes(HERO) ? HERO : people[0], people.find((p) => p !== HERO) || people[0])] : [];
   for (const l of ls) {
     const on = stand[l.who] || (VOICE_ONLY.has(l.who) || !people.includes(l.who) ? (people.includes(HERO) ? HERO : people[0]) : l.who);
@@ -152,7 +170,7 @@ const rel = (meters) => ({ type: 'set', set: { meters: Object.fromEntries(Object
 const dayCard = (u) => { const w = WEEK.find((d) => d.day === u.day); return { type: 'transition', kicker: `DAY ${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'][u.day - 1]}`, text: w.name, sub: `${w.weekday} · ${u.clock.start} · ${u.countdown} to launch`, secs: 4, clock: u.clock.start, time: lightOf(u.lights[0][1]).time }; };
 // the nightly ritual: its beats in order, each with the night's own steps (or the engine's default), what breaks tonight
 const ritual = (u, breaks, beats, extra = {}) => ({ type: 'ritual', night: Number(u.id.slice(1)), breaks, note: u.ritual.breaks, beats, ...extra });
-const PLACE_NAME = { 'reyes-market': 'Eddy St', 'hyde-st': 'Hyde St', 'cold-storage': 'Illinois St', 'polk-block': 'Polk St', 'soma-building': 'Folsom St' };
+const PLACE_NAME = { 'reyes-market': 'Ellis St', 'hyde-st': 'Hyde St', 'cold-storage': 'Terry A. Francois Blvd', 'polk-block': 'Polk St', 'soma-building': 'Folsom St' };
 const favor = (id, extra = {}) => { const f = FAVORS.find((x) => x.id === id); return { type: 'favor', id, label: f.label, verb: f.verb, filmedBy: f.filmedBy, where: PLACE_NAME[f.place], ...extra }; };
 
 // ── the opening: San Francisco from the air, then Larkin Street, then Room 1412, then the title ──
@@ -618,8 +636,8 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       ...setScene('home14', 'M14.home', { interior: 'kitchen', people: [HERO, 'dana'] }),
-      { type: 'drive', to: '@noe-grocery', radius: 10, objective: '**Drive** to the grocery on 24th Street' },
-      { type: 'search', at: '@noe-grocery', label: 'buy broccoli and avocados', secs: 2.5, prop: 'crate', objective: '**Buy** the vegetables' },
+      { type: 'drive', to: '@corner-grocery', radius: 10, objective: '**Drive** to the grocery on Valencia Street' },
+      { type: 'search', at: '@corner-grocery', label: 'buy broccoli and avocados', secs: 2.5, prop: 'crate', objective: '**Buy** the vegetables' },
       { type: 'drive', to: '@jake-house', radius: 10, objective: '**Double back** home' },
       ...setScene('counter', 'M14.counter', { interior: 'kitchen', people: [HERO, 'dana'] }),
       clock('23:20', 'clear-night', 0),

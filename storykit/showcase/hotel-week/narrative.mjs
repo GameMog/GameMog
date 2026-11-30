@@ -15,12 +15,12 @@ const canonPath = arg('--canon'), out = arg('--out') || 'NARRATIVE.md';
 const CANON = canonPath ? JSON.parse(readFileSync(canonPath, 'utf8')) : { words: BUILD_WORDS, places: {}, titles: {} };
 const W = (t) => words(t, CANON.words);
 const PLACE = {
-  halcyon: '495 Geary St at Taylor (the hotel)', 'room-1412': 'Room 1412', 'reyes-market': 'Reyes Market, Eddy St at Leavenworth (Tenderloin)',
-  'larkin-coffee': 'the coffee window on Larkin St', 'noodle-counter': "Mr. Hoang's noodle counter, Larkin St at O'Farrell", 'cold-storage': 'the cold-storage building, Illinois St (industrial waterfront)',
+  halcyon: '495 Geary St at Taylor (the hotel)', 'room-1412': 'Room 1412', 'reyes-market': 'Reyes Market, Ellis St at Leavenworth (Tenderloin)',
+  'larkin-coffee': 'the coffee window on Larkin St', 'noodle-counter': "Kim's, Mr. Hoang's noodle counter on Hyde St", 'cold-storage': 'the cold-storage building, Terry A. Francois Blvd (the industrial waterfront by the piers)',
   'city-hall': 'City Hall', 'fidi-restaurant': 'a waterfront restaurant on the Embarcadero (Financial District)', 'soma-building': 'a commercial building on Folsom St (SoMa)',
-  'glass-house': 'a glass house above the Bay, El Camino del Mar', 'bridge-lot': 'the lot under the Golden Gate Bridge, south tower', 'body-shop': 'a body shop under the freeway, Indiana St',
-  'jake-house': "Jake and Dana's house, Elizabeth St, Noe Valley", 'post-clinic': 'Post St at Mason (the clinic, and the office above it)', 'bakery-embarcadero': 'a bakery near the Embarcadero',
-  hospital: 'the county hospital on Potrero Ave', station: 'a district station, Turk St at Hyde', 'water-edge': 'the end of a pier on the industrial waterfront',
+  'glass-house': 'a glass house above the Bay, Broadway in Pacific Heights', 'bridge-lot': 'the lot under the Golden Gate Bridge, by Fort Point', 'body-shop': 'a body shop under I-280 at 16th St',
+  'jake-house': "Jake and Dana's house, Guerrero St (the Mission)", 'post-clinic': 'Post St (the clinic, and the office above it)', 'bakery-embarcadero': 'a bakery near the Embarcadero, Clay St at Drumm',
+  hospital: 'the hospital on Pine St at Franklin', station: 'a district station, Golden Gate Ave', 'water-edge': 'the end of a pier on the industrial waterfront',
   'market-st': 'Market St at 7th', aerial: 'the city from the air', robotaxi: 'the back seat of a robotaxi', 'doug-car': "Doug's passenger seat", 'mercer-car': "a parked car four blocks from the market",
   'ruiz-car': "Ruiz's patrol car", 'jakes-car': "Jake's own car", 'night-bus': 'a night bus down Market St', 'post-street': 'Post St', ...CANON.places,
 };
@@ -49,7 +49,8 @@ p('## Decisions the story crew took (for the owner\'s review)', '',
   '4. **Between the doorstep and Night One** (6:40 to 11:00 p.m., Day One) Doug takes Jake to a district station for his statement. It is the four-line statement Park has read on Day Three.',
   '5. **The two masked men are task-force officers.** The one who speaks to Victor is Mercer (credited "Masked man", in a voice close to Mercer\'s, so the player can hear it again at City Hall and on the terrace). The lookout is Kessler, who with Boyd waits outside the body shop on Day Six. Boyd also holds Teo in the lineup.',
   '6. **New small parts:** Mr. Hoang (the noodle counter; also the opening\'s coffee), Rosa (the florist next door, who testifies at the hearing), Mr. Ocampo (the hotel\'s night clerk, whose "How long now?" is the ritual\'s call and response), Ms. Brandt (an advocate at the hearing), the Chair, a news anchor, the robotaxi\'s voice.',
-  '7. **The robotaxi brand is Driftline**, the hotel is **the Halcyon** on the same corner, and the game is never named (BRIEF decision 1). The step contract\'s police passenger mode is the step `ridealong` (the contract\'s `ride` is already the story horse\'s step, which the gate holds to a mount); `countdown` takes `to` and `favor` takes `place` (on a step, `at` is the gate\'s side-step seconds). Details in `STATUS-story.md`.',
+  '7. **The robotaxi brand is Driftline**, the hotel is **the Halcyon** on the same corner, and the game is never named (BRIEF decision 1). The pack speaks the engine crew\'s contract (`CONTRACT.md`) but for one name: police passenger mode is the step `ridealong` in the pack (the GameMog gate holds `ride` to the story horse); Mog City plays it as its `ride` with a driver once it accepts the name. Details in `STATUS-story.md`.',
+  '10. **The map is the places crew\'s.** Reyes Market is on Ellis St, Jake and Dana live on Guerrero St in the Mission (palm trees down the median), the noodle counter (Kim\'s, named for Mr. Hoang\'s late wife) is on Hyde St, the glass house is on Broadway in Pacific Heights: the story follows the keys they placed on the real grid (`PLACES.md`).',
   '8. **Victor\'s book** was never in the package the robbers took: it was a decoy of old receipts, and he kept the real book on his body for three days ("They took what I let them find", Day Three). It is in evidence on Day Seven.',
   '9. **Dana** stays a placeholder name until the owner approves the real one (BRIEF decision 4).', '');
 

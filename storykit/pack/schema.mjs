@@ -175,8 +175,11 @@ const camRef = R('camRef');
 // in, metres from its middle; the hero by his id too), so nobody is on a street with the traffic
 // (stage: an arena's stage from the floor, the deck at -z, the house's seats facing it from +z, the set's sign on its
 // screen; office-<look>: a video call's offices as rooms of their own, a home kitchen's island in office-kitchen)
+// (Hotel Week's rooms, 30 Nov: the places crew's, Mog City wagmi/storyrun/rooms-hw.js; HotelWeek/PLACES.md)
+export const HW_ROOMS = ['hotel-lobby', 'hotel-elevator', 'hotel-hallway-14', 'room-1412', 'reyes-market', 'noodle-counter', 'city-hall-rotunda',
+  'glass-house-reception', 'hospital-room', 'bakery', 'jake-kitchen', 'body-shop-booth', 'cold-storage-office'];
 export const SET_ROOMS = ['bank-office', 'school', 'hideout', 'pizzeria', 'apartment', 'garage', 'steps', 'park', 'lobby', 'plaza', 'alley', 'stage',
-  ...VCALL_OFFICES.map((o) => 'office-' + o)];
+  ...VCALL_OFFICES.map((o) => 'office-' + o), ...HW_ROOMS];
 // Hotel Week's interiors (Mog City wagmi/storyrun/rooms.js, the places crew): a set's `interior` names the room it
 // wants; an engine that has not got that room draws the set's `room`, which is always one of SET_ROOMS (the fallback)
 export const HW_INTERIORS = ['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor', 'market', 'flower-shop', 'noodle-counter',
@@ -194,7 +197,11 @@ const setPersonProps = {
 };
 const setDef = O({ room: E(SET_ROOMS), interior: E(HW_INTERIORS, { description: "Hotel Week: the room it is (Mog City rooms.js); an engine without it draws `room`" }), light: E(['day', 'golden', 'night']), sign: S(40), people: A(O(setPersonProps, ['who', 'at']), 7),
   house: E(['calm', 'up'], { description: "stage only: the house, calm (standing and watching, a phone up here and there) or up (on its feet and cheering, the phones up)" }),
-  screens: E(['figure', 'sign'], { description: "stage only: the side screens, a stand-in figure under LIVE (figure, the default) or the set's sign" }) }, ['room'],
+  screens: E(['figure', 'sign'], { description: "stage only: the side screens, a stand-in figure under LIVE (figure, the default) or the set's sign" }),
+  // (Hotel Week's rooms, Mog City rooms-hw.js: the clock in the window (time, day, weather) and the room's state that night)
+  time: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$', description: "the hour through the room's windows ('19:30')" }), day: I(1, 7), night: I(1, 7), weather: E(['clear', 'fog', 'rain', 'overcast']),
+  bar: E(['low']), floor: I(1, 40), ultrasound: ONE(E(['desk', 'tv', 'fridge']), B), ...Object.fromEntries(['dnd', 'usb', 'tv', 'chain', 'water', 'note', 'laptop', 'controller', 'suitcaseOpen', 'mussed',
+    'groceries', 'shuttered', 'after', 'victor', 'bill', 'dinner', 'drink', 'tray', 'chair', 'card', 'ringing'].map((k) => [k, B])) }, ['room'],
   { description: "a set: the room (or closed exterior) the cutscene is staged in, its light (else the mission's time), its people and where they stand" });
 const setAct = A(O(setPersonProps, ['who']), 7, 0, { description: "a shot's changes to its set's people as it starts: where they stand, whom they face, their pose, a walk, a hug" });
 // a river bridge's leaves (a bridge step's, a cutscene's cue)

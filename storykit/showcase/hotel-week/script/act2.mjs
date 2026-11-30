@@ -46,7 +46,7 @@ scene('M05.hearing', { title: 'A better San Francisco', clock: '10:00', light: '
 > City Hall. The rotunda's grand staircase, the light coming down through the dome in a column you could lean on. A hearing room off the gallery: wood panelling, a curved dais, a crowd of two hundred on folding chairs and more standing at the back.
 > A municipal hearing on neighborhood safety, redevelopment and contracts for private security providers. The politics come through competing views, not caricatures.
 CHAIR: The committee will hear public comment. Two minutes each, please, and I will hold you to it.
-ROSA: I have a flower shop on Eddy, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things.
+ROSA: I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things.
 ADVOCATE: If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company.
 CHAIR: The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly.
 PRICE: Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy.

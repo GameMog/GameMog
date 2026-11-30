@@ -48,7 +48,7 @@
 | 42 | `M02.s2.c4` | Masked man | You know him well enough to keep a book on him. |
 | 43 | `M02.s2.c5` | Masked man | Don't make this a thing, okay? Nobody wants this to be a thing. Just give me the book. |
 | 44 | `M02.s2.c6` | Kessler | What did you do? What did you do? |
-| 45 | `M02.s4.c1` | Jake | Hi. Yes. Reyes Market, Eddy Street. A man's been shot. He's breathing. He's talking. Please hurry. |
+| 45 | `M02.s4.c1` | Jake | Hi. Yes. Reyes Market, Ellis Street. A man's been shot. He's breathing. He's talking. Please hurry. |
 | 46 | `M02.s4.c2` | Victor | They came back for the records. |
 | 47 | `M02.s4.c3` | Jake | Don't talk. Help's coming. |
 | 48 | `M02.s4.c4` | Victor | That's what I'm afraid of. |
@@ -176,7 +176,7 @@
 | 170 | `M05.s8.l3` | Jake | Is that an invitation? |
 | 171 | `M05.s8.l4` | Doug | It's a jacket occasion, Jake. Did you find a jacket? |
 | 172 | `M05.s11.c1` | The Chair | The committee will hear public comment. Two minutes each, please, and I will hold you to it. |
-| 173 | `M05.s11.c2` | Rosa | I have a flower shop on Eddy, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things. |
+| 173 | `M05.s11.c2` | Rosa | I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things. |
 | 174 | `M05.s11.c3` | Brandt | If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company. |
 | 175 | `M05.s11.c4` | The Chair | The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly. |
 | 176 | `M05.s11.c5` | Price | Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy. |
