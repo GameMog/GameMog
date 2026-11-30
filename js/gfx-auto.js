@@ -51,10 +51,20 @@
     if (/\bLinux\b/.test(ua)) return 'linux';
     return 'other';
   }
-  // a phone: a coarse primary pointer and a screen no wider than 500 CSS px either way up, or touch with no mouse at all
+  // a phone: a coarse primary pointer and a screen no wider than 500 CSS px either way up, or touch with no mouse at all,
+  // or a browser that says it is a mobile one (User-Agent Client Hints' mobile, else 'Mobile' in an Android or iPhone
+  // user agent). (29 Nov, a Galaxy Z Fold 5 unfolded: 598 CSS px wide and an S Pen digitiser reporting a fine pointer,
+  // so it read as a computer and kept a computer's memory, ~2.4 GB, on a phone)
+  function mobileUA() {
+    try {
+      const d = navigator.userAgentData;
+      if (d && typeof d.mobile === 'boolean') return d.mobile;
+      return /\b(Android|iPhone)\b.*\bMobile\b/.test(navigator.userAgent || '');
+    } catch (e) { return false; }
+  }
   function isPhone() {
     const short = Math.min(screen.width || Infinity, screen.height || Infinity);
-    return mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)'));
+    return mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)') || mobileUA());
   }
   const hash = (s) => {
     let h = 0x811c9dc5;

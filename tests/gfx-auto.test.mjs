@@ -6,12 +6,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const SRC = readFileSync(new URL('../js/gfx-auto.js', import.meta.url), 'utf8');
-function load({ search = '', store = {}, coarse = false, fine = true, screen = { width: 1920, height: 1080 } } = {}) {
+function load({ search = '', store = {}, coarse = false, fine = true, screen = { width: 1920, height: 1080 }, ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141.0.0.0 Safari/537.36', uaData = undefined } = {}) {
   const ls = new Map(Object.entries(store));
   const on = [];
   const document = { hidden: false, addEventListener: (k, f) => { if (k === 'visibilitychange') on.push(f); } };
   const window = {
-    location: { search }, navigator: { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141.0.0.0 Safari/537.36' }, screen,
+    location: { search }, navigator: { userAgent: ua, userAgentData: uaData }, screen,
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) },
     matchMedia: (q) => ({ matches: q.includes('coarse') ? coarse : q.includes('fine') ? fine : false }),
     document, performance: { now: () => 0 }, console, URLSearchParams, Float32Array, Math, JSON, Date, Object, Promise, setTimeout
@@ -59,6 +59,16 @@ test('Auto is low on a computer when it is not sure, the phone tier on a phone',
   assert.equal(G.pick(probe({ phone: true, mem: 2 })).tier, 'low');
   // (San Francisco's engine has no phone tier)
   assert.equal(G.pick(probe({ phone: true }), ['low', 'medium', 'high']).tier, 'low');
+});
+
+test('a phone: a small coarse screen, touch with no mouse, or a browser that says it is mobile (a Galaxy Z Fold 5 unfolded)', () => {
+  const fold = { coarse: true, fine: true, screen: { width: 598, height: 718 } };
+  assert.equal(load({ ...fold, uaData: { mobile: true, platform: 'Android' } }).G.isPhone(), true);
+  assert.equal(load({ ...fold, ua: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36' }).G.isPhone(), true);
+  // (a touchscreen laptop: coarse primary pointer, a trackpad, a desktop browser) stays a computer
+  assert.equal(load({ coarse: true, fine: true, screen: { width: 1536, height: 864 }, uaData: { mobile: false, platform: 'Windows' } }).G.isPhone(), false);
+  assert.equal(load({ coarse: true, fine: false, screen: { width: 1024, height: 1366 } }).G.isPhone(), true);
+  assert.equal(load({ coarse: false, fine: true, uaData: { mobile: true } }).G.isPhone(), false);
 });
 
 test('a step up learned by an older build is never used on a computer, and a step down is kept', () => {

@@ -9,7 +9,7 @@ export function isPhone() {
     try {
       const g = globalThis.mcGfx?.isPhone;
       if (typeof g === 'function') phoneOf = !!g();
-      else { const short = Math.min(screen.width || Infinity, screen.height || Infinity); phoneOf = mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)')); }
+      else { const short = Math.min(screen.width || Infinity, screen.height || Infinity); const mob = navigator.userAgentData?.mobile ?? /\b(Android|iPhone)\b.*\bMobile\b/.test(navigator.userAgent || ''); phoneOf = mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)') || !!mob); }
     } catch { phoneOf = false; }
   }
   return phoneOf;
