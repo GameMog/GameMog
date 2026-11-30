@@ -223,6 +223,37 @@ export async function runMandiVoiceChecks(ok: Ok) {
       const note = await run(R47, db), g = row();
       ok('r47: a private body missing from the server waits (nothing written)', /^threw: waiting: the private body mandi/.test(note) && JSON.parse(g.meta).storykit.world === MR_R47_FROM && six.every((n) => bodyAt(n) === MR_BODIES_R46[n].hash), note);
       writeFileSync(pj, kept); }
+
+    // (release r49, from what gamemog.com plays after r47: the r47 world in the draft with every clip and body of the
+    // record already there; a story-only change, nothing new but the world. The release's first boot threw here: a seal
+    // then had to add a clip or name bodies, and this one removes lines only)
+    const R49 = MIGRATIONS[iR9];
+    const setLive49 = () => {
+      setLive47();
+      // (every body as the record names it; Mandi's row put back, the missing-body case above took it out)
+      for (const f of R.files.filter((x: any) => x.kind === 'glb')) {
+        store.db.prepare("INSERT OR IGNORE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'glb', ?, ?, 'glb', ?, '{}', 0, 1)").run(draftId, f.name, f.hash, f.bytes);
+        store.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(f.hash, f.bytes, draftId, f.name);
+      }
+      const bp = store.blobPath(MR_R49_FROM, 'json');
+      mkdirSync(path.dirname(bp), { recursive: true }); writeFileSync(bp, oldText);
+      store.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(MR_R49_FROM, 'json', Buffer.byteLength(oldText), 1);
+      store.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(MR_R49_FROM, Buffer.byteLength(oldText), draftId);
+      store.db.prepare('UPDATE drafts SET world = ? WHERE id = ?').run(MR_R49_FROM, draftId);
+      const g = row(), m = JSON.parse(g.meta);
+      db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify({ ...m, storykit: { ...m.storykit, world: MR_R49_FROM } }), g.id);
+    };
+    { setLive49();
+      const note = await run(R49, db), g = row(), m = JSON.parse(g.meta), d = store.db.prepare('SELECT world FROM drafts WHERE id = ?').get(draftId) as any;
+      ok('release r49 on release r47\'s state (every clip and body already in the store) seals the record\'s world: a story-only change, the old world kept',
+        m.storykit.world === R.world.hash && d.world === R.world.hash && note.includes(`(was ${MR_R49_FROM.slice(0, 12)}, kept)`) && note.includes('0 voice clips added'), note);
+      const again = await run(R49, db);
+      ok('... run again it is already there', /^already there/.test(again), again); }
+    { setLive49();
+      const g = row(), m = JSON.parse(g.meta), other = 'f'.repeat(64);
+      db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify({ ...m, storykit: { ...m.storykit, world: other } }), g.id);
+      const note = await run(R49, db);
+      ok('r49: a game playing some other world is left alone', /^left alone/.test(note), note); }
     db.close(); store.db.close();
   } finally {
     console.log = log; console.error = err;

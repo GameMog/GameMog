@@ -2810,7 +2810,7 @@ export const MIGRATIONS = [
     // were (the old world kept as a was- row and still served); only while the game plays MR_R49_FROM.
     id: '2026-11-30-mandis-revenge-r49',
     async: true,
-    run: (db, path) => mrSealRecord(db, path, MR_R49_FROM),
+    run: (db, path) => mrSealRecord(db, path, MR_R49_FROM, { story: true }),
   },
 ];
 
@@ -2870,7 +2870,7 @@ export function mrSyncBase(db, path, keys = ['base']) {
  * `take`: meta.storykit keys copied from the record's meta (else only the world, the pack and the module change).
  * `only`: a body-only seal (2026-11-28-mandis-revenge-jay56): no clip may be new and exactly these bodies must change.
  */
-async function mrSealRecord(db, path, FROM, { take = [], only = null, text: withText = false } = {}) {
+async function mrSealRecord(db, path, FROM, { take = [], only = null, story = false, text: withText = false } = {}) {
   if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
   const rec = file('mandis-revenge-story.json'), worldBytes = file('mandis-revenge/world.json');
   if (!rec || !worldBytes) throw new Error('deploy/migrations/mandis-revenge-story.json or mandis-revenge/world.json is not in this build');
@@ -2925,6 +2925,9 @@ async function mrSealRecord(db, path, FROM, { take = [], only = null, text: with
   if (only) {
     const changed = bodies.map((c) => c.f.name).sort().join(','), want = [...only].sort().join(',');
     if (clips.length || changed !== want) throw new Error(`the record is not a body-only change of ${want}: ${clips.length} clips and the bodies ${changed || 'none'} are new to the store draft`);
+  } else if (story) {
+    // (a story-only change, release r49: the world's steps and lines, every clip and body of it already in the store draft)
+    if (clips.length || bodies.length) throw new Error(`the record is not a story-only change: ${clips.length} clips and ${bodies.length} bodies (${bodies.map((c) => c.f.name).join(", ") || "none"}) are new to the store draft`);
   } else if (!clips.length) throw new Error('the record names no clip the store draft lacks: it is not the voiced world');
   const named = new Set(R.files.map((f) => f.hash));
   for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
