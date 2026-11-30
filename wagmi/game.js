@@ -1081,7 +1081,8 @@ function blocked(p) {
 // in: walk round to the door, then climb in (or at once). All of it within IN_MAX s: a way round with anything in it
 // (a wall, a post) isn't walked, and a walk that takes longer ends with him in at once
 const IN_MAX = 1.5;
-function getIn(quick = false) {
+// (opts.speed: a pace of the caller's, m/s: a story's cutscene walks him to it slowly, cutscene `board`)
+function getIn(quick = false, opts = {}) {
   if (ride.phase) return;
   // (the ride a story step wants, the two rides' lock: swapped to first, on foot, where it stands)
   if (rides?.lock && rides.active() !== rides.lock && cm.activeMode === 'person') rides.swap(rides.lock);
@@ -1096,7 +1097,7 @@ function getIn(quick = false) {
   }
   // (coming down the side from ahead, the door swings into his way: it opens once he's there)
   const lastFrom = toLocal(path.length > 1 ? path[path.length - 2] : person.position);
-  Object.assign(ride, { phase: 'walk', mode: 'person', path, i: 0, t: 0, v: Math.min(6.4, Math.max(1.8, L * 1.1)), limit: IN_MAX - 0.35, early: lastFrom.z < drv.door[1] + 0.6 });
+  Object.assign(ride, { phase: 'walk', mode: 'person', scene: !!opts.scene, path, i: 0, t: 0, v: opts.speed > 0 ? opts.speed : Math.min(6.4, Math.max(1.8, L * 1.1)), limit: IN_MAX - 0.35, early: lastFrom.z < drv.door[1] + 0.6 });
 }
 function walkStep(dt) {
   const P = person, path = ride.path;
@@ -1153,7 +1154,7 @@ function getOut(quick = false) {
   if (quick) return outQuick();
   if (Math.hypot(car.speed, car.slipV || 0) >= BAIL) return bail();
   jobs = [];
-  if (Math.hypot(car.speed, car.slipV || 0) > 0.3) { Object.assign(ride, { phase: 'stop', mode: 'car' }); car.halt = 22; return; }
+  if (Math.hypot(car.speed, car.slipV || 0) > 0.3) { Object.assign(ride, { phase: 'stop', mode: 'car', scene: false }); car.halt = 22; return; }
   startOut();
 }
 function startOut() {
@@ -1164,7 +1165,7 @@ function startOut() {
   person.position.set(d.x, ground(d), d.z); person.heading = car.heading + (drv.face || 0); person.speed = 0; person.verticalVel = 0;
   person.inVehicle = false; person.mesh.visible = true;
   app.selectMode('person');
-  Object.assign(ride, { phase: 'out', mode: 'person', k: 1, t: 0 });
+  Object.assign(ride, { phase: 'out', mode: 'person', scene: false, k: 1, t: 0 });
   doorTo(1, MOUNT ? 0.05 : 0.5);
   if (MOUNT) tackSound('pack:sounds-rpg/creak', 0.4, 0.95);
 }
@@ -1194,7 +1195,7 @@ function bail() {
   camFrom(0.9, person.position);
   person.inVehicle = false; person.speed = 0; person.verticalVel = 0;
   app.selectMode('person');
-  Object.assign(ride, { phase: 'bail', mode: 'person', t: 0, k: 1, h: car.heading, f0: null, out: false, landed: false });
+  Object.assign(ride, { phase: 'bail', mode: 'person', scene: false, t: 0, k: 1, h: car.heading, f0: null, out: false, landed: false });
   door.p = Math.max(door.p, 0.2); doorTo(1, 0.14);
   bailStep(0);
 }
@@ -1254,7 +1255,8 @@ function abort() {
 function step(dt) {
   if (jobs.length) { for (const j of jobs) j.t -= dt; const due = jobs.filter((j) => j.t <= 0); jobs = jobs.filter((j) => j.t > 0); for (const j of due) j.fn(); }
   const mode = cm.activeMode;
-  if (ride.phase && (WAGMI.directed || WAGMI.cutscene || mode !== ride.mode)) abort();
+  // (a walk a story's cutscene asked for itself, getIn(false, { scene: true }): the cutscene is its own, so it goes on)
+  if (ride.phase && (((WAGMI.directed || WAGMI.cutscene) && !ride.scene) || mode !== ride.mode)) abort();
   doorStep(dt); coast(dt);
   switch (ride.phase) {
     case 'walk': walkStep(dt); break;

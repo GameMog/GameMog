@@ -1364,6 +1364,8 @@ export function createRunner(ctx) {
         if (!setRun?.active) { for (const x of [].concat(s.props || [])) if (x && typeof x === 'object') sprops.prop(x, M?.parked); for (const x of [].concat(s.flotilla || [])) if (x && typeof x === 'object') sprops.flotilla(x); }
         const dur = reactOnly ? Math.max(0.6, Math.min(1.2, s.dur || 0.9)) : s.dur || 3, A0 = fr ? fr.A : camPt(sc), LA = fr ? fr.LA : camPt(scL, 1.4);
         let B0 = fr ? fr.B : s.to ? camPt(s.to) : A0, LB = fr ? fr.LB : s.lookTo ? camPt(s.lookTo, 1.4) : LA;
+        // (follow: true, the lens and its look carried along with the hero as he moves through the shot: a walk)
+        const follow0 = s.follow && !setRun?.active ? [P.position.x, P.position.z] : null;
         // (a move over the shot, shotcam.js: push, pull, orbit, crane, drift, track; a world's cine.drift gives a still
         // street shot a slow one. A path through lens points instead: path)
         const street = !setRun?.active && !opening && !beat;
@@ -1436,6 +1438,7 @@ export function createRunner(ctx) {
             const k = Math.min(dur, (now() - t0) / 1000), still = card && k >= hold, hh = handheld(k + t0 / 1000, still ? 0 : 0.4);
             if (still && !frozen) frozen = openCard(card, dur - hold);
             let p = pos(Math.min(k, hold)), l = look(Math.min(k, hold)), fov = s.fov || fr?.fov || 40;
+            if (follow0) { const fx = P.position.x - follow0[0], fz = P.position.z - follow0[1]; p = [p[0] + fx, p[1], p[2] + fz]; l = [l[0] + fx, l[1], l[2] + fz]; }
             if (lock && !still && setRun?.active) {
               const tt = now(), m = lock.step(setRun.point({ rel: lock.who }), lockT == null ? 0 : (tt - lockT) / 1000); lockT = tt;
               p = p.map((x, i) => x + m[i]); l = l.map((x, i) => x + m[i]);
@@ -1757,10 +1760,42 @@ export function createRunner(ctx) {
       finally { if (held) startLinger(); else await setRun?.release(); }
       return;
     }
+    // (board: { back, side, speed, after }: the hero starts on foot `back` m behind the car (`side` m across), and walks
+    // to its door and gets in under the shots, wagmi/game.js getIn at a cutscene's pace; the step ends with him in.
+    // Mandi's Revenge OF-1, 29 Nov: the owner's opening, her walk to the Kastell with the lens rising from her heels)
+    const boarding = d.board ? boardStart(d.board) : null;
     const free = holdStreet();
-    try { toPavement(); } catch (err) { console.warn('[storyrun] pavement', err); }
-    try { await shotList(d.shots, t); } finally { free(); }
+    if (!boarding) try { toPavement(); } catch (err) { console.warn('[storyrun] pavement', err); }
+    try {
+      // (a board under the mission's title card: placed behind it, the walk and the lens held till it has cleared)
+      if (boarding) { const hold = d.board.hold ?? (M?.i === 0 || M?.def?.steps?.[0] === d ? 2.7 : 0); if (hold > 0) await delay(hold, t); boarding.start(); }
+      await shotList(d.shots, t); if (boarding) await boarding.done(t);
+    } finally { free(); }
   };
+  function boardStart(b) {
+    if (!W.ride?.getIn || !car?.position) return null;
+    try {
+      if (inCar()) W.ride.getOut?.(true);
+      // (in line with the driver's door, `back` m behind it and a little out from the body: a straight walk up the car's
+      // own side to its door, the lens beside her in the open; from straight behind, the way to the door went round the
+      // far side and the car came between the lens and her. `side` m further out)
+      const h = car.heading || 0, sn = Math.sin(h), cs = Math.cos(h), back = b.back ?? 7, dr = W.ride.driver?.door;
+      const lx = dr ? dr[0] + Math.sign(dr[0] || 1) * (0.55 + (b.side || 0)) : (b.side || 0), lz = (dr ? dr[1] : 0) - back;
+      const x = car.position.x + lx * cs + lz * sn, z = car.position.z - lx * sn + lz * cs;
+      putAt(W, { dan: [x, z, h] });
+      app.cameraSystem.resetForTeleport?.();
+    } catch (e) { console.warn('[storyrun] board', e); return null; }
+    let started = false;
+    const go = () => { if (started) return; started = true; try { W.ride.getIn(false, { speed: b.speed || 1.5, scene: true }); } catch (e) { console.warn('[storyrun] board getIn', e); } };
+    return {
+      start() { if (b.after > 0) setTimeout(go, b.after * 1000); else go(); },
+      async done(t) {
+        go(); const t0 = now();
+        await wait(() => (inCar() && !W.ride.phase) || now() - t0 > 12000, t).catch(() => {});
+        if (!inCar()) { try { W.ride.getIn(true); } catch {} }
+      },
+    };
+  }
   STEPS.beat = async (d, t) => {
     await callLineOut(t);
     // (the call quiet through the beat: its line and the mission's lines after it are one exchange)
