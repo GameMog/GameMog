@@ -11,9 +11,10 @@
  *                                               v3, computed with no compiled tile (public; the Story Kit reads it)
  *   bundles/{buildId}/{placeId}/{tilesId}/{variant}/{file}
  *                                               a playable package (the legacy assembler's) of one window: variant
- *                                               `full` or `district-{c}-{r}`; file geodata.json, citypackage.json,
+ *                                               `full`, `lite` (the whole town for phones, lite.ts) or `district-{c}-{r}`; file geodata.json, citypackage.json,
  *                                               lock.json, bundle.json (its file list, uploaded LAST), data/{terrain,
- *                                               buildings,groundmask}.bin.gz, data/far/{t}-{C}-{R}.bin.gz (public)
+ *                                               buildings,groundmask}.bin.gz, data/far/{t}-{C}-{R}.bin.gz, data/far-pack.bin
+ *                                               (every far tile in one file: farpack.ts) (public)
  *   far/{buildId}/hg1-{domain}/{1|3|5}/{C}/{R}  a far tile: gzip of SFB1 (public; shared by every town near it)
  *   src/overture/{release}/hg1-{domain}/4/{C}/{R}/{file}
  *                                               a staged Overture region (fetch.py --regions): its layer parquets and
@@ -28,10 +29,10 @@ export const BUILD_ID = /^htc-[0-9][0-9.]{0,9}-hg1-b[0-9a-f]{8}$/;
 /** "us-<GEOID>" (search), and the short ids of the compiler's own test gazetteer ("okemah") */
 export const PLACE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const TILES_ID = /^[0-9a-f]{64}$/;
-export const VARIANT = /^(full|district-(0|[1-9][0-9]{0,6})-(0|[1-9][0-9]{0,6}))$/;
+export const VARIANT = /^(full|lite|district-(0|[1-9][0-9]{0,6})-(0|[1-9][0-9]{0,6}))$/;
 export const RELEASE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]{1,3}$/;
 const NUM = /^(0|[1-9][0-9]{0,6})$/;
-const BUNDLE_FILE = /^(geodata\.json|citypackage\.json|lock\.json|bundle\.json|data\/(terrain|buildings|groundmask)\.bin\.gz|data\/far\/[a-c]-[0-9]{1,6}-[0-9]{1,6}\.bin\.gz)$/;
+const BUNDLE_FILE = /^(geodata\.json|citypackage\.json|lock\.json|bundle\.json|data\/(terrain|buildings|groundmask)\.bin\.gz|data\/far-pack\.bin|data\/far\/[a-c]-[0-9]{1,6}-[0-9]{1,6}\.bin\.gz)$/;
 const SRC_FILE = /^(overture-[a-z_]+-[a-z_]+(-extras)?\.parquet|region\.json|files\.json)$/;
 const DEM_NAME = /^n[0-9]{2}w[0-9]{3}$/;
 const ETAG = /^[A-Za-z0-9-]{4,64}$/;

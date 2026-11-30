@@ -59,9 +59,16 @@ export const LIMITS = {
   /** the source pack: the gate's own limit (storykit/pack/schema.mjs LIMITS.bytes) */
   pack: 160_000,
   glb: { each: 6 * MB, total: 48 * MB },
+  /**
+   * A person's phone copy (kind 'phone', named by cast id: scripts/forge/phone.mjs, textures at most 1,024 px, clothes
+   * and shoes simplified, made from their stored body): what Mog City loads on a phone (the world's glbPhone). Never
+   * bigger than a body may be; its own total, so a world full of bodies still has room for every phone copy.
+   */
+  phone: { each: 6 * MB, total: 32 * MB },
   voice: { each: 2 * MB, count: 1500, total: 24 * MB },
   art: { each: 1 * MB, count: 32, total: 8 * MB },
-  /** every distinct blob the world points at, inherited ones included */
+  /** every distinct blob the world points at, inherited ones included (phone copies too: one that does not fit is
+   * refused, and that person is drawn with their body on a phone as well) */
   world: 64 * MB,
   /** a sealed world (the runner's pack, its addresses and voice plan): four times a showcase's pack */
   sealed: 4 * SHOWCASE.bytes,
@@ -89,15 +96,16 @@ export const LIMITS = {
 export const SHOWCASE_LIMITS = {
   pack: SHOWCASE.bytes,
   glb: { each: LIMITS.glb.each, total: 128 * MB },
+  phone: { each: LIMITS.phone.each, total: 96 * MB },
   voice: { each: LIMITS.voice.each, count: 3000, total: 64 * MB },
   art: { each: LIMITS.art.each, count: 32, total: 8 * MB },
   world: 200 * MB,
 };
-export type WorldLimits = Pick<typeof LIMITS, 'pack' | 'glb' | 'voice' | 'art' | 'world'>;
+export type WorldLimits = Pick<typeof LIMITS, 'pack' | 'glb' | 'phone' | 'voice' | 'art' | 'world'>;
 /** The most any one file of a kind may be, whatever the world (the upload route's cap before it reads a byte). */
-export const FILE_MAX = { glb: Math.max(LIMITS.glb.each, SHOWCASE_LIMITS.glb.each), voice: Math.max(LIMITS.voice.each, SHOWCASE_LIMITS.voice.each), art: Math.max(LIMITS.art.each, SHOWCASE_LIMITS.art.each) } as Record<string, number>;
+export const FILE_MAX = { glb: Math.max(LIMITS.glb.each, SHOWCASE_LIMITS.glb.each), phone: Math.max(LIMITS.phone.each, SHOWCASE_LIMITS.phone.each), voice: Math.max(LIMITS.voice.each, SHOWCASE_LIMITS.voice.each), art: Math.max(LIMITS.art.each, SHOWCASE_LIMITS.art.each) } as Record<string, number>;
 
-export type Kind = 'glb' | 'voice' | 'art' | 'pack';
+export type Kind = 'glb' | 'phone' | 'voice' | 'art' | 'pack';
 export const TYPES: Record<string, string> = {
   glb: 'model/gltf-binary', ogg: 'audio/ogg', wav: 'audio/wav', jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png', json: 'application/json',
 };
@@ -126,6 +134,21 @@ export const STORE_DAY = 'The Story Kit has made all the worlds it can today.';
 const fail = (status: number, error: string): Fail => ({ ok: false, status, error });
 type DraftRow = { id: string; token_hash: string; pack: string; parent: string | null; state: 'draft' | 'sealed' | 'kept'; game_id: string | null; world: string | null; created_at: number; touched_at: number };
 type FileRow = { draft_id: string; kind: Kind; name: string; hash: string; ext: string; bytes: number; meta: string | null; inherited: number; at: number };
+
+/**
+ * A runner world's phone bodies (phone-ready story worlds): every cast member (and the hero) drawn with a stored body
+ * whose phone copy is stored gets `glbPhone` beside `glb`; Mog City loads it on a touch phone (wagmi/storyrun/pack.js)
+ * and falls back to `glb` without one. `cast` and `phone`: cast id -> served address.
+ */
+export function withPhoneBodies<T extends Record<string, any>>(world: T, cast: Record<string, string>, phone: Record<string, string>): T {
+  const byBody = new Map<string, string>();
+  for (const [id, url] of Object.entries(phone)) if (cast[id]) byBody.set(cast[id], url);
+  if (!byBody.size) return world;
+  const add = (c: any) => { if (c && typeof c === 'object' && typeof c.glb === 'string' && byBody.has(c.glb)) c.glbPhone = byBody.get(c.glb); };
+  for (const c of Object.values((world.cast ?? {}) as Record<string, unknown>)) add(c);
+  add(world.hero);
+  return world;
+}
 
 /** Is this a GLB 2.0 whose header, length and JSON chunk hold together? */
 export function checkGlb(b: Uint8Array): string | null {
@@ -291,7 +314,7 @@ export class StoryStore {
         const clips = new Set(voicePlanOf(g.pack, '', townOf(g.pack).city ?? null).lines.map((l: any) => l.clip));
         const ins = this.db.prepare('INSERT INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)');
         for (const f of this.files(parent.id)) {
-          const keep = (f.kind === 'glb' && now.has(f.name) && now.get(f.name) === was.get(f.name)) || (f.kind === 'voice' && clips.has(f.name.replace(/\.(ogg|wav)$/, '')));
+          const keep = ((f.kind === 'glb' || f.kind === 'phone') && now.has(f.name) && now.get(f.name) === was.get(f.name)) || (f.kind === 'voice' && clips.has(f.name.replace(/\.(ogg|wav)$/, '')));
           if (keep) { ins.run(id, f.kind, f.name, f.hash, f.ext, f.bytes, f.meta, t); inherited++; }
         }
       }
@@ -318,6 +341,10 @@ export class StoryStore {
       // a forged person (a sheet) or a hand-built one (the work page stores the registry's GLB as theirs, never forged)
       if (!CAST_ID.test(name) || !pack.cast.some((c: any) => c.id === name && (c.sheet || (!c.voiceOnly && handBuilt(c.model))))) return fail(404, `${name} is no one in this world with a sheet or a hand-built body.`);
       ext = 'glb'; max = L.glb.each; total = L.glb.total;
+    } else if (kind === 'phone') {
+      // (a person's phone copy: only beside a body of theirs already stored, which it was made from)
+      if (!CAST_ID.test(name) || !this.db.prepare("SELECT 1 FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").get(d.id, name)) return fail(409, `${name} has no stored body to have a phone copy of.`);
+      ext = 'glb'; max = L.phone.each; total = L.phone.total;
     } else if (kind === 'voice') {
       if (!(m = CLIP.exec(name))) return fail(400, 'A clip is <line hash>-<voice key>.ogg or .wav.');
       const line = voicePlanOf(pack, '', townOf(pack).city ?? null).lines.find((l: any) => l.clip === `${m![1]}-${m![2]}` && !l.rec);
@@ -329,10 +356,10 @@ export class StoryStore {
       if (!(m = ART.exec(name))) return fail(400, 'Art is key-wide, key-square, avatar or head-<cast id>, as .jpg, .webp or .png.');
       if (m[1].startsWith('head-') && !pack.cast.some((c: any) => c.id === m![1].slice(5))) return fail(404, `${m[1].slice(5)} is no one in this world.`);
       ext = m[2]; max = L.art.each; total = L.art.total; count = L.art.count;
-    } else return fail(400, 'A file is a glb, a voice clip or art.');
+    } else return fail(400, 'A file is a glb, a phone copy, a voice clip or art.');
     if (!(bytes instanceof Uint8Array) || bytes.length < 16) return fail(400, 'The file is empty.');
     if (bytes.length > max) return fail(413, `A ${kind} file is at most ${max / KB >= 1024 ? `${max / MB} MB` : `${max / KB} KB`}.`);
-    const bad = kind === 'glb' ? checkGlb(bytes) : checkMagic(ext, bytes);
+    const bad = ext === 'glb' ? checkGlb(bytes) : checkMagic(ext, bytes);
     if (bad) return fail(415, `${name}: ${bad}.`);
 
     const hash = sha(bytes), t = this.now();
@@ -360,7 +387,10 @@ export class StoryStore {
     try {
       if (!known) this.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(hash, ext, bytes.length, t);
       // a clip re-rendered as WAV after an Ogg (or back) is the same line, and art the same picture: one file per stem
-      if (kind !== 'glb') this.db.prepare('DELETE FROM files WHERE draft_id = ? AND kind = ? AND name GLOB ?').run(d.id, kind, `${stem}.*`);
+      if (kind !== 'glb' && kind !== 'phone') this.db.prepare('DELETE FROM files WHERE draft_id = ? AND kind = ? AND name GLOB ?').run(d.id, kind, `${stem}.*`);
+      // (a new body: the phone copy made from the one it replaces no longer matches it; the work page makes a new one)
+      if (kind === 'glb') { const ph = this.db.prepare("SELECT hash FROM files WHERE draft_id = ? AND kind = 'phone' AND name = ?").get(d.id, name) as { hash: string } | undefined;
+        if (ph) { this.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'phone' AND name = ?").run(d.id, name); replaced.push(ph.hash); } }
       // a change unseals the world: its frozen pack no longer says what is stored
       this.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack'").run(d.id);
       this.db.prepare('INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)')
@@ -385,15 +415,16 @@ export class StoryStore {
   world(id: string): Record<string, unknown> | null {
     const d = this.draft(id); if (!d) return null;
     const pack = JSON.parse(d.pack), files = this.files(id);
-    const cast: Record<string, string> = {}, art: Record<string, string> = {}, clips: Record<string, unknown> = {};
+    const cast: Record<string, string> = {}, phone: Record<string, string> = {}, art: Record<string, string> = {}, clips: Record<string, unknown> = {};
     for (const f of files) {
       const url = blobUrl(f.hash, f.ext);
       if (f.kind === 'glb') cast[f.name] = url;
+      else if (f.kind === 'phone') phone[f.name] = url;
       else if (f.kind === 'art') art[f.name.replace(/\.[a-z]+$/, '')] = url;
       else if (f.kind === 'voice') { const base = f.name.replace(/\.(ogg|wav)$/, ''); clips[base] = { file: f.name, url, bytes: f.bytes, ...(f.meta ? JSON.parse(f.meta) : {}) }; }
     }
     const voice: Record<string, unknown> = { ...voicePlanOf(pack, '', townOf(pack).city ?? null), clips };
-    return { ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townOf(pack).townName }), voice, ...(Object.keys(art).length ? { art } : {}) };
+    return withPhoneBodies({ ...toRunnerPack(pack, { cast, clips: 'cast/cast-clips.glb', townName: townOf(pack).townName }), voice, ...(Object.keys(art).length ? { art } : {}) }, cast, phone);
   }
 
   /** What the creator's page shows: every file, what is missing, the bytes against the limits. */
@@ -473,7 +504,7 @@ export class StoryStore {
     if (input.from !== undefined && input.from !== d.world) return fail(409, `The game plays ${input.from ?? 'no world'}, but its store draft is sealed as ${d.world}. Nothing was changed.`);
     const w = input.world as Record<string, any>;
     if (!w || typeof w !== 'object' || Array.isArray(w) || w.storykit !== 1) return fail(400, 'world: a runner world (storykit: 1).');
-    const body = new TextEncoder().encode(JSON.stringify(w));
+    let body = new TextEncoder().encode(JSON.stringify(w));
     if (body.length > LIMITS.sealed) return fail(413, 'The world is too large.');
     const old = this.read(`${d.world}.json`);
     const was = old ? JSON.parse(old.bytes.toString('utf8')) : null;
@@ -501,9 +532,12 @@ export class StoryStore {
     else for (const n of new Set([...Object.keys(oc), ...Object.keys(wc)])) {
       if (stable(wc[n] ?? null) === stable(oc[n] ?? null)) continue;
       const m = typeof wc[n]?.glb === 'string' ? BLOB_REF.exec(wc[n].glb) : null;
-      if (!oc[n] || !wc[n] || !forged.has(n) || typeof oc[n].glb !== 'string' || !m || m[2] !== 'glb' || stable({ ...wc[n], glb: oc[n].glb }) !== stable(oc[n])) {
+      // (a phone copy, glbPhone, is of the body it was made from: a new body drops it, and Mog City draws the body on a phone)
+      const noPhone = (c: any) => { if (!c || typeof c !== 'object') return c; const { glbPhone: _p, ...r } = c; return r; };
+      if (!oc[n] || !wc[n] || !forged.has(n) || typeof oc[n].glb !== 'string' || !m || m[2] !== 'glb' || stable(noPhone({ ...wc[n], glb: oc[n].glb })) !== stable(noPhone(oc[n]))) {
         problems.push(`world.cast.${n}: only a new body (glb, /storykit/f/<sha256>.glb) of a person with a forged one may change.`); continue;
       }
+      if (wc[n].glb !== oc[n].glb) delete wc[n].glbPhone; else if (oc[n].glbPhone) wc[n].glbPhone = oc[n].glbPhone; else delete wc[n].glbPhone;
       bodies.set(forged.get(n)!, { who: n, hash: m[1] });
     }
     const newBodies = new Set([...bodies.values()].map((b) => b.hash));
@@ -541,13 +575,15 @@ export class StoryStore {
     // every file the world names: stored already, or sent; nothing sent that it does not name
     const refs = new Map<string, string>();
     for (const m of JSON.stringify(w).matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) refs.set(m[1], m[2]);
-    let total = body.length, voice = 0, nVoice = 0, glb = 0, art = 0;
+    let total = body.length, voice = 0, nVoice = 0, glb = 0, art = 0, phone = 0;
+    const phones = new Set([...Object.values(wc), w.hero].map((c: any) => (typeof c?.glbPhone === 'string' ? BLOB_REF.exec(c.glbPhone)?.[1] : null)).filter(Boolean) as string[]);
     for (const [h, ext] of refs) {
       const known = this.db.prepare('SELECT ext, bytes FROM blobs WHERE hash = ?').get(h) as { ext: string; bytes: number } | undefined;
       const s = sent.get(h), bytes = known?.bytes ?? s?.bytes.length;
       if (known ? known.ext !== ext : !s || s.ext !== ext) { problems.push(`/storykit/f/${h}.${ext}: not stored, and not sent.`); continue; }
-      total += bytes!; if (ext === 'ogg' || ext === 'wav') { voice += bytes!; nVoice++; } else if (ext === 'glb') glb += bytes!; else if (heads.has(h)) art += bytes!;
+      total += bytes!; if (ext === 'ogg' || ext === 'wav') { voice += bytes!; nVoice++; } else if (ext === 'glb' && phones.has(h)) phone += bytes!; else if (ext === 'glb') glb += bytes!; else if (heads.has(h)) art += bytes!;
     }
+    if (phone > PL.phone.total) problems.push(`A world's phone copies are at most ${PL.phone.total / MB} MB in all.`);
     for (const h of sent.keys()) if (!refs.has(h)) problems.push(`a sent ${sent.get(h)!.ext} (${h.slice(0, 12)}…) is not named by the world.`);
     if (total > PL.world) problems.push(`A world is at most ${PL.world / MB} MB in all (this one: ${(total / MB).toFixed(1)} MB).`);
     if (voice > PL.voice.total || nVoice > PL.voice.count) problems.push(`A world's clips are at most ${PL.voice.count} and ${PL.voice.total / MB} MB in all.`);
@@ -555,6 +591,8 @@ export class StoryStore {
     if (art > PL.art.total) problems.push(`A world's headshots are at most ${PL.art.total / MB} MB in all.`);
     if (problems.length) return { ...fail(422, 'The patch was refused. Nothing was changed.'), problems };
     const fresh = [...sent].filter(([h]) => !this.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+    // (as sealed: a new body's glbPhone dropped above)
+    body = new TextEncoder().encode(JSON.stringify(w));
     const hash = sha(body), t = this.now();
     const add = fresh.reduce((n, [, f]) => n + f.bytes.length, 0) + (this.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(hash) ? 0 : body.length);
     if (this.used() + add > LIMITS.disk) return fail(507, 'The Story Kit store is full.');
@@ -590,6 +628,7 @@ export class StoryStore {
         if (this.db.prepare("SELECT 1 FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ? AND hash = ?").get(d.id, who, b.hash)) continue;
         const bytes = (this.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(b.hash) as { bytes: number }).bytes;
         this.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(d.id, who);
+        this.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'phone' AND name = ?").run(d.id, who);
         file.run(d.id, 'glb', who, b.hash, 'glb', bytes, null, t);
       }
       // a headshot: the draft's art for that person (a Mog shoots its own on its work page, as art is never inherited)
@@ -619,6 +658,76 @@ export class StoryStore {
       this.db.exec('COMMIT');
     } catch (e) { this.db.exec('ROLLBACK'); throw e; }
     return { ok: true, hash, url: blobUrl(hash, 'json'), bytes: body.length, was: prior, clips: clips.length, stored, bodies: bodies.size, worldBytes: total };
+  }
+
+  /**
+   * The phone copies of a published (kept) world's bodies (phone-ready story worlds: the backfill of worlds published
+   * before the work page made them, scripts/storykit-phone-bodies.ts): each sent file is the phone copy of a body the
+   * sealed world draws (`of`: that body's SHA-256), a GLB no bigger than a phone copy may be. Stored as the draft's
+   * 'phone' file of that person, and the world sealed again with glbPhone beside each such glb (withPhoneBodies);
+   * nothing else in it changes. The world it replaces is kept (a was- row, as a patch keeps one). `from`: the world the
+   * game plays now (409 when it is not this draft's sealed world).
+   */
+  phones(id: string, input: { from: string | null; files: { of: string; bytes: Uint8Array }[] }): { ok: true; hash: string; url: string; bytes: number; was: string; phones: number; phoneBytes: number } | (Fail & { problems?: string[] }) {
+    const d = this.draft(id);
+    if (!d || d.state !== 'kept' || !d.world) return fail(404, 'No published story world.');
+    if (input.from !== d.world) return fail(409, `The game plays ${input.from ?? 'no world'}, but its store draft is sealed as ${d.world}. Nothing was changed.`);
+    const oldPath = this.blobPath(d.world, 'json');
+    if (!existsSync(oldPath)) return fail(404, 'The sealed world is not stored.');
+    const w = JSON.parse(readFileSync(oldPath, 'utf8')) as Record<string, any>;
+    const PL = this.limitsOf(d.id), problems: string[] = [];
+    // (cast id -> its stored body, and body -> cast id)
+    const bodyOf = new Map<string, string>();
+    for (const f of this.files(d.id)) if (f.kind === 'glb') bodyOf.set(f.hash, f.name);
+    const drawn = new Set([...Object.values((w.cast ?? {}) as Record<string, any>), w.hero].map((c: any) => (typeof c?.glb === 'string' ? BLOB_REF.exec(c.glb)?.[1] : null)).filter(Boolean) as string[]);
+    const sent = new Map<string, { who: string; hash: string; bytes: Uint8Array }>();
+    for (const [i, f] of input.files.entries()) {
+      if (!f || typeof f.of !== 'string' || !/^[0-9a-f]{64}$/.test(f.of) || !(f.bytes instanceof Uint8Array)) { problems.push(`files[${i}]: { of: <a body's sha256>, a GLB }.`); continue; }
+      const who = bodyOf.get(f.of);
+      if (!who || !drawn.has(f.of)) { problems.push(`files[${i}]: ${f.of.slice(0, 12)}… is no stored body the world draws.`); continue; }
+      if (f.bytes.length < 16 || f.bytes.length > PL.phone.each) { problems.push(`files[${i}]: a phone copy is 16 bytes to ${PL.phone.each / MB} MB.`); continue; }
+      const bad = checkGlb(f.bytes); if (bad) { problems.push(`files[${i}]: ${bad}.`); continue; }
+      sent.set(who, { who, hash: sha(f.bytes), bytes: f.bytes });
+    }
+    const phoneBytes = [...sent.values()].reduce((n, f) => n + f.bytes.length, 0);
+    if (phoneBytes > PL.phone.total) problems.push(`A world's phone copies are at most ${PL.phone.total / MB} MB in all.`);
+    if (!sent.size) problems.push('No phone copy was sent.');
+    if (problems.length) return { ...fail(422, 'The phone copies were refused. Nothing was changed.'), problems };
+    const cast: Record<string, string> = {}, phone: Record<string, string> = {};
+    for (const [h, who] of bodyOf) cast[who] = blobUrl(h, 'glb');
+    for (const f of this.files(d.id)) if (f.kind === 'phone' && !sent.has(f.name)) phone[f.name] = blobUrl(f.hash, f.ext);
+    for (const f of sent.values()) phone[f.who] = blobUrl(f.hash, 'glb');
+    for (const c of [...Object.values((w.cast ?? {}) as Record<string, any>), w.hero]) if (c && typeof c === 'object') delete c.glbPhone;
+    const body = new TextEncoder().encode(JSON.stringify(withPhoneBodies(w, cast, phone)));
+    if (body.length > LIMITS.sealed) return fail(413, 'The world is too large.');
+    const hash = sha(body), t = this.now(), prior = d.world;
+    const fresh = [...sent.values()].filter((f) => !this.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(f.hash));
+    const add = fresh.reduce((n, f) => n + f.bytes.length, 0) + body.length;
+    if (this.used() + add > LIMITS.disk) return fail(507, 'The Story Kit store is full. Try again later.');
+    const write = (h: string, ext: string, b: Uint8Array) => {
+      const f = this.blobPath(h, ext); mkdirSync(path.dirname(f), { recursive: true });
+      const tmp = `${f}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`; writeFileSync(tmp, b); renameSync(tmp, f);
+    };
+    for (const f of fresh) write(f.hash, 'glb', f.bytes);
+    const newWorld = !this.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(hash);
+    if (newWorld) write(hash, 'json', body);
+    this.db.exec('BEGIN');
+    try {
+      const blob = this.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)');
+      for (const f of fresh) blob.run(f.hash, 'glb', f.bytes.length, t);
+      if (newWorld) blob.run(hash, 'json', body.length, t);
+      const file = this.db.prepare('INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)');
+      for (const f of sent.values()) file.run(d.id, 'phone', f.who, f.hash, 'glb', f.bytes.length, null, t);
+      if (prior !== hash) {
+        const pb = (this.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(prior) as { bytes: number } | undefined)?.bytes ?? 0;
+        file.run(d.id, 'pack', `was-${prior}.json`, prior, 'json', pb, null, t);
+      }
+      this.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${hash}.json`);
+      file.run(d.id, 'pack', 'world.json', hash, 'json', body.length, null, t);
+      this.db.prepare('UPDATE drafts SET world = ?, touched_at = ? WHERE id = ?').run(hash, t, d.id);
+      this.db.exec('COMMIT');
+    } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    return { ok: true, hash, url: blobUrl(hash, 'json'), bytes: body.length, was: prior, phones: sent.size, phoneBytes };
   }
 
   /**
