@@ -202,7 +202,9 @@ const shot = O({ music: R('music'), sting: R('sting'), cam: camRef, to: camRef, 
   props: A(SHOT_PROP, 4, 0, { description: "props set as the shot starts (Mog City's storyrun/props.js): { id, kind, at, heading, scale } puts one down; { id, swap } turns it into another kind; { id, at } moves it; { id, drop } leaves a held one on the ground; { id, remove } takes it away" }),
   flotilla: A(SHOT_FLOTILLA, 1, 0, { description: 'the race ducks laid on the river nearest at, drifting downstream (pour: s they take to go in)' }),
   move: E(['push', 'pull', 'orbit', 'crane', 'drop', 'drift', 'track'], { description: 'the lens moves through the shot' }), amount: N(-360, 360, { description: "the move's size: a share of the way for push/pull, degrees for orbit, metres for the rest" }),
-  inside: { ...B, description: 'the lens may be inside a car (an insert into a bag on its seat)' }, warm: B }, []);
+  inside: { ...B, description: 'the lens may be inside a car (an insert into a bag on its seat)' }, warm: B,
+  // (Mog City, 29 Nov: a lens carried along with the hero as he moves, a cutscene's board walk)
+  follow: { ...B, description: 'the lens and its look follow the hero as he moves through the shot (a walk)' } }, []);
 // a choice's fields: a choice step, or the choice at the end of an answered call (call.choice)
 const CHOICE = {
   prompt: S(120), who: R('castRef'), timeout: N(3, 30), default: ONE(I(0, 3), { type: 'null' }), defaultText: S(80),
@@ -266,6 +268,8 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
   voicenote: step('voicenote', { who: R('castRef'), role: S(40), text: R('speech'), secs: N(0.5, 20), time: R('clock'), set: R('set') }, ['who', 'text']),
   choice: step('choice', CHOICE, ['prompt', 'options']),
   cutscene: step('cutscene', { shots: A(shot, 12, 1), place: R('placeRef'), set: setDef,
+    // (Mog City, 29 Nov: Mandi's Revenge's opening walk to the Kastell)
+    board: O({ back: N(2, 30), side: N(-3, 3), speed: N(0.6, 3), after: N(0, 6), hold: N(0, 6) }, [], { description: "the hero starts on foot back m behind the car, in line with its driver's door, and walks to it and gets in under the shots (speed m/s); the step ends with him at the wheel" }),
     bridge: O(BRIDGE_CUE, ['at'], { description: "a river bridge rising under the shots (Chicago's bascules, Mog City cities/sf/js/bascule.js): the leaves of the bridge nearest `at` to `to` degrees over `dur` s" }) }, ['shots']),
   // a river bridge (Chicago's bascules in a hometown story on Mog City's engine; another town has none and it passes): the
   // bridge nearest `at` raised to `to` degrees (0: down) over `dur` s, its gates down first and the city's cars held at

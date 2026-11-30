@@ -2033,257 +2033,54 @@
      "passLine": "Two ducks: forty-one is Jay. Forty-two is hers if he's late.",
      "steps": [
       {
-       "type": "vcall",
-       "id": "au1",
-       "title": "Velvet Lake · Swim '27 · Look Fourteen",
-       "time": "night",
-       "device": "laptop",
-       "people": [
-        {
-         "who": "player",
-         "office": "study",
-         "label": "Mandi Reyes",
-         "sub": "her studio corner · ring light"
-        },
-        {
-         "who": "simone",
-         "office": "startup",
-         "label": "Simone Vance",
-         "sub": "Velvet Lake · client on, cam off"
-        },
-        {
-         "who": "bernie",
-         "office": "car",
-         "sub": "his car · double-parked",
-         "cam": "low"
-        },
-        {
-         "who": "jay",
-         "office": "backstage",
-         "label": "JAY",
-         "sub": "no location",
-         "late": true,
-         "light": "night"
-        }
-       ],
-       "lines": [
-        {
-         "who": "bernie",
-         "line": "Don't mind me if I go dark on you, sweetheart. I'm parked under the L and the signal's garbage, so if I freeze, that's the tracks, not me.",
-         "how": "warm"
-        },
-        {
-         "who": "simone",
-         "line": "Okay, Look Fourteen, thank you for staying late. The client has his camera off. He won't say hello, he never does, so just forget him."
-        },
-        {
-         "who": "player",
-         "line": "Honestly, a man who won't say hello is my favorite kind of client. He can't tell me to smile.",
-         "how": "warm"
-        },
-        {
-         "who": "simone",
-         "line": "Mm. The coat. Is that you, or the look?"
-        },
-        {
-         "who": "player",
-         "line": "It's the heating. It's been dead since October, and I've done three auditions in this coat. The coat's getting more work than I am.",
-         "how": "warm"
-        },
-        {
-         "who": "simone",
-         "line": "Keep it. Right. You're on a platform, the last train's gone, you're not sure it was ever coming, and somebody said they'd meet you. Don't play it. Just stand there."
-        },
-        {
-         "do": "wait",
-         "secs": 3
-        },
-        {
-         "who": "simone",
-         "line": "Mm. Most girls reach for the phone by now, and you didn't. Take yours out, would you? Humor me."
-        },
-        {
-         "do": "share",
-         "who": "simone",
-         "slide": {
-          "title": "KIKI · 3 NEW MESSAGES",
-          "lines": [
-           "are you watching Jay's story",
-           "it's dark, there are screens, I can't see his face",
-           "M CALL ME"
-          ]
-         }
-        },
-        {
-         "who": "simone",
-         "line": "Don't put it away. Don't look up. That's it. Stay right there, that's the one."
-        },
-        {
-         "do": "drop",
-         "who": "bernie"
-        },
-        {
-         "do": "unshare",
-         "who": "simone"
-        },
-        {
-         "do": "join",
-         "who": "jay"
-        },
-        {
-         "who": "jay",
-         "line": "Mandi? Mandi, it's me, don't hang up. They said I could have one call and it had to be this one, and I don't know how they even -",
-         "how": "scared"
-        },
-        {
-         "who": "jay",
-         "line": "I owe a man called Vale, Mandi, and he's standing right behind me, and I think I'm out of -",
-         "how": "scared"
-        },
-        {
-         "do": "freeze",
-         "who": "jay"
-        },
-        {
-         "do": "drop",
-         "who": "jay"
-        },
-        {
-         "do": "wait",
-         "secs": 2
-        },
-        {
-         "who": "simone",
-         "line": "Who - Mandi, I don't know who that was. Stay where you are, I'm going to ask the client.",
-         "how": "hesitant"
-        },
-        {
-         "who": "player",
-         "line": "No. I've wanted this campaign for two years, Simone. I'm sorry. I have to go.",
-         "how": "urgent",
-         "pre": 0.5
-        },
-        {
-         "do": "wait",
-         "secs": 2
-        },
-        {
-         "who": "simone",
-         "line": "He's written back. One line. 'Thank you. I've heard enough.'",
-         "pre": 0.5
-        },
-        {
-         "do": "drop",
-         "who": "simone"
-        },
-        {
-         "do": "wait",
-         "secs": 3
-        }
-       ]
-      },
-      {
        "type": "cutscene",
-       "id": "leave",
-       "set": {
-        "room": "office-study",
-        "light": "night",
-        "people": [
-         {
-          "who": "mandi",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": 0,
-          "pose": "phone"
-         }
-        ]
+       "id": "walk",
+       "board": {
+        "back": 10,
+        "side": 0,
+        "speed": 1.25
        },
        "shots": [
         {
+         "follow": true,
          "cam": {
-          "rel": "mandi",
-          "right": 0.1,
-          "up": 0.05,
-          "fwd": 1.3
+          "rel": "player",
+          "right": -1.7,
+          "up": -1.42,
+          "fwd": 0.6
          },
-         "look": {
-          "rel": "mandi"
-         },
-         "fov": 36,
-         "dur": 3
-        },
-        {
-         "cam": {
-          "rel": "mandi",
-          "right": -0.4,
-          "up": 0.1,
+         "to": {
+          "rel": "player",
+          "right": -2.1,
+          "up": -0.05,
           "fwd": 1
          },
          "look": {
-          "rel": "mandi"
+          "rel": "player",
+          "up": -1.55
          },
-         "fov": 34,
-         "dur": 2.5,
-         "act": [
-          {
-           "who": "mandi",
-           "pose": "walk",
-           "walk": {
-            "to": [
-             1.4,
-             0.6
-            ],
-            "secs": 2.2,
-            "clip": "walk",
-            "then": "idle"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "type": "cutscene",
-       "id": "jacket",
-       "place": "@studio",
-       "shots": [
+         "lookTo": {
+          "rel": "player",
+          "up": -0.08
+         },
+         "fov": 38,
+         "dur": 6
+        },
         {
-         "props": [
-          {
-           "id": "jay-jacket",
-           "kind": "jacket-folded",
-           "at": {
-            "car": "player",
-            "part": "seat"
-           }
-          }
-         ],
          "cam": {
           "rel": "player",
-          "right": 1.2,
-          "up": 1.1,
-          "fwd": 1.6
+          "right": -4.5,
+          "up": 0.1,
+          "fwd": 5
          },
          "look": {
           "rel": "player",
-          "right": 0.3,
-          "up": 0.6,
-          "fwd": 0.1
+          "up": -0.7
          },
-         "fov": 40,
-         "dur": 3.2,
-         "inside": true
+         "fov": 44,
+         "dur": 4
         }
        ]
-      },
-      {
-       "type": "transition",
-       "kicker": "7:58 PM",
-       "text": "THE LOOP",
-       "sub": "The last race is at eleven.",
-       "secs": 4
       },
       {
        "type": "drive",

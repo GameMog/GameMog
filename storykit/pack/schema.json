@@ -5248,6 +5248,10 @@
          },
          "warm": {
           "type": "boolean"
+         },
+         "follow": {
+          "type": "boolean",
+          "description": "the lens and its look follow the hero as he moves through the shot (a walk)"
          }
         }
        },
@@ -5534,6 +5538,39 @@
         }
        },
        "description": "a set: the room (or closed exterior) the cutscene is staged in, its light (else the mission's time), its people and where they stand"
+      },
+      "board": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "back": {
+         "type": "number",
+         "minimum": 2,
+         "maximum": 30
+        },
+        "side": {
+         "type": "number",
+         "minimum": -3,
+         "maximum": 3
+        },
+        "speed": {
+         "type": "number",
+         "minimum": 0.6,
+         "maximum": 3
+        },
+        "after": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 6
+        },
+        "hold": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 6
+        }
+       },
+       "description": "the hero starts on foot back m behind the car, in line with its driver's door, and walks to it and gets in under the shots (speed m/s); the step ends with him at the wheel"
       },
       "bridge": {
        "type": "object",

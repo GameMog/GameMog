@@ -330,13 +330,21 @@ const MARK = { type: 'cutscene', id: 'mark', shots: [
 // ── step 14 · Bernie's voice note, 200 characters at most.
 const BNOTE = { type: 'voicenote', who: 'bernie', text: "Sweetheart, it's Bernie. Kiki called me. There's eight hundred in the coffee tin and it's yours, and I want lunch out of it. Don't sign a thing, you hear me? Not a thing." };
 
+// ── step 0 · (owner, 29 Nov: the audition call and the study and jacket cutscenes after it are cut; Mission 1 opens on
+// her walk to the Kastell) Silent. The lens starts low on her black heels and rises up the open white fur and the white
+// bikini to the sunglasses as she walks to the car (Mog City cutscene `board` + shot `follow`), then a wide as she gets in.
+const WALK = { type: 'cutscene', id: 'walk', board: { back: 10, side: 0, speed: 1.25 }, shots: [
+  // (a street shot's 'player' points are from her head (runner.js camPt): her heels are ~1.55 m under it. Side-on, on her left (the street side: she walks up the car's driver side), the
+  // kerb side, so the car is never between the lens and her)
+  { follow: true, cam: { rel: 'player', right: -1.7, up: -1.42, fwd: 0.6 }, to: { rel: 'player', right: -2.1, up: -0.05, fwd: 1.0 },
+    look: { rel: 'player', up: -1.55 }, lookTo: { rel: 'player', up: -0.08 }, fov: 38, dur: 6 },
+  { cam: { rel: 'player', right: -4.5, up: 0.1, fwd: 5 }, look: { rel: 'player', up: -0.7 }, fov: 44, dur: 4 },
+] };
+
 const M1 = { id: 'OF-1', title: 'Out of Frame', vehicle: 'kastell', start: '@studio', time: 'midnight', weather: 'rain', card: 'slam', verbs: ['drive', 'fight'],
   stakes: 'Forty thousand dollars by eleven, and her name on the slip.', passLine: "Two ducks: forty-one is Jay. Forty-two is hers if he's late.",
   steps: [
-    AU1,
-    LEAVE,
-    JACKET,
-    { type: 'transition', kicker: '7:58 PM', text: 'THE LOOP', sub: 'The last race is at eleven.', secs: 4 },
+    WALK,
     { type: 'drive', to: '@jay-lot', objective: "Get to **Jay's lot** under the Lake St tracks", during: [J1] },
     // (parked at the lot: Brick's last lines are said before she gets out, 30 s at most)
     { type: 'wait', secs: 30, call: true },

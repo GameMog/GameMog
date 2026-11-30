@@ -369,8 +369,9 @@ export function runStoryPackChecks(ok: Ok) {
   {
     const { g, town, raw } = mrGate(), P = g.pack;
     ok("mandis-revenge: passes its town's gate as a showcase (Chicago), pinned to that town", g.ok && !g.warnings.length && JSON.stringify(P?.base?.hometown?.tiles) === JSON.stringify(town.tileSet.hash), g.problems.concat(g.warnings).slice(0, 3).join(' | '));
-    ok("mandis-revenge: the calls are on the foldable phone and the hero drives the Kastell (stock gwagon), the audition on her laptop", !!P && P.calls?.style === 'fold' && P.vehicles.find((v: any) => v.id === P.ride)?.stock === 'gwagon'
-      && P.acts[0].missions[0].steps[0].type === 'vcall' && P.acts[0].missions[0].steps[0].device === 'laptop');
+    // (owner, 29 Nov: the audition call and the cutscenes after it are cut; Mission 1 opens on her walk to the Kastell)
+    ok("mandis-revenge: the calls are on the foldable phone and the hero drives the Kastell (stock gwagon); Mission 1 opens on her walk to it (a board cutscene, the lens following her)", !!P && P.calls?.style === 'fold' && P.vehicles.find((v: any) => v.id === P.ride)?.stock === 'gwagon'
+      && P.acts[0].missions[0].steps[0].type === 'cutscene' && !!P.acts[0].missions[0].steps[0].board && !!P.acts[0].missions[0].steps[0].shots?.[0]?.follow);
     // (27 Nov: the night's weather and the river bridge, MogCity chicago-weather js/weather.js, cities/sf/js/bascule.js)
     const m8 = P?.acts.flatMap((a: any) => a.missions).find((m: any) => m.id === 'BU-8'), br = m8?.steps.find((x: any) => x.type === 'bridge');
     const tail8 = m8?.steps.find((x: any) => x.type === 'tail');
