@@ -33,7 +33,12 @@ export function install(W) {
     try {
       // (touch-first devices get a bigger output buffer: on a busy phone a small one runs dry and crackles)
       let touchFirst = false;
-      try { touchFirst = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) { /* old browsers */ }
+      // (and a browser that says it is mobile: a Galaxy Z Fold 5's S Pen reports a fine pointer, so it got the small
+      // 'interactive' buffer, 4 ms, and crackled; the same rule as js/gfx-auto.js isPhone)
+      try {
+        const mob = navigator.userAgentData?.mobile ?? /\b(Android|iPhone)\b.*\bMobile\b/.test(navigator.userAgent || '');
+        touchFirst = matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || !!mob);
+      } catch (e) { /* old browsers */ }
       M = createMixer(new AC({ latencyHint: touchFirst ? 'playback' : 'interactive' }));
       // (the traffic's engines and the crash's metal: their sound baked a slice at a time in idle moments from now)
       M.motors = createMotors(M); M.motors.warm();
