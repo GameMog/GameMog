@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     // (a hometown story whose served town lacks some of its places still publishes, 16 Nov owner: never a gate; the
     // owner sees it on /admin's Story towns card, lib/storykit-publish.ts townGap, and delists to fix)
     const story = sealStoryDraft(d, storykitForRequest(req));
-    if (story && !story.ok) return NextResponse.json({ error: story.error }, { status: story.status });
+    if (story && !story.ok) return NextResponse.json({ error: story.error, ...(story.problems ? { problems: story.problems } : {}) }, { status: story.status });
     if (story) add = { ...add, ...story.meta };
     const id = randomUUID();
     const slug = slugify(dm.title);

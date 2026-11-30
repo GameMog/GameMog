@@ -19,6 +19,11 @@
  * - download: bytes and requests before the game was ready, and in all.
  * - frames: frame times over the last 15 s of each sample window, p50 and p95.
  * Emulation runs on this Mac's GPU and Chrome, so a real phone's GPU and iOS Safari's memory limit are harsher than this.
+ * Time to ready and frame times are ADVISORY (PHONE_ADVISORY): printed, never a failure. The heap is V8's alone
+ * (JSHeapUsedSize): typed-array backing stores (decoded audio, geometry) are not in it.
+ *
+ * Where it sits: the static phone gate runs on every publish (storykit/pack/phone.ts); this run is the release checklist's
+ * step for a showcase or a phone change (storykit/README.md "Phones"), before the owner's own phone over adb.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,6 +33,14 @@ import { chromePath } from '../lib/browser.ts';
 
 /** The phone budgets (the plan's targets, mid-range phone at 4x CPU). */
 export const PHONE_BUDGET = { heapPeakMB: 350, readyMB: 20, readyS: 20, p95FrameMs: 33, drawsPeak: 600, pixelRatioMin: 0.85 };
+/**
+ * The budgets that only advise (30 Nov): time to ready and frame times are measured in a CPU-throttled headless Chrome
+ * drawing on this Mac's GPU, so they swing with whatever else the machine runs (the same build read 52 s, then 86 s).
+ * They are printed and kept in result.json, never fail the run; the owner's phone over adb is their real test. Download,
+ * draws, heap and render scale are dependable and do fail it. The static half of the phone budgets runs at publish
+ * (storykit/pack/phone.ts PHONE_STATIC).
+ */
+export const PHONE_ADVISORY = new Set<keyof typeof PHONE_BUDGET>(['readyS', 'p95FrameMs']);
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(`--${name}`);
@@ -218,19 +231,20 @@ async function run() {
       samples,
     };
     const checks = desk ? [] : [
-      ['JS heap peak', result.heapPeakMB, PHONE_BUDGET.heapPeakMB, 'MB'],
-      ['Download before ready', result.readyMB, PHONE_BUDGET.readyMB, 'MB'],
-      ['Time to ready', result.readyS, PHONE_BUDGET.readyS, 's'],
-      ['Frame time p95 (median window)', result.p95FrameMs ?? Infinity, PHONE_BUDGET.p95FrameMs, 'ms'],
-      ['Draws per frame (peak)', result.drawsPeak, PHONE_BUDGET.drawsPeak, ''],
+      ['JS heap peak', result.heapPeakMB, PHONE_BUDGET.heapPeakMB, 'MB', 'heapPeakMB'],
+      ['Download before ready', result.readyMB, PHONE_BUDGET.readyMB, 'MB', 'readyMB'],
+      ['Time to ready', result.readyS, PHONE_BUDGET.readyS, 's', 'readyS'],
+      ['Frame time p95 (median window)', result.p95FrameMs ?? Infinity, PHONE_BUDGET.p95FrameMs, 'ms', 'p95FrameMs'],
+      ['Draws per frame (peak)', result.drawsPeak, PHONE_BUDGET.drawsPeak, '', 'drawsPeak'],
     ] as const;
-    const fails = checks.filter(([, v, max]) => v > max);
+    const fails = checks.filter(([, v, max, , key]) => v > max && !PHONE_ADVISORY.has(key));
+    const advised = checks.filter(([, v, max, , key]) => v > max && PHONE_ADVISORY.has(key)).map(([name]) => name);
     const scaleFail = !desk && result.scaleMin < PHONE_BUDGET.pixelRatioMin;
-    writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, budget: desk ? null : PHONE_BUDGET, pass: !fails.length && !scaleFail && !crashed }, null, 2));
+    writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, budget: desk ? null : PHONE_BUDGET, advisory: [...PHONE_ADVISORY], overAdvisory: advised, pass: !fails.length && !scaleFail && !crashed }, null, 2));
     console.log(`\n${slug} on ${desk ? 'a desktop' : 'a phone'}: ready in ${result.readyS} s after ${result.readyMB} MB (${result.readyRequests} requests); ${result.totalMB} MB in all (${result.totalRequests} requests)`);
     console.log(`page: frame ${page?.frame?.join('x') ?? '?'}${page?.deskNote ? ', desktop-only note shown' : ''}; tier ${result.tier}; render scale min ${result.scaleMin}`);
     console.log(`peaks: heap ${result.heapPeakMB} MB (of ${result.heapTotalPeakMB} MB), decoded audio ${result.audioPeakMB} MB, GPU ${result.gpuPeakMB} MB, draws ${result.drawsPeak}; frame p95 ${result.p95FrameMs} ms`);
-    for (const [name, v, max, unit] of checks) console.log(`  ${v > max ? 'OVER ' : 'ok   '} ${name}: ${v}${unit} (budget ${max}${unit})`);
+    for (const [name, v, max, unit, key] of checks) console.log(`  ${v > max ? (PHONE_ADVISORY.has(key) ? 'over ' : 'OVER ') : 'ok   '} ${name}: ${v}${unit} (budget ${max}${unit})${PHONE_ADVISORY.has(key) ? ', advisory: emulated timing, never fails the run' : ''}`);
     if (!desk) console.log(`  ${scaleFail ? 'OVER ' : 'ok   '} Render scale: ${result.scaleMin} (budget >= ${PHONE_BUDGET.pixelRatioMin})`);
     if (crashed) console.log('  CRASHED');
     console.log(`files: ${out}`);

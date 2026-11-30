@@ -11,7 +11,9 @@ export const runtime = 'nodejs';
  * Owner only, whatever the switch: 404 unless the Story Kit is on for this request and it carries the owner's session.
  *   POST /api/storykit/admin/phones
  *     { slug, files: [{ of: <the body's sha256>, base64: <its phone copy, a GLB> }] }
- *     -> 200 { hash, url, was, phones, phoneBytes, bytes, game, drafts, lite } | 404 | 409 | 413 | 422 { error, problems }
+ *     -> 200 { hash, url, was, phones, phoneBytes, bytes, game, drafts, lite, phone } | 404 | 409 | 413 | 422 { error, problems }
+ *   phone: the new world's phone verdict { problems, warnings } (storykit/pack/phone.ts; reported, never refused here: the
+ *   owner's patch is how a heavy world is fixed). Null when the store cannot read the world.
  *   lite: the town's lite bundle for phones (lib/storykit-publish.ts ensureStoryLite): 'made' | 'had' | null
  * The checks and what changes: lib/storykit-store.ts StoryStore.phones, lib/storykit-publish.ts phoneStoryWorld. The
  * world it replaces is kept; patching back is the owner's patch with that world (admin/patch).

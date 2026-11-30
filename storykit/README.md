@@ -242,6 +242,26 @@ played). `/storykit/f/*` answers CORS for Mog City's origin only. A play counts 
 passes. A **Mog** of a published story world opens its store draft with that kept world as parent: unchanged people keep
 their GLBs and unchanged lines their clips.
 
+## Phones (mobile-first, `docs/RULES.md` 1m)
+
+Every story world is built and judged on phones as well as desktop. On a phone (Mog City `js/gfx-auto.js` `isPhone`:
+a coarse pointer AND a short side of at most 500 px, no fine pointer, or Chrome saying mobile; `html.mc-phone`) nothing
+is written over the city in play: subtitles, the objective, turn-by-turn and the guide's words are hidden; cutscenes
+keep their subtitles; the Brief button shows the objective. Desktop keeps everything. Write a story so it reads without
+them on a phone: the cutscenes and the voice carry it.
+
+- **On every publish** the phone gate (`storykit/pack/phone.ts`) measures what a phone loads: each person's phone copy
+  (`glbPhone`, `scripts/forge/phone.mjs`: textures at most 1,024 px) or else their body, the people in each mission, and
+  each mission's voice decoded. Over a budget (`PHONE_STATIC`) is a warning; over twice one refuses the publish. Keep a
+  mission to 8 people (hero included) and about 5 1/2 minutes of voice; let the work page make every phone copy.
+- **Before a showcase ships** (the release checklist):
+  1. `npm run check` (the phone gate on the showcase's record: `scripts/storykit-phone-check.ts`, its warnings listed).
+  2. Phone copies made and sealed: `scripts/storykit-phone-bodies.ts --slug <slug>` (owner route `admin/phones`); the
+     answer's `phone` lists what is left.
+  3. `npm run check:phone -- <slug>` on the live or a local engine: heap, download before ready, draws and render scale
+     within `PHONE_BUDGET`; ready time and frame p95 are advisory (emulated timing on a busy Mac).
+  4. The owner's Galaxy Z Fold 5 over adb, folded and unfolded: it loads, a mission plays, no text over the city.
+
 ## What is still stubbed
 
 - **Mog City's runner** does not send `hidden` or `error` yet: the work page is ready for both and pauses on its own

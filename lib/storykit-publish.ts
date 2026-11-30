@@ -19,6 +19,7 @@ import { cityTableOf, storyPlan, playerTexts, violentMissions } from '../storyki
 import { safetyProblems } from '../storykit/hometown/safety.ts';
 import { cityBuildOf, townName } from '../storykit/hometown/city-package.ts';
 import { readReach, type DriveReach } from './drive-reach';
+import { phoneGate, storeBlobs, type PhoneVerdict } from '../storykit/pack/phone.ts';
 
 /**
  * A Story Kit world from its draft to its game (STORYKIT=on): what the creator's browser reports after its work, what
@@ -492,7 +493,7 @@ export async function recordStoryReport(storeId: string, pack: { title?: unknown
  * store draft is kept with the game's id after the game exists (keepStoryWorld). Null when it is not a story draft;
  * an error when the switch is off or the store draft is gone.
  */
-export function sealStoryDraft(d: { meta: string }, open = storykitPublic()): { ok: true; storeId: string; world: string; meta: Record<string, unknown> } | { ok: false; status: number; error: string } | null {
+export function sealStoryDraft(d: { meta: string }, open = storykitPublic()): { ok: true; storeId: string; world: string; meta: Record<string, unknown>; phone: string[] } | { ok: false; status: number; error: string; problems?: string[] } | null {
   const storeId = storeDraftOf(d.meta); if (!storeId) return null;
   // (open: the Story Kit is open to the publisher, lib/storykit-switch.ts; the caller passes storykitForRequest)
   if (!open) return { ok: false, status: 409, error: 'Story worlds are not open yet.' };
@@ -501,8 +502,27 @@ export function sealStoryDraft(d: { meta: string }, open = storykitPublic()): { 
   if (!row) return { ok: false, status: 410, error: 'This story world\'s files are gone (a draft is kept for a day). Build it again.' };
   const sealed = s.seal(row);
   if (!sealed.ok) return { ok: false, status: sealed.status, error: sealed.error };
+  // the phone gate (mobile-first, docs/RULES.md; storykit/pack/phone.ts): a world over twice a phone budget is refused,
+  // one over a budget publishes with its warnings. (Its town's lite bundle is made right after publishing, so not asked.)
+  const phone = storyPhoneVerdict(sealed.hash, null);
+  if (phone && !phone.ok) return { ok: false, status: 422, error: `This story world is too heavy for phones. ${phone.problems.map((p) => p.replace(/^phone: /, '')).join('; ')}.`, problems: phone.problems };
+  if (phone?.warnings.length) console.log(`storykit: publish ${storeId} phone warnings: ${phone.warnings.join(' | ').slice(0, 1200)}`);
   const m = JSON.parse(d.meta) as Record<string, unknown> & { storykit: Record<string, unknown> };
-  return { ok: true, storeId, world: sealed.hash, meta: { storykit: { ...m.storykit, world: sealed.hash } } };
+  return { ok: true, storeId, world: sealed.hash, meta: { storykit: { ...m.storykit, world: sealed.hash } }, phone: phone?.warnings ?? [] };
+}
+/**
+ * A sealed world's phone verdict (storykit/pack/phone.ts phoneGate), read from the store: its bodies' sizes and textures,
+ * its people and voice per mission and, given the game's meta, whether its whole town has a lite bundle. Null when the
+ * store has no such world.
+ */
+export function storyPhoneVerdict(world: string, meta: string | null | undefined): PhoneVerdict | null {
+  const store = storyStore(), r = store.read(`${world}.json`);
+  if (!r) return null;
+  let w: unknown; try { w = JSON.parse(r.bytes.toString('utf8')); } catch { return null; }
+  let liteTown: boolean | null = null;
+  // (a whole town: lite when a phone plays its lite bundle, else not yet; a district or an in-process town: not asked)
+  if (meta && storyCityOf(meta) === 'hometown') { const p = storyPhonePlay(meta, 'phone'), tv = p ? new URL(p.src).searchParams.get('tv') : null; liteTown = tv === LITE ? true : tv === 'full' ? false : null; }
+  return phoneGate(w, storeBlobs((f) => store.read(f)), { liteTown });
 }
 export const keepStoryWorld = (storeId: string, gameId: string) => storyStore().keep(storeId, gameId);
 /** A kept world handed back to the sweep (a publish whose catalog commit failed after its keep, app/api/games/route.ts). */
@@ -534,7 +554,9 @@ export function patchStoryWorld(slug: unknown, input: { world: unknown; files?: 
     const drafts = db.prepare("SELECT id, meta FROM drafts WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.pack') = ? AND json_extract(meta, '$.storykit.world') = ?").all(storeId, was) as { id: string; meta: string }[];
     for (const d of drafts) { const dm = JSON.parse(d.meta); db.prepare('UPDATE drafts SET meta = ? WHERE id = ?').run(JSON.stringify({ ...dm, storykit: { ...dm.storykit, world: r.hash } }), d.id); }
     db.exec('COMMIT');
-    return { ...r, game: game.id, drafts: drafts.length };
+    // (the phone verdict of the patched world, reported to the owner: storykit/pack/phone.ts)
+    const phone = storyPhoneVerdict(r.hash, game.meta);
+    return { ...r, game: game.id, drafts: drafts.length, phone: phone && { problems: phone.problems, warnings: phone.warnings } };
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
@@ -557,8 +579,11 @@ export function phoneStoryWorld(slug: unknown, files: { of: string; bytes: Uint8
     for (const d of drafts) { const dm = JSON.parse(d.meta); db.prepare('UPDATE drafts SET meta = ? WHERE id = ?').run(JSON.stringify({ ...dm, storykit: { ...dm.storykit, world: r.hash } }), d.id); }
     db.exec('COMMIT');
     // (and its town's lite bundle for phones, the other half of making a published story phone-ready)
-    const lite = ensureStoryLite(JSON.stringify({ ...m, storykit: { ...m.storykit, world: r.hash } }));
-    return { ...r, game: game.id, drafts: drafts.length, lite };
+    const now = JSON.stringify({ ...m, storykit: { ...m.storykit, world: r.hash } });
+    const lite = ensureStoryLite(now);
+    // (the phone verdict of the world with its phone copies, reported to the owner: storykit/pack/phone.ts)
+    const phone = storyPhoneVerdict(r.hash, now);
+    return { ...r, game: game.id, drafts: drafts.length, lite, phone: phone && { problems: phone.problems, warnings: phone.warnings } };
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 

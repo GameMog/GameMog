@@ -12,7 +12,9 @@ export const runtime = 'nodejs';
  * (lib/storykit-switch.ts) and the request carries the owner's admin session (app/admin/session.ts).
  *   POST /api/storykit/admin/patch
  *     { slug, world: <runner world>, files: [{ ext: 'ogg' | 'wav' | 'glb' | 'jpg' | 'webp' | 'png', base64 }], opening?: <story-pack opening> | null }
- *     -> 200 { hash, url, was, clips, stored, bodies, bytes, worldBytes, game, drafts } | 404 | 409 | 413 | 422 { error, problems }
+ *     -> 200 { hash, url, was, clips, stored, bodies, bytes, worldBytes, game, drafts, phone } | 404 | 409 | 413 | 422 { error, problems }
+ *   phone: the new world's phone verdict { problems, warnings } (storykit/pack/phone.ts; reported, never refused here: the
+ *   owner's patch is how a heavy world is fixed). Null when the store cannot read the world.
  * The checks and what changes: lib/storykit-store.ts StoryStore.patch, lib/storykit-publish.ts patchStoryWorld. The world
  * it replaces is kept: patching back is the same call with that world (fetch /storykit/f/<was>.json) and its opening
  * (null when it had none).

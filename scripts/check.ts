@@ -20,6 +20,7 @@ import { runDesignChecks } from './design-check.ts';
 import { runDifficultyChecks } from './difficulty-check.ts';
 import { runEpisodeChecks } from './episode-check.ts';
 import { runStoryPackChecks } from './storykit-pack-check.ts';
+import { runStoryPhoneChecks } from './storykit-phone-check.ts';
 import { runCastRegistryChecks } from './storykit-cast-check.ts';
 import { runAnchorChecks } from './storykit-anchors-check.ts';
 import { runStoryStoreChecks } from './storykit-store-check.ts';
@@ -603,6 +604,7 @@ runDesignChecks(ok);
 runEpisodeChecks(ok);
 // Story Kit (4 Nov): story pack v2 and its static gate (storykit/pack)
 runStoryPackChecks(ok);
+runStoryPhoneChecks(ok);
 runCastRegistryChecks(ok);
 runAnchorChecks(ok);
 // Story Kit (4 Nov): the world store on GameMog's disk, and the GPL phonemizer's licence and source offer
