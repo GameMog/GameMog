@@ -58,10 +58,41 @@ export const BUILDS: Record<CityId, string[]> = {
  * wagmi/storyrun/places.js) resolves every key of PLACES.ny above, with no named camera points. A city map added
  * later joins here.
  */
-export const MOGCITY_BUILDS: Partial<Record<CityId, string[]>> = { ny: ['ny-mogcity-1'] };
+// (sf-mogcity-1, 30 Nov: Mog City's San Francisco, cities/sf on the storyrun, Hotel Week's city; its place library is
+// wagmi/world/places-sf.js, which resolves PLACES.sf below, Hotel Week's own places with it: HOTEL_WEEK_SF)
+export const MOGCITY_BUILDS: Partial<Record<CityId, string[]>> = { ny: ['ny-mogcity-1'], sf: ['sf-mogcity-1'] };
 export const ENGINE_BUILDS: Record<string, Partial<Record<CityId, string[]>>> = { 'storykit-1': BUILDS, 'mogcity-1': MOGCITY_BUILDS };
 /** The builds a pack may name for its engine and city (none: that engine does not play that city). */
 export const buildsFor = (engine: string, city: CityId): string[] => ENGINE_BUILDS[engine]?.[city] ?? [];
+
+/**
+ * Hotel Week's places in San Francisco (30 Nov; HotelWeek/PLACES.md): every business, home and lot is invented, on a real
+ * street; Mog City's place library (wagmi/world/places-sf.js, the places crew) puts each on that corner. On the storykit-1
+ * module (storykit/cities/sf) they are not places: scripts/storykit-pack-check.ts leaves them out of its drift check.
+ */
+export const HOTEL_WEEK_SF: Record<string, Place> = {
+  halcyon: { name: 'The Halcyon, 495 Geary St at Taylor' },
+  'reyes-market': { name: 'Reyes Market, Eddy St at Leavenworth' },
+  'larkin-coffee': { name: 'the coffee window on Larkin St at Ellis' },
+  'noodle-counter': { name: "the noodle counter on Larkin St at O'Farrell" },
+  'cold-storage': { name: 'the cold-storage building on Illinois St at 22nd' },
+  'city-hall': { name: 'City Hall, the Polk St steps' },
+  'fidi-restaurant': { name: 'the waterfront restaurant on the Embarcadero at Washington' },
+  'soma-building': { name: 'the commercial building on Folsom St at 7th' },
+  'glass-house': { name: 'the glass house above the Bay, El Camino del Mar' },
+  'bridge-lot': { name: 'the lot under the bridge, by the south tower' },
+  'body-shop': { name: 'the body shop under the freeway, Indiana St at 25th' },
+  'jake-house': { name: 'a house on Elizabeth St, Noe Valley' },
+  'post-clinic': { name: 'the clinic on Post St at Mason' },
+  'bakery-embarcadero': { name: 'the bakery on Steuart St at Mission' },
+  hospital: { name: 'the county hospital on Potrero Ave' },
+  station: { name: 'the district station on Turk St at Hyde' },
+  'water-edge': { name: 'the end of the pier, Illinois St at 20th' },
+  'market-st': { name: 'Market St at 7th' },
+  'noe-grocery': { name: 'the grocery on 24th St, Noe Valley' },
+  'hyde-st': { name: 'Hyde St at Golden Gate Ave' },
+  'polk-block': { name: 'Polk St at Eddy, round the block' },
+};
 
 export const PLACES: Record<CityId, Record<string, Place>> = {
   ny: {
@@ -164,6 +195,7 @@ export const PLACES: Record<CityId, Record<string, Place>> = {
     harrison_8th: { name: 'Harrison & 8th' },
     channel_4th: { name: 'Channel & 4th' },
     vn_broadway: { name: 'Van Ness & Broadway' },
+    ...HOTEL_WEEK_SF,
   },
 };
 

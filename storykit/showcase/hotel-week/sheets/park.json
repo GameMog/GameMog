@@ -1,0 +1,114 @@
+{
+ "id": "park",
+ "name": "Inspector Elena Park",
+ "role": "an inspector looking into the task force",
+ "logline": "Verifies everything. Promises nothing she cannot deliver.",
+ "identity": {
+  "age": 45,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 165,
+  "build": {
+   "frame": "small",
+   "weight": "slim",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 1,
+   "european": 0
+  },
+  "skin": {
+   "tone": "light-medium",
+   "undertone": "neutral",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "almond",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "thin",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "bob-tucked",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "overcoat",
+   "color": "#6F6E69"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#2A2A2C"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#111111"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "lays things out in rows",
+  "idle": "arms",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "precise",
+   "dry",
+   "patient",
+   "tired"
+  ],
+  "speech": "precise and dry"
+ },
+ "voice": {
+  "id": "park-v1",
+  "description": "a precise dry alto, level",
+  "pitch": "mid-low",
+  "rate": "steady"
+ }
+}

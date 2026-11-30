@@ -1,0 +1,112 @@
+{
+ "id": "boyd",
+ "name": "Boyd",
+ "role": "one of Doug's task force, his last loyal driver",
+ "logline": "Drives the car behind the car.",
+ "identity": {
+  "age": 39,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 186,
+  "build": {
+   "frame": "broad",
+   "weight": "average",
+   "muscle": "athletic"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.6,
+   "asian": 0,
+   "european": 0.4
+  },
+  "skin": {
+   "tone": "brown",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "square",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "shaved",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "short-boxed"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "puffer-coat",
+   "color": "#2E3B2C"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#1F2421"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#1B1A19"
+  }
+ },
+ "posture": {
+  "stance": "guarded",
+  "pace": "steady",
+  "gestures": "none",
+  "idle": "arms",
+  "walk": "walkHeavy"
+ },
+ "personality": {
+  "traits": [
+   "loyal",
+   "blunt"
+  ],
+  "speech": "few flat words"
+ },
+ "voice": {
+  "id": "boyd-v1",
+  "description": "a deep blunt voice",
+  "pitch": "low",
+  "rate": "steady"
+ }
+}

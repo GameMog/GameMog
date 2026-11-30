@@ -1,0 +1,119 @@
+{
+ "id": "junie",
+ "name": "Junie",
+ "role": "nineteen, works at the body shop; a fan",
+ "logline": "Hotel Guy is his lock screen.",
+ "identity": {
+  "age": 19,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 176,
+  "build": {
+   "frame": "small",
+   "weight": "thin",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.3,
+   "asian": 0.3,
+   "european": 0.4
+  },
+  "skin": {
+   "tone": "tan",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "short-twists",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "hoodie",
+   "color": "#4C6A92"
+  },
+  "bottom": {
+   "item": "ripped-jeans",
+   "color": "#3B4C66",
+   "pattern": "denim"
+  },
+  "shoes": {
+   "item": "white-sneakers",
+   "color": "#F4F4F0"
+  }
+ },
+ "props": [
+  {
+   "kind": "phone"
+  }
+ ],
+ "posture": {
+  "stance": "relaxed",
+  "pace": "restless",
+  "gestures": "holds the phone up to everything",
+  "idle": "phone",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "excitable",
+   "kind",
+   "online"
+  ],
+  "speech": "fast and delighted"
+ },
+ "voice": {
+  "id": "junie-v1",
+  "description": "a fast delighted young tenor",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}

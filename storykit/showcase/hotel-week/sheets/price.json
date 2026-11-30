@@ -1,0 +1,114 @@
+{
+ "id": "price",
+ "name": "Nolan Price",
+ "role": "real-estate investor and city contractor; a safer San Francisco on every channel",
+ "logline": "Polished and warm at a distance. Never finishes a threat.",
+ "identity": {
+  "age": 56,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 182,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light-medium",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "high",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "blue",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "swept-back",
+  "color": "grey"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "suit-jacket",
+   "color": "#1E2A44"
+  },
+  "bottom": {
+   "item": "suit-trousers",
+   "color": "#1E2A44"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#3B2A1E"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "a hand on every elbow",
+  "idle": "idle",
+  "walk": "walkCool"
+ },
+ "personality": {
+  "traits": [
+   "polished",
+   "warm",
+   "evasive",
+   "ambitious"
+  ],
+  "speech": "smooth; trails off before the threat"
+ },
+ "voice": {
+  "id": "price-v1",
+  "description": "a polished warm baritone, a politician",
+  "pitch": "mid-low",
+  "rate": "steady"
+ }
+}

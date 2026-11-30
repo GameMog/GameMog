@@ -1,0 +1,121 @@
+{
+ "id": "jake",
+ "name": "Jake",
+ "role": "hero: Hotel Guy, a tech founder who booked a week in a hotel to play a game",
+ "logline": "Waited thirteen years for one game. Booked seven nights. Went out for vegetables.",
+ "identity": {
+  "age": 48,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 178,
+  "build": {
+   "frame": "medium",
+   "weight": "average",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "a stylised original model; the body is private",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light-medium",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "side-part",
+  "color": "dark-brown",
+  "greying": 0.15
+ },
+ "facialHair": {
+  "style": "stubble"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "tee",
+   "color": "#2F2F31"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#232325"
+  },
+  "shoes": {
+   "item": "white-sneakers",
+   "color": "#C9CCD1"
+  }
+ },
+ "props": [
+  {
+   "kind": "glasses",
+   "color": "#111111"
+  }
+ ],
+ "posture": {
+  "stance": "relaxed",
+  "pace": "quick",
+  "gestures": "pushes his glasses up when he is about to disagree",
+  "idle": "shift",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "quick",
+   "dry",
+   "reasonable",
+   "decent"
+  ],
+  "speech": "quick and dry; says \"okay\" before he disagrees"
+ },
+ "voice": {
+  "id": "jake-v1",
+  "description": "a quick dry baritone-tenor, reasonable, a laugh under it",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "id": "rosa",
+ "name": "Rosa",
+ "role": "runs the flower shop next to Reyes Market",
+ "logline": "Wants a safe street. Wants to stop paying for one.",
+ "identity": {
+  "age": 52,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 158,
+  "build": {
+   "frame": "small",
+   "weight": "average",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.1,
+   "asian": 0.15,
+   "european": 0.75
+  },
+  "skin": {
+   "tone": "tan",
+   "undertone": "warm",
+   "makeup": "natural",
+   "lipTint": "rose"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "ponytail",
+  "color": "black",
+  "greying": 0.2
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "long-sleeve",
+   "color": "#7E9C6B"
+  },
+  "bottom": {
+   "item": "jeans",
+   "color": "#3B4C66",
+   "pattern": "denim"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#3B2F25"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "quick",
+  "gestures": "wipes her hands on her apron",
+  "idle": "arms",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "brave",
+   "practical",
+   "funny"
+  ],
+  "speech": "plain and quick"
+ },
+ "voice": {
+  "id": "rosa-v1",
+  "description": "a plain quick alto",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}

@@ -12,7 +12,7 @@ import { jhProblems, jhGate, jhBodyProblems, JH_RECORD, JH_DIR, BODIES, BODY_SOU
 import { mrGate, mrProblems, mrPacingProblems, PREMIUM, MR_RECORD, MR_LEG_MAX } from './storykit-showcase-mandi.ts';
 import { gateHometown } from '../storykit/hometown/hometown-gate.ts';
 import { gatePack, toRunnerPack, lineHash, type GateResult } from '../storykit/pack/gate.ts';
-import { PLACES, CAM_POINTS } from '../storykit/pack/cities.ts';
+import { PLACES, CAM_POINTS, HOTEL_WEEK_SF } from '../storykit/pack/cities.ts';
 import { SCHEMA, SHOWCASE, SHOWCASE_PACKS, MOGCITY_STUBS, HERO_CARS, HERO_CAR_IDS, SET_ROOMS } from '../storykit/pack/schema.mjs';
 import { voiceStatus, saveVoiceClip, readManifest } from '../storykit/pack/voice-store.mjs';
 import { clipBase } from '../storykit/voices/voice-design.js';
@@ -60,7 +60,7 @@ export function runStoryPackChecks(ok: Ok) {
   const sfFoot = keysIn(sfCity, /const PLACES = \{/, /^\s{2}([a-z][a-z0-9_]*):.*foot: true/gm);
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
   ok('the gate\'s New York place list is the 42 keys Mog City\'s runtime resolves', Object.keys(PLACES.ny).length === 42, `${Object.keys(PLACES.ny).length} in cities.ts`);
-  ok('the gate\'s San Francisco place list is the city\'s (arrivals and PLACES), with the same walk-only places', same(Object.keys(PLACES.sf), sf) && same(Object.entries(PLACES.sf).filter(([, p]) => p.foot).map(([k]) => k), sfFoot), `${sf.length} in the city, ${Object.keys(PLACES.sf).length} in cities.ts`);
+  ok('the gate\'s San Francisco place list is the city\'s (arrivals and PLACES), with the same walk-only places', same(Object.keys(PLACES.sf).filter((k) => !(k in HOTEL_WEEK_SF)), sf) && same(Object.entries(PLACES.sf).filter(([, p]) => p.foot).map(([k]) => k), sfFoot), `${sf.length} in the city, ${Object.keys(PLACES.sf).length} in cities.ts`);
   ok('the gate\'s camera points are San Francisco\'s camPoint names', same(CAM_POINTS.sf, [...sfCity.matchAll(/case '([a-z-]+)':/g)].map((m) => m[1])));
 
   // good packs
@@ -288,7 +288,8 @@ export function runStoryPackChecks(ok: Ok) {
     ok('a scene step (one of Mog City\'s set pieces) passes on mogcity-1, with a note when the hero is not Dan', r.ok && r.warnings.some((x) => /m1\.arrival" is Mog City's own set piece/.test(x)), r.problems.concat(r.warnings).join(' | ')); }
   bad('a scene step on the older engine', NY, (p) => { m1(p).steps.unshift({ type: 'scene', name: 'opening' }); }, /needs Mog City's engine/);
   bad('a set piece Mog City does not have', onMc(), (p) => { m1(p).steps.unshift({ type: 'scene', name: 'm9.finale' }); }, /scene|name/);
-  bad('San Francisco on Mog City\'s engine (New York only so far)', SF, (p) => { p.base = { ...MC, city: 'sf' }; }, /does not play San Francisco yet/);
+  // (30 Nov: Mog City plays San Francisco too, sf-mogcity-1, Hotel Week's city; a build it does not have is still refused)
+  bad('San Francisco on Mog City\'s engine at a build it does not have', SF, (p) => { p.base = { ...MC, city: 'sf', cityBuild: 'sf-bc7d0b3-1' }; }, /is not a build of San Francisco on mogcity-1/);
   bad('the older engine\'s build on mogcity-1', onMc(), (p) => { p.base.cityBuild = 'ny-bc7d0b3-1'; }, /not a build of New York on mogcity-1/);
   { const r = gatePack(mog((p) => { p.base = { ...MC }; }), { parent: NY });
     ok('a Mog of an older (storykit-1) world moves to Mog City\'s engine in the same city', r.ok, r.problems.join(' | ')); }

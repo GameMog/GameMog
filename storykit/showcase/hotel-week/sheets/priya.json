@@ -1,0 +1,112 @@
+{
+ "id": "priya",
+ "name": "Priya",
+ "role": "Ockams' finance lead",
+ "logline": "Talks with total authority, often on mute.",
+ "identity": {
+  "age": 37,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 160,
+  "build": {
+   "frame": "small",
+   "weight": "average",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 1,
+   "european": 0
+  },
+  "skin": {
+   "tone": "medium",
+   "undertone": "warm",
+   "makeup": "natural",
+   "lipTint": "berry"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "almond",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "long-straight",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "long-sleeve",
+   "color": "#2F4858"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#1F2421"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#111111"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "quick",
+  "gestures": "counts on her pen",
+  "idle": "idle",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "confident",
+   "quick"
+  ],
+  "speech": "brisk"
+ },
+ "voice": {
+  "id": "priya-v1",
+  "description": "a brisk confident alto",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}

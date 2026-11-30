@@ -1,0 +1,113 @@
+{
+ "id": "sal",
+ "name": "Sal",
+ "role": "works at the body shop; big and slow",
+ "logline": "Asks the obvious question, always.",
+ "identity": {
+  "age": 34,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 194,
+  "build": {
+   "frame": "broad",
+   "weight": "heavy",
+   "muscle": "strong"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "heavy",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "shaved",
+  "color": "brown"
+ },
+ "facialHair": {
+  "style": "full-trimmed"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "overalls",
+   "color": "#5B5F63",
+   "accent": "#2B2B2B"
+  },
+  "bottom": {
+   "item": "loose-trousers",
+   "color": "#5B5F63"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#3B2F25"
+  }
+ },
+ "posture": {
+  "stance": "slouched",
+  "pace": "slow",
+  "gestures": "none",
+  "idle": "arms",
+  "walk": "walkHeavy"
+ },
+ "personality": {
+  "traits": [
+   "slow",
+   "literal"
+  ],
+  "speech": "one word at a time"
+ },
+ "voice": {
+  "id": "sal-v1",
+  "description": "a slow heavy bass",
+  "pitch": "low",
+  "rate": "slow"
+ }
+}

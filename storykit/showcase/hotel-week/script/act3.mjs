@@ -1,0 +1,311 @@
+// Hotel Week, ACT III: Days Six and Seven (Mission 11 to Mission 14, Nights Six and Seven). Notation: dsl.mjs.
+// Day Six: rain, fog, isolation, night driving and betrayal.
+// Day Seven: hard daylight on the waterfront, a violent dusk, then a calm, clear night.
+import { scene } from './dsl.mjs';
+
+// ═══ DAY SIX · MONDAY · THE LAST RIDE ═══
+
+scene('M11.offer', { title: 'The arrangement', clock: '08:00', light: 'rain-morning', where: 'room-1412', kind: 'call' }, `
+> By morning the whole city is looking for Hotel Guy. Rain on the window, the first June rain in years. Doug calls with an offer. His voice is the same as on Day Two. That is the worst thing about it.
+DOUG*: Here's the arrangement. Ray Mercer shot your grocer, acting alone. Last night he drew on me and I put him down.
++ You were there. You saw him draw, and with his last breath he said he was sorry about the old man.
++ You sign that and you're my hero witness again. The photos go away. The blood test gets lost.
+JAKE*: And Victor?
+DOUG*: Turns up tomorrow, confused and alive. And you, Hotel Guy, go back to your nice room.
++ A day and a half from now your game comes out, and you play it. That's the week you paid for. I'm giving it back.
+JAKE*: And if I don't sign?
+DOUG*: Then you're a man with drugs in his blood who was at two shootings in five days. Six o'clock. Bring a pen.
+// This is the temptation of the whole game: the consequence-free week Jake booked, offered back by the man who took it. Hold the silence after it.
+~ 1.2
+`);
+
+scene('M11.watch', { title: 'His wrist', clock: '11:00', light: 'rain', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `
+> Park plans a controlled meeting. Jake will carry no wire. His cellular watch will hold an open call to her recorder, under her authorization. A borrowed office above the clinic on Post Street, rain sheeting down the glass, a tech fitting the watch to his wrist.
+PARK*: He's old school. He'll take your phone. He won't think about your wrist.
+JAKE: What if he does?
+PARK: Then you're a man wearing a watch. Let him talk. He likes to talk. Don't argue with him.
+JAKE: I'm going to argue with him.
+PARK/deadpan: I know. Try to argue slowly.
+`);
+
+scene('M11.grab', { title: 'Two blocks early', clock: '17:50', light: 'rain-dusk', where: 'market-st', kind: 'street' }, `
+> Five fifty. Market Street in the rain. Two blocks from the meeting place two men in rain jackets fall in beside him, one on each arm. Kessler takes his phone out of his pocket like a pickpocket who doesn't care if you notice. They put him in Doug's car.
+KESSLER: Hands where he can see them, Hotel Guy.
+// Stage the ride as a mirror of Mission 03, shot for shot: the same seat, the same dashboard, the same streets, now in rain. A coffee is waiting in the cup holder.
+`);
+
+scene('M11.ride', { title: 'The last ride', clock: '18:00', light: 'rain-dusk', where: 'doug-car', kind: 'ride' }, `
+> The same seat. The same dashboard. The same streets, Tenderloin and Civic Center, now in rain, the wipers keeping time. A coffee waits in the cup holder, sweating.
+DOUG*: Thirsty?
+JAKE*: No.
+DOUG*: (almost fond) You could've bought your vegetables and gone home.
+JAKE*: I tried.
+// Doug's last ride is the one speech in the game that may run longer than five lines. He finally tells it straight, and he enjoys it, and that is the horror.
+DOUG*: I knew it was Ray before you finished showing me that video.
++ I put you in this seat to find out what you had, and you had four seconds and a conscience. I could work with four seconds.
+JAKE*: And the kid on the bike? ||| And the kid in the wrong jacket?
+DOUG*: Teo would've done eighteen months and been fine. You wouldn't even give me that.
++ Then the grocer. Then Park. Every door I left open for you, you walked past.
+JAKE*: You call those doors.
+DOUG*: I call it mercy! Price has money. I had a badge and a city that eats its cops. So I learned the arrangements.
++ Everybody gets something. The shops get quiet streets. Price gets his contracts. The politicians get their numbers.
+JAKE*: And Victor gets a bullet.
+DOUG*: Victor gets what happens when you keep a book on people.
+> He sets the statement and a pen on the console.
+DOUG*: Sign it. Go play your game.
+JAKE*: It didn't happen that way.
+DOUG*: It happens the way it's written.
+JAKE*: Then write it without me.
+DOUG*: You have a son coming. Think about what he reads about his father.
+JAKE*: I am. People like you are why nobody trusts anything, Doug. You didn't fix the system. You're what's wrong with it.
+> Doug's composure breaks for the first time in the game. He hits the wheel and shouts.
+DOUG/shout: You think I don't know what's wrong with it? I've been holding it up for twenty-two years with my bare hands!
+~ 1.0
+> Then he sees the green dot on Jake's wrist.
+DOUG*: What is that?
+JAKE*: It's a call. It's been a call since Market Street. Doug, you're not on mute.
+> Doug tears the watch off and throws it into the rain. He drives in silence: under the freeway, toward the industrial waterfront, the wipers the only sound.
+~ 1.2
+`);
+
+scene('M11.shop', { title: 'Nobody', clock: '19:00', light: 'rain-night', where: 'body-shop', kind: 'cut', room: 'body-shop' }, `
+> A body shop under the freeway near the industrial waterfront. Roll-up door half open. Fluorescent tubes. A radio playing old soul. A local crew works there, three people Doug has kept out of prison for years: Auntie, who runs it, sixty, reading glasses and a shop apron; Sal, big and slow; and Junie, who is nineteen.
+DOUG*: This is Jake. He's nobody. A drunk with no people. He wandered in here tonight and tried to rob you.
+> He leaves an envelope on a tool chest.
+DOUG*: (to Jake) You should've gone back to your hotel.
+> He drives away. Sal walks Jake into the paint booth. The floor is covered in fresh plastic.
+// Threat and helplessness, not torture. The scene turns on recognition, not on pain. Give the player a struggle that cannot be won.
+`);
+
+scene('M11.booth', { title: 'Say the thing', clock: '19:08', light: 'rain-night', where: 'body-shop', kind: 'cut', room: 'body-shop' }, `
+JUNIE*: Hold up. Hold up. Auntie, look at his face.
+AUNTIE*: I've seen his face. I'm trying to forget it.
+JUNIE*: No, look. (He holds his phone beside Jake's head.) That's him. That's Hotel Guy. "Thirteen years. Do not disturb." That's the dude from {REDDIT}!
+SAL*: Who?
+JUNIE*: He booked a hotel for a week to play {GTA}. Four million people saw it. It's my lock screen.
+AUNTIE*: (to Jake) Is that true?
+JAKE*: It's one room. Not the whole hotel.
+JUNIE*: Say it. Say the thing.
+~ 0.8
+JAKE*: Thirteen years. Do not disturb.
+JUNIE*: I took launch day off for this game, Auntie. I'm not killing the hotel guy.
+AUNTIE*: Nobody asked what you took off. (She looks at the envelope.) He told me you were nobody. No people.
+JAKE*: I have four million people. I have a wife, and a son on the way, and an inspector who heard every word he said in that car.
+AUNTIE*: He hands me the most famous face in this city and calls him nobody. You know what that makes me, Sal?
+SAL*: Stupid?
+AUNTIE*: The one they arrest. (to Jake) He wasn't paying us to kill you. He was paying us to be the ones who did it.
+> She makes the decision the way she would price a repair.
+AUNTIE*: Get up. Junie, give him his shoes. And your phone.
+JUNIE*: My phone?
+AUNTIE*: You'll get another one. He has calls to make. (to Jake) You never saw this place.
+JAKE*: I'm very good at forgetting addresses.
+JUNIE*: Can I get a picture?
+AUNTIE*: No.
+> He takes one anyway.
+// The fame that made Jake a public suspect on Day Five saves his life on Day Six. Nobody in this scene is a hero. The crew spares him because Junie is a fan and because Auntie can count.
+`);
+
+scene('M11.rain', { title: 'Not saying it again', clock: '19:30', light: 'rain-night', where: 'body-shop', kind: 'street' }, `
+> Outside, two of Doug's officers are waiting in a car to confirm the job: Kessler and Boyd. They see Jake walk out alive and come for him themselves.
+BOYD: He was supposed to come out in plastic.
+KESSLER: Then he goes in the water. Same thing.
+// The fight in the rain is desperate, and Jake loses it. He is hurt badly enough that it changes how he moves for the rest of the game.
+> Then a patrol car slides in, lights and no siren, and Ruiz gets out with his weapon up.
+RUIZ*: Step away from him. Step away! (to Jake) Get in. I said "he drew" once. I'm not saying it again.
+`);
+
+// ── Mission 12 ──
+scene('M12.missing', { title: 'Dana is not answering', clock: '21:00', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
+> In Ruiz's patrol car, soaked, a hand pressed to his ribs. Dana is not answering. Six calls. Eight. Park confirms it.
+PARK: Doug's remaining men tried to box in Dana's car on her way to the safe location. She got away. She's gone silent.
+JAKE: Gone silent how? What does that mean, gone silent?
+PARK: It means I don't know where she is, and I'm not going to pretend I do.
+// Jake is sure she has been taken. The player should be too.
+`);
+
+scene('M12.chase', { title: 'Fog and rain', clock: '21:06', light: 'rain-night', where: 'ruiz-car', kind: 'chase' }, `
+> The pursuit runs across the city: Ruiz driving, Jake navigating, Doug's last loyal car behind them, the skyline gone in rain and fog.
+RUIZ/urgent: Which way, sir? Which way?
+JAKE: Left. Left on Folsom, then right, it's one-way, he can't follow the wrong way.
+RUIZ: He'll follow the wrong way.
+JAKE: Then he'll meet a bus. Go!
+RUIZ: Yes, sir.
+JAKE: Stop calling me sir, Mateo, I'm a suspect!
+RUIZ: Yes, sir.
+`);
+
+scene('M12.dana', { title: 'The hood of my car', clock: '21:20', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
+> Junie's phone rings in Jake's hand. The lock screen is Jake's own viral post.
+DANA*: Jake.
+JAKE*: Where are you? Did they...
+DANA*: I'm sitting on the hood of my car in front of a live news truck at City Hall, with a cup of terrible coffee.
++ Two men followed me for six blocks. So I drove onto the sidewalk and parked under the brightest lights in the city. Let them try something on live television.
+JAKE*: (laughing and crying) You parked on the sidewalk.
+DANA*: I'm pregnant. I park where I want. Now listen. Park has everything: the video, the texts, the times. I gave it to her an hour ago.
++ That man does not get to decide the rest of our lives.
+JAKE*: I'm done doing this alone.
+DANA*: Say it again.
+JAKE*: I'm done doing this alone.
+`);
+
+scene('M12.stock', { title: 'Where is the memory', clock: '22:10', light: 'rain-night', where: 'city-hall', kind: 'street' }, `
+> Under the brightest lights in the city: Dana on the hood of her car, a news truck's mast up into the rain, Ruiz's patrol car pulled in behind. Park takes stock under an umbrella.
+PARK: Ruiz's testimony. The watch recording. Your identification. The clinic's blood draw. The money trail. That's a coordinated case.
+PARK: Still missing: Victor, his book, and proof of who killed Mercer.
+JAKE*: The car.
+PARK*: What car?
+JAKE*: I took a robotaxi to the bridge. It sat thirty feet from him with every camera running. He towed it. He thinks the car is where the memory is. ||| I took a robotaxi to the bridge. It sat thirty feet from him with every camera running. He had it hauled off. He thinks the car is where the memory is.
+PARK*: Where is the memory?
+JAKE*: Not in the car. And Elena, there was one outside Reyes Market too. It waited for me the whole time.
+~ 0.8
+PARK: That's a warrant. That's a warrant I can get by morning.
+`);
+
+scene('N6.ritual', { title: 'Night Six', clock: '01:00', light: 'late-night', where: 'halcyon', kind: 'ritual' }, `
+PARK*: Every unit in the city thinks Hotel Guy ran. Nobody goes back to the hotel on the news. So that's where you're sleeping.
+> The lobby at one in the morning. Ocampo slides a key card across the desk without being asked and does not say how long. Elevator. Fourteen. Ruiz sits in a chair in the hallway outside 1412.
+> Jake takes the USB drive from the {PS5} and hands it through the door. He puts the ultrasound photograph inside his jacket.
+RUIZ*: That thing you said. About the uniform.
+JAKE*: Yeah.
+RUIZ*: I've had it on all night and I can't feel it.
+JAKE*: That might be the first good sign.
+> The room phone rings. Not his cell. The room.
+DOUG*: Still paying for that room, Hotel Guy. Might as well sleep in it.
+JAKE*: They recognized me, Doug. Your crew. They'd seen the post.
+DOUG*: (a long breath) Twenty-two years on these streets, and the internet saves you.
++ (A beat.) They heard a tired cop talk to a drugged witness. I've had worse weeks. Checkout's tomorrow.
+> The line goes dead.
+// The broken part of the ritual: tonight the room is guarded, and the call comes from Doug, not Dana.
+`);
+
+// ═══ DAY SEVEN · TUESDAY · CHECKMATE ═══
+
+scene('M13.morning', { title: 'The story breaks', clock: '08:00', light: 'hard-day', where: 'room-1412', kind: 'cut', room: 'hotel-room' }, `
+> The story has broken overnight: alleged misconduct by a private security contractor and members of a police task force. Hard daylight. Every channel.
+ANCHOR: Nolan Price says tonight's contract signing will go ahead as planned, at eight p.m., and that any misconduct was the work of isolated individuals.
+// One of them conveniently dead.
+`);
+
+scene('M13.partners', { title: 'The partnership ends', clock: '08:30', light: 'hard-day', where: 'doug-car', kind: 'cut', room: 'office-car' }, `
+> The partnership ends on the phone. Doug in his car in a lot by the water, Price on speaker.
+PRICE*: I need the book, Doug. Tonight, before I pick up that pen.
+DOUG*: The book is the only reason you still return my calls.
+PRICE*: I can't protect you.
+DOUG*: You never could. You just paid like you could.
+PRICE: Doug, if this comes back to me, then you and I are going to...
+> Doug ends the call before Price can not finish.
+`);
+
+scene('M13.falls', { title: 'A single morning', clock: '11:00', light: 'hard-day', where: 'noodle-counter', kind: 'street' }, `
+> Doug's support falls away in a single morning. Auntie's shop is shuttered and empty, the roll-up door padlocked, the radio gone. Ruiz's locker at the station is cleared out, the door hanging open, one hanger swinging.
+> At the noodle counter on Larkin, the owner sets down a bowl and, for the first time in twenty-two years, a bill.
+HOANG: Eleven fifty.
+~ 1.2
+> Doug looks at the slip of paper for a long time. He puts a twenty on the counter.
+DOUG: Keep it.
+HOANG: No. Your change.
+> Hoang counts the change into Doug's palm, coin by coin. His hands do not shake.
+`);
+
+scene('M13.table', { title: 'Four buildings', clock: '13:00', light: 'hard-day', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `
+> Finding Victor takes three pieces: Mercer's last words about cold storage, the florist's port permit, and Dana, with the public contract filings from the hearing spread across a table in Park's borrowed office.
+DANA: You know what's in public filings? Everything. Nobody reads them because they're boring. I'm pregnant and I can't drink. I read them.
+DANA*: Price owns four buildings on the waterfront. One is refrigerated. It has a loading dock with a side door.
+JAKE*: I know it. I've been there. I sat outside it on the second day and honked the horn for him.
+~ 0.8
+DANA: You honked for him.
+JAKE: Twice. Very well. He said so.
+`);
+
+scene('M13.footage', { title: 'The neighborhood', clock: '16:00', light: 'afternoon-hard', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `
+> At 4 p.m. the warrant return arrives from the robotaxi company. Park plays two clips on a laptop turned so they can all see.
+> Under the bridge, from the sensor dome: Doug, the foghorn, the second gun. Outside Reyes Market, from the waiting car: Doug's unmarked car, parked around the corner eleven minutes before the first emergency call.
+PARK*: He wasn't in the neighborhood. He was the neighborhood.
+// "I'm always in the neighborhood" (Mission 02) is answered.
+`);
+
+scene('M13.victor', { title: 'Wrapped in a moving blanket', clock: '18:30', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> The authorities move on the cold storage building. Jake rides with Ruiz. His job is to survive, reach Victor and get out. A long driving sequence through the waterfront, the industrial streets and downtown while Price's people scatter: a truck pulling out with its back doors open, men running across a lot.
+> The side door, the one Jake honked at on Day Two. Inside, frost on the pipes, the smell of ammonia. Victor is found alive in a refrigerated office, wrapped in a moving blanket, his reading glasses still on their cord.
+VICTOR*: Avocado man.
+JAKE*: I owe you for the vegetables. I never paid.
+VICTOR*: I wrote it down.
+> Victor opens the blanket. Inside it, against his chest, the cloth-bound book. The package they took from the store was a decoy: a bundle of old receipts. The real book he kept on his body for three days.
+`);
+
+scene('M13.edge', { title: 'The water\'s edge', clock: '20:00', light: 'violent-dusk', where: 'water-edge', kind: 'street' }, `
+> Doug comes for Jake alone, with no partner, no radio and no one left to call. The pursuit ends at the water's edge: the end of a pier at the industrial waterfront, the sky behind the cranes the color of a burn.
+> It is 8 p.m. On a screen somewhere, a phone in Jake's hand, a news feed: Price lifts his pen as investigators walk onto the stage. The countdown reads 04:00:00.
+DOUG*: Look at them. They'll throw a parade. Not one of them knows what it takes to keep a city from eating itself.
+JAKE*: You didn't protect this city. You made it afraid of you.
+DOUG*: It needed to be afraid of somebody!
+// The fight is ugly, personal and short. Jake is the weaker man and already hurt. He wins by lasting.
+`);
+
+scene('M13.knees', { title: 'Ask me in thirteen years', clock: '20:06', light: 'violent-dusk', where: 'water-edge', kind: 'street' }, `
+> It ends with Doug's pistol in Jake's hand and Doug on his knees on the wet boards, breathing hard.
+JAKE/hushed: Breathe out slower than you breathe in, Doug. There you go.
+DOUG*: Go ahead. It's what I'd do.
+JAKE*: I know.
+> Jake drops the gun into the Bay.
+> Park and Ruiz arrive, and Ruiz puts on the handcuffs. Doug sees the bridge footage on Park's tablet.
+DOUG*: The car.
+JAKE*: You were right about it. It can't judge.
+DOUG*: No.
+JAKE*: It just remembers.
+> They lead him away. At the car door he turns.
+DOUG*: Was it worth it, Hotel Guy?
+> Jake looks at Dana, who is waiting beside Park.
+JAKE*: Ask me in thirteen years.
+// Doug is arrested. Price is detained at his own signing. Victor is rescued, and his book is in evidence. Do not imply that the city is fixed. One arrangement has been exposed by ordinary people who refused it, and the case will run for years.
+`);
+
+// ── Mission 14 ──
+scene('M14.home', { title: 'Fifty-eight minutes', clock: '23:00', light: 'clear-night', where: 'jake-house', kind: 'cut', room: 'kitchen' }, `
+> Jake is home with Dana. Park has taken their statements and told them the legal case will outlast the week. Victor is with his family, and Ruiz is cooperating. The kitchen at eleven at night: one lamp on, the ultrasound back on the refrigerator door where it was all along.
+DANA*: Do you know what day it is?
+> He looks at his phone. Fifty-eight minutes.
+JAKE*: It doesn't matter. I'm staying here.
+DANA*: You've been waiting thirteen years.
+JAKE*: I've got something better to wait for now.
+> She puts his hand on her stomach.
+DANA*: Go. One night of peace. You earned it, and frankly so did I. Come home in the morning.
+~ 0.8
+JAKE: You're sure.
+DANA/tease: I'm sure I'd like four hours of sleep without a man in a cast breathing at the ceiling. Go.
+`);
+
+scene('M14.counter', { title: 'Perfect ones', clock: '23:12', light: 'clear-night', where: 'jake-house', kind: 'cut', room: 'kitchen' }, `
+> On the way he stops at a neighborhood grocery, buys fresh vegetables, doubles back and leaves them on the kitchen counter. He comes inside this time.
+DANA*: (laughing) Broccoli.
+JAKE*: And avocados. Perfect ones.
+DANA: How do you know?
+JAKE/warm: I trusted somebody.
+`);
+
+scene('M14.drive', { title: 'Only a place again', clock: '23:20', light: 'clear-night', where: 'jakes-car', kind: 'drive' }, `
+> The last drive is the reward. For the first time in the game Jake drives his own car, for himself, with no pursuit, no enemies and no objective but the road.
+> He passes Reyes Market, the grille down but a new hand-lettered sign taped to it: OPENING SATURDAY. City Hall, the dome lit gold. The waterfront. The restaurant where he met Price, its tables stacked. Each one is only a place again.
+VICTOR: (a voicemail) Avocado man. The store opens Saturday. You still owe me for the vegetables. I wrote it down.
+> A text from Park: "Statement typed. It's five lines long."
+// The fifth line. Park asked for it on Day Three.
+`);
+
+scene('N7.ritual', { title: 'Night Seven', clock: '23:56', light: 'clear-night', where: 'halcyon', kind: 'ritual' }, `
+> The ritual is whole again: lobby, elevator, key card.
+OCAMPO: Mr. Fourteen-twelve. How long now?
+JAKE: Four minutes.
+OCAMPO: Then what are you doing talking to me?
+> The key card works the first time. The same room, the {PS} beside the television, the controller where he left it, the skyline in the window: clear tonight, every light on, the bridge lit end to end.
+> Under his post four million strangers are asking whether he made it. He turns the phone face down and answers one call.
+DANA*: Did you make it?
+JAKE*: With four minutes.
+DANA*: Enjoy your game, Dad.
+// "Congratulations, Dad" was a threat on Night Three. This is the same word, given back as a gift.
+JAKE*: I love you.
+DANA*: We love you too.
+> He sets the ultrasound photograph beside the screen. He hangs the DO NOT DISTURB sign on the door. He sits and picks up the controller.
+> 00:00:03. 00:00:02. 00:00:01.
+> The television lights his face. We never see the screen. Jake starts to smile. Then the absurdity of the whole week lands on him, and he laughs until he cannot stop.
+> Fade to black. HOTEL WEEK. He waited 13 years to play {GTA}. He spent a week living it.
+`);

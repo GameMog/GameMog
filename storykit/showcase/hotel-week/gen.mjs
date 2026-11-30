@@ -1,0 +1,677 @@
+// Hotel Week: writes storykit/packs/hotel-week.json (Story Kit v2, a showcase on Mog City's San Francisco, sf-mogcity-1)
+// from the screenplay (script/: every spoken line, written once) and the campaign (campaign.mjs: the clock, the light,
+// objectives and state). Fourteen missions and seven nights in three acts; the nights are missions of their own (N1..N7)
+// so each has its countdown, its ritual and its checkpoint. Every person, business and brand in it is invented or a
+// fictional substitute (HotelWeek/SUBSTITUTIONS.md). Run from the GameMog checkout:
+//   node storykit/showcase/hotel-week/sheets.mjs     # writes sheets/
+//   node storykit/showcase/hotel-week/gen.mjs        # writes the pack
+//   node --import ./scripts/ts-resolve.mjs scripts/storykit-showcase-hotel.ts --gate
+// Jake's body is a private premium asset (made with his real-life counterpart's consent), never in this repo.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { byId, spoken } from './script/index.mjs';
+import { UNITS, LIGHTS, FAVORS, WEEK } from './campaign.mjs';
+import { VOICES } from './sheets.mjs';
+
+const HERE = 'storykit/showcase/hotel-week', OUT = 'storykit/packs/hotel-week.json';
+const sheet = (id) => JSON.parse(readFileSync(`${HERE}/sheets/${id}.json`, 'utf8'));
+const P = 'player', HERO = 'jake';
+
+// ── cast ──
+const SPEECH = {
+  jake: { rhythm: 'quick and dry, jokes when nervous', habit: '"Okay." before he disagrees', jokes: 'dry understatement, games', never: 'threatens anyone', motifs: ['thirteen years', 'the countdown', 'on mute', 'the avocados'] },
+  dana: { rhythm: 'quick, exact, lists', habit: 'teases him to tell him the truth', jokes: 'deadpan about his hobbies', never: 'begs', motifs: ['vegetables', 'timestamps', 'the fridge', '"five more minutes"'] },
+  doug: { rhythm: 'unhurried; first names; questions he knows the answers to', habit: '"Hotel Guy"', jokes: 'jokes that are tests', never: 'raises his voice before the last ride', motifs: ['the neighborhood', 'arrangements', 'how this looks', 'iced coffee'] },
+  victor: { rhythm: 'few words, long pauses', habit: 'answers the question under the question', jokes: 'bone dry', never: 'explains twice', motifs: ['the book', 'avocados', 'I wrote it down'] },
+  mercer: { rhythm: 'fast, sweating, always explaining', habit: 'says your name twice', jokes: 'none', never: 'finishes calm', motifs: ['two kids', 'a conversation', 'the book'] },
+  'masked-man': { rhythm: 'fast, muffled', habit: 'explains too much for a robber', jokes: 'none', never: 'says his name', motifs: ['the paper', 'Price'] },
+  kessler: { rhythm: 'clipped orders', habit: 'none', jokes: 'none', never: 'explains', motifs: ['down'] },
+  boyd: { rhythm: 'few flat words', habit: 'none', jokes: 'none', never: 'hurries', motifs: ['the job'] },
+  price: { rhythm: 'smooth, trailing', habit: 'never finishes a threat', jokes: 'self-deprecating, rehearsed', never: 'says the last word of a threat', motifs: ['trust is infrastructure', 'the bridge lights', 'a safer city'] },
+  park: { rhythm: 'precise, level', habit: 'lists what she has', jokes: 'dry', never: 'promises what she cannot deliver', motifs: ['a time on it', 'the numbers', 'the fifth line'] },
+  ruiz: { rhythm: 'quiet, short', habit: '"sir"', jokes: 'none', never: 'raises his voice, until he does', motifs: ['the uniform', 'his mother', 'he drew'] },
+  priya: { rhythm: 'brisk', habit: 'talks on mute', jokes: 'none', never: 'admits the number moved', motifs: ['the number'] },
+  marcus: { rhythm: 'easy', habit: 'his kid', jokes: 'teasing', never: 'gets angry', motifs: ['the post', 'the roadmap'] },
+  hoang: { rhythm: 'short and warm', habit: 'both hands round yours', jokes: 'mild', never: 'charges Doug, until he does', motifs: ['the bill', 'the coffee'] },
+  teo: { rhythm: 'none', habit: 'none', jokes: 'none', never: 'speaks', motifs: ['the jacket'] },
+  auntie: { rhythm: 'flat, final', habit: 'prices everything', jokes: 'the arithmetic of it', never: 'hurries a decision', motifs: ['the envelope', 'nobody'] },
+  sal: { rhythm: 'one word', habit: 'asks the obvious', jokes: 'accidental', never: 'says two sentences', motifs: ['who?'] },
+  junie: { rhythm: 'fast, delighted', habit: 'holds the phone up', jokes: 'the post', never: 'lets it go', motifs: ['the lock screen', 'launch day'] },
+  rosa: { rhythm: 'plain and quick', habit: 'wipes her hands', jokes: 'about the television', never: 'gossips about Victor', motifs: ['the gray van', 'the permit'] },
+  advocate: { rhythm: 'clear', habit: 'the question under the proposal', jokes: 'none', never: 'shouts', motifs: ['who checks the company'] },
+  ocampo: { rhythm: 'wry and slow', habit: '"How long now?"', jokes: 'his grandson', never: 'asks the wrong question', motifs: ['Mr. Fourteen-twelve', 'the crossword'] },
+  chair: { rhythm: 'official', habit: 'two minutes each', jokes: 'none', never: 'takes a side', motifs: ['the clock'] },
+  anchor: { rhythm: 'bright, even', habit: 'turns everything into a headline', jokes: 'none', never: 'pauses', motifs: ['Hotel Guy'] },
+  driftline: { rhythm: 'calm, synthetic', habit: 'announces what it is doing', jokes: 'none, which is the joke', never: 'breaks the law', motifs: ['red lights', 'I will wait'] },
+};
+const COLOR = { jake: '#3E7CB1', dana: '#D98E04', doug: '#B23A48', victor: '#6B8F3C', mercer: '#8C6A5D', kessler: '#4A4E54', boyd: '#556B4F', price: '#1E2A44',
+  park: '#7A7F8C', ruiz: '#2F4A7A', priya: '#2F4858', marcus: '#7D8B99', hoang: '#C8A97E', teo: '#C23B22', auntie: '#3D4A57', sal: '#5B5F63', junie: '#4C6A92',
+  rosa: '#7E9C6B', advocate: '#5A3A4A', ocampo: '#3A2A2E', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
+const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victor: 'grandfather', mercer: 'cop', kessler: 'cop', boyd: 'cop', price: 'old-boss',
+  park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
+  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman' };
+const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
+  driftline: ['Driftline', "the robotaxi's voice"] };
+const cast = [
+  ...Object.keys(ANCHOR).map((id) => ({ id, color: COLOR[id], anchor: ANCHOR[id], sheet: sheet(id), voice: VOICES[id], speech: SPEECH[id] })),
+  ...Object.entries(HEARD).map(([id, [name, role]]) => ({ id, color: COLOR[id], voiceOnly: true, name, role, voice: VOICES[id], speech: SPEECH[id] })),
+];
+const VOICE_ONLY = new Set(Object.keys(HEARD));
+
+// ── places: the city's own keys (cities.ts PLACES.sf, Hotel Week's with them: HOTEL_WEEK_SF) and two aliases of them ──
+const places = {
+  // (the seawall's path out of the lot, walked to in the fog: a sub-place of the lot)
+  'bridge-path': { '@': 'bridge-lot', name: 'the path along the seawall', offset: { right: 0, fwd: 55 } },
+  // (Park's borrowed office: the floor above the clinic)
+  'park-office': { '@': 'post-clinic', name: "Park's borrowed office, above the clinic" },
+};
+
+// ── vehicles: Doug's unmarked sedan, Ruiz's patrol car, Jake's own car (Mission 14 and free roam) ──
+const BASE = JSON.parse(readFileSync('storykit/vehicles/sheets/black-sedan.json', 'utf8'));
+const car = (o) => ({ ...BASE, ...o, story: { ...BASE.story, ...o.story } });
+const vehicles = [
+  car({ id: 'doug-car', label: "Doug's unmarked sedan", noun: 'sedan', class: 'sedan', condition: 'tired', paint: { base: '#3A3F46', finish: 'matte' },
+    body: { ...BASE.body, roof: 'fixed', trim: 'black' }, wheels: { style: 'steel-hubcap', finish: 'black', tyre: 'road' }, interior: { ...BASE.interior, seat: '#2B2B2B', material: 'cloth' },
+    story: { owner: 'doug', nickname: 'the grey car', oneLine: 'A plain grey sedan with a radio under the dash and two iced coffees in the cup holders.' }, plate: '7DGX 412' }),
+  car({ id: 'ruiz-car', label: 'Patrol car', noun: 'sedan', class: 'cruiser', condition: 'daily', paint: { base: '#F2F2F0', finish: 'gloss' },
+    body: { ...BASE.body, roof: 'fixed', trim: 'black' }, wheels: { style: 'steel-hubcap', finish: 'black', tyre: 'road' }, interior: { ...BASE.interior, seat: '#1F1F1F', material: 'cloth' },
+    story: { owner: 'ruiz', nickname: 'the patrol car', oneLine: 'A white patrol sedan, no crest, the light bar dark until it is needed.' }, plate: '9PTL 220' }),
+  car({ id: 'jakes-car', label: "Jake's car", noun: 'hatch', class: 'compact-hatch', condition: 'daily', paint: { base: '#5C6B73', finish: 'metallic' },
+    body: { ...BASE.body, rear: 'hatch', doors: 4, roof: 'fixed', trim: 'black' }, wheels: { style: 'multi-spoke', finish: 'silver', tyre: 'road' },
+    story: { owner: 'jake', nickname: 'the family car', oneLine: 'A quiet grey electric hatchback with a car seat base already fitted in the back.' }, plate: '8JKE 013' }),
+];
+
+// ── helpers ──
+const unit = (id) => UNITS.find((u) => u.id === id);
+const lightOf = (l) => LIGHTS[l];
+const setLight = (l) => ({ dawn: 'day', midday: 'day', golden: 'golden', twilight: 'night', midnight: 'night' })[lightOf(l).time];
+const objective = (u, k) => { const o = u.objectives.find(([id]) => id === k); if (!o) throw new Error(`${u.id}: no objective ${k}`); return o[1]; };
+const lines = (sid, from = 0, to = Infinity) => spoken(byId(sid)).slice(from, to);
+const sayStep = (l, extra = {}) => ({ type: 'say', who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}), ...(l.pre ? { pre: l.pre } : {}), wait: true, ...extra });
+const SAYAT = (at, l) => ({ type: 'say', at, who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}), wait: false });
+const countdown = (u) => ({ type: 'countdown', to: u.countdown, show: 2.5 });
+const clock = (to, light, over = 0, day) => ({ type: 'clock', to, light, over, ...(day ? { day } : {}) });
+
+// a set: its fallback room and Hotel Week's interior, its light and its people (the hero first, the others in an arc facing him)
+const ROOMS = { 'hotel-room': 'apartment', 'hotel-lobby': 'lobby', 'hotel-bar': 'lobby', 'hotel-corridor': 'lobby', market: 'pizzeria', 'flower-shop': 'pizzeria',
+  'noodle-counter': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', 'glass-house': 'office-exec', 'body-shop': 'garage', 'paint-booth': 'garage',
+  'hospital-room': 'apartment', 'hearing-room': 'stage', rotunda: 'steps', bakery: 'pizzeria', clinic: 'bank-office', office: 'office-exec', kitchen: 'office-kitchen',
+  'night-bus': 'office-van', 'cold-storage': 'garage' };
+function setOf(interior, light, people) {
+  const others = people.filter((p) => p !== HERO);
+  const room = ROOMS[interior] || interior;
+  const def = { room, light: setLight(light), people: [] };
+  if (ROOMS[interior]) def.interior = interior;
+  if (people.includes(HERO)) def.people.push({ who: HERO, at: [0, 1.2], face: others[0] || 0, pose: 'idle', look: others[0] || 'lens' });
+  others.forEach((p, i) => def.people.push({ who: p, at: [Math.round(((i - (others.length - 1) / 2) * 1.5) * 10) / 10, -0.6], face: people.includes(HERO) ? HERO : 0, pose: 'talk' }));
+  if (room === 'stage') def.house = 'calm';
+  return def;
+}
+const close = (who) => ({ cam: { rel: who, right: 0.35, up: 0.05, fwd: 1.4 }, look: { rel: who }, fov: 38 });
+const wideOn = (who, at) => ({ cam: { rel: who, right: 2.4, up: 1.5, fwd: 3.6 }, look: { rel: at || who }, fov: 50, dur: 2.8 });
+const shotLine = (l) => ({ say: l.who, line: l.text, ...(l.how ? { how: l.how } : {}), ...(l.pre ? { pre: l.pre } : {}) });
+// a scene's lines (or a slice of them) as cutscenes in a set: an establishing shot, then each line on its speaker (a voice
+// that is heard and never seen is played over whoever it is said to); at most 12 shots a cutscene
+function setScene(id, sid, { interior, people, from = 0, to = Infinity, light, stand = {}, sting, first = true, extra } = {}) {
+  const sc = byId(sid), ls = lines(sid, from, to), lit = light || sc.light;
+  const set = setOf(interior, lit, people);
+  const shots = first ? [wideOn(people.includes(HERO) ? HERO : people[0], people.find((p) => p !== HERO) || people[0])] : [];
+  for (const l of ls) {
+    const on = stand[l.who] || (VOICE_ONLY.has(l.who) || !people.includes(l.who) ? (people.includes(HERO) ? HERO : people[0]) : l.who);
+    shots.push({ ...close(on), ...shotLine(l) });
+  }
+  if (extra) shots.push(...extra);
+  const out = [];
+  for (let i = 0; i < shots.length; i += 12) out.push({ type: 'cutscene', id: `${id}${i ? '-' + i / 12 : ''}`, set, shots: shots.slice(i, i + 12), ...(i === 0 && sting ? { sting } : {}) });
+  return out;
+}
+// a scene on the street, at its place: its people stood beside the hero first (npc steps), framed by grammar
+function streetScene(id, sid, { people, from = 0, to = Infinity, at, sting, first = true, keep = false } = {}) {
+  const sc = byId(sid), ls = lines(sid, from, to);
+  const others = people.filter((p) => p !== HERO);
+  const steps = others.map((who, i) => ({ type: 'npc', who, at: { rel: 'player', right: Math.round((1.6 + i * 1.4) * (i % 2 ? -1 : 1) * 10) / 10, fwd: 2.6 + i * 0.6 } }));
+  const listener = others[0];
+  const shots = first && listener ? [{ frame: 'two', on: P, at: listener, dur: 2.6 }] : [];
+  for (const l of ls) {
+    if (l.who === HERO) shots.push(listener ? { frame: 'ots', on: listener, at: P, ...shotLine(l) } : { frame: 'close', on: P, ...shotLine(l) });
+    else if (VOICE_ONLY.has(l.who) || !others.includes(l.who)) shots.push({ frame: 'close', on: P, ...shotLine(l) });
+    else shots.push({ frame: 'ots', on: P, at: l.who, ...shotLine(l) });
+  }
+  for (let i = 0; i < shots.length; i += 12) steps.push({ type: 'cutscene', id: `${id}${i ? '-' + i / 12 : ''}`, place: `@${at || sc.where}`, shots: shots.slice(i, i + 12), ...(i === 0 && sting ? { sting } : {}) });
+  if (!keep) for (const who of others) steps.push({ type: 'npc', who, remove: who });
+  return steps;
+}
+const callStep = (sid, who, extra = {}) => ({ type: 'call', who, lines: lines(sid, extra.from || 0, extra.to ?? Infinity), ring: 4, ...Object.fromEntries(Object.entries(extra).filter(([k]) => !['from', 'to'].includes(k))) });
+const rel = (meters) => ({ type: 'set', set: { meters: Object.fromEntries(Object.entries(meters).map(([k, v]) => [k, { add: v }])) } });
+const dayCard = (u) => { const w = WEEK.find((d) => d.day === u.day); return { type: 'transition', kicker: `DAY ${['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'][u.day - 1]}`, text: w.name, sub: `${w.weekday} · ${u.clock.start} · ${u.countdown} to launch`, secs: 4, clock: u.clock.start, time: lightOf(u.lights[0][1]).time }; };
+const ritual = (u, extra = {}) => ({ type: 'ritual', night: Number(u.id.slice(1)), breaks: u.ritual.breaks, ...(u.ritual.skip ? { skip: u.ritual.skip } : {}), ...extra });
+const favor = (id, extra = {}) => { const f = FAVORS.find((x) => x.id === id); return { type: 'favor', id, label: f.label, verb: f.verb, place: `@${f.place}`, filmedBy: f.filmedBy, ...extra }; };
+
+// ── the opening: San Francisco from the air, then Larkin Street, then Room 1412, then the title ──
+const OP = lines('M01.open');
+const opening = {
+  place: '@halcyon', time: 'dawn',
+  stage: [],
+  sets: {
+    coffee: setOf('noodle-counter', 'fog-morning', ['hoang', 'doug']),
+    room: setOf('hotel-room', 'fog-morning', [HERO]),
+    kitchen: setOf('kitchen', 'morning', ['dana']),
+  },
+  shots: [
+    { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'San Francisco, California', sub: 'The Golden Gate · 8:00 AM · June' } },
+    { cam: { rel: 'player', right: -30, up: 90, fwd: -80 }, to: { rel: 'player', right: -10, up: 60, fwd: -70 }, look: 'player', fov: 55, dur: 7 },
+    { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: 'player', fov: 48, dur: 5 },
+    { set: 'coffee', cam: { rel: 'hoang', right: 1.6, up: 0.4, fwd: 2.4 }, look: { rel: 'hoang' }, fov: 42, dur: 4, say: 'hoang', line: OP[0].text },
+    { set: 'coffee', cam: { rel: 'doug', right: 0.4, up: 0.05, fwd: 1.5 }, look: { rel: 'doug' }, fov: 36, dur: 6, say: 'doug', line: OP[1].text, how: OP[1].how,
+      card: { who: 'doug', is: 'antagonist', role: 'Officer Doug. He is always in the neighborhood.' } },
+    { set: 'room', cam: { rel: HERO, right: 1.8, up: 1.4, fwd: 2.2 }, look: { rel: HERO }, fov: 44, dur: 4 },
+    { set: 'room', cam: { rel: HERO, right: 0.5, up: 0.4, fwd: 1.3 }, look: { rel: HERO }, fov: 36, dur: 8, say: 'anchor', line: OP[2].text },
+    { set: 'room', cam: { rel: HERO, right: -0.4, up: 0.2, fwd: 1.4 }, look: { rel: HERO }, fov: 36, dur: 6, say: 'anchor', line: OP[3].text,
+      card: { who: HERO, is: 'hero', role: 'Hotel Guy. Thirteen years. Do not disturb.' } },
+    { set: 'room', cam: { rel: HERO, right: 0.3, up: 0.05, fwd: 1.1 }, look: { rel: HERO }, fov: 32, dur: 3, say: HERO, line: OP[4].text, how: OP[4].how },
+    { set: 'kitchen', cam: { rel: 'dana', right: 0.4, up: 0.1, fwd: 1.6 }, look: { rel: 'dana' }, fov: 40, dur: 5,
+      card: { who: 'dana', is: 'ally', role: 'Dana. She has news. It can wait a week.' } },
+    { cam: { rel: 'player', right: -8, up: 6, fwd: -22 }, look: 'player', fov: 50, dur: 5, title: true },
+  ],
+};
+
+// ── the comment feeds under the post (names and words invented) ──
+const FEED_LEGEND = [
+  { name: 'nightowl_88', text: 'HOTEL GUY IS A LEGEND', likes: 48200 }, { name: 'mira.k', text: "bro booked a whole week. a WEEK", likes: 21900 },
+  { name: 'dadjokes_dave', text: 'his wife is a saint and I want to hear her side', likes: 33100 }, { name: 'quietpixel', text: '13 years. respect.', likes: 18800 },
+  { name: 'kevin_r', text: 'is this a cry for help', likes: 9100 }, { name: 'lunchbreak', text: "honestly I'd do the same and I'm not even sorry", likes: 7400 },
+  { name: 'saltydog', text: 'cheating 100%. nobody needs seven nights', likes: 2300 }, { name: 'grandma_pat', text: 'Does he have enough socks', likes: 15600 },
+];
+const FEED_TURNED = [
+  { name: 'nightowl_88', text: 'deleting my last comment. what is happening', likes: 30900 }, { name: 'mira.k', text: 'the envelope. THE ENVELOPE', likes: 25100 },
+  { name: 'saltydog', text: 'told you. nobody needs seven nights', likes: 19800 }, { name: 'factcheck_fran', text: 'everyone calm down, it is one news report', likes: 4200 },
+  { name: 'kevin_r', text: 'it WAS a cry for help', likes: 12700 }, { name: 'grandma_pat', text: 'I knew about the socks', likes: 8800 },
+];
+const FEED_ASKING = [
+  { name: 'nightowl_88', text: 'DID HE MAKE IT', likes: 61200 }, { name: 'mira.k', text: 'four minutes. FOUR MINUTES', likes: 40400 },
+  { name: 'junie.wrenches', text: 'he made it. trust me. I know a guy', likes: 77700 }, { name: 'grandma_pat', text: 'Hope he got some sleep', likes: 22100 },
+  { name: 'kevin_r', text: 'not a cry for help. a cry for a week. understood', likes: 31300 },
+];
+
+// ═══ the missions ═══
+const M = {};
+const mission = (id, o) => {
+  const u = unit(id);
+  M[id] = { id, title: u.title, vehicle: o.vehicle || 'on-foot', start: o.start, time: lightOf(u.lights[0][1]).time, ...(u.weather && u.weather !== 'clear' ? { weather: u.weather } : {}),
+    clock: { day: u.kind === 'night' && Number(u.clock.start.slice(0, 2)) < 12 ? u.day + 1 : u.day, start: u.clock.start, end: u.clock.end === '24:00' ? '23:59' : u.clock.end, light: u.lights[0][1] },
+    card: 'slam', ...(o.verbs ? { verbs: o.verbs } : {}), stakes: o.stakes, passLine: o.passLine, steps: o.steps };
+  return M[id];
+};
+
+// ── M01 · Out of Office ──
+{
+  const u = unit('M01');
+  const room = byId('M01.room'), roomLines = lines('M01.room');
+  const LABELS = ['the laptop', 'the television', 'the console', 'the controller', 'the watch', 'the USB stick', 'the reservation', 'the door sign', 'the window', 'the suitcase', 'the countdown'];
+  if (roomLines.length !== LABELS.length) throw new Error(`M01.room has ${roomLines.length} lines, ${LABELS.length} things`);
+  mission('M01', { start: '@halcyon', stakes: 'Seven nights, one game, thirteen years of waiting. And an errand.', passLine: 'The robotaxi waits at the kerb with its hazards on.',
+    steps: [
+      countdown(u),
+      { type: 'vcall', id: 'leadership', title: 'Ockams · Leadership weekly', layout: 'grid', end: 'leave', time: 'day', people: [
+        { who: P, office: 'study', label: 'Jake', sub: 'Room 1412' },
+        { who: 'priya', office: 'startup', label: 'Priya', sub: 'Ockams · finance', muted: true },
+        { who: 'marcus', office: 'kitchen', label: 'Marcus', sub: 'Ockams · operations' }],
+        lines: lines('M01.call').map((l) => ({ who: l.who === HERO ? P : l.who, line: l.text, ...(l.how && l.how !== 'muted' ? { how: l.how } : {}), ...(l.muted ? { muted: true } : {}), ...(l.pre ? { pre: l.pre } : {}) }))
+          .flatMap((l, i) => (i === 2 ? [l, { do: 'unmute', who: 'priya' }] : [l])) },
+      clock('16:40', 'afternoon', 0),
+      { type: 'explore', interior: 'hotel-room', objective: '**Look round** the room', items: roomLines.map((l, i) => ({ id: LABELS[i].replace(/^the /, '').replace(/ /g, '-').toLowerCase(), label: LABELS[i], say: { who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}) }, need: ['the countdown', 'the window'].includes(LABELS[i]) })) },
+      callStep('M01.dana', 'dana', { pickup: true }),
+      { type: 'choice', prompt: "Dana's list", options: [{ text: 'Book a robotaxi to Reyes Market', label: 'GO' }, { text: 'Ask the hotel for the closest grocery', reply: undefined, label: 'GO' }], default: 0, timeout: 12 },
+      { type: 'robotaxi', id: 'ride1', from: '@halcyon', to: '@reyes-market', via: ['@unionsquare', '@chinatown', '@civiccenter'], closure: '@powell', app: { reroute: false, addStop: false, pullOver: false, lock: false, destination: false },
+        chaser: null, hazards: true, wait: true, talk: lines('M01.ride'), objective: '**Ride** through the city to Reyes Market', checkpoint: true,
+        during: [{ type: 'feed', at: 40, post: 'Thirteen years. Do not disturb.', views: '4.1M', comments: FEED_LEGEND },
+          { type: 'dm', at: 70, name: 'Marcus', text: 'Priya says the number didn\'t move. It was always that number.', secs: 5 },
+          { type: 'dm', at: 95, name: 'Priya', text: 'Don\'t read the comments. (I read the comments.) Hydrate, Hotel Guy.', secs: 5 }] },
+      { type: 'walk', to: '@reyes-market', radius: 4, objective: '**Enter** Reyes Market' },
+      { type: 'search', at: '@reyes-market', label: 'pick out the vegetables', secs: 2.5, prop: 'crate', objective: '**Collect** broccoli, tomatoes, peppers and avocados' },
+    ] });
+  M.M01.steps = M.M01.steps.map((s) => (s.type === 'choice' ? { ...s, options: s.options.map(({ reply, ...o }) => o) } : s));
+}
+
+// ── M02 · The Witness ──
+{
+  const u = unit('M02');
+  mission('M02', { start: '@reyes-market', stakes: 'A grocery errand. Six blocks from the hotel.', passLine: 'The player knows what Jake does not: Doug is tied to the shooter.',
+    steps: [
+      countdown(u),
+      ...setScene('aisle', 'M02.aisle', { interior: 'market', people: [HERO, 'victor'] }),
+      ...setScene('robbery', 'M02.robbery', { interior: 'market', people: [HERO, 'victor', 'mercer', 'kessler'], stand: { 'masked-man': 'mercer' }, sting: 'boom' }),
+      { type: 'search', at: '@reyes-market', label: 'film through the window', secs: 4, prop: false, objective: '**Film** the man outside the window', checkpoint: true },
+      ...setScene('towel', 'M02.towel', { interior: 'market', people: [HERO, 'victor'] }),
+      ...setScene('doug', 'M02.doug', { interior: 'market', people: [HERO, 'doug', 'victor'] }),
+      { type: 'car', name: 'dougcar', car: 'doug-car', at: '@reyes-market', back: 8 },
+      ...setScene('favor1', 'M02.favor1', { interior: 'market', people: [HERO, 'doug'] }),
+      favor('recorder', { objective: '**Carry** the recorder out to Doug\'s car', secs: 20 }),
+      ...streetScene('ridein', 'M02.ridein', { people: [HERO, 'doug'] }),
+      { type: 'robotaxi', id: 'end1', endTrip: true, to: '@reyes-market', talk: [] },
+      ...setScene('witness', 'M02.witness', { interior: 'office-car', people: ['mercer'], light: 'golden' }),
+      { type: 'car', name: 'dougcar', remove: true },
+      { type: 'ridealong', id: 'circle', driver: 'doug', car: 'doug-car', route: ['@leavenworth_eddy', '@larkin_eddy', '@goldengate_ave', '@jake-house'], talk: lines('M02.circle'),
+        objective: '**Ride** with Doug', checkpoint: true },
+      rel({ doug: 2 }),
+      ...streetScene('door', 'M02.door', { people: [HERO, 'dana', 'doug'] }),
+      rel({ dana: -1 }),
+      clock('20:30', 'dusk', 0),
+      ...setScene('statement', 'M02.statement', { interior: 'station', people: [HERO, 'doug'] }),
+    ] });
+}
+
+// ── N1 · Night One ──
+{
+  const u = unit('N1');
+  mission('N1', { start: '@halcyon', stakes: 'Lobby, elevator, key card, room, countdown, window.', passLine: 'He does not sleep.',
+    steps: [
+      countdown(u),
+      ...streetScene('dropoff', 'N1.ritual', { people: [HERO, 'doug'], from: 0, to: 5 }),
+      ...setScene('lobby1', 'N1.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 5 }),
+      ritual(u, { visitor: 'doug', objective: '**Go up** to 1412' }),
+      { type: 'dm', from: 'dana', text: 'The avocados are perfect. Who is that man?', secs: 6 },
+      clock('03:40', 'night', 20),
+    ] });
+}
+
+// ── M03 · The Passenger Seat ──
+{
+  const u = unit('M03');
+  const F = lines('M03.favors');
+  mission('M03', { vehicle: 'doug-car', start: '@halcyon', verbs: ['drive'], stakes: 'They picked somebody up overnight. Doug needs your eyes.', passLine: "That's why you're still useful.",
+    steps: [
+      dayCard(u), countdown(u),
+      ...streetScene('coffee', 'M03.coffee', { people: [HERO, 'doug'] }),
+      { type: 'ridealong', id: 'five', driver: 'doug', car: 'doug-car', route: ['@larkin-coffee', '@civiccenter', '@noodle-counter'], talk: lines('M03.ride'),
+        drink: { prompt: 'Drink the iced coffee', dosed: false, flag: 'coffee day two' }, objective: '**Ride** through the neighborhoods' },
+      ...setScene('noodle', 'M03.noodle', { interior: 'noodle-counter', people: [HERO, 'doug', 'hoang'] }),
+      clock('09:10', 'morning', 0),
+      { type: 'ridealong', id: 'to-hyde', driver: 'doug', car: 'doug-car', route: ['@hyde-st'], talk: [], objective: '**Ride** with Doug', checkpoint: true },
+      sayStep(F[0]), favor('envelope', { secs: 10, objective: '**Hold** the envelope' }), sayStep(F[1]), sayStep(F[2]),
+      { type: 'ridealong', id: 'to-dock', driver: 'doug', car: 'doug-car', route: ['@emb_bryant', '@cold-storage'], talk: [], objective: '**Ride** to the waterfront' },
+      sayStep(F[3]), favor('horn', { secs: 30, objective: '**Tap the horn twice** if anyone comes out of the side door' }), sayStep(F[4]), sayStep(F[5]), sayStep(F[6]),
+      { type: 'ridealong', id: 'to-polk', driver: 'doug', car: 'doug-car', route: ['@polk-block'], talk: [] },
+      sayStep(F[7]), favor('block', { objective: '**Pull it around the block**' }),
+      { type: 'drive', to: '@polk-block', radius: 10, objective: '**Pull it around the block** for Doug' },
+      sayStep(F[8]), sayStep(F[9]), sayStep(F[10]),
+      rel({ doug: 2 }),
+      clock('11:45', 'noon', 0),
+      { type: 'ridealong', id: 'to-station', driver: 'doug', car: 'doug-car', route: ['@station'], talk: [] },
+      ...streetScene('lineup', 'M03.lineup', { people: [HERO, 'doug', 'teo', 'boyd'], from: 0, to: 1, keep: true }),
+      { type: 'choice', prompt: 'That him?', who: 'doug', timeout: 15, default: 0, options: [{ text: 'No.' }, { text: 'Not even close.' }] },
+      ...streetScene('lineup2', 'M03.lineup', { people: [HERO, 'doug', 'teo', 'boyd'], from: 2, first: false }),
+    ] });
+}
+
+// ── M04 · Friends in High Places ──
+{
+  const u = unit('M04');
+  const C = lines('M04.chase');
+  mission('M04', { vehicle: 'doug-car', start: '@fidi-restaurant', verbs: ['drive', 'tail'], stakes: 'Lunch with a friend of the city.', passLine: 'You want the paperwork to look perfect, or you want the city to work?',
+    steps: [
+      countdown(u),
+      ...setScene('lunch', 'M04.lunch', { interior: 'restaurant', people: [HERO, 'doug', 'price'] }),
+      clock('14:40', 'afternoon', 0),
+      { type: 'ridealong', id: 'to-soma', driver: 'doug', car: 'doug-car', route: ['@soma-building'], talk: [] },
+      ...streetScene('van', 'M04.call', { people: [HERO, 'doug'] }),
+      { type: 'tail', name: 'the white van', car: 'suv', color: '#F2F2F0', route: ['@soma-building', '@harrison_8th', '@tenth_harrison', '@ramp101'], ahead: 40, speed: 20, ring: 30, spotTime: 10, lostDist: 260, lostTime: 15,
+        objective: '**Stay on** the white van', checkpoint: true, cam: 'low', sting: 'screech',
+        during: C.map((l, i) => SAYAT(4 + i * 9, l)).slice(0, 6) },
+      favor('pursuit'),
+      ...streetScene('bag', 'M04.bag', { people: [HERO, 'doug'], at: 'ramp101' }),
+      rel({ doug: 1 }),
+    ] });
+}
+
+// ── N2 · Night Two ──
+{
+  const u = unit('N2');
+  mission('N2', { start: '@halcyon', stakes: 'Hands still buzzing from the wheel.', passLine: 'For the first time he wonders whether it is all one story.',
+    steps: [
+      countdown(u),
+      ...setScene('lobby2', 'N2.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 0, to: 3 }),
+      ...setScene('news2', 'N2.ritual', { interior: 'hotel-room', people: [HERO], from: 3, to: 4 }),
+      callStep('N2.ritual', 'dana', { from: 4, pickup: true }),
+      ritual(u, { caller: 'dana' }),
+      rel({ dana: 1 }),
+    ] });
+}
+
+// ── M05 · A Better San Francisco ──
+{
+  const u = unit('M05');
+  const W = lines('M05.wake');
+  mission('M05', { start: '@halcyon', stakes: 'Big day at City Hall. Wear a jacket.', passLine: 'Across the rotunda, only Doug\'s eyes change.',
+    steps: [
+      dayCard(u), countdown(u),
+      { type: 'voicemail', who: 'doug', text: W[0].text, secs: 5, time: '07:50' }, sayStep(W[1]),
+      { type: 'robotaxi', id: 'to-hospital', from: '@halcyon', to: '@hospital', app: { destination: false }, talk: [], objective: '**Visit** Victor in the hospital' },
+      clock('08:30', 'morning', 0),
+      ...setScene('victor', 'M05.victor', { interior: 'hospital-room', people: [HERO, 'victor'] }),
+      callStep('M05.corridor', 'doug', { pickup: true }),
+      { type: 'robotaxi', id: 'to-hall', from: '@hospital', to: '@city-hall', talk: [], objective: '**Go to** City Hall' },
+      clock('10:00', 'marble', 0),
+      ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer'], stand: { chair: HERO } }),
+      { type: 'search', at: '@city-hall', label: 'look at the officer by the wall', secs: 2, prop: false, objective: '**Notice** the officer by the wall', checkpoint: true },
+      clock('11:40', 'marble', 0),
+      ...setScene('park', 'M05.park', { interior: 'rotunda', people: [HERO, 'park', 'doug'] }),
+      rel({ park: 1, doug: -1 }),
+    ] });
+}
+
+// ── M06 · Thirteen More Years ──
+{
+  const u = unit('M06');
+  mission('M06', { start: '@halcyon', stakes: 'Dana needs to talk. He assumes he is in trouble.', passLine: 'This is the emotional midpoint of the week.',
+    steps: [
+      countdown(u),
+      { type: 'robotaxi', id: 'home', from: '@halcyon', to: '@jake-house', talk: [], objective: '**Come home**',
+        during: [{ ...callStep('M06.ask', 'dana'), at: 5, pickup: true }] },
+      clock('19:10', 'golden', 0),
+      ...setScene('dinner', 'M06.dinner', { interior: 'kitchen', people: [HERO, 'dana'] }),
+      clock('19:50', 'dusk', 0),
+      ...setScene('video', 'M06.video', { interior: 'kitchen', people: [HERO, 'dana'] }),
+      { type: 'call', who: 'doug', ring: 12, lines: [], decline: { meters: { doug: { add: -2 } } }, voicemail: { text: "Jake. It's Doug. Call me back.", secs: 3 } },
+      rel({ dana: 2, park: 1 }),
+    ] });
+}
+
+// ── N3 · Night Three ──
+{
+  const u = unit('N3');
+  mission('N3', { start: '@halcyon', stakes: 'Jake walks in holding the ultrasound.', passLine: 'He checks the hallway in both directions before he closes the door.',
+    steps: [
+      countdown(u),
+      ...setScene('bar', 'N3.ritual', { interior: 'hotel-bar', people: [HERO, 'doug', 'ocampo'] }),
+      ritual(u, { visitor: 'doug' }),
+      rel({ doug: -2 }),
+    ] });
+}
+
+// ── M07 · Officer Mercer ──
+{
+  const u = unit('M07');
+  mission('M07', { start: '@halcyon', stakes: "Don't get in his car again.", passLine: 'Drink your coffee.',
+    steps: [
+      dayCard(u), countdown(u),
+      { type: 'robotaxi', id: 'to-bakery', from: '@halcyon', to: '@bakery-embarcadero', talk: [], objective: '**Meet** Park at the bakery' },
+      ...setScene('bakery', 'M07.bakery', { interior: 'bakery', people: [HERO, 'park'] }),
+      rel({ park: 1 }),
+      clock('17:00', 'golden', 0),
+      { type: 'robotaxi', id: 'back', from: '@bakery-embarcadero', to: '@halcyon', talk: [] },
+      ...streetScene('curb', 'M07.curb', { people: [HERO, 'doug'] }),
+      { type: 'ridealong', id: 'mask', driver: 'doug', car: 'doug-car', route: ['@vanness', '@broadway', '@glass-house'], talk: lines('M07.mask'),
+        drink: { prompt: 'Drink the coffee', dosed: true, flag: 'coffee day four' }, objective: '**Ride** with Doug', checkpoint: true },
+    ] });
+}
+
+// ── M08 · The Arrangement ──
+{
+  const u = unit('M08');
+  const E = lines('M08.escape');
+  mission('M08', { start: '@glass-house', verbs: ['fight'], stakes: 'Doug introduces Jake as a technology entrepreneur. Jake is his cover.', passLine: 'The last destination Jake manages to enter is 495 Geary.',
+    steps: [
+      countdown(u),
+      ...setScene('party', 'M08.reception', { interior: 'glass-house', people: [HERO, 'doug', 'price'] }),
+      clock('20:30', 'dusk-bay', 0),
+      { type: 'impair', level: 0.75, ramp: 45, secs: 0 },
+      ...setScene('terrace', 'M08.terrace', { interior: 'glass-house', people: [HERO, 'mercer', 'doug', 'price'] }),
+      { type: 'search', at: '@glass-house', label: 'record on your phone', secs: 3, prop: false, objective: '**Record** what they are saying', checkpoint: true },
+      ...setScene('door', 'M08.door', { interior: 'glass-house', people: [HERO, 'mercer'] }),
+      { type: 'fight', enemies: ['mercer'], arena: '@glass-house', win: 'survive', timer: 25, rules: 'lesson', hp: 100, objective: '**Survive** Mercer', why: 'Mercer caught him at the door.', sting: 'hit' },
+      clock('21:08', 'blue-hour', 0),
+      { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@halcyon', via: ['@vn_broadway', '@powell'], app: { reroute: true, addStop: true, pullOver: true, lock: true, destination: true },
+        chaser: 'sedan', chaserName: 'Mercer', talk: E, objective: '**Escape** in the robotaxi: use the app', checkpoint: true, sting: 'screech' },
+      { type: 'impair', level: 0.4, ramp: 5, secs: 0 },
+    ] });
+}
+
+// ── N4 · Night Four ──
+{
+  const u = unit('N4');
+  mission('N4', { start: '@halcyon', stakes: 'He has lost three hours.', passLine: 'The ritual does not happen at all tonight.',
+    steps: [
+      countdown(u), { type: 'impair', level: 0.9, ramp: 2, secs: 0 },
+      ...setScene('lobby4', 'N4.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 0, to: 1 }),
+      ...setScene('hall4', 'N4.ritual', { interior: 'hotel-corridor', people: [HERO, 'doug'], from: 1 }),
+      ritual(u, { visitor: 'doug' }),
+      { type: 'impair', level: 0 },
+    ] });
+}
+
+// ── M09 · A Wanted Man ──
+{
+  const u = unit('M09');
+  const N = lines('M09.note');
+  mission('M09', { start: '@halcyon', stakes: 'Forty-one missed calls. The video is gone.', passLine: 'The van came from the port.',
+    steps: [
+      dayCard(u), countdown(u),
+      { type: 'explore', interior: 'hotel-room', objective: '**Read** the note', items: [{ id: 'note', label: 'the note', say: N[0], need: true }, { id: 'phone', label: 'the phone', say: N[1], need: true }] },
+      { type: 'favor', id: 'favor-log', newsReplay: true, label: 'The favor log, on the news' },
+      ...setScene('news', 'M09.news', { interior: 'hotel-room', people: [HERO] }),
+      { type: 'feed', post: 'Thirteen years. Do not disturb.', views: '9.8M', comments: FEED_TURNED },
+      callStep('M09.doug', 'doug', { pickup: true }),
+      callStep('M09.park', 'park', { pickup: true }),
+      { type: 'robotaxi', id: 'clinic', from: '@halcyon', to: '@post-clinic', talk: [], objective: '**Get** to the clinic on Post Street within the hour' },
+      { type: 'search', at: '@post-clinic', label: 'give blood', secs: 3, prop: false, objective: '**Give blood** at the clinic', checkpoint: true },
+      callStep('M09.dana', 'dana', { pickup: true }),
+      rel({ dana: 1, park: 1 }),
+      { type: 'robotaxi', id: 'market', from: '@post-clinic', to: '@reyes-market', talk: [], objective: '**Go back** to Reyes Market' },
+      ...streetScene('florist', 'M09.market', { people: [HERO, 'rosa'] }),
+    ] });
+}
+
+// ── M10 · The Men Behind the Badge ──
+{
+  const u = unit('M10');
+  const B = byId('M10.bridge');
+  const MC = lines('M10.mercer');
+  mission('M10', { start: '@reyes-market', stakes: 'A dozen businesses. One security company. A few people using real institutions.', passLine: 'He drew. Say it back to me.',
+    steps: [
+      countdown(u),
+      ...setScene('scheme', 'M10.scheme', { interior: 'flower-shop', people: [HERO, 'park', 'rosa'] }),
+      ...streetScene('ruiz', 'M10.ruiz', { people: [HERO, 'ruiz'] }),
+      rel({ ruiz: 2 }),
+      callStep('M10.dana', 'dana', { pickup: true }),
+      clock('22:00', 'night-fog', 0),
+      { type: 'call', who: 'mercer', ring: 6, lines: MC.slice(0, 3), pickup: true },
+      { type: 'call', who: 'park', outgoing: true, lines: MC.slice(3) },
+      { type: 'robotaxi', id: 'bridge', from: '@halcyon', to: '@bridge-lot', hazards: true, wait: true, talk: [], objective: '**Get** to the lot under the bridge', checkpoint: true },
+      clock('22:45', 'fog-sodium', 0),
+      ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 4, keep: true }),
+      { type: 'search', at: '@bridge-lot', label: 'start recording', secs: 2, prop: false, objective: '**Hide** behind the seawall and record', checkpoint: true },
+      ...streetScene('shot', 'M10.bridge', { people: [HERO, 'mercer', 'doug', 'ruiz'], from: 4, first: false, sting: undefined }),
+      { type: 'walk', to: '@bridge-path', radius: 6, objective: '**Get away** along the rocks, into the fog' },
+      rel({ doug: -5 }),
+    ] });
+  // (the foghorn and the one shot: a boom on the shot after "I want out")
+  const shot = M.M10.steps.find((s) => s.type === 'cutscene' && s.id === 'shot');
+  if (shot) shot.sting = 'boom';
+}
+
+// ── N5 · Night Five ──
+{
+  const u = unit('N5');
+  const R = lines('N5.ritual');
+  mission('N5', { start: '@market-st', stakes: 'Salt and rust on his hands.', passLine: 'The countdown has stopped being a treat. It is a deadline.',
+    steps: [
+      countdown(u),
+      ...setScene('bus', 'N5.ritual', { interior: 'night-bus', people: [HERO], from: 0, to: 1 }),
+      ...setScene('lobby5', 'N5.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 1, to: 2 }),
+      { type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: 'the console', say: R[2], need: true }] },
+      callStep('N5.ritual', 'dana', { from: 3, pickup: true }),
+      ritual(u, { caller: 'dana' }),
+      clock('05:20', 'dawn', 30),
+      rel({ dana: 1 }),
+    ] });
+}
+
+// ── M11 · No More Passenger Seat ──
+{
+  const u = unit('M11');
+  const RN = lines('M11.rain');
+  mission('M11', { start: '@halcyon', verbs: ['fight'], stakes: 'Six o\'clock. Bring a pen.', passLine: "I said 'he drew' once. I'm not saying it again.",
+    steps: [
+      dayCard(u), countdown(u),
+      callStep('M11.offer', 'doug', { pickup: true }),
+      { type: 'robotaxi', id: 'to-park', from: '@halcyon', to: '@park-office', talk: [], objective: '**Meet** Park' },
+      clock('11:00', 'rain', 0),
+      ...setScene('watch', 'M11.watch', { interior: 'office', people: [HERO, 'park'] }),
+      clock('17:50', 'rain-dusk', 0),
+      { type: 'walk', to: '@market-st', radius: 8, objective: '**Walk** to the meeting' },
+      ...streetScene('grab', 'M11.grab', { people: [HERO, 'kessler'] }),
+      { type: 'ridealong', id: 'last', driver: 'doug', car: 'doug-car', rain: true, route: ['@market-st', '@larkin_eddy', '@civiccenter', '@under280', '@body-shop'], talk: lines('M11.ride'),
+        objective: '**Refuse** to sign', checkpoint: true },
+      ...setScene('shop', 'M11.shop', { interior: 'body-shop', people: [HERO, 'doug', 'auntie', 'sal', 'junie'] }),
+      { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
+      ...setScene('booth', 'M11.booth', { interior: 'paint-booth', people: [HERO, 'junie', 'auntie', 'sal'] }),
+      { type: 'walk', to: '@body-shop', radius: 6, objective: '**Walk out**' },
+      ...streetScene('rain1', 'M11.rain', { people: [HERO, 'kessler', 'boyd'], from: 0, to: 2, keep: true }),
+      { type: 'fight', enemies: ['kessler', 'boyd'], arena: '@body-shop', win: 'survive', timer: 30, rules: 'full', hp: 70, objective: '**Survive** until help comes', why: 'They came for him in the rain.', sting: 'hit', checkpoint: true },
+      ...streetScene('ruiz11', 'M11.rain', { people: [HERO, 'ruiz', 'kessler', 'boyd'], from: 2, first: false }),
+      rel({ ruiz: 3, doug: -5 }),
+    ] });
+  void RN;
+}
+
+// ── M12 · The Call ──
+{
+  const u = unit('M12');
+  mission('M12', { start: '@body-shop', stakes: 'Dana is not answering.', passLine: 'It waited for me the whole time.',
+    steps: [
+      countdown(u),
+      callStep('M12.missing', 'park', { pickup: true }),
+      { type: 'ridealong', id: 'chase', driver: 'ruiz', car: 'ruiz-car', rain: true, nav: true, chaser: 'sedan', chaserName: "Doug's last car",
+        route: ['@third_16', '@folsom_2nd', '@sixth_folsom', '@octavia', '@city-hall'], talk: lines('M12.chase'), objective: '**Call the turns** for Ruiz', checkpoint: true, sting: 'siren',
+        during: [{ ...callStep('M12.dana', 'dana'), at: 50, pickup: true }] },
+      ...streetScene('stock', 'M12.stock', { people: [HERO, 'park', 'dana', 'ruiz'] }),
+      rel({ dana: 2, park: 2, ruiz: 1 }),
+    ] });
+}
+
+// ── N6 · Night Six ──
+{
+  const u = unit('N6');
+  mission('N6', { start: '@halcyon', stakes: 'Nobody goes back to the hotel on the news.', passLine: 'The call comes from Doug, not Dana.',
+    steps: [
+      countdown(u),
+      callStep('N6.ritual', 'park', { to: 1, pickup: true }),
+      ...setScene('hall6', 'N6.ritual', { interior: 'hotel-corridor', people: [HERO, 'ruiz'], from: 1, to: 5 }),
+      { type: 'call', who: 'doug', ring: 6, lines: lines('N6.ritual', 5), pickup: true, role: 'the room phone' },
+      ritual(u, { visitor: 'ruiz', caller: 'doug' }),
+    ] });
+}
+
+// ── M13 · The City Doesn't Belong to You ──
+{
+  const u = unit('M13');
+  mission('M13', { start: '@halcyon', verbs: ['fight'], stakes: 'Price signs at eight, in front of cameras.', passLine: 'Ask me in thirteen years.',
+    steps: [
+      dayCard(u), countdown(u),
+      ...setScene('morning', 'M13.morning', { interior: 'hotel-room', people: [HERO] }),
+      ...setScene('partners', 'M13.partners', { interior: 'office-car', people: ['doug'] }),
+      clock('11:00', 'hard-day', 0),
+      ...setScene('bill', 'M13.falls', { interior: 'noodle-counter', people: ['hoang', 'doug'] }),
+      clock('13:00', 'hard-day', 0),
+      { type: 'robotaxi', id: 'to-office', from: '@halcyon', to: '@park-office', talk: [], objective: '**Meet** Dana and Park' },
+      ...setScene('table', 'M13.table', { interior: 'office', people: [HERO, 'dana', 'park'] }),
+      clock('16:00', 'afternoon-hard', 0),
+      ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
+      clock('18:00', 'golden-hard', 0),
+      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Reach** Victor', checkpoint: true, sting: 'siren' },
+      { type: 'walk', to: '@cold-storage', radius: 5, objective: '**Go in** by the side door' },
+      ...setScene('victor13', 'M13.victor', { interior: 'cold-storage', people: [HERO, 'victor', 'ruiz'] }),
+      clock('19:50', 'violent-dusk', 0),
+      { type: 'timer', name: 'doug', seconds: 75, label: 'DOUG', fail: 'hard', why: 'Doug caught him on the dock.' },
+      { type: 'walk', to: '@water-edge', radius: 6, objective: "**Run** for the water's edge", stopTimer: undefined },
+      { type: 'timer', name: 'doug', stop: true },
+      ...streetScene('edge', 'M13.edge', { people: [HERO, 'doug'], keep: true }),
+      { type: 'fight', enemies: ['doug'], arena: '@water-edge', win: 'ko-all', rules: 'full', hp: 70, objective: '**Defeat Doug** without killing him', why: 'Doug was the stronger man. Jake has to last.', checkpoint: true, sting: 'hit' },
+      ...streetScene('knees', 'M13.knees', { people: [HERO, 'doug', 'park', 'ruiz', 'dana'], first: false }),
+      rel({ dana: 2 }),
+    ] });
+  M.M13.steps = M.M13.steps.map((s) => { if (s.type === 'walk') { const { stopTimer, ...o } = s; return o; } return s; });
+}
+
+// ── M14 · Hotel Week ──
+{
+  const u = unit('M14');
+  const D = byId('M14.drive'), DL = lines('M14.drive');
+  mission('M14', { vehicle: 'jakes-car', start: '@jake-house', verbs: ['drive'], stakes: 'Fifty-eight minutes.', passLine: 'Each one is only a place again.',
+    steps: [
+      countdown(u),
+      ...setScene('home14', 'M14.home', { interior: 'kitchen', people: [HERO, 'dana'] }),
+      { type: 'drive', to: '@noe-grocery', radius: 10, objective: '**Drive** to the grocery on 24th Street' },
+      { type: 'search', at: '@noe-grocery', label: 'buy broccoli and avocados', secs: 2.5, prop: 'crate', objective: '**Buy** the vegetables' },
+      { type: 'drive', to: '@jake-house', radius: 10, objective: '**Double back** home' },
+      ...setScene('counter', 'M14.counter', { interior: 'kitchen', people: [HERO, 'dana'] }),
+      clock('23:20', 'clear-night', 0),
+      { type: 'drive', to: ['@reyes-market', '@city-hall', '@emb_mission', '@halcyon'], radius: 14, objective: '**Drive** to the Halcyon', bonus: 0,
+        during: [{ type: 'voicemail', at: 30, who: 'victor', text: DL[0].text, secs: 6 }, { type: 'dm', at: 70, from: 'park', text: "Statement typed. It's five lines long.", secs: 6 }] },
+    ] });
+  void D;
+}
+
+// ── N7 · Night Seven ──
+{
+  const u = unit('N7');
+  mission('N7', { start: '@halcyon', stakes: 'Four minutes.', passLine: 'He waited thirteen years. He spent a week living it.',
+    steps: [
+      countdown(u),
+      ...setScene('lobby7', 'N7.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 0, to: 3 }),
+      { type: 'feed', post: 'Thirteen years. Do not disturb.', views: '14M', comments: FEED_ASKING },
+      callStep('N7.ritual', 'dana', { from: 3, pickup: true }),
+      ritual(u, { caller: 'dana' }),
+      { type: 'cutscene', id: 'zero', set: setOf('hotel-room', 'clear-night', [HERO]), shots: [
+        { cam: { rel: HERO, right: 1.2, up: 0.5, fwd: 2.0 }, look: { rel: HERO }, fov: 40, dur: 3, caption: '00:00:03' },
+        { cam: { rel: HERO, right: 0.4, up: 0.1, fwd: 1.2 }, look: { rel: HERO }, fov: 34, dur: 1.2, caption: '00:00:02' },
+        { cam: { rel: HERO, right: 0.2, up: 0.05, fwd: 1.0 }, look: { rel: HERO }, fov: 30, dur: 1.2, caption: '00:00:01' },
+        { cam: { rel: HERO, right: -0.3, up: 0.05, fwd: 1.1 }, look: { rel: HERO }, fov: 30, dur: 6, warm: true },
+      ] },
+      { type: 'actEnd', title: 'HOTEL WEEK', heading: 'He waited 13 years to play the game. He spent a week living it.',
+        story: ['Doug is in custody. Price was detained at his own signing. Victor reopens on Saturday, and his book is in evidence.', 'The case will run for years. The countdown reached zero with Jake in Room 1412, laughing.'],
+        stats: [{ label: 'Nights', value: '7' }, { label: 'Favors filmed', value: String(FAVORS.length) }, { label: 'Made it with', value: '4 minutes' }, { label: 'Waited', value: '13 years' }] },
+    ] });
+}
+
+// ── acts ──
+const ACTS = [
+  { id: 'act-1', name: 'ACT I · THE RIDE', missions: ['M01', 'M02', 'N1', 'M03', 'M04', 'N2'],
+    end: { title: 'END OF ACT I', heading: 'THE PASSENGER SEAT', story: ['Jake watched a man shot over a produce counter, and rode for two days beside the officer who answered the call.', 'Every favor he did for Doug was filmed by a stranger.'],
+      stats: [{ label: 'Countdown', value: '121:00:00' }, { label: 'Favors', value: '5' }], cliff: { kicker: 'DAY TWO · 11:00 PM', text: 'IT WAS ONE STORY.', sub: 'The robbery, the lunch and the bag in the trunk.' } } },
+  { id: 'act-2', name: 'ACT II · THE ARRANGEMENT', missions: ['M05', 'M06', 'N3', 'M07', 'M08', 'N4', 'M09', 'M10', 'N5'],
+    end: { title: 'END OF ACT II', heading: 'THE PRICE OF KNOWING', story: ['The internet\'s favorite hotel guest is its favorite suspect. Victor is missing.', 'Under the bridge, Doug waited for the foghorn.'],
+      stats: [{ label: 'Countdown', value: '46:00:00' }, { label: 'Copies of the video left', value: '1' }], cliff: { kicker: 'DAY SIX · 2:00 AM', text: 'A DEADLINE.', sub: 'The countdown has stopped being a treat.' } } },
+  { id: 'act-3', name: 'ACT III · CHECKOUT', missions: ['M11', 'M12', 'N6', 'M13', 'M14', 'N7'] },
+];
+const acts = ACTS.map((a) => ({ id: a.id, name: a.name, missions: a.missions.map((id) => M[id]), ...(a.end ? { end: a.end } : {}) }));
+// (each mission's next is the one after it: the campaign's order)
+const order = ACTS.flatMap((a) => a.missions);
+order.forEach((id, i) => { if (order[i + 1]) M[id].next = order[i + 1]; });
+// (undefined fields out)
+const clean = (v) => (Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)])) : v);
+
+const pack = clean({
+  storykit: 2, id: 'hotel-week', title: 'Hotel Week', kicker: 'SAN FRANCISCO', tagline: 'He waited 13 years to play the game. He spent a week living it.',
+  credits: { lines: [
+    'Every person, company and officer in this story is invented. The task force, the security contractor and every business are fictional.',
+    'Jake is a stylised original model, made with the permission of the man who inspired him.',
+    'Driftline, the Halcyon and the game are fictional. San Francisco is real.',
+  ], cast: [
+    { name: 'Jake', role: 'Hotel Guy' }, { name: 'Dana', role: 'his wife' }, { name: 'Officer Doug', role: 'a friend of the city' },
+    { name: 'Victor Reyes', role: 'Reyes Market' }, { name: 'Inspector Elena Park', role: 'investigator' }, { name: 'Officer Mateo Ruiz', role: 'a young officer' },
+    { name: 'Ray Mercer', role: 'task force' }, { name: 'Nolan Price', role: 'a safer San Francisco' }, { name: 'Auntie', role: 'the body shop' },
+    { name: 'Junie', role: 'a fan' }, { name: 'Sal', role: 'the body shop' }, { name: 'Mr. Hoang', role: 'the noodle counter' },
+    { name: 'Rosa', role: 'the flower shop' }, { name: 'Mr. Ocampo', role: 'the night desk' }] },
+  calls: { ringOut: 'decline', style: 'fold' },
+  look: 'cinematic',
+  base: { engine: 'mogcity-1', city: 'sf', cityBuild: 'sf-mogcity-1' },
+  dressing: { time: 'golden', season: 'summer', weather: 'clear', holiday: [], nightWeather: 'mist' },
+  hero: HERO, ride: 'jakes-car', opening,
+  clock: { unlock: 'D7 24:00', start: '160:00:00', sunrise: '05:48', sunset: '20:35' },
+  hud: { calm: true, meters: ['doug', 'dana', 'park', 'ruiz'].map((id) => ({ id, label: id.toUpperCase(), kind: 'hidden', start: id === 'dana' ? 5 : 0, min: -20, max: 20 })) },
+  cine: { drift: 'push', room: true },
+  places, cast, vehicles, acts,
+});
+writeFileSync(OUT, JSON.stringify(pack, null, 1) + '\n');
+console.log('wrote', OUT, JSON.stringify(pack).length, 'bytes,', order.length, 'missions');

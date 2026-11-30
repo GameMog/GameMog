@@ -1,0 +1,114 @@
+{
+ "id": "ruiz",
+ "name": "Officer Mateo Ruiz",
+ "role": "a young officer on Doug's team who owes Doug his career",
+ "logline": "Quiet. \"Sir\" as a reflex.",
+ "identity": {
+  "age": 26,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 175,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "athletic"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.15,
+   "asian": 0.15,
+   "european": 0.7
+  },
+  "skin": {
+   "tone": "tan",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "down"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "short",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "uniform-jacket",
+   "color": "#1C2333"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#1C2333"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#111111"
+  }
+ },
+ "posture": {
+  "stance": "guarded",
+  "pace": "steady",
+  "gestures": "hands in pockets so they do not shake",
+  "idle": "arms",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "quiet",
+   "loyal",
+   "ashamed",
+   "brave"
+  ],
+  "speech": "quiet; \"sir\""
+ },
+ "voice": {
+  "id": "ruiz-v1",
+  "description": "a quiet young tenor, polite",
+  "pitch": "mid",
+  "rate": "steady"
+ }
+}

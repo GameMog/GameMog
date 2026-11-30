@@ -1,0 +1,112 @@
+{
+ "id": "advocate",
+ "name": "Ms. Brandt",
+ "role": "a civil-rights advocate at the hearing",
+ "logline": "Asks who checks the checkers.",
+ "identity": {
+  "age": 38,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 172,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 1,
+   "asian": 0,
+   "european": 0
+  },
+  "skin": {
+   "tone": "brown",
+   "undertone": "warm",
+   "makeup": "natural",
+   "lipTint": "berry"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "high",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "locs",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "suit-jacket",
+   "color": "#5A3A4A"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#2A2A2C"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#111111"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "one finger on the table",
+  "idle": "arms",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "clear",
+   "firm"
+  ],
+  "speech": "clear and firm"
+ },
+ "voice": {
+  "id": "advocate-v1",
+  "description": "a clear firm mezzo",
+  "pitch": "mid",
+  "rate": "steady"
+ }
+}

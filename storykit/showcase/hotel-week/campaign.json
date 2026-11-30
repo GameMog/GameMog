@@ -1,0 +1,2417 @@
+{
+ "id": "hotel-week",
+ "version": 1,
+ "title": "Hotel Week",
+ "tagline": "He waited 13 years to play the game. He spent a week living it.",
+ "note": "The build's words (HotelWeek/SUBSTITUTIONS.md); the canonical story is HotelWeek/NARRATIVE.md. Stable ids: M01..M14, N1..N7.",
+ "clock": {
+  "unlock": "D7 24:00",
+  "start": "160:00:00",
+  "season": "June",
+  "sunrise": "05:48",
+  "sunset": "20:35",
+  "rule": "countdown = 24:00 on Day Seven minus the clock"
+ },
+ "state": {
+  "fields": [
+   "day",
+   "night",
+   "mission",
+   "checkpoint",
+   "completed",
+   "relationship.doug",
+   "relationship.dana",
+   "relationship.park",
+   "relationship.ruiz",
+   "evidence",
+   "favorLog",
+   "vehicle",
+   "countdown",
+   "safe",
+   "injury",
+   "post",
+   "unlocked"
+  ],
+  "start": {
+   "day": 1,
+   "mission": "M01",
+   "relationship": {
+    "doug": 0,
+    "dana": 5,
+    "park": 0,
+    "ruiz": 0
+   },
+   "evidence": [],
+   "favorLog": [],
+   "vehicle": "robotaxi",
+   "countdown": "160:00:00",
+   "safe": [
+    "store",
+    "car",
+    "home",
+    "lobby",
+    "room"
+   ],
+   "injury": null,
+   "post": {
+    "views": "4.1M",
+    "mood": "legend"
+   },
+   "unlocked": []
+  }
+ },
+ "week": [
+  {
+   "day": 1,
+   "weekday": "Wednesday",
+   "name": "A Perfectly Ordinary Day",
+   "act": 1,
+   "light": "warm daylight, quiet humor, optimism"
+  },
+  {
+   "day": 2,
+   "weekday": "Thursday",
+   "name": "Welcome to the City",
+   "act": 1,
+   "light": "bright, kinetic and seductive, with a trace of unease"
+  },
+  {
+   "day": 3,
+   "weekday": "Friday",
+   "name": "Something to Lose",
+   "act": 2,
+   "light": "institutional marble, then domestic warmth, then the low light of the lobby bar"
+  },
+  {
+   "day": 4,
+   "weekday": "Saturday",
+   "name": "Nothing Is What It Seems",
+   "act": 2,
+   "light": "glass, luxury and the Bay at dusk, then smeared light and chemical distortion"
+  },
+  {
+   "day": 5,
+   "weekday": "Sunday",
+   "name": "The Price of Knowing",
+   "act": 2,
+   "light": "an overcast hangover, media glare, then fog and sodium light under the bridge"
+  },
+  {
+   "day": 6,
+   "weekday": "Monday",
+   "name": "The Last Ride",
+   "act": 3,
+   "light": "rain, fog, isolation, night driving and betrayal"
+  },
+  {
+   "day": 7,
+   "weekday": "Tuesday",
+   "name": "Checkmate",
+   "act": 3,
+   "light": "hard daylight on the waterfront, a violent dusk, then a calm, clear night"
+  }
+ ],
+ "lights": {
+  "fog-morning": {
+   "time": "dawn",
+   "sky": "low fog, the sun a pale disc behind it; wet streets; street lamps just off",
+   "lamps": false
+  },
+  "morning": {
+   "time": "midday",
+   "sky": "thin high fog burning off, white glare",
+   "lamps": false
+  },
+  "noon": {
+   "time": "midday",
+   "sky": "clear, hard sun, short shadows",
+   "lamps": false
+  },
+  "afternoon": {
+   "time": "midday",
+   "sky": "clear, the light lowering and warming",
+   "lamps": false
+  },
+  "golden": {
+   "time": "golden",
+   "sky": "low warm sun down the east-west streets, long shadows",
+   "lamps": false
+  },
+  "dusk": {
+   "time": "twilight",
+   "sky": "the sun just down, a pink band over the ocean, the first windows lit",
+   "lamps": true
+  },
+  "dusk-bay": {
+   "time": "twilight",
+   "sky": "the Bay at dusk: a peach sky behind the bridge, the water silver",
+   "lamps": true
+  },
+  "blue-hour": {
+   "time": "twilight",
+   "sky": "deep blue, every street lamp on, headlights",
+   "lamps": true
+  },
+  "night": {
+   "time": "midnight",
+   "sky": "night, the fog coming in over the hills, lit windows",
+   "lamps": true
+  },
+  "lobby-bar": {
+   "time": "midnight",
+   "sky": "night outside; inside, low amber light",
+   "lamps": true
+  },
+  "late-night-smear": {
+   "time": "midnight",
+   "sky": "one in the morning, the lights smeared and doubled (the dose)",
+   "lamps": true
+  },
+  "overcast": {
+   "time": "midday",
+   "sky": "a flat white overcast, no shadows: a hangover",
+   "lamps": false
+  },
+  "overcast-glare": {
+   "time": "midday",
+   "sky": "overcast, and the glare of the television in the room",
+   "lamps": false
+  },
+  "marble": {
+   "time": "midday",
+   "sky": "daylight through a dome onto marble",
+   "lamps": false
+  },
+  "fog-evening": {
+   "time": "golden",
+   "sky": "the evening fog pouring over the hills, the sun gone orange inside it",
+   "lamps": false
+  },
+  "night-fog": {
+   "time": "midnight",
+   "sky": "night and thick fog, the street lamps haloed",
+   "lamps": true
+  },
+  "fog-sodium": {
+   "time": "midnight",
+   "sky": "fog under the bridge, orange sodium lamps, black water; the foghorn every twenty seconds",
+   "lamps": true
+  },
+  "2am": {
+   "time": "midnight",
+   "sky": "two in the morning, empty streets, the bus lit inside",
+   "lamps": true
+  },
+  "rain-morning": {
+   "time": "dawn",
+   "sky": "rain, grey morning light",
+   "lamps": true
+  },
+  "rain": {
+   "time": "midday",
+   "sky": "rain, low cloud, the tops of the towers gone",
+   "lamps": false
+  },
+  "rain-dusk": {
+   "time": "twilight",
+   "sky": "rain at dusk, the wipers, red tail-lights smeared",
+   "lamps": true
+  },
+  "rain-night": {
+   "time": "midnight",
+   "sky": "rain and fog at night, the skyline gone",
+   "lamps": true
+  },
+  "late-night": {
+   "time": "midnight",
+   "sky": "one in the morning, rain stopped, everything wet",
+   "lamps": true
+  },
+  "hard-day": {
+   "time": "midday",
+   "sky": "hard clear daylight, sharp shadows on the waterfront",
+   "lamps": false
+  },
+  "afternoon-hard": {
+   "time": "midday",
+   "sky": "late afternoon, still hard and bright",
+   "lamps": false
+  },
+  "golden-hard": {
+   "time": "golden",
+   "sky": "the sun low over the industrial waterfront, the cranes black against it",
+   "lamps": false
+  },
+  "violent-dusk": {
+   "time": "golden",
+   "sky": "a violent dusk: a red and orange sky behind the cranes, the water copper",
+   "lamps": true
+  },
+  "clear-night": {
+   "time": "midnight",
+   "sky": "a calm, clear night, every light in the city on, the bridge lit end to end",
+   "lamps": true
+  },
+  "dawn": {
+   "time": "dawn",
+   "sky": "first grey light in the window",
+   "lamps": true
+  }
+ },
+ "favors": [
+  {
+   "id": "recorder",
+   "unit": "M02",
+   "verb": "carry",
+   "label": "Carried the market's recorder out to Doug's car",
+   "place": "reyes-market",
+   "filmedBy": "a man across Eddy St"
+  },
+  {
+   "id": "envelope",
+   "unit": "M03",
+   "verb": "hold",
+   "label": "Held an envelope while Doug tied his shoe",
+   "place": "hyde-st",
+   "filmedBy": "a teenager across Hyde St"
+  },
+  {
+   "id": "horn",
+   "unit": "M03",
+   "verb": "honk",
+   "label": "Honked twice at the cold-storage side door",
+   "place": "cold-storage",
+   "filmedBy": "a dock worker on a forklift"
+  },
+  {
+   "id": "block",
+   "unit": "M03",
+   "verb": "drive",
+   "label": "Drove Doug's unmarked car round the block",
+   "place": "polk-block",
+   "filmedBy": "a woman walking a dog"
+  },
+  {
+   "id": "pursuit",
+   "unit": "M04",
+   "verb": "drive",
+   "label": "Drove Doug's car in a chase through SoMa",
+   "place": "soma-building",
+   "filmedBy": "a passenger on a bus"
+  }
+ ],
+ "evidence": {
+  "robbery-video": "four seconds of the shooter lifting his mask, on Jake's phone (M02); wiped by Doug (N4)",
+  "dana-copy": "Dana's copy of the robbery video (M06); the only one left (M09, M12)",
+  "portal-copy": "the copy Jake uploads to Park's evidence portal (M06); pulled by someone with a login (M09)",
+  "recorder": "Reyes Market's security recorder, carried to Doug's car (M02); never logged",
+  "statement": "Jake's four-line statement, typed by Doug (M02)",
+  "park-card": "Inspector Park's card (M05)",
+  "ultrasound": "the ultrasound photograph (M06): not evidence; Jake carries it to the end",
+  "shoe-recording": "forty seconds of Jake's own shoe (M08): the terrace conversation is not on it",
+  "blood-draw": "blood drawn and logged at 09:51 at the clinic on Post Street (M09)",
+  "hotel-camera": "the hotel camera: Jake sober at 17:00 and in Doug's car at 17:02 on Day Four (named by Park, M09)",
+  "port-permit": "Rosa's detail: a port parking permit on the gray van's windshield (M09)",
+  "bridge-recording": "Jake's phone recording of the shooting under the bridge (M10), copied to the USB drive in the console (N5)",
+  "usb-drive": "the spare USB drive in the back of the console (M01): holds the bridge recording (N5), handed to Ruiz (N6)",
+  "watch-recording": "the open call on Jake's watch to Park's recorder: Doug's last ride (M11)",
+  "ruiz-testimony": "Ruiz's testimony (M11 onward)",
+  "robotaxi-footage": "the robotaxi company's warrant return: outside Reyes Market (Doug's car around the corner, eleven minutes early) and under the bridge (M13)",
+  "victor-book": "Victor's book of payments, names and plates (kept on his body; found M13)",
+  "filings": "the public contract filings from the hearing (Dana, M13)"
+ },
+ "safePlaces": [
+  "store",
+  "car",
+  "home",
+  "lobby",
+  "room"
+ ],
+ "units": [
+  {
+   "id": "M01",
+   "kind": "mission",
+   "act": 1,
+   "day": 1,
+   "title": "Out of Office",
+   "countdown": "160:00:00",
+   "clock": {
+    "start": "08:00",
+    "end": "17:41"
+   },
+   "lights": [
+    {
+     "at": "08:00",
+     "light": "fog-morning",
+     "time": "dawn"
+    },
+    {
+     "at": "08:04",
+     "light": "morning",
+     "time": "midday"
+    },
+    {
+     "at": "16:40",
+     "light": "afternoon",
+     "time": "midday"
+    },
+    {
+     "at": "17:12",
+     "light": "afternoon",
+     "time": "midday"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M01.open",
+     "title": "The city wakes up",
+     "clock": "08:00",
+     "light": "fog-morning",
+     "where": "aerial",
+     "kind": "opening"
+    },
+    {
+     "id": "M01.call",
+     "title": "Out of office",
+     "clock": "08:04",
+     "light": "morning",
+     "where": "room-1412",
+     "kind": "vcall"
+    },
+    {
+     "id": "M01.room",
+     "title": "Room 1412",
+     "clock": "16:40",
+     "light": "afternoon",
+     "where": "room-1412",
+     "kind": "explore"
+    },
+    {
+     "id": "M01.dana",
+     "title": "The errand",
+     "clock": "16:52",
+     "light": "afternoon",
+     "where": "room-1412",
+     "kind": "call"
+    },
+    {
+     "id": "M01.ride",
+     "title": "The long way round",
+     "clock": "17:12",
+     "light": "afternoon",
+     "where": "robotaxi",
+     "kind": "taxi"
+    },
+    {
+     "id": "M01.feed",
+     "title": "The comments",
+     "clock": "17:20",
+     "light": "afternoon",
+     "where": "robotaxi",
+     "kind": "feed"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "call",
+     "text": "Finish the conference call"
+    },
+    {
+     "id": "room",
+     "text": "Explore the room"
+    },
+    {
+     "id": "countdown",
+     "text": "Check the countdown"
+    },
+    {
+     "id": "errand",
+     "text": "Accept Dana's grocery request"
+    },
+    {
+     "id": "ride",
+     "text": "Ride through the city"
+    },
+    {
+     "id": "enter",
+     "text": "Enter Reyes Market"
+    },
+    {
+     "id": "veg",
+     "text": "Collect the vegetables"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "room",
+     "at": "in Room 1412 at 16:40, the call done"
+    },
+    {
+     "after": "ride",
+     "at": "in the robotaxi on Geary, the errand accepted"
+    }
+   ],
+   "completion": "Jake is inside Reyes Market with the vegetables in a bag; the robotaxi waits outside with its hazards on.",
+   "recovery": "The robotaxi ride cannot fail; leaving the room early returns the player to it with the call done.",
+   "state": {
+    "robotaxiWaiting": "reyes-market",
+    "post": {
+     "views": "4.1M",
+     "mood": "legend"
+    }
+   },
+   "relationship": {},
+   "next": "M02"
+  },
+  {
+   "id": "M02",
+   "kind": "mission",
+   "act": 1,
+   "day": 1,
+   "title": "The Witness",
+   "countdown": "150:00:00",
+   "clock": {
+    "start": "18:00",
+    "end": "20:40"
+   },
+   "lights": [
+    {
+     "at": "18:00",
+     "light": "golden",
+     "time": "golden"
+    },
+    {
+     "at": "19:42",
+     "light": "golden",
+     "time": "golden"
+    },
+    {
+     "at": "20:30",
+     "light": "dusk",
+     "time": "twilight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M02.aisle",
+     "title": "Produce",
+     "clock": "18:00",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.robbery",
+     "title": "Two masked men",
+     "clock": "18:03",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.towel",
+     "title": "The dish towel",
+     "clock": "18:04",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.doug",
+     "title": "Ninety seconds",
+     "clock": "18:05",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.favor1",
+     "title": "The first favor",
+     "clock": "18:09",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.ridein",
+     "title": "Ride with me",
+     "clock": "18:14",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M02.witness",
+     "title": "We have a witness",
+     "clock": "18:16",
+     "light": "golden",
+     "where": "mercer-car",
+     "kind": "cut"
+    },
+    {
+     "id": "M02.circle",
+     "title": "Friendly questions",
+     "clock": "18:24",
+     "light": "golden",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M02.door",
+     "title": "The doorstep",
+     "clock": "19:42",
+     "light": "golden",
+     "where": "jake-house",
+     "kind": "street"
+    },
+    {
+     "id": "M02.statement",
+     "title": "Four lines",
+     "clock": "20:30",
+     "light": "dusk",
+     "where": "station",
+     "kind": "cut"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "survive",
+     "text": "Survive the robbery"
+    },
+    {
+     "id": "film",
+     "text": "Film the shooter through the window"
+    },
+    {
+     "id": "help",
+     "text": "Help Victor"
+    },
+    {
+     "id": "doug",
+     "text": "Talk to Doug"
+    },
+    {
+     "id": "carry",
+     "text": "Carry the recorder to his car"
+    },
+    {
+     "id": "rideDoug",
+     "text": "Ride with Doug"
+    },
+    {
+     "id": "deliver",
+     "text": "Deliver the groceries"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "help",
+     "at": "kneeling by Victor, the towel pressed down"
+    },
+    {
+     "after": "rideDoug",
+     "at": "in Doug's passenger seat on Eddy St"
+    }
+   ],
+   "completion": "Jake leaves the bag on his own doorstep and signs a four-line statement; Doug runs him back to the hotel. The player has seen Doug's call to the shooter.",
+   "recovery": "Jake is never a combatant in the robbery: staying down is the only way through, and a restart puts him behind the produce bin.",
+   "favors": [
+    "recorder"
+   ],
+   "evidence": {
+    "add": [
+     "robbery-video",
+     "statement",
+     "recorder"
+    ]
+   },
+   "safeLost": [
+    "store"
+   ],
+   "state": {
+    "robotaxiWaiting": null,
+    "robotaxiSaw": "reyes-market (17:41 to 18:16): Doug's car around the corner at 17:52",
+    "witnessKnownTo": "doug"
+   },
+   "relationship": {
+    "doug": 2,
+    "dana": -1
+   },
+   "playerKnows": "Doug is tied to the shooter",
+   "next": "N1"
+  },
+  {
+   "id": "N1",
+   "kind": "night",
+   "act": 1,
+   "day": 1,
+   "title": "Night One",
+   "countdown": "145:00:00",
+   "clock": {
+    "start": "23:00",
+    "end": "03:40"
+   },
+   "lights": [
+    {
+     "at": "22:55",
+     "light": "night",
+     "time": "midnight"
+    },
+    {
+     "at": "03:40",
+     "light": "night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N1.ritual",
+     "title": "Night One",
+     "clock": "22:55",
+     "light": "night",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "He does not sleep.",
+    "call": "a text from Dana: \"The avocados are perfect. Who is that man?\"",
+    "visitor": "Doug, at the kerb"
+   },
+   "objectives": [
+    {
+     "id": "lobby",
+     "text": "Cross the lobby"
+    },
+    {
+     "id": "room",
+     "text": "Go up to 1412"
+    },
+    {
+     "id": "window",
+     "text": "Watch the footage again"
+    }
+   ],
+   "completion": "Jake watches his four seconds of footage again and again; the clock reaches 03:40 and he is still awake.",
+   "relationship": {},
+   "next": "M03",
+   "checkpoints": []
+  },
+  {
+   "id": "M03",
+   "kind": "mission",
+   "act": 1,
+   "day": 2,
+   "title": "The Passenger Seat",
+   "countdown": "136:00:00",
+   "clock": {
+    "start": "08:00",
+    "end": "11:55"
+   },
+   "lights": [
+    {
+     "at": "08:00",
+     "light": "fog-morning",
+     "time": "dawn"
+    },
+    {
+     "at": "08:06",
+     "light": "morning",
+     "time": "midday"
+    },
+    {
+     "at": "11:45",
+     "light": "noon",
+     "time": "midday"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M03.coffee",
+     "title": "Two iced coffees",
+     "clock": "08:00",
+     "light": "fog-morning",
+     "where": "halcyon",
+     "kind": "street"
+    },
+    {
+     "id": "M03.ride",
+     "title": "Five cities",
+     "clock": "08:06",
+     "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M03.noodle",
+     "title": "Like family",
+     "clock": "08:40",
+     "light": "morning",
+     "where": "noodle-counter",
+     "kind": "street"
+    },
+    {
+     "id": "M03.favors",
+     "title": "Three favors",
+     "clock": "09:10",
+     "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M03.lineup",
+     "title": "Not him",
+     "clock": "11:45",
+     "light": "noon",
+     "where": "station",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride",
+     "text": "Ride through the neighborhoods"
+    },
+    {
+     "id": "watch",
+     "text": "Watch how people treat Doug"
+    },
+    {
+     "id": "favors",
+     "text": "Do the three favors"
+    },
+    {
+     "id": "suspect",
+     "text": "Look at the suspect"
+    },
+    {
+     "id": "refuse",
+     "text": "Refuse the false identification"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "favors",
+     "at": "after the noodle counter, back in the car"
+    },
+    {
+     "after": "suspect",
+     "at": "in the lot behind the station"
+    }
+   ],
+   "completion": "Jake refuses to identify Teo, who is cut loose. \"That's why you're still useful.\"",
+   "recovery": "The one-block drive cannot fail: a crash puts the car back at the kerb with Doug laughing.",
+   "favors": [
+    "envelope",
+    "horn",
+    "block"
+   ],
+   "drink": {
+    "coffee": "safe"
+   },
+   "relationship": {
+    "doug": 2
+   },
+   "next": "M04"
+  },
+  {
+   "id": "M04",
+   "kind": "mission",
+   "act": 1,
+   "day": 2,
+   "title": "Friends in High Places",
+   "countdown": "131:00:00",
+   "clock": {
+    "start": "13:00",
+    "end": "15:00"
+   },
+   "lights": [
+    {
+     "at": "13:00",
+     "light": "noon",
+     "time": "midday"
+    },
+    {
+     "at": "14:40",
+     "light": "afternoon",
+     "time": "midday"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M04.lunch",
+     "title": "A friend of the city",
+     "clock": "13:00",
+     "light": "noon",
+     "where": "fidi-restaurant",
+     "kind": "street"
+    },
+    {
+     "id": "M04.call",
+     "title": "Stolen property",
+     "clock": "14:40",
+     "light": "afternoon",
+     "where": "soma-building",
+     "kind": "street"
+    },
+    {
+     "id": "M04.chase",
+     "title": "Left, left, left",
+     "clock": "14:45",
+     "light": "afternoon",
+     "where": "doug-car",
+     "kind": "chase"
+    },
+    {
+     "id": "M04.bag",
+     "title": "No paperwork",
+     "clock": "14:53",
+     "light": "afternoon",
+     "where": "soma-building",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "price",
+     "text": "Meet Price"
+    },
+    {
+     "id": "answer",
+     "text": "Answer his question about the grocer"
+    },
+    {
+     "id": "pursuit",
+     "text": "Drive the pursuit"
+    },
+    {
+     "id": "bag",
+     "text": "Watch Doug take the documents"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "pursuit",
+     "at": "at the wheel of Doug's car on Folsom, the van ahead"
+    }
+   ],
+   "completion": "Doug puts the bag of documents in his own trunk. No report, no radio call. Jake does not answer.",
+   "recovery": "The van is never lost for good: lose it and Doug calls it back in (\"He went under the freeway\") and the chase resumes from the last turn.",
+   "favors": [
+    "pursuit"
+   ],
+   "relationship": {
+    "doug": 1
+   },
+   "next": "N2"
+  },
+  {
+   "id": "N2",
+   "kind": "night",
+   "act": 1,
+   "day": 2,
+   "title": "Night Two",
+   "countdown": "121:00:00",
+   "clock": {
+    "start": "23:00",
+    "end": "23:30"
+   },
+   "lights": [
+    {
+     "at": "23:00",
+     "light": "night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N2.ritual",
+     "title": "Night Two",
+     "clock": "23:00",
+     "light": "night",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "He catches himself grinning at the city, and stops: the robbery, the lunch and the bag are one story.",
+    "call": "Dana"
+   },
+   "objectives": [
+    {
+     "id": "lobby",
+     "text": "Cross the lobby"
+    },
+    {
+     "id": "room",
+     "text": "Go up to 1412"
+    },
+    {
+     "id": "call",
+     "text": "Answer Dana"
+    }
+   ],
+   "completion": "Jake stops grinning at the window.",
+   "relationship": {
+    "dana": 1
+   },
+   "next": "M05",
+   "checkpoints": []
+  },
+  {
+   "id": "M05",
+   "kind": "mission",
+   "act": 2,
+   "day": 3,
+   "title": "A Better San Francisco",
+   "countdown": "112:00:00",
+   "clock": {
+    "start": "08:00",
+    "end": "11:45"
+   },
+   "lights": [
+    {
+     "at": "07:50",
+     "light": "fog-morning",
+     "time": "dawn"
+    },
+    {
+     "at": "08:30",
+     "light": "morning",
+     "time": "midday"
+    },
+    {
+     "at": "10:00",
+     "light": "marble",
+     "time": "midday"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M05.wake",
+     "title": "Rise and shine",
+     "clock": "07:50",
+     "light": "fog-morning",
+     "where": "room-1412",
+     "kind": "phone"
+    },
+    {
+     "id": "M05.victor",
+     "title": "The avocado man",
+     "clock": "08:30",
+     "light": "morning",
+     "where": "hospital",
+     "kind": "cut"
+    },
+    {
+     "id": "M05.corridor",
+     "title": "Our grocer",
+     "clock": "08:52",
+     "light": "morning",
+     "where": "hospital",
+     "kind": "call"
+    },
+    {
+     "id": "M05.hearing",
+     "title": "A better San Francisco",
+     "clock": "10:00",
+     "light": "marble",
+     "where": "city-hall",
+     "kind": "cut"
+    },
+    {
+     "id": "M05.park",
+     "title": "A fifth line",
+     "clock": "11:40",
+     "light": "marble",
+     "where": "city-hall",
+     "kind": "cut"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "victor",
+     "text": "Visit Victor"
+    },
+    {
+     "id": "hearing",
+     "text": "Attend the hearing"
+    },
+    {
+     "id": "listen",
+     "text": "Listen to at least three speakers"
+    },
+    {
+     "id": "mercer",
+     "text": "Notice Mercer"
+    },
+    {
+     "id": "card",
+     "text": "Take Park's card"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "hearing",
+     "at": "at the back of the hearing room"
+    }
+   ],
+   "completion": "Jake has Park's card; across the rotunda Doug's eyes change.",
+   "evidence": {
+    "add": [
+     "park-card"
+    ]
+   },
+   "relationship": {
+    "park": 1,
+    "doug": -1
+   },
+   "next": "M06"
+  },
+  {
+   "id": "M06",
+   "kind": "mission",
+   "act": 2,
+   "day": 3,
+   "title": "Thirteen More Years",
+   "countdown": "101:00:00",
+   "clock": {
+    "start": "19:00",
+    "end": "20:22"
+   },
+   "lights": [
+    {
+     "at": "18:20",
+     "light": "golden",
+     "time": "golden"
+    },
+    {
+     "at": "19:10",
+     "light": "golden",
+     "time": "golden"
+    },
+    {
+     "at": "19:50",
+     "light": "dusk",
+     "time": "twilight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M06.ask",
+     "title": "Come home",
+     "clock": "18:20",
+     "light": "golden",
+     "where": "robotaxi",
+     "kind": "call"
+    },
+    {
+     "id": "M06.dinner",
+     "title": "Thirteen more years",
+     "clock": "19:10",
+     "light": "golden",
+     "where": "jake-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M06.video",
+     "title": "Send it to me",
+     "clock": "19:50",
+     "light": "dusk",
+     "where": "jake-house",
+     "kind": "cut"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "home",
+     "text": "Come home"
+    },
+    {
+     "id": "dinner",
+     "text": "Have dinner"
+    },
+    {
+     "id": "review",
+     "text": "Review the footage with Dana"
+    },
+    {
+     "id": "profile",
+     "text": "Identify the profile"
+    },
+    {
+     "id": "send",
+     "text": "Send the evidence to Park"
+    },
+    {
+     "id": "ignore",
+     "text": "Ignore Doug's call"
+    }
+   ],
+   "completion": "The clip is with Park; Jake lets Doug ring out. Fade on the ultrasound: the emotional midpoint.",
+   "evidence": {
+    "add": [
+     "dana-copy",
+     "portal-copy",
+     "ultrasound"
+    ]
+   },
+   "relationship": {
+    "dana": 2,
+    "park": 1,
+    "doug": -2
+   },
+   "next": "N3",
+   "checkpoints": []
+  },
+  {
+   "id": "N3",
+   "kind": "night",
+   "act": 2,
+   "day": 3,
+   "title": "Night Three",
+   "countdown": "97:00:00",
+   "clock": {
+    "start": "23:00",
+    "end": "23:20"
+   },
+   "lights": [
+    {
+     "at": "23:00",
+     "light": "lobby-bar",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N3.ritual",
+     "title": "Night Three",
+     "clock": "23:00",
+     "light": "lobby-bar",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "He checks the hallway in both directions before he closes the door.",
+    "visitor": "Doug, in the lobby bar"
+   },
+   "objectives": [
+    {
+     "id": "bar",
+     "text": "Sit with Doug"
+    },
+    {
+     "id": "room",
+     "text": "Go up to 1412"
+    }
+   ],
+   "completion": "\"Congratulations, Dad.\" Jake checks the hallway both ways.",
+   "safeLost": [
+    "lobby"
+   ],
+   "relationship": {
+    "doug": -2
+   },
+   "next": "M07",
+   "checkpoints": []
+  },
+  {
+   "id": "M07",
+   "kind": "mission",
+   "act": 2,
+   "day": 4,
+   "title": "Officer Mercer",
+   "countdown": "86:00:00",
+   "clock": {
+    "start": "10:00",
+    "end": "19:40"
+   },
+   "lights": [
+    {
+     "at": "10:00",
+     "light": "morning",
+     "time": "midday"
+    },
+    {
+     "at": "17:00",
+     "light": "golden",
+     "time": "golden"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M07.bakery",
+     "title": "A good identification",
+     "clock": "10:00",
+     "light": "morning",
+     "where": "bakery-embarcadero",
+     "kind": "cut"
+    },
+    {
+     "id": "M07.curb",
+     "title": "One last ride",
+     "clock": "17:00",
+     "light": "golden",
+     "where": "halcyon",
+     "kind": "street"
+    },
+    {
+     "id": "M07.mask",
+     "title": "Who decides",
+     "clock": "17:20",
+     "light": "golden",
+     "where": "doug-car",
+     "kind": "ride"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "identify",
+     "text": "Identify Mercer for Park"
+    },
+    {
+     "id": "warning",
+     "text": "Hear her warning"
+    },
+    {
+     "id": "meet",
+     "text": "Meet Doug outside the hotel"
+    },
+    {
+     "id": "ride",
+     "text": "Ride with him"
+    }
+   ],
+   "completion": "\"Drink your coffee.\" Every drink that reaches Jake through Doug tonight is dosed; the canon holds whatever the player chose.",
+   "drink": {
+    "coffee": "dosed"
+   },
+   "relationship": {
+    "park": 1
+   },
+   "next": "M08",
+   "checkpoints": []
+  },
+  {
+   "id": "M08",
+   "kind": "mission",
+   "act": 2,
+   "day": 4,
+   "title": "The Arrangement",
+   "countdown": "76:00:00",
+   "clock": {
+    "start": "20:00",
+    "end": "21:44"
+   },
+   "lights": [
+    {
+     "at": "20:00",
+     "light": "dusk-bay",
+     "time": "twilight"
+    },
+    {
+     "at": "21:08",
+     "light": "blue-hour",
+     "time": "twilight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M08.reception",
+     "title": "The glass house",
+     "clock": "20:00",
+     "light": "dusk-bay",
+     "where": "glass-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M08.terrace",
+     "title": "Three voices",
+     "clock": "20:50",
+     "light": "dusk-bay",
+     "where": "glass-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M08.door",
+     "title": "There's two of you",
+     "clock": "20:58",
+     "light": "dusk-bay",
+     "where": "glass-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M08.escape",
+     "title": "Stopping for a red light",
+     "clock": "21:08",
+     "light": "blue-hour",
+     "where": "robotaxi",
+     "kind": "taxi"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "reception",
+     "text": "Attend the reception"
+    },
+    {
+     "id": "overhear",
+     "text": "Overhear the terrace conversation"
+    },
+    {
+     "id": "survive",
+     "text": "Survive Mercer"
+    },
+    {
+     "id": "escape",
+     "text": "Escape by robotaxi"
+    },
+    {
+     "id": "hotel",
+     "text": "Reach the hotel"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "overhear",
+     "at": "in the curtain by the terrace door"
+    },
+    {
+     "after": "escape",
+     "at": "in the robotaxi at the foot of the drive"
+    }
+   ],
+   "completion": "The last destination Jake manages to enter is 495 Geary.",
+   "recovery": "The robotaxi never crashes; if Mercer reaches the door, the app's lock holds and the chase resumes.",
+   "impair": {
+    "level": 0.75,
+    "from": "20:30"
+   },
+   "evidence": {
+    "add": [
+     "shoe-recording"
+    ]
+   },
+   "playerKnows": "the scheme (with Jake)",
+   "relationship": {
+    "doug": -5
+   },
+   "next": "N4"
+  },
+  {
+   "id": "N4",
+   "kind": "night",
+   "act": 2,
+   "day": 4,
+   "title": "Night Four",
+   "countdown": "71:00:00",
+   "clock": {
+    "start": "01:00",
+    "end": "01:10"
+   },
+   "lights": [
+    {
+     "at": "01:00",
+     "light": "late-night-smear",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N4.ritual",
+     "title": "Night Four",
+     "clock": "01:00",
+     "light": "late-night-smear",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "The ritual does not happen at all: Doug is sitting outside 1412.",
+    "visitor": "Doug, on the carpet outside 1412",
+    "skip": [
+     "keycard",
+     "countdown",
+     "call",
+     "window"
+    ]
+   },
+   "objectives": [
+    {
+     "id": "lobby",
+     "text": "Cross the lobby"
+    },
+    {
+     "id": "hall",
+     "text": "Get down the hallway"
+    }
+   ],
+   "completion": "Fragments: the phone held up to Jake's face, Doug's thumb, a glass of water, the door closing.",
+   "evidence": {
+    "remove": [
+     "robbery-video"
+    ]
+   },
+   "impair": {
+    "level": 0.9
+   },
+   "relationship": {},
+   "next": "M09",
+   "checkpoints": []
+  },
+  {
+   "id": "M09",
+   "kind": "mission",
+   "act": 2,
+   "day": 5,
+   "title": "A Wanted Man",
+   "countdown": "63:00:00",
+   "clock": {
+    "start": "09:00",
+    "end": "11:50"
+   },
+   "lights": [
+    {
+     "at": "09:00",
+     "light": "overcast",
+     "time": "midday"
+    },
+    {
+     "at": "09:08",
+     "light": "overcast-glare",
+     "time": "midday"
+    },
+    {
+     "at": "09:48",
+     "light": "overcast",
+     "time": "midday"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M09.note",
+     "title": "Hydrate",
+     "clock": "09:00",
+     "light": "overcast",
+     "where": "room-1412",
+     "kind": "explore"
+    },
+    {
+     "id": "M09.news",
+     "title": "A wanted man",
+     "clock": "09:08",
+     "light": "overcast-glare",
+     "where": "room-1412",
+     "kind": "cut"
+    },
+    {
+     "id": "M09.doug",
+     "title": "How's the head",
+     "clock": "09:20",
+     "light": "overcast",
+     "where": "room-1412",
+     "kind": "call"
+    },
+    {
+     "id": "M09.park",
+     "title": "With a time on it",
+     "clock": "09:24",
+     "light": "overcast",
+     "where": "room-1412",
+     "kind": "call"
+    },
+    {
+     "id": "M09.clinic",
+     "title": "Post Street",
+     "clock": "09:48",
+     "light": "overcast",
+     "where": "post-clinic",
+     "kind": "street"
+    },
+    {
+     "id": "M09.dana",
+     "title": "With timestamps",
+     "clock": "10:15",
+     "light": "overcast",
+     "where": "post-street",
+     "kind": "call"
+    },
+    {
+     "id": "M09.market",
+     "title": "Shuttered",
+     "clock": "11:30",
+     "light": "overcast",
+     "where": "reyes-market",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "note",
+     "text": "Read the note"
+    },
+    {
+     "id": "news",
+     "text": "Watch the news report"
+    },
+    {
+     "id": "blood",
+     "text": "Give blood at the clinic"
+    },
+    {
+     "id": "talk",
+     "text": "Talk to Park and Dana"
+    },
+    {
+     "id": "market",
+     "text": "Go back to Reyes Market"
+    },
+    {
+     "id": "neighbors",
+     "text": "Talk to the neighbors"
+    },
+    {
+     "id": "van",
+     "text": "Learn where the van came from"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "blood",
+     "at": "leaving the clinic on Post St"
+    }
+   ],
+   "completion": "Victor is missing; the van came from the port.",
+   "newsReplay": true,
+   "evidence": {
+    "add": [
+     "blood-draw",
+     "hotel-camera",
+     "port-permit"
+    ],
+    "remove": [
+     "portal-copy"
+    ]
+   },
+   "post": {
+    "mood": "turned"
+   },
+   "relationship": {
+    "dana": 1,
+    "park": 1
+   },
+   "next": "M10"
+  },
+  {
+   "id": "M10",
+   "kind": "mission",
+   "act": 2,
+   "day": 5,
+   "title": "The Men Behind the Badge",
+   "countdown": "53:00:00",
+   "clock": {
+    "start": "19:00",
+    "end": "23:20"
+   },
+   "lights": [
+    {
+     "at": "19:00",
+     "light": "fog-evening",
+     "time": "golden"
+    },
+    {
+     "at": "22:00",
+     "light": "night-fog",
+     "time": "midnight"
+    },
+    {
+     "at": "22:45",
+     "light": "fog-sodium",
+     "time": "midnight"
+    }
+   ],
+   "weather": "mist",
+   "scenes": [
+    {
+     "id": "M10.scheme",
+     "title": "The men behind the badge",
+     "clock": "19:00",
+     "light": "fog-evening",
+     "where": "reyes-market",
+     "kind": "cut"
+    },
+    {
+     "id": "M10.ruiz",
+     "title": "Sir",
+     "clock": "19:40",
+     "light": "fog-evening",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M10.dana",
+     "title": "A bag in the car",
+     "clock": "20:30",
+     "light": "fog-evening",
+     "where": "jake-house",
+     "kind": "call"
+    },
+    {
+     "id": "M10.mercer",
+     "title": "Come alone",
+     "clock": "22:00",
+     "light": "night-fog",
+     "where": "room-1412",
+     "kind": "call"
+    },
+    {
+     "id": "M10.bridge",
+     "title": "Under the bridge",
+     "clock": "22:45",
+     "light": "fog-sodium",
+     "where": "bridge-lot",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "scheme",
+     "text": "Assemble the scheme with Park"
+    },
+    {
+     "id": "ruiz",
+     "text": "Talk to Ruiz"
+    },
+    {
+     "id": "call",
+     "text": "Take Mercer's call"
+    },
+    {
+     "id": "bridge",
+     "text": "Get to the bridge"
+    },
+    {
+     "id": "hide",
+     "text": "Hide"
+    },
+    {
+     "id": "record",
+     "text": "Record the shooting"
+    },
+    {
+     "id": "evade",
+     "text": "Evade Ruiz's search"
+    },
+    {
+     "id": "fog",
+     "text": "Escape on foot through the fog"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "bridge",
+     "at": "in the robotaxi at the edge of the lot"
+    },
+    {
+     "after": "hide",
+     "at": "behind the seawall, recording"
+    }
+   ],
+   "completion": "Doug kills Mercer under the foghorn and stages it. Ruiz lies for him once. Doug has the robotaxi hauled off as evidence.",
+   "recovery": "Seen by Doug, the player restarts behind the seawall; Ruiz's beam always finds Jake and Ruiz always says nothing.",
+   "evidence": {
+    "add": [
+     "bridge-recording"
+    ]
+   },
+   "safeLost": [
+    "home"
+   ],
+   "state": {
+    "danaAt": "a safe place Park arranged",
+    "robotaxiSaw": "bridge-lot (22:40 to 23:05): the shooting"
+   },
+   "playerKnows": "what Doug is capable of",
+   "relationship": {
+    "ruiz": 2,
+    "doug": -5
+   },
+   "next": "N5"
+  },
+  {
+   "id": "N5",
+   "kind": "night",
+   "act": 2,
+   "day": 5,
+   "title": "Night Five",
+   "countdown": "46:00:00",
+   "clock": {
+    "start": "02:00",
+    "end": "05:20"
+   },
+   "lights": [
+    {
+     "at": "02:00",
+     "light": "2am",
+     "time": "midnight"
+    },
+    {
+     "at": "05:20",
+     "light": "dawn",
+     "time": "dawn"
+    }
+   ],
+   "weather": "mist",
+   "scenes": [
+    {
+     "id": "N5.ritual",
+     "title": "Night Five",
+     "clock": "02:00",
+     "light": "2am",
+     "where": "night-bus",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "The countdown has stopped being a treat. It is a deadline.",
+    "call": "Dana, from the safe place"
+   },
+   "objectives": [
+    {
+     "id": "bus",
+     "text": "Ride the night bus"
+    },
+    {
+     "id": "chain",
+     "text": "Chain the door"
+    },
+    {
+     "id": "usb",
+     "text": "Copy the recording to the drive in the console"
+    },
+    {
+     "id": "call",
+     "text": "Answer Dana"
+    }
+   ],
+   "completion": "He sits on the floor facing the door until the window turns gray.",
+   "evidence": {
+    "add": [
+     "usb-drive"
+    ]
+   },
+   "relationship": {
+    "dana": 1
+   },
+   "next": "M11",
+   "checkpoints": []
+  },
+  {
+   "id": "M11",
+   "kind": "mission",
+   "act": 3,
+   "day": 6,
+   "title": "No More Passenger Seat",
+   "countdown": "40:00:00",
+   "clock": {
+    "start": "08:00",
+    "end": "19:45"
+   },
+   "lights": [
+    {
+     "at": "08:00",
+     "light": "rain-morning",
+     "time": "dawn"
+    },
+    {
+     "at": "11:00",
+     "light": "rain",
+     "time": "midday"
+    },
+    {
+     "at": "17:50",
+     "light": "rain-dusk",
+     "time": "twilight"
+    },
+    {
+     "at": "19:00",
+     "light": "rain-night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "rain",
+   "scenes": [
+    {
+     "id": "M11.offer",
+     "title": "The arrangement",
+     "clock": "08:00",
+     "light": "rain-morning",
+     "where": "room-1412",
+     "kind": "call"
+    },
+    {
+     "id": "M11.watch",
+     "title": "His wrist",
+     "clock": "11:00",
+     "light": "rain",
+     "where": "post-clinic",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.grab",
+     "title": "Two blocks early",
+     "clock": "17:50",
+     "light": "rain-dusk",
+     "where": "market-st",
+     "kind": "street"
+    },
+    {
+     "id": "M11.ride",
+     "title": "The last ride",
+     "clock": "18:00",
+     "light": "rain-dusk",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M11.shop",
+     "title": "Nobody",
+     "clock": "19:00",
+     "light": "rain-night",
+     "where": "body-shop",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.booth",
+     "title": "Say the thing",
+     "clock": "19:08",
+     "light": "rain-night",
+     "where": "body-shop",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.rain",
+     "title": "Not saying it again",
+     "clock": "19:30",
+     "light": "rain-night",
+     "where": "body-shop",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "offer",
+     "text": "Hear Doug's offer"
+    },
+    {
+     "id": "watch",
+     "text": "Set up the watch call with Park"
+    },
+    {
+     "id": "ride",
+     "text": "Survive the ride"
+    },
+    {
+     "id": "refuse",
+     "text": "Refuse to sign"
+    },
+    {
+     "id": "booth",
+     "text": "Endure the paint booth"
+    },
+    {
+     "id": "walk",
+     "text": "Walk out"
+    },
+    {
+     "id": "fight",
+     "text": "Survive the fight until Ruiz arrives"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "ride",
+     "at": "in Doug's passenger seat, the rain starting"
+    },
+    {
+     "after": "walk",
+     "at": "walking out of the body shop"
+    }
+   ],
+   "completion": "\"I said 'he drew' once. I'm not saying it again.\" Jake is hurt badly enough that it changes how he moves for the rest of the game.",
+   "recovery": "The paint booth struggle cannot be won and cannot be lost; the rain fight is survived, not won.",
+   "drink": {
+    "coffee": "refused"
+   },
+   "injury": "ribs and a limp, from here to the end",
+   "evidence": {
+    "add": [
+     "watch-recording",
+     "ruiz-testimony"
+    ]
+   },
+   "safeLost": [
+    "car"
+   ],
+   "relationship": {
+    "ruiz": 3,
+    "doug": -5
+   },
+   "next": "M12"
+  },
+  {
+   "id": "M12",
+   "kind": "mission",
+   "act": 3,
+   "day": 6,
+   "title": "The Call",
+   "countdown": "27:00:00",
+   "clock": {
+    "start": "21:00",
+    "end": "22:20"
+   },
+   "lights": [
+    {
+     "at": "21:00",
+     "light": "rain-night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "rain",
+   "scenes": [
+    {
+     "id": "M12.missing",
+     "title": "Dana is not answering",
+     "clock": "21:00",
+     "light": "rain-night",
+     "where": "ruiz-car",
+     "kind": "call"
+    },
+    {
+     "id": "M12.chase",
+     "title": "Fog and rain",
+     "clock": "21:06",
+     "light": "rain-night",
+     "where": "ruiz-car",
+     "kind": "chase"
+    },
+    {
+     "id": "M12.dana",
+     "title": "The hood of my car",
+     "clock": "21:20",
+     "light": "rain-night",
+     "where": "ruiz-car",
+     "kind": "call"
+    },
+    {
+     "id": "M12.stock",
+     "title": "Where is the memory",
+     "clock": "22:10",
+     "light": "rain-night",
+     "where": "city-hall",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "missing",
+     "text": "Learn that Dana is missing"
+    },
+    {
+     "id": "pursuit",
+     "text": "Survive the pursuit"
+    },
+    {
+     "id": "call",
+     "text": "Take Dana's call"
+    },
+    {
+     "id": "brief",
+     "text": "Brief Park"
+    },
+    {
+     "id": "footage",
+     "text": "Point her to the robotaxi footage"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "pursuit",
+     "at": "in Ruiz's patrol car, Doug's last loyal car behind"
+    }
+   ],
+   "completion": "Park can get a warrant for the robotaxi company's footage by morning.",
+   "recovery": "A wrong call on the turns costs time, never the chase.",
+   "relationship": {
+    "dana": 2,
+    "park": 2,
+    "ruiz": 1
+   },
+   "next": "N6"
+  },
+  {
+   "id": "N6",
+   "kind": "night",
+   "act": 3,
+   "day": 6,
+   "title": "Night Six",
+   "countdown": "23:00:00",
+   "clock": {
+    "start": "01:00",
+    "end": "01:20"
+   },
+   "lights": [
+    {
+     "at": "01:00",
+     "light": "late-night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N6.ritual",
+     "title": "Night Six",
+     "clock": "01:00",
+     "light": "late-night",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "Tonight the room is guarded, and the call comes from Doug, not Dana.",
+    "visitor": "Ruiz, in a chair in the hallway",
+    "call": "Doug, on the room phone"
+   },
+   "objectives": [
+    {
+     "id": "lobby",
+     "text": "Cross the lobby"
+    },
+    {
+     "id": "usb",
+     "text": "Hand Ruiz the drive"
+    },
+    {
+     "id": "phone",
+     "text": "Answer the room phone"
+    }
+   ],
+   "completion": "The line goes dead.",
+   "safeLost": [
+    "room"
+   ],
+   "evidence": {
+    "move": {
+     "usb-drive": "ruiz"
+    }
+   },
+   "relationship": {
+    "ruiz": 1
+   },
+   "next": "M13",
+   "checkpoints": []
+  },
+  {
+   "id": "M13",
+   "kind": "mission",
+   "act": 3,
+   "day": 7,
+   "title": "The City Doesn't Belong to You",
+   "countdown": "16:00:00",
+   "clock": {
+    "start": "08:00",
+    "end": "20:20"
+   },
+   "lights": [
+    {
+     "at": "08:00",
+     "light": "hard-day",
+     "time": "midday"
+    },
+    {
+     "at": "16:00",
+     "light": "afternoon-hard",
+     "time": "midday"
+    },
+    {
+     "at": "18:30",
+     "light": "golden-hard",
+     "time": "golden"
+    },
+    {
+     "at": "20:00",
+     "light": "violent-dusk",
+     "time": "golden"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M13.morning",
+     "title": "The story breaks",
+     "clock": "08:00",
+     "light": "hard-day",
+     "where": "room-1412",
+     "kind": "cut"
+    },
+    {
+     "id": "M13.partners",
+     "title": "The partnership ends",
+     "clock": "08:30",
+     "light": "hard-day",
+     "where": "doug-car",
+     "kind": "cut"
+    },
+    {
+     "id": "M13.falls",
+     "title": "A single morning",
+     "clock": "11:00",
+     "light": "hard-day",
+     "where": "noodle-counter",
+     "kind": "street"
+    },
+    {
+     "id": "M13.table",
+     "title": "Four buildings",
+     "clock": "13:00",
+     "light": "hard-day",
+     "where": "post-clinic",
+     "kind": "cut"
+    },
+    {
+     "id": "M13.footage",
+     "title": "The neighborhood",
+     "clock": "16:00",
+     "light": "afternoon-hard",
+     "where": "post-clinic",
+     "kind": "cut"
+    },
+    {
+     "id": "M13.victor",
+     "title": "Wrapped in a moving blanket",
+     "clock": "18:30",
+     "light": "golden-hard",
+     "where": "cold-storage",
+     "kind": "street"
+    },
+    {
+     "id": "M13.edge",
+     "title": "The water's edge",
+     "clock": "20:00",
+     "light": "violent-dusk",
+     "where": "water-edge",
+     "kind": "street"
+    },
+    {
+     "id": "M13.knees",
+     "title": "Ask me in thirteen years",
+     "clock": "20:06",
+     "light": "violent-dusk",
+     "where": "water-edge",
+     "kind": "street"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "locate",
+     "text": "Locate the cold storage building with Dana"
+    },
+    {
+     "id": "footage",
+     "text": "Review the robotaxi footage"
+    },
+    {
+     "id": "victor",
+     "text": "Reach Victor"
+    },
+    {
+     "id": "pursuit",
+     "text": "Survive the pursuit"
+    },
+    {
+     "id": "defeat",
+     "text": "Defeat Doug without killing him"
+    }
+   ],
+   "checkpoints": [
+    {
+     "after": "victor",
+     "at": "at the cold-storage side door"
+    },
+    {
+     "after": "defeat",
+     "at": "at the water's edge"
+    }
+   ],
+   "completion": "Doug is arrested; Price is detained at his own signing; Victor is rescued and his book is in evidence. The city is not fixed.",
+   "recovery": "The fight with Doug is won by lasting; Jake cannot kill him, and the gun only ever goes into the Bay.",
+   "evidence": {
+    "add": [
+     "robotaxi-footage",
+     "victor-book",
+     "filings"
+    ]
+   },
+   "relationship": {
+    "dana": 2
+   },
+   "next": "M14"
+  },
+  {
+   "id": "M14",
+   "kind": "mission",
+   "act": 3,
+   "day": 7,
+   "title": "Hotel Week",
+   "countdown": "01:00:00",
+   "clock": {
+    "start": "23:00",
+    "end": "23:52"
+   },
+   "lights": [
+    {
+     "at": "23:00",
+     "light": "clear-night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "M14.home",
+     "title": "Fifty-eight minutes",
+     "clock": "23:00",
+     "light": "clear-night",
+     "where": "jake-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M14.counter",
+     "title": "Perfect ones",
+     "clock": "23:12",
+     "light": "clear-night",
+     "where": "jake-house",
+     "kind": "cut"
+    },
+    {
+     "id": "M14.drive",
+     "title": "Only a place again",
+     "clock": "23:20",
+     "light": "clear-night",
+     "where": "jakes-car",
+     "kind": "drive"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "talk",
+     "text": "Talk with Dana"
+    },
+    {
+     "id": "veg",
+     "text": "Buy the vegetables and leave them on the counter"
+    },
+    {
+     "id": "drive",
+     "text": "Drive to the hotel"
+    }
+   ],
+   "completion": "Jake drives his own car, for himself, to the hotel.",
+   "firstOwnCar": true,
+   "relationship": {},
+   "next": "N7",
+   "checkpoints": []
+  },
+  {
+   "id": "N7",
+   "kind": "night",
+   "act": 3,
+   "day": 7,
+   "title": "Night Seven",
+   "countdown": "00:04:00",
+   "clock": {
+    "start": "23:56",
+    "end": "24:00"
+   },
+   "lights": [
+    {
+     "at": "23:56",
+     "light": "clear-night",
+     "time": "midnight"
+    }
+   ],
+   "weather": "clear",
+   "scenes": [
+    {
+     "id": "N7.ritual",
+     "title": "Night Seven",
+     "clock": "23:56",
+     "light": "clear-night",
+     "where": "halcyon",
+     "kind": "ritual"
+    }
+   ],
+   "ritual": {
+    "breaks": "Nothing breaks: the ritual is whole again.",
+    "call": "Dana"
+   },
+   "objectives": [
+    {
+     "id": "lobby",
+     "text": "Cross the lobby"
+    },
+    {
+     "id": "room",
+     "text": "Go up to 1412"
+    },
+    {
+     "id": "call",
+     "text": "Answer one call"
+    },
+    {
+     "id": "sign",
+     "text": "Hang the sign"
+    },
+    {
+     "id": "play",
+     "text": "Pick up the controller"
+    }
+   ],
+   "completion": "00:00:00. The television lights his face. Fade to black. Free roam unlocks.",
+   "unlocks": [
+    "free-roam"
+   ],
+   "relationship": {},
+   "next": null,
+   "checkpoints": []
+  }
+ ],
+ "postCampaign": {
+  "unlocks": [
+   "free-roam"
+  ],
+  "futureChapters": [
+   "Victor reopens his grocery store",
+   "Inspector Park asks for help with a new investigation",
+   "Ruiz tries to rebuild his career",
+   "Jake prepares for fatherhood",
+   "Price's former associates compete for influence",
+   "Selected events replayed from Dana's perspective"
+  ]
+ }
+}

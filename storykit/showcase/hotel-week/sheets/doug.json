@@ -1,0 +1,115 @@
+{
+ "id": "doug",
+ "name": "Officer Doug",
+ "role": "antagonist: a veteran task-force officer who runs the city on arrangements",
+ "logline": "Twenty-two years on the streets. Knows everyone, charms everyone, owns a few.",
+ "identity": {
+  "age": 48,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 191,
+  "build": {
+   "frame": "broad",
+   "weight": "stocky",
+   "muscle": "strong"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "square",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "strong",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "grey-blue",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "light",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "short",
+  "color": "dark-brown",
+  "greying": 0.35
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "suit-jacket",
+   "color": "#3A3F46"
+  },
+  "bottom": {
+   "item": "trousers",
+   "color": "#2A2D33"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#1B1A19"
+  }
+ },
+ "posture": {
+  "stance": "proud",
+  "pace": "slow",
+  "gestures": "two fingers off the wheel; a hand on your shoulder",
+  "idle": "arms",
+  "walk": "walkCool"
+ },
+ "personality": {
+  "traits": [
+   "charming",
+   "observant",
+   "patient",
+   "ruthless"
+  ],
+  "speech": "an unhurried baritone; questions he knows the answers to"
+ },
+ "voice": {
+  "id": "doug-v1",
+  "description": "an unhurried warm baritone, amused, never loud",
+  "pitch": "low",
+  "rate": "slow"
+ }
+}

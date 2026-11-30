@@ -1,0 +1,115 @@
+{
+ "id": "mercer",
+ "name": "Ray Mercer",
+ "role": "an officer on Doug's task force, coming apart",
+ "logline": "Impulsive, sweating, always explaining. Two kids.",
+ "identity": {
+  "age": 41,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 183,
+  "build": {
+   "frame": "broad",
+   "weight": "heavy",
+   "muscle": "strong"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "heavy",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "strong",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "heavy",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "buzz",
+  "color": "brown"
+ },
+ "facialHair": {
+  "style": "stubble"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "hoodie",
+   "color": "#2B2D30"
+  },
+  "bottom": {
+   "item": "jeans",
+   "color": "#2A3443",
+   "pattern": "denim"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#2B241E"
+  }
+ },
+ "posture": {
+  "stance": "guarded",
+  "pace": "restless",
+  "gestures": "wipes his face with his palm",
+  "idle": "shift",
+  "walk": "walkHeavy"
+ },
+ "personality": {
+  "traits": [
+   "impulsive",
+   "paranoid",
+   "frightened",
+   "talkative"
+  ],
+  "speech": "fast, sweating, explaining"
+ },
+ "voice": {
+  "id": "mercer-v1",
+  "description": "a fast nervous tenor, breathless",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}

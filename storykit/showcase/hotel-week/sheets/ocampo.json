@@ -1,0 +1,118 @@
+{
+ "id": "ocampo",
+ "name": "Mr. Ocampo",
+ "role": "the Halcyon's night clerk",
+ "logline": "Asks Room 1412 how long now, every night.",
+ "identity": {
+  "age": 63,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 166,
+  "build": {
+   "frame": "small",
+   "weight": "average",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 1,
+   "european": 0
+  },
+  "skin": {
+   "tone": "light-medium",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "light",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "side-part",
+  "color": "grey"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "suit-jacket",
+   "color": "#3A2A2E"
+  },
+  "bottom": {
+   "item": "suit-trousers",
+   "color": "#2A2A2C"
+  },
+  "shoes": {
+   "item": "dress",
+   "color": "#111111"
+  }
+ },
+ "props": [
+  {
+   "kind": "glasses"
+  }
+ ],
+ "posture": {
+  "stance": "upright",
+  "pace": "slow",
+  "gestures": "glasses up on his forehead",
+  "idle": "idle",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "kind",
+   "wry",
+   "discreet"
+  ],
+  "speech": "wry and gentle"
+ },
+ "voice": {
+  "id": "ocampo-v1",
+  "description": "an older man, wry and gentle",
+  "pitch": "mid",
+  "rate": "slow"
+ }
+}
