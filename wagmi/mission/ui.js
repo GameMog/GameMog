@@ -34,7 +34,7 @@
 //                                                counting within `reach` m; step() true once held through
 //   offer({ title, note, options: [{ key, label, run }] }) / offer(null)   a small prompt of real help (top left), its
 //                                                options on the number keys (held off the city's own while it is up)
-import { createPause } from './pause.js'; import { createPhoto } from './photo.js';
+import { createPause } from './pause.js'; import { createPhoto } from './photo.js'; import { createRotateCard } from './rotate.js';
 import { janePortrait } from './jane.js';
 // (the story pack: every string these methods show is S.t of what they are given, a speaker's label S.name of its id;
 // with Mog City's own pack each returns what it is given, wagmi/story/index.js)
@@ -460,6 +460,20 @@ body.touch-enabled #wg .wg-big .stats { min-width: min(340px, 100%); }
   body.touch-enabled #wg .wg-big:not(.wg-ep) .choices { flex-direction: column; align-items: stretch; width: min(340px, 100%); margin-top: 18px; gap: 10px; }
   body.touch-enabled #wg .wg-big:not(.wg-ep) button { min-height: 52px; padding: 10px 16px; }
 }
+/* (his phone's close-up held upright, out of a cutscene's band (cine.js has the band's): in the middle of the screen and
+   as tall as fits, the shade under it across the whole screen, not on the right of a landscape frame, 29 Nov) */
+@media (orientation: portrait) {
+  body.touch-enabled:not(.wg-band) #wg .wg-phone { left: 0; right: 0; margin: 0 auto; height: auto; width: calc(min(58vh, 560px) * 9 / 19.2); max-width: calc(100vw - var(--wg-l) - var(--wg-r)); }
+  body.touch-enabled:not(.wg-band) #wg .wg-blur { width: 100%; background: rgba(4,5,8,.5); }
+}
+/* (the small print on a phone, 29 Nov: 14 px and up, whatever the screen's width makes of the computer's clamp()s: the
+   gate's fine print and its map credit, a cutscene's skip, a call's captions, the small lines under names and counts) */
+body.touch-enabled #wg .wg-gate .fine { font-size: 14px; letter-spacing: 1px; }
+body.touch-enabled #wg .wg-gate .fine .cr { font-size: 14px !important; }
+body.touch-enabled #wg .wg-skip { font-size: 15px; }
+body.touch-enabled #wg .wg-call .hd small, body.touch-enabled #wg .wg-call .rec { font-size: 14px; }
+body.touch-enabled #wg .wg-caller .s, body.touch-enabled #wg .wg-count .l, body.touch-enabled #wg .wg-offer .x { font-size: 14px; }
+body.touch-enabled #wg .wg-big:not(.wg-ep) button small { font-size: 14px; }
 `;
 
 export function createUI() {
@@ -986,5 +1000,7 @@ export function createUI() {
   try { ui.pause = createPause(ui); } catch (err) { console.warn('[wagmi] pause', err); }
   // photo mode (O, or Pause > Photo mode): the pause menu's hold, a free camera, a PNG with the world's tag
   try { ui.photo = createPhoto(ui); } catch (err) { console.warn('[wagmi] photo', err); }
+  // a phone held upright: "Turn your phone sideways" at the gate and the first cutscene, once a session (touch only)
+  try { ui.rotate = createRotateCard(root); } catch (err) { console.warn('[wagmi] rotate', err); }
   return ui;
 }

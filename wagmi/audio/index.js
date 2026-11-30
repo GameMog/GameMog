@@ -47,11 +47,32 @@ export function install(W) {
   }
   function unlock() {
     const m = ensure(); if (!m) return null;
-    unlocked = true;
+    unlocked = true; watch();
     if (m.ctx.state !== 'running' && document.visibilityState !== 'hidden' && !paused) m.ctx.resume().catch(() => {});
     return m.ctx;
   }
   for (const ev of ['keydown', 'pointerdown', 'touchstart']) addEventListener(ev, unlock, { capture: true, passive: true });
+  // (an iPhone, 29 Nov: a phone call, Siri or an alarm takes the audio session and leaves the context 'interrupted', and
+  // Safari does not hand it back on its own. Asked again when the interruption is over: the context's own statechange,
+  // the page shown or focused again, and a few tries a second apart (resume() is refused while the call is still on);
+  // the next tap still unlocks it, as above. A computer's context is never 'interrupted': nothing here runs there)
+  let reTry = 0, wasCut = false;
+  const wantsSound = () => !!M && unlocked && !paused && document.visibilityState !== 'hidden';
+  // (only a context an interruption left: 'interrupted', or 'suspended' after one; never one this file suspended itself)
+  function revive() {
+    if (!wantsSound() || !(M.ctx.state === 'interrupted' || (wasCut && M.ctx.state === 'suspended'))) return;
+    M.ctx.resume().catch(() => {});
+  }
+  function onState() {
+    if (M?.ctx.state === 'interrupted') wasCut = true;
+    else if (M?.ctx.state === 'running') wasCut = false;
+    if (wasCut && M?.ctx.state === 'suspended') revive();
+    if (!M || M.ctx.state !== 'interrupted') { clearInterval(reTry); reTry = 0; return; }
+    if (!reTry) reTry = setInterval(() => { if (!M || M.ctx.state !== 'interrupted') { clearInterval(reTry); reTry = 0; return; } revive(); }, 1000);
+  }
+  let watched = null;
+  const watch = () => { if (M && watched !== M.ctx) { watched = M.ctx; M.ctx.addEventListener?.('statechange', onState); } };
+  for (const ev of ['pageshow', 'focus']) addEventListener(ev, () => { watch(); revive(); });
   // (a hidden tab goes quiet and stops costing anything)
   document.addEventListener('visibilitychange', () => { if (!M) return; if (document.hidden) M.ctx.suspend().catch(() => {}); else if (unlocked && !paused) M.ctx.resume().catch(() => {}); });
   // the pause menu (W.paused, wagmi/mission/pause.js): every sound stops where it is (the context held: the radio's
