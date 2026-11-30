@@ -64,6 +64,22 @@ const QUALITY_PRESETS = {
   medium: { distance: 5000, trees: 4000, reflections: true, shadows: true, reflectionScale: 0.25 },
   high: { distance: 8500, trees: 6000, reflections: true, shadows: true, reflectionScale: 0.5 }
 };
+// (phone tier, Workstream B) A phone playing Low (Auto's pick there), or any tab gfx-auto / wagmi/perf.js marked lite
+// (window.mcLite: the last load of this tab was killed for memory), runs the low tier with the phone profile on top:
+// a shorter draw distance (the far field at its phone detail, pkg-far.js), the small props culled nearer, bloom at a
+// quarter of the resolution, and the resolution steps of New York's phone tier (js/gfx-auto.js: down to 0.6). The tier
+// is still 'low' for everything that reads it (the trees, the fleet's models, the story's dressing), so a phone loses
+// nothing Low keeps on a computer. ?phone=1 / ?phone=0 force it on or off for this load (tests, a desktop check)
+const PHONE_PROFILE = { distance: 2200, trees: 1600, propScale: 0.6, bloomScale: 0.25 };
+function phoneProfileOn(tier, probe) {
+  let force = null;
+  try { force = new URLSearchParams(location.search).get('phone'); } catch (e) { /* no URL */ }
+  if (force === '1') return true;
+  if (force === '0' || tier !== 'low') return false;
+  let phone = false;
+  try { phone = probe && typeof probe.phone === 'boolean' ? probe.phone : !!window.mcGfx?.isPhone?.(); } catch (e) { /* none */ }
+  return phone || !!window.mcLite;
+}
 function chooseQuality(frameTimes) {
   const sorted = frameTimes.filter(Number.isFinite).sort((a, b) => a - b);
   if (!sorted.length) return 'medium';
@@ -92,6 +108,8 @@ function createQuality(probe) {
     tier: pk.tier, choice: pk.choice, auto: pk.auto, why: pk.why, override: pk.override, learned: pk.learned || null, probe: probe || null,
     tiers: ['high', 'medium', 'low'],
     backend: probe ? (probe.webgpu ? 'webgpu' : 'webgl2') : navigator.gpu ? 'webgpu' : 'webgl2', next: pk.tier, scale: 1,
+    // (phone tier: the phone profile on the low tier, PHONE_PROFILE above; fixed for the load)
+    phone: phoneProfileOn(pk.tier, probe),
     // (no measuring from high any more: Auto stays low on a computer, gfx-auto.js only records what it would earn)
     measuring: false,
     // (loadfix) once the renderer is up: on three's WebGL 2 backend Auto is the low tier, and stays it; a chosen tier is kept
@@ -367,8 +385,12 @@ async function initApp() {
     .filter(Boolean);
   // (r14) a Hometown town's small props in chunks 2.5x wider (scene-culling.js propCell): the same props drawn, ~half the
   // draw calls for them in the view and the cascades
-  const cullingStats = setupSceneCulling(scene, cullingRoots, lightingSystem.sunLight.shadow,
-    document.documentElement.dataset.city === 'pkg' ? { propCell: 2.5 } : {});
+  // (phone tier: the small props culled nearer, PHONE_PROFILE.propScale: a phone's screen is a third of the width
+  // their distances were made for)
+  const cullingStats = setupSceneCulling(scene, cullingRoots, lightingSystem.sunLight.shadow, {
+    ...(document.documentElement.dataset.city === 'pkg' ? { propCell: 2.5 } : {}),
+    ...(window.NYC.quality.phone ? { propScale: PHONE_PROFILE.propScale } : {})
+  });
   markInit('culling');
   await breathe();
 
@@ -392,41 +414,56 @@ async function initApp() {
   // them spares the GPU writing 3 x 4 samples per pixel to memory every frame (transient, memoryless attachments where
   // the browser supports them). The multisampled depth stays stored: SSR reads it.
   scenePass.renderTarget.storeMultisampledColorBuffer = false;
-  const ssrFade = smoothstep(360.0, 180.0, positionView.z.negate());
-  const sceneMRT = mrt({
-    output: output,
-    normal: normalView,
-    metalRough: vec2(metalness.mul(ssrFade), roughness)
-  });
-  sceneMRT.setBlendMode('normal', new THREE.BlendMode(THREE.MaterialBlending));
-  sceneMRT.setBlendMode('metalRough', new THREE.BlendMode(THREE.MaterialBlending));
-  scenePass.setMRT(sceneMRT);
-
+  // (phone tier) A load that starts on a tier without reflections (low, and so every phone; ?quality= pins the start
+  // tier) draws no SSR pass and a single colour attachment, as New York's phone and low tiers do: the normal and
+  // metalRough targets were written every frame for nothing. It is still an MRT of its own, so the materials that write
+  // their own outputs (material.mrtNode) keep one. A tier only steps down live (gfx-auto's tierDown), and a tier chosen
+  // in the pause menu applies on the next load, so a load without reflections never needs them
+  const startTier = (() => { const v = new URLSearchParams(location.search).get('quality'); return QUALITY_PRESETS[v] ? v : window.NYC.quality.tier; })();
+  const startReflections = QUALITY_PRESETS[startTier]?.reflections !== false;
+  let ssrPass = null, sceneMRT;
   const scenePassColor = scenePass.getTextureNode('output');
   const scenePassDepth = scenePass.getTextureNode('depth');
-  const scenePassNormal = scenePass.getTextureNode('normal');
-  const scenePassMetalRough = scenePass.getTextureNode('metalRough');
+  if (!startReflections) {
+    sceneMRT = mrt({ output: output });
+    scenePass.setMRT(sceneMRT);
+  } else {
+    const ssrFade = smoothstep(360.0, 180.0, positionView.z.negate());
+    sceneMRT = mrt({
+      output: output,
+      normal: normalView,
+      metalRough: vec2(metalness.mul(ssrFade), roughness)
+    });
+    sceneMRT.setBlendMode('normal', new THREE.BlendMode(THREE.MaterialBlending));
+    sceneMRT.setBlendMode('metalRough', new THREE.BlendMode(THREE.MaterialBlending));
+    scenePass.setMRT(sceneMRT);
+    const scenePassNormal = scenePass.getTextureNode('normal');
+    const scenePassMetalRough = scenePass.getTextureNode('metalRough');
 
-  const ssrPass = ssr(scenePassColor, scenePassDepth, scenePassNormal, {
-    metalnessNode: scenePassMetalRough.r,
-    roughnessNode: scenePassMetalRough.g,
-    camera: cameraSystem.camera
-  });
-  ssrPass.resolutionScale = 0.5;
-  ssrPass.blurQuality = 1;
-  ssrPass.maxDistance.value = 42;
-  // (Mog City, the high quality lighting tier: rays out to 120 m, as the enhanced Slop New York's; js/sky-occlusion.js)
-  if (window.NYC.HQL && window.NYC.HQL.on()) ssrPass.maxDistance.value = 120;
-  ssrPass.thickness.value = 0.85;
-  ssrPass.quality.value = 0.35;
-  ssrPass.intensity.value = 0.50;
-  ssrPass.screenEdgeFadeBlack = true;
+    ssrPass = ssr(scenePassColor, scenePassDepth, scenePassNormal, {
+      metalnessNode: scenePassMetalRough.r,
+      roughnessNode: scenePassMetalRough.g,
+      camera: cameraSystem.camera
+    });
+    ssrPass.resolutionScale = 0.5;
+    ssrPass.blurQuality = 1;
+    ssrPass.maxDistance.value = 42;
+    // (Mog City, the high quality lighting tier: rays out to 120 m, as the enhanced Slop New York's; js/sky-occlusion.js)
+    if (window.NYC.HQL && window.NYC.HQL.on()) ssrPass.maxDistance.value = 120;
+    ssrPass.thickness.value = 0.85;
+    ssrPass.quality.value = 0.35;
+    ssrPass.intensity.value = 0.50;
+    ssrPass.screenEdgeFadeBlack = true;
+  }
 
-  let colorGrade = createPostProcessing(renderer, scenePassColor, ssrPass, scenePassDepth, cameraSystem.camera, lightingSystem);
+  let colorGrade = createPostProcessing(renderer, scenePassColor, ssrPass || vec4(0), scenePassDepth, cameraSystem.camera, lightingSystem);
   let { bloomPass } = colorGrade;
+  // (phone tier: bloom at a quarter of the resolution, as New York's phone tier)
+  const phoneBloom = (b) => { if (window.NYC.quality.phone && b?.setResolutionScale) b.setResolutionScale(PHONE_PROFILE.bloomScale); return b; };
+  phoneBloom(bloomPass);
   let renderPipeline = new THREE.RenderPipeline(renderer, colorGrade.outputNode);
 
-  const pipelineCache = new Map([[true, { colorGrade, bloomPass, renderPipeline }]]);
+  const pipelineCache = new Map([[startReflections, { colorGrade, bloomPass, renderPipeline }]]);
   let paused = false, pauseDirty = false;
   function setShadows(enabled) {
     if (lightingSystem.sunLight.castShadow === enabled) return;
@@ -437,16 +474,21 @@ async function initApp() {
     pauseDirty = true;
   }
   function applyQuality(id) {
-    const q = QUALITY_PRESETS[id];
+    const q0 = QUALITY_PRESETS[id];
+    const q = id === 'low' && window.NYC.quality.phone ? { ...q0, distance: PHONE_PROFILE.distance, trees: PHONE_PROFILE.trees } : q0;
     region.setQuality?.(q.distance, q.trees);
-    ssrPass.resolutionScale = q.reflectionScale;
+    if (ssrPass) ssrPass.resolutionScale = q.reflectionScale;
     setShadows(q.shadows);
-    if (!pipelineCache.has(q.reflections)) {
+    const refl = q.reflections && startReflections;
+    if (!pipelineCache.has(refl)) {
+      // (no SSR pass on a load that started without reflections: the reflection-free grade only, and a tier with
+      // reflections is never applied live on such a load)
       const grade = createPostProcessing(renderer, scenePassColor, vec4(0), scenePassDepth, cameraSystem.camera, lightingSystem);
+      phoneBloom(grade.bloomPass);
       pipelineCache.set(false, { colorGrade: grade, bloomPass: grade.bloomPass, renderPipeline: new THREE.RenderPipeline(renderer, grade.outputNode) });
     }
     const fogEnabled = colorGrade.fogEnabled.value;
-    ({ colorGrade, bloomPass, renderPipeline } = pipelineCache.get(q.reflections));
+    ({ colorGrade, bloomPass, renderPipeline } = pipelineCache.get(refl));
     colorGrade.fogEnabled.value = fogEnabled;
     colorGrade.applyPreset(lightingSystem.activePresetId);
     document.body.dataset.quality = id;

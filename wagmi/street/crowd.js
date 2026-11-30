@@ -273,7 +273,7 @@ export function createCrowd(W) {
   // (mandi-city, H1: a big city's core, PKG.densityCore from the compiler, walks busier: within CORE_R m of its downtown
   // every block walks 1 + the core's density times as thick; Chicago's Loop at night had a handful on a block)
   // (a phone, the low tier or a small screen: a third of it, its frame is CPU-bound on the people)
-  const SMALLC = /[?&](gfx=phone|quality=(low|phone))\b/.test(globalThis.location?.search || '') || globalThis.window?.NYC?.quality?.tier === 'phone' ||
+  const SMALLC = /[?&](gfx=phone|quality=(low|phone))\b/.test(globalThis.location?.search || '') || globalThis.window?.NYC?.quality?.tier === 'phone' || !!globalThis.window?.NYC?.quality?.phone ||
     (typeof globalThis.innerWidth === 'number' && Math.min(globalThis.innerWidth, globalThis.innerHeight) < 700);
   const P0 = globalThis.window?.NYC?.PKG, CORE = (TOWN_ID() ? +(P0?.densityCore || 0) : 0) * (SMALLC ? 0.33 : 1), DT = P0?.downtown, CORE_R = 1500;
   const coreOf = new Map();

@@ -44,7 +44,7 @@ const { mergeGeometries } = window.NYC.Addons;
 // (mandi-city: a big city's core, PKG.densityCore from the compiler (its towers round downtown), floors it: Chicago's
 // whole-window density 0.4 (its bungalows on the edge) left the Loop's streets near empty; a phone's (or the low
 // tier's, or a small screen's) floor is lower: its frame was CPU-bound on the extra cars)
-const SMALL = (typeof location !== 'undefined' && /[?&](gfx=phone|quality=(low|phone))\b/.test(location.search)) || window.NYC.quality?.tier === 'phone' ||
+const SMALL = (typeof location !== 'undefined' && /[?&](gfx=phone|quality=(low|phone))\b/.test(location.search)) || window.NYC.quality?.tier === 'phone' || !!window.NYC.quality?.phone ||
   (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700);
 // (off unless ?corefloor=<k>: the replays at 0.6 all passed, but the Loop's drives queued behind the extra cars (PP-5's
 // drive to the pier 241 -> 447 s on Lake Shore Dr, KC-2's 2 unsticks at a turn). The streets' life comes from the
