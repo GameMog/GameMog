@@ -418,6 +418,11 @@ def assemble(pid, places, data, store, bid, out_root, window='full', frame=None,
            'tiers': {t: {'L': v['L'], 'size': FARM.tile_size(t), 'step': FARM.post_step(t)} for t, v in FARM.TIERS.items()},
            'core': list(core_gm), 'tiles': far_list, 'complete': far == 'compile',
            'attribution': 'USGS 3D Elevation Program 1 arc-second (public domain)'}
+    # (a bundle's far tiles in one file as well, farpack.py: the engine asks once instead of once a tile)
+    if far_ref and far_list:
+        import farpack
+        bodies = {FARM.far_key(bid, dom, t, a_, b_): body for (t, a_, b_), body in fb.items()}
+        files[farpack.PACK_FILE], FAR['pack'] = farpack.far_pack([(e['key'], bodies[e['key']]) for e in far_list])
     X0, Z0 = ox, oz
     X1, Z1 = S((c1t + 1) * TCM, (r1t + 1) * TCM)
     land = [[v for p in C.neg_ring([(X0 + 2, Z0 + 2), (X1 - 2, Z0 + 2), (X1 - 2, Z1 - 2), (X0 + 2, Z1 - 2)]) for v in (C.q1(p[0]), C.q1(p[1]))]]

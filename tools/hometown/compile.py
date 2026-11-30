@@ -3516,6 +3516,7 @@ if __name__ == '__main__':
     ap.add_argument('--frame', help='--frame <placeId>: the frame descriptor; with --assemble: a frame JSON file')
     ap.add_argument('--assemble', help='a bundle of <placeId> over --window, pinned to --frame')
     ap.add_argument('--window', default='full', choices=['district', 'full'])
+    ap.add_argument('--lite-from', help='the lite bundle (phones: 4 m terrain posts, 2 m ground mask, lite.py) of the full bundle in this directory, into --out')
     ap.add_argument('--far-mode', default=None, choices=['compile', 'stored', 'none'], help='--assemble: default compile (full), stored (district)')
     ap.add_argument('--descriptor')
     ap.add_argument('--stage', type=int, default=2)
@@ -3531,6 +3532,12 @@ if __name__ == '__main__':
     ap.add_argument('--dem-snapshot-from-mirror', action='store_true', help='offline: a partial snapshot of the files the local mirror holds')
     ap.add_argument('--osm-roads', default=os.environ.get('HOMETOWN_OSM_ROADS'), help='the OSM lane side table (osm_roads.py); default <data>/osm/osm-roads-us.parquet, else tools/hometown/osm/osm-roads-us.parquet')
     a = ap.parse_args()
+    if a.lite_from:
+        import lite
+        if not a.out:
+            raise SystemExit('--lite-from: --out <an empty directory>')
+        print(json.dumps(lite.lite_bundle(a.lite_from, a.out), sort_keys=True), flush=True)
+        sys.exit(0)
     # (the data folder's copy, else the one committed beside the compiler, tools/hometown/osm/: the same bytes, pinned by
     # sha256 in the build record, so either gives the same buildId)
     osm_default = os.path.join(a.data, 'osm', 'osm-roads-us.parquet')

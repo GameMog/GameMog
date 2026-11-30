@@ -217,6 +217,30 @@ function build(scene) {
   const outside = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1)); // m outside r (0 inside)
   const inside = (r, x, z) => Math.min(x - r.x0, r.x1 - x, z - r.z0, r.z1 - z); // m inside r (negative outside)
 
+  // the far pack (PKG.far.pack: 'HFP1', uint32 n, n bytes of JSON { tiles: [{ key, off, len }] }, the bodies) -> key ->
+  // its body (the gzip of an SFB1 file, as the store keeps it), checked against the pack's length
+  async function farPackOf(pack) {
+    const at = new URL(pack.url, N.BASE || location.href);
+    const res = await (window.mcNet ? window.mcNet.fetchRetry(at) : fetch(at));
+    if (!res.ok) throw new Error(`${pack.url}: HTTP ${res.status}`);
+    const buf = await res.arrayBuffer();
+    if (pack.bytes && buf.byteLength !== pack.bytes) throw new Error(`${pack.url}: ${buf.byteLength} bytes, not ${pack.bytes}`);
+    if (new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'HFP1') throw new Error(`${pack.url}: not a far pack`);
+    const n = new DataView(buf).getUint32(4, true), idx = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n;
+    const out = new Map();
+    for (const t of idx.tiles || []) if (base + t.off + t.len <= buf.byteLength) out.set(t.key, new Uint8Array(buf, base + t.off, t.len));
+    return out;
+  }
+  // a packed tile's body -> { header, buf, offset }, as N.fetchBin answers (data-loader.js)
+  async function sfb1Of(body, key) {
+    let buf = body.slice().buffer;
+    const b = new Uint8Array(buf, 0, 2);
+    if (buf.byteLength > 2 && b[0] === 0x1f && b[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if (new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'SFB1') throw new Error(`${key}: not an SFB1 file`);
+    const n = new DataView(buf).getUint32(4, true);
+    return { header: JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), buf, offset: 8 + n };
+  }
+
   async function load() {
     const F = P.far, k0 = P.k0, c0 = P.origin.c0, r0 = P.origin.r0, yOff = P.yOffset;
     const list = F.tiles.slice(), got = new Map();
@@ -225,10 +249,15 @@ function build(scene) {
     // under N.FAR_BASE (a town from GameMog: its public store), else ?tileBase= (the compiler's local store); a package
     // directory's own copies by url, data/far/... under its BASE)
     const farBase = N.FAR_BASE || (Q.get('tileBase') || '/.scratch/hometown/store').replace(/\/?$/, '/');
+    // (phone-ready story worlds: a bundle's far tiles in ONE file, PKG.far.pack, tools/hometown/farpack.py: one request
+    // for the ~150; any tile it lacks, or a pack that does not load, is asked for by its key as before)
+    const packed = F.pack && !F.discover ? await farPackOf(F.pack).catch((e) => { console.warn('[pkg-far] pack', String(e && e.message || e)); return null; }) : null;
+    if (packed) stats.packed = packed.size;
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < list.length) {
         const t = list[next++];
-        const p = t.key ? N.fetchBin(new URL(t.key, new URL(farBase, location.href)).href, null, true) : N.fetchBin(t.url);
+        const inPack = t.key && packed && packed.get(t.key);
+        const p = inPack ? sfb1Of(inPack, t.key) : t.key ? N.fetchBin(new URL(t.key, new URL(farBase, location.href)).href, null, true) : N.fetchBin(t.url);
         // (a discovered list: a tile not stored yet is left out)
         if (F.discover) { try { got.set(t, await p); } catch (e) { /* not stored */ } } else got.set(t, await p);
       }

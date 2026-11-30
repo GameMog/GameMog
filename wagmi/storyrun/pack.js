@@ -264,6 +264,8 @@ export function check(w) {
     if (c.model != null && !/^mogcity\/[a-z0-9-]{2,30}$/.test(c.model)) bad(`cast ${name}: model ${c.model}`);
     if (c.scale != null && !(typeof c.scale === 'number' && c.scale >= 0.7 && c.scale <= 1.15)) bad(`cast ${name}: scale`);
     if (c.wear != null && !WEARS.has(c.wear)) bad(`cast ${name}: wear ${c.wear}`);
+    // (a phone copy of the body, GameMog's glbPhone: only beside a glb, and a .glb itself)
+    if (c.glbPhone != null && (typeof c.glbPhone !== 'string' || !/\.glb$/.test(c.glbPhone) || typeof c.glb !== 'string')) bad(`cast ${name}: glbPhone`);
   }
   if (!Array.isArray(w.missions) || !w.missions.length) bad('missions');
   else for (const m of w.missions) {
@@ -419,6 +421,28 @@ export function unhang(root) {
   root?.traverse?.((o) => { if (/^armhang_[LR]$/.test(o.name)) o.quaternion.identity(); });
 }
 
+// Phone bodies (phone-ready story worlds): a world may give a person a lighter copy of their body (cast[name].glbPhone,
+// GameMog's phone copy: textures at most 1,024 px, clothes and shoes simplified, the face as it is). It is drawn in place
+// of glb on a phone: the graphics pick's rule (js/gfx-auto.js isPhone: a coarse primary pointer and a screen no wider
+// than 500 CSS px either way up, or touch with no mouse at all) on the phone or low tier (window.NYC.quality, when it is
+// picked; a phone is picked onto one of them unless its player chose Medium or High). ?bodies=phone|full forces either.
+// A person without one is drawn with glb, as before.
+export function phoneBodies(Q = q, g = globalThis) {
+  const force = Q.get('bodies'); if (force === 'phone') return true; if (force === 'full') return false;
+  const mm = (x) => { try { return !!g.matchMedia?.(x).matches; } catch { return false; } };
+  const short = Math.min(g.screen?.width || Infinity, g.screen?.height || Infinity);
+  if (!(mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)')))) return false;
+  const tier = g.window?.NYC?.quality?.tier;
+  return tier == null || tier === 'phone' || tier === 'low';
+}
+// (the world's people on their phone copies: glb becomes glbPhone, so every part that draws them, cast.js and the
+// hero's body here, loads the phone copy; the desktop body is kept as glbFull)
+export function usePhoneBodies(def) {
+  let n = 0;
+  for (const c of Object.values(def?.cast || {})) if (c && typeof c.glbPhone === 'string' && typeof c.glb === 'string') { c.glbFull = c.glb; c.glb = c.glbPhone; n++; }
+  return n;
+}
+
 export async function load() {
   watch();
   const raw = q.get('pack');
@@ -443,6 +467,7 @@ export async function load() {
     if (PEOPLE_LOOKS.includes(def.look) && globalThis.window?.NYC) globalThis.window.NYC.charLook = def.look;
   } catch (err) { out.why = String(err.message || err); }
   if (!out.ok) { console.warn('[storyrun] world refused:', out.why); hostError('load', `the world did not load: ${out.why}`); plainTitle(); return out; }
+  if (phoneBodies()) out.phoneBodies = usePhoneBodies(out.def);
   applyTheme(out.def);
   showTitle(out.def, null, isOwn(out));
   const W = out, def = W.def;

@@ -5,7 +5,7 @@
 // are shared as they are.
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { loadRetry } from './net.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { loadRetry, importRetry } from './net.js';
 
 // (a character's alpha-tested parts, his eyes and lashes, cast no shadow, whoever sets castShadow on his body: the sun's
 // cascades draw every caster with one shared material and copy each caster's `alphaTest` onto it, and each switch
@@ -22,12 +22,43 @@ if (!Object.getOwnPropertyDescriptor(THREE.SkinnedMesh.prototype, 'castShadow'))
 let loader = null;
 const cache = new Map();
 
+// (phone-ready story worlds, C4) KTX2 textures (KHR_texture_basisu: GPU-compressed, about a quarter of a WebP's memory
+// once uploaded): three's KTX2Loader with the Basis transcoder from the same three.js build (the import map's
+// three/addons/, libs/basis/), made the first time a GLB that uses them is parsed, never before (no other page pays
+// for it), and told what this renderer can sample (detectSupport). A GLB without KTX2 parses as it always did.
+let ktx2 = null;
+const BASISU = new TextEncoder().encode('KHR_texture_basisu');
+export function usesKTX2(data) {
+  if (ArrayBuffer.isView(data)) data = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+  if (!(data instanceof ArrayBuffer) || data.byteLength < 20) return false;
+  const v = new DataView(data); if (v.getUint32(0, true) !== 0x46546c67) return false;
+  const n = Math.min(v.getUint32(12, true), data.byteLength - 20), j = new Uint8Array(data, 20, n);
+  outer: for (let i = 0; i + BASISU.length <= j.length; i++) { for (let k = 0; k < BASISU.length; k++) if (j[i + k] !== BASISU[k]) continue outer; return true; }
+  return false;
+}
+export function ktx2Loader(renderer = globalThis.window?.NYC?.renderer || globalThis.window?.NYC?.app?.renderer || globalThis.WAGMI?.world?.app?.renderer) {
+  return (ktx2 ||= importRetry(() => import('three/addons/loaders/KTX2Loader.js'), 'KTX2Loader.js').then(({ KTX2Loader }) => {
+    const l = new KTX2Loader().setTranscoderPath(new URL('../libs/basis/', import.meta.resolve('three/addons/loaders/KTX2Loader.js')).href);
+    if (renderer) l.detectSupport(renderer);
+    return l;
+  }).catch((e) => { ktx2 = null; throw e; }));
+}
+
 // (a GLTFLoader made anywhere else in the page still reads the compressed files: one without a decoder of its own is
-// given this one when it parses. Use loadGLB all the same: it fetches and parses each file once)
+// given this one when it parses; and a GLB with KTX2 textures waits for the KTX2 loader first. Use loadGLB all the
+// same: it fetches and parses each file once)
 {
   const parse = GLTFLoader.prototype.parse;
   if (!parse.__meshopt) {
-    GLTFLoader.prototype.parse = function (...args) { if (!this.meshoptDecoder) this.setMeshoptDecoder(MeshoptDecoder); return parse.apply(this, args); };
+    GLTFLoader.prototype.parse = function (...args) {
+      if (!this.meshoptDecoder) this.setMeshoptDecoder(MeshoptDecoder);
+      if (!this.ktx2Loader && usesKTX2(args[0])) {
+        const [, , , onError] = args;
+        ktx2Loader().then((l) => { if (!this.ktx2Loader) this.setKTX2Loader(l); parse.apply(this, args); }, (e) => (onError ? onError(e) : console.warn('[glb] ktx2', e)));
+        return;
+      }
+      return parse.apply(this, args);
+    };
     GLTFLoader.prototype.parse.__meshopt = true;
   }
 }
