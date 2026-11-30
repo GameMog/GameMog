@@ -8877,7 +8877,7 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "Here's what I have. Money moving between Price's companies, city contracts and members of Doug's task force."
+         "line": "Three things, and none of them is a case. Money moving between Price's companies, city contracts and four men on Doug's task force."
         },
         {
          "cam": {
@@ -8891,7 +8891,7 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "Complaints from shop owners that vanished, or came back reclassified as \"neighbor disputes\". Victor's records could tie it together."
+         "line": "Complaints from shop owners that vanished, or came back as \"neighbor disputes\". And a grocer with a book that could tie it all together."
         },
         {
          "cam": {
@@ -10352,7 +10352,7 @@
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "He was going to give his book to the investigators. The inspector, the woman. Friday he said, Sunday. Today. He never came home from the hospital."
+         "line": "He was going to give his book to the investigators. The inspector, the woman. He told me Sunday. Today. He never came home from the hospital."
         },
         {
          "frame": "ots",
@@ -13823,7 +13823,7 @@
          },
          "fov": 38,
          "say": "dana",
-         "line": "I'm sure I'd like four hours of sleep without a man in a cast breathing at the ceiling. Go.",
+         "line": "I'm sure I'd like four hours of sleep without a man with cracked ribs breathing at the ceiling. Go.",
          "how": "tease"
         }
        ]

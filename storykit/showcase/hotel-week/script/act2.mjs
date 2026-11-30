@@ -156,8 +156,8 @@ PARK*: That's a good identification. It isn't a case.
 JAKE*: I watched him shoot a man.
 PARK*: And his lawyer will say you watched for four seconds, over a produce bin. I need it to stand next to something that can't be cross-examined.
 // Park never promises what she cannot deliver. That is the whole of her charm, and Jake has never met anyone like it.
-PARK: Here's what I have. Money moving between Price's companies, city contracts and members of Doug's task force.
-PARK: Complaints from shop owners that vanished, or came back reclassified as "neighbor disputes". Victor's records could tie it together.
+PARK: Three things, and none of them is a case. Money moving between Price's companies, city contracts and four men on Doug's task force.
+PARK: Complaints from shop owners that vanished, or came back as "neighbor disputes". And a grocer with a book that could tie it all together.
 JAKE*: Does Doug know you're looking?
 PARK*: He knows someone's asking questions. Last night he showed you a photograph. That's a man checking whether you'll fold. Don't get in his car again.
 JAKE*: What if he doesn't ask?
@@ -321,7 +321,7 @@ ROSA: You're the... I saw you on the television.
 JAKE: Don't believe the television.
 ROSA: I never do. It said it would be sunny.
 JAKE: Where's Victor?
-ROSA: He was going to give his book to the investigators. The inspector, the woman. Friday he said, Sunday. Today. He never came home from the hospital.
+ROSA: He was going to give his book to the investigators. The inspector, the woman. He told me Sunday. Today. He never came home from the hospital.
 ROSA: Two men in a gray van picked him up outside. He went with them. He walked. He looked at me through the window like this.
 > She holds her face very still.
 JAKE: Did you see the van? Anything on it?

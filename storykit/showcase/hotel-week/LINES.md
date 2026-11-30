@@ -223,8 +223,8 @@
 | 217 | `M07.s3.c1` | Park | That's a good identification. It isn't a case. |
 | 218 | `M07.s3.c2` | Jake | I watched him shoot a man. |
 | 219 | `M07.s3.c3` | Park | And his lawyer will say you watched for four seconds, over a produce bin. I need it to stand next to something that can't be cross-examined. |
-| 220 | `M07.s3.c4` | Park | Here's what I have. Money moving between Price's companies, city contracts and members of Doug's task force. |
-| 221 | `M07.s3.c5` | Park | Complaints from shop owners that vanished, or came back reclassified as "neighbor disputes". Victor's records could tie it together. |
+| 220 | `M07.s3.c4` | Park | Three things, and none of them is a case. Money moving between Price's companies, city contracts and four men on Doug's task force. |
+| 221 | `M07.s3.c5` | Park | Complaints from shop owners that vanished, or came back as "neighbor disputes". And a grocer with a book that could tie it all together. |
 | 222 | `M07.s3.c6` | Jake | Does Doug know you're looking? |
 | 223 | `M07.s3.c7` | Park | He knows someone's asking questions. Last night he showed you a photograph. That's a man checking whether you'll fold. Don't get in his car again. |
 | 224 | `M07.s3.c8` | Jake | What if he doesn't ask? |
@@ -285,7 +285,7 @@
 | 279 | `M09.s14.c2` | Jake | Don't believe the television. |
 | 280 | `M09.s14.c3` | Rosa | I never do. It said it would be sunny. |
 | 281 | `M09.s14.c4` | Jake | Where's Victor? |
-| 282 | `M09.s14.c5` | Rosa | He was going to give his book to the investigators. The inspector, the woman. Friday he said, Sunday. Today. He never came home from the hospital. |
+| 282 | `M09.s14.c5` | Rosa | He was going to give his book to the investigators. The inspector, the woman. He told me Sunday. Today. He never came home from the hospital. |
 | 283 | `M09.s14.c6` | Rosa | Two men in a gray van picked him up outside. He went with them. He walked. He looked at me through the window like this. |
 | 284 | `M09.s14.c7` | Jake | Did you see the van? Anything on it? |
 | 285 | `M09.s14.c8` | Rosa | Only the sticker. A port parking permit, on the windshield. Blue. The kind they give the trucks at the piers. |
@@ -436,7 +436,7 @@
 | 430 | `M14.s1.c4` | Jake | I've got something better to wait for now. |
 | 431 | `M14.s1.c5` | Dana | Go. One night of peace. You earned it, and frankly so did I. Come home in the morning. |
 | 432 | `M14.s1.c6` | Jake | You're sure. |
-| 433 | `M14.s1.c7` | Dana | I'm sure I'd like four hours of sleep without a man in a cast breathing at the ceiling. Go. |
+| 433 | `M14.s1.c7` | Dana | I'm sure I'd like four hours of sleep without a man with cracked ribs breathing at the ceiling. Go. |
 | 434 | `M14.s5.c1` | Dana | Broccoli. |
 | 435 | `M14.s5.c2` | Jake | And avocados. Perfect ones. |
 | 436 | `M14.s5.c3` | Dana | How do you know? |

@@ -272,7 +272,7 @@ JAKE*: I've got something better to wait for now.
 DANA*: Go. One night of peace. You earned it, and frankly so did I. Come home in the morning.
 ~ 0.8
 JAKE: You're sure.
-DANA/tease: I'm sure I'd like four hours of sleep without a man in a cast breathing at the ceiling. Go.
+DANA/tease: I'm sure I'd like four hours of sleep without a man with cracked ribs breathing at the ceiling. Go.
 `);
 
 scene('M14.counter', { title: 'Perfect ones', clock: '23:12', light: 'clear-night', where: 'jake-house', kind: 'cut', room: 'kitchen' }, `
