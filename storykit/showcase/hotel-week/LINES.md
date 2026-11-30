@@ -265,7 +265,7 @@
 | 259 | `M09.s4.c1` | News anchor | The man the internet calls Hotel Guy is now at the center of an investigation into a string of Tenderloin robberies. |
 | 260 | `M09.s4.c2` | News anchor | Here he is leaving Reyes Market, minutes after the shooting, with the store's security recorder under his arm. |
 | 261 | `M09.s4.c3` | News anchor | Here, on Hyde Street, holding what appears to be an envelope of cash. Here, at a waterfront warehouse, signaling with a car horn. |
-| 262 | `M09.s4.c4` | News anchor | And here, at the wheel of an unmarked police vehicle during a high-speed chase in SoMa. |
+| 262 | `M09.s4.c4` | News anchor | And here, at the wheel of a police vehicle during a high-speed chase in SoMa. |
 | 263 | `M09.s4.c5` | News anchor | And last night, at a private reception, swinging at an off-duty officer before falling into a car. Sources say he was intoxicated. |
 | 264 | `M09.s6.l0` | Doug | How's the head? |
 | 265 | `M09.s6.l1` | Jake | You drugged me. |

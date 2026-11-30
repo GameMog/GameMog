@@ -78,9 +78,9 @@ const places = {
 const BASE = JSON.parse(readFileSync('storykit/vehicles/sheets/black-sedan.json', 'utf8'));
 const car = (o) => ({ ...BASE, ...o, story: { ...BASE.story, ...o.story } });
 const vehicles = [
-  car({ id: 'doug-car', label: "Doug's unmarked sedan", noun: 'sedan', class: 'sedan', condition: 'tired', paint: { base: '#3A3F46', finish: 'matte' },
+  car({ id: 'doug-car', label: "Doug's police car", noun: 'sedan', class: 'sedan', condition: 'tired', paint: { base: '#3A3F46', finish: 'matte' },
     body: { ...BASE.body, roof: 'fixed', trim: 'black' }, wheels: { style: 'steel-hubcap', finish: 'black', tyre: 'road' }, interior: { ...BASE.interior, seat: '#2B2B2B', material: 'cloth' },
-    story: { owner: 'doug', nickname: 'the grey car', oneLine: 'A plain grey sedan with a radio under the dash and two iced coffees in the cup holders.' }, plate: '7DGX 412' }),
+    story: { owner: 'doug', nickname: 'the grey car', oneLine: 'A marked police Interceptor with a radio under the dash and two iced coffees in the cup holders.' }, plate: '7DGX 412' }),
   car({ id: 'ruiz-car', label: 'Patrol car', noun: 'sedan', class: 'cruiser', condition: 'daily', paint: { base: '#F2F2F0', finish: 'gloss' },
     body: { ...BASE.body, roof: 'fixed', trim: 'black' }, wheels: { style: 'steel-hubcap', finish: 'black', tyre: 'road' }, interior: { ...BASE.interior, seat: '#1F1F1F', material: 'cloth' },
     story: { owner: 'ruiz', nickname: 'the patrol car', oneLine: 'A white patrol sedan, no crest, the light bar dark until it is needed.' }, plate: '9PTL 220' }),

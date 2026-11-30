@@ -279,7 +279,7 @@ scene('M09.news', { title: 'A wanted man', clock: '09:08', light: 'overcast-glar
 ANCHOR: The man the internet calls Hotel Guy is now at the center of an investigation into a string of Tenderloin robberies.
 ANCHOR: Here he is leaving Reyes Market, minutes after the shooting, with the store's security recorder under his arm.
 ANCHOR: Here, on Hyde Street, holding what appears to be an envelope of cash. Here, at a waterfront warehouse, signaling with a car horn.
-ANCHOR: And here, at the wheel of an unmarked police vehicle during a high-speed chase in SoMa.
+ANCHOR: And here, at the wheel of a police vehicle during a high-speed chase in SoMa.
 ANCHOR: And last night, at a private reception, swinging at an off-duty officer before falling into a car. Sources say he was intoxicated.
 > Under Jake's famous post the comments have turned. Yesterday he was a legend. Today he is a punchline and a suspect.
 `);

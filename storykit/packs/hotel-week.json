@@ -3334,7 +3334,7 @@
   {
    "v": 1,
    "id": "doug-car",
-   "label": "Doug's unmarked sedan",
+   "label": "Doug's police car",
    "noun": "sedan",
    "family": "car4",
    "class": "sedan",
@@ -3407,7 +3407,7 @@
    "story": {
     "owner": "doug",
     "nickname": "the grey car",
-    "oneLine": "A plain grey sedan with a radio under the dash and two iced coffees in the cup holders."
+    "oneLine": "A marked police Interceptor with a radio under the dash and two iced coffees in the cup holders."
    },
    "plate": "7DGX 412"
   },
@@ -6024,7 +6024,7 @@
       {
        "type": "favor",
        "id": "block",
-       "label": "Drove Doug's unmarked car round the block",
+       "label": "Drove Doug's police car round the block",
        "verb": "drive",
        "filmedBy": "a woman walking a dog",
        "where": "Polk St",
@@ -10152,7 +10152,7 @@
          },
          "fov": 38,
          "say": "anchor",
-         "line": "And here, at the wheel of an unmarked police vehicle during a high-speed chase in SoMa."
+         "line": "And here, at the wheel of a police vehicle during a high-speed chase in SoMa."
         },
         {
          "cam": {

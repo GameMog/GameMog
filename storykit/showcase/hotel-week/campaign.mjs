@@ -60,7 +60,7 @@ export const FAVORS = [
   { id: 'recorder', unit: 'M02', verb: 'carry', label: "Carried the market's recorder out to Doug's car", place: 'reyes-market', filmedBy: 'a man across Ellis St' },
   { id: 'envelope', unit: 'M03', verb: 'hold', label: 'Held an envelope while Doug tied his shoe', place: 'hyde-st', filmedBy: 'a teenager across Hyde St' },
   { id: 'horn', unit: 'M03', verb: 'honk', label: 'Honked twice at the cold-storage side door', place: 'cold-storage', filmedBy: 'a dock worker on a forklift' },
-  { id: 'block', unit: 'M03', verb: 'drive', label: "Drove Doug's unmarked car round the block", place: 'polk-block', filmedBy: 'a woman walking a dog' },
+  { id: 'block', unit: 'M03', verb: 'drive', label: "Drove Doug's police car round the block", place: 'polk-block', filmedBy: 'a woman walking a dog' },
   { id: 'pursuit', unit: 'M04', verb: 'drive', label: "Drove Doug's car in a chase through SoMa", place: 'soma-building', filmedBy: 'a passenger on a bus' },
 ];
 // (the reception clip is not a favor: it is what sixty guests filmed at the glass house, M08)
