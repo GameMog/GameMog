@@ -54,110 +54,110 @@
 | 48 | `M02.s4.c4` | Victor | That's what I'm afraid of. |
 | 49 | `M02.s4.c5` | Jake | Stay with me. Tell me about the avocados. Which ones were the good ones? |
 | 50 | `M02.s4.c6` | Victor | The ones you dropped. |
-| 51 | `M02.s5.c1` | Doug | Okay. Everybody's okay. Ma'am, you're fine, he's fine, sit right there. Sir, put the tickets down, you won. |
-| 52 | `M02.s5.c2` | Doug | Victor. It's Doug. You're going to hate the ambulance food. |
-| 53 | `M02.s5.c3` | Doug | You the one who called it in? |
+| 51 | `M02.s5.c1` | Det. Doug | Okay. Everybody's okay. Ma'am, you're fine, he's fine, sit right there. Sir, put the tickets down, you won. |
+| 52 | `M02.s5.c2` | Det. Doug | Victor. It's me. You're going to hate the ambulance food. |
+| 53 | `M02.s5.c3` | Det. Doug | You the one who called it in? |
 | 54 | `M02.s5.c4` | Jake | Yes. I'm... yes. |
-| 55 | `M02.s5.c5` | Doug | You did good. Most people film it and leave. You stayed. What's your name? |
+| 55 | `M02.s5.c5` | Det. Doug | You did good. Most people film it and leave. You stayed. What's your name? |
 | 56 | `M02.s5.c6` | Jake | Jake. |
-| 57 | `M02.s5.c7` | Doug | Doug. Hold on. I know that face. You're the hotel guy. My nephew sent me your post. |
-| 58 | `M02.s5.c8` | Doug | Okay. Breathe out slower than you breathe in, Jake. There you go. Now tell me what you saw. |
+| 57 | `M02.s5.c7` | Det. Doug | Detective Doug. Hold on. I know that face. You're the hotel guy. My nephew sent me your post. |
+| 58 | `M02.s5.c8` | Det. Doug | Okay. Breathe out slower than you breathe in, Jake. There you go. Now tell me what you saw. |
 | 59 | `M02.s5.c9` | Jake | I saw his face. One of them. I got some of it on my phone. |
-| 60 | `M02.s5.c10` | Doug | Show me. |
+| 60 | `M02.s5.c10` | Det. Doug | Show me. |
 | 61 | `M02.s5.c11` | Jake | You got here fast. |
-| 62 | `M02.s6.c0` | Doug | I was in the neighborhood. I'm always in the neighborhood. |
-| 63 | `M02.s8.c1` | Doug | Do me a favor, Jake. That black box under the counter, the camera recorder. Carry it out to my car. I don't want it walking off. |
+| 62 | `M02.s6.c0` | Det. Doug | I was in the neighborhood. I'm always in the neighborhood. |
+| 63 | `M02.s8.c1` | Det. Doug | Do me a favor, Jake. That black box under the counter, the camera recorder. Carry it out to my car. I don't want it walking off. |
 | 64 | `M02.s8.c2` | Jake | The... this? It's still plugged in. |
-| 65 | `M02.s8.c3` | Doug | Pull it. It's not going to bleed. |
-| 66 | `M02.s11.c1` | Doug | Patrol has a guy four blocks from here who fits. If it's him and you say so, nobody else gets shot tonight. Ride with me. Ten minutes. |
+| 65 | `M02.s8.c3` | Det. Doug | Pull it. It's not going to bleed. |
+| 66 | `M02.s11.c1` | Det. Doug | Patrol has a guy four blocks from here who fits. If it's him and you say so, nobody else gets shot tonight. Ride with me. Ten minutes. |
 | 67 | `M02.s11.c2` | Jake | I have groceries. My wife is waiting on... |
-| 68 | `M02.s11.c3` | Doug | Broccoli. Peppers. Avocados. We'll get you home before those avocados go bad. |
+| 68 | `M02.s11.c3` | Det. Doug | Broccoli. Peppers. Avocados. We'll get you home before those avocados go bad. |
 | 69 | `M02.s11.c4` | Jake | Okay. Ten minutes. |
 | 70 | `M02.s11.c5` | Waymo | Your trip has ended. Thank you for riding. |
-| 71 | `M02.s14.c1` | Doug | We have a witness. |
+| 71 | `M02.s14.c1` | Det. Doug | We have a witness. |
 | 72 | `M02.s14.c2` | Mercer | Doug, I didn't, he grabbed my... |
-| 73 | `M02.s14.c3` | Doug | Not on the phone, Ray. Sit there. Don't move the car. |
+| 73 | `M02.s14.c3` | Det. Doug | Not on the phone, Ray. Sit there. Don't move the car. |
 | 74 | `M02.s20.c1` | Dana | Why is there a cop parked in front of our house? |
 | 75 | `M02.s20.c2` | Jake | There was a robbery at the market. I'm fine. I'm a witness. |
-| 76 | `M02.s20.c3` | Doug | Evening, ma'am. Your husband's a hero. Kept a man alive with a dish towel. |
+| 76 | `M02.s20.c3` | Det. Doug | Evening, ma'am. Your husband's a hero. Kept a man alive with a dish towel. |
 | 77 | `M02.s20.c4` | Dana | He can't keep a houseplant alive. |
-| 78 | `M02.s20.c5` | Doug | I like her. |
+| 78 | `M02.s20.c5` | Det. Doug | I like her. |
 | 79 | `M02.s20.c6` | Dana | Leave it to the police. |
 | 80 | `M02.s20.c7` | Jake | I am. That's the police. |
 | 81 | `M02.s20.c8` | Dana | That's one of them. |
 | 82 | `M02.s20.c9` | Dana | Is that blood on your sleeve? |
 | 83 | `M02.s20.c10` | Jake | It's his. He's alive. He told me which avocados. |
 | 84 | `M02.s20.c11` | Dana | Go back to your hotel, Jake. Play your game. Please. |
-| 85 | `M02.s21.c0` | Doug | I'll need a statement. Ten minutes at the station, then I'll run you back to your hotel. |
+| 85 | `M02.s21.c0` | Det. Doug | I'll need a statement. Ten minutes at the station, then I'll run you back to your hotel. |
 | 86 | `M02.s21.c1` | Jake | Your ten minutes keep turning into an hour. |
-| 87 | `M02.s21.c2` | Doug | City time. You'll get used to it. |
-| 88 | `M02.s26.c1` | Doug | That's good. That's plenty. Sign here. |
+| 87 | `M02.s21.c2` | Det. Doug | City time. You'll get used to it. |
+| 88 | `M02.s26.c1` | Det. Doug | That's good. That's plenty. Sign here. |
 | 89 | `M02.s26.c2` | Jake | That's four lines. |
-| 90 | `M02.s26.c3` | Doug | The good ones always are. |
-| 91 | `N1.s2.c1` | Doug | A week in a hotel in your own city. For a game. |
+| 90 | `M02.s26.c3` | Det. Doug | The good ones always are. |
+| 91 | `N1.s2.c1` | Det. Doug | A week in a hotel in your own city. For a game. |
 | 92 | `N1.s2.c2` | Jake | It's a big game. |
-| 93 | `N1.s2.c3` | Doug | What floor they got you on? |
+| 93 | `N1.s2.c3` | Det. Doug | What floor they got you on? |
 | 94 | `N1.s2.c4` | Jake | Fourteen. |
-| 95 | `N1.s2.c5` | Doug | Sleep tight, Hotel Guy. I'll call you when we have him. |
-| 96 | `M03.s3.c1` | Doug | Vietnamese iced coffee, from Larkin Street. Best thing in the Tenderloin that's legal. They picked somebody up overnight. I need your eyes. |
+| 95 | `N1.s2.c5` | Det. Doug | Sleep tight, Hotel Guy. I'll call you when we have him. |
+| 96 | `M03.s3.c1` | Det. Doug | Vietnamese iced coffee, from Larkin Street. Best thing in the Tenderloin that's legal. They picked somebody up overnight. I need your eyes. |
 | 97 | `M03.s3.c2` | Jake | You actually brought coffee. |
-| 98 | `M03.s3.c3` | Doug | I said I would. You weren't going to come to the station. Nobody comes to the station. Get in, it's melting. |
-| 99 | `M03.s6.c1` | Hoang | Officer Doug. And a friend. Sit, sit. |
-| 100 | `M03.s6.c2` | Doug | This is Jake. He's famous. |
+| 98 | `M03.s3.c3` | Det. Doug | I said I would. You weren't going to come to the station. Nobody comes to the station. Get in, it's melting. |
+| 99 | `M03.s6.c1` | Hoang | Detective Doug. And a friend. Sit, sit. |
+| 100 | `M03.s6.c2` | Det. Doug | This is Jake. He's famous. |
 | 101 | `M03.s6.c3` | Hoang | Famous for what? |
 | 102 | `M03.s6.c4` | Jake | Staying in a hotel. |
 | 103 | `M03.s6.c5` | Hoang | Hm. In America that's enough. |
-| 104 | `M03.s6.c6` | Doug | Every time. Twenty-two years, he's never let me pay. |
+| 104 | `M03.s6.c6` | Det. Doug | Every time. Twenty-two years, he's never let me pay. |
 | 105 | `M03.s6.c7` | Hoang | Never. Never. |
-| 106 | `M03.s9` | Doug | Hold that a second. |
+| 106 | `M03.s9` | Det. Doug | Hold that a second. |
 | 107 | `M03.s11` | Jake | What's in it? |
-| 108 | `M03.s12` | Doug | Paperwork. You want to read it, go ahead. You'll fall asleep standing up. |
-| 109 | `M03.s14` | Doug | Wait in the car. Anybody comes out that side door, tap the horn twice. |
-| 110 | `M03.s16` | Doug | Perfect. That's perfect. |
+| 108 | `M03.s12` | Det. Doug | Paperwork. You want to read it, go ahead. You'll fall asleep standing up. |
+| 109 | `M03.s14` | Det. Doug | Wait in the car. Anybody comes out that side door, tap the horn twice. |
+| 110 | `M03.s16` | Det. Doug | Perfect. That's perfect. |
 | 111 | `M03.s17` | Jake | What did I just do? |
-| 112 | `M03.s18` | Doug | You honked. Very well. |
-| 113 | `M03.s20` | Doug | Scoot over. Pull it around the block for me. Relax, you're with me. |
-| 114 | `M03.s22` | Doug | Look at you. Ten and two. You play driving games? |
+| 112 | `M03.s18` | Det. Doug | You honked. Very well. |
+| 113 | `M03.s20` | Det. Doug | Scoot over. Pull it around the block for me. Relax, you're with me. |
+| 114 | `M03.s22` | Det. Doug | Look at you. Ten and two. You play driving games? |
 | 115 | `M03.s23` | Jake | I play everything. |
-| 116 | `M03.s24` | Doug | It shows. |
-| 117 | `M03.s31.c1` | Doug | Take your time. That him? |
-| 118 | `M03.s32.p` | Doug | That him? |
-| 119 | `M03.s36.c0` | Doug | You saw the man for four seconds, with a gun in the room. |
+| 116 | `M03.s24` | Det. Doug | It shows. |
+| 117 | `M03.s31.c1` | Det. Doug | Take your time. That him? |
+| 118 | `M03.s32.p` | Det. Doug | That him? |
+| 119 | `M03.s36.c0` | Det. Doug | You saw the man for four seconds, with a gun in the room. |
 | 120 | `M03.s36.c1` | Jake | I saw him fine. This kid is half his size. |
-| 121 | `M03.s36.c2` | Doug | Stress does funny things to memory, Jake. Look again. |
+| 121 | `M03.s36.c2` | Det. Doug | Stress does funny things to memory, Jake. Look again. |
 | 122 | `M03.s36.c3` | Jake | I can look all day. It's not him. |
-| 123 | `M03.s36.c4` | Doug | You're sure. You'd say it under oath, in front of his mother. |
+| 123 | `M03.s36.c4` | Det. Doug | You're sure. You'd say it under oath, in front of his mother. |
 | 124 | `M03.s36.c5` | Jake | I'd say it in front of yours. |
-| 125 | `M03.s36.c6` | Doug | Cut him loose. |
+| 125 | `M03.s36.c6` | Det. Doug | Cut him loose. |
 | 126 | `M03.s36.c7` | Jake | So where's the real one? |
-| 127 | `M03.s36.c8` | Doug | That's why you're still useful. |
-| 128 | `M04.s1.c1` | Doug | You eat lunch? I want you to meet a friend of the city. |
-| 129 | `M04.s1.c2` | Price | Ockams. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month. |
+| 127 | `M03.s36.c8` | Det. Doug | That's why you're still useful. |
+| 128 | `M04.s1.c1` | Det. Doug | You eat lunch? I want you to meet a friend of the city. |
+| 129 | `M04.s1.c2` | Price | Mega Corp. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month. |
 | 130 | `M04.s1.c3` | Jake | Keep it. I stole it from someone smarter. |
 | 131 | `M04.s1.c4` | Price | That's this city in one sentence. The famous Hotel Guy, at my table. Where did you find him? |
-| 132 | `M04.s1.c5` | Doug | Produce aisle. |
+| 132 | `M04.s1.c5` | Det. Doug | Produce aisle. |
 | 133 | `M04.s1.c6` | Price | People want to feel safe walking to their car. That's all. That's the whole platform. And if a few of us have to pay for that feeling up front... |
-| 134 | `M04.s1.c7` | Doug | Somebody always pays up front, Nolan. |
+| 134 | `M04.s1.c7` | Det. Doug | Somebody always pays up front, Nolan. |
 | 135 | `M04.s1.c8` | Price | To the people up front. |
 | 136 | `M04.s1.c9` | Price | Terrible, what happened to that grocer. Did he say anything to you, before the ambulance? |
 | 137 | `M04.s1.c10` | Jake | Something about records. That they came back for the records. |
-| 138 | `M04.s1.c11` | Doug | The man was in shock. Last week a guy with a gunshot told me he was the mayor. Nolan, tell him about the bridge lights. |
+| 138 | `M04.s1.c11` | Det. Doug | The man was in shock. Last week a guy with a gunshot told me he was the mayor. Nolan, tell him about the bridge lights. |
 | 139 | `M04.s2.c0` | Price | The bridge lights. Twenty-five thousand of them, and every one of them dark at midnight, because somebody upstairs thinks midnight is when people stop looking. I'm going to change that. |
 | 140 | `M04.s2.c1` | Jake | You're going to keep the bridge on all night? |
 | 141 | `M04.s2.c2` | Price | I'm going to keep everything on all night. That's what a safer city is, Jake. Nobody ever has to be in the dark. Unless... |
-| 142 | `M04.s6.c1` | Doug | You drive, I'll talk. Stay on the white van. Don't hit anybody who votes. |
+| 142 | `M04.s6.c1` | Det. Doug | You drive, I'll talk. Stay on the white van. Don't hit anybody who votes. |
 | 143 | `M04.s6.c2` | Jake | I'm not allowed to... |
-| 144 | `M04.s6.c3` | Doug | You're allowed. I just allowed it. Go. |
-| 145 | `M04.s8.d0` | Doug | Easy. Easy on the brakes, he's not going anywhere, it's Folsom, it's all lights. |
-| 146 | `M04.s8.d1` | Doug | He's going right. He's going right, watch him! |
-| 147 | `M04.s8.d2` | Doug | Left, left, left... there he is! Thirteen years of video games, ladies and gentlemen! |
+| 144 | `M04.s6.c3` | Det. Doug | You're allowed. I just allowed it. Go. |
+| 145 | `M04.s8.d0` | Det. Doug | Easy. Easy on the brakes, he's not going anywhere, it's Folsom, it's all lights. |
+| 146 | `M04.s8.d1` | Det. Doug | He's going right. He's going right, watch him! |
+| 147 | `M04.s8.d2` | Det. Doug | Left, left, left... there he is! Thirteen years of video games, ladies and gentlemen! |
 | 148 | `M04.s8.d3` | Jake | I'm going to be sick. |
-| 149 | `M04.s8.d4` | Doug | Be sick after. Stay on him. |
-| 150 | `M04.s8.d5` | Doug | Look at that. Look at you. You're smiling. Don't tell your wife. |
+| 149 | `M04.s8.d4` | Det. Doug | Be sick after. Stay on him. |
+| 150 | `M04.s8.d5` | Det. Doug | Look at that. Look at you. You're smiling. Don't tell your wife. |
 | 151 | `M04.s11.c1` | Jake | Aren't you supposed to log that? |
-| 152 | `M04.s11.c2` | Doug | You want the paperwork to look perfect, or you want the city to work? |
-| 153 | `M04.s11.c3` | Doug | Come on. I'll buy you a coffee. You earned it. |
-| 154 | `M05.s2` | Doug | Rise and shine, Hotel Guy. Big day at City Hall. Wear a jacket. |
+| 152 | `M04.s11.c2` | Det. Doug | You want the paperwork to look perfect, or you want the city to work? |
+| 153 | `M04.s11.c3` | Det. Doug | Come on. I'll buy you a coffee. You earned it. |
+| 154 | `M05.s2` | Det. Doug | Rise and shine, Hotel Guy. Big day at City Hall. Wear a jacket. |
 | 155 | `M05.s3` | Jake | I don't own a jacket. I own a hoodie that's been to a board meeting. |
 | 156 | `M05.s6.c1` | Victor | You're the avocado man. |
 | 157 | `M05.s6.c2` | Jake | I'm the avocado man. |
@@ -173,19 +173,19 @@
 | 167 | `M05.s7.c0` | Jake | Do you trust the police? |
 | 168 | `M05.s7.c1` | Victor | Some of them. |
 | 169 | `M05.s7.c2` | Jake | The officer who came after. Doug. He seemed... |
-| 170 | `M05.s8.l0` | Doug | How's our grocer? |
+| 170 | `M05.s8.l0` | Det. Doug | How's our grocer? |
 | 171 | `M05.s8.l1` | Jake | How do you know where I am? |
-| 172 | `M05.s8.l2` | Doug | It's my job to know where my witness is. Come to City Hall. I want you to see how the sausage gets its permit. |
+| 172 | `M05.s8.l2` | Det. Doug | It's my job to know where my witness is. Come to City Hall. I want you to see how the sausage gets its permit. |
 | 173 | `M05.s8.l3` | Jake | Is that an invitation? |
-| 174 | `M05.s8.l4` | Doug | It's a jacket occasion, Jake. Did you find a jacket? |
+| 174 | `M05.s8.l4` | Det. Doug | It's a jacket occasion, Jake. Did you find a jacket? |
 | 175 | `M05.s11.c1` | The Chair | The committee will hear public comment. Two minutes each, please, and I will hold you to it. |
 | 176 | `M05.s11.c2` | Rosa | I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things. |
 | 177 | `M05.s11.c3` | Brandt | If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company. |
 | 178 | `M05.s11.c4` | The Chair | Mr. Price. Two minutes. And Supervisor Lam asks me to remind you the number is forty million a year. |
 | 179 | `M05.s11.c5` | Price | Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy. |
-| 180 | `M05.s11.c6` | Price | And none of this happens without the men and women who do the work. Officer Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market. |
+| 180 | `M05.s11.c6` | Price | And none of this happens without the men and women who do the work. Detective Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market. |
 | 181 | `M05.s14.c1` | Park | Elena Park. I investigate things the department would rather I didn't. You were at Reyes Market. |
-| 182 | `M05.s14.c2` | Jake | I already gave a statement. To Officer Doug. |
+| 182 | `M05.s14.c2` | Jake | I already gave a statement. To Detective Doug. |
 | 183 | `M05.s14.c3` | Park | I've read it. It's four lines long. If you remember a fifth, call me directly. |
 | 184 | `M05.s14.c4` | Jake | Is this the part where you tell me to be careful? |
 | 185 | `M05.s14.c5` | Park | No. Everybody tells you that. It doesn't work. |
@@ -222,7 +222,7 @@
 | 216 | `M06.s6.c8` | Dana | Because you lose things. Send it. |
 | 217 | `M06.s6.c9` | Jake | I've seen him. City Hall. Today. He was standing behind Doug. |
 | 218 | `M06.s6.c10` | Dana | You call the inspector. Not him. Her. |
-| 219 | `M06.s7.vm` | Doug | Jake. It's Doug. Call me back. |
+| 219 | `M06.s7.vm` | Det. Doug | Jake. It's Doug. Call me back. |
 | 220 | `M07.s3.c1` | Park | That's a good identification. It isn't a case. |
 | 221 | `M07.s3.c2` | Jake | I watched him shoot a man. |
 | 222 | `M07.s3.c3` | Park | And his lawyer will say you watched for four seconds, over a produce bin. I need it to stand next to something that can't be cross-examined. |
@@ -236,43 +236,43 @@
 | 230 | `M07.s3.c11` | Park | I don't eat on duty. |
 | 231 | `M07.s4.c0` | Jake | Are you on duty? |
 | 232 | `M07.s4.c1` | Park | Not officially. That's why I'm so careful. |
-| 233 | `M07.s9.c1` | Doug | One last ride. |
+| 233 | `M07.s9.c1` | Det. Doug | One last ride. |
 | 234 | `M07.s9.c2` | Jake | I'm done riding, Doug. |
-| 235 | `M07.s9.c3` | Doug | Mercer's in trouble. The young guy you saw at City Hall. He's about to do something stupid, and you have the wrong idea about him, about Reyes, about all of it. |
-| 236 | `M07.s9.c4` | Doug | One night and I clear it up. I had a unit drive past your house, by the way. Twice. Dana's car was in the driveway. You're welcome. |
-| 237 | `M07.s9.c5` | Doug | I stood in line twenty minutes for that. |
-| 238 | `M08.s1.c1` | Doug | Everyone, this is Jake. Technology entrepreneur. He wants to understand public safety. |
+| 235 | `M07.s9.c3` | Det. Doug | Mercer's in trouble. The young guy you saw at City Hall. He's about to do something stupid, and you have the wrong idea about him, about Reyes, about all of it. |
+| 236 | `M07.s9.c4` | Det. Doug | One night and I clear it up. I had a unit drive past your house, by the way. Twice. Dana's car was in the driveway. You're welcome. |
+| 237 | `M07.s9.c5` | Det. Doug | I stood in line twenty minutes for that. |
+| 238 | `M08.s1.c1` | Det. Doug | Everyone, this is Jake. Technology entrepreneur. He wants to understand public safety. |
 | 239 | `M08.s1.c2` | Jake | I really just want to understand the canapes. |
 | 240 | `M08.s1.c3` | Price | Jake. You came. Doug said you might be... reluctant. |
 | 241 | `M08.s1.c4` | Jake | Doug says a lot of things. |
 | 242 | `M08.s1.c5` | Price | He does. And most of them come true. |
 | 243 | `M08.s1.c6` | Jake | Is it hot in here? It's hot in here. Is the floor... is the floor supposed to do that? |
 | 244 | `M08.s4.c1` | Mercer | He looked right at me, Doug. The hotel guy. At City Hall he looked right at me. |
-| 245 | `M08.s4.c2` | Doug | He looked at four hundred people. It's being managed. |
+| 245 | `M08.s4.c2` | Det. Doug | He looked at four hundred people. It's being managed. |
 | 246 | `M08.s4.c3` | Mercer | I shot a grocer! |
 | 247 | `M08.s4.c4` | Price | Keep your voice down. I paid for a conversation with that old man. A conversation. |
 | 248 | `M08.s4.c5` | Price | I got a shooting on the evening news the same week as my contract. |
-| 249 | `M08.s4.c6` | Doug | And I got there in ninety seconds, and I've had the only witness in my passenger seat for four days. Nolan. Ray. It's being managed. |
+| 249 | `M08.s4.c6` | Det. Doug | And I got there in ninety seconds, and I've had the only witness in my passenger seat for four days. Nolan. Ray. It's being managed. |
 | 250 | `M08.s4.c7` | Price | Then manage it before the signing. After that I don't know either of you. |
 | 251 | `M08.s6.c1` | Mercer | You're him. Why are you looking at me like that? |
 | 252 | `M08.s6.c2` | Jake | I'm not. There's two of you. |
 | 253 | `M08.s6.c3` | Mercer | What did you hear? |
 | 254 | `M08.s6.c4` | Mercer | It wasn't supposed to... you don't know what he's like. Just tell me what you heard. Just tell me! |
 | 255 | `N4.s2.c1` | Ocampo | Mr. Fourteen-twelve? How long... |
-| 256 | `N4.s3.c1` | Doug | There he is. Easy. Easy, Hotel Guy. I got you. |
+| 256 | `N4.s3.c1` | Det. Doug | There he is. Easy. Easy, Hotel Guy. I got you. |
 | 257 | `N4.s3.c2` | Jake | You... the coffee... |
-| 258 | `N4.s3.c3` | Doug | You had a big night. Let's get you horizontal. |
+| 258 | `N4.s3.c3` | Det. Doug | You had a big night. Let's get you horizontal. |
 | 259 | `M09.s4.c1` | News anchor | The man the internet calls Hotel Guy is now at the center of an investigation into a string of Tenderloin robberies. |
 | 260 | `M09.s4.c2` | News anchor | Here he is leaving Reyes Market, minutes after the shooting, with the store's security recorder under his arm. |
 | 261 | `M09.s4.c3` | News anchor | Here, on Hyde Street, holding what appears to be an envelope of cash. Here, at a waterfront warehouse, signaling with a car horn. |
 | 262 | `M09.s4.c4` | News anchor | And here, at the wheel of a police vehicle during a high-speed chase in SoMa. |
 | 263 | `M09.s4.c5` | News anchor | And last night, at a private reception, swinging at an off-duty officer before falling into a car. Sources say he was intoxicated. |
-| 264 | `M09.s6.l0` | Doug | How's the head? |
+| 264 | `M09.s6.l0` | Det. Doug | How's the head? |
 | 265 | `M09.s6.l1` | Jake | You drugged me. |
-| 266 | `M09.s6.l2` | Doug | You had a coffee and three champagnes at a party where sixty people watched you fall into a caterer. I told you how it would look. Now it looks. |
+| 266 | `M09.s6.l2` | Det. Doug | You had a coffee and three champagnes at a party where sixty people watched you fall into a caterer. I told you how it would look. Now it looks. |
 | 267 | `M09.s6.l3` | Jake | Are you threatening me? |
-| 268 | `M09.s6.l4` | Doug | I'm the only one in this city who isn't. You're famous, Jake. That's why you're still breathing. |
-| 269 | `M09.s6.l5` | Doug | It's also why nobody will believe a word you say. Stay close to me and I walk you through it. |
+| 268 | `M09.s6.l4` | Det. Doug | I'm the only one in this city who isn't. You're famous, Jake. That's why you're still breathing. |
+| 269 | `M09.s6.l5` | Det. Doug | It's also why nobody will believe a word you say. Stay close to me and I walk you through it. |
 | 270 | `M09.s7.l0` | Park | Don't take anything, not even an aspirin. There's a clinic on Post Street and I've called ahead. I want your blood drawn and logged within the hour, with a time on it. |
 | 271 | `M09.s7.l1` | Jake | It'll show I was high. |
 | 272 | `M09.s7.l2` | Park | It'll show what he gave you and roughly when. A hotel camera has you sober at five o'clock and in his car at five-oh-two. Let the numbers talk. |
@@ -329,29 +329,29 @@
 | 323 | `M10.s14.c2` | Jake | Where's Victor? |
 | 324 | `M10.s14.c3` | Mercer | Cold storage. Price's place on the... |
 | 325 | `M10.s14.c4` | Mercer | Get down. Get down! |
-| 326 | `M10.s19.c0` | Doug | Ray. Ray. Look at me. Who did you call? |
+| 326 | `M10.s19.c0` | Det. Doug | Ray. Ray. Look at me. Who did you call? |
 | 327 | `M10.s19.c1` | Mercer | Nobody. |
-| 328 | `M10.s19.c2` | Doug | You called the hotel guy. Mateo tells me you've been making calls, and there's a robot car sitting over there with its hazards on. What's in your hand? |
+| 328 | `M10.s19.c2` | Det. Doug | You called the hotel guy. Mateo tells me you've been making calls, and there's a robot car sitting over there with its hazards on. What's in your hand? |
 | 329 | `M10.s19.c3` | Mercer | Insurance. |
-| 330 | `M10.s19.c4` | Doug | Against me? I've been cleaning up your mess all week. |
+| 330 | `M10.s19.c4` | Det. Doug | Against me? I've been cleaning up your mess all week. |
 | 331 | `M10.s19.c5` | Mercer | You said nobody gets hurt! |
-| 332 | `M10.s19.c6` | Doug | And you shot a grocer. So here we are. You want something, Ray. Say it. Make an arrangement with me. |
+| 332 | `M10.s19.c6` | Det. Doug | And you shot a grocer. So here we are. You want something, Ray. Say it. Make an arrangement with me. |
 | 333 | `M10.s19.c7` | Mercer | I want out. I want... |
-| 334 | `M10.s19.c8` | Doug | He drew. Mateo. You saw him draw. |
-| 335 | `M10.s19.c9` | Doug | Say it back to me. |
+| 334 | `M10.s19.c8` | Det. Doug | He drew. Mateo. You saw him draw. |
+| 335 | `M10.s19.c9` | Det. Doug | Say it back to me. |
 | 336 | `M10.s19.c10` | Ruiz | He drew. |
-| 337 | `M10.s19.c11` | Doug | Good man. Now go find our friend. He's behind something. |
+| 337 | `M10.s19.c11` | Det. Doug | Good man. Now go find our friend. He's behind something. |
 | 338 | `M10.s20.c0` | Ruiz | Nothing here. |
-| 339 | `M10.s20.c1` | Doug | What are you looking at? |
+| 339 | `M10.s20.c1` | Det. Doug | What are you looking at? |
 | 340 | `N5.s1.c1` | News anchor | Police are asking the public's help in locating this man, known online as Hotel Guy, in connection with tonight's shooting of an officer. |
-| 341 | `M11.s2.l0` | Doug | Here's the arrangement. Ray Mercer shot your grocer, acting alone. Last night he drew on me and I put him down. |
-| 342 | `M11.s2.l1` | Doug | You were there. You saw him draw, and with his last breath he said he was sorry about the old man. |
-| 343 | `M11.s2.l2` | Doug | You sign that and you're my hero witness again. The photos go away. The blood test gets lost. |
+| 341 | `M11.s2.l0` | Det. Doug | Here's the arrangement. Ray Mercer shot your grocer, acting alone. Last night he drew on me and I put him down. |
+| 342 | `M11.s2.l1` | Det. Doug | You were there. You saw him draw, and with his last breath he said he was sorry about the old man. |
+| 343 | `M11.s2.l2` | Det. Doug | You sign that and you're my hero witness again. The photos go away. The blood test gets lost. |
 | 344 | `M11.s2.l3` | Jake | And Victor? |
-| 345 | `M11.s2.l4` | Doug | Turns up tomorrow, confused and alive. And you, Hotel Guy, go back to your nice room. |
-| 346 | `M11.s2.l5` | Doug | A day and a half from now your game comes out, and you play it. That's the week you paid for. I'm giving it back. |
+| 345 | `M11.s2.l4` | Det. Doug | Turns up tomorrow, confused and alive. And you, Hotel Guy, go back to your nice room. |
+| 346 | `M11.s2.l5` | Det. Doug | A day and a half from now your game comes out, and you play it. That's the week you paid for. I'm giving it back. |
 | 347 | `M11.s2.l6` | Jake | And if I don't sign? |
-| 348 | `M11.s2.l7` | Doug | Then you're a man with drugs in his blood who was at two shootings in five days. Six o'clock. Bring a pen. |
+| 348 | `M11.s2.l7` | Det. Doug | Then you're a man with drugs in his blood who was at two shootings in five days. Six o'clock. Bring a pen. |
 | 349 | `M11.s2.l8` | Jake | Okay. I'll bring a pen. |
 | 350 | `M11.s5.c1` | Park | He's old school. He'll take your phone. He won't think about your wrist. |
 | 351 | `M11.s5.c2` | Jake | What if he does? |
@@ -359,8 +359,8 @@
 | 353 | `M11.s5.c4` | Jake | I'm going to argue with him. |
 | 354 | `M11.s5.c5` | Park | I know. Try to argue slowly. |
 | 355 | `M11.s9.c1` | Kessler | Hands where he can see them, Hotel Guy. |
-| 356 | `M11.s12.c1` | Doug | This is Jake. He's nobody. A drunk with no people. He wandered in here tonight and tried to rob you. |
-| 357 | `M11.s12.c2` | Doug | You should've gone back to your hotel. |
+| 356 | `M11.s12.c1` | Det. Doug | This is Jake. He's nobody. A drunk with no people. He wandered in here tonight and tried to rob you. |
+| 357 | `M11.s12.c2` | Det. Doug | You should've gone back to your hotel. |
 | 358 | `M11.s14.c1` | Junie | Hold up. Hold up. Auntie, look at his face. |
 | 359 | `M11.s14.c2` | Auntie | I've seen his face. I'm trying to forget it. |
 | 360 | `M11.s14.c3` | Junie | No, look. That's him. That's Hotel Guy. "Thirteen years. Do not disturb." That's the dude from the internet! |
@@ -411,12 +411,12 @@
 | 405 | `N6.s1.l0` | Park | Every unit in the city thinks Hotel Guy ran. Nobody goes back to the hotel on the news. So that's where you're sleeping. |
 | 406 | `M13.s2.c1` | News anchor | Nolan Price says tonight's contract signing will go ahead as planned, at eight p.m., and that any misconduct was the work of isolated individuals. |
 | 407 | `M13.s3.c1` | Price | I need the book, Doug. Tonight, before I pick up that pen. |
-| 408 | `M13.s3.c2` | Doug | The book is the only reason you still return my calls. |
+| 408 | `M13.s3.c2` | Det. Doug | The book is the only reason you still return my calls. |
 | 409 | `M13.s3.c3` | Price | I can't protect you. |
-| 410 | `M13.s3.c4` | Doug | You never could. You just paid like you could. |
+| 410 | `M13.s3.c4` | Det. Doug | You never could. You just paid like you could. |
 | 411 | `M13.s3.c5` | Price | Doug, if this comes back to me, then you and I are going to... |
 | 412 | `M13.s5.c1` | Hoang | Eleven fifty. |
-| 413 | `M13.s5.c2` | Doug | Keep it. |
+| 413 | `M13.s5.c2` | Det. Doug | Keep it. |
 | 414 | `M13.s5.c3` | Hoang | No. Your change. |
 | 415 | `M13.s8.c1` | Dana | You know what's in public filings? Everything. Nobody reads them because they're boring. I'm pregnant and I can't drink. I read them. |
 | 416 | `M13.s8.c2` | Dana | Price owns four buildings on the waterfront. One is refrigerated. It has a loading dock with a side door. |
@@ -461,22 +461,22 @@
 | 455 | `M13.s28.c1` | Jake | It's a whole thing with me. Ask the news. |
 | 456 | `M13.s33.c1` | Ruiz | I got him. Sir, I got him. |
 | 457 | `M13.s33.c2` | Victor | You keep it. You're good at carrying. |
-| 458 | `M13.s33.c3` | Doug | Hotel Guy. |
+| 458 | `M13.s33.c3` | Det. Doug | Hotel Guy. |
 | 459 | `M13.s33.c4` | Ruiz | Sir! Where are you going? |
 | 460 | `M13.s33.c5` | Jake | Get him warm, Mateo! |
-| 461 | `M13.s42.c1` | Doug | Give me the book, Jake. |
+| 461 | `M13.s42.c1` | Det. Doug | Give me the book, Jake. |
 | 462 | `M13.s42.c2` | Jake | Okay. No. |
-| 463 | `M13.s42.c3` | Doug | Look at them. They'll throw a parade. Not one of them knows what it takes to keep a city from eating itself. |
+| 463 | `M13.s42.c3` | Det. Doug | Look at them. They'll throw a parade. Not one of them knows what it takes to keep a city from eating itself. |
 | 464 | `M13.s42.c4` | Jake | You didn't protect this city. You made it afraid of you. |
-| 465 | `M13.s42.c5` | Doug | It needed to be afraid of somebody! |
+| 465 | `M13.s42.c5` | Det. Doug | It needed to be afraid of somebody! |
 | 466 | `M13.s48.c0` | Jake | Breathe out slower than you breathe in, Doug. There you go. |
-| 467 | `M13.s48.c1` | Doug | Go ahead. It's what I'd do. |
+| 467 | `M13.s48.c1` | Det. Doug | Go ahead. It's what I'd do. |
 | 468 | `M13.s48.c2` | Jake | I know. |
-| 469 | `M13.s48.c3` | Doug | The car. |
+| 469 | `M13.s48.c3` | Det. Doug | The car. |
 | 470 | `M13.s48.c4` | Jake | You were right about it. It can't judge. |
-| 471 | `M13.s48.c5` | Doug | No. |
+| 471 | `M13.s48.c5` | Det. Doug | No. |
 | 472 | `M13.s48.c6` | Jake | It just remembers. |
-| 473 | `M13.s48.c7` | Doug | Was it worth it, Hotel Guy? |
+| 473 | `M13.s48.c7` | Det. Doug | Was it worth it, Hotel Guy? |
 | 474 | `M13.s48.c8` | Jake | Ask me in thirteen years. |
 | 475 | `M14.s1.c1` | Dana | Do you know what day it is? |
 | 476 | `M14.s1.c2` | Jake | It doesn't matter. I'm staying here. |
@@ -491,7 +491,7 @@
 | 485 | `M14.s5.c4` | Jake | I trusted somebody. |
 | 486 | `M14.s7.d0` | Victor | Avocado man. The store opens Saturday. You still owe me for the vegetables. I wrote it down. |
 | 487 | `OPEN.c3` | Hoang | Officer. Two, like always. On the house. |
-| 488 | `OPEN.c4` | Doug | Everything's on the house, Hoang. That's what a house is for. |
+| 488 | `OPEN.c4` | Det. Doug | Everything's on the house, Hoang. That's what a house is for. |
 | 489 | `OPEN.c6` | News anchor | And if your social feed this morning is one man and a door sign, you're not alone. The internet has named him Hotel Guy. |
 | 490 | `OPEN.c7` | News anchor | He's booked a hotel for a week to play a video game. Seven nights. Four million views, and counting. |
 | 491 | `OPEN.c8` | Jake | Four point one. |

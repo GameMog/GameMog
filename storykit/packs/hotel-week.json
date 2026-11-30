@@ -21,7 +21,7 @@
     "role": "his wife"
    },
    {
-    "name": "Officer Doug",
+    "name": "Det. Doug",
     "role": "a friend of the city"
    },
    {
@@ -224,7 +224,7 @@
     "card": {
      "who": "doug",
      "is": "antagonist",
-     "role": "Officer Doug. He is always in the neighborhood."
+     "role": "Det. Doug. He is always in the neighborhood."
     }
    },
    {
@@ -718,8 +718,8 @@
    "anchor": "cop",
    "sheet": {
     "id": "doug",
-    "name": "Doug",
-    "role": "Officer Doug, a veteran task-force officer who runs the city on arrangements",
+    "name": "Det. Doug",
+    "role": "Det. Doug, a veteran task-force detective who runs the city on arrangements",
     "logline": "Twenty-two years on the streets. Knows everyone, charms everyone, owns a few.",
     "identity": {
      "age": 48,
@@ -1839,7 +1839,7 @@
    "sheet": {
     "id": "priya",
     "name": "Priya",
-    "role": "Ockams' finance lead",
+    "role": "Mega Corp Inc.'s finance lead",
     "logline": "Talks with total authority, often on mute.",
     "identity": {
      "age": 37,
@@ -1975,7 +1975,7 @@
    "sheet": {
     "id": "marcus",
     "name": "Marcus",
-    "role": "Ockams' COO, a dad",
+    "role": "Mega Corp Inc.'s COO, a dad",
     "logline": "Runs the meeting; his kid runs his phone.",
     "identity": {
      "age": 45,
@@ -3601,7 +3601,7 @@
       {
        "type": "vcall",
        "id": "leadership",
-       "title": "Ockams · Leadership weekly",
+       "title": "Mega Corp Inc. · Leadership weekly",
        "layout": "grid",
        "end": "leave",
        "time": "day",
@@ -3616,14 +3616,14 @@
          "who": "priya",
          "office": "startup",
          "label": "Priya",
-         "sub": "Ockams · finance",
+         "sub": "Mega Corp Inc. · finance",
          "muted": true
         },
         {
          "who": "marcus",
          "office": "kitchen",
          "label": "Marcus",
-         "sub": "Ockams · operations"
+         "sub": "Mega Corp Inc. · operations"
         }
        ],
        "lines": [
@@ -4579,7 +4579,7 @@
          },
          "fov": 38,
          "say": "doug",
-         "line": "Victor. It's Doug. You're going to hate the ambulance food."
+         "line": "Victor. It's me. You're going to hate the ambulance food."
         },
         {
          "cam": {
@@ -4649,7 +4649,7 @@
          },
          "fov": 38,
          "say": "doug",
-         "line": "Doug. Hold on. I know that face. You're the hotel guy. My nephew sent me your post."
+         "line": "Detective Doug. Hold on. I know that face. You're the hotel guy. My nephew sent me your post."
         },
         {
          "cam": {
@@ -5055,7 +5055,7 @@
         },
         {
          "who": "jake",
-         "text": "Ockams. We make software that... honestly, you'd need a coffee."
+         "text": "Mega Corp. We make software that... honestly, you'd need a coffee."
         },
         {
          "who": "doug",
@@ -5825,7 +5825,7 @@
          },
          "fov": 38,
          "say": "hoang",
-         "line": "Officer Doug. And a friend. Sit, sit."
+         "line": "Detective Doug. And a friend. Sit, sit."
         },
         {
          "cam": {
@@ -6358,7 +6358,7 @@
          },
          "fov": 38,
          "say": "price",
-         "line": "Ockams. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month."
+         "line": "Mega Corp. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month."
         },
         {
          "cam": {
@@ -7592,7 +7592,7 @@
          },
          "fov": 38,
          "say": "price",
-         "line": "And none of this happens without the men and women who do the work. Officer Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market."
+         "line": "And none of this happens without the men and women who do the work. Detective Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market."
         }
        ]
       },
@@ -7690,7 +7690,7 @@
          },
          "fov": 38,
          "say": "jake",
-         "line": "I already gave a statement. To Officer Doug."
+         "line": "I already gave a statement. To Detective Doug."
         },
         {
          "cam": {

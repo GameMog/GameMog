@@ -207,7 +207,7 @@ const opening = {
     { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: 'player', fov: 48, dur: 5 },
     { set: 'coffee', cam: { rel: 'hoang', right: 1.6, up: 0.4, fwd: 2.4 }, look: { rel: 'hoang' }, fov: 42, dur: 4, say: 'hoang', line: OP[0].text },
     { set: 'coffee', cam: { rel: 'doug', right: 0.4, up: 0.05, fwd: 1.5 }, look: { rel: 'doug' }, fov: 36, dur: 6, say: 'doug', line: OP[1].text, how: OP[1].how,
-      card: { who: 'doug', is: 'antagonist', role: 'Officer Doug. He is always in the neighborhood.' } },
+      card: { who: 'doug', is: 'antagonist', role: 'Det. Doug. He is always in the neighborhood.' } },
     { set: 'room', cam: { rel: HERO, right: 1.8, up: 1.4, fwd: 2.2 }, look: { rel: HERO }, fov: 44, dur: 4 },
     { set: 'room', cam: { rel: HERO, right: 0.5, up: 0.4, fwd: 1.3 }, look: { rel: HERO }, fov: 36, dur: 8, say: 'anchor', line: OP[2].text },
     { set: 'room', cam: { rel: HERO, right: -0.4, up: 0.2, fwd: 1.4 }, look: { rel: HERO }, fov: 36, dur: 6, say: 'anchor', line: OP[3].text,
@@ -258,10 +258,10 @@ const mission = (id, o) => {
   mission('M01', { start: '@halcyon', stakes: 'Seven nights, one game, thirteen years of waiting. And an errand.', passLine: 'The robotaxi waits at the kerb with its hazards on.',
     steps: [
       countdown(u),
-      { type: 'vcall', id: 'leadership', title: 'Ockams · Leadership weekly', layout: 'grid', end: 'leave', time: 'day', people: [
+      { type: 'vcall', id: 'leadership', title: 'Mega Corp Inc. · Leadership weekly', layout: 'grid', end: 'leave', time: 'day', people: [
         { who: P, office: 'study', label: 'Jake', sub: 'Room 1412' },
-        { who: 'priya', office: 'startup', label: 'Priya', sub: 'Ockams · finance', muted: true },
-        { who: 'marcus', office: 'kitchen', label: 'Marcus', sub: 'Ockams · operations' }],
+        { who: 'priya', office: 'startup', label: 'Priya', sub: 'Mega Corp Inc. · finance', muted: true },
+        { who: 'marcus', office: 'kitchen', label: 'Marcus', sub: 'Mega Corp Inc. · operations' }],
         lines: lines('M01.call').map((l) => ({ who: l.who === HERO ? P : l.who, line: l.text, ...(l.how && l.how !== 'muted' ? { how: l.how } : {}), ...(l.muted ? { muted: true } : {}), ...(l.pre ? { pre: l.pre } : {}) }))
           .flatMap((l, i) => (i === 2 ? [l, { do: 'unmute', who: 'priya' }] : [l])) },
       clock('16:40', 'afternoon', 0),
@@ -727,7 +727,7 @@ const pack = clean({
     'GTA VI, PlayStation, Waymo and the Clift Royal Sonesta are named with permission. No GTA VI gameplay, footage or artwork is shown.',
     'The story and its events are fiction. San Francisco is real.',
   ], cast: [
-    { name: 'Jake', role: 'Hotel Guy' }, { name: 'Dana', role: 'his wife' }, { name: 'Officer Doug', role: 'a friend of the city' },
+    { name: 'Jake', role: 'Hotel Guy' }, { name: 'Dana', role: 'his wife' }, { name: 'Det. Doug', role: 'a friend of the city' },
     { name: 'Victor Reyes', role: 'Reyes Market' }, { name: 'Inspector Elena Park', role: 'investigator' }, { name: 'Officer Mateo Ruiz', role: 'a young officer' },
     { name: 'Ray Mercer', role: 'task force' }, { name: 'Nolan Price', role: 'a safer San Francisco' }, { name: 'Auntie', role: 'the body shop' },
     { name: 'Junie', role: 'a fan' }, { name: 'Sal', role: 'the body shop' }, { name: 'Mr. Hoang', role: 'the noodle counter' },

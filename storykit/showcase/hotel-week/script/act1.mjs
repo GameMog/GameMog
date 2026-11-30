@@ -22,7 +22,7 @@ JAKE/deadpan: Four point one.
 `);
 
 scene('M01.call', { title: 'Out of office', clock: '08:04', light: 'morning', where: 'room-1412', kind: 'vcall' }, `
-> Jake at the desk in yesterday's shirt and a fresh collar, the laptop angled so the unmade bed is out of frame. Six tiles: the Ockams leadership team, five offices and a kitchen.
+> Jake at the desk in yesterday's shirt and a fresh collar, the laptop angled so the unmade bed is out of frame. Six tiles: the Mega Corp Inc. leadership team, five offices and a kitchen.
 // He is already on holiday and pretending he isn't. They know. Everyone is fond of him and slightly jealous.
 MARCUS: Roadmap's locked. Launch is the fourteenth. And the money... Priya, you want to take the money?
 > Priya takes the money. Her mouth moves with complete authority. No sound.
@@ -157,16 +157,16 @@ VICTOR: The ones you dropped.
 `);
 
 scene('M02.doug', { title: 'Ninety seconds', clock: '18:05', light: 'golden', where: 'reyes-market', kind: 'street' }, `
-> Ninety seconds later the door opens and Officer Doug walks in. Plain clothes, badge on his belt, a big man who moves like a smaller one. He does not run. Running would frighten people.
+> Ninety seconds later the door opens and Detective Doug walks in. Plain clothes, badge on his belt, a big man who moves like a smaller one. He does not run. Running would frighten people.
 DOUG/warm: Okay. Everybody's okay. Ma'am, you're fine, he's fine, sit right there. Sir, put the tickets down, you won.
 > The room breathes out. Doug kneels by Victor without hurry, checks the towel, checks the eyes, speaks into his radio in a code nobody else in the room can follow.
-DOUG: Victor. It's Doug. You're going to hate the ambulance food.
+DOUG: Victor. It's me. You're going to hate the ambulance food.
 > Victor looks at Doug for a long moment and says nothing. Then Doug turns to Jake.
 DOUG*: You the one who called it in?
 JAKE*: Yes. I'm... yes.
 DOUG*: You did good. Most people film it and leave. You stayed. What's your name?
 JAKE*: Jake.
-DOUG*: Doug. (He looks again.) Hold on. I know that face. You're the hotel guy. My nephew sent me your post.
+DOUG*: Detective Doug. (He looks again.) Hold on. I know that face. You're the hotel guy. My nephew sent me your post.
 + Okay. Breathe out slower than you breathe in, Jake. There you go. Now tell me what you saw.
 JAKE*: I saw his face. One of them. I got some of it on my phone.
 DOUG*: Show me.
@@ -211,7 +211,7 @@ JAKE: What look?
 DOUG: The look of a man who's going to see that room every time he closes his eyes for a week. It passes. Mostly.
 @ 18:40
 DOUG: Where do you work, Jake? When you're not hiding from work.
-JAKE: Ockams. We make software that... honestly, you'd need a coffee.
+JAKE: Mega Corp. We make software that... honestly, you'd need a coffee.
 DOUG: Then I'll bring coffee. Where's the hotel, the big one on Geary?
 JAKE: Four ninety-five. Fourteenth floor.
 DOUG/warm: Fourteen. Nice. Good light up there. And the wife's at home. Where's home?
@@ -312,7 +312,7 @@ DOUG: He's got a passenger. Drink your coffee.
 
 scene('M03.noodle', { title: 'Like family', clock: '08:40', light: 'morning', where: 'noodle-counter', kind: 'street' }, `
 > Kim's, a noodle counter on Hyde Street, named for Mr. Hoang's late wife: eight stools, a steam window, a calendar from a bank that no longer exists. Breakfast pho. The owner, Mr. Hoang, comes round the counter to take Doug's hand in both of his.
-HOANG: Officer Doug. And a friend. Sit, sit.
+HOANG: Detective Doug. And a friend. Sit, sit.
 DOUG: This is Jake. He's famous.
 HOANG: Famous for what?
 JAKE: Staying in a hotel.
@@ -369,7 +369,7 @@ DOUG*: That's why you're still useful.
 scene('M04.lunch', { title: 'A friend of the city', clock: '13:00', light: 'noon', where: 'fidi-restaurant', kind: 'street' }, `
 DOUG*: You eat lunch? I want you to meet a friend of the city.
 > A waterfront restaurant in the Financial District: white tablecloths, the Bay Bridge out the window like a sentence that won't end, a sea lion barking somewhere below. Nolan Price is already at the table: navy suit, no tie, the tan of a man who sails on weekdays. He stands to shake hands. He already knows who Jake is.
-PRICE*: Ockams. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month.
+PRICE*: Mega Corp. I read your last shareholder letter. You wrote that trust is infrastructure. I've been stealing that line for a month.
 JAKE*: Keep it. I stole it from someone smarter.
 PRICE*: That's this city in one sentence. (to Doug) The famous Hotel Guy, at my table. Where did you find him?
 DOUG*: Produce aisle.

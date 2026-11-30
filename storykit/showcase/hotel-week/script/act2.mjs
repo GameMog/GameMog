@@ -53,7 +53,7 @@ ADVOCATE: If you are buying safety from a private company, you need to know who 
 CHAIR: Mr. Price. Two minutes. And Supervisor Lam asks me to remind you the number is forty million a year.
 PRICE: Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy.
 > A polished speech about restoring confidence. The room is split down the middle and he talks to both halves. Then he turns and opens a hand toward the officers by the wall.
-PRICE: And none of this happens without the men and women who do the work. Officer Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market.
+PRICE: And none of this happens without the men and women who do the work. Detective Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market.
 > The room applauds. Doug lifts a hand an inch off his knee, modest, a man who would rather be anywhere else, and is not.
 // From the back Jake sees how far Doug's reach goes. Supervisors shake his hand. A union rep slaps his shoulder.
 > Among the uniformed officers by the wall stands a man whose face tugs at Jake. A heavy jaw. A scar through the eyebrow, half hidden under the cap. Jake cannot place it. The man looks at four hundred people and, for one second, at him. It is Mercer.
@@ -62,7 +62,7 @@ PRICE: And none of this happens without the men and women who do the work. Offic
 scene('M05.park', { title: 'A fifth line', clock: '11:40', light: 'marble', where: 'city-hall', kind: 'cut', room: 'rotunda' }, `
 > On the gallery afterward, in the crush by the staircase, a woman appears at Jake's elbow: forties, a grey raincoat in June, a paper cup of tea she has not drunk.
 PARK*: Elena Park. I investigate things the department would rather I didn't. You were at Reyes Market.
-JAKE*: I already gave a statement. To Officer Doug.
+JAKE*: I already gave a statement. To Detective Doug.
 PARK*: I've read it. It's four lines long. If you remember a fifth, call me directly.
 > She gives him a card. Nothing on it but a name, a number and a seal.
 JAKE: Is this the part where you tell me to be careful?
