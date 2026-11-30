@@ -56,7 +56,23 @@ export function install(W) {
     if (m.ctx.state !== 'running' && document.visibilityState !== 'hidden' && !paused) m.ctx.resume().catch(() => {});
     return m.ctx;
   }
-  for (const ev of ['keydown', 'pointerdown', 'touchstart']) addEventListener(ev, unlock, { capture: true, passive: true });
+  // (a finger's pointerdown and touchstart are not gestures to Chrome or Safari: only its release is, pointerup or
+  // touchend, and a click. Heard as well, so the context is made and woken inside a real gesture)
+  for (const ev of ['keydown', 'pointerdown', 'touchstart', 'pointerup', 'touchend', 'click']) addEventListener(ev, (e) => { if (e.isTrusted) unlock(); }, { capture: true, passive: true });
+  // (the owner's Galaxy Z Fold 5, 29 Nov: New York silent for minutes of play, the mixer's context 'suspended' with the
+  // page visible, not paused and the player's taps in. Once the page has had a gesture the browser lets a context start
+  // without another, so a context left suspended then is woken here, once a second, as WAGMI.audio.unlock() did by hand.
+  // Never one this file holds on purpose: a hidden page, the pause menu (paused, M.held), or one an interruption has
+  // (revive, below))
+  let nudgeT = 0;
+  function nudge(now) {
+    if (!M || M.ctx.state !== 'suspended' || now - nudgeT < 1000) return;
+    // (a gesture seen by the browser; where it can't say, one this file heard)
+    if (!(navigator.userActivation ? navigator.userActivation.hasBeenActive : unlocked)) return;
+    if (paused || M.held?.() || document.visibilityState === 'hidden' || wasCut) return;
+    nudgeT = now; unlocked = true; watch();
+    M.ctx.resume().catch(() => {});
+  }
   // (an iPhone, 29 Nov: a phone call, Siri or an alarm takes the audio session and leaves the context 'interrupted', and
   // Safari does not hand it back on its own. Asked again when the interruption is over: the context's own statechange,
   // the page shown or focused again, and a few tries a second apart (resume() is refused while the call is still on);
@@ -196,6 +212,7 @@ export function install(W) {
     requestAnimationFrame(tick);
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
     pauseCheck();
+    nudge(now);
     if (!running() || !dt || paused) return;
     const t0 = performance.now();
     try {

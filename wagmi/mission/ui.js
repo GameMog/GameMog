@@ -311,7 +311,9 @@ body.wg-failing #wg-prompt, body:has(#wg .wg-gate.on) #wg-prompt, body:has(#wg-b
 body.wg-ko #canvas-container { filter: grayscale(.85) contrast(1.05); transition: filter .6s; }
 #canvas-container { transition: filter .8s; }
 
-.wg-gate { position: absolute; inset: 0; z-index: 2; pointer-events: auto; cursor: pointer; opacity: 0; transition: opacity .8s;
+/* (touch-action: a finger that slides on the gate is never the browser's pan: Chrome cancels a panned touch, and its
+   release then starts the game without counting as the gesture sound needs) */
+.wg-gate { position: absolute; inset: 0; z-index: 2; pointer-events: auto; cursor: pointer; touch-action: none; opacity: 0; transition: opacity .8s;
   background: radial-gradient(70% 55% at 50% 30%, rgba(255,170,60,.16), rgba(255,170,60,0) 70%), linear-gradient(rgba(5,6,9,.5), rgba(5,6,9,.18) 45%, rgba(5,6,9,.8)), #05060900; }
 .wg-gate.on { opacity: 1; }
 .wg-gate .go { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 26px; text-align: center; font: 700 clamp(13px, 2vw, 26px)/1.25 'Barlow Condensed'; letter-spacing: clamp(1px, .4vw, 5px); text-transform: uppercase; animation: wgBlink 1.6s ease-in-out infinite; text-shadow: 0 2px 10px rgba(0,0,0,.7);
