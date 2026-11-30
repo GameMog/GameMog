@@ -219,12 +219,30 @@ function buildTerrainMesh(scene) {
   }
 
   const last = { x: Infinity, y: Infinity, z: Infinity, t: -Infinity, rebuilt: 0 };
+  // (phone tier, 29 Nov) A phone rebuilds at most PHONE_TILES_PER_FRAME tiles a frame, the nearest first, the rest
+  // queued for the frames after: each rebuild is a new geometry uploaded and its draw set up again, and at driving
+  // speed several tiles changed level in one update, a stall felt (and heard: the sound ran dry) on a Galaxy Z Fold 5
+  // as the car sped up. A computer rebuilds them all at once, as before
+  const PHONE_TILES_PER_FRAME = 2;
+  const phoneQueue = !!window.NYC.quality?.phone;
+  const pending = new Set();
+  function drain(x, z) {
+    if (!pending.size) return;
+    const near = [...pending].sort((a, b) => far(a, x, z) - far(b, x, z));
+    for (let k = 0; k < Math.min(PHONE_TILES_PER_FRAME, near.length); k++) { pending.delete(near[k]); if (rebuildTile(near[k])) last.rebuilt++; }
+  }
+  function far(tile, x, z) { const c = tile.mesh.geometry.boundingSphere?.center; return c ? Math.hypot(c.x - x, c.z - z) : 0; }
   function update(cameraPosition, elapsed) {
     const { x, y, z } = cameraPosition;
+    if (phoneQueue) drain(x, z);
     if (elapsed - last.t < UPDATE_SECONDS) return;
     if (Math.hypot(x - last.x, y - last.y, z - last.z) < UPDATE_MOVE) return;
     last.x = x; last.y = y; last.z = z; last.t = elapsed;
     chooseLevels(x, y, z);
+    if (phoneQueue) {
+      for (const tile of tiles) if (tile.members.map((c) => c.lod).join('') !== tile.key) pending.add(tile);
+      return;
+    }
     for (const tile of tiles) if (rebuildTile(tile)) last.rebuilt++;
   }
 
