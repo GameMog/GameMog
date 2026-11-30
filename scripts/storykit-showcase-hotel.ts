@@ -15,6 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gatePack } from '../storykit/pack/gate.ts';
+import { PLACES } from '../storykit/pack/cities.ts';
 // @ts-ignore (plain ES modules)
 import { UNITS, FAVORS, problems as campaignProblems } from '../storykit/showcase/hotel-week/campaign.mjs';
 // @ts-ignore
@@ -29,7 +30,10 @@ export const BRANDS = /\b(gta|grand theft|waymo|clift|sonesta|playstation|ps5|ps
 
 type Json = any;
 const missionsOf = (p: Json): Json[] => (p.acts || []).flatMap((a: Json) => a.missions || []);
-const allSteps = (steps: Json[] = []): Json[] => steps.flatMap((s) => [s, ...allSteps(s?.during), ...allSteps(s?.do)]);
+// (a step and every step inside it: side steps, and a ritual's beats)
+const allSteps = (steps: Json[] = []): Json[] => steps.flatMap((s) => [s, ...allSteps(s?.during), ...allSteps(s?.do), ...Object.values(s?.beats || {}).flatMap((b: any) => allSteps(b))]);
+/** The gate's warning on a step's own `at` (its side-step seconds): Mog City's countdown and time steps read `at` as their time. */
+const AT_TIME = /^mission [A-Z0-9]+\.steps\[\d+\]: "at" only means something on a side step/;
 
 /** The story's own checks, beyond the gate's. */
 export function hwProblems(pack: Json): string[] {
@@ -41,19 +45,23 @@ export function hwProblems(pack: Json): string[] {
     const m = ms.find((x) => x.id === u.id);
     if (!m) continue;
     const first = m.steps.find((s: Json) => s.type !== 'transition');
-    if (first?.type !== 'countdown' || first.to !== u.countdown) out.push(`${u.id}: its first step is not the countdown ${u.countdown}`);
+    if (first?.type !== 'countdown' || first.at !== u.countdown) out.push(`${u.id}: its first step is not the countdown ${u.countdown}`);
+    if (m.time !== `D${m.clock?.day} ${u.clock.start}`) out.push(`${u.id}: time ${m.time} is not its clock's start (D${m.clock?.day} ${u.clock.start})`);
     if (m.clock?.start !== u.clock.start) out.push(`${u.id}: clock.start ${m.clock?.start} is not the campaign's ${u.clock.start}`);
     if (u.kind === 'night' && !m.steps.some((s: Json) => s.type === 'ritual' && s.night === Number(u.id.slice(1)))) out.push(`${u.id}: no ritual step for night ${u.id.slice(1)}`);
-    // (the clock only moves forward inside a mission; a night's after-midnight hours count as the next day)
-    let t = -1;
-    const hm = (s: string) => { const [h, mi] = s.split(':').map(Number); return (h < 12 && u.kind === 'night' ? h + 24 : h) * 60 + mi; };
-    t = hm(u.clock.start);
-    for (const s of allSteps(m.steps)) if (s.type === 'clock') { const n = hm(s.to); if (n < t) out.push(`${u.id}: the clock goes back to ${s.to}`); t = n; }
+    // (the clock only moves forward inside a mission: every time step names its day)
+    const abs = (s: string) => { const d = /^D(\d) /.exec(s); const [h, mi] = s.replace(/^D\d /, '').split(':').map(Number); return (Number(d?.[1] ?? m.clock?.day) - 1) * 1440 + h * 60 + mi; };
+    let t = abs(m.time);
+    for (const s of allSteps(m.steps)) if (s.type === 'time') { if (!/^D\d /.test(s.at)) out.push(`${u.id}: time ${s.at} names no day`); const n = abs(s.at); if (n < t) out.push(`${u.id}: the clock goes back to ${s.at}`); t = n; }
     for (const f of u.favors || []) if (!allSteps(m.steps).some((s: Json) => s.type === 'favor' && s.id === f)) out.push(`${u.id}: favor ${f} is in the log but not played`);
   }
   const favorsPlayed = ms.flatMap((m) => allSteps(m.steps)).filter((s: Json) => s.type === 'favor' && !s.newsReplay).map((s: Json) => s.id);
   if (JSON.stringify(favorsPlayed) !== JSON.stringify(FAVORS.map((f: Json) => f.id))) out.push(`the favors played (${favorsPlayed.join(', ')}) are not the log's, in order (${FAVORS.map((f: Json) => f.id).join(', ')})`);
   if (!ms.find((m) => m.id === 'M09')?.steps.some((s: Json) => s.type === 'favor' && s.newsReplay)) out.push('M09: the favor log is not played back as the news');
+  // every place named anywhere (a ritual's beats too, which the gate does not walk) is San Francisco's or the pack's own
+  const known = new Set([...Object.keys(PLACES.sf), ...Object.keys(pack.places || {})]);
+  const refs = (v: Json, at: string): void => { if (typeof v === 'string') { if (/^@[a-z0-9][a-z0-9_-]*$/.test(v) && !known.has(v.slice(1))) out.push(`${at}: "${v}" is not a place`); } else if (Array.isArray(v)) v.forEach((x, i) => refs(x, `${at}[${i}]`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) refs(x, `${at}.${k}`); };
+  refs(pack.acts, 'acts');
   // every spoken line of the screenplay is in the pack
   const text = JSON.stringify(pack);
   for (const sc of SCENES as Json[]) for (const l of spoken(sc)) if (!text.includes(JSON.stringify(l.text).slice(1, -1))) out.push(`${sc.id}: "${l.text.slice(0, 50)}" is not in the pack`);
@@ -66,7 +74,10 @@ export function hwProblems(pack: Json): string[] {
 export function hwGate() {
   const raw = JSON.parse(readFileSync(HW_PACK, 'utf8'));
   const g = gatePack(raw, { showcase: true });
-  return { raw, g, story: hwProblems(raw) };
+  // (the gate's note on every countdown's and time step's `at`: Mog City reads it as their time, HotelWeek/CONTRACT.md)
+  const atTime = g.warnings.filter((w) => AT_TIME.test(w)).length;
+  g.warnings = g.warnings.filter((w) => !AT_TIME.test(w));
+  return { raw, g, story: hwProblems(raw), atTime };
 }
 
 /** The casting sheet: every spoken line the gate voices, by speaker. */
@@ -80,11 +91,12 @@ export function hwLines(g: Json): string {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
-  const { g, story } = hwGate();
+  const { g, story, atTime } = hwGate();
   if (args.includes('--gate')) {
     const talk = missionsOf(g.pack || {}).flatMap((m) => allSteps(m.steps)).reduce((n: number, s: Json) => n + (s.talk?.length || 0), 0);
-    console.log(JSON.stringify({ ok: g.ok && !story.length, gate: { ok: g.ok, problems: g.problems, warnings: g.warnings, clamped: g.clamped.length, lines: g.lines.length },
-      story: { ok: !story.length, problems: story }, rideTalk: talk }, null, 1));
+    const inBeats = missionsOf(g.pack || {}).flatMap((m) => m.steps.filter((s: Json) => s.type === 'ritual')).reduce((n: number, r: Json) => n + JSON.stringify(r.beats || {}).split('"text":').length - 1 + JSON.stringify(r.beats || {}).split('"line":').length - 1, 0);
+    console.log(JSON.stringify({ ok: g.ok && !story.length, gate: { ok: g.ok, problems: g.problems, warnings: g.warnings, timeAtNotes: atTime, clamped: g.clamped.length, lines: g.lines.length },
+      story: { ok: !story.length, problems: story }, rideTalk: talk, ritualLines: inBeats }, null, 1));
     process.exit(g.ok && !story.length ? 0 : 1);
   }
   const li = args.indexOf('--lines');

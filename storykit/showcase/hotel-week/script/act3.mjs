@@ -193,7 +193,7 @@ DOUG*: The book is the only reason you still return my calls.
 PRICE*: I can't protect you.
 DOUG*: You never could. You just paid like you could.
 PRICE: Doug, if this comes back to me, then you and I are going to...
-> Doug ends the call before Price can not finish.
+> Doug ends the call. For once, Price is the one who doesn't get to finish.
 `);
 
 scene('M13.falls', { title: 'A single morning', clock: '11:00', light: 'hard-day', where: 'noodle-counter', kind: 'street' }, `

@@ -399,7 +399,7 @@
    "sheet": {
     "id": "jake",
     "name": "Jake",
-    "role": "hero: Hotel Guy, a tech founder who booked a week in a hotel to play a game",
+    "role": "Hotel Guy: a tech founder who booked a week in a hotel to play a game",
     "logline": "Waited thirteen years for one game. Booked seven nights. Went out for vegetables.",
     "identity": {
      "age": 48,
@@ -688,8 +688,8 @@
    "anchor": "cop",
    "sheet": {
     "id": "doug",
-    "name": "Officer Doug",
-    "role": "antagonist: a veteran task-force officer who runs the city on arrangements",
+    "name": "Doug",
+    "role": "Officer Doug, a veteran task-force officer who runs the city on arrangements",
     "logline": "Twenty-two years on the streets. Knows everyone, charms everyone, owns a few.",
     "identity": {
      "age": 48,
@@ -830,8 +830,8 @@
    "anchor": "grandfather",
    "sheet": {
     "id": "victor",
-    "name": "Victor Reyes",
-    "role": "owner of Reyes Market in the Tenderloin",
+    "name": "Victor",
+    "role": "Victor Reyes, who owns Reyes Market in the Tenderloin",
     "logline": "Few words, long memory. Writes everything down.",
     "identity": {
      "age": 71,
@@ -975,8 +975,8 @@
    "anchor": "cop",
    "sheet": {
     "id": "mercer",
-    "name": "Ray Mercer",
-    "role": "an officer on Doug's task force, coming apart",
+    "name": "Mercer",
+    "role": "Ray Mercer, an officer on Doug's task force, coming apart",
     "logline": "Impulsive, sweating, always explaining. Two kids.",
     "identity": {
      "age": 41,
@@ -1388,8 +1388,8 @@
    "anchor": "old-boss",
    "sheet": {
     "id": "price",
-    "name": "Nolan Price",
-    "role": "real-estate investor and city contractor; a safer San Francisco on every channel",
+    "name": "Price",
+    "role": "Nolan Price, investor and city contractor: a safer San Francisco",
     "logline": "Polished and warm at a distance. Never finishes a threat.",
     "identity": {
      "age": 56,
@@ -1528,8 +1528,8 @@
    "anchor": "office-worker",
    "sheet": {
     "id": "park",
-    "name": "Inspector Elena Park",
-    "role": "an inspector looking into the task force",
+    "name": "Park",
+    "role": "Inspector Elena Park, who is looking into the task force",
     "logline": "Verifies everything. Promises nothing she cannot deliver.",
     "identity": {
      "age": 45,
@@ -1668,8 +1668,8 @@
    "anchor": "cop",
    "sheet": {
     "id": "ruiz",
-    "name": "Officer Mateo Ruiz",
-    "role": "a young officer on Doug's team who owes Doug his career",
+    "name": "Ruiz",
+    "role": "Officer Mateo Ruiz, a young officer who owes Doug his career",
     "logline": "Quiet. \"Sir\" as a reflex.",
     "identity": {
      "age": 26,
@@ -2081,8 +2081,8 @@
    "anchor": "chef",
    "sheet": {
     "id": "hoang",
-    "name": "Mr. Hoang",
-    "role": "owner of the noodle counter on Larkin",
+    "name": "Hoang",
+    "role": "Mr. Hoang, who runs the noodle counter on Larkin",
     "logline": "Has never let Doug pay. His hands shake.",
     "identity": {
      "age": 66,
@@ -2920,8 +2920,8 @@
    "anchor": "office-worker",
    "sheet": {
     "id": "advocate",
-    "name": "Ms. Brandt",
-    "role": "a civil-rights advocate at the hearing",
+    "name": "Brandt",
+    "role": "Ms. Brandt, a civil-rights advocate at the hearing",
     "logline": "Asks who checks the checkers.",
     "identity": {
      "age": 38,
@@ -3056,8 +3056,8 @@
    "anchor": "doorman",
    "sheet": {
     "id": "ocampo",
-    "name": "Mr. Ocampo",
-    "role": "the Halcyon's night clerk",
+    "name": "Ocampo",
+    "role": "Mr. Ocampo, the Halcyon's night clerk",
     "logline": "Asks Room 1412 how long now, every night.",
     "identity": {
      "age": 63,
@@ -3552,7 +3552,7 @@
      "title": "Out of Office",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "dawn",
+     "time": "D1 08:00",
      "clock": {
       "day": 1,
       "start": "08:00",
@@ -3565,8 +3565,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "160:00:00",
-       "show": 2.5
+       "at": "160:00:00",
+       "glance": 3.5
       },
       {
        "type": "vcall",
@@ -3667,10 +3667,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "16:40",
-       "light": "afternoon",
-       "over": 0
+       "type": "time",
+       "at": "D1 16:40",
+       "blend": 0,
+       "light": "afternoon"
       },
       {
        "type": "explore",
@@ -3692,7 +3692,7 @@
          "label": "the television",
          "say": {
           "who": "jake",
-          "text": "Hotel news. A man in a good suit wants a safer San Francisco. He's on every channel I own."
+          "text": "Hotel TV. A man in a good suit wants a safer San Francisco. He's on every channel this thing gets."
          },
          "need": false
         },
@@ -3866,12 +3866,10 @@
        "prompt": "Dana's list",
        "options": [
         {
-         "text": "Book a robotaxi to Reyes Market",
-         "label": "GO"
+         "text": "Book a robotaxi to Reyes Market"
         },
         {
-         "text": "Ask the hotel for the closest grocery",
-         "label": "GO"
+         "text": "Text her a thumbs-up, then book it"
         }
        ],
        "default": 0,
@@ -3888,16 +3886,9 @@
         "@civiccenter"
        ],
        "closure": "@powell",
-       "app": {
-        "reroute": false,
-        "addStop": false,
-        "pullOver": false,
-        "lock": false,
-        "destination": false
-       },
-       "chaser": null,
+       "voice": "Driftline",
+       "view": "window",
        "hazards": true,
-       "wait": true,
        "talk": [
         {
          "who": "driftline",
@@ -3932,7 +3923,8 @@
         {
          "who": "driftline",
          "text": "Arriving at your first stop. I will wait here with my hazard lights on.",
-         "pre": 1.2
+         "pre": 1.2,
+         "pause": 1.2
         },
         {
          "who": "jake",
@@ -3949,50 +3941,51 @@
         {
          "type": "feed",
          "at": 40,
-         "post": "Thirteen years. Do not disturb.",
+         "title": "Thirteen years. Do not disturb.",
          "views": "4.1M",
          "comments": [
           {
-           "name": "nightowl_88",
+           "user": "nightowl_88",
            "text": "HOTEL GUY IS A LEGEND",
-           "likes": 48200
+           "likes": "48.2k"
           },
           {
-           "name": "mira.k",
+           "user": "mira.k",
            "text": "bro booked a whole week. a WEEK",
-           "likes": 21900
+           "likes": "21.9k"
           },
           {
-           "name": "dadjokes_dave",
+           "user": "dadjokes_dave",
            "text": "his wife is a saint and I want to hear her side",
-           "likes": 33100
+           "likes": "33.1k"
           },
           {
-           "name": "quietpixel",
+           "user": "quietpixel",
            "text": "13 years. respect.",
-           "likes": 18800
+           "likes": "18.8k"
           },
           {
-           "name": "kevin_r",
+           "user": "kevin_r",
            "text": "is this a cry for help",
-           "likes": 9100
+           "likes": "9.1k"
           },
           {
-           "name": "lunchbreak",
+           "user": "lunchbreak",
            "text": "honestly I'd do the same and I'm not even sorry",
-           "likes": 7400
+           "likes": "7.4k"
           },
           {
-           "name": "saltydog",
+           "user": "saltydog",
            "text": "cheating 100%. nobody needs seven nights",
-           "likes": 2300
+           "likes": "2.3k"
           },
           {
-           "name": "grandma_pat",
+           "user": "grandma_pat",
            "text": "Does he have enough socks",
-           "likes": 15600
+           "likes": "15.6k"
           }
-         ]
+         ],
+         "every": 1.2
         },
         {
          "type": "dm",
@@ -4032,7 +4025,7 @@
      "title": "The Witness",
      "vehicle": "on-foot",
      "start": "@reyes-market",
-     "time": "golden",
+     "time": "D1 18:00",
      "clock": {
       "day": 1,
       "start": "18:00",
@@ -4045,8 +4038,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "150:00:00",
-       "show": 2.5
+       "at": "150:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -4833,10 +4826,10 @@
        "id": "recorder",
        "label": "Carried the market's recorder out to Doug's car",
        "verb": "carry",
-       "place": "@reyes-market",
        "filmedBy": "a man across Eddy St",
-       "objective": "**Carry** the recorder out to Doug's car",
-       "secs": 20
+       "where": "Eddy St",
+       "to": "@reyes-market",
+       "objective": "**Carry** the recorder out to Doug's car"
       },
       {
        "type": "npc",
@@ -4903,9 +4896,8 @@
       {
        "type": "robotaxi",
        "id": "end1",
-       "endTrip": true,
-       "to": "@reyes-market",
-       "talk": []
+       "dismiss": true,
+       "wait": false
       },
       {
        "type": "cutscene",
@@ -5078,6 +5070,7 @@
          "how": "warm"
         }
        ],
+       "view": "two",
        "objective": "**Ride** with Doug",
        "checkpoint": true
       },
@@ -5236,10 +5229,10 @@
        }
       },
       {
-       "type": "clock",
-       "to": "20:30",
-       "light": "dusk",
-       "over": 0
+       "type": "time",
+       "at": "D1 20:30",
+       "blend": 0,
+       "light": "dusk"
       },
       {
        "type": "cutscene",
@@ -5337,7 +5330,7 @@
      "title": "Night One",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D1 23:00",
      "clock": {
       "day": 1,
       "start": "23:00",
@@ -5350,8 +5343,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "145:00:00",
-       "show": 2.5
+       "at": "145:00:00",
+       "glance": 3.5
       },
       {
        "type": "npc",
@@ -5416,124 +5409,134 @@
        "remove": "doug"
       },
       {
-       "type": "cutscene",
-       "id": "lobby1",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "ocampo",
-          "pose": "idle",
-          "look": "ocampo"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-lobby"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "Mr. Fourteen-twelve. How long now?"
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "A hundred and forty-five hours."
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "My grandson says it's a hundred and forty-four."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "Your grandson's in a different time zone."
-        }
-       ]
-      },
-      {
        "type": "ritual",
        "night": 1,
-       "breaks": "He does not sleep.",
+       "breaks": "window",
+       "note": "He does not sleep.",
+       "beats": {
+        "lobby": [
+         {
+          "type": "cutscene",
+          "id": "lobby1",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "ocampo",
+             "pose": "idle",
+             "look": "ocampo"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-lobby"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "Mr. Fourteen-twelve. How long now?"
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "A hundred and forty-five hours."
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "My grandson says it's a hundred and forty-four."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "Your grandson's in a different time zone."
+           }
+          ]
+         }
+        ],
+        "call": [
+         {
+          "type": "dm",
+          "from": "dana",
+          "text": "The avocados are perfect. Who is that man?",
+          "secs": 6
+         }
+        ],
+        "window": [
+         {
+          "type": "time",
+          "at": "D2 03:40",
+          "blend": 20,
+          "light": "night",
+          "wait": true
+         }
+        ]
+       },
        "visitor": "doug",
        "objective": "**Go up** to 1412"
-      },
-      {
-       "type": "dm",
-       "from": "dana",
-       "text": "The avocados are perfect. Who is that man?",
-       "secs": 6
-      },
-      {
-       "type": "clock",
-       "to": "03:40",
-       "light": "night",
-       "over": 20
       }
      ],
      "next": "M03"
@@ -5543,7 +5546,7 @@
      "title": "The Passenger Seat",
      "vehicle": "doug-car",
      "start": "@halcyon",
-     "time": "dawn",
+     "time": "D2 08:00",
      "clock": {
       "day": 2,
       "start": "08:00",
@@ -5568,8 +5571,8 @@
       },
       {
        "type": "countdown",
-       "to": "136:00:00",
-       "show": 2.5
+       "at": "136:00:00",
+       "glance": 3.5
       },
       {
        "type": "npc",
@@ -5678,13 +5681,15 @@
         {
          "who": "jake",
          "text": "Does the sheriff have a deputy?",
-         "pre": 0.6
+         "pre": 0.6,
+         "pause": 0.6
         },
         {
          "who": "doug",
          "text": "He's got a passenger. Drink your coffee."
         }
        ],
+       "view": "two",
        "drink": {
         "prompt": "Drink the iced coffee",
         "dosed": false,
@@ -5845,10 +5850,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "09:10",
-       "light": "morning",
-       "over": 0
+       "type": "time",
+       "at": "D2 09:10",
+       "blend": 0,
+       "light": "morning"
       },
       {
        "type": "ridealong",
@@ -5873,8 +5878,8 @@
        "id": "envelope",
        "label": "Held an envelope while Doug tied his shoe",
        "verb": "hold",
-       "place": "@hyde-st",
        "filmedBy": "a teenager across Hyde St",
+       "where": "Hyde St",
        "secs": 10,
        "objective": "**Hold** the envelope"
       },
@@ -5913,9 +5918,9 @@
        "id": "horn",
        "label": "Honked twice at the cold-storage side door",
        "verb": "honk",
-       "place": "@cold-storage",
        "filmedBy": "a dock worker on a forklift",
-       "secs": 30,
+       "where": "Illinois St",
+       "cue": 6,
        "objective": "**Tap the horn twice** if anyone comes out of the side door"
       },
       {
@@ -5957,14 +5962,9 @@
        "id": "block",
        "label": "Drove Doug's unmarked car round the block",
        "verb": "drive",
-       "place": "@polk-block",
        "filmedBy": "a woman walking a dog",
-       "objective": "**Pull it around the block**"
-      },
-      {
-       "type": "drive",
+       "where": "Polk St",
        "to": "@polk-block",
-       "radius": 10,
        "objective": "**Pull it around the block** for Doug"
       },
       {
@@ -5996,10 +5996,10 @@
        }
       },
       {
-       "type": "clock",
-       "to": "11:45",
-       "light": "noon",
-       "over": 0
+       "type": "time",
+       "at": "D2 11:45",
+       "blend": 0,
+       "light": "noon"
       },
       {
        "type": "ridealong",
@@ -6194,7 +6194,7 @@
      "title": "Friends in High Places",
      "vehicle": "doug-car",
      "start": "@fidi-restaurant",
-     "time": "midday",
+     "time": "D2 13:00",
      "clock": {
       "day": 2,
       "start": "13:00",
@@ -6211,8 +6211,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "131:00:00",
-       "show": 2.5
+       "at": "131:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -6507,10 +6507,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "14:40",
-       "light": "afternoon",
-       "over": 0
+       "type": "time",
+       "at": "D2 14:40",
+       "blend": 0,
+       "light": "afternoon"
       },
       {
        "type": "ridealong",
@@ -6604,8 +6604,8 @@
          "type": "say",
          "at": 13,
          "who": "doug",
-         "text": "He's going right. He's going right!",
-         "how": "urgent",
+         "text": "He's going right. He's going right, watch him!",
+         "how": "tease",
          "wait": false
         },
         {
@@ -6626,7 +6626,8 @@
          "type": "say",
          "at": 40,
          "who": "doug",
-         "text": "Be sick after! Stay on him!",
+         "text": "Be sick after. Stay on him.",
+         "how": "warm",
          "wait": false
         },
         {
@@ -6644,8 +6645,9 @@
        "id": "pursuit",
        "label": "Drove Doug's car in a chase through SoMa",
        "verb": "drive",
-       "place": "@soma-building",
-       "filmedBy": "a passenger on a bus"
+       "filmedBy": "a passenger on a bus",
+       "where": "Folsom St",
+       "to": "@ramp101"
       },
       {
        "type": "npc",
@@ -6715,7 +6717,7 @@
      "title": "Night Two",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D2 23:00",
      "clock": {
       "day": 2,
       "start": "23:00",
@@ -6728,195 +6730,213 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "121:00:00",
-       "show": 2.5
-      },
-      {
-       "type": "cutscene",
-       "id": "lobby2",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "ocampo",
-          "pose": "idle",
-          "look": "ocampo"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-lobby"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "How long now?"
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "A hundred and twenty-one hours."
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "You look like you drove all of them."
-        }
-       ]
-      },
-      {
-       "type": "cutscene",
-       "id": "news2",
-       "set": {
-        "room": "apartment",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": 0,
-          "pose": "idle",
-          "look": "lens"
-         }
-        ],
-        "interior": "hotel-room"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "anchor",
-         "line": "Supporters of the new safety contract say the shooting at a Tenderloin grocery this week is exactly why the city can't wait."
-        }
-       ]
-      },
-      {
-       "type": "call",
-       "who": "dana",
-       "lines": [
-        {
-         "who": "dana",
-         "text": "You promised you'd leave it to the police."
-        },
-        {
-         "who": "jake",
-         "text": "I spent the whole day with the police."
-        },
-        {
-         "who": "dana",
-         "text": "That is not what I meant and you know it. How was it?"
-        },
-        {
-         "who": "jake",
-         "text": "I drove in a car chase."
-        },
-        {
-         "who": "dana",
-         "text": "You sound happy."
-        },
-        {
-         "who": "jake",
-         "text": "I'm not happy. It was a good chase."
-        },
-        {
-         "who": "dana",
-         "text": "Jake. Men like that don't give you things for free."
-        },
-        {
-         "who": "jake",
-         "text": "He bought me a coffee.",
-         "pre": 0.8
-        },
-        {
-         "who": "dana",
-         "text": "Exactly."
-        }
-       ],
-       "ring": 4,
-       "pickup": true
+       "at": "121:00:00",
+       "glance": 3.5
       },
       {
        "type": "ritual",
        "night": 2,
-       "breaks": "He catches himself grinning at the city, and stops: the robbery, the lunch and the bag are one story.",
+       "breaks": "window",
+       "note": "He catches himself grinning at the city, and stops: the robbery, the lunch and the bag are one story.",
+       "beats": {
+        "lobby": [
+         {
+          "type": "cutscene",
+          "id": "lobby2",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "ocampo",
+             "pose": "idle",
+             "look": "ocampo"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-lobby"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "How long now?"
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "A hundred and twenty-one hours."
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "You look like you drove all of them."
+           }
+          ]
+         }
+        ],
+        "room": [
+         {
+          "type": "cutscene",
+          "id": "news2",
+          "set": {
+           "room": "apartment",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": 0,
+             "pose": "idle",
+             "look": "lens"
+            }
+           ],
+           "interior": "hotel-room"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "anchor",
+            "line": "Supporters of the new safety contract say the shooting at a Tenderloin grocery this week is exactly why the city can't wait."
+           }
+          ]
+         }
+        ],
+        "call": [
+         {
+          "type": "call",
+          "who": "dana",
+          "lines": [
+           {
+            "who": "dana",
+            "text": "You promised you'd leave it to the police."
+           },
+           {
+            "who": "jake",
+            "text": "I spent the whole day with the police."
+           },
+           {
+            "who": "dana",
+            "text": "That is not what I meant and you know it. How was it?"
+           },
+           {
+            "who": "jake",
+            "text": "I drove in a car chase."
+           },
+           {
+            "who": "dana",
+            "text": "You sound happy."
+           },
+           {
+            "who": "jake",
+            "text": "I'm not happy. It was a good chase."
+           },
+           {
+            "who": "dana",
+            "text": "Jake. Men like that don't give you things for free."
+           },
+           {
+            "who": "jake",
+            "text": "He bought me a coffee.",
+            "pre": 0.8
+           },
+           {
+            "who": "dana",
+            "text": "Exactly."
+           }
+          ],
+          "ring": 4,
+          "pickup": true
+         }
+        ],
+        "window": [
+         {
+          "type": "time",
+          "at": "D2 23:30",
+          "blend": 6,
+          "light": "night",
+          "wait": true
+         }
+        ]
+       },
        "caller": "dana"
       },
       {
@@ -6966,7 +6986,7 @@
      "title": "A Better San Francisco",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "dawn",
+     "time": "D3 08:00",
      "clock": {
       "day": 3,
       "start": "08:00",
@@ -6988,8 +7008,8 @@
       },
       {
        "type": "countdown",
-       "to": "112:00:00",
-       "show": 2.5
+       "at": "112:00:00",
+       "glance": 3.5
       },
       {
        "type": "voicemail",
@@ -7010,17 +7030,14 @@
        "id": "to-hospital",
        "from": "@halcyon",
        "to": "@hospital",
-       "app": {
-        "destination": false
-       },
        "talk": [],
        "objective": "**Visit** Victor in the hospital"
       },
       {
-       "type": "clock",
-       "to": "08:30",
-       "light": "morning",
-       "over": 0
+       "type": "time",
+       "at": "D3 08:30",
+       "blend": 0,
+       "light": "morning"
       },
       {
        "type": "cutscene",
@@ -7320,10 +7337,10 @@
        "objective": "**Go to** City Hall"
       },
       {
-       "type": "clock",
-       "to": "10:00",
-       "light": "marble",
-       "over": 0
+       "type": "time",
+       "at": "D3 10:00",
+       "blend": 0,
+       "light": "marble"
       },
       {
        "type": "cutscene",
@@ -7449,6 +7466,20 @@
         },
         {
          "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "chair",
+         "line": "The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly."
+        },
+        {
+         "cam": {
           "rel": "price",
           "right": 0.35,
           "up": 0.05,
@@ -7460,20 +7491,6 @@
          "fov": 38,
          "say": "price",
          "line": "Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "chair",
-         "line": "Supervisor, you have the floor. Briefly."
         },
         {
          "cam": {
@@ -7501,10 +7518,10 @@
        "checkpoint": true
       },
       {
-       "type": "clock",
-       "to": "11:40",
-       "light": "marble",
-       "over": 0
+       "type": "time",
+       "at": "D3 11:40",
+       "blend": 0,
+       "light": "marble"
       },
       {
        "type": "cutscene",
@@ -7651,7 +7668,7 @@
      "title": "Thirteen More Years",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "golden",
+     "time": "D3 19:00",
      "clock": {
       "day": 3,
       "start": "19:00",
@@ -7664,8 +7681,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "101:00:00",
-       "show": 2.5
+       "at": "101:00:00",
+       "glance": 3.5
       },
       {
        "type": "robotaxi",
@@ -7708,10 +7725,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "19:10",
-       "light": "golden",
-       "over": 0
+       "type": "time",
+       "at": "D3 19:10",
+       "blend": 0,
+       "light": "golden"
       },
       {
        "type": "cutscene",
@@ -8044,10 +8061,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "19:50",
-       "light": "dusk",
-       "over": 0
+       "type": "time",
+       "at": "D3 19:50",
+       "blend": 0,
+       "light": "dusk"
       },
       {
        "type": "cutscene",
@@ -8146,7 +8163,7 @@
          },
          "fov": 38,
          "say": "dana",
-         "line": "You waited thirteen years. I am not going to be the reason you didn't get it. I won't be the reason for anything you give up, Jake. Ever."
+         "line": "You waited thirteen years. I'm not going to be the reason you gave it up. Not this, not anything. That's not the deal we made."
         },
         {
          "cam": {
@@ -8241,7 +8258,6 @@
        "type": "call",
        "who": "doug",
        "ring": 12,
-       "lines": [],
        "decline": {
         "meters": {
          "doug": {
@@ -8275,7 +8291,7 @@
      "title": "Night Three",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D3 23:00",
      "clock": {
       "day": 3,
       "start": "23:00",
@@ -8288,306 +8304,364 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "97:00:00",
-       "show": 2.5
-      },
-      {
-       "type": "cutscene",
-       "id": "bar",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "doug",
-          "pose": "idle",
-          "look": "doug"
-         },
-         {
-          "who": "doug",
-          "at": [
-           -0.7,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0.8,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-bar"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "Your friend's been here since nine."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "You didn't pick up."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "I was having dinner with my wife."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Good. A man should. Sit."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Is that what I think it is? Look at that. Congratulations, Dad."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "Thank you."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Boy or girl?"
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "We're keeping that to ourselves."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Sure. Family is private."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "This isn't, though. Somebody posted it. You, walking out of a crime scene with the cameras under your arm."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "You asked me to carry that."
-        }
-       ]
-      },
-      {
-       "type": "cutscene",
-       "id": "bar-1",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "doug",
-          "pose": "idle",
-          "look": "doug"
-         },
-         {
-          "who": "doug",
-          "at": [
-           -0.7,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0.8,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-bar"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "I know I did. I'm not threatening you, Jake. I'm explaining how this looks."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Stay close to me and it looks like nothing. Tomorrow night some people want to meet you."
-        },
-        {
-         "cam": {
-          "rel": "doug",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "doug"
-         },
-         "fov": 38,
-         "say": "doug",
-         "line": "Get some sleep. You've got a son to think about.",
-         "how": "warm",
-         "pre": 0.8
-        }
-       ]
+       "at": "97:00:00",
+       "glance": 3.5
       },
       {
        "type": "ritual",
        "night": 3,
-       "breaks": "He checks the hallway in both directions before he closes the door.",
+       "breaks": "room",
+       "note": "He checks the hallway in both directions before he closes the door.",
+       "beats": {
+        "lobby": [
+         {
+          "type": "cutscene",
+          "id": "bar",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "doug",
+             "pose": "idle",
+             "look": "doug"
+            },
+            {
+             "who": "doug",
+             "at": [
+              -0.7,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0.8,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-bar"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "Your friend's been here since nine."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "You didn't pick up."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "I was having dinner with my wife."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Good. A man should. Sit."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Is that what I think it is? Look at that. Congratulations, Dad."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "Thank you."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Boy or girl?"
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "We're keeping that to ourselves."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Sure. Family is private."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "This isn't, though. Somebody posted it. You, walking out of a crime scene with the cameras under your arm."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "You asked me to carry that."
+           }
+          ]
+         },
+         {
+          "type": "cutscene",
+          "id": "bar-1",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "doug",
+             "pose": "idle",
+             "look": "doug"
+            },
+            {
+             "who": "doug",
+             "at": [
+              -0.7,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0.8,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-bar"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "I know I did. I'm not threatening you, Jake. I'm explaining how this looks."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Stay close to me and it looks like nothing. Tomorrow night some people want to meet you."
+           },
+           {
+            "cam": {
+             "rel": "doug",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "doug"
+            },
+            "fov": 38,
+            "say": "doug",
+            "line": "Get some sleep. You've got a son to think about.",
+            "how": "warm",
+            "pre": 0.8
+           }
+          ]
+         }
+        ],
+        "room": [
+         {
+          "type": "cutscene",
+          "id": "hallway3",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": 0,
+             "pose": "idle",
+             "look": "lens"
+            }
+           ],
+           "interior": "hotel-corridor"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.4,
+             "up": 0.1,
+             "fwd": 1.3
+            },
+            "look": {
+             "rel": "jake",
+             "right": -3
+            },
+            "fov": 40,
+            "dur": 2
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": -0.4,
+             "up": 0.1,
+             "fwd": 1.3
+            },
+            "look": {
+             "rel": "jake",
+             "right": 3
+            },
+            "fov": 40,
+            "dur": 2
+           }
+          ]
+         }
+        ]
+       },
        "visitor": "doug"
       },
       {
@@ -8608,7 +8682,7 @@
      "title": "Officer Mercer",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midday",
+     "time": "D4 10:00",
      "clock": {
       "day": 4,
       "start": "10:00",
@@ -8630,8 +8704,8 @@
       },
       {
        "type": "countdown",
-       "to": "86:00:00",
-       "show": 2.5
+       "at": "86:00:00",
+       "glance": 3.5
       },
       {
        "type": "robotaxi",
@@ -8912,10 +8986,10 @@
        }
       },
       {
-       "type": "clock",
-       "to": "17:00",
-       "light": "golden",
-       "over": 0
+       "type": "time",
+       "at": "D4 17:00",
+       "blend": 0,
+       "light": "golden"
       },
       {
        "type": "robotaxi",
@@ -9018,6 +9092,7 @@
          "text": "Drink your coffee."
         }
        ],
+       "view": "two",
        "drink": {
         "prompt": "Drink the coffee",
         "dosed": true,
@@ -9034,7 +9109,7 @@
      "title": "The Arrangement",
      "vehicle": "on-foot",
      "start": "@glass-house",
-     "time": "twilight",
+     "time": "D4 20:00",
      "clock": {
       "day": 4,
       "start": "20:00",
@@ -9050,8 +9125,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "76:00:00",
-       "show": 2.5
+       "at": "76:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -9193,16 +9268,15 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "20:30",
-       "light": "dusk-bay",
-       "over": 0
+       "type": "time",
+       "at": "D4 20:30",
+       "blend": 0,
+       "light": "dusk-bay"
       },
       {
        "type": "impair",
        "level": 0.75,
-       "ramp": 45,
-       "secs": 0
+       "fade": 45
       },
       {
        "type": "cutscene",
@@ -9491,10 +9565,10 @@
        "sting": "hit"
       },
       {
-       "type": "clock",
-       "to": "21:08",
-       "light": "blue-hour",
-       "over": 0
+       "type": "time",
+       "at": "D4 21:08",
+       "blend": 0,
+       "light": "blue-hour"
       },
       {
        "type": "robotaxi",
@@ -9505,15 +9579,51 @@
         "@vn_broadway",
         "@powell"
        ],
+       "voice": "Driftline",
+       "view": "cabin",
        "app": {
-        "reroute": true,
-        "addStop": true,
+        "destination": [
+         {
+          "label": "495 Geary",
+          "to": "@halcyon"
+         },
+         {
+          "label": "Reyes Market",
+          "to": "@reyes-market"
+         },
+         {
+          "label": "City Hall",
+          "to": "@city-hall"
+         }
+        ],
+        "addStop": [
+         {
+          "label": "Union Square",
+          "at": "@unionsquare",
+          "secs": 4
+         }
+        ],
+        "reroute": [
+         {
+          "label": "Over the hill",
+          "via": [
+           "@nobhill"
+          ]
+         },
+         {
+          "label": "Down Van Ness",
+          "via": [
+           "@vanness"
+          ]
+         }
+        ],
         "pullOver": true,
         "lock": true,
-        "destination": true
+        "hazards": true
        },
-       "chaser": "sedan",
-       "chaserName": "Mercer",
+       "chaser": "Mercer",
+       "chaserBack": 70,
+       "why": "Mercer got the door open.",
        "talk": [
         {
          "who": "driftline",
@@ -9572,8 +9682,7 @@
       {
        "type": "impair",
        "level": 0.4,
-       "ramp": 5,
-       "secs": 0
+       "fade": 5
       }
      ],
      "next": "N4"
@@ -9583,7 +9692,7 @@
      "title": "Night Four",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D5 01:00",
      "clock": {
       "day": 5,
       "start": "01:00",
@@ -9596,14 +9705,13 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "71:00:00",
-       "show": 2.5
+       "at": "71:00:00",
+       "glance": 3.5
       },
       {
        "type": "impair",
        "level": 0.9,
-       "ramp": 2,
-       "secs": 0
+       "fade": 2
       },
       {
        "type": "cutscene",
@@ -9754,13 +9862,9 @@
       {
        "type": "ritual",
        "night": 4,
-       "breaks": "The ritual does not happen at all: Doug is sitting outside 1412.",
-       "skip": [
-        "keycard",
-        "countdown",
-        "call",
-        "window"
-       ],
+       "breaks": "all",
+       "note": "The ritual does not happen at all: Doug is sitting outside 1412.",
+       "beats": {},
        "visitor": "doug"
       },
       {
@@ -9775,8 +9879,9 @@
      "title": "A Wanted Man",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midday",
+     "time": "D5 09:00",
      "clock": {
+      "sky": "overcast",
       "day": 5,
       "start": "09:00",
       "end": "11:50",
@@ -9797,8 +9902,8 @@
       },
       {
        "type": "countdown",
-       "to": "63:00:00",
-       "show": 2.5
+       "at": "63:00:00",
+       "glance": 3.5
       },
       {
        "type": "explore",
@@ -9828,9 +9933,16 @@
       },
       {
        "type": "favor",
-       "id": "favor-log",
        "newsReplay": true,
-       "label": "The favor log, on the news"
+       "title": "BREAKING",
+       "line": "Viral hotel guest linked to string of incidents",
+       "extra": [
+        {
+         "label": "Swinging at an off-duty officer at a private reception, then falling into a car",
+         "where": "El Camino del Mar",
+         "filmedBy": "a guest at the reception"
+        }
+       ]
       },
       {
        "type": "cutscene",
@@ -9940,40 +10052,41 @@
       },
       {
        "type": "feed",
-       "post": "Thirteen years. Do not disturb.",
+       "title": "Thirteen years. Do not disturb.",
        "views": "9.8M",
        "comments": [
         {
-         "name": "nightowl_88",
+         "user": "nightowl_88",
          "text": "deleting my last comment. what is happening",
-         "likes": 30900
+         "likes": "30.9k"
         },
         {
-         "name": "mira.k",
+         "user": "mira.k",
          "text": "the envelope. THE ENVELOPE",
-         "likes": 25100
+         "likes": "25.1k"
         },
         {
-         "name": "saltydog",
+         "user": "saltydog",
          "text": "told you. nobody needs seven nights",
-         "likes": 19800
+         "likes": "19.8k"
         },
         {
-         "name": "factcheck_fran",
+         "user": "factcheck_fran",
          "text": "everyone calm down, it is one news report",
-         "likes": 4200
+         "likes": "4.2k"
         },
         {
-         "name": "kevin_r",
+         "user": "kevin_r",
          "text": "it WAS a cry for help",
-         "likes": 12700
+         "likes": "12.7k"
         },
         {
-         "name": "grandma_pat",
+         "user": "grandma_pat",
          "text": "I knew about the socks",
-         "likes": 8800
+         "likes": "8.8k"
         }
-       ]
+       ],
+       "every": 1.2
       },
       {
        "type": "call",
@@ -10145,7 +10258,7 @@
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "I never do. They said I had a nice voice."
+         "line": "I never do. It said it would be sunny."
         },
         {
          "frame": "ots",
@@ -10197,9 +10310,10 @@
      "title": "The Men Behind the Badge",
      "vehicle": "on-foot",
      "start": "@reyes-market",
-     "time": "golden",
+     "time": "D5 19:00",
      "weather": "mist",
      "clock": {
+      "sky": "overcast",
       "day": 5,
       "start": "19:00",
       "end": "23:20",
@@ -10211,8 +10325,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "53:00:00",
-       "show": 2.5
+       "at": "53:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -10268,17 +10382,45 @@
         },
         {
          "cam": {
-          "rel": "park",
+          "rel": "rosa",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "park"
+          "rel": "rosa"
          },
          "fov": 38,
-         "say": "park",
-         "line": "A dozen businesses pay Price's security company. Every month, in cash, for a service none of them asked for."
+         "say": "rosa",
+         "line": "Six hundred a month. Cash, in an envelope. He counts it in front of you, so you can watch him count it."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Who's he?"
+        },
+        {
+         "cam": {
+          "rel": "rosa",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "rosa"
+         },
+         "fov": 38,
+         "say": "rosa",
+         "line": "A nice boy in a polo shirt with a company name on it. Every month a different nice boy."
         },
         {
          "cam": {
@@ -10292,7 +10434,49 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "Fear of crime builds Price's contracts and his political weight. And Doug's team leans on anyone who threatens the arrangement."
+         "line": "Halyard Safety Group. One of Price's companies. Twelve stores on these four blocks, and every one of them pays."
+        },
+        {
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
+         "say": "park",
+         "line": "Fear of crime builds his contracts. The contracts build his votes. And anyone who threatens it gets a visit from Doug's team."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "The arrangement."
+        },
+        {
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
+         "say": "park",
+         "line": "His word, not mine. A few people using real institutions. Not the institutions. Write that somewhere you'll read it twice."
         },
         {
          "cam": {
@@ -10320,7 +10504,7 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "A few people using real institutions. Not the institutions. I'd like that written somewhere you'll read it twice."
+         "line": "Some of them are in this room. One of them is me."
         },
         {
          "cam": {
@@ -10469,10 +10653,11 @@
        "pickup": true
       },
       {
-       "type": "clock",
-       "to": "22:00",
+       "type": "time",
+       "at": "D5 22:00",
+       "blend": 0,
        "light": "night-fog",
-       "over": 0
+       "sky": "overcast"
       },
       {
        "type": "call",
@@ -10529,10 +10714,11 @@
        "checkpoint": true
       },
       {
-       "type": "clock",
-       "to": "22:45",
+       "type": "time",
+       "at": "D5 22:45",
+       "blend": 0,
        "light": "fog-sodium",
-       "over": 0
+       "sky": "overcast"
       },
       {
        "type": "npc",
@@ -10774,9 +10960,10 @@
      "title": "Night Five",
      "vehicle": "on-foot",
      "start": "@market-st",
-     "time": "midnight",
+     "time": "D6 02:00",
      "weather": "mist",
      "clock": {
+      "sky": "overcast",
       "day": 6,
       "start": "02:00",
       "end": "05:20",
@@ -10788,8 +10975,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "46:00:00",
-       "show": 2.5
+       "at": "46:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -10842,139 +11029,158 @@
        ]
       },
       {
-       "type": "cutscene",
-       "id": "lobby5",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "ocampo",
-          "pose": "idle",
-          "look": "ocampo"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-lobby"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "I didn't see you.",
-         "how": "hushed"
-        }
-       ]
-      },
-      {
-       "type": "explore",
-       "interior": "hotel-room",
-       "objective": "**Chain** the door and hide the recording",
-       "items": [
-        {
-         "id": "chain",
-         "label": "the door chain",
-         "need": true
-        },
-        {
-         "id": "console",
-         "label": "the console",
-         "say": {
-          "who": "jake",
-          "text": "Nobody searches a console."
-         },
-         "need": true
-        }
-       ]
-      },
-      {
-       "type": "call",
-       "who": "dana",
-       "lines": [
-        {
-         "who": "dana",
-         "text": "Are you hurt?"
-        },
-        {
-         "who": "jake",
-         "text": "No. He killed him, Dana. There was a foghorn, and he waited for it."
-        },
-        {
-         "who": "dana",
-         "text": "You went alone."
-        },
-        {
-         "who": "jake",
-         "text": "Park was forty minutes out."
-        },
-        {
-         "who": "dana",
-         "text": "Then you wait forty minutes! You are going to be somebody's father."
-        },
-        {
-         "who": "dana",
-         "text": "Say something.",
-         "how": "hushed",
-         "pre": 1
-        },
-        {
-         "who": "jake",
-         "text": "I'm here. I'm sitting on the floor."
-        },
-        {
-         "who": "dana",
-         "text": "Stay on the floor."
-        }
-       ],
-       "ring": 4,
-       "pickup": true
-      },
-      {
        "type": "ritual",
        "night": 5,
-       "breaks": "The countdown has stopped being a treat. It is a deadline.",
+       "breaks": "countdown",
+       "note": "The countdown has stopped being a treat. It is a deadline.",
+       "beats": {
+        "lobby": [
+         {
+          "type": "cutscene",
+          "id": "lobby5",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "ocampo",
+             "pose": "idle",
+             "look": "ocampo"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-lobby"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "I didn't see you.",
+            "how": "hushed"
+           }
+          ]
+         }
+        ],
+        "room": [
+         {
+          "type": "explore",
+          "interior": "hotel-room",
+          "objective": "**Chain** the door and hide the recording",
+          "items": [
+           {
+            "id": "chain",
+            "label": "the door chain",
+            "need": true
+           },
+           {
+            "id": "console",
+            "label": "the console",
+            "say": {
+             "who": "jake",
+             "text": "Nobody searches a console."
+            },
+            "need": true
+           }
+          ]
+         }
+        ],
+        "countdown": [
+         {
+          "type": "countdown",
+          "at": "43:00:00",
+          "glance": 6
+         }
+        ],
+        "call": [
+         {
+          "type": "call",
+          "who": "dana",
+          "lines": [
+           {
+            "who": "dana",
+            "text": "Are you hurt?"
+           },
+           {
+            "who": "jake",
+            "text": "No. He killed him, Dana. There was a foghorn, and he waited for it."
+           },
+           {
+            "who": "dana",
+            "text": "You went alone."
+           },
+           {
+            "who": "jake",
+            "text": "Park was forty minutes out."
+           },
+           {
+            "who": "dana",
+            "text": "Then you wait forty minutes! You are going to be somebody's father."
+           },
+           {
+            "who": "dana",
+            "text": "Say something.",
+            "how": "hushed",
+            "pre": 1
+           },
+           {
+            "who": "jake",
+            "text": "I'm here. I'm sitting on the floor."
+           },
+           {
+            "who": "dana",
+            "text": "Stay on the floor."
+           }
+          ],
+          "ring": 4,
+          "pickup": true
+         }
+        ],
+        "window": [
+         {
+          "type": "time",
+          "at": "D6 05:20",
+          "blend": 30,
+          "light": "dawn",
+          "wait": true
+         }
+        ]
+       },
        "caller": "dana"
-      },
-      {
-       "type": "clock",
-       "to": "05:20",
-       "light": "dawn",
-       "over": 30
       },
       {
        "type": "set",
@@ -11023,9 +11229,10 @@
      "title": "No More Passenger Seat",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "dawn",
+     "time": "D6 08:00",
      "weather": "rain",
      "clock": {
+      "sky": "storm",
       "day": 6,
       "start": "08:00",
       "end": "19:45",
@@ -11049,8 +11256,8 @@
       },
       {
        "type": "countdown",
-       "to": "40:00:00",
-       "show": 2.5
+       "at": "40:00:00",
+       "glance": 3.5
       },
       {
        "type": "call",
@@ -11101,10 +11308,11 @@
        "objective": "**Meet** Park"
       },
       {
-       "type": "clock",
-       "to": "11:00",
+       "type": "time",
+       "at": "D6 11:00",
+       "blend": 0,
        "light": "rain",
-       "over": 0
+       "sky": "storm"
       },
       {
        "type": "cutscene",
@@ -11223,10 +11431,11 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "17:50",
+       "type": "time",
+       "at": "D6 17:50",
+       "blend": 0,
        "light": "rain-dusk",
-       "over": 0
+       "sky": "storm"
       },
       {
        "type": "walk",
@@ -11370,13 +11579,15 @@
         {
          "who": "doug",
          "text": "What is that?",
-         "pre": 1
+         "pre": 1,
+         "pause": 1
         },
         {
          "who": "jake",
          "text": "It's a call. It's been a call since Market Street. Doug, you're not on mute."
         }
        ],
+       "view": "two",
        "objective": "**Refuse** to sign",
        "checkpoint": true
       },
@@ -12045,9 +12256,10 @@
      "title": "The Call",
      "vehicle": "on-foot",
      "start": "@body-shop",
-     "time": "midnight",
+     "time": "D6 21:00",
      "weather": "rain",
      "clock": {
+      "sky": "storm",
       "day": 6,
       "start": "21:00",
       "end": "22:20",
@@ -12059,8 +12271,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "27:00:00",
-       "show": 2.5
+       "at": "27:00:00",
+       "glance": 3.5
       },
       {
        "type": "call",
@@ -12089,8 +12301,9 @@
        "car": "ruiz-car",
        "rain": true,
        "nav": true,
-       "chaser": "sedan",
-       "chaserName": "Doug's last car",
+       "chaser": "Doug's last car",
+       "view": "chase",
+       "limit": 55,
        "route": [
         "@third_16",
         "@folsom_2nd",
@@ -12320,8 +12533,9 @@
      "title": "Night Six",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D7 01:00",
      "clock": {
+      "sky": "storm",
       "day": 7,
       "start": "01:00",
       "end": "01:20",
@@ -12333,8 +12547,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "23:00:00",
-       "show": 2.5
+       "at": "23:00:00",
+       "glance": 3.5
       },
       {
        "type": "call",
@@ -12349,135 +12563,142 @@
        "pickup": true
       },
       {
-       "type": "cutscene",
-       "id": "hall6",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "ruiz",
-          "pose": "idle",
-          "look": "ruiz"
-         },
-         {
-          "who": "ruiz",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-corridor"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "ruiz"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ruiz",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ruiz"
-         },
-         "fov": 38,
-         "say": "ruiz",
-         "line": "That thing you said. About the uniform."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "Yeah."
-        },
-        {
-         "cam": {
-          "rel": "ruiz",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ruiz"
-         },
-         "fov": 38,
-         "say": "ruiz",
-         "line": "I've had it on all night and I can't feel it."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "That might be the first good sign."
-        }
-       ]
-      },
-      {
-       "type": "call",
-       "who": "doug",
-       "ring": 6,
-       "lines": [
-        {
-         "who": "doug",
-         "text": "Still paying for that room, Hotel Guy. Might as well sleep in it."
-        },
-        {
-         "who": "jake",
-         "text": "They recognized me, Doug. Your crew. They'd seen the post."
-        },
-        {
-         "who": "doug",
-         "text": "Twenty-two years on these streets, and the internet saves you."
-        },
-        {
-         "who": "doug",
-         "text": "They heard a tired cop talk to a drugged witness. I've had worse weeks. Checkout's tomorrow."
-        }
-       ],
-       "pickup": true,
-       "role": "the room phone"
-      },
-      {
        "type": "ritual",
        "night": 6,
-       "breaks": "Tonight the room is guarded, and the call comes from Doug, not Dana.",
+       "breaks": "call",
+       "note": "Tonight the room is guarded, and the call comes from Doug, not Dana.",
+       "beats": {
+        "room": [
+         {
+          "type": "cutscene",
+          "id": "hall6",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "ruiz",
+             "pose": "idle",
+             "look": "ruiz"
+            },
+            {
+             "who": "ruiz",
+             "at": [
+              0,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-corridor"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "ruiz"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ruiz",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ruiz"
+            },
+            "fov": 38,
+            "say": "ruiz",
+            "line": "That thing you said. About the uniform."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "Yeah."
+           },
+           {
+            "cam": {
+             "rel": "ruiz",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ruiz"
+            },
+            "fov": 38,
+            "say": "ruiz",
+            "line": "I've had it on all night and I can't feel it."
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "That might be the first good sign."
+           }
+          ]
+         }
+        ],
+        "call": [
+         {
+          "type": "call",
+          "who": "doug",
+          "ring": 6,
+          "lines": [
+           {
+            "who": "doug",
+            "text": "Still paying for that room, Hotel Guy. Might as well sleep in it."
+           },
+           {
+            "who": "jake",
+            "text": "They recognized me, Doug. Your crew. They'd seen the post."
+           },
+           {
+            "who": "doug",
+            "text": "Twenty-two years on these streets, and the internet saves you."
+           },
+           {
+            "who": "doug",
+            "text": "They heard a tired cop talk to a drugged witness. I've had worse weeks. Checkout's tomorrow."
+           }
+          ],
+          "pickup": true,
+          "role": "the room phone"
+         }
+        ]
+       },
        "visitor": "ruiz",
        "caller": "doug"
       }
@@ -12489,7 +12710,7 @@
      "title": "The City Doesn't Belong to You",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midday",
+     "time": "D7 08:00",
      "clock": {
       "day": 7,
       "start": "08:00",
@@ -12514,8 +12735,8 @@
       },
       {
        "type": "countdown",
-       "to": "16:00:00",
-       "show": 2.5
+       "at": "16:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -12672,10 +12893,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "11:00",
-       "light": "hard-day",
-       "over": 0
+       "type": "time",
+       "at": "D7 11:00",
+       "blend": 0,
+       "light": "hard-day"
       },
       {
        "type": "cutscene",
@@ -12765,10 +12986,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "13:00",
-       "light": "hard-day",
-       "over": 0
+       "type": "time",
+       "at": "D7 13:00",
+       "blend": 0,
+       "light": "hard-day"
       },
       {
        "type": "robotaxi",
@@ -12904,10 +13125,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "16:00",
-       "light": "afternoon-hard",
-       "over": 0
+       "type": "time",
+       "at": "D7 16:00",
+       "blend": 0,
+       "light": "afternoon-hard"
       },
       {
        "type": "cutscene",
@@ -12978,10 +13199,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "18:00",
-       "light": "golden-hard",
-       "over": 0
+       "type": "time",
+       "at": "D7 18:00",
+       "blend": 0,
+       "light": "golden-hard"
       },
       {
        "type": "ridealong",
@@ -13102,10 +13323,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "19:50",
-       "light": "violent-dusk",
-       "over": 0
+       "type": "time",
+       "at": "D7 19:50",
+       "blend": 0,
+       "light": "violent-dusk"
       },
       {
        "type": "timer",
@@ -13328,7 +13549,7 @@
      "title": "Hotel Week",
      "vehicle": "jakes-car",
      "start": "@jake-house",
-     "time": "midnight",
+     "time": "D7 23:00",
      "clock": {
       "day": 7,
       "start": "23:00",
@@ -13344,8 +13565,8 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "01:00:00",
-       "show": 2.5
+       "at": "01:00:00",
+       "glance": 3.5
       },
       {
        "type": "cutscene",
@@ -13615,10 +13836,10 @@
        ]
       },
       {
-       "type": "clock",
-       "to": "23:20",
-       "light": "clear-night",
-       "over": 0
+       "type": "time",
+       "at": "D7 23:20",
+       "blend": 0,
+       "light": "clear-night"
       },
       {
        "type": "drive",
@@ -13656,7 +13877,7 @@
      "title": "Night Seven",
      "vehicle": "on-foot",
      "start": "@halcyon",
-     "time": "midnight",
+     "time": "D7 23:56",
      "clock": {
       "day": 7,
       "start": "23:56",
@@ -13669,160 +13890,170 @@
      "steps": [
       {
        "type": "countdown",
-       "to": "00:04:00",
-       "show": 2.5
-      },
-      {
-       "type": "cutscene",
-       "id": "lobby7",
-       "set": {
-        "room": "lobby",
-        "light": "night",
-        "people": [
-         {
-          "who": "jake",
-          "at": [
-           0,
-           1.2
-          ],
-          "face": "ocampo",
-          "pose": "idle",
-          "look": "ocampo"
-         },
-         {
-          "who": "ocampo",
-          "at": [
-           0,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         }
-        ],
-        "interior": "hotel-lobby"
-       },
-       "shots": [
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 2.4,
-          "up": 1.5,
-          "fwd": 3.6
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 50,
-         "dur": 2.8
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "Mr. Fourteen-twelve. How long now?"
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "Four minutes."
-        },
-        {
-         "cam": {
-          "rel": "ocampo",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "ocampo"
-         },
-         "fov": 38,
-         "say": "ocampo",
-         "line": "Then what are you doing talking to me?"
-        }
-       ]
-      },
-      {
-       "type": "feed",
-       "post": "Thirteen years. Do not disturb.",
-       "views": "14M",
-       "comments": [
-        {
-         "name": "nightowl_88",
-         "text": "DID HE MAKE IT",
-         "likes": 61200
-        },
-        {
-         "name": "mira.k",
-         "text": "four minutes. FOUR MINUTES",
-         "likes": 40400
-        },
-        {
-         "name": "junie.wrenches",
-         "text": "he made it. trust me. I know a guy",
-         "likes": 77700
-        },
-        {
-         "name": "grandma_pat",
-         "text": "Hope he got some sleep",
-         "likes": 22100
-        },
-        {
-         "name": "kevin_r",
-         "text": "not a cry for help. a cry for a week. understood",
-         "likes": 31300
-        }
-       ]
-      },
-      {
-       "type": "call",
-       "who": "dana",
-       "lines": [
-        {
-         "who": "dana",
-         "text": "Did you make it?"
-        },
-        {
-         "who": "jake",
-         "text": "With four minutes."
-        },
-        {
-         "who": "dana",
-         "text": "Enjoy your game, Dad."
-        },
-        {
-         "who": "jake",
-         "text": "I love you."
-        },
-        {
-         "who": "dana",
-         "text": "We love you too."
-        }
-       ],
-       "ring": 4,
-       "pickup": true
+       "at": "00:04:00",
+       "glance": 3.5
       },
       {
        "type": "ritual",
        "night": 7,
-       "breaks": "Nothing breaks: the ritual is whole again.",
+       "breaks": "none",
+       "note": "Nothing breaks: the ritual is whole again.",
+       "beats": {
+        "lobby": [
+         {
+          "type": "cutscene",
+          "id": "lobby7",
+          "set": {
+           "room": "lobby",
+           "light": "night",
+           "people": [
+            {
+             "who": "jake",
+             "at": [
+              0,
+              1.2
+             ],
+             "face": "ocampo",
+             "pose": "idle",
+             "look": "ocampo"
+            },
+            {
+             "who": "ocampo",
+             "at": [
+              0,
+              -0.6
+             ],
+             "face": "jake",
+             "pose": "talk"
+            }
+           ],
+           "interior": "hotel-lobby"
+          },
+          "shots": [
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 2.4,
+             "up": 1.5,
+             "fwd": 3.6
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 50,
+            "dur": 2.8
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "Mr. Fourteen-twelve. How long now?"
+           },
+           {
+            "cam": {
+             "rel": "jake",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "jake"
+            },
+            "fov": 38,
+            "say": "jake",
+            "line": "Four minutes."
+           },
+           {
+            "cam": {
+             "rel": "ocampo",
+             "right": 0.35,
+             "up": 0.05,
+             "fwd": 1.4
+            },
+            "look": {
+             "rel": "ocampo"
+            },
+            "fov": 38,
+            "say": "ocampo",
+            "line": "Then what are you doing talking to me?"
+           }
+          ]
+         }
+        ],
+        "room": [
+         {
+          "type": "feed",
+          "title": "Thirteen years. Do not disturb.",
+          "views": "14M",
+          "comments": [
+           {
+            "user": "nightowl_88",
+            "text": "DID HE MAKE IT",
+            "likes": "61.2k"
+           },
+           {
+            "user": "mira.k",
+            "text": "four minutes. FOUR MINUTES",
+            "likes": "40.4k"
+           },
+           {
+            "user": "junie.wrenches",
+            "text": "he made it. trust me. I know a guy",
+            "likes": "77.7k"
+           },
+           {
+            "user": "grandma_pat",
+            "text": "Hope he got some sleep",
+            "likes": "22.1k"
+           },
+           {
+            "user": "kevin_r",
+            "text": "not a cry for help. a cry for a week. understood",
+            "likes": "31.3k"
+           }
+          ],
+          "every": 1.2
+         }
+        ],
+        "call": [
+         {
+          "type": "call",
+          "who": "dana",
+          "lines": [
+           {
+            "who": "dana",
+            "text": "Did you make it?"
+           },
+           {
+            "who": "jake",
+            "text": "With four minutes."
+           },
+           {
+            "who": "dana",
+            "text": "Enjoy your game, Dad."
+           },
+           {
+            "who": "jake",
+            "text": "I love you."
+           },
+           {
+            "who": "dana",
+            "text": "We love you too."
+           }
+          ],
+          "ring": 4,
+          "pickup": true
+         }
+        ]
+       },
        "caller": "dana"
       },
       {

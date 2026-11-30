@@ -1216,9 +1216,6 @@
     }
    ],
    "completion": "\"Congratulations, Dad.\" Jake checks the hallway both ways.",
-   "safeLost": [
-    "lobby"
-   ],
    "relationship": {
     "doug": -2
    },
@@ -1297,6 +1294,9 @@
    "drink": {
     "coffee": "dosed"
    },
+   "safeLost": [
+    "car"
+   ],
    "relationship": {
     "park": 1
    },
@@ -1814,6 +1814,9 @@
      "usb-drive"
     ]
    },
+   "safeLost": [
+    "lobby"
+   ],
    "relationship": {
     "dana": 1
    },
@@ -1964,9 +1967,6 @@
      "ruiz-testimony"
     ]
    },
-   "safeLost": [
-    "car"
-   ],
    "relationship": {
     "ruiz": 3,
     "doug": -5

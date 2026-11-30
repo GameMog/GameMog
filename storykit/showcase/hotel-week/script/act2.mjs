@@ -48,9 +48,9 @@ scene('M05.hearing', { title: 'A better San Francisco', clock: '10:00', light: '
 CHAIR: The committee will hear public comment. Two minutes each, please, and I will hold you to it.
 ROSA: I have a flower shop on Eddy, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things.
 ADVOCATE: If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company.
+CHAIR: The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly.
 PRICE: Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy.
-CHAIR: Supervisor, you have the floor. Briefly.
-> Price is introduced again for the formal remarks. A polished speech about restoring confidence. Then he turns and opens a hand toward the officers by the wall.
+> A polished speech about restoring confidence. The room is split down the middle and he talks to both halves. Then he turns and opens a hand toward the officers by the wall.
 PRICE: And none of this happens without the men and women who do the work. Officer Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market.
 > The room applauds. Doug lifts a hand an inch off his knee, modest, a man who would rather be anywhere else, and is not.
 // From the back Jake sees how far Doug's reach goes. Supervisors shake his hand. A union rep slaps his shoulder.
@@ -109,7 +109,7 @@ scene('M06.video', { title: 'Send it to me', clock: '19:50', light: 'dusk', wher
 JAKE: I'll cancel the hotel. Tonight. I'll check out, I'll come home, I'll...
 DANA: You will not.
 JAKE: Dana.
-DANA: You waited thirteen years. I am not going to be the reason you didn't get it. I won't be the reason for anything you give up, Jake. Ever.
+DANA: You waited thirteen years. I'm not going to be the reason you gave it up. Not this, not anything. That's not the deal we made.
 DANA/warm: I just need you to remember your choices aren't only yours anymore.
 ~ 0.7
 > He finally shows her the video. She watches the four seconds with her chin on her fist.
@@ -319,7 +319,7 @@ scene('M09.market', { title: 'Shuttered', clock: '11:30', light: 'overcast', whe
 > Victor is not answering. Reyes Market is shuttered: the grille down, a hand-written sign, CLOSED FAMILY EMERGENCY, already curling. The crates are gone from the pavement. Next door, Rosa is wiring buckets of carnations to the front of her shop.
 ROSA: You're the... I saw you on the television.
 JAKE: Don't believe the television.
-ROSA: I never do. They said I had a nice voice.
+ROSA: I never do. It said it would be sunny.
 JAKE: Where's Victor?
 ROSA: He was going to give his book to the investigators. The inspector, the woman. Friday he said, Sunday. Today. He never came home from the hospital.
 ROSA: Two men in a gray van picked him up outside. He went with them. He walked. He looked at me through the window like this.
@@ -332,10 +332,15 @@ ROSA: Only the sticker. A port parking permit, on the windshield. Blue. The kind
 // ── Mission 10 ──
 scene('M10.scheme', { title: 'The men behind the badge', clock: '19:00', light: 'fog-evening', where: 'reyes-market', kind: 'cut', room: 'flower-shop' }, `
 > The back room of Rosa's flower shop: buckets, cellophane, a folding table. Park, Jake and four shop owners who came in through the alley one at a time. A man who sells phone cases. A woman who runs a laundromat. Hoang is not among them.
-PARK: A dozen businesses pay Price's security company. Every month, in cash, for a service none of them asked for.
-PARK: Fear of crime builds Price's contracts and his political weight. And Doug's team leans on anyone who threatens the arrangement.
+ROSA: Six hundred a month. Cash, in an envelope. He counts it in front of you, so you can watch him count it.
+JAKE: Who's he?
+ROSA: A nice boy in a polo shirt with a company name on it. Every month a different nice boy.
+PARK: Halyard Safety Group. One of Price's companies. Twelve stores on these four blocks, and every one of them pays.
+PARK: Fear of crime builds his contracts. The contracts build his votes. And anyone who threatens it gets a visit from Doug's team.
+JAKE: The arrangement.
+PARK: His word, not mine. A few people using real institutions. Not the institutions. Write that somewhere you'll read it twice.
 ROSA: And the police?
-PARK: A few people using real institutions. Not the institutions. I'd like that written somewhere you'll read it twice.
+PARK: Some of them are in this room. One of them is me.
 JAKE: You keep saying "a few people". How many is a few?
 PARK: Enough to wipe a portal. Not enough to stop me reading the logs of who wiped it.
 `);

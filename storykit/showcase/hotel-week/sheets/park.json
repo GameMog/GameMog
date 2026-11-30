@@ -1,7 +1,7 @@
 {
  "id": "park",
- "name": "Inspector Elena Park",
- "role": "an inspector looking into the task force",
+ "name": "Park",
+ "role": "Inspector Elena Park, who is looking into the task force",
  "logline": "Verifies everything. Promises nothing she cannot deliver.",
  "identity": {
   "age": 45,

@@ -76,16 +76,20 @@ export const STEP_KINDS = ['drive', 'stops', 'walk', 'pursuit', 'timer', 'call',
   'stealth', 'patrol', 'convoy', 'trigger', 'beat', 'roadblock', 'passenger', 'npc', 'fight', 'dm', 'search', 'scene', 'tow', 'ally', 'car',
   'mount', 'ride', 'dismount', 'vcall', 'bridge',
   // (Hotel Week, 30 Nov: the four engines and the passenger seat; HotelWeek/BRIEF.md "The step contract")
-  'countdown', 'clock', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore'];
+  'countdown', 'time', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore'];
 // Hotel Week's step kinds (the story crew writes them, Mog City's runner plays them: HotelWeek/BRIEF.md "The step
-// contract"). countdown: the launch countdown on the hero's phone; clock: the world's clock moved on (the sky, the light,
+// contract"). countdown: the launch countdown on the hero's phone; time: the world's clock moved on (the sky, the light,
 // the traffic and the street lamps follow it); robotaxi: the hero rides a driverless car as its passenger, steered only
 // through its app; ridealong: the hero in a driver's passenger seat while the driver drives and talks (police passenger
 // mode; the contract's "ride", renamed because "ride" is the story horse's step and the gate holds it to a mount);
 // favor: a small favor done for the driver, filmed by a stranger, kept in the campaign's favor log; impair: the dose
 // (input lag, drifting digits, late and wrong subtitles, choices that move); ritual: the nightly hotel loop; feed: the
 // comment feed under the hero's post; explore: a room's things, each looked at (a line of the hero's own)
-export const HOTEL_STEPS = ['countdown', 'clock', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore'];
+export const HOTEL_STEPS = ['countdown', 'time', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore'];
+// (the fields are the engine crew's, HotelWeek/CONTRACT.md: Mog City wagmi/storyrun/hotelweek.js, robotaxi.js. Two
+// differences: police passenger mode is "ridealong" here and "ride" with a driver there, and "explore" has no Mog City
+// part yet; both in HotelWeek/STATUS-story.md)
+export const RITUAL_BEATS = ['lobby', 'elevator', 'keycard', 'room', 'countdown', 'call', 'window'];
 // the steps on the story's horse (a hometown story on Mog City's engine: its `horse`, saddled alongside the hero's car;
 // Mog City wagmi/game.js the two rides): mount at a place, ride to places, dismount; gate.ts says where they may be used
 export const HORSE_STEPS = ['mount', 'ride', 'dismount'];
@@ -237,6 +241,8 @@ const actEndCard = O({
   cliff: O({ kicker: S(24), text: S(80), sub: R('line') }, ['text'], { description: "the act's cliffhanger: after its end card, a hard cut to black and the hook into the next act in red ('THE VAULT WAS EMPTY')" })
 });
 
+// (Hotel Week: a line said on a ride, in turn as it drives: its pause is the silence before it, its favor goes in the log)
+const TALK_LINE = O({ who: R('castRef'), text: R('speech'), secs: N(0.5, 20), ...DLV, pause: N(0, 6), favor: O({ id: R('slug'), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']) }, ['id']) }, ['who', 'text']);
 const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 'roadblock', 'cutscene', 'call', 'say', 'search', 'transition', 'robotaxi', 'ridealong'], {
   drive: step('drive', { to: ONE(R('placeRef'), A(R('placeRef'), 6, 1)), radius: N(3, 60), stop: B, objective: R('objective'), bonus: N(0, 600), flag: R('flag'), uTurns: B, snap: B,
     stopTimer: ONE(B, R('slug'), { description: "on arrival, stop a running timer by its name (true: every one): the clock beaten" }) }, ['to']),
@@ -440,50 +446,63 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
     push: E(['chair'], { description: 'a thing they wheel in front of them: chair (an executive chair in mahogany and oxblood leather, on castors), left where they stop' }),
     lanyard: { ...B, description: 'a pass on a lanyard round their neck' },
     walk: O({ right: N(-20, 20), fwd: N(-30, 30), secs: N(1, 20), after: N(0, 10) }, [], { description: "a walk as the step starts: from where they stand, fwd m along the player's heading and right m toward the kerb, over secs (a pushing pace), after s" }) }),
-  // ── Hotel Week (HOTEL_STEPS; HotelWeek/BRIEF.md "The step contract", the story crew's STATUS-story.md) ──
-  // the launch countdown on the hero's phone, shown as every mission and night starts: `to` (the contract's `at`, which on a
-  // step is the gate's side-step seconds) is what it reads now; Mog City counts it down from there with the world's clock
-  countdown: step('countdown', { to: S(9, { pattern: '^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$', description: "the countdown now, 'HHH:MM:SS' ('160:00:00')" }),
-    show: N(0, 12, { description: 's the phone is held up with it (2.5 when left out)' }), objective: R('objective') }, ['to']),
-  // the world's clock moved on: the sky, the sun, the light, the street lamps and the traffic follow it. over 0 is a cut (a
-  // day's emails gone in one), else the clock runs to `to` over that many seconds of play
-  clock: step('clock', { to: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$', description: "the time now, 'HH:MM' (24 h)" }), day: I(1, 7),
-    over: N(0, 900, { description: 's of play the clock takes to get there (0: at once)' }), light: S(24, { pattern: '^[a-z0-9-]{1,24}$', description: "the story's name for the light (HotelWeek/CAMPAIGN.json lights): fog-morning, golden, fog-sodium..." }) }, ['to']),
-  // the hero rides a driverless car (Driftline in Hotel Week: white, a roof dome, no driver) as its passenger: it obeys every
-  // law (red lights, signals, the limit), and the player steers it only through its app on the phone. app: what the app
-  // offers on this ride. chaser: a car on its tail (a pack vehicle or a city body). wait: it waits at the kerb at `to` with
-  // its hazards on (and sees everything there) until a later robotaxi step ends the trip. talk: what is said on the ride
-  robotaxi: step('robotaxi', { from: R('placeRef'), to: R('placeRef'), stops: A(R('placeRef'), 4), via: A(R('placeRef'), 6),
-    app: O({ reroute: B, addStop: B, pullOver: B, lock: B, destination: B }), chaser: ONE(S(48), { type: 'null' }), chaserName: S(40),
-    hazards: B, wait: B, endTrip: { ...B, description: 'the trip ended from the phone: the waiting car pulls away empty' },
-    closure: { ...R('placeRef'), description: 'a street closed ahead: the car takes the long way round' },
-    talk: A(R('spoken'), 40), objective: R('objective'), flag: R('flag') }),
-  // the hero in a driver's passenger seat (police passenger mode): the driver (a cast member with a body) drives the route
-  // and talks; the player looks round, drinks, answers. nav: the player calls the turns (the driver takes them). chaser: a
-  // car behind (a chase he is in). drink: a drink in the cup holder he may take, now or later (the canon holds either way)
-  ridealong: step('ridealong', { driver: R('castRef'), car: S(48), route: A(R('placeRef'), 12, 1), talk: A(R('spoken'), 60),
-    favors: A(R('slug'), 6), chaser: ONE(S(48), { type: 'null' }), chaserName: S(40), nav: B, rain: B,
-    drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
-  // a favor for the driver: carry this, hold that, honk, drive round the block, wait here. The player does it; somebody
-  // films it (filmedBy, the stranger as the news will credit them); it goes in the campaign's favor log, which a later
-  // step's newsReplay plays back as the news
-  favor: step('favor', { id: R('slug'), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']), place: R('placeRef'),
-    secs: N(1, 120), filmedBy: S(60), objective: R('objective'),
-    newsReplay: { ...B, description: 'not a favor: the favor log played back, in order, as news footage (the frame-up)' } }, ['id']),
+  // ── Hotel Week (HOTEL_STEPS; HotelWeek/CONTRACT.md, the engine crew's; HotelWeek/STATUS-story.md) ──
+  // the launch countdown on the hero's phone, shown as every mission and night starts. at: the countdown now, which sets the
+  // campaign clock (the countdown is the hours to the unlock); blend: s to sweep to it; glance: s the phone chip shows
+  countdown: step('countdown', { at: S(9, { pattern: '^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$', description: "the countdown now, 'HHH:MM:SS' ('160:00:00')" }),
+    blend: N(0, 120), glance: N(0, 12), objective: R('objective') }, ['at']),
+  // the world's clock moved on: the sky, the sun, the light, the street lamps and the traffic follow it. at: 'HH:MM' or
+  // 'D3 HH:MM' (a time with no day never runs backwards); blend: s to sweep there (0: a cut); rate: game minutes a real
+  // second from here, up to `to`; sky: the day's light (overcast, storm, clear, haze); fog: marine, haze, clear.
+  // light: the story's own name for it (HotelWeek/CAMPAIGN.json lights), for the reader
+  time: step('time', { at: S(8, { pattern: '^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$' }), blend: N(0, 120), rate: N(0, 120), to: S(8, { pattern: '^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$' }),
+    sky: E(['overcast', 'storm', 'clear', 'haze']), fog: E(['marine', 'haze', 'clear']), wait: B, light: S(24, { pattern: '^[a-z0-9-]{1,24}$' }) }, ['at']),
+  // the hero rides a driverless car (Driftline: white, a roof dome, no driver) as its passenger, from `from` by `via` and
+  // its stops to `to`: it keeps the law (limit mph, red lights, signals) and the player steers it only through its app.
+  // app: the choices the app offers (none: greyed out). chaser: the name of who chases it (a car of the pursuit's own
+  // fleet). At `to` it stays at the kerb with its hazards on (and sees everything there) until a { dismiss } step.
+  // talk: what is said on the ride (Mog City plays a police ride's talk; a taxi's is asked for: STATUS-story.md)
+  robotaxi: step('robotaxi', { from: R('placeRef'), to: R('placeRef'), via: A(R('placeRef'), 6),
+    stops: A(ONE(R('placeRef'), O({ at: R('placeRef'), secs: N(0, 60), exit: B, name: S(40), set: R('set') }, ['at'])), 4),
+    limit: N(5, 45), view: E(['cabin', 'window', 'chase', 'street']), voice: S(40, { description: "a voice-only cast member's name (Driftline)" }),
+    lines: { type: 'object', maxProperties: 12, propertyNames: R('slug'), additionalProperties: R('speech'), description: "the car's own lines by moment (start, red, ...)" },
+    app: O({ destination: A(O({ label: S(40), to: R('placeRef'), goto: R('stepId') }, ['label', 'to']), 4),
+      addStop: A(O({ label: S(40), at: R('placeRef'), secs: N(0, 60) }, ['label', 'at']), 4),
+      reroute: ONE(O({ label: S(40), via: A(R('placeRef'), 4, 1) }, ['via']), A(O({ label: S(40), via: A(R('placeRef'), 4, 1) }, ['via']), 4, 1)),
+      pullOver: B, lock: B, hazards: B }),
+    chaser: S(40), chaserBack: N(20, 200), why: R('line'), arrive: B, exit: B, hazards: B, locked: B, seatHero: B, dismiss: B, wait: B,
+    closure: { ...R('placeRef'), description: 'a street closed ahead: the long way round' },
+    talk: A(TALK_LINE, 40), objective: R('objective'), flag: R('flag') }),
+  // the hero in a driver's passenger seat (police passenger mode; Mog City's "ride" with a driver): the driver drives the
+  // route keeping the law and talks (talk, in turn: a line's pause is the silence before it, its favor goes in the log).
+  // nav: the player calls the turns; chaser: who is behind (a chase he is in); drink: a drink in the cup holder
+  ridealong: step('ridealong', { driver: R('castRef'), car: S(48), color: R('colour'), from: R('placeRef'), route: A(R('placeRef'), 12, 1), limit: N(5, 60),
+    view: E(['cabin', 'two', 'chase', 'street']), driveOff: B,
+    talk: A(TALK_LINE, 60),
+    favors: A(O({ id: R('slug'), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']), filmedBy: S(60) }, ['id']), 6),
+    chaser: S(40), nav: B, rain: B, drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
+  // a favor for the driver: carry this (to a place), hold that, honk (after cue s), drive round the block (to), wait here.
+  // The player does it; a stranger films it (filmedBy); it goes in the campaign's favor log (where: the street). A
+  // newsReplay step plays the log back as news footage (the frame-up): title, line, only some ids, extra clips
+  favor: step('favor', { id: S(32, { pattern: '^[a-z0-9][a-z0-9_-]{0,31}$' }), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']), secs: N(1, 120), to: R('placeRef'),
+    cue: N(0, 60), filmedBy: S(60), where: S(60), objective: R('objective'),
+    newsReplay: { ...B, description: 'not a favor: the favor log played back, in order, as news footage (the frame-up)' }, title: S(40), line: S(120), only: A(R('slug'), 12),
+    extra: A(O({ label: S(80), where: S(60), filmedBy: S(60) }, ['label']), 4) }),
   // the dose: input lag, the countdown's digits drifting, subtitles late and sometimes the wrong word, choices that move
-  // under the thumb, faces smeared and the floor tilting. level 0 ends it. Reduced motion (prefers-reduced-motion): no
-  // tilt, no drift, the lag and the wrong words only
-  impair: step('impair', { level: N(0, 1), secs: N(0, 900, { description: 's it lasts (0: until the next impair step)' }),
-    ramp: N(0, 120, { description: 's it takes to reach the level' }) }, ['level']),
-  // the nightly hotel loop: the lobby, the elevator, the key card, Room 1412, the countdown, a call or a visitor, the
-  // window. breaks: the part that breaks tonight, in words; skip: the parts that do not happen
-  ritual: step('ritual', { night: I(1, 7), breaks: S(120), skip: A(E(['lobby', 'elevator', 'keycard', 'room', 'countdown', 'call', 'visitor', 'window']), 8),
-    visitor: R('castRef'), caller: R('castRef'), objective: R('objective') }, ['night', 'breaks']),
-  // the comment feed under the hero's post, on the phone: the comments as they scroll (names and words invented)
-  feed: step('feed', { comments: A(O({ name: S(24), text: S(140), likes: I(0, 9999999) }, ['name', 'text']), 24, 1),
-    post: S(80, { description: "the post's own caption" }), views: S(16), objective: R('objective') }, ['comments']),
+  // under the thumb, the view swimming. level 0 ends it; secs: how long (else until the next impair); fade: s in. Reduced
+  // motion (prefers-reduced-motion): no drift, swim or shuffle; the lag and the wrong words stay
+  impair: step('impair', { level: N(0, 1), secs: N(0, 900), fade: N(0, 120) }, ['level']),
+  // the nightly hotel loop, its beats in order: lobby, elevator, keycard, room, countdown, call, window. A beat with steps
+  // plays them; without, the engine's own (the key card's chime, the countdown chip, the window: the clock swept to
+  // windowTo). breaks: tonight's broken beat (all: no ritual at all); note: what breaks, in words
+  ritual: step('ritual', { night: I(1, 7), breaks: E([...RITUAL_BEATS, 'all', 'none']), note: S(160),
+    beats: O(Object.fromEntries(RITUAL_BEATS.map((k) => [k, A({ $ref: '#/$defs/step' }, 12)]))), windowTo: S(8, { pattern: '^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$' }), windowBlend: N(0, 60),
+    visitor: R('castRef'), caller: R('castRef'), objective: R('objective') }, ['night']),
+  // the comment feed under the hero's post, stacking in on the phone (names and words invented)
+  feed: step('feed', { title: S(80), comments: A(ONE(S(140), O({ user: S(24), text: S(140), likes: S(12) }, ['text'])), 40, 1), secs: N(1, 60), every: N(0.2, 5), wait: B,
+    views: S(16), objective: R('objective') }, ['comments']),
   // a room's things, each looked at: a ring at the thing, its name, and the hero's line when he looks. need: looked at
-  // before the step ends
+  // before the step ends (no Mog City part yet: STATUS-story.md)
   explore: step('explore', { interior: E(HW_INTERIORS), items: A(O({ id: R('slug'), label: S(40), say: R('sayLine'), need: B }, ['id', 'label']), 16, 1),
     objective: R('objective') }, ['items'])
 });
@@ -517,12 +536,13 @@ const opening = O({
 const mission = O({
   id: R('missionId'), title: S(48), vehicle: R('rideRef'), verbs: A(E(VERBS), 8, 0, { uniqueItems: true }),
   start: R('placeRef'), traffic: N(0, 1), stakes: R('line'), passLine: R('line'), note: R('line'), timerLine: S(80), label: S(24),
-  time: E(TIMES, { description: "the mission's time of day, pinned: held through its cutscenes and set pieces (left out: the act's timeline's, else the dressing's)" }),
+  time: ONE(E(TIMES), S(8, { pattern: '^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$' }), { description: "the mission's time of day, pinned: held through its cutscenes and set pieces (left out: the act's timeline's, else the dressing's). Hotel Week: a clock time ('19:30', 'D3 19:30') on Mog City's campaign clock" }),
   weather: E(SKY_WEATHER, { description: "the weather round the camera for this mission (Mog City js/weather.js): drizzle, rain (a chase), mist (on the river), wind (the lakefront), clear; left out, the dressing's nightWeather at night (midnight), else clear" }),
   reward: R('set'), hiddenMeters: A(R('slug'), 4), next: R('missionId'), hidden: B, steps: A({ $ref: '#/$defs/step' }, LIMITS.steps, 1),
   // (Hotel Week: the day and the clock it starts at; the clock steps move it on. The sky follows the clock where the
   // engine has one, else the mission's time)
-  clock: O({ day: I(1, 7), start: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$' }), end: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$' }), light: S(24, { pattern: '^[a-z0-9-]{1,24}$' }) }, ['day', 'start']),
+  clock: O({ rate: N(0, 120), sky: E(['overcast', 'storm', 'clear', 'haze']), fog: E(['marine', 'haze', 'clear']),
+    day: I(1, 7), start: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$' }), end: S(5, { pattern: '^[0-2][0-9]:[0-5][0-9]$' }), light: S(24, { pattern: '^[a-z0-9-]{1,24}$' }) }),
   card: ONE(E(['slam']), { const: false }, { description: "the mission's title card: slam (slammed in with a hit), false (none: its first cutscene titles it); a hometown story slams every one" }),
   medals: O(Object.fromEntries(['gold', 'silver', 'bronze'].map((k) => [k, O({ secs: N(10, 7200, { description: 'the time to beat, in seconds, from the mission\'s start' }), damage: N(0, 1000, { description: "the most damage: what the car takes (100 is a whole car's worth) and 3 a hit on foot; left out, any" }) }, ['secs'])])), [],
     { minProperties: 1, description: "the mission's medals (Mog City's MISSION PASSED card): gold, silver and bronze, each a time to beat and a damage to stay under; earned on a run from the mission's start, kept on the player's device" })
@@ -580,7 +600,7 @@ export const SCHEMA = {
     // (Hotel Week: the story's clock. unlock: when the countdown reaches zero, as 'D<day> HH:MM'; start: the countdown at the
     // first mission's start; season: the light's season (June: the sun sets at 8:35 p.m.)
     clock: O({ unlock: S(12, { pattern: '^D[1-8] [0-2][0-9]:[0-5][0-9]$' }), start: S(9, { pattern: '^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$' }),
-      sunrise: S(5), sunset: S(5) }, ['unlock', 'start'], { description: 'the launch countdown and the clock the sky follows (Mog City storyrun clock)' }),
+      rate: N(0, 120, { description: 'game minutes a real second while a mission plays (0.25 when left out; 0 holds it)' }), sunrise: S(5), sunset: S(5) }, ['unlock', 'start'], { description: 'the launch countdown and the clock the sky follows (Mog City storyrun clock)' }),
     horse: O({ name: S(24, { pattern: "^[A-Z][A-Za-z' .-]{0,23}$", description: "the horse's name, on the HUD and in the words ('Dusty')" }) }, ['name'],
       { description: "the hero's horse, saddled alongside the hero's car (a hometown story on Mog City's engine, in horse country: a ranch, a farm, a rodeo town): the mount, ride and dismount steps ride him. Never a vehicle" }),
     heroCar: E(HERO_CAR_IDS, { description: "the player's car as the creator picked it on Create (left out: the story's own). The hero's ride (ride, or the first vehicle) is then a vehicle sheet of that kind of car (gate.ts), and in a hometown Mog City draws it as the town fleet's realistic model of that name" }),

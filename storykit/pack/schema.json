@@ -1173,6 +1173,12 @@
      "maxLength": 9,
      "pattern": "^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$"
     },
+    "rate": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 120,
+     "description": "game minutes a real second while a mission plays (0.25 when left out; 0 holds it)"
+    },
     "sunrise": {
      "type": "string",
      "maxLength": 5
@@ -1977,14 +1983,25 @@
          "maxLength": 24
         },
         "time": {
-         "enum": [
-          "golden",
-          "midday",
-          "twilight",
-          "midnight",
-          "dawn"
-         ],
-         "description": "the mission's time of day, pinned: held through its cutscenes and set pieces (left out: the act's timeline's, else the dressing's)"
+         "oneOf": [
+          {
+           "enum": [
+            "golden",
+            "midday",
+            "twilight",
+            "midnight",
+            "dawn"
+           ]
+          },
+          {
+           "type": "string",
+           "maxLength": 8,
+           "pattern": "^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$"
+          },
+          {
+           "description": "the mission's time of day, pinned: held through its cutscenes and set pieces (left out: the act's timeline's, else the dressing's). Hotel Week: a clock time ('19:30', 'D3 19:30') on Mog City's campaign clock"
+          }
+         ]
         },
         "weather": {
          "enum": [
@@ -2024,11 +2041,28 @@
         "clock": {
          "type": "object",
          "additionalProperties": false,
-         "required": [
-          "day",
-          "start"
-         ],
+         "required": [],
          "properties": {
+          "rate": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 120
+          },
+          "sky": {
+           "enum": [
+            "overcast",
+            "storm",
+            "clear",
+            "haze"
+           ]
+          },
+          "fog": {
+           "enum": [
+            "marine",
+            "haze",
+            "clear"
+           ]
+          },
           "day": {
            "type": "integer",
            "minimum": 1,
@@ -9818,7 +9852,7 @@
      "additionalProperties": false,
      "required": [
       "type",
-      "to"
+      "at"
      ],
      "properties": {
       "type": {
@@ -9837,10 +9871,10 @@
        "type": "boolean"
       },
       "at": {
-       "type": "number",
-       "minimum": 0,
-       "maximum": 600,
-       "description": "a side step only (during, do): seconds in"
+       "type": "string",
+       "maxLength": 9,
+       "pattern": "^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$",
+       "description": "the countdown now, 'HHH:MM:SS' ('160:00:00')"
       },
       "after": {
        "$ref": "#/$defs/set"
@@ -9884,17 +9918,15 @@
        "minItems": 0,
        "maxItems": 6
       },
-      "to": {
-       "type": "string",
-       "maxLength": 9,
-       "pattern": "^[0-9]{2,3}:[0-5][0-9]:[0-5][0-9]$",
-       "description": "the countdown now, 'HHH:MM:SS' ('160:00:00')"
-      },
-      "show": {
+      "blend": {
        "type": "number",
        "minimum": 0,
-       "maximum": 12,
-       "description": "s the phone is held up with it (2.5 when left out)"
+       "maximum": 120
+      },
+      "glance": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 12
       },
       "objective": {
        "$ref": "#/$defs/objective"
@@ -9906,11 +9938,11 @@
      "additionalProperties": false,
      "required": [
       "type",
-      "to"
+      "at"
      ],
      "properties": {
       "type": {
-       "const": "clock"
+       "const": "time"
       },
       "music": {
        "$ref": "#/$defs/music"
@@ -9925,10 +9957,9 @@
        "type": "boolean"
       },
       "at": {
-       "type": "number",
-       "minimum": 0,
-       "maximum": 600,
-       "description": "a side step only (during, do): seconds in"
+       "type": "string",
+       "maxLength": 8,
+       "pattern": "^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$"
       },
       "after": {
        "$ref": "#/$defs/set"
@@ -9972,28 +10003,43 @@
        "minItems": 0,
        "maxItems": 6
       },
-      "to": {
-       "type": "string",
-       "maxLength": 5,
-       "pattern": "^[0-2][0-9]:[0-5][0-9]$",
-       "description": "the time now, 'HH:MM' (24 h)"
-      },
-      "day": {
-       "type": "integer",
-       "minimum": 1,
-       "maximum": 7
-      },
-      "over": {
+      "blend": {
        "type": "number",
        "minimum": 0,
-       "maximum": 900,
-       "description": "s of play the clock takes to get there (0: at once)"
+       "maximum": 120
+      },
+      "rate": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 120
+      },
+      "to": {
+       "type": "string",
+       "maxLength": 8,
+       "pattern": "^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$"
+      },
+      "sky": {
+       "enum": [
+        "overcast",
+        "storm",
+        "clear",
+        "haze"
+       ]
+      },
+      "fog": {
+       "enum": [
+        "marine",
+        "haze",
+        "clear"
+       ]
+      },
+      "wait": {
+       "type": "boolean"
       },
       "light": {
        "type": "string",
        "maxLength": 24,
-       "pattern": "^[a-z0-9-]{1,24}$",
-       "description": "the story's name for the light (HotelWeek/CAMPAIGN.json lights): fog-morning, golden, fog-sodium..."
+       "pattern": "^[a-z0-9-]{1,24}$"
       }
      }
     },
@@ -10073,14 +10119,6 @@
       "to": {
        "$ref": "#/$defs/placeRef"
       },
-      "stops": {
-       "type": "array",
-       "items": {
-        "$ref": "#/$defs/placeRef"
-       },
-       "minItems": 0,
-       "maxItems": 4
-      },
       "via": {
        "type": "array",
        "items": {
@@ -10089,16 +10127,181 @@
        "minItems": 0,
        "maxItems": 6
       },
+      "stops": {
+       "type": "array",
+       "items": {
+        "oneOf": [
+         {
+          "$ref": "#/$defs/placeRef"
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "at"
+          ],
+          "properties": {
+           "at": {
+            "$ref": "#/$defs/placeRef"
+           },
+           "secs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+           },
+           "exit": {
+            "type": "boolean"
+           },
+           "name": {
+            "type": "string",
+            "maxLength": 40
+           },
+           "set": {
+            "$ref": "#/$defs/set"
+           }
+          }
+         }
+        ]
+       },
+       "minItems": 0,
+       "maxItems": 4
+      },
+      "limit": {
+       "type": "number",
+       "minimum": 5,
+       "maximum": 45
+      },
+      "view": {
+       "enum": [
+        "cabin",
+        "window",
+        "chase",
+        "street"
+       ]
+      },
+      "voice": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "a voice-only cast member's name (Driftline)"
+      },
+      "lines": {
+       "type": "object",
+       "maxProperties": 12,
+       "propertyNames": {
+        "$ref": "#/$defs/slug"
+       },
+       "additionalProperties": {
+        "$ref": "#/$defs/speech"
+       },
+       "description": "the car's own lines by moment (start, red, ...)"
+      },
       "app": {
        "type": "object",
        "additionalProperties": false,
        "required": [],
        "properties": {
-        "reroute": {
-         "type": "boolean"
+        "destination": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "label",
+           "to"
+          ],
+          "properties": {
+           "label": {
+            "type": "string",
+            "maxLength": 40
+           },
+           "to": {
+            "$ref": "#/$defs/placeRef"
+           },
+           "goto": {
+            "$ref": "#/$defs/stepId"
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 4
         },
         "addStop": {
-         "type": "boolean"
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "label",
+           "at"
+          ],
+          "properties": {
+           "label": {
+            "type": "string",
+            "maxLength": 40
+           },
+           "at": {
+            "$ref": "#/$defs/placeRef"
+           },
+           "secs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 4
+        },
+        "reroute": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "via"
+           ],
+           "properties": {
+            "label": {
+             "type": "string",
+             "maxLength": 40
+            },
+            "via": {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/placeRef"
+             },
+             "minItems": 1,
+             "maxItems": 4
+            }
+           }
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "via"
+            ],
+            "properties": {
+             "label": {
+              "type": "string",
+              "maxLength": 40
+             },
+             "via": {
+              "type": "array",
+              "items": {
+               "$ref": "#/$defs/placeRef"
+              },
+              "minItems": 1,
+              "maxItems": 4
+             }
+            }
+           },
+           "minItems": 1,
+           "maxItems": 4
+          }
+         ]
         },
         "pullOver": {
          "type": "boolean"
@@ -10106,44 +10309,138 @@
         "lock": {
          "type": "boolean"
         },
-        "destination": {
+        "hazards": {
          "type": "boolean"
         }
        }
       },
       "chaser": {
-       "oneOf": [
-        {
-         "type": "string",
-         "maxLength": 48
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "chaserName": {
        "type": "string",
        "maxLength": 40
       },
+      "chaserBack": {
+       "type": "number",
+       "minimum": 20,
+       "maximum": 200
+      },
+      "why": {
+       "$ref": "#/$defs/line"
+      },
+      "arrive": {
+       "type": "boolean"
+      },
+      "exit": {
+       "type": "boolean"
+      },
       "hazards": {
+       "type": "boolean"
+      },
+      "locked": {
+       "type": "boolean"
+      },
+      "seatHero": {
+       "type": "boolean"
+      },
+      "dismiss": {
        "type": "boolean"
       },
       "wait": {
        "type": "boolean"
       },
-      "endTrip": {
-       "type": "boolean",
-       "description": "the trip ended from the phone: the waiting car pulls away empty"
-      },
       "closure": {
        "$ref": "#/$defs/placeRef",
-       "description": "a street closed ahead: the car takes the long way round"
+       "description": "a street closed ahead: the long way round"
       },
       "talk": {
        "type": "array",
        "items": {
-        "$ref": "#/$defs/spoken"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "who",
+         "text"
+        ],
+        "properties": {
+         "who": {
+          "$ref": "#/$defs/castRef"
+         },
+         "text": {
+          "$ref": "#/$defs/speech"
+         },
+         "secs": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 20
+         },
+         "how": {
+          "enum": [
+           "warm",
+           "tease",
+           "deadpan",
+           "urgent",
+           "angry",
+           "shout",
+           "scared",
+           "hushed",
+           "hesitant",
+           "sad",
+           "smug"
+          ],
+          "description": "how it is said: warm, tease, deadpan, urgent, angry, shout, scared, hushed, hesitant, sad, smug"
+         },
+         "pre": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat before the line, seconds (the sincere pivot after a joke: 0.6 to 0.8)"
+         },
+         "post": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat after the line, seconds (after a reveal: 0.8 to 1.2)"
+         },
+         "overlap": {
+          "type": "boolean",
+          "description": "a reply of 4 words or fewer that may start just before the last line ends (a cut-in)"
+         },
+         "cut": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.95,
+          "description": "an interruption: the next speaker cuts in once this share of the line is said ('The more you buy, the more you...' / 'Stop.'); the next line is the one that interrupts"
+         },
+         "pause": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6
+         },
+         "favor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id"
+          ],
+          "properties": {
+           "id": {
+            "$ref": "#/$defs/slug"
+           },
+           "label": {
+            "type": "string",
+            "maxLength": 60
+           },
+           "verb": {
+            "enum": [
+             "carry",
+             "hold",
+             "honk",
+             "drive",
+             "wait"
+            ]
+           }
+          }
+         }
+        }
        },
        "minItems": 0,
        "maxItems": 40
@@ -10244,6 +10541,12 @@
        "type": "string",
        "maxLength": 48
       },
+      "color": {
+       "$ref": "#/$defs/colour"
+      },
+      "from": {
+       "$ref": "#/$defs/placeRef"
+      },
       "route": {
        "type": "array",
        "items": {
@@ -10252,10 +10555,112 @@
        "minItems": 1,
        "maxItems": 12
       },
+      "limit": {
+       "type": "number",
+       "minimum": 5,
+       "maximum": 60
+      },
+      "view": {
+       "enum": [
+        "cabin",
+        "two",
+        "chase",
+        "street"
+       ]
+      },
+      "driveOff": {
+       "type": "boolean"
+      },
       "talk": {
        "type": "array",
        "items": {
-        "$ref": "#/$defs/spoken"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "who",
+         "text"
+        ],
+        "properties": {
+         "who": {
+          "$ref": "#/$defs/castRef"
+         },
+         "text": {
+          "$ref": "#/$defs/speech"
+         },
+         "secs": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 20
+         },
+         "how": {
+          "enum": [
+           "warm",
+           "tease",
+           "deadpan",
+           "urgent",
+           "angry",
+           "shout",
+           "scared",
+           "hushed",
+           "hesitant",
+           "sad",
+           "smug"
+          ],
+          "description": "how it is said: warm, tease, deadpan, urgent, angry, shout, scared, hushed, hesitant, sad, smug"
+         },
+         "pre": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat before the line, seconds (the sincere pivot after a joke: 0.6 to 0.8)"
+         },
+         "post": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat after the line, seconds (after a reveal: 0.8 to 1.2)"
+         },
+         "overlap": {
+          "type": "boolean",
+          "description": "a reply of 4 words or fewer that may start just before the last line ends (a cut-in)"
+         },
+         "cut": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.95,
+          "description": "an interruption: the next speaker cuts in once this share of the line is said ('The more you buy, the more you...' / 'Stop.'); the next line is the one that interrupts"
+         },
+         "pause": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6
+         },
+         "favor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id"
+          ],
+          "properties": {
+           "id": {
+            "$ref": "#/$defs/slug"
+           },
+           "label": {
+            "type": "string",
+            "maxLength": 60
+           },
+           "verb": {
+            "enum": [
+             "carry",
+             "hold",
+             "honk",
+             "drive",
+             "wait"
+            ]
+           }
+          }
+         }
+        }
        },
        "minItems": 0,
        "maxItems": 60
@@ -10263,23 +10668,38 @@
       "favors": {
        "type": "array",
        "items": {
-        "$ref": "#/$defs/slug"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "$ref": "#/$defs/slug"
+         },
+         "label": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "verb": {
+          "enum": [
+           "carry",
+           "hold",
+           "honk",
+           "drive",
+           "wait"
+          ]
+         },
+         "filmedBy": {
+          "type": "string",
+          "maxLength": 60
+         }
+        }
        },
        "minItems": 0,
        "maxItems": 6
       },
       "chaser": {
-       "oneOf": [
-        {
-         "type": "string",
-         "maxLength": 48
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "chaserName": {
        "type": "string",
        "maxLength": 40
       },
@@ -10329,8 +10749,7 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
-      "type",
-      "id"
+      "type"
      ],
      "properties": {
       "type": {
@@ -10340,7 +10759,9 @@
        "$ref": "#/$defs/music"
       },
       "id": {
-       "$ref": "#/$defs/slug"
+       "type": "string",
+       "maxLength": 32,
+       "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
       },
       "if": {
        "$ref": "#/$defs/cond"
@@ -10409,15 +10830,24 @@
         "wait"
        ]
       },
-      "place": {
-       "$ref": "#/$defs/placeRef"
-      },
       "secs": {
        "type": "number",
        "minimum": 1,
        "maximum": 120
       },
+      "to": {
+       "$ref": "#/$defs/placeRef"
+      },
+      "cue": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 60
+      },
       "filmedBy": {
+       "type": "string",
+       "maxLength": 60
+      },
+      "where": {
        "type": "string",
        "maxLength": 60
       },
@@ -10427,6 +10857,48 @@
       "newsReplay": {
        "type": "boolean",
        "description": "not a favor: the favor log played back, in order, as news footage (the frame-up)"
+      },
+      "title": {
+       "type": "string",
+       "maxLength": 40
+      },
+      "line": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "only": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/slug"
+       },
+       "minItems": 0,
+       "maxItems": 12
+      },
+      "extra": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "label"
+        ],
+        "properties": {
+         "label": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "where": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "filmedBy": {
+          "type": "string",
+          "maxLength": 60
+         }
+        }
+       },
+       "minItems": 0,
+       "maxItems": 4
       }
      }
     },
@@ -10509,14 +10981,12 @@
       "secs": {
        "type": "number",
        "minimum": 0,
-       "maximum": 900,
-       "description": "s it lasts (0: until the next impair step)"
+       "maximum": 900
       },
-      "ramp": {
+      "fade": {
        "type": "number",
        "minimum": 0,
-       "maximum": 120,
-       "description": "s it takes to reach the level"
+       "maximum": 120
       }
      }
     },
@@ -10525,8 +10995,7 @@
      "additionalProperties": false,
      "required": [
       "type",
-      "night",
-      "breaks"
+      "night"
      ],
      "properties": {
       "type": {
@@ -10598,25 +11067,94 @@
        "maximum": 7
       },
       "breaks": {
-       "type": "string",
-       "maxLength": 120
+       "enum": [
+        "lobby",
+        "elevator",
+        "keycard",
+        "room",
+        "countdown",
+        "call",
+        "window",
+        "all",
+        "none"
+       ]
       },
-      "skip": {
-       "type": "array",
-       "items": {
-        "enum": [
-         "lobby",
-         "elevator",
-         "keycard",
-         "room",
-         "countdown",
-         "call",
-         "visitor",
-         "window"
-        ]
-       },
-       "minItems": 0,
-       "maxItems": 8
+      "note": {
+       "type": "string",
+       "maxLength": 160
+      },
+      "beats": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "lobby": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "elevator": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "keycard": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "room": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "countdown": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "call": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        },
+        "window": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         },
+         "minItems": 0,
+         "maxItems": 12
+        }
+       }
+      },
+      "windowTo": {
+       "type": "string",
+       "maxLength": 8,
+       "pattern": "^(D[1-8] )?[0-2][0-9]:[0-5][0-9]$"
+      },
+      "windowBlend": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 60
       },
       "visitor": {
        "$ref": "#/$defs/castRef"
@@ -10700,38 +11238,56 @@
        "minItems": 0,
        "maxItems": 6
       },
+      "title": {
+       "type": "string",
+       "maxLength": 80
+      },
       "comments": {
        "type": "array",
        "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-         "name",
-         "text"
-        ],
-        "properties": {
-         "name": {
-          "type": "string",
-          "maxLength": 24
-         },
-         "text": {
+        "oneOf": [
+         {
           "type": "string",
           "maxLength": 140
          },
-         "likes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9999999
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "text"
+          ],
+          "properties": {
+           "user": {
+            "type": "string",
+            "maxLength": 24
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 140
+           },
+           "likes": {
+            "type": "string",
+            "maxLength": 12
+           }
+          }
          }
-        }
+        ]
        },
        "minItems": 1,
-       "maxItems": 24
+       "maxItems": 40
       },
-      "post": {
-       "type": "string",
-       "maxLength": 80,
-       "description": "the post's own caption"
+      "secs": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 60
+      },
+      "every": {
+       "type": "number",
+       "minimum": 0.2,
+       "maximum": 5
+      },
+      "wait": {
+       "type": "boolean"
       },
       "views": {
        "type": "string",
