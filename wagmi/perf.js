@@ -28,6 +28,16 @@
     const killed = ss.getItem(BOOT) === '1';
     if (killed) ss.setItem(LITE, '1');
     window.mcOOM = killed;
+    // (phone-all) the GameMog page that frames this keeps its own flag (another origin: it can't read this storage), so
+    // a killed tab tells it once: { source: 'gamemog', type: 'oom' } to the ?host= origin (gamemog.com when none)
+    if (killed && window.parent !== window) {
+      try {
+        let to = 'https://gamemog.com';
+        const h = new URLSearchParams(location.search).get('host');
+        if (h && /^https:\/\/([a-z0-9-]+\.)*gamemog\.com$|^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(new URL(h).origin)) to = new URL(h).origin;
+        window.parent.postMessage({ source: 'gamemog', type: 'oom' }, to);
+      } catch (e) { /* never in the way */ }
+    }
     if (ss.getItem(LITE) === '1' || /[?&]lite=1\b/.test(location.search)) window.mcLite = true;
     ss.setItem(BOOT, '1');
     addEventListener('pagehide', () => { try { ss.removeItem(BOOT); } catch (e) { /* blocked */ } });
