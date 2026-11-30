@@ -449,5 +449,8 @@
   // a short code for this browser tab's session, for a friend to read out ("my code is 7F3K"): wagmi/perf.js's session
   const sessionCode = () => { try { return (window.mcPerf && window.mcPerf.code) || ''; } catch (e) { return ''; } };
 
+  // (29 Nov, the owner: what a phone shows is a phone's own; a computer, touch screen or not, keeps everything. The page
+  // carries the rule as html.mc-phone, for the HUD's phone-only rules, wagmi/mission/ui.js)
+  try { document.documentElement.classList.toggle('mc-phone', isPhone()); } catch (e) { /* no document */ }
   window.mcGfx = { probe, isPhone, pick, classify, adapt, setChoice, resetLearned, learn, store, sessionCode, ORDER, DOWN, UP, CPU_SLOW_MS, STALL_RUN_S };
 })();

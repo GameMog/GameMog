@@ -412,9 +412,13 @@ body.touch-enabled.wg-cine #wg .wg-sub { font-size: 21px; }
 /* (29 Nov, the owner on a phone: the city is the whole screen, so in play no words lie over it. The spoken lines' subtitles
    and the objective's announcement are not shown out of a cutscene (the voices say the lines; a cutscene keeps its
    subtitles, there is no city to see behind them), and the objective tracker shows only when it is asked for (Brief:
-   .open). What stays: the radar and its turn, the call's video, the buttons, the meters) */
-body.touch-enabled:not(.wg-cine) #wg .wg-sub, body.touch-enabled:not(.wg-cine) #wg .wg-obj { display: none !important; }
-body.touch-enabled #wg .wg-track:not(.open) { display: none !important; }
+   .open). What stays: the radar, the route's arrows, the call's video, the buttons, the meters. A phone only (html.mc-phone,
+   js/gfx-auto.js isPhone): a computer, touch screen or not, keeps it all) */
+html.mc-phone body:not(.wg-cine) #wg .wg-sub, html.mc-phone body:not(.wg-cine) #wg .wg-obj { display: none !important; }
+html.mc-phone #wg .wg-track:not(.open) { display: none !important; }
+/* (and the turn by turn under the radar and the guide's name and distance at the bottom: the radar and the route's
+   arrows on the street show the way; the guide's arrow stays, its words go) */
+html.mc-phone .wg-turn, html.mc-phone #sr-guide .l { display: none !important; }
 /* (the safe edges for what sits by them; a cutscene's bars stay full width) */
 body.touch-enabled #wg .wg-cap { left: max(5vw, var(--wg-l)); }
 body.touch-enabled #wg .wg-skip { right: max(3.2vw, var(--wg-r)); bottom: max(calc(5.5vh - 11px), env(safe-area-inset-bottom)); }
