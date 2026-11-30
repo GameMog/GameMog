@@ -184,7 +184,8 @@ function setupSceneCulling(scene, roots, shadow = null, quality = {}) {
   }
   for (const mesh of chunkable) {
     // unlit (glowing) props, like signal lenses & lamp bulbs, read from much further away at night
-    const glow = mesh.material.isMeshBasicNodeMaterial || mesh.material.type === 'MeshBasicNodeMaterial' ? 3 : 1;
+    // (phone tier: quality.glowScale, 1: a lamp's head goes when its pole does; ~2.2 M triangles of heads in a town)
+    const glow = mesh.material.isMeshBasicNodeMaterial || mesh.material.type === 'MeshBasicNodeMaterial' ? (quality.glowScale ?? 3) : 1;
     // (a mesh may ask to go sooner: userData.cullScale, e.g. the signal masts' palm-sized heads, blades and walk signals)
     const cullDist = Math.max(CULL_MIN, instanceSize(mesh) * CULL_PER_METRE * glow * (mesh.userData.cullScale || 1));
     // big things (sidewalk slabs, light pools...) are kept at any distance: split for the view frustum only (3.)
@@ -221,6 +222,21 @@ function setupSceneCulling(scene, roots, shadow = null, quality = {}) {
         }
         culled.push({ mesh: o, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius, d: staticFar, far: true });
         stats.farStatic = (stats.farStatic || 0) + 1;
+      });
+    }
+  }
+
+  // 1c. (phone tier) The ground's own detail, quality.groundFar { names, d }: meshes already split in cells (the curb
+  // islands' tops, the curbs, the lawns, the road paint's squares) hidden beyond d m, sub-pixel on a phone's screen there
+  if (quality.groundFar) {
+    const { names, d } = quality.groundFar, done = new Set(culled.map((c) => c.mesh));
+    for (const root of roots) {
+      root.traverse((o) => {
+        if (done.has(o) || !o.isMesh || o.isInstancedMesh || !names.test(o.name)) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const sphere = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+        culled.push({ mesh: o, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius, d });
+        stats.groundFar = (stats.groundFar || 0) + 1;
       });
     }
   }

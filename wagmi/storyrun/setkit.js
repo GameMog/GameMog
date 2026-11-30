@@ -98,7 +98,10 @@ function blobAlpha() {
 }
 // (a seeded random: a set is drawn the same every time)
 function rng(seed = 1) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+// (29 Nov, a phone's freezes: noise() reads every pixel back; on a GPU-backed canvas that read is a stall of its own,
+// 93% of a 15 s freeze on an emulated phone as a set was built. willReadFrequently keeps the canvas in memory: the
+// same pixels, drawn on the CPU, read at memory speed)
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; }
 function tex(c, rep = [1, 1], srgb = true) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

@@ -406,7 +406,10 @@
         verySlowT = p50 > VERY_SLOW ? verySlowT + rawDt : 0;
         // (back up only with frames on time and the work with room to spare: with vsync the intervals alone never fall
         // under the budget, however light the frame)
-        fastT = upBlock <= 0 && p95 <= refresh * 1.15 + 1 && w95 > 0 && w95 < budget * 0.7 ? fastT + rawDt : 0;
+        // (a phone's CPU does more work in a frame it still hands over on time: on a Galaxy Z Fold 5 the cutscenes and calls
+        // ran a steady 60 fps at 0.7 resolution and never earned their way back up; the towns' phone profile, q.phone,
+        // steps up with the work under 90% of the budget, the frames on time as ever)
+        fastT = upBlock <= 0 && p95 <= refresh * 1.15 + 1 && w95 > 0 && w95 < budget * (q.phone ? 0.9 : 0.7) ? fastT + rawDt : 0;
         upBlock = Math.max(0, upBlock - rawDt);
         goodT = step === 0 && p95 <= refresh * 1.15 + 1 && w95 > 0 && w95 < budget * 0.6 ? goodT + rawDt : 0;
         if (cool > 0) return;

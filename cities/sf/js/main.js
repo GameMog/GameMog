@@ -70,7 +70,7 @@ const QUALITY_PRESETS = {
 // quarter of the resolution, and the resolution steps of New York's phone tier (js/gfx-auto.js: down to 0.6). The tier
 // is still 'low' for everything that reads it (the trees, the fleet's models, the story's dressing), so a phone loses
 // nothing Low keeps on a computer. ?phone=1 / ?phone=0 force it on or off for this load (tests, a desktop check)
-const PHONE_PROFILE = { distance: 2200, trees: 1600, propScale: 0.6, bloomScale: 0.25 };
+const PHONE_PROFILE = { distance: 2200, trees: 1600, propScale: 0.6, bloomScale: 0.25, groundFar: 700 };
 function phoneProfileOn(tier, probe) {
   let force = null;
   try { force = new URLSearchParams(location.search).get('phone'); } catch (e) { /* no URL */ }
@@ -380,16 +380,20 @@ async function initApp() {
 
   // Island-wide static geometry: chunk & distance-cull the small props, shadow stand-ins for the big casters
   // (scene-culling.js)
-  const cullingRoots = ['ManhattanCityGrid', 'ManhattanCityBlocks', 'ManhattanStreetDetails', 'ManhattanLandmarks', 'Boroughs', 'SFGround', 'SFBuildings', 'SFStreetDetails', 'SFLandmarks', 'SFBridges']
+  const cullingRoots = ['ManhattanCityGrid', 'ManhattanCityBlocks', 'ManhattanStreetDetails', 'ManhattanLandmarks', 'Boroughs', 'SFGround', 'SFBuildings', 'SFStreetDetails', 'SFLandmarks', 'SFBridges',
+    ...(window.NYC.quality.phone ? ['RoadMarkingsCells'] : [])]
     .map((name) => scene.getObjectByName(name))
     .filter(Boolean);
   // (r14) a Hometown town's small props in chunks 2.5x wider (scene-culling.js propCell): the same props drawn, ~half the
   // draw calls for them in the view and the cascades
   // (phone tier: the small props culled nearer, PHONE_PROFILE.propScale: a phone's screen is a third of the width
   // their distances were made for)
-  const cullingStats = setupSceneCulling(scene, cullingRoots, lightingSystem.sunLight.shadow, {
+  // (phone tier: also the ground's detail cells beyond PHONE_PROFILE.groundFar m, the lamps' heads with their poles,
+  // and no shadow stand-ins: the low tier casts no shadows, and a phone's load never steps up to a tier that does)
+  const phoneCull = window.NYC.quality.phone;
+  const cullingStats = setupSceneCulling(scene, cullingRoots, phoneCull ? null : lightingSystem.sunLight.shadow, {
     ...(document.documentElement.dataset.city === 'pkg' ? { propCell: 2.5 } : {}),
-    ...(window.NYC.quality.phone ? { propScale: PHONE_PROFILE.propScale } : {})
+    ...(phoneCull ? { propScale: PHONE_PROFILE.propScale, glowScale: 1, groundFar: { names: /^(SFCurbIslands|SFCurbs|SFParkLawns|RoadMarkings)$/, d: PHONE_PROFILE.groundFar } } : {})
   });
   markInit('culling');
   await breathe();

@@ -451,6 +451,47 @@ function buildRoadPaint(scene, network) {
     for (let i = 2; i < t.pts.length; i += 2) strip(t.pts[i - 2], t.pts[i - 1], t.pts[i], t.pts[i + 1], 0.05, SLOT, 1, 1, true, 0.006);
   }
 
+  // (phone tier) The town's paint in PAINT_CELL m squares, each its own mesh named as the whole was, so the culling can
+  // leave out the squares far off (js/scene-culling.js groundFar): whole, the town's ~2.7 M triangles of lines and
+  // crossings were drawn at any distance, sub-pixel on a phone's screen past a few hundred metres. A computer keeps the
+  // one mesh (one draw)
+  if (window.NYC.quality?.phone) {
+    const PAINT_CELL = 500, cells = new Map(), mat = createRoadPaintMaterial();
+    for (let t = 0; t < index.length; t += 3) {
+      const i0 = index[t], i1 = index[t + 1], i2 = index[t + 2];
+      const cx = (position[i0 * 3] + position[i1 * 3] + position[i2 * 3]) / 3, cz = (position[i0 * 3 + 2] + position[i1 * 3 + 2] + position[i2 * 3 + 2]) / 3;
+      const key = Math.floor(cx / PAINT_CELL) + ',' + Math.floor(cz / PAINT_CELL);
+      let c = cells.get(key);
+      if (!c) cells.set(key, (c = { map: new Map(), pos: [], nrm: [], col: [], sd: [], pt: [], idx: [] }));
+      for (const i of [i0, i1, i2]) {
+        let j = c.map.get(i);
+        if (j === undefined) {
+          j = c.pos.length / 3; c.map.set(i, j);
+          c.pos.push(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]); c.nrm.push(normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2]);
+          c.col.push(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]); c.sd.push(side[i * 2], side[i * 2 + 1]); c.pt.push(paint[i * 3], paint[i * 3 + 1], paint[i * 3 + 2]);
+        }
+        c.idx.push(j);
+      }
+    }
+    const group = new THREE.Group();
+    group.name = 'RoadMarkingsCells';
+    for (const c of cells.values()) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(c.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.nrm, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(c.col, 3)); g.setAttribute('side', new THREE.Float32BufferAttribute(c.sd, 2));
+      g.setAttribute('paint', new THREE.Float32BufferAttribute(c.pt, 3)); g.setIndex(c.idx);
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat);
+      m.name = 'RoadMarkings'; m.receiveShadow = true; m.renderOrder = -1;
+      group.add(m);
+    }
+    if (marks) group.userData.marks = marks;
+    if (plan) group.userData.junctionPaint = plan.stats;
+    scene.add(group);
+    console.info(`[paint] ${bikeLanes} bike lanes along ${roads.size} roads, in ${cells.size} cells (phone)`);
+    return group;
+  }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));

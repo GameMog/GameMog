@@ -26,7 +26,7 @@ const R_FACE = [0, 0], R_CLOTH = [1024, 0], R_HAIR = [0, 256], R_KNIT = [256, 25
 let ATLAS = null;
 function atlas() {
   if (ATLAS) return ATLAS;
-  const c = document.createElement('canvas'); c.width = c.height = A; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = A; const x = c.getContext('2d', { willReadFrequently: true }); // (read back below: kept in memory, no GPU readback stall)
   let s = 4021; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const rgb = (R, G, B) => `rgb(${R | 0},${G | 0},${B | 0})`;
   const ell = (cx, cy, rx, ry, fill, rot = 0) => { x.fillStyle = fill; x.beginPath(); x.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, 2 * PI); x.fill(); };
