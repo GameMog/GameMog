@@ -396,6 +396,27 @@ async function initApp() {
     ...(phoneCull ? { propScale: PHONE_PROFILE.propScale, glowScale: 1, groundFar: { names: /^(SFCurbIslands|SFCurbs|SFParkLawns|RoadMarkings)$/, d: PHONE_PROFILE.groundFar } } : {})
   });
   markInit('culling');
+  // (platform, 29 Nov: a town's static city frozen, as New York's js/main.js does) A town's ground, street furniture,
+  // buildings, road paint, lots and the L's track never move as objects (a lot's cars, a knocked-over post, a signal's
+  // colour change instance buffers or attributes only), so their matrices are computed once here and never again. In a
+  // town this matters twice over: the floating origin (wagmi/world/origin.js) moves the scene's root for every render,
+  // which made three recompute every world matrix under it, ~3,200 a frame in Chicago (New York walks ~600); a frozen
+  // object it shifts by hand instead (two additions). Each object is frozen itself, not just its root: a child left
+  // live under a moving root is recomputed. Still live: the cars, the people, the trains, the bridges' leaves, the far
+  // field (it loads after boot), and anything added to the scene later.
+  {
+    const names = [...new Set([...cullingRoots.map((o) => o.name), 'RoadMarkings', 'RoadMarkingsCells', 'Lots', 'SFTerrain', 'TownFeatures', 'MainStreets', 'SFGradeSeparation', 'Elevated'])];
+    const roots = new Set(names.map((n) => scene.getObjectByName(n)).filter(Boolean));
+    for (const o of scene.children) if (o.userData.shadowProxy) roots.add(o);
+    const live = new Set();
+    for (const tr of (typeof elevated !== 'undefined' && elevated?.trains) || []) for (const car of tr.cars || []) car.traverse((o) => live.add(o));
+    scene.updateMatrixWorld(true);
+    let frozenN = 0;
+    for (const root of roots) root.traverse((o) => { if (live.has(o)) return; let p = o.parent; while (p && p !== root) { if (live.has(p)) return; p = p.parent; } o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; frozenN++; });
+    // (a train car's parent is the L's group: frozen itself, its matrix stays right, and the car under it is live)
+    cullingStats.staticObjects = frozenN;
+    try { window.WAGMI?.world?.origin?.refreeze?.(); } catch (e) { /* the origin gathers at its first shifted render */ }
+  }
   await breathe();
 
   // Small InstancedMeshes (<= 1000 instances) keep their matrices in uniform buffers that three.js

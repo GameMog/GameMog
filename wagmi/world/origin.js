@@ -35,6 +35,7 @@ export function createFloatingOrigin() {
     // (the frozen objects shifted by hand: how many, the last walk that found them, ms, and how many walks)
     frozen: 0, frozenMs: 0, frozenWalks: 0,
     listeners: new Set(),
+    refreeze() {},
     on(fn) { O.listeners.add(fn); return () => O.listeners.delete(fn); },
     toRender: (p) => ({ ...p, x: p.x - O.x, z: p.z - O.z }),
     toWorld: (p) => ({ ...p, x: p.x + O.x, z: p.z + O.z }),
@@ -65,6 +66,8 @@ export function createFloatingOrigin() {
     // the exact old values back after; the matrices under them that three does recompute follow from these. The
     // list is gathered by one walk of the scene at each rebase (and at the first shifted render), not every frame.
     let frozen = [], frozenAt = -1, saved = new Float64Array(0);
+    // (an engine that freezes more of its scene after this was installed says so: the list is gathered again)
+    O.refreeze = () => { frozenAt = -1; };
     function gatherFrozen() {
       const t0 = performance.now(), list = [];
       scene.traverse((o) => { if (o !== scene && o.matrixWorldAutoUpdate === false) list.push(o); });
