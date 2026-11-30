@@ -5,7 +5,7 @@ Nothing here is published: no migration, no record, no voices yet (the owner's r
 
 | file | what it is |
 |---|---|
-| `script/act1.mjs` .. `act3.mjs` | the screenplay: 81 scenes, every spoken line, written once (notation: `script/dsl.mjs`) |
+| `script/act1.mjs` .. `act3.mjs` | the screenplay: 84 scenes, every spoken line, written once (notation: `script/dsl.mjs`) |
 | `campaign.mjs` | the campaign: 14 missions and 7 nights, the countdown checked against the clock, lights, objectives, favors, evidence, state; writes `campaign.json` |
 | `gen.mjs` | the pack, from the screenplay and the campaign |
 | `sheets.mjs` | the seen people's Character Forge sheets (`sheets/`) and every voice |

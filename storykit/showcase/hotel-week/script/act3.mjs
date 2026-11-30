@@ -17,6 +17,8 @@ JAKE*: And if I don't sign?
 DOUG*: Then you're a man with drugs in his blood who was at two shootings in five days. Six o'clock. Bring a pen.
 // This is the temptation of the whole game: the consequence-free week Jake booked, offered back by the man who took it. Hold the silence after it.
 ~ 1.2
+JAKE: Okay. I'll bring a pen.
+// "Okay" is what Jake says before he disagrees. He brings a pen, and a watch.
 `);
 
 scene('M11.watch', { title: 'His wrist', clock: '11:00', light: 'rain', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `
@@ -150,7 +152,9 @@ JAKE*: I'm done doing this alone.
 
 scene('M12.stock', { title: 'Where is the memory', clock: '22:10', light: 'rain-night', where: 'city-hall', kind: 'street' }, `
 > Under the brightest lights in the city: Dana on the hood of her car, a news truck's mast up into the rain, Ruiz's patrol car pulled in behind. Park takes stock under an umbrella.
-PARK: Ruiz's testimony. The watch recording. Your identification. The clinic's blood draw. The money trail. That's a coordinated case.
+PARK: Ruiz's testimony. The watch recording. Your identification. The clinic's blood draw. The money trail.
+DANA: My texts.
+PARK: Your texts. That's a coordinated case.
 PARK: Still missing: Victor, his book, and proof of who killed Mercer.
 JAKE*: The car.
 PARK*: What car?
@@ -222,20 +226,96 @@ scene('M13.footage', { title: 'The neighborhood', clock: '16:00', light: 'aftern
 > Under the bridge, from the sensor dome: Doug, the foghorn, the second gun. Outside Reyes Market, from the waiting car: Doug's unmarked car, parked around the corner eleven minutes before the first emergency call.
 PARK*: He wasn't in the neighborhood. He was the neighborhood.
 // "I'm always in the neighborhood" (Mission 02) is answered.
+~ 0.8
+PARK: The team goes in at half past seven. Forty people and a warrant. You'll be in Ruiz's car, behind the tape.
+JAKE: Okay.
+PARK/deadpan: Don't "okay" me. I've been "okayed" by you before.
 `);
 
-scene('M13.victor', { title: 'Wrapped in a moving blanket', clock: '18:30', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
-> The authorities move on the cold storage building. Jake rides with Ruiz. His job is to survive, reach Victor and get out. A long driving sequence through the waterfront, the industrial streets and downtown while Price's people scatter: a truck pulling out with its back doors open, men running across a lot.
-> The side door, the one Jake honked at on Day Two. Inside, frost on the pipes, the smell of ammonia. Victor is found alive in a refrigerated office, wrapped in a moving blanket, his reading glasses still on their cord.
+scene('M13.dock', { title: 'Nothing, very patiently', clock: '19:20', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> Ruiz's patrol car at the end of Terry Francois, engine ticking after the long drive. The cold-storage building in the low sun: the loading dock, the gulls, the diesel, the side door with no handle on the outside. Nothing has changed since Day Two except who is looking.
+> A refrigerated truck is backed up to the dock with its back doors open and its cooling unit running. Two men in hi-vis walk fast between the truck and the building and do not carry anything.
+RUIZ: Team's ten minutes out, sir. They're stuck behind a wreck on the freeway. We hold here.
+JAKE: That truck's running its cold.
+RUIZ: It's a cold-storage place.
+JAKE: Nobody runs the cold on an empty truck. They're not loading boxes. They're loading him.
+// Attention, the thing Jake has done all week. He sat outside this building for Doug once. Now he is looking at it for himself.
+~ 1.0
+RUIZ: Ten minutes.
+JAKE: In ten minutes that truck's on the freeway, and Victor's somewhere we never find him.
+> Jake takes out Junie's phone. The lock screen is his own post. He opens the robotaxi app.
+JAKE: How many of these things does the city have?
+RUIZ: The robot cars? Hundreds. Why?
+JAKE: Because they all stop exactly where you tell them. (He books four rides, under four names, all to one pickup: the gate.) And then they wait.
+> At the end of the street the first white crossover glides in and stops across the gate, roof dome turning. A second noses in beside it. A third. A fourth. Hazards ticking, nose to tail. The truck's driver leans on his horn.
+ROBOTAXI: I will wait here with my hazard lights on.
+RUIZ: What are they going to do?
+JAKE: Nothing. Very patiently.
+`);
+
+scene('M13.door', { title: 'Doug\'s knock', clock: '19:28', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> Jake opens his door. Ruiz catches his sleeve.
+RUIZ: Sir. I can't go in with you. A cop walks in there before the warrant, and Price's lawyers own everything we find.
+JAKE: Then it's lucky I'm not a cop.
+RUIZ: You're a suspect.
+JAKE: Even better. Nobody'll be surprised.
+// The choice that defines him. He has a broken rib, no phone of his own, no gun, and every reason to sit in the car. He could leave. He gets out.
+JAKE: Wait in the car. When I'm at the side door, tap the horn twice.
+RUIZ: Twice? Why twice?
+JAKE: Because that's Doug's knock. He taught it to me on Thursday.
+// Jake gives Ruiz the order Doug gave him on Day Two. The horn that made him an accomplice is now his key.
+> He walks round the building the way Doug walked on Day Two, past the gulls and the diesel, to the side door with no handle on the outside. His ribs make him walk like an old man. He could still turn round. He doesn't.
+> Behind him, from the patrol car, the horn: twice.
+~ 1.2
+> The door opens. The same man as on Day Two: white coat, hairnet, a cigarette already in his mouth, looking past Jake for Doug's car. He finds Hotel Guy instead.
+JAKE: Hi. He's not coming.
+> The man's hand goes to the door.
+JAKE: Okay. Before you close that. There's a patrol car on the corner, forty police on the freeway, and four robot cars parked across your gate.
++ In about ten minutes this is the most filmed building in San Francisco. You can be the man inside it, or the man who went out for cigarettes.
+~ 1.0
+> The man looks at Jake's face for a long moment. He knows it; everybody does. He takes the cigarette out of his mouth, tucks it behind his ear, and walks away along the dock without hurrying. He leaves the door open.
+// Negotiation, not force. Jake wins the way Auntie decided on Day Six: he lets the other man do the arithmetic.
+`);
+
+scene('M13.victor', { title: 'Wrapped in a moving blanket', clock: '19:34', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> Inside, the cold hits like a wall. Frost on the pipes, the smell of ammonia, aisles of pallets wrapped in plastic under blue lights. A forklift somewhere, beeping as it reverses. Voices on the far side of the floor, by the dock: men in a hurry.
+JAKE/hushed: Okay. Every warehouse in every game I've ever played. The office is up a level, by the stairs, with a window over the floor. So the boss can watch.
+// Thirteen years of games, used for the only thing they were ever going to be good for. The player reads the building the way Jake does; the office is exactly where he says.
+> He finds the stairs. He finds the window, furred with frost. He finds the door.
+> Victor is in a refrigerated office, wrapped in a moving blanket on a plastic chair, his reading glasses still on their cord. His lips are blue. His eyes open.
 VICTOR*: Avocado man.
 JAKE*: I owe you for the vegetables. I never paid.
 VICTOR*: I wrote it down.
+~ 1.0
 > Victor opens the blanket. Inside it, against his chest, the cloth-bound book. The package they took from the store was a decoy: a bundle of old receipts. The real book he kept on his body for three days.
+JAKE: Can you walk?
+VICTOR: No.
+JAKE: Okay. This is going to hurt one of us.
+VICTOR: Both.
+`);
+
+scene('M13.carry', { title: 'You carry things for people', clock: '19:42', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> He gets Victor across his shoulders the only way his ribs allow, and carries him: down the stairs one at a time, along the aisle under the blue lights, past a man with a pallet jack who looks at them and decides he has seen nothing. The side door is still open. The gold light through it is the warmest thing in the building.
+// The cost is in the body. Every step is the beating of Day Six. The player holds to keep walking; letting go sets Victor down to rest, and never drops him.
+VICTOR/hushed: You carry things for people.
+JAKE: It's a whole thing with me. Ask the news.
+> Out onto the dock. The truck is still at the gate behind four white cars with their hazards on; its driver is out and arguing with one of them. Sirens on the freeway, close now. Ruiz runs down the dock and takes Victor's weight.
+RUIZ: I got him. Sir, I got him.
+VICTOR: (pressing the book into Jake's hands) You keep it. You're good at carrying.
+> Jake puts the book inside his jacket, against the ultrasound photograph.
+@ 19:50 The sun is on the cranes.
+> Then the grey sedan. It comes down the pier road the back way, past the robotaxis, no lights, no siren, and stops fifty yards off. Doug gets out alone. No partner. No radio. He looks at Victor in Ruiz's arms, and then at Jake's jacket.
+DOUG/hushed: Hotel Guy.
+// Jake could stay behind the patrol car with the team two minutes out. Doug wants the book, Doug has a gun, and Victor is between them. Jake walks away from Victor, out along the open dock toward the water, where Doug can see the jacket. Doug follows.
+RUIZ/urgent: Sir! Where are you going?
+JAKE: Get him warm, Mateo!
 `);
 
 scene('M13.edge', { title: 'The water\'s edge', clock: '20:00', light: 'violent-dusk', where: 'water-edge', kind: 'street' }, `
 > Doug comes for Jake alone, with no partner, no radio and no one left to call. The pursuit ends at the water's edge: the end of a pier at the industrial waterfront, the sky behind the cranes the color of a burn.
 > It is 8 p.m. On a screen somewhere, a phone in Jake's hand, a news feed: Price lifts his pen as investigators walk onto the stage. The countdown reads 04:00:00.
+DOUG: Give me the book, Jake.
+JAKE: Okay. No.
 DOUG*: Look at them. They'll throw a parade. Not one of them knows what it takes to keep a city from eating itself.
 JAKE*: You didn't protect this city. You made it afraid of you.
 DOUG*: It needed to be afraid of somebody!

@@ -70,6 +70,8 @@ const places = {
   'bridge-path': { '@': 'bridge-lot', name: 'the path along the seawall', offset: { right: 0, fwd: 55 } },
   // (Park's borrowed office: the floor above the clinic)
   'park-office': { '@': 'post-clinic', name: "Park's borrowed office, above the clinic" },
+  // (the cold-storage building's side door, the one with no handle on the outside: round the building from the dock)
+  'cold-side-door': { '@': 'cold-storage-dock', name: 'the side door with no handle on the outside', offset: { right: 14, fwd: 6 } },
 };
 
 // ── vehicles: Doug's unmarked sedan, Ruiz's patrol car, Jake's own car (Mission 14 and free roam) ──
@@ -114,7 +116,7 @@ const HOTEL = new Set(['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor
 // each room's state in a scene (rooms-hw.js reads them: the night's chain, the glass of water, the note, the sign...)
 const STATE = { 'N3.ritual': { bar: 'low' }, 'M09.news': { water: true, note: true, mussed: true }, 'N7.ritual': { dnd: true, tv: true, ultrasound: 'tv' },
   'M02.towel': { after: true }, 'M02.doug': { after: true }, 'M02.favor1': { after: true }, 'M13.falls': { bill: true }, 'M06.dinner': { dinner: true, ultrasound: false },
-  'M06.video': { dinner: true, ultrasound: false }, 'M14.home': { ultrasound: 'fridge' }, 'M14.counter': { ultrasound: 'fridge', groceries: true }, 'M13.victor': { victor: true },
+  'M06.video': { dinner: true, ultrasound: false }, 'M14.home': { ultrasound: 'fridge' }, 'M14.counter': { ultrasound: 'fridge', groceries: true }, 'M13.victor': { victor: true }, 'M13.carry': { victor: true },
   'N6.ritual': { chair: true }, 'N4.ritual': { mussed: true } };
 // where people stand in the places crew's rooms (their marks, rooms-hw.js: [x, z] from the room's middle), and how
 const STAND = {
@@ -629,12 +631,26 @@ const mission = (id, o) => {
       clock('16:00', 'afternoon-hard', 0),
       ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
       clock('18:00', 'golden-hard', 0),
-      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Reach** Victor', checkpoint: true, sting: 'siren' },
-      { type: 'walk', to: '@cold-storage', radius: 5, objective: '**Go in** by the side door' },
-      ...setScene('victor13', 'M13.victor', { interior: 'cold-storage', people: [HERO, 'victor', 'ruiz'] }),
+      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Ride** with Ruiz to the waterfront', sting: 'siren' },
+      // (BRIEF 4c: the rescue. Jake goes in alone, with what he knows: the truck's cold, the robotaxis, Doug's knock, a game player's map)
+      clock('19:20', 'golden-hard', 0),
+      ...streetScene('dock', 'M13.dock', { people: [HERO, 'ruiz'] }),
+      { type: 'search', at: '@cold-storage', label: 'book four robotaxis to the gate', secs: 3, prop: false, objective: '**Block** the gate: four robotaxis', checkpoint: true },
+      ...streetScene('door', 'M13.door', { people: [HERO, 'ruiz'], to: 7 }),
+      { type: 'walk', to: '@cold-side-door', radius: 4, objective: '**Go round** to the side door' },
+      ...streetScene('door2', 'M13.door', { people: [HERO], from: 7, at: 'cold-side-door' }),
+      ...setScene('floor', 'M13.victor', { interior: 'cold-storage', people: [HERO], to: 1 }),
+      { type: 'search', at: '@cold-storage', label: 'find the office, up by the stairs', secs: 3, prop: false, objective: '**Find** the office over the floor' },
+      ...setScene('victor13', 'M13.victor', { interior: 'cold-storage', people: [HERO, 'victor'], from: 1 }),
+      { type: 'search', at: '@cold-storage', label: 'lift Victor', secs: 3, prop: false, objective: '**Lift** Victor' },
+      ...setScene('carry', 'M13.carry', { interior: 'cold-storage', people: [HERO, 'victor'], to: 2, first: false }),
+      { type: 'walk', to: '@cold-side-door', radius: 4, objective: '**Carry** Victor out', checkpoint: true },
+      { type: 'npc', who: 'doug', at: { rel: 'player', right: 0, fwd: 20 } },
+      ...streetScene('dock2', 'M13.carry', { people: [HERO, 'ruiz', 'victor'], from: 2, at: 'cold-side-door' }),
+      { type: 'npc', who: 'doug', remove: 'doug' },
       clock('19:50', 'violent-dusk', 0),
       { type: 'timer', name: 'doug', seconds: 75, label: 'DOUG', fail: 'hard', why: 'Doug caught him on the dock.' },
-      { type: 'walk', to: '@water-edge', radius: 6, objective: "**Run** for the water's edge", stopTimer: undefined },
+      { type: 'walk', to: '@water-edge', radius: 6, objective: "**Lead** Doug away from Victor, to the water's edge", stopTimer: undefined },
       { type: 'timer', name: 'doug', stop: true },
       ...streetScene('edge', 'M13.edge', { people: [HERO, 'doug'], keep: true }),
       { type: 'fight', enemies: ['doug'], arena: '@water-edge', win: 'ko-all', rules: 'full', hp: 70, objective: '**Defeat Doug** without killing him', why: 'Doug was the stronger man. Jake has to last.', checkpoint: true, sting: 'hit' },

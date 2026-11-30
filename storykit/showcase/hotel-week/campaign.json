@@ -2202,9 +2202,33 @@
      "kind": "cut"
     },
     {
+     "id": "M13.dock",
+     "title": "Nothing, very patiently",
+     "clock": "19:20",
+     "light": "golden-hard",
+     "where": "cold-storage",
+     "kind": "street"
+    },
+    {
+     "id": "M13.door",
+     "title": "Doug's knock",
+     "clock": "19:28",
+     "light": "golden-hard",
+     "where": "cold-storage",
+     "kind": "street"
+    },
+    {
      "id": "M13.victor",
      "title": "Wrapped in a moving blanket",
-     "clock": "18:30",
+     "clock": "19:34",
+     "light": "golden-hard",
+     "where": "cold-storage",
+     "kind": "street"
+    },
+    {
+     "id": "M13.carry",
+     "title": "You carry things for people",
+     "clock": "19:42",
      "light": "golden-hard",
      "where": "cold-storage",
      "kind": "street"
@@ -2236,12 +2260,24 @@
      "text": "Review the robotaxi footage"
     },
     {
+     "id": "block",
+     "text": "Stop the truck leaving: four robotaxis across the gate, on Junie's phone"
+    },
+    {
+     "id": "door",
+     "text": "Get in by the side door: two taps of the horn, then talk"
+    },
+    {
      "id": "victor",
      "text": "Reach Victor"
     },
     {
+     "id": "carry",
+     "text": "Carry Victor out"
+    },
+    {
      "id": "pursuit",
-     "text": "Survive the pursuit"
+     "text": "Lead Doug away from Victor, to the water"
     },
     {
      "id": "defeat",
@@ -2250,8 +2286,12 @@
    ],
    "checkpoints": [
     {
-     "after": "victor",
-     "at": "at the cold-storage side door"
+     "after": "block",
+     "at": "in Ruiz's car at the gate, the robotaxis waiting"
+    },
+    {
+     "after": "carry",
+     "at": "inside the side door, Victor on his shoulders"
     },
     {
      "after": "defeat",
@@ -2268,8 +2308,10 @@
     ]
    },
    "relationship": {
-    "dana": 2
+    "dana": 2,
+    "ruiz": 1
    },
+   "playerKnows": "that Jake walked into the building alone when he could have waited in the car",
    "next": "M14"
   },
   {

@@ -54,7 +54,7 @@ JAKE/warm: Hi. Don't be nervous. Neither of us has done this before.
 JAKE: Charged. Paired. Thumbsticks calibrated. I'm not proud of the calibrating.
 JAKE/deadpan: The watch says I've stood up twice today. The watch can mind its own business.
 JAKE: The spare drive in the back. Saves, screenshots, every bad decision since college. Backup of the backup.
-JAKE: Seven nights, Room 1412. Checkout Thursday, eleven a.m. Do Not Disturb: indefinitely.
+JAKE: Seven nights, Room 1412. Checkout: eleven a.m., the morning after launch. Do Not Disturb: indefinitely.
 JAKE: The famous sign. Four million people have seen this doorknob. My mother has seen this doorknob.
 JAKE/hushed: Union Square. The cable cars. And three blocks that way... people sleeping in doorways. Nobody puts that in the post.
 JAKE: Clothes still folded. Dana's going to ask about this.
@@ -79,9 +79,11 @@ DANA*: Just leave them on the doorstep. You don't even have to come inside.
 JAKE: Okay. That's a strange thing to say to your husband.
 DANA/warm: It's a strange week.
 JAKE: Is everything...
-DANA/tease: Avocados, Jake. Ripe, not soft. Press them the way you'd ring a doorbell at midnight.
-JAKE: So, not at all.
-DANA: Gently. Then run.
+DANA/tease: Avocados, Jake. Ripe, not soft. Squeeze them the way you'd check on a sleeping baby.
+JAKE: I've never checked on a sleeping baby.
+~ 0.6
+DANA: Gently. That's the whole trick.
+// She nearly tells him. The baby is in her mouth before she can stop it, and he hears only avocados.
 > She hangs up first. On the kitchen counter behind her, out of the phone's frame, the refrigerator door. We do not see what is on it.
 `);
 
@@ -208,9 +210,9 @@ DOUG: You want some water? There's water in the door. You've got that look.
 JAKE: What look?
 DOUG: The look of a man who's going to see that room every time he closes his eyes for a week. It passes. Mostly.
 @ 18:40
-DOUG: So. Hotel Guy. What do you do when you're not in a hotel?
-JAKE: I run a company. Ockams. We make software. It's... it'd take the whole ride.
-DOUG: We've got the whole ride. Where's the hotel, the big one on Geary?
+DOUG: Where do you work, Jake? When you're not hiding from work.
+JAKE: Ockams. We make software that... honestly, you'd need a coffee.
+DOUG: Then I'll bring coffee. Where's the hotel, the big one on Geary?
 JAKE: Four ninety-five. Fourteenth floor.
 DOUG/warm: Fourteen. Nice. Good light up there. And the wife's at home. Where's home?
 JAKE: The Mission. Guerrero, by the park.
@@ -245,6 +247,8 @@ JAKE: It's his. He's alive. He told me which avocados.
 DANA: Go back to your hotel, Jake. Play your game. Please.
 > She takes the bag and closes the door on him. Gently. He stands on his own doorstep for a moment like a man who's been handed a parking ticket by his own house.
 DOUG: I'll need a statement. Ten minutes at the station, then I'll run you back to your hotel.
+JAKE/deadpan: Your ten minutes keep turning into an hour.
+DOUG/warm: City time. You'll get used to it.
 `);
 
 scene('M02.statement', { title: 'Four lines', clock: '20:30', light: 'dusk', where: 'station', kind: 'cut' }, `
@@ -281,8 +285,9 @@ scene('M03.coffee', { title: 'Two iced coffees', clock: '08:00', light: 'fog-mor
 > Eight in the morning. Fog still sitting on the street. Doug is outside the hotel, leaning on the grey sedan, an iced coffee in each hand, sweating with condensation.
 DOUG*: Vietnamese iced coffee, from Larkin Street. Best thing in the Tenderloin that's legal. They picked somebody up overnight. I need your eyes.
 // The coffee is safe today. The player should learn to accept it without thinking.
-JAKE: You came to the hotel.
-DOUG/warm: You weren't going to come to the station. Nobody comes to the station. Get in, it's melting.
+JAKE: You actually brought coffee.
+DOUG/warm: I said I would. You weren't going to come to the station. Nobody comes to the station. Get in, it's melting.
+// He keeps every small promise. That is how the big ones get believed.
 `);
 
 scene('M03.ride', { title: 'Five cities', clock: '08:06', light: 'morning', where: 'doug-car', kind: 'ride' }, `
@@ -371,7 +376,7 @@ DOUG*: Produce aisle.
 > Price talks about neighborhood security, redevelopment and decisive leadership. He orders for the table without asking. Jake notices that he speaks to Doug like a partner, not like a citizen to a police officer.
 PRICE: People want to feel safe walking to their car. That's all. That's the whole platform. And if a few of us have to pay for that feeling up front...
 DOUG: Somebody always pays up front, Nolan.
-PRICE: Well. Somebody always does.
+PRICE: (lifting his glass) To the people up front.
 // Price never finishes a threat. He doesn't need to: Doug finishes them for him.
 PRICE*: Terrible, what happened to that grocer. Did he say anything to you, before the ambulance?
 JAKE*: Something about records. That they came back for the records.

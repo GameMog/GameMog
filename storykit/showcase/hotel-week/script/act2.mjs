@@ -22,7 +22,9 @@ JAKE*: People keep telling me that. What records, Mr. Reyes?
 ~ 1.0
 // Victor decides whether to trust him. He decides the way he picks fruit: by weight, not by looks.
 VICTOR: Every month a man comes. A security company. A "safety subscription". Four hundred. Then six. Then nine.
-VICTOR: I wrote down every payment. Every name. Every license plate. Mine, and eleven other stores.
+JAKE: And you paid.
+VICTOR: I paid. And I wrote it down. Every payment, every name, every plate. Mine, and eleven other stores.
+// "I wrote it down" is how Victor fights. Jake will hear it again, from a blanket, in the cold.
 JAKE: Where's the book now?
 VICTOR: Where it was. Under the counter. With the package they took.
 JAKE: They took it.
@@ -48,7 +50,7 @@ scene('M05.hearing', { title: 'A better San Francisco', clock: '10:00', light: '
 CHAIR: The committee will hear public comment. Two minutes each, please, and I will hold you to it.
 ROSA: I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things.
 ADVOCATE: If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company.
-CHAIR: The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly.
+CHAIR: Mr. Price. Two minutes. And Supervisor Lam asks me to remind you the number is forty million a year.
 PRICE: Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy.
 > A polished speech about restoring confidence. The room is split down the middle and he talks to both halves. Then he turns and opens a hand toward the officers by the wall.
 PRICE: And none of this happens without the men and women who do the work. Officer Doug, who coordinates our safety initiatives, and who, this week, was the first man through the door at Reyes Market.
@@ -110,7 +112,8 @@ JAKE: I'll cancel the hotel. Tonight. I'll check out, I'll come home, I'll...
 DANA: You will not.
 JAKE: Dana.
 DANA: You waited thirteen years. I'm not going to be the reason you gave it up. Not this, not anything. That's not the deal we made.
-DANA/warm: I just need you to remember your choices aren't only yours anymore.
+DANA/warm: Just remember you've got passengers now.
+// She means the baby and herself. He has spent three days as a passenger; she is telling him he is the driver now, and he does not hear it yet.
 ~ 0.7
 > He finally shows her the video. She watches the four seconds with her chin on her fist.
 DANA*: Send it to me.
@@ -143,7 +146,8 @@ JAKE*: You asked me to carry that.
 DOUG*: I know I did. I'm not threatening you, Jake. I'm explaining how this looks.
 + Stay close to me and it looks like nothing. Tomorrow night some people want to meet you.
 ~ 0.8
-DOUG/warm: Get some sleep. You've got a son to think about.
+DOUG/warm: Get some sleep. (He finishes the drink and stands.) It's a boy, by the way. I can always tell.
+// Jake told him nothing. Doug guessed, or he didn't. It is a joke, and it is a test, and Jake cannot tell which, and neither can the player.
 > Upstairs, the ritual breaks: Jake checks the hallway in both directions before he closes the door. The countdown: 97:00:00.
 `);
 
@@ -199,7 +203,7 @@ JAKE: I really just want to understand the canapes.
 > Laughter. Jake's reputation is Doug's cover, and it works. Price works the room, a hand on every elbow.
 PRICE: Jake. You came. Doug said you might be... reluctant.
 JAKE: Doug says a lot of things.
-PRICE/warm: He does. That's what I pay him for. Well. Not pay. You know what I mean.
+PRICE/warm: He does. And most of them come true. (He touches Jake's elbow and is gone.)
 > A waiter offers champagne. Doug takes two glasses and hands one to Jake without looking at him.
 // The dose arrives. Build the impairment as gameplay, not a cutscene: the countdown digits drift, faces smear, the floor tilts toward the windows, subtitles lag and show the wrong word, choices rearrange themselves under the player's thumb.
 @ 20:30 The light in the room slides a few degrees, then a few more.
@@ -336,13 +340,17 @@ ROSA: Six hundred a month. Cash, in an envelope. He counts it in front of you, s
 JAKE: Who's he?
 ROSA: A nice boy in a polo shirt with a company name on it. Every month a different nice boy.
 PARK: Halyard Safety Group. One of Price's companies. Twelve stores on these four blocks, and every one of them pays.
-PARK: Fear of crime builds his contracts. The contracts build his votes. And anyone who threatens it gets a visit from Doug's team.
+JAKE: So the robberies make people scared. Scared people want the contract. The contract makes Price a man the city listens to.
+PARK: Keep going.
+JAKE: And whoever stops paying gets a visit. From a man who's always in the neighborhood.
+~ 0.8
 JAKE: The arrangement.
-PARK: His word, not mine. A few people using real institutions. Not the institutions. Write that somewhere you'll read it twice.
+PARK/deadpan: His word. I have shorter ones.
 ROSA: And the police?
 PARK: Some of them are in this room. One of them is me.
-JAKE: You keep saying "a few people". How many is a few?
+JAKE: How many is "some"?
 PARK: Enough to wipe a portal. Not enough to stop me reading the logs of who wiped it.
+// Jake builds the scheme himself, out loud, from what he has seen. Park only checks his arithmetic. A few people inside real institutions: she is the proof that they are not all of them.
 `);
 
 scene('M10.ruiz', { title: 'Sir', clock: '19:40', light: 'fog-evening', where: 'reyes-market', kind: 'street' }, `
@@ -376,6 +384,8 @@ JAKE: Park. It's Mercer. He wants a deal. Under the bridge, one hour.
 PARK: I'm forty minutes away. Wait for me. Do not go there without me, Jake.
 JAKE: He said alone.
 PARK: They always say alone. Wait.
+JAKE: Okay.
+// "Okay" is what Jake says before he disagrees. He hangs up and books the car.
 > He does not wait. He takes a robotaxi, because it is the only driver in the city that has not seen the news.
 `);
 

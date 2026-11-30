@@ -35,6 +35,10 @@ export const LEDGER = [
   { ours: true, what: 'The watch Jake wears on Day One is the open call on Day Six', plant: ['M01.room', 'The watch says'], payoff: ['M11.ride', 'green dot on Jake\'s wrist'] },
   { ours: true, what: 'The night clerk\'s "How long now?" every night, answered at last with "Four minutes"', plant: ['N1.ritual', 'How long now?'], payoff: ['N7.ritual', 'Four minutes.'] },
   { ours: true, what: 'Victor\'s book: "They took what I let them find" pays off as the book kept on his body', plant: ['M05.victor', 'They took what I let them find.'], payoff: ['M13.victor', 'The real book he kept on his body'] },
+  { ours: true, what: 'The horn at the dock: two taps as Doug\'s accomplice on Day Two, two taps as Jake\'s key on Day Seven', plant: ['M03.favors', 'tap the horn twice'], payoff: ['M13.door', 'tap the horn twice'] },
+  { ours: true, what: 'The robotaxi\'s "I will wait" (Day One) is the wall of waiting cars across Price\'s gate (Day Seven)', plant: ['M01.ride', 'I will wait here with my hazard lights on'], payoff: ['M13.dock', 'I will wait here with my hazard lights on'] },
+  { ours: true, what: 'Jake carries things for Doug all week; on Day Seven he carries Victor', plant: ['M02.favor1', 'Carry it out to my car'], payoff: ['M13.carry', 'You carry things for people.'] },
+  { ours: true, what: 'Doug promises coffee on Day One and keeps it on Day Two: the small promises that make the big ones believed', plant: ['M02.circle', "Then I'll bring coffee."], payoff: ['M03.coffee', 'I said I would.'] },
   { ours: true, what: 'Price\'s bridge lights, dark at midnight, are lit end to end on the last night', plant: ['M04.lunch', 'every one of them dark at midnight'], payoff: ['N7.ritual', 'the bridge lit end to end'] },
 ];
 

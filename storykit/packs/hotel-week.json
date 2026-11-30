@@ -410,6 +410,14 @@
   "park-office": {
    "@": "post-clinic",
    "name": "Park's borrowed office, above the clinic"
+  },
+  "cold-side-door": {
+   "@": "cold-storage-dock",
+   "name": "the side door with no handle on the outside",
+   "offset": {
+    "right": 14,
+    "fwd": 6
+   }
   }
  },
  "cast": [
@@ -3760,7 +3768,7 @@
          "label": "the reservation",
          "say": {
           "who": "jake",
-          "text": "Seven nights, Room 1412. Checkout Thursday, eleven a.m. Do Not Disturb: indefinitely."
+          "text": "Seven nights, Room 1412. Checkout: eleven a.m., the morning after launch. Do Not Disturb: indefinitely."
          },
          "need": false
         },
@@ -3867,16 +3875,17 @@
         },
         {
          "who": "dana",
-         "text": "Avocados, Jake. Ripe, not soft. Press them the way you'd ring a doorbell at midnight.",
+         "text": "Avocados, Jake. Ripe, not soft. Squeeze them the way you'd check on a sleeping baby.",
          "how": "tease"
         },
         {
          "who": "jake",
-         "text": "So, not at all."
+         "text": "I've never checked on a sleeping baby."
         },
         {
          "who": "dana",
-         "text": "Gently. Then run."
+         "text": "Gently. That's the whole trick.",
+         "pre": 0.6
         }
        ],
        "ring": 4,
@@ -5041,15 +5050,15 @@
         },
         {
          "who": "doug",
-         "text": "So. Hotel Guy. What do you do when you're not in a hotel?"
+         "text": "Where do you work, Jake? When you're not hiding from work."
         },
         {
          "who": "jake",
-         "text": "I run a company. Ockams. We make software. It's... it'd take the whole ride."
+         "text": "Ockams. We make software that... honestly, you'd need a coffee."
         },
         {
          "who": "doug",
-         "text": "We've got the whole ride. Where's the hotel, the big one on Geary?"
+         "text": "Then I'll bring coffee. Where's the hotel, the big one on Geary?"
         },
         {
          "who": "jake",
@@ -5238,6 +5247,22 @@
          "at": "doug",
          "say": "doug",
          "line": "I'll need a statement. Ten minutes at the station, then I'll run you back to your hotel."
+        },
+        {
+         "frame": "ots",
+         "on": "dana",
+         "at": "player",
+         "say": "jake",
+         "line": "Your ten minutes keep turning into an hour.",
+         "how": "deadpan"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "doug",
+         "say": "doug",
+         "line": "City time. You'll get used to it.",
+         "how": "warm"
         }
        ]
       },
@@ -5643,14 +5668,14 @@
          "on": "doug",
          "at": "player",
          "say": "jake",
-         "line": "You came to the hotel."
+         "line": "You actually brought coffee."
         },
         {
          "frame": "ots",
          "on": "player",
          "at": "doug",
          "say": "doug",
-         "line": "You weren't going to come to the station. Nobody comes to the station. Get in, it's melting.",
+         "line": "I said I would. You weren't going to come to the station. Nobody comes to the station. Get in, it's melting.",
          "how": "warm"
         }
        ]
@@ -6416,7 +6441,7 @@
          },
          "fov": 38,
          "say": "price",
-         "line": "Well. Somebody always does."
+         "line": "To the people up front."
         },
         {
          "cam": {
@@ -7202,6 +7227,20 @@
         },
         {
          "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "And you paid."
+        },
+        {
+         "cam": {
           "rel": "victor",
           "right": 0.35,
           "up": 0.05,
@@ -7212,7 +7251,7 @@
          },
          "fov": 38,
          "say": "victor",
-         "line": "I wrote down every payment. Every name. Every license plate. Mine, and eleven other stores."
+         "line": "I paid. And I wrote it down. Every payment, every name, every plate. Mine, and eleven other stores."
         },
         {
          "cam": {
@@ -7269,20 +7308,6 @@
          "fov": 38,
          "say": "victor",
          "line": "They took what I let them find."
-        },
-        {
-         "cam": {
-          "rel": "jake",
-          "right": 0.35,
-          "up": 0.05,
-          "fwd": 1.4
-         },
-         "look": {
-          "rel": "jake"
-         },
-         "fov": 38,
-         "say": "jake",
-         "line": "Do you trust the police?"
         }
        ]
       },
@@ -7317,6 +7342,20 @@
         "day": 3
        },
        "shots": [
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Do you trust the police?"
+        },
         {
          "cam": {
           "rel": "victor",
@@ -7524,7 +7563,7 @@
          },
          "fov": 38,
          "say": "chair",
-         "line": "The contract is forty million dollars a year. Some of us would like to know what forty million dollars of feeling safe looks like. Mr. Price. Briefly."
+         "line": "Mr. Price. Two minutes. And Supervisor Lam asks me to remind you the number is forty million a year."
         },
         {
          "cam": {
@@ -8235,7 +8274,7 @@
          },
          "fov": 38,
          "say": "dana",
-         "line": "I just need you to remember your choices aren't only yours anymore.",
+         "line": "Just remember you've got passengers now.",
          "how": "warm"
         },
         {
@@ -8665,7 +8704,7 @@
             },
             "fov": 38,
             "say": "doug",
-            "line": "Get some sleep. You've got a son to think about.",
+            "line": "Get some sleep. It's a boy, by the way. I can always tell.",
             "how": "warm",
             "pre": 0.8
            }
@@ -9315,7 +9354,7 @@
          },
          "fov": 38,
          "say": "price",
-         "line": "He does. That's what I pay him for. Well. Not pay. You know what I mean.",
+         "line": "He does. And most of them come true.",
          "how": "warm"
         },
         {
@@ -10521,6 +10560,20 @@
         },
         {
          "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "So the robberies make people scared. Scared people want the contract. The contract makes Price a man the city listens to."
+        },
+        {
+         "cam": {
           "rel": "park",
           "right": 0.35,
           "up": 0.05,
@@ -10531,7 +10584,7 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "Fear of crime builds his contracts. The contracts build his votes. And anyone who threatens it gets a visit from Doug's team."
+         "line": "Keep going."
         },
         {
          "cam": {
@@ -10545,7 +10598,22 @@
          },
          "fov": 38,
          "say": "jake",
-         "line": "The arrangement."
+         "line": "And whoever stops paying gets a visit. From a man who's always in the neighborhood."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "The arrangement.",
+         "pre": 0.8
         },
         {
          "cam": {
@@ -10559,7 +10627,8 @@
          },
          "fov": 38,
          "say": "park",
-         "line": "His word, not mine. A few people using real institutions. Not the institutions. Write that somewhere you'll read it twice."
+         "line": "His word. I have shorter ones.",
+         "how": "deadpan"
         },
         {
          "cam": {
@@ -10588,7 +10657,51 @@
          "fov": 38,
          "say": "park",
          "line": "Some of them are in this room. One of them is me."
-        },
+        }
+       ]
+      },
+      {
+       "type": "cutscene",
+       "id": "scheme-1",
+       "set": {
+        "room": "pizzeria",
+        "light": "golden",
+        "people": [
+         {
+          "who": "jake",
+          "at": [
+           0,
+           1.2
+          ],
+          "face": "park",
+          "pose": "idle",
+          "look": "park"
+         },
+         {
+          "who": "park",
+          "at": [
+           -0.7,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         },
+         {
+          "who": "rosa",
+          "at": [
+           0.8,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         }
+        ],
+        "interior": "flower-shop",
+        "time": "19:00",
+        "day": 5,
+        "weather": "fog"
+       },
+       "shots": [
         {
          "cam": {
           "rel": "jake",
@@ -10601,7 +10714,7 @@
          },
          "fov": 38,
          "say": "jake",
-         "line": "You keep saying \"a few people\". How many is a few?"
+         "line": "How many is \"some\"?"
         },
         {
          "cam": {
@@ -10782,6 +10895,10 @@
         {
          "who": "park",
          "text": "They always say alone. Wait."
+        },
+        {
+         "who": "jake",
+         "text": "Okay."
         }
        ]
       },
@@ -11383,6 +11500,11 @@
         {
          "who": "doug",
          "text": "Then you're a man with drugs in his blood who was at two shootings in five days. Six o'clock. Bring a pen."
+        },
+        {
+         "who": "jake",
+         "text": "Okay. I'll bring a pen.",
+         "pre": 1.2
         }
        ],
        "ring": 4,
@@ -12538,7 +12660,21 @@
          "on": "player",
          "at": "park",
          "say": "park",
-         "line": "Ruiz's testimony. The watch recording. Your identification. The clinic's blood draw. The money trail. That's a coordinated case."
+         "line": "Ruiz's testimony. The watch recording. Your identification. The clinic's blood draw. The money trail."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "dana",
+         "say": "dana",
+         "line": "My texts."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "park",
+         "say": "park",
+         "line": "Your texts. That's a coordinated case."
         },
         {
          "frame": "ots",
@@ -13306,6 +13442,50 @@
          "fov": 38,
          "say": "park",
          "line": "He wasn't in the neighborhood. He was the neighborhood."
+        },
+        {
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
+         "say": "park",
+         "line": "The team goes in at half past seven. Forty people and a warrant. You'll be in Ruiz's car, behind the tape.",
+         "pre": 0.8
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Okay."
+        },
+        {
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
+         "say": "park",
+         "line": "Don't \"okay\" me. I've been \"okayed\" by you before.",
+         "how": "deadpan"
         }
        ]
       },
@@ -13327,15 +13507,310 @@
         "@cold-storage"
        ],
        "talk": [],
-       "objective": "**Reach** Victor",
-       "checkpoint": true,
+       "objective": "**Ride** with Ruiz to the waterfront",
        "sting": "siren"
       },
       {
+       "type": "time",
+       "at": "D7 19:20",
+       "blend": 0,
+       "light": "golden-hard"
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "at": {
+        "rel": "player",
+        "right": 1.6,
+        "fwd": 2.6
+       }
+      },
+      {
+       "type": "cutscene",
+       "id": "dock",
+       "place": "@cold-storage",
+       "shots": [
+        {
+         "frame": "two",
+         "on": "player",
+         "at": "ruiz",
+         "dur": 2.6
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "Team's ten minutes out, sir. They're stuck behind a wreck on the freeway. We hold here."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "That truck's running its cold."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "It's a cold-storage place."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Nobody runs the cold on an empty truck. They're not loading boxes. They're loading him."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "Ten minutes.",
+         "pre": 1
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "In ten minutes that truck's on the freeway, and Victor's somewhere we never find him."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "How many of these things does the city have?"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "The robot cars? Hundreds. Why?"
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Because they all stop exactly where you tell them. And then they wait."
+        },
+        {
+         "frame": "close",
+         "on": "player",
+         "say": "driftline",
+         "line": "I will wait here with my hazard lights on."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "What are they going to do?"
+        }
+       ]
+      },
+      {
+       "type": "cutscene",
+       "id": "dock-1",
+       "place": "@cold-storage",
+       "shots": [
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Nothing. Very patiently."
+        }
+       ]
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "remove": "ruiz"
+      },
+      {
+       "type": "search",
+       "at": "@cold-storage",
+       "label": "book four robotaxis to the gate",
+       "secs": 3,
+       "prop": false,
+       "objective": "**Block** the gate: four robotaxis",
+       "checkpoint": true
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "at": {
+        "rel": "player",
+        "right": 1.6,
+        "fwd": 2.6
+       }
+      },
+      {
+       "type": "cutscene",
+       "id": "door",
+       "place": "@cold-storage",
+       "shots": [
+        {
+         "frame": "two",
+         "on": "player",
+         "at": "ruiz",
+         "dur": 2.6
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "Sir. I can't go in with you. A cop walks in there before the warrant, and Price's lawyers own everything we find."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Then it's lucky I'm not a cop."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "You're a suspect."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Even better. Nobody'll be surprised."
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Wait in the car. When I'm at the side door, tap the horn twice."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "Twice? Why twice?"
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Because that's Doug's knock. He taught it to me on Thursday."
+        }
+       ]
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "remove": "ruiz"
+      },
+      {
        "type": "walk",
-       "to": "@cold-storage",
-       "radius": 5,
-       "objective": "**Go in** by the side door"
+       "to": "@cold-side-door",
+       "radius": 4,
+       "objective": "**Go round** to the side door"
+      },
+      {
+       "type": "cutscene",
+       "id": "door2",
+       "place": "@cold-side-door",
+       "shots": [
+        {
+         "frame": "close",
+         "on": "player",
+         "say": "jake",
+         "line": "Hi. He's not coming.",
+         "pre": 1.2
+        },
+        {
+         "frame": "close",
+         "on": "player",
+         "say": "jake",
+         "line": "Okay. Before you close that. There's a patrol car on the corner, forty police on the freeway, and four robot cars parked across your gate."
+        },
+        {
+         "frame": "close",
+         "on": "player",
+         "say": "jake",
+         "line": "In about ten minutes this is the most filmed building in San Francisco. You can be the man inside it, or the man who went out for cigarettes."
+        }
+       ]
+      },
+      {
+       "type": "cutscene",
+       "id": "floor",
+       "set": {
+        "room": "cold-storage-office",
+        "light": "golden",
+        "people": [
+         {
+          "who": "jake",
+          "at": [
+           0,
+           1.2
+          ],
+          "face": 0,
+          "pose": "idle",
+          "look": "lens"
+         }
+        ],
+        "time": "19:34",
+        "day": 7,
+        "victor": true
+       },
+       "shots": [
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 2.4,
+          "up": 1.5,
+          "fwd": 3.6
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 50,
+         "dur": 2.8
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Okay. Every warehouse in every game I've ever played. The office is up a level, by the stairs, with a window over the floor. So the boss can watch.",
+         "how": "hushed"
+        }
+       ]
+      },
+      {
+       "type": "search",
+       "at": "@cold-storage",
+       "label": "find the office, up by the stairs",
+       "secs": 3,
+       "prop": false,
+       "objective": "**Find** the office over the floor"
       },
       {
        "type": "cutscene",
@@ -13357,23 +13832,14 @@
          {
           "who": "victor",
           "at": [
-           -0.7,
-           -0.6
-          ],
-          "face": "jake",
-          "pose": "talk"
-         },
-         {
-          "who": "ruiz",
-          "at": [
-           0.8,
+           0,
            -0.6
           ],
           "face": "jake",
           "pose": "talk"
          }
         ],
-        "time": "18:30",
+        "time": "19:34",
         "day": 7,
         "victor": true
        },
@@ -13432,8 +13898,234 @@
          "fov": 38,
          "say": "victor",
          "line": "I wrote it down."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Can you walk?",
+         "pre": 1
+        },
+        {
+         "cam": {
+          "rel": "victor",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "victor"
+         },
+         "fov": 38,
+         "say": "victor",
+         "line": "No."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Okay. This is going to hurt one of us."
+        },
+        {
+         "cam": {
+          "rel": "victor",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "victor"
+         },
+         "fov": 38,
+         "say": "victor",
+         "line": "Both."
         }
        ]
+      },
+      {
+       "type": "search",
+       "at": "@cold-storage",
+       "label": "lift Victor",
+       "secs": 3,
+       "prop": false,
+       "objective": "**Lift** Victor"
+      },
+      {
+       "type": "cutscene",
+       "id": "carry",
+       "set": {
+        "room": "cold-storage-office",
+        "light": "golden",
+        "people": [
+         {
+          "who": "jake",
+          "at": [
+           0,
+           1.2
+          ],
+          "face": "victor",
+          "pose": "idle",
+          "look": "victor"
+         },
+         {
+          "who": "victor",
+          "at": [
+           0,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         }
+        ],
+        "time": "19:42",
+        "day": 7,
+        "victor": true
+       },
+       "shots": [
+        {
+         "cam": {
+          "rel": "victor",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "victor"
+         },
+         "fov": 38,
+         "say": "victor",
+         "line": "You carry things for people.",
+         "how": "hushed"
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "It's a whole thing with me. Ask the news."
+        }
+       ]
+      },
+      {
+       "type": "walk",
+       "to": "@cold-side-door",
+       "radius": 4,
+       "objective": "**Carry** Victor out",
+       "checkpoint": true
+      },
+      {
+       "type": "npc",
+       "who": "doug",
+       "at": {
+        "rel": "player",
+        "right": 0,
+        "fwd": 20
+       }
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "at": {
+        "rel": "player",
+        "right": 1.6,
+        "fwd": 2.6
+       }
+      },
+      {
+       "type": "npc",
+       "who": "victor",
+       "at": {
+        "rel": "player",
+        "right": -3,
+        "fwd": 3.2
+       }
+      },
+      {
+       "type": "cutscene",
+       "id": "dock2",
+       "place": "@cold-side-door",
+       "shots": [
+        {
+         "frame": "two",
+         "on": "player",
+         "at": "ruiz",
+         "dur": 2.6
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "I got him. Sir, I got him."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "victor",
+         "say": "victor",
+         "line": "You keep it. You're good at carrying."
+        },
+        {
+         "frame": "close",
+         "on": "player",
+         "say": "doug",
+         "line": "Hotel Guy.",
+         "how": "hushed"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "ruiz",
+         "say": "ruiz",
+         "line": "Sir! Where are you going?",
+         "how": "urgent"
+        },
+        {
+         "frame": "ots",
+         "on": "ruiz",
+         "at": "player",
+         "say": "jake",
+         "line": "Get him warm, Mateo!"
+        }
+       ]
+      },
+      {
+       "type": "npc",
+       "who": "ruiz",
+       "remove": "ruiz"
+      },
+      {
+       "type": "npc",
+       "who": "victor",
+       "remove": "victor"
+      },
+      {
+       "type": "npc",
+       "who": "doug",
+       "remove": "doug"
       },
       {
        "type": "time",
@@ -13453,7 +14145,7 @@
        "type": "walk",
        "to": "@water-edge",
        "radius": 6,
-       "objective": "**Run** for the water's edge"
+       "objective": "**Lead** Doug away from Victor, to the water's edge"
       },
       {
        "type": "timer",
@@ -13479,6 +14171,20 @@
          "on": "player",
          "at": "doug",
          "dur": 2.6
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "doug",
+         "say": "doug",
+         "line": "Give me the book, Jake."
+        },
+        {
+         "frame": "ots",
+         "on": "doug",
+         "at": "player",
+         "say": "jake",
+         "line": "Okay. No."
         },
         {
          "frame": "ots",
