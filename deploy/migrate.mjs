@@ -2802,6 +2802,16 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => mrSealRecord(db, path, MR_R47_FROM, { only: ['bernie', 'brick', 'deckhand-blue', 'deckhand-red', 'gloria', 'simone'] }),
   },
+  {
+    // Mandi's Revenge release r49 (owner, 29 Nov: the audition call and the cutscenes after it cut; Mission 1 opens on her walk
+    // to the Kastell, the lens rising from her heels, straight into the drive). The record's world differs from r47's
+    // (MR_R49_FROM) only in OF-1's opening steps and the 13 cut lines' clips (the voice list renumbered); bodies, score and
+    // every other line as they were. Needs Mog City r49 (cutscene board, shot follow). Sealed in place as the earlier passes
+    // were (the old world kept as a was- row and still served); only while the game plays MR_R49_FROM.
+    id: '2026-11-30-mandis-revenge-r49',
+    async: true,
+    run: (db, path) => mrSealRecord(db, path, MR_R49_FROM),
+  },
 ];
 
 /**
@@ -2995,6 +3005,11 @@ export const MR_R46_FROM = '9c37ddb79c09baa42d4494d367248d703a074589908a212a58d3
  * (the story pass 3, the film score, Mandi's white fox coat, Diego in black).
  */
 export const MR_R47_FROM = '2aa60c35c01bc21674b54b24f916af0f13ed85597e2dcdaa9cda837edacfa109';
+/**
+ * Mandi's Revenge release r49 (2026-11-30-mandis-revenge-r49): the world it replaces, what gamemog.com plays after release r47
+ * (the smoother-shoulder side cast).
+ */
+export const MR_R49_FROM = '11588fc19bcda3752ac66a76677fc2c7f97212bbd517f2d288c724eb51da9abb';
 export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f598eb7e2c71f36';
 
 /**

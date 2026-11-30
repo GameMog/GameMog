@@ -60,7 +60,7 @@ export const MR_BODIES_R43: Record<string, { hash: string; bytes: number }> = {
 
 export async function runMandiVoiceChecks(ok: Ok) {
   console.log('\nMandi\'s Revenge voices (deploy/migrate.mjs ' + ID + ')');
-  const { migrate, MIGRATIONS, MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM, MR_R46_FROM, MR_R47_FROM } = await import('../deploy/migrate.mjs') as { migrate: (p: string) => Promise<void> | void; MIGRATIONS: Migration[]; MR_VOICE_FROM: string; MR_DIALOGUE_FROM: string; MR_JAY56_FROM: string; MR_R46_FROM: string; MR_R47_FROM: string };
+  const { migrate, MIGRATIONS, MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM, MR_R46_FROM, MR_R47_FROM, MR_R49_FROM } = await import('../deploy/migrate.mjs') as { migrate: (p: string) => Promise<void> | void; MIGRATIONS: Migration[]; MR_VOICE_FROM: string; MR_DIALOGUE_FROM: string; MR_JAY56_FROM: string; MR_R46_FROM: string; MR_R47_FROM: string; MR_R49_FROM: string };
   const iPub = MIGRATIONS.findIndex((m) => m.id === PUB_ID), iV = MIGRATIONS.findIndex((m) => m.id === ID);
   ok('the voices are one migration of their own, async, after the publish', iPub >= 0 && iV > iPub && !!MIGRATIONS[iV].async, `${iPub} ${iV}`);
   const iD = MIGRATIONS.findIndex((m) => m.id === DLG_ID);
@@ -73,8 +73,13 @@ export async function runMandiVoiceChecks(ok: Ok) {
       && /^[0-9a-f]{64}$/.test(MR_R46_FROM) && ![MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM].includes(MR_R46_FROM) && MR_R46_FROM.startsWith('9c37ddb79c09'), `${iJ} ${iR}`);
   const iR7 = MIGRATIONS.findIndex((m) => m.id === R47_ID);
   ok('release r47 (six side-cast bodies, smoother shoulders) is a migration of its own, async, appended after r46 (chained on release r46\'s world)',
-    iR7 === MIGRATIONS.length - 1 && iR7 > iR && !!MIGRATIONS[iR7]?.async && /^[0-9a-f]{64}$/.test(MR_R47_FROM)
+    iR7 > iR && !!MIGRATIONS[iR7]?.async && /^[0-9a-f]{64}$/.test(MR_R47_FROM)
       && ![MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM, MR_R46_FROM].includes(MR_R47_FROM) && MR_R47_FROM.startsWith('2aa60c35c01b'), `${iR} ${iR7}`);
+  // (owner, 29 Nov: release r49, the opening cut to her walk to the Kastell: chained on release r47's world, the last migration)
+  const iR9 = MIGRATIONS.findIndex((m) => m.id === '2026-11-30-mandis-revenge-r49');
+  ok('release r49 (the opening: her walk to the Kastell, the audition cut) is a migration of its own, async, appended after r47 (chained on release r47\'s world)',
+    iR9 === MIGRATIONS.length - 1 && iR9 > iR7 && !!MIGRATIONS[iR9]?.async && /^[0-9a-f]{64}$/.test(MR_R49_FROM)
+      && ![MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM, MR_R46_FROM, MR_R47_FROM].includes(MR_R49_FROM) && MR_R49_FROM.startsWith('11588fc19bcd'), `${iR7} ${iR9}`);
   if (iPub < 0 || iV < 0 || iD < 0 || iJ < 0 || iR < 0 || iR7 < 0) return;
   const PUB = MIGRATIONS[iPub], V = MIGRATIONS[iV], R46 = MIGRATIONS[iR], R47 = MIGRATIONS[iR7];
   const R = JSON.parse(readFileSync('deploy/migrations/mandis-revenge-story.json', 'utf8'));
