@@ -3493,6 +3493,86 @@
   },
   {
    "v": 1,
+   "id": "doug-coupe",
+   "label": "Doug's coupe",
+   "noun": "coupe",
+   "family": "car4",
+   "class": "coupe",
+   "era": 1978,
+   "condition": "daily",
+   "proportions": {
+    "length": 0.45,
+    "width": 0.4,
+    "height": -0.05,
+    "wheelSize": 0.7,
+    "bonnet": 0.1,
+    "cabinForward": 0.15,
+    "windscreenRake": 0.55,
+    "roofline": -0.25,
+    "beltline": 0.6,
+    "tumblehome": 0.3
+   },
+   "body": {
+    "rear": "notchback",
+    "doors": 2,
+    "roof": "fixed",
+    "trim": "chrome",
+    "crease": "double",
+    "hood": "flat"
+   },
+   "face": {
+    "lamps": "slim-led",
+    "grille": "horizontal-bars",
+    "grilleSize": 0.6,
+    "bumper": "body",
+    "fog": false
+   },
+   "tail": {
+    "lamps": "full-width",
+    "exhaust": "twin",
+    "plate": "center"
+   },
+   "paint": {
+    "base": "#0B0B0C",
+    "finish": "gloss"
+   },
+   "wheels": {
+    "style": "mesh",
+    "finish": "chrome",
+    "tyre": "low-profile"
+   },
+   "interior": {
+    "seat": "#1A1414",
+    "material": "leather",
+    "dash": "screen",
+    "wheel": "three-spoke"
+   },
+   "props": [],
+   "sound": {
+    "engine": "v12",
+    "character": -0.5
+   },
+   "handling": {
+    "pace": 0.35,
+    "pull": 0.45,
+    "grip": 0.1,
+    "weight": 0.4,
+    "turnIn": -0.1,
+    "brakes": 0.1,
+    "character": "floaty"
+   },
+   "abilities": [
+    "boost"
+   ],
+   "story": {
+    "owner": "doug",
+    "nickname": "the coupe",
+    "oneLine": "A black two-door coupe from the late seventies, slammed low on chrome wire wheels; no badges."
+   },
+   "plate": "4LOW 778"
+  },
+  {
+   "v": 1,
    "id": "jakes-car",
    "label": "Jake's car",
    "noun": "hatch",
@@ -3918,7 +3998,6 @@
        ],
        "closure": "@powell",
        "voice": "Waymo",
-       "view": "window",
        "hazards": true,
        "talk": [
         {
@@ -3966,7 +4045,7 @@
          "text": "I will wait."
         }
        ],
-       "objective": "**Ride** through the city to Reyes Market",
+       "objective": "**Take** the Waymo through the city to Reyes Market",
        "checkpoint": true,
        "during": [
         {
@@ -5113,9 +5192,9 @@
          "how": "warm"
         }
        ],
-       "view": "two",
-       "objective": "**Ride** with Doug",
-       "checkpoint": true
+       "objective": "**Patrol** the Tenderloin as Det. Doug",
+       "checkpoint": true,
+       "driveOff": false
       },
       {
        "type": "set",
@@ -5752,13 +5831,12 @@
          "text": "He's got a passenger. Drink your coffee."
         }
        ],
-       "view": "two",
        "drink": {
         "prompt": "Drink the iced coffee",
         "dosed": false,
         "flag": "coffee day two"
        },
-       "objective": "**Ride** through the neighborhoods"
+       "objective": "**Drive** through the neighborhoods"
       },
       {
        "type": "cutscene",
@@ -5928,7 +6006,7 @@
         "@hyde-st"
        ],
        "talk": [],
-       "objective": "**Ride** with Doug",
+       "objective": "**Drive** to Hyde Street",
        "checkpoint": true
       },
       {
@@ -5969,7 +6047,7 @@
         "@cold-storage"
        ],
        "talk": [],
-       "objective": "**Ride** to the waterfront"
+       "objective": "**Drive** to the waterfront"
       },
       {
        "type": "say",
@@ -6013,7 +6091,8 @@
        "route": [
         "@polk-block"
        ],
-       "talk": []
+       "talk": [],
+       "objective": "**Drive** round the block on Polk"
       },
       {
        "type": "say",
@@ -6073,7 +6152,8 @@
        "route": [
         "@station"
        ],
-       "talk": []
+       "talk": [],
+       "objective": "**Drive** to the station"
       },
       {
        "type": "npc",
@@ -6588,7 +6668,8 @@
        "route": [
         "@soma-building"
        ],
-       "talk": []
+       "talk": [],
+       "objective": "**Drive** to the building in SoMa"
       },
       {
        "type": "npc",
@@ -9198,13 +9279,12 @@
          "text": "Drink your coffee."
         }
        ],
-       "view": "two",
        "drink": {
         "prompt": "Drink the coffee",
         "dosed": true,
         "flag": "coffee day four"
        },
-       "objective": "**Ride** with Doug",
+       "objective": "**Head** to the party",
        "checkpoint": true
       }
      ],
@@ -9689,49 +9769,7 @@
         "@powell"
        ],
        "voice": "Waymo",
-       "view": "cabin",
-       "app": {
-        "destination": [
-         {
-          "label": "495 Geary",
-          "to": "@halcyon"
-         },
-         {
-          "label": "Reyes Market",
-          "to": "@reyes-market"
-         },
-         {
-          "label": "City Hall",
-          "to": "@city-hall"
-         }
-        ],
-        "addStop": [
-         {
-          "label": "Union Square",
-          "at": "@unionsquare",
-          "secs": 4
-         }
-        ],
-        "reroute": [
-         {
-          "label": "Over the hill",
-          "via": [
-           "@nobhill"
-          ]
-         },
-         {
-          "label": "Down Van Ness",
-          "via": [
-           "@vanness"
-          ]
-         }
-        ],
-        "pullOver": true,
-        "lock": true,
-        "hazards": true
-       },
        "chaser": "Mercer",
-       "chaserBack": 70,
        "why": "Mercer got the door open.",
        "talk": [
         {
@@ -9784,7 +9822,7 @@
          "text": "Arriving at your destination. Thank you for riding. Remember your belongings."
         }
        ],
-       "objective": "**Escape** in the robotaxi: use the app",
+       "objective": "**Escape** Mercer in the Waymo: get to 495 Geary",
        "checkpoint": true,
        "sting": "screech"
       },
@@ -11696,7 +11734,7 @@
        "type": "ridealong",
        "id": "last",
        "driver": "doug",
-       "car": "doug-car",
+       "car": "doug-coupe",
        "rain": true,
        "route": [
         "@market-st",
@@ -11802,7 +11840,6 @@
          "text": "It's a call. It's been a call since Market Street. Doug, you're not on mute."
         }
        ],
-       "view": "two",
        "objective": "**Refuse** to sign",
        "checkpoint": true
       },
@@ -12521,10 +12558,8 @@
        "driver": "ruiz",
        "car": "ruiz-car",
        "rain": true,
-       "nav": true,
        "chaser": "Doug's last car",
-       "view": "chase",
-       "limit": 55,
+       "why": "Doug's last car boxed you in.",
        "route": [
         "@third_16",
         "@folsom_2nd",
@@ -12563,7 +12598,7 @@
          "text": "Yes, sir."
         }
        ],
-       "objective": "**Call the turns** for Ruiz",
+       "objective": "**Lose** Doug's last car: get to City Hall",
        "checkpoint": true,
        "sting": "siren",
        "during": [
@@ -13508,7 +13543,7 @@
         "@cold-storage"
        ],
        "talk": [],
-       "objective": "**Ride** with Ruiz to the waterfront",
+       "objective": "**Get** Ruiz to the waterfront",
        "sting": "siren"
       },
       {

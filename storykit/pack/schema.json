@@ -10992,6 +10992,9 @@
        "type": "string",
        "maxLength": 40
       },
+      "why": {
+       "$ref": "#/$defs/line"
+      },
       "nav": {
        "type": "boolean"
       },
