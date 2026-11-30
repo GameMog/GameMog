@@ -113,6 +113,11 @@ body.wg-paused .hud, body.wg-paused #wg .wg-line, body.wg-paused #wg .wg-help { 
 /* the toolbar's Pause (story mode): the menu found without knowing the key, and the only way in on a phone */
 #btn-pause { display: none; }
 body.wg-story #btn-pause { display: inline-flex; }
+/* (and its Brief, a phone's only, 29 Nov: the B key's brief, the objective with the last lines and help, found without
+   a keyboard; the toolbar a button wider for it. A computer's toolbar is as it was) */
+#btn-brief { display: none; }
+body.touch-enabled.wg-story #btn-brief { display: inline-flex; }
+body.touch-enabled.wg-story { --wg-toolbar: 204px; }
 body.touch-enabled .wg-track .k kbd { display: none; }
 /* on a phone (touch only), upright or sideways: rows a finger can hit, nothing under the notch or the home bar, the
    menu scrolled where it doesn't fit, the fight's card away while paused */
@@ -221,6 +226,15 @@ export function createPause(ui) {
   btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><span class="tool-label">Pause</span><kbd>Esc</kbd>`;
   (document.getElementById('btn-open-map') || null)?.after(btn);
   btn.addEventListener('click', () => { if (pausable()) open(); });
+  const briefBtn = document.createElement('button');
+  briefBtn.id = 'btn-brief'; briefBtn.className = 'tool-btn'; briefBtn.type = 'button'; briefBtn.title = 'Brief [B]'; briefBtn.setAttribute('aria-label', 'Brief');
+  briefBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8.5" y1="9" x2="15.5" y2="9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8.5" y1="13" x2="15.5" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8.5" y1="17" x2="12.5" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-label">Brief</span><kbd>B</kbd>`;
+  btn.before(briefBtn);
+  // (as the B key: never over the gate or a cutscene)
+  briefBtn.addEventListener('click', () => {
+    const b = document.body.classList;
+    if (!isOpen && !b.contains('wg-gating') && !b.contains('wg-cine') && !W.cutscene) ui.brief?.();
+  });
 
   /* ---------------------------------------------------------- the sound -- */
   const vol = { master: 1, music: 1, voice: 1 };
