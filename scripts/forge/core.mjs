@@ -903,6 +903,14 @@ if (LIB && CFG.suit) { const jacket = LIB.done.find((d) => /^suit-jacket/.test(d
     const back = (v) => pPos[v * 3 + 1] > yC && !(pPos[v * 3 + 2] > nz + 0.02 && Math.abs(pPos[v * 3]) < xVf(pPos[v * 3 + 1]));
     wearT.forEach((T, wi) => { if (CFG.wear[wi][3] !== 'suit') return; const keep = []; for (let q = 0; q < T.length; q += 3) { if ((back(T[q]) ? 1 : 0) + (back(T[q + 1]) ? 1 : 0) + (back(T[q + 2]) ? 1 : 0) >= 1) { cut++; continue; } keep.push(T[q], T[q + 1], T[q + 2]); } wearT[wi] = keep; });
     console.error('suit (C5): shirt collar triangles under the jacket collar dropped', cut);
+    // (HW standard human, fix pass: under a standard-fit jacket the shirt is worn open-necked (Det. Doug's henley): the
+    // front of its collar band (its top 2.5 cm before the neck) dropped. Kept, it stood round the throat to the jaw and
+    // as he looked down (beat 09, at Victor on the floor) it crumpled into a grey wad over his chin. The grafted neck's
+    // skin reaches below it)
+    if (CFG.fit === 'standard') { let top = -9; wearT.forEach((T, wi) => { if (CFG.wear[wi][3] === 'suit') for (const v of T) if (pPos[v * 3 + 2] > nz) top = Math.max(top, pPos[v * 3 + 1]); });
+      let nk = 0; wearT.forEach((T, wi) => { if (CFG.wear[wi][3] !== 'suit') return; const keep = []; for (let q = 0; q < T.length; q += 3) { const t3 = [T[q], T[q + 1], T[q + 2]];
+        if (t3.every((v) => pPos[v * 3 + 2] > nz - 0.01) && t3.some((v) => pPos[v * 3 + 1] > top - 0.025)) { nk++; continue; } keep.push(...t3); } wearT[wi] = keep; });
+      console.error('suit (standard fit): the shirt collar band\'s front dropped', nk, 'from', top.toFixed(3)); }
     // (F6: the jacket's own front edge kept out of the V: the few triangles of it inside the lapels' line dropped, and its
     // neckline and its front under the lapels given the collar's and the lapels' weights, so its inside does not ride up
     // past them in talk and the turns: the old boss's collar flecks 51 -> 41, the cloth gate 34 -> 31)
