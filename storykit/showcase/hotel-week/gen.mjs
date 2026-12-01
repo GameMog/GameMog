@@ -72,6 +72,9 @@ const places = {
   'park-office': { '@': 'post-clinic', name: "Park's borrowed office, above the clinic" },
   // (the cold-storage building's side door, the one with no handle on the outside: round the building from the dock)
   'cold-side-door': { '@': 'cold-storage-dock', name: 'the side door with no handle on the outside', offset: { right: 14, fwd: 6 } },
+  // (Night Five: where the night bus put him down, along Geary from the hotel's door; he walks the rest: the owner, 30 Nov,
+  // no view of Jake riding anywhere)
+  'night-stop': { '@': 'halcyon', name: 'the night bus stop on Geary St', offset: { right: 40, fwd: 6 } },
 };
 
 // ── vehicles: Doug's unmarked sedan, Ruiz's patrol car, Jake's own car (Mission 14 and free roam) ──
@@ -399,11 +402,11 @@ const mission = (id, o) => {
     steps: [
       dayCard(u), countdown(u),
       { type: 'voicemail', who: 'doug', text: W[0].text, secs: 5, time: '07:50' }, sayStep(W[1]),
-      { type: 'robotaxi', id: 'to-hospital', from: '@halcyon', to: '@hospital', talk: [], objective: '**Visit** Victor in the hospital' },
+      { type: 'robotaxi', id: 'to-hospital', from: '@halcyon', to: '@hospital', talk: [], objective: '**Take** the Waymo to the hospital: visit Victor' },
       clock('08:30', 'morning', 0),
       ...setScene('victor', 'M05.victor', { interior: 'hospital-room', people: [HERO, 'victor'] }),
       callStep('M05.corridor', 'doug', { pickup: true }),
-      { type: 'robotaxi', id: 'to-hall', from: '@hospital', to: '@city-hall', talk: [], objective: '**Go to** City Hall' },
+      { type: 'robotaxi', id: 'to-hall', from: '@hospital', to: '@city-hall', talk: [], objective: '**Take** the Waymo to City Hall' },
       clock('10:00', 'marble', 0),
       ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer'], stand: { chair: HERO } }),
       { type: 'search', at: '@city-hall', label: 'look at the officer by the wall', secs: 2, prop: false, objective: '**Notice** the officer by the wall', checkpoint: true },
@@ -419,7 +422,7 @@ const mission = (id, o) => {
   mission('M06', { start: '@halcyon', stakes: 'Dana needs to talk. He assumes he is in trouble.', passLine: 'This is the emotional midpoint of the week.',
     steps: [
       countdown(u),
-      { type: 'robotaxi', id: 'home', from: '@halcyon', to: '@jake-house', talk: [], objective: '**Come home**',
+      { type: 'robotaxi', id: 'home', from: '@halcyon', to: '@jake-house', talk: [], objective: '**Take** the Waymo home',
         during: [{ ...callStep('M06.ask', 'dana'), at: 5, pickup: true }] },
       clock('19:10', 'golden', 0),
       ...setScene('dinner', 'M06.dinner', { interior: 'kitchen', people: [HERO, 'dana'] }),
@@ -451,11 +454,11 @@ const mission = (id, o) => {
   mission('M07', { start: '@halcyon', stakes: "Don't get in his car again.", passLine: 'Drink your coffee.',
     steps: [
       dayCard(u), countdown(u),
-      { type: 'robotaxi', id: 'to-bakery', from: '@halcyon', to: '@bakery-embarcadero', talk: [], objective: '**Meet** Park at the bakery' },
+      { type: 'robotaxi', id: 'to-bakery', from: '@halcyon', to: '@bakery-embarcadero', talk: [], objective: '**Take** the Waymo to the bakery: meet Park' },
       ...setScene('bakery', 'M07.bakery', { interior: 'bakery', people: [HERO, 'park'] }),
       rel({ park: 1 }),
       clock('17:00', 'golden', 0),
-      { type: 'robotaxi', id: 'back', from: '@bakery-embarcadero', to: '@halcyon', talk: [] },
+      { type: 'robotaxi', id: 'back', from: '@bakery-embarcadero', to: '@halcyon', talk: [], objective: '**Take** the Waymo back to 495 Geary' },
       ...streetScene('curb', 'M07.curb', { people: [HERO, 'doug'] }),
       { type: 'ridealong', id: 'mask', driver: 'doug', car: 'doug-car', route: ['@vanness', '@broadway', '@glass-house'], talk: TALK(lines('M07.mask')),
         drink: { prompt: 'Drink the coffee', dosed: true, flag: 'coffee day four' }, objective: '**Head** to the party', checkpoint: true },
@@ -480,7 +483,7 @@ const mission = (id, o) => {
       // (driven: Jake at the wheel of the Waymo, Mercer's car a real pursuer on him; the robotaxi app's beats (reroute, add a
       // stop, lock the doors) do not work at the wheel and are dropped for the driving: the boost and the streets)
       { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@halcyon', via: ['@vn_broadway', '@powell'], voice: words('{WAYMO}'),
-        chaser: 'Mercer', why: 'Mercer got the door open.', talk: TALK(E), objective: '**Escape** Mercer in the Waymo: get to 495 Geary', checkpoint: true, sting: 'screech' },
+        chaser: 'Mercer', chaserCar: 'mercer-sedan', why: 'Mercer got the door open.', talk: TALK(E), objective: '**Escape** Mercer in the Waymo: get to 495 Geary', checkpoint: true, sting: 'screech' },
       { type: 'impair', level: 0.4, fade: 5 },
     ] });
 }
@@ -512,11 +515,11 @@ const mission = (id, o) => {
       { type: 'feed', title: 'Thirteen years. Do not disturb.', views: '9.8M', comments: FEED_TURNED, every: 1.2 },
       callStep('M09.doug', 'doug', { pickup: true }),
       callStep('M09.park', 'park', { pickup: true }),
-      { type: 'robotaxi', id: 'clinic', from: '@halcyon', to: '@post-clinic', talk: [], objective: '**Get** to the clinic on Post Street within the hour' },
+      { type: 'robotaxi', id: 'clinic', from: '@halcyon', to: '@post-clinic', talk: [], objective: '**Take** the Waymo to the clinic on Post Street within the hour' },
       { type: 'search', at: '@post-clinic', label: 'give blood', secs: 3, prop: false, objective: '**Give blood** at the clinic', checkpoint: true },
       callStep('M09.dana', 'dana', { pickup: true }),
       rel({ dana: 1, park: 1 }),
-      { type: 'robotaxi', id: 'market', from: '@post-clinic', to: '@reyes-market', talk: [], objective: '**Go back** to Reyes Market' },
+      { type: 'robotaxi', id: 'market', from: '@post-clinic', to: '@reyes-market', talk: [], objective: '**Take** the Waymo back to Reyes Market' },
       ...streetScene('florist', 'M09.market', { people: [HERO, 'rosa'] }),
     ] });
 }
@@ -536,7 +539,7 @@ const mission = (id, o) => {
       clock('22:00', 'night-fog', 0),
       { type: 'call', who: 'mercer', ring: 6, lines: MC.slice(0, 3), pickup: true },
       { type: 'call', who: 'park', outgoing: true, lines: MC.slice(3) },
-      { type: 'robotaxi', id: 'bridge', from: '@halcyon', to: '@bridge-lot', hazards: true, wait: true, talk: [], objective: '**Get** to the lot under the bridge', checkpoint: true },
+      { type: 'robotaxi', id: 'bridge', from: '@halcyon', to: '@bridge-lot', hazards: true, wait: true, talk: [], objective: '**Take** the Waymo to the lot under the bridge', checkpoint: true },
       clock('22:45', 'fog-sodium', 0),
       ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 4, keep: true }),
       { type: 'search', at: '@bridge-lot', label: 'start recording', secs: 2, prop: false, objective: '**Hide** behind the seawall and record', checkpoint: true },
@@ -553,10 +556,14 @@ const mission = (id, o) => {
 {
   const u = unit('N5'); CUR = u;
   const R = lines('N5.ritual');
-  mission('N5', { start: '@market-st', stakes: 'Salt and rust on his hands.', passLine: 'The countdown has stopped being a treat. It is a deadline.',
+  mission('N5', { start: '@night-stop', stakes: 'Salt and rust on his hands.', passLine: 'The countdown has stopped being a treat. It is a deadline.',
     steps: [
       countdown(u),
-      ...setScene('bus', 'N5.ritual', { interior: 'night-bus', people: [HERO], from: 0, to: 1 }),
+      // (no view of Jake riding (the owner, 30 Nov): the night bus has put him down on Geary St; the anchor's line comes over
+      // a phone's radio as he walks the last of it to the hotel's door at 2 a.m., the words as they were)
+      clock('02:00', '2am', 0),
+      sayStep(R[0], { wait: false }),
+      { type: 'walk', to: '@halcyon-door', radius: 3, objective: '**Walk** to the hotel door' },
       ritual(u, 'countdown', {
         lobby: setScene('lobby5', 'N5.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 1, to: 2 }),
         room: [{ type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: words('the {PS5}'), say: R[2], need: true }] }],
@@ -575,7 +582,7 @@ const mission = (id, o) => {
     steps: [
       dayCard(u), countdown(u),
       callStep('M11.offer', 'doug', { pickup: true }),
-      { type: 'robotaxi', id: 'to-park', from: '@halcyon', to: '@park-office', talk: [], objective: '**Meet** Park' },
+      { type: 'robotaxi', id: 'to-park', from: '@halcyon', to: '@park-office', talk: [], objective: "**Take** the Waymo to Park's office" },
       clock('11:00', 'rain', 0),
       ...setScene('watch', 'M11.watch', { interior: 'office', people: [HERO, 'park'] }),
       clock('17:50', 'rain-dusk', 0),
@@ -583,7 +590,7 @@ const mission = (id, o) => {
       ...streetScene('grab', 'M11.grab', { people: [HERO, 'kessler'] }),
       // (Det. Doug's own car from Mission 10 on: the coupe)
       { type: 'ridealong', id: 'last', driver: 'doug', car: 'doug-coupe', rain: true, route: ['@market-st', '@larkin_eddy', '@civiccenter', '@under280', '@body-shop'], talk: TALK(lines('M11.ride')),
-        objective: '**Refuse** to sign', checkpoint: true },
+        objective: '**Take** the coupe to the body shop', checkpoint: true },
       ...setScene('shop', 'M11.shop', { interior: 'body-shop', people: [HERO, 'doug', 'auntie', 'sal', 'junie'] }),
       { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
       ...setScene('booth', 'M11.booth', { interior: 'paint-booth', people: [HERO, 'junie', 'auntie', 'sal'] }),
@@ -603,7 +610,7 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       callStep('M12.missing', 'park', { pickup: true }),
-      { type: 'ridealong', id: 'chase', driver: 'ruiz', car: 'ruiz-car', rain: true, chaser: "Doug's last car", why: "Doug's last car boxed you in.",
+      { type: 'ridealong', id: 'chase', driver: 'ruiz', car: 'ruiz-car', rain: true, chaser: "Doug's last car", chaserCar: 'doug-sedan', why: "Doug's last car boxed you in.",
         route: ['@third_16', '@folsom_2nd', '@sixth_folsom', '@octavia', '@city-hall'], talk: TALK(lines('M12.chase')), objective: "**Lose** Doug's last car: get to City Hall", checkpoint: true, sting: 'siren',
         during: [{ ...callStep('M12.dana', 'dana'), at: 50, pickup: true }] },
       ...streetScene('stock', 'M12.stock', { people: [HERO, 'park', 'dana', 'ruiz'] }),
@@ -635,12 +642,12 @@ const mission = (id, o) => {
       clock('11:00', 'hard-day', 0),
       ...setScene('bill', 'M13.falls', { interior: 'noodle-counter', people: ['hoang', 'doug'] }),
       clock('13:00', 'hard-day', 0),
-      { type: 'robotaxi', id: 'to-office', from: '@halcyon', to: '@park-office', talk: [], objective: '**Meet** Dana and Park' },
+      { type: 'robotaxi', id: 'to-office', from: '@halcyon', to: '@park-office', talk: [], objective: '**Take** the Waymo to meet Dana and Park' },
       ...setScene('table', 'M13.table', { interior: 'office', people: [HERO, 'dana', 'park'] }),
       clock('16:00', 'afternoon-hard', 0),
       ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
       clock('18:00', 'golden-hard', 0),
-      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Get** Ruiz to the waterfront', sting: 'siren' },
+      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Take** the patrol car to the waterfront', sting: 'siren' },
       // (BRIEF 4c: the rescue. Jake goes in alone, with what he knows: the truck's cold, the robotaxis, Doug's knock, a game player's map)
       clock('19:20', 'golden-hard', 0),
       ...streetScene('dock', 'M13.dock', { people: [HERO, 'ruiz'] }),

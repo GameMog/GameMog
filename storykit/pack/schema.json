@@ -10607,6 +10607,12 @@
        "type": "string",
        "maxLength": 40
       },
+      "chaserCar": {
+       "type": "string",
+       "maxLength": 48,
+       "pattern": "^[a-z0-9-]{1,48}$",
+       "description": "the chaser's car: a vehicle of the pack's (its id) or an engine story model by its id (mercer-sedan, doug-sedan); none, the engine's chase car"
+      },
       "chaserBack": {
        "type": "number",
        "minimum": 20,
@@ -10991,6 +10997,12 @@
       "chaser": {
        "type": "string",
        "maxLength": 40
+      },
+      "chaserCar": {
+       "type": "string",
+       "maxLength": 48,
+       "pattern": "^[a-z0-9-]{1,48}$",
+       "description": "the chaser's car: a vehicle of the pack's (its id) or an engine story model by its id (mercer-sedan, doug-sedan); none, the engine's chase car"
       },
       "why": {
        "$ref": "#/$defs/line"

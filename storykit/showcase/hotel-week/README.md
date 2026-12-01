@@ -37,6 +37,9 @@ node storykit/showcase/hotel-week/narrative.mjs --canon <canon.json> --out <NARR
   both on its classic car controller, chase camera and boost, the route on the top-left map, the ride's talk as he drives
   (MogCity `wagmi/storyrun/hw-drive.js`). Doug drives the marked Interceptor (`doug-car`) in Missions 02-09 and his own
   coupe (`doug-coupe`, a stand-in model) from Mission 10. Jake's own car is Mission 14's. Every favor is filmed and logged;
-  Mission 09 plays the log back. No cutscene shows a car being driven (STATUS-driving.md lists each one checked).
+  Mission 09 plays the log back. No cutscene shows a car being driven (STATUS-driving.md lists each one checked). No view
+  of Jake riding is left either: Night Five's night bus is now the walk from its stop on Geary St to the hotel's door at
+  2 a.m., the anchor's line over a phone's radio (the words as they were). A chase's car is the step's `chaserCar`
+  (Mercer's sedan in Mission 08, the task force's unmarked sedan in Mission 12), never the grey kidnap van.
 - **The nights.** Each night is a mission of its own whose `ritual` step holds the night's scenes in its beats.
 - **Jake's body** is a private premium asset made with his real-life counterpart's consent; it is never in this repo.

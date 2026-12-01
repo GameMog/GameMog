@@ -479,7 +479,7 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
       addStop: A(O({ label: S(40), at: R('placeRef'), secs: N(0, 60) }, ['label', 'at']), 4),
       reroute: ONE(O({ label: S(40), via: A(R('placeRef'), 4, 1) }, ['via']), A(O({ label: S(40), via: A(R('placeRef'), 4, 1) }, ['via']), 4, 1)),
       pullOver: B, lock: B, hazards: B }),
-    chaser: S(40), chaserBack: N(20, 200), why: R('line'), arrive: B, exit: B, hazards: B, locked: B, seatHero: B, dismiss: B, wait: B,
+    chaser: S(40), chaserCar: S(48, { pattern: '^[a-z0-9-]{1,48}$', description: "the chaser's car: a vehicle of the pack's (its id) or an engine story model by its id (mercer-sedan, doug-sedan); none, the engine's chase car" }), chaserBack: N(20, 200), why: R('line'), arrive: B, exit: B, hazards: B, locked: B, seatHero: B, dismiss: B, wait: B,
     closure: { ...R('placeRef'), description: 'a street closed ahead: the long way round' },
     talk: A(TALK_LINE, 40), objective: R('objective'), flag: R('flag') }),
   // the hero in a driver's passenger seat (police passenger mode; Mog City's "ride" with a driver): the driver drives the
@@ -489,7 +489,7 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
     view: E(['cabin', 'two', 'chase', 'street']), driveOff: B,
     talk: A(TALK_LINE, 60),
     favors: A(O({ id: R('slug'), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']), filmedBy: S(60) }, ['id']), 6),
-    chaser: S(40), why: R('line'), nav: B, rain: B, drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
+    chaser: S(40), chaserCar: S(48, { pattern: '^[a-z0-9-]{1,48}$', description: "the chaser's car: a vehicle of the pack's (its id) or an engine story model by its id (mercer-sedan, doug-sedan); none, the engine's chase car" }), why: R('line'), nav: B, rain: B, drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
   // a favor for the driver: carry this (to a place), hold that, honk (after cue s), drive round the block (to), wait here.
   // The player does it; a stranger films it (filmedBy); it goes in the campaign's favor log (where: the street). A
   // newsReplay step plays the log back as news footage (the frame-up): title, line, only some ids, extra clips
