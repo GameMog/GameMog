@@ -72,7 +72,9 @@ test('3.6: a dark cast colour lightened to 4.5:1 on the subtitle box, its hue ke
   for (const c of ['', null, 'var(--x)', 'red']) assert.equal(readable(c), c);
   assert.ok(Math.abs(contrast('#FFFFFF', '#000000') - 21) < 1e-9);
   const ui = src('wagmi/mission/ui.js');
-  assert.match(ui, /<b style="color:\$\{readable\(color\)\}">/);
+  // (30 Nov, Hotel Week round 1: the name read on the box at its lightest, contrast.js subName, which builds on readable;
+  // 1 Dec, round 2: one colour a person, contrast.js labelColor, which builds on readable the same way)
+  assert.match(ui, /<b style="color:\$\{labelOf\(nm, color\)\}">/);
   assert.match(ui, /capEl\.style\.setProperty\('--c', readable\(color\)\);/);
 });
 

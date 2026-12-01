@@ -183,7 +183,9 @@ async function loadSFRegion(fetchBin) {
   if (!response.ok) throw Error(`Region manifest: HTTP ${response.status}`);
   const manifest = await response.json();
   if (manifest.version !== 1) throw Error('Unsupported region manifest');
-  const jobs = [...manifest.city.files, ...manifest.horizon.files, ...manifest.buildings.files, manifest.mask, manifest.trees, manifest.roads];
+  // (Mog City, Hotel Week round 3, the phone's download before play: the region's far trees (1.04 MB) are not waited for;
+  // fetched once the city is up and drawn when they arrive, buildSFRegion)
+  const jobs = [...manifest.city.files, ...manifest.horizon.files, ...manifest.buildings.files, manifest.mask, manifest.roads];
   const files = new Map(); let next = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (next < jobs.length) { const item = jobs[next++]; files.set(item.url, await fetchBin(item.url)); }
@@ -203,8 +205,8 @@ async function loadSFRegion(fetchBin) {
   const city = makeGrid(manifest.city), horizon = makeGrid(manifest.horizon);
   const m = files.get(manifest.mask.url), mask = decodeRegionRLE(new Uint32Array(m.buf,m.offset),m.header.w*m.header.h);
   const b = manifest.buildings.files.map(f => { const bin=files.get(f.url);return {header:bin.header,records:new Int32Array(bin.buf,bin.offset)}; });
-  const t=files.get(manifest.trees.url),trees=new Float32Array(t.buf,t.offset);
   const r=files.get(manifest.roads.url),roads=new Float32Array(r.buf,r.offset);
+  const trees=()=>fetchBin(manifest.trees.url).then(t=>new Float32Array(t.buf,t.offset));
   return { manifest, city, horizon, mask, buildings:b, trees, roads };
 }
 function installRegionTerrain(data) {
@@ -231,6 +233,15 @@ function buildSFRegion(scene) {
   let col=vec3(colors[0].r,colors[0].g,colors[0].b);
   for(let i=1;i<colors.length;i++)col=select(kind.equal(float(i)),vec3(colors[i].r,colors[i].g,colors[i].b),col);
   const grain=sin(positionWorld.x.mul(0.17)).mul(sin(positionWorld.z.mul(0.21))).mul(0.035).add(0.97);
+  // (Mog City, Hotel Week round 3, the opening's aerial over the Marin headlands: the open land (grass, scrub, park) had been
+  // one flat beige putty. Now summer-dry grass on the flats and the crowns, dark chaparral down the steep sides and in the
+  // folds, broken up at two scales, so a low sun reads the hills' shape)
+  const natural=kind.equal(float(2)).or(kind.equal(float(3))).or(kind.equal(float(6))).or(kind.equal(float(0)).or(kind.equal(float(4))).and(positionWorld.y.greaterThan(18)));
+  const steep=clamp(float(1).sub(normalWorld.y).mul(3.2),0,1);
+  const n1=valueNoise(positionWorld.xz.mul(0.011)),n2=valueNoise(positionWorld.xz.mul(0.047));
+  const dry=srgb(0.71,0.62,0.42).mul(n2.mul(0.22).add(0.86)),brush=srgb(0.33,0.35,0.24).mul(n1.mul(0.25).add(0.8));
+  const land=mix(dry,brush,smoothstep(0.3,0.72,steep.mul(0.75).add(n1.mul(0.45)).sub(0.08)));
+  col=select(natural,mix(col,land,0.85),col);
   groundMat.colorNode=col.mul(grain);
   groundMat.emissiveNode=vec3(1,0.63,0.3).mul(step(0.5,kind).mul(float(1).sub(step(1.5,kind)))).mul(nightFactorNode()).mul(0.025);
   const farMat=new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:1});
@@ -299,10 +310,17 @@ function buildSFRegion(scene) {
   const buildingMeshes=buildBuildingChunks(buildings,createBoroughBuildingMaterial(),1200,'SFRegionBuildings');
   buildings.length=0;
   for(const mesh of buildingMeshes)group.add(mesh);
-  const treeGroups=new Map();for(let k=0;k<data.trees.length;k+=4){const x=data.trees[k],z=data.trees[k+2],key=Math.floor(x/1200)+','+Math.floor(z/1200);if(!treeGroups.has(key))treeGroups.set(key,[]);treeGroups.get(key).push(k);}
   const treeMat=new THREE.MeshStandardNodeMaterial({color:0x486745,roughness:0.9}),treeGeo=new THREE.IcosahedronGeometry(1,0),matrix=new THREE.Matrix4(),quat=new THREE.Quaternion(),scale=new THREE.Vector3(),position=new THREE.Vector3();
-  const treeMeshes=[];
-  for(const [key,ks]of treeGroups){const mesh=new THREE.InstancedMesh(treeGeo,treeMat,ks.length);for(let i=0;i<ks.length;i++){const k=ks[i],h=data.trees[k+3];matrix.compose(position.set(data.trees[k],data.trees[k+1]+h*0.65,data.trees[k+2]),quat,scale.set(h*0.34,h*0.45,h*0.34));mesh.setMatrixAt(i,matrix);}mesh.computeBoundingSphere();mesh.name='SFRegionTrees:'+key;group.add(mesh);treeMeshes.push(mesh);}
+  const treeMeshes=[];let treeCount=0;
+  const plantTrees=T=>{const treeGroups=new Map();for(let k=0;k<T.length;k+=4){const x=T[k],z=T[k+2],key=Math.floor(x/1200)+','+Math.floor(z/1200);if(!treeGroups.has(key))treeGroups.set(key,[]);treeGroups.get(key).push(k);}
+  for(const [key,ks]of treeGroups){const mesh=new THREE.InstancedMesh(treeGeo,treeMat,ks.length);for(let i=0;i<ks.length;i++){const k=ks[i],h=T[k+3];matrix.compose(position.set(T[k],T[k+1]+h*0.65,T[k+2]),quat,scale.set(h*0.34,h*0.45,h*0.34));mesh.setMatrixAt(i,matrix);}mesh.computeBoundingSphere();mesh.name='SFRegionTrees:'+key;mesh.visible=false;group.add(mesh);treeMeshes.push(mesh);}
+  treeCount=T.length/4;last=-Infinity;};
+  // (the far trees once the city is up, a few seconds in: loadSFRegion; data.trees a Float32Array where it is still given one)
+  // (a story world (?pack=): once its first scene is up, the precover gone, so they never hold up the player; else 6 s in)
+  if(typeof data.trees==='function'){const go=()=>data.trees().then(plantTrees).catch(e=>console.warn('[sf] region trees',e)),t0=performance.now(),story=/[?&]pack=/.test(location.search);
+    const wait=()=>{const W=window.WAGMI,up=story?!!(W&&W.mission&&!document.getElementById('wg-precover')):performance.now()-t0>6000;if(up||performance.now()-t0>90000)(window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go());else setTimeout(wait,1000);};
+    setTimeout(wait,1000);}
+  else if(data.trees)Promise.resolve().then(()=>plantTrees(data.trees));
   // Boats follow mapped ferry routes. Models, speeds and cargo anchorage movement are scenery estimates.
   const boats=[];
   const hullMat=new THREE.MeshStandardNodeMaterial({color:0x214356,roughness:.55}),cabinMat=new THREE.MeshStandardNodeMaterial({color:0xe6e7dd,roughness:.6}),glassMat=new THREE.MeshStandardNodeMaterial({color:0x253a43,roughness:.25});
@@ -337,8 +355,8 @@ function buildSFRegion(scene) {
   foamMat.opacityNode=sin(positionWorld.x.mul(.8).add(positionWorld.z.mul(.7)).add(cityUniforms.uTime || window.NYC.TSL.time)).mul(.1).add(.16);
   const foamGeo=new THREE.BufferGeometry();foamGeo.setAttribute('position',new THREE.Float32BufferAttribute(foamPos,3));group.add(new THREE.Mesh(foamGeo,foamMat));
 
-  let last=-Infinity, buildingDistance=8500, treeDistance=6000;
-  return {group,setQuality(distance, trees){buildingDistance=distance;treeDistance=trees;last=-Infinity;},stats:()=>({buildings:buildingCount,trees:data.trees.length/4,terrainTiles:terrain.length}),update(camera,elapsed){
+  let last=-Infinity, buildingDistance=8500, treeDistance=6000;const farLod=!!window.NYC.quality?.phone;
+  return {group,setQuality(distance, trees){buildingDistance=distance;treeDistance=trees;last=-Infinity;},stats:()=>({buildings:buildingCount,trees:treeCount,terrainTiles:terrain.length}),update(camera,elapsed){
     for(const b of boats){
       const cycle=(elapsed*b.route.speed+b.length*b.phase)%(2*b.length),forward=cycle<b.length,d=forward?cycle:2*b.length-cycle;
       let i=1;while(i<b.lengths.length-1&&b.lengths[i]<d)i++;
@@ -348,10 +366,15 @@ function buildSFRegion(scene) {
     }
     for(const c of cargo)c.ship.position.z=c.z+Math.sin(elapsed*.003)*80;
     if(elapsed-last<0.75)return;last=elapsed;
-    for(const item of terrain){if(item.far)continue;const d=Math.hypot(camera.position.x-item.t.x-item.t.size/2,camera.position.z-item.t.z-item.t.size/2);const stride=d<1600?1:d<4500?2:4;if(stride!==item.stride){if(!item.geometries.has(stride))item.geometries.set(stride,geometry(item.g,item.t,stride,false));item.mesh.geometry=item.geometries.get(stride);item.stride=stride;}}
+    // (Hotel Week round 2, the phone: the far horizon's tiles too, coarser with distance, PHONE_PROFILE: on the Fold
+    // ~1.3 M of its triangles were drawn every frame at full detail, 5-20 km off)
+    for(const item of terrain){if(item.far&&!farLod)continue;const d=Math.hypot(camera.position.x-item.t.x-item.t.size/2,camera.position.z-item.t.z-item.t.size/2);const stride=item.far?(d<2500?1:d<6000?2:4):farLod?(d<900?1:d<2500?2:4):d<1600?1:d<4500?2:4;if(stride!==item.stride){if(!item.geometries.has(stride))item.geometries.set(stride,geometry(item.g,item.t,stride,item.far));item.mesh.geometry=item.geometries.get(stride);item.stride=stride;}}
     for(const mesh of roadMeshes){const c=mesh.geometry.boundingSphere.center;mesh.visible=Math.hypot(camera.position.x-c.x,camera.position.z-c.z)<3000;}
     for(const mesh of buildingMeshes){const c=mesh.boundingSphere.center;mesh.visible=Math.hypot(camera.position.x-c.x,camera.position.z-c.z)<buildingDistance;}
-    for(const mesh of treeMeshes){const c=mesh.boundingSphere.center;mesh.visible=Math.hypot(camera.position.x-c.x,camera.position.z-c.z)<treeDistance;}
+    // (a story shot may leave the far trees out, NYC.noRegionTrees: the opening's aerial over the headlands, where they read
+    // as green lollipops on the hills)
+    const noTrees=!!window.NYC.noRegionTrees;
+    for(const mesh of treeMeshes){const c=mesh.boundingSphere.center;mesh.visible=!noTrees&&Math.hypot(camera.position.x-c.x,camera.position.z-c.z)<treeDistance;}
   }};
 }
 Object.assign(window.NYC,{loadSFRegion,installRegionTerrain,buildSFRegion,decodeRegionRLE});

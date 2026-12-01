@@ -165,6 +165,19 @@ export function shotFov(cs, fov, band = true) {
   if (!k) return fov;
   return Math.atan(Math.tan(fov * Math.PI / 360) * shotAspect(cs) / a) * 360 / Math.PI;
 }
+// A world that fills the upright screen with its cutscenes (Hotel Week's `cine.portrait: 'fill'`, the quality loop's
+// phone review: through the band every scene was a strip across 37% of the screen, the bridge 40 px, Dana's face 40 px):
+// no band, the whole tall screen is the picture. The shot is re-aimed for it: the lens opened by `open` (its height over
+// the landscape lens's, up to `max` degrees), the point it looks at (the face, in a close-up) lifted onto the upper third
+// (`third`, of the half height above the middle: the subtitle's plate below it, on the picture's lower fifth), and
+// turned across by `across` (of the half width, + right). Null on a screen that is not upright: the shot as it is.
+export function portLens(cs, pos, look, fov, { open = 1.35, max = 72, third = 1 / 3, across = 0 } = {}) {
+  const k = portOf(cs); if (!k) return null;
+  const vf = Math.min(Math.max(fov, max), fov * (1 + (open - 1) * k)), t = Math.tan((vf * Math.PI) / 360), a = cs.camera.aspect || 0.46;
+  const dx = look[0] - pos[0], dy = look[1] - pos[1], dz = look[2] - pos[2], h = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(h, dy) || 1;
+  const pitch = Math.atan2(dy, h) - Math.atan(t * third) * k, yaw = Math.atan2(dx, dz) + Math.atan(t * a * across) * k;
+  return { look: [pos[0] + Math.sin(yaw) * Math.cos(pitch) * L, pos[1] + Math.sin(pitch) * L, pos[2] + Math.cos(yaw) * Math.cos(pitch) * L], fov: vf };
+}
 let bandPx = 0, bandCss = false;
 function setBand(px) {
   const root = document.getElementById('wg');
@@ -218,6 +231,8 @@ export function createDirector(W) {
       const c = D.camera, s = c.shake;
       cam.position.set(c.pos[0] + (s ? s.x : 0), c.pos[1] + (s ? s.y : 0), c.pos[2]);
       _look.set(c.look[0], c.look[1], c.look[2]);
+      // (a world's own guard on the lens, last: the story runner keeps it clear of the people's heads by the near plane)
+      if (W.lensNear) try { W.lensNear(cam.position, _look, cam.near); } catch {}
       cam.up.set(0, 1, 0); cam.lookAt(_look);
       if (s || c.roll) { _e.set((s ? s.pitch : 0), (s ? s.yaw : 0), (c.roll || 0) + (s ? s.roll : 0), 'YXZ'); _q.setFromEuler(_e); cam.quaternion.multiply(_q); }
       // (upright: through the band, the lens opened out; else the shot's own)

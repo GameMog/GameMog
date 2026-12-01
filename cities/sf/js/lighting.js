@@ -253,6 +253,16 @@ class LightingSystem {
     this.uFogHeight = uniform(900.0);
     this.uMarine = uniform(0.0);
     this.uLayerTop = uniform(200.0);
+    this.uLayerK = uniform(1.0); // (Hotel Week round 2: the layer's thickness for a story shot, runner.js shot fogK)
+    // (hws2q1: the marine layer's density inland, off the ocean's edge, per metre: a story clock's early morning thickens
+    // it on the downtown street (wagmi/storyrun/clock.js marineInland), "Fog still sitting on the street" at 08:00)
+    this.uMarineInland = uniform(0.0015);
+    // (Hotel Week round 3: a story shot's haze over the deck (uHazeK, runner.js shot hazeK: the opening's milky veil over
+    // the whole frame) and the deck's ceiling, how soft its top is in metres (uLayerSoft, shot fogSoft: a deck with an edge))
+    this.uHazeK = uniform(1.0); this.uLayerSoft = uniform(80.0);
+    // (and the deck's east edge, uDeckEdge (world x; shot fogEdge): the marine layer off the ocean and in through the Gate
+    // to there, the bay's water clear and dark east of it. Far east by default: no edge)
+    this.uDeckEdge = uniform(1e6);
     this.uFogTime = uniform(0.0);
     this.fogPreset = 'haze';
     this.applyPreset('golden');
@@ -281,17 +291,18 @@ class LightingSystem {
       If(this.uMarine.greaterThan(0.5), () => {
         // Integrate the smooth 80 m ceiling along the ray; only the marine branch pays for this work.
         const primitive = y => {
-          const lo = this.uLayerTop.sub(40), t = clamp(y.sub(lo).div(80), 0, 1).toVar();
-          return min(y, lo).add(t.mul(float(1).sub(t.mul(t).mul(float(1).sub(t.mul(0.5))))).mul(80));
+          const S = this.uLayerSoft, lo = this.uLayerTop.sub(S.mul(0.5)), t = clamp(y.sub(lo).div(S), 0, 1).toVar();
+          return min(y, lo).add(t.mul(float(1).sub(t.mul(t).mul(float(1).sub(t.mul(0.5))))).mul(S));
         };
         const layerMean = select(abs(dy).greaterThan(1), primitive(yb).sub(primitive(ya)).div(dy),
-          float(1).sub(smoothstep(this.uLayerTop.sub(40), this.uLayerTop.add(40), ya)));
+          float(1).sub(smoothstep(this.uLayerTop.sub(this.uLayerSoft.mul(0.5)), this.uLayerTop.add(this.uLayerSoft.mul(0.5)), ya)));
         const west = float(1).sub(smoothstep(-7000, -500, positionWorld.x.add(cameraPosition.x).mul(0.5)));
         const drift = sin(positionWorld.x.mul(0.0008).sub(this.uFogTime.mul(0.018)))
           .mul(sin(positionWorld.z.mul(0.0011).add(this.uFogTime.mul(0.005)))).mul(0.18).add(0.82);
         // Thin haze above the marine deck uses a cheap rational height falloff.
-        const haze = this.uFogDensity.mul(dist).mul(float(900).div(yb.add(900)));
-        opticalDepth.assign(dist.mul(layerMean).mul(mix(0.0015, 0.006, west)).mul(drift).add(haze.mul(haze)));
+        const haze = this.uFogDensity.mul(dist).mul(float(900).div(yb.add(900))).mul(this.uHazeK);
+        const deck = float(1).sub(smoothstep(this.uDeckEdge.sub(450), this.uDeckEdge.add(450), positionWorld.x));
+        opticalDepth.assign(dist.mul(layerMean).mul(mix(this.uMarineInland, 0.006, west)).mul(drift).mul(this.uLayerK).mul(deck).add(haze.mul(haze)));
       }).Else(() => {
         // Original sky-matched aerial fog, unchanged for clear and haze presets.
         const H = this.uFogHeight, ea = exp(ya.div(H).negate()), eb = exp(yb.div(H).negate());
@@ -388,7 +399,8 @@ class LightingSystem {
   update(focusPos, elapsed = 0) {
     this.uFogTime.value = elapsed;
     this.uAshTime.value = elapsed;
-    this.uLayerTop.value = 200 + Math.sin(elapsed * 0.006) * 40;
+    // (Mog City, Hotel Week round 2: a story shot may set the layer's top, layerTop m (runner.js shot fogTop), near still)
+    this.uLayerTop.value = Number.isFinite(this.layerTop) ? this.layerTop + Math.sin(elapsed * 0.006) * 4 : 200 + Math.sin(elapsed * 0.006) * 40;
     const p = TIME_PRESETS[this.activePresetId] || TIME_PRESETS.golden;
     const within = this.fogPreset === 'marine' && focusPos ? 1 - Math.max(0, Math.min(1, (focusPos.y - this.uLayerTop.value + 40) / 80)) : 0;
     this.sunLight.intensity = p.sunIntensity * (1 - within * 0.68);

@@ -1,0 +1,37 @@
+{
+ "note": "Hotel Week vehicle livery: the words each car shows and the sha256 of each shipped livery texture (HotelWeek/vehicles/relivery.mjs writes it; tests/hw-livery.test.mjs checks it). No \"Mog City\" (the free-roam game) and no real agency insignia on a Hotel Week car.",
+ "cars": {
+  "doug-interceptor": {
+   "source": "purchased Interceptor Police Car (Naudaff3D), livery.mjs sheets",
+   "words": {
+    "side": [
+     "POLICE"
+    ],
+    "rear": [
+     "EMERGENCY",
+     "911",
+     "POLICE"
+    ],
+    "crest": []
+   },
+   "textures": {
+    "doug-interceptor.glb": {
+     "Livery_rear": "c5c93e32f360c4620e733d776f64c977ab87a61076872e585ab3af94c35ea99f",
+     "Livery_side": "038466b63c49862b51cf5ea54c64ce3f480bbc3562fee6bb501b2d3bc36050fb"
+    },
+    "doug-interceptor-phone.glb": {
+     "Livery_rear": "a7ce85c91c344f87431f4fbd637148de06458a7ba8af724b45ed41b5a5f49184",
+     "Livery_side": "35af0ad73dbfe89a72695e91153aa9d93c3b883357c5147e095a1c103755cebc"
+    },
+    "doug-interceptor-lod1.glb": {
+     "Livery_rear": "9f68942a2112c7e3b829ef9901e8c01f10efb92dceaf58b7c2c731cc7ed7276d",
+     "Livery_side": "4ae698f562daff9236df4f33731303b341f52b17b72d21ad6de89ce9e1903775"
+    },
+    "doug-interceptor-lod2.glb": {
+     "Livery_rear": "f6c40e41b205a151008a043368bd7e8e1f8c4ac3133ece08f13661cb6a303b83",
+     "Livery_side": "27c25d92d4f70650f104850fdad2f800e3516f9b972e38cfdfde59017562828c"
+    }
+   }
+  }
+ }
+}

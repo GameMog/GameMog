@@ -33,7 +33,10 @@ import { world } from '../world/index.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null, onUnreachable = null, reach = null, skipScenes = 0, realPace = false, fair = false } = {}) {
+// drivesOnly (?driveassist=1, the slice's playtest): only the drives are steered (Hotel Week's driven rides, a drive, a
+// tail, a chase): everything else is the caller's; jumpAfter: s of real driving before a long leg is jumped (1.2)
+const DRIVES = new Set(['robotaxi', 'ridealong', 'drive', 'stops', 'tail', 'pursuit', 'ride']);
+export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null, onUnreachable = null, reach = null, skipScenes = 0, realPace = false, fair = false, drivesOnly = false, jumpAfter = 1.2 } = {}) {
   const app = W.app, cm = app.controllerManager, car = W.car, P = W.person, gps = W.gps;
   const log = [], cheats = [];
   // (where a move may land: ground a person stands on (a car: its middle clear of any building), and on foot a line
@@ -55,6 +58,7 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
   let on = true, stepKey = null, stepT = 0, jumped = false, lastProg = { t: 0, d: Infinity, x: 0, z: 0 }, fightT = 0, lastFin = 0, lastStrike = 0, mKey = null, mT = 0;
   const note = (what) => { log.push({ t: +(performance.now() / 1000).toFixed(1), what }); if (log.length > 80) log.shift(); };
   const inCar = () => cm.activeMode === 'car';
+  let steered = false; // (drivesOnly: the inputs are this assist's since the last drive)
   const release = () => { for (const k of ['forward', 'backward', 'left', 'right', 'boost']) cm.setTouchInput(k, 0); };
   const lenOf = (r) => { let L = 0; for (let i = 1; i < r.length; i++) L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return L; };
   // the point `back` m before the route's end, and its heading
@@ -144,7 +148,15 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
     // (an authored scene, skipped after skipScenes s of it)
     if (W.cutscene) { cineT += frameDt; if (skipScenes > 0 && cineT > skipScenes && W.cineSkip?.()) { note(`skip scene ${d?.id || ''}`); cineT = 0; } } else cineT = 0;
     if (!d || W.cutscene || W.directed) { release(); return; }
-    const type = d.type;
+    // (Hotel Week's favour driven for Doug (a favor step's verb 'drive', M03 round the block, M04 out of the chase): a drive
+    // to its place like any other, hotelweek.js runs it as one; it was left standing at the kerb, the step never ending)
+    const type = d.type === 'favor' && d.verb === 'drive' && d.to ? 'drive' : d.type;
+    // (not a drive: the caller's (the slice's stick on foot): let go once on the way out of a drive, then hands off; a
+    // release every frame zeroed the slice's stick, and Jake stood 6 m from Reyes Market for four minutes, 30 Nov)
+    if (drivesOnly && !DRIVES.has(type)) { if (steered) { steered = false; release(); } return; }
+    steered = true;
+    // (Hotel Week's driven rides, hw-drive.js: steered only while he is at the wheel of it, not as it boards or he gets out)
+    if ((type === 'robotaxi' || type === 'ridealong' || (type === 'ride' && d.driver)) && W.hwDrive?.state !== 'driving') { release(); return; }
     if (d.ref && part(d, t)) return;
     // a fight
     if (type === 'fight' || M.crew) {
@@ -212,7 +224,7 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
     if (type === 'flee' && !fair && W.combat?.player) W.combat.player.hp = W.combat.player.maxHp;
     // (a ride: a drive on the horse alongside the car, wagmi/storyrun/runner.js STEPS.ride; into the saddle as into the car,
     // W.ride.getIn swapping to the horse first: the two rides' lock)
-    if (!['drive', 'stops', 'walk', 'search', 'pursuit', 'tail', 'place', 'tow', 'passenger', 'roadblock', 'stealth', 'collect', 'mount', 'sneak', 'flee', 'track', 'drove', 'ride'].includes(type)) { release(); return; }
+    if (!['drive', 'stops', 'walk', 'search', 'pursuit', 'tail', 'place', 'tow', 'passenger', 'roadblock', 'stealth', 'collect', 'mount', 'sneak', 'flee', 'track', 'drove', 'ride', 'robotaxi', 'ridealong'].includes(type)) { release(); return; }
     // (on foot inside a building's outline for over a second, on his way somewhere: no player gets there; the step is
     // unreachable, whatever put him there)
     if (reach && !inCar() && !W.ride?.phase) {
@@ -275,7 +287,7 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
     // route but a few metres away; WP, 4 Nov: a tow truck circled Central Park South for 90 s in the framed drive)
     const dd = gps?.dest, straight = dd ? Math.hypot(x - dd.x, z - dd.z) : Infinity;
     // a long leg: on to its last 110 m
-    if (!realPace && inCar() && !jumped && t - stepT > 1.2 && L > 250 && type !== 'tail' && type !== 'pursuit') { jumped = true; const q = fromEnd(r, 110); putCar(q.x, q.z, q.h); note(`jump ${Math.round(L)} m`); return; }
+    if (!realPace && inCar() && !jumped && t - Math.max(stepT, legT) > jumpAfter && L > 250 && type !== 'tail' && type !== 'pursuit') { jumped = true; const q = fromEnd(r, 110); putCar(q.x, q.z, q.h); note(`jump ${Math.round(L)} m`); return; }
     if (!inCar() && !jumped && t - stepT > 1.2 && L > 60 && !(realPace && type === 'stealth')) {
       jumped = true;
       // (landing on his way, short of the end: the first spot back along the route a person can stand on)
@@ -380,7 +392,24 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
       steerTo(ax, az, 3); cm.setTouchInput('forward', Math.abs(car.speed || 0) < 2.2 ? 0.5 : 0); cm.setTouchInput('boost', 0); return; }
     if (type === 'sneak' && M.wild?.trot && inCar()) { steerTo(tgt.x, tgt.z, 4.5); cm.setTouchInput('boost', 0); return; }
     if (type === 'flee' && inCar()) { steerTo(tgt.x, tgt.z, 30); cm.setTouchInput('boost', Math.abs(wrapA(Math.atan2(tgt.x - x, tgt.z - z) - car.heading)) < 0.5 ? 1 : 0); return; }
-    steerTo(tgt.x, tgt.z, Math.min(cap, type === 'tail' ? 11 : Math.min(realPace ? 20 : 15, 2.5 + Math.sqrt(2 * 3 * Math.max(0, L - radius * 0.4)))));
+    steerTo(tgt.x, tgt.z, Math.min(cap, giveWay(), type === 'tail' ? 11 : Math.min(realPace ? 20 : 15, 2.5 + Math.sqrt(2 * 3 * Math.max(0, L - radius * 0.4)))));
+  }
+  // (Hotel Week's driven rides, hw-drive.js: the test drive gives way to the street crowd in its path, as a player would,
+  // braking to stop 4 m short of the nearest person within 30 m ahead in the car's width; the 30 Nov check's proof shot
+  // had a walker thrown over the Waymo's bonnet. Only while a driven ride is at the wheel: every other test drive as before)
+  const _near = [];
+  function giveWay() {
+    if (W.hwDrive?.state !== 'driving' || !inCar() || !W.street?.crowd?.around) return Infinity;
+    const h = car.heading, ux = Math.sin(h), uz = Math.cos(h), x0 = car.position.x, z0 = car.position.z;
+    let dmin = Infinity;
+    try {
+      for (const p of W.street.crowd.around(x0 + ux * 15, z0 + uz * 15, 18, _near)) {
+        const dx = p.x - x0, dz = p.z - z0, along = dx * ux + dz * uz, lat = Math.abs(dx * uz - dz * ux);
+        if (along > 1 && along < 30 && lat < 2.3 && along < dmin) dmin = along;
+      }
+    } catch { return Infinity; }
+    if (dmin === Infinity) return Infinity;
+    return dmin < 5 ? 0 : Math.sqrt(2 * 5 * (dmin - 5));
   }
   // a convoy (runner.js STEPS.convoy): the route ends at the car to stay with; kept between its band's near end (off the
   // gas inside 1.3 of it, braking inside it) and 0.6 of its far end (put back behind it on its own path past 0.75, at most

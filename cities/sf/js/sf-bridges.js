@@ -15,7 +15,7 @@
 
 const { THREE } = window.NYC;
 
-const FAR_DETAIL = 3000;
+const FAR_DETAIL = 3000, WIRE_FROM = 400;
 const SUSPENDER_STEP = 15.24; // m (50 ft) between suspender pairs: ESTIMATE (250 pairs over 1966 m of suspended spans is 15.7 m)
 
 // Golden Gate (docs/landmarks/golden-gate-bridge.md): the roadway 75 m over the water at the towers (227 m towers, 152 m
@@ -42,7 +42,7 @@ function buildSFBridges(scene) {
     orange: std(0xbf4e3b, 0.6, 0.3), // OSM building:colour of the Golden Gate's towers
     grey: std(0x9aa1a6, 0.5, 0.55), // the Bay Bridge's grey steel
     white: std(0xdcdcd6, 0.55, 0.3), // the east span
-    concrete: std(0xb8b4aa, 0.85, 0.0),
+    concrete: std(0x8e8a80, 0.9, 0.0), // (Hotel Week round 2: weathered, wet-sea concrete; 0xb8b4aa read as white boxes under the towers from the air)
     road: std(0x3d3f42, 0.9, 0.0),
     lamp: new THREE.MeshBasicNodeMaterial({ color: 0xffd9a0 })
   };
@@ -89,12 +89,22 @@ function buildSFBridges(scene) {
     }
   }
   // suspenders from a cable y(t) down to the deck's top chord
-  function suspenders(D, F, tA, tB, cableY, road, offsets, mat) {
+  // (Mog City, Hotel Week round 3, the opening's aerial on a phone: a suspender 0.18 m across is under a pixel from a
+  // kilometre off and broke into dashes. Each one also as a line (one draw for the bridge, never under a pixel wide), shown
+  // from WIRE_FROM m out, where the beams have thinned to nothing)
+  function suspenders(D, F, tA, tB, cableY, road, offsets, mat, wires = null) {
     for (let t = tA + SUSPENDER_STEP / 2; t < tB; t += SUSPENDER_STEP) {
       const yc = cableY(t), yr = road(t) + 0.6;
       if (yc - yr < 1.5) continue;
-      for (const s of offsets) D.beam(mat, F.at(t, s, yr), F.at(t, s, yc), 0.18, 0.4);
+      for (const s of offsets) { const a = F.at(t, s, yr), b = F.at(t, s, yc); D.beam(mat, a, b, 0.18, 0.4); if (wires) wires.push(...a, ...b); }
     }
+  }
+  const wireSets = [];
+  function wireLines(pts, color, centre) {
+    if (!pts.length) return;
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.computeBoundingSphere();
+    const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color })); lines.name = 'bridge-suspender-lines'; lines.visible = false;
+    group.add(lines); wireSets.push({ lines, centre });
   }
   function finish(P, D, name, centre) {
     const g = new THREE.Group();
@@ -171,7 +181,9 @@ function buildSFBridges(scene) {
       for (let k = 1; k <= 12; k++) { const t = L + ((tB - L) * k) / 12; pts.push(F.at(t, s, cableY(t))); }
       cable(P, mats.orange, pts, GG.cable / 2);
     }
-    suspenders(D, F, tA, tB, cableY, road, legS, mats.orange);
+    const ggWires = [];
+    suspenders(D, F, tA, tB, cableY, road, legS, mats.orange, ggWires);
+    { const m = F.at((tA + tB) / 2, 0, 0); wireLines(ggWires, 0x7a2e22, { x: m[0], z: m[2], r: (tB - tA) / 2 }); }
     // deck colliders every 60 m
     for (let t = tEndS; t < t1; t += 60) {
       const [x, , z] = F.at(Math.min(t + 30, t1), 0, 0);
@@ -368,6 +380,7 @@ function buildSFBridges(scene) {
       mats.lamp.color.setHex(0xffd9a0).multiplyScalar(0.25 + Math.max(0, glow - 0.5) * 2.5);
       camera.getWorldPosition(_c);
       for (const { dg, centre: c } of detail) dg.visible = Math.hypot(_c.x - c.x, _c.z - c.z) - c.r < FAR_DETAIL;
+      for (const { lines, centre: c } of wireSets) lines.visible = Math.hypot(_c.x - c.x, _c.z - c.z) - c.r > WIRE_FROM;
     }
   };
 }

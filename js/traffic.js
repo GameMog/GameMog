@@ -1,4 +1,7 @@
 (function () {
+
+// (a story clock's gate on the beams, 0..1: its sun up, no ground pools however lit the windows; wagmi/storyrun/clock.js lampsAt)
+const beamGate = () => { const g = window.NYC && window.NYC.beamGate; return Number.isFinite(g) ? g : 1; };
 // js/traffic.js
 // Manhattan traffic and pedestrians on the road graph road-network.js derives from the city as built:
 // - 250 cars (taxis, sedans, SUVs, minivans, pickups, delivery vans, NYPD cruisers) and 24 city buses keep to their lanes and follow the vehicle
@@ -2657,7 +2660,7 @@ function createTrafficSystem(scene, sidewalks, obstacles) {
 
     const glow = cityUniforms && cityUniforms.uInteriorGlow ? cityUniforms.uInteriorGlow.value : 0.48;
     // Front headlights are off during Midday (0.24) & Golden Hour (0.48); fade in smoothly for Dusk (1.25) & Night (1.55)
-    const beamScale = clamp((glow - 0.60) * 1.45, 0.0, 1.28);
+    const beamScale = clamp((glow - 0.60) * 1.45, 0.0, 1.28) * beamGate();
     const tailScale = clamp(0.18 + glow * 0.66, 0.24, 1.22);
 
     const maxDualVehicles = HEADLIGHT_POOL_SIZE >> 1;
@@ -3406,7 +3409,7 @@ function createHighwayTraffic(scene, lanes) {
       hwyLitCars.sort((a, b) => a._effDist - b._effDist);
     }
     const glow = cityUniforms && cityUniforms.uInteriorGlow ? cityUniforms.uInteriorGlow.value : 0.48;
-    const beamScale = clamp((glow - 0.60) * 1.45, 0.0, 1.28);
+    const beamScale = clamp((glow - 0.60) * 1.45, 0.0, 1.28) * beamGate();
     const maxHwyVeh = HWY_SPOT_POOL >> 1;
     const hwyCutoff = hwyLitCount > maxHwyVeh
       ? Math.min(HWY_LIGHT_DIST, hwyLitCars[maxHwyVeh]._effDist)

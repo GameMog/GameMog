@@ -8,6 +8,8 @@
 //   ownsSub(el, text)  el: mission/ui.js's .wg-sub; true when it is up and shows text
 export function ownsSub(el, text) {
   if (!el || el.classList?.contains('hide')) return false;
+  // (a phone's long line is shown in parts, mission/ui.js sub(): the whole line is its dataset.full)
+  if (el.dataset && el.dataset.full != null) return el.dataset.full === String(text ?? '');
   const t = el.querySelector?.('.t');
   return !!t && t.textContent === String(text ?? '');
 }

@@ -26,7 +26,7 @@ const MIC = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke=
 const CSS = `
 body.wg-vcall #wg .wg-bar { display: none; }
 body.wg-vcall #wg .wg-line { bottom: 92px; }
-body.wg-vcall #wg .wg-sub.vc-muted .t { opacity: .55; font-style: italic; }
+body.wg-vcall #wg .wg-sub.vc-muted .t { color: #D0D4DA; font-style: normal; } /* (was opacity .55: a dim grey under 4.5:1, round 1; upright, round 2: all italic grey read as a caption) */
 body.wg-vcall #wg .wg-sub.vc-muted .t::before { content: '(muted) '; color: ${RED}; font-style: normal; font-weight: 700; }
 #wg .wg-vc.laptop { border: 14px solid #16171a; border-top-width: 22px; border-radius: 18px; box-shadow: inset 0 0 0 1px #2a2c31; }
 #wg .wg-vc.laptop::before { content: ''; position: absolute; top: -14px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #2c3e2f; box-shadow: 0 0 0 2px #0c0d0f; }
@@ -81,7 +81,7 @@ body.wg-vfeed-on #wg .wg-caller { opacity: 0 !important; pointer-events: none; }
 #wg .wg-vlive.on { opacity: 1; }
 /* (its lines read over the street: a dark box behind them, as a cutscene's have; the car's tail lights and plate
    showed through the words at the wheel, red behind "'s race") */
-body.wg-vlive-on #wg .wg-sub:not(.hide) { display: table; margin: 0 auto; padding: 6px 16px 8px; border-radius: 8px; background: rgba(8,10,14,0.72); }
+body.wg-vlive-on #wg .wg-sub:not(.hide) { display: table; margin: 0 auto; padding: 6px 16px 8px; border-radius: 8px; background: rgba(8,10,14,0.78); }
 #wg .wg-vlive span { padding: 3px 7px 4px; border-radius: 7px; background: rgba(8,10,14,0.7); font: 600 13px/1 'Barlow Condensed'; letter-spacing: .4px; color: rgba(255,255,255,.78); display: inline-flex; align-items: center; gap: 5px; }
 #wg .wg-vlive span i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); }
 #wg .wg-vlive span.live { color: #fff; box-shadow: inset 0 0 0 2px ${ACCENT}; } #wg .wg-vlive span.live i { background: ${ACCENT}; box-shadow: 0 0 6px ${ACCENT}; }
@@ -203,7 +203,10 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     const toast = (text) => { toastEl.textContent = text; toastEl.classList.add('on'); toastT = now() + 2.2; };
     for (const p of people) {
       const el = document.createElement('div'); el.className = 'tile'; el.style.display = 'none';
-      el.innerHTML = `<div class="st"><div class="ring"></div><b></b></div><div class="hand">✋</div><div class="pres">PRESENTING</div><div class="nm"><span class="mic"></span><span>${esc(p.label)}</span>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</div>`;
+      // (the tile's line under the name: the role alone where it repeats the call's own company, 'Mega Corp Inc. · finance' on
+      // 'Mega Corp Inc. · Leadership weekly' is 'finance' (1 Dec, round 2: 'Ockams · opera...' cut off on a phone))
+      const co = String(plan.title || '').split(' · ')[0].trim(), sub = p.sub && co && String(p.sub).startsWith(co + ' · ') ? String(p.sub).slice(co.length + 3) : p.sub;
+      el.innerHTML = `<div class="st"><div class="ring"></div><b></b></div><div class="hand">✋</div><div class="pres">PRESENTING</div><div class="nm"><span class="mic"></span><span>${esc(p.label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
       tilesEl.appendChild(el); p.el = el;
     }
     const paint = (p) => {
@@ -234,7 +237,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       // (on the phone: laid out in its screen, where it is this frame (it sways in the hand); none until it has opened)
       const fs = fold ? fold.screen() : null;
       if (fold && !fs) { for (const p of people) p.el.style.display = 'none'; if (S.gridOn) S.grid(null); return; }
-      const L = fs ? layout(list.length, fs[2], fs[3], { mode, stage, top: 5, bottom: 5, side: 5, gap: 6 }) : layout(list.length, w, h, { mode, stage, top: 54, bottom: Math.max(touch ? 132 : 172, (touch ? 78 : 92) + subH + 10), side: touch ? 10 : 16 });
+      const L = fs ? layout(list.length, fs[2], fs[3], { mode, stage, top: 5, bottom: 5, side: 5, gap: 6, fill: true }) : layout(list.length, w, h, { mode, stage, top: 54, bottom: Math.max(touch ? 132 : 172, (touch ? 78 : 92) + subH + 10), side: touch ? 10 : 16 });
       if (fs) { const o = (r) => r && [Math.round(r[0] + fs[0]), Math.round(r[1] + fs[1]), r[2], r[3]]; L.tiles = L.tiles.map(o); L.stage = o(L.stage); toastEl.style.top = Math.round(fs[1] + 10) + 'px'; }
       const tiles = [];
       list.forEach((p, k) => {
@@ -269,7 +272,9 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       // (each webcam framed on its person as they sit: their head after the first frames of their pose)
       const V = new THREE.Vector3();
       // (each one's webcam on their eyes, framed for their own face; then held on their head each frame: follow())
-      const aim = () => { for (const p of people) { const st = S.set(p.id), P = st && [...st.people.values()][0]; if (!P?.fig) continue; st.scene.updateMatrixWorld(true); p.fig = P.fig; p.wc = webcam(eyesOf(P.fig, V), p.camK, faceH(P.fig)); p.cam = p.wc.base; } };
+      // (a phone held upright: the phone's screen a column of wide tiles, each face framed bigger in its own, 'strip')
+      const kindOf = (p) => (fold && innerHeight > innerWidth ? 'strip' : p.camK);
+      const aim = () => { for (const p of people) { const st = S.set(p.id), P = st && [...st.people.values()][0]; if (!P?.fig) continue; st.scene.updateMatrixWorld(true); p.fig = P.fig; p.wc = webcam(eyesOf(P.fig, V), kindOf(p), faceH(P.fig)); p.cam = p.wc.base; } };
       follow = (dt) => { for (const p of people) if (p.wc && p.fig && !p.state.frozen) p.cam = p.wc.at(eyesOf(p.fig, V), dt); };
       // (their faces up to the lens: an idle that hangs the head is turned over the clip to look into the webcam, as a
       // cutscene turns a head to whoever is talked to, cast.js gazeStep)

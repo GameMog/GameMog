@@ -45,6 +45,12 @@ const CSS = `
 #wg .sr-card { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; z-index: 21; pointer-events: none; opacity: 0; transition: opacity .5s;
   background: radial-gradient(ellipse 60% 45% at 50% 50%, rgba(0,0,0,.3), rgba(0,0,0,.14) 60%, rgba(0,0,0,0)); text-shadow: 0 2px 12px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.85); }
 #wg .sr-card.on { opacity: 1; }
+/* (s2 round 1, the UI critic's 01: the minimap, the street chips, the speedo, the Map / Pause bar and the LAUNCH clock
+   showed through DAY TWO's card on both platforms, the black under it being 0.97. A chapter card is the whole screen:
+   every play layer is put out while it is up (body.sr-chapter, card()), a phone's too, and back as it fades) */
+body.sr-chapter :is(.hud, #hw-phone, #touch-controls, #wg-touch, .touch-look-hint, #sr-guide, #sr-juice, #wg-heat, #wg-drive, #camera-switch, .wg-dmg, .wr-card,
+  #mc-town-edge, #mc-town-ready, .wg-track, #wf, #wg .wg-ostrip, #wg .wg-htimer, #wg .wg-count, #wg .wg-turn, #wg .wg-help, #wg .wg-offer, #wg .wg-dm, #wg .wg-place,
+  #wg .wg-caller, #wg .wg-hold, #wg .wg-fold, #wg .sr-timer, #wg .sr-meters, #wg .sr-bar, #wg .hw-honk) { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s !important; }
 #wg .sr-card .k { font: 700 16px/1 'Barlow Condensed'; letter-spacing: 6px; text-transform: uppercase; color: #FFC93C; }
 #wg .sr-card .t { font: italic 800 clamp(40px, 7vw, 84px)/.95 'Barlow Condensed'; text-transform: uppercase; margin: 10px 0 8px; }
 #wg .sr-card .s { font: 600 20px/1.3 'Barlow Condensed'; color: rgba(255,255,255,.92); max-width: min(720px, calc(100vw - 32px)); }
@@ -118,11 +124,13 @@ html.ui-glass body.wg-cine #wg .sr-choice .opts, html.ui-glass body.wg-cine #wg 
 #wg .sr-pass .p i { display: block; position: relative; height: 12px; margin-top: 8px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.14); }
 #wg .sr-pass .p i s, #wg .sr-pass .p i u { position: absolute; left: 0; top: 0; bottom: 0; display: block; }
 #wg .sr-pass .p i s { background: rgba(74,222,128,.45); } #wg .sr-pass .p i u { background: #4ADE80; transition: width 1.4s cubic-bezier(.2,.7,.2,1) .5s; }
-#wg .sr-pass .ln { margin-top: 12px; font: 600 19px/1.3 'Barlow Condensed'; color: rgba(255,255,255,.85); }
+#wg .sr-pass .ln { margin-top: 12px; font: 600 19px/1.3 'Barlow Condensed'; color: rgba(255,255,255,.85); text-wrap: balance; }
+/* (round 3: an empty pass line (a writer's note hidden by the world's staging) takes no room) */
+#wg .sr-pass .ln:empty { display: none; }
 #wg .sr-pass .nx { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); text-align: left; }
 #wg .sr-pass .nx .k { font: 700 13px/1 'Barlow Condensed'; letter-spacing: 4px; color: #FFC93C; }
 #wg .sr-pass .nx .n { font: 800 24px/1.1 'Barlow Condensed'; text-transform: uppercase; margin-top: 4px; }
-#wg .sr-pass .nx .s { font: 600 16px/1.3 'Barlow Condensed'; color: rgba(255,255,255,.75); margin-top: 2px; }
+#wg .sr-pass .nx .s { font: 600 16px/1.3 'Barlow Condensed'; color: rgba(255,255,255,.75); margin-top: 2px; text-wrap: pretty; }
 /* (on a phone the meters are pills a size down, so the right edge's column fits beside the objective) */
 body.touch-enabled #wg .sr-meters > div.goal { min-width: 0; padding: 5px 10px 6px; }
 body.touch-enabled #wg .sr-meters > div.goal .v { font-size: 20px; }
@@ -445,7 +453,9 @@ export function createHud(ui) {
       secs = cardSecs(secs, waited);
       cardEl.querySelector('.k').textContent = kicker; cardEl.querySelector('.t').textContent = text; cardEl.querySelector('.s').textContent = sub;
       cardEl.querySelector('.r').style.display = kicker ? '' : 'none';
-      cardEl.classList.add('on'); await sleep(secs * 1000); if (my === cardN) cardEl.classList.remove('on'); await sleep(450);
+      cardEl.classList.add('on'); document.body.classList.add('sr-chapter');
+      try { await sleep(secs * 1000); } finally { if (my === cardN) cardEl.classList.remove('on'); if (my === cardN) document.body.classList.remove('sr-chapter'); }
+      await sleep(450);
     },
     clear() { hud.timer(null); hud.meters([]); hud.bar(null); choosing?.cancel(); passEl.classList.remove('on'); },
   };

@@ -6,7 +6,8 @@
 //                      [{ Dusty }] (a horse's own name), as the runner's parts() lines are written
 export const HORSE_WANT = new Set(['mount', 'ride']);
 export const CAR_WANT = new Set(['drive', 'stops', 'tail', 'pursuit', 'tow', 'convoy', 'passenger']);
-export const rideWanted = (d) => (HORSE_WANT.has(d?.type) ? 'horse' : CAR_WANT.has(d?.type) ? 'car' : null);
+// (a ride with a driver is Hotel Week's police passenger ride: in someone else's car, neither of his)
+export const rideWanted = (d) => (d?.type === 'ride' && d.driver ? null : HORSE_WANT.has(d?.type) ? 'horse' : CAR_WANT.has(d?.type) ? 'car' : null);
 export function yours(label) {
   const s = String(label || '').trim() || 'ride';
   if (/^(the|your|my|his|her|their|our)\s/i.test(s)) return [{ [s.replace(/^\w/, (c) => c.toUpperCase())]: 'blue' }];

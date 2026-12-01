@@ -148,8 +148,11 @@ function buildSFGround(scene) {
   const ground = (x, z) => Terrain.groundAt(x, z);
   const normal = (x, z, o) => Terrain.normalAt(x, z, o);
   const cells = new Map();
+  // (Hotel Week round 2, the phone: cells half as wide, so the view frustum and the phone's ground cut (main.js groundFar)
+  // drop the far sidewalks: a 512 m cell reaches 700 m from its centre, and ~230 k triangles of draped sidewalk were drawn)
+  const cellM = window.NYC.quality?.phone ? CELL / 2 : CELL;
   const cellOf = (b) => {
-    const key = Math.floor((b.minX + b.maxX) / 2 / CELL) + ',' + Math.floor((b.minZ + b.maxZ) / 2 / CELL);
+    const key = Math.floor((b.minX + b.maxX) / 2 / cellM) + ',' + Math.floor((b.minZ + b.maxZ) / 2 / cellM);
     let c = cells.get(key);
     if (!c) cells.set(key, (c = { top: { pos: [], nrm: [], idx: [] }, curb: { pos: [], nrm: [], idx: [] }, lawn: { pos: [], nrm: [], idx: [] } }));
     return c;

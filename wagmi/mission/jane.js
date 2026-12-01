@@ -443,7 +443,9 @@ export function createJaneRoom(W, J) {
 // shows, her initial; it is never an empty square)
 let sheetImg = null;
 const sheetReady = () => { if (!sheetImg) { sheetImg = new Image(); /* (again if the server was busy: js/net-retry.js) */ sheetImg.onerror = () => globalThis.mcNet?.imageRetry(SHEET.url, null).then((im) => { sheetImg = im; }, () => {}); sheetImg.src = SHEET.url; } return sheetImg.complete && sheetImg.naturalWidth > 0; };
-if (typeof window !== 'undefined') sheetReady();
+// (Hotel Week round 3, the phone's download: a story world (?pack=) has no Jane, so her call sheet (0.47 MB) is not
+// fetched ahead of play; a portrait asked for still loads it then)
+if (typeof window !== 'undefined' && !/[?&]pack=/.test(String(window.location?.search || ''))) sheetReady();
 // (her eyes sit this far down a frame: the tile's crop is centred on them)
 const EYES = 0.45;
 export function janePortrait(el, { crop = 'phone', speaking = null } = {}) {

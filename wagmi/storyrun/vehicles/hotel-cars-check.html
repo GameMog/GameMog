@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Week cars check</title>
+<style>body { margin: 0; background: #1b1d21; color: #e8e6e1; font: 13px/1.4 system-ui, sans-serif; } pre { position: fixed; left: 8px; top: 8px; margin: 0; white-space: pre-wrap; max-width: 46vw; }</style>
+<!-- (a dev check, not part of the game: every Hotel Week car loads through the game's own loader (wagmi/glb.js), is
+     built by hotel-cars.js, and is checked for its wheels, beacons, lidar and seats; then all eight are drawn in a row.
+     ?three=<base> points the import map at a local three.js build (the game itself uses its pinned CDN build)) -->
+<script>
+  const q = new URLSearchParams(location.search), base = q.get('three') || 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/';
+  const local = !!q.get('three');
+  const map = { imports: { three: base + (local ? 'build/three.module.js' : 'build/three.webgpu.js'), 'three/webgpu': base + (local ? 'build/three.module.js' : 'build/three.webgpu.js'), 'three/addons/': base + 'examples/jsm/' } };
+  const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify(map); document.currentScript.after(s);
+</script>
+</head>
+<body>
+<pre id="out">checking...</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { HOTEL_CARS, preloadHotelCars, buildHotelCar } from './hotel-cars.js';
+  const out = document.getElementById('out'), lines = [], fail = [];
+  const log = (s) => { lines.push(s); out.textContent = lines.join('\n'); };
+  // (a car built at run time from the city's lofted bodies, the Waymo, is checked in hotel-cars-studio.html, which loads them)
+  const ids = Object.keys(HOTEL_CARS).filter((id) => !HOTEL_CARS[id].proc);
+  window.__check = { state: 'running' };
+  try {
+    await preloadHotelCars(ids); await preloadHotelCars(ids, { lod: 1 }); await preloadHotelCars(ids, { lod: 2 });
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#2a2d33');
+    scene.add(new THREE.HemisphereLight('#dfe6ff', '#3a3530', 1.6)); const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(6, 10, 8); scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ color: '#3b3e44', roughness: 0.9 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    let x = 0; const cars = [];
+    for (const id of ids) {
+      for (const lod of [0, 1, 2]) {
+        const c = buildHotelCar(THREE, id, { lod, siren: true });
+        const miss = [];
+        if (!c) { fail.push(`${id} lod${lod}: not built`); continue; }
+        if (c.rims.length !== 4) miss.push('wheels');
+        if (lod < 2 && HOTEL_CARS[id].siren && !(c.beacons.red && c.beacons.blue)) miss.push('beacons');
+        if (HOTEL_CARS[id].lidar && !c.lidar) miss.push('lidar');
+        if (lod === 0 && !(c.seats.driver && c.seats.passenger)) miss.push('seats');
+        if (!(c.hl > 1.8 && c.hl < 3.2 && c.hw > 0.7 && c.hw < 1.2 && c.roof > 1.2 && c.roof < 2.8 && c.wheelR > 0.25 && c.wheelR < 0.45)) miss.push(`size hw ${c.hw.toFixed(2)} hl ${c.hl.toFixed(2)} roof ${c.roof.toFixed(2)} r ${c.wheelR.toFixed(2)}`);
+        // (the nose is +z: the headlights' material ahead of the middle)
+        let head = null; c.group.traverse((m) => { if (m.isMesh && /Headlight/.test(m.material?.name || '') && !head) head = m; });
+        if (lod === 0) { const b = new THREE.Box3(); c.group.updateMatrixWorld(true); c.group.traverse((m) => { if (m.isMesh && Array.isArray(m.material) ? false : m.isMesh && m.material?.name === 'Headlight') b.expandByObject(m); }); if (!b.isEmpty() && b.getCenter(new THREE.Vector3()).z < 0) miss.push('nose not +z'); }
+        if (miss.length) fail.push(`${id} lod${lod}: ${miss.join(', ')}`);
+        if (lod === 0) { c.group.position.set(x, 0, 0); c.group.rotation.y = 0.6; scene.add(c.group); cars.push(c); x += c.hw * 2 + 1.2; }
+        log(`${id.padEnd(20)} lod${lod} ok=${!miss.length}  hw ${c.hw.toFixed(2)} hl ${c.hl.toFixed(2)} roof ${c.roof.toFixed(2)} wheelR ${c.wheelR.toFixed(2)}${c.lidar ? ' lidar' : ''}${c.beacons.red ? ' beacons' : ''}${c.seats.driver ? ' seats' : ''}`);
+      }
+    }
+    for (const c of cars) c.group.position.x -= x / 2;
+    const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.prepend(r.domElement);
+    const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 200); cam.position.set(0, 9, 26); cam.lookAt(0, 0.6, 0);
+    for (let k = 0; k < 30; k++) { for (const c of cars) c.update(1 / 30, 6); r.render(scene, cam); }
+    log(fail.length ? 'FAIL\n' + fail.join('\n') : `ALL OK (${ids.length} cars x 3 LODs)`);
+    window.__check = { state: 'done', ok: !fail.length, fail, lines };
+  } catch (e) { log('ERROR ' + (e.stack || e)); window.__check = { state: 'error', error: String(e.stack || e) }; }
+</script>
+</body>
+</html>

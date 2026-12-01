@@ -23,13 +23,13 @@
 import * as THREE from 'three/webgpu';
 import { createGPS } from '../mission/gps.js';
 import { createMarker } from '../mission/marker.js';
-import { createDirector, keys, handheld, clamp, ease } from '../mission/cine.js';
+import { createDirector, keys, handheld, clamp, ease, portLens } from '../mission/cine.js';
 import { missions as registry } from '../mission/pause.js';
 import { place as putAt, outBesideCar } from '../intro.js';
 import { rideWanted, yours } from './rides.js';
 import { test, value, flagName } from './cond.js';
 import { createTimers, meterText, deltaText, progress, damageOf, seen as inSight, band as bandRule, convoyRule, speedRule, MPH, tailStart, tailRule, retryChoices, chaseOpening, standingOpens, wayThere, shortestRoute, CLEAR_WAY } from './rules.js';
-import { createSets } from './sets.js';
+import { createSets } from './sets.js'; import { ROOMS } from './rooms.js';
 import { warmList, feedList } from './prewarm.js';
 import { createVcall } from './vcall.js';
 import { createStoryProps, stretchCar } from './storyprops.js';
@@ -45,13 +45,19 @@ import { gazeAim } from './cast.js';
 import { armTo } from '../mission/m3-set.js';
 import { world as cityWorld } from '../world/index.js';
 import { createReach, reachReason } from './reach.js';
+import { createLensGuard, headRoom } from './lensguard.js'; import { landmarkSight } from './landmark-sight.js';
 import { closeLock } from './headlock.js';
 import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-plan.js';
 import { gaitPace } from '../retarget.js';
+import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest } from './framing.js';
+import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
+import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
 import { beatOf, gapAfter, readingTime, playTurns, DECODE, cutInto } from '../radio/turns.js'; import { reactPools, callTup, OVERLAP_IN } from './talk.js'; import { importRetry } from '../net.js';
 
 const PI = Math.PI;
 export const KINDS_STUB = new Set(['patrol', 'wallet']);
+// (the steps that fight or bring the Suits: they wait for the fights' install, game.js WAGMI.combatReady)
+const COMBAT_STEPS = ['fight', 'ambush', 'flee', 'roadblock', 'pursuit', 'chase', 'herd'];
 // (a limo's stretch, m: the sedan made a stretch limousine, about 7.4 m long)
 export const LIMO_STRETCH = 2.6;
 // (the crash that fires a world call's 'hit' pool, m/s: a knock under it is driving, not a crash)
@@ -142,6 +148,15 @@ export function createRunner(ctx) {
   const dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
   const heroName = world.heroName || def0.hero || 'Dan';
   let M = null;
+  // (Hotel Week: the campaign clock (clock.js: the time of day and the launch countdown, one clock) and Jake's phone
+  // (phone-hud.js), only for a world that uses them: a pack clock, a clock time ('19:30', 'D3 19:30'), or one of the
+  // steps (hotelweek.js). Every other world's hours are as they were)
+  const usesHw = (() => { const any = (l) => (l || []).some((x) => x && (HW_STEPS.includes(x.type) || (x.type === 'ride' && x.driver) || (typeof x.time === 'string' && parseClock(x.time)) || any(x.during) || any(x.do) || (x.beats && Object.values(x.beats).some(any)))); return !!def0.clock || (def0.missions || []).some((m) => (typeof m?.time === 'string' && parseClock(m.time)) || any(m?.steps)); })();
+  const hwClock = usesHw ? (W.hwClock || (W.hwClock = createClock(W, { unlock: unlockOf(def0.clock?.unlock) }))) : null;
+  if (hwClock && def0.clock?.start && ctx.save?.campaign?.T == null) hwClock.T = hwClock.unlock - (parseCountdown(def0.clock.start) ?? 160);
+  if (hwClock && typeof ctx.save?.campaign?.T === 'number') hwClock.T = ctx.save.campaign.T;
+  const hwPhone = usesHw ? (W.hwPhone || (W.hwPhone = createPhoneHud(W, { clock: hwClock }))) : null;
+  const isClockTime = (id) => !!hwClock && typeof id === 'string' && (id === 'clock' || !!parseClock(id));
   // (a world call's 'hit' pool: his car hitting something hard (crash.js 'hit': a car, a wall, a solid prop, at 4.5 m/s
   // or more) while a world's car-phone call talks; calls.js keeps 7 s between reacts. Until 18 Nov nothing fired it:
   // Colter Land's chase calls' hit lines were voiced and stored and never heard (live, OF-2: 21 hits, no react)
@@ -197,6 +212,9 @@ export function createRunner(ctx) {
   // else 0.3 s, a written pause / pre / post as written); its subtitle stays up into that gap, until the next one.
   //   beat: { how, pre, post, pause, overlap } (a story line's own optional fields; anything else ignored)
   let lastSaid = null, lastEnd = -1e9, subGen = 0;
+  // (how a line is said, on its subtitle for the speaker's face: face.js reads it with the words, a tense line's brows up
+  // and no resting smile, the characters crew 30 Nov: Jake's 911 call wore the avocado joke's half-smile)
+  const subHow = (how) => { try { const el = document.querySelector('#wg .wg-sub'); if (el) el.dataset.how = how || ''; } catch {} };
   async function say(who, text, t, { secs = null, phone = false, radio = null, ...beat } = {}) {
     text = tokens(text);
     // (a recorded line still playing, a car-phone call's or the last step's, is heard out first, up to 6 s; not the
@@ -210,7 +228,7 @@ export function createRunner(ctx) {
     const read = Math.max(readingTime(text), secs || 0), hold = (rec > 0 ? rec : read) * (L.cut > 0 ? L.cut : 1);
     if (phone) W.voice?.fx?.(who, 'phone');
     W.voice?.cue?.({ cut: cutIn, how: L.how || null });
-    subGen++; ui.sub(who || null, text, colorOf(who), radio ?? (phone || onAir(who)));
+    subGen++; ui.sub(who || null, text, colorOf(who), radio ?? (phone || onAir(who))); subHow(L.how);
     mumble(who, text, hold);
     M?.log.push(['say', who, text]);
     saying++;
@@ -276,6 +294,19 @@ export function createRunner(ctx) {
   // the test drive's page too (index.js); logged once a mission and place. 16 Nov: Colter Land on its spawn district
   // stood him on foot with no objective under ?autopilot=1, the tail's whole route on places the district lacks)
   const missingSaid = new Set();
+  // (hwsr ui-driving-3: a desk phone's bell, synthesised: two bell partials struck at 20 Hz for 1.6 s, 2.4 s apart)
+  const deskBell = (times = 2) => {
+    try {
+      const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return;
+      const ac = deskBell.ac || (deskBell.ac = new AC()); ac.resume?.();
+      for (let k = 0; k < times; k++) {
+        const t0 = ac.currentTime + 0.02 + k * 4.0, g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+        for (const f of [1180, 1560, 2350]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; const og = ac.createGain(); og.gain.value = f === 1180 ? 1 : 0.45; o.connect(og).connect(g); o.start(t0); o.stop(t0 + 1.7); }
+        for (let i = 0; i < 32; i++) { const ti = t0 + i * 0.05; g.gain.setValueAtTime(0.09, ti); g.gain.exponentialRampToValueAtTime(0.012, ti + 0.045); }
+        g.gain.setValueAtTime(0, t0 + 1.65);
+      }
+    } catch {}
+  };
   const placeOf = (ref, why) => {
     const p = places.at(ref); if (p) { p.ref = ref; return p; }
     const name = typeof ref === 'string' ? ref : ref?.site ? `a ${String(ref.site.kind || ref.site).replace('_', ' ')}` : ref?.['@'];
@@ -405,8 +436,9 @@ export function createRunner(ctx) {
   function putPlayer(p, mode = 'car') {
     clearSpot(p.x, p.z);
     if (mode === 'walk' || mode === 'person') {
-      putAt(W, { car: [p.x, p.z, p.heading ?? 0] });
-      outBesideCar(W);
+      // (a place that says where his car is left (places.js { at, car }): the car there, him on foot at the place)
+      if (Array.isArray(p.car)) { putAt(W, { car: p.car, dan: [p.x, p.z, p.heading ?? 0] }); app.selectMode('person'); }
+      else { putAt(W, { car: [p.x, p.z, p.heading ?? 0] }); outBesideCar(W); }
     } else {
       putAt(W, { car: [p.x, p.z, p.heading ?? 0], dan: [p.x, p.z, p.heading ?? 0] });
       P.inVehicle = true; P.mesh.visible = false; P.speed = 0; app.selectMode('car');
@@ -416,7 +448,11 @@ export function createRunner(ctx) {
   const TIME_IDS = { dusk: 'twilight', night: 'midnight', day: 'midday', morning: 'golden', dawn: 'twilight' };
   const HOUR_FADE = [0.45, 0.9]; // s: down to black and back up when a mission starts at another hour
   const TITLE_DUE = 5000; // ms: the longest a mission's title card may be due (W.titleDue, game.js cardUp) before it lands
-  const setTime = (id) => { try { if (id) app.selectTime(TIME_IDS[id] || id); } catch {} };
+  const setTime = (id) => { try {
+    if (!id) return;
+    if (isClockTime(id)) { if (id !== 'clock') { const c = parseClock(id); hwClock.setHour(c.hour, { day: c.day }); } hwClock.apply(true); app.selectTime('clock'); hwClock.apply(true); return; }
+    app.selectTime(TIME_IDS[id] || id);
+  } catch (e) { console.warn('[storyrun] time', e); } };
   // (the weather round the camera, js/weather.js: the mission's own `weather`, else the world's dressing.nightWeather
   // when the mission is at night, else clear. A new mission starts in its weather at once, under its title. Not at dusk:
   // the engine's dusk is its twilight preset, the sun still 21 degrees up and the sky bright, where a drizzle read as
@@ -424,14 +460,15 @@ export function createRunner(ctx) {
   const missionWeather = (def, hour) => {
     const Wx = globalThis.window?.NYC?.Weather;
     if (!Wx) return;
-    const night = hour === 'midnight';
+    const night = (hour === 'clock' && hwClock ? clockBand(dayHour(hwClock.T).hour) : hour) === 'midnight';
     const want = def?.weather || (night ? def0.dressing?.nightWeather : null) || 'clear';
     try { Wx.set(want, { fade: 0 }); } catch (e) { console.warn('[storyrun] weather', e); }
   };
   // a mission's own time of day (its `time`, or its act's timeline's) is pinned: held through its cutscenes and Mog City's
   // set pieces (which set their own: twilight, golden), put back the moment anything else changes it; a step's own time
   // (place, transition, scene) moves the pin. A mission without one keeps the city's time as its scenes leave it
-  const pinTo = (id) => { if (M) M.pin = id ? (TIME_IDS[id] || id) : null; if (id) setTime(id); };
+  const pinTo = (id) => { if (M) M.pin = id ? (isClockTime(id) ? 'clock' : (TIME_IDS[id] || id)) : null; if (id) setTime(id); };
+  const pinClock = () => { if (!hwClock) return; if (M) M.pin = 'clock'; hwClock.apply(true); try { app.selectTime('clock'); } catch {} hwClock.apply(true); };
   function holdPin() {
     if (!M?.pin || M.inScene) return;
     const cur = app.lightingSystem?.activePresetId;
@@ -513,6 +550,257 @@ export function createRunner(ctx) {
     if (info && d.pour && d.wait) await delay(+d.pour + 1, t);
   };
   STEPS.goto = async (d) => ({ goto: d.to });
+  // (Hotel Week's steps: hotelweek.js and robotaxi.js, on the runner's own parts)
+  let hwParts = null, hwW = null, hwTaxi = null;
+  const hw = () => {
+    if (hwW) return hwW;
+    hwParts = {
+      W, app, cm, P, gps, ui, juice, sfx, hud, cast, heroName, castName, placeOf, routeOf, towCar, me, wait, delay, now, applySet, tokens, parts, Fail, M: () => M,
+      clock: hwClock, phone: hwPhone, save: ctx.save, pinClock, flags: ctx.flags,
+      say: (who, text) => { try { if (world.castOf(castName(who))) say(castName(who), text, M?.tok, {}).catch(() => {}); else ui.help(text, 3); } catch { ui.help(text, 3); } },
+      sayLine: (who, text, t, beat = {}) => say(who, text, t, beat),
+      run: (s, t) => STEPS[s.type](s, t),
+      // (a short insert on the street, its lenses as a cutscene's: shotList, the street held round him meanwhile)
+      shots: async (list, t) => { const free = holdStreet(); try { await shotList(list, t); } finally { free(); } },
+      // (the driven rides, hw-drive.js: at the wheel, the GPS's legs)
+      putPlayer, goTo, inCar, standable, rides: def0.rides || null,
+      // (hws2q2 cinema: the mission's car put at a mark (the stake-out's kerb), the view reset behind it)
+      parkCar: (x, z, h) => { putAt(W, { car: [x, z, h] }); app.cameraSystem.resetForTeleport?.(); },
+      streetAt: (x, z) => { try { return cityWorld.streetNameAt?.(x, z) || ''; } catch { return ''; } },
+      favor: (f) => hwW.steps.favor({ ...f, verb: f.verb || 'wait', secs: 0 }, M.tok),
+      persist: () => { try { ctx.onCampaign?.(); } catch {} },
+      carModels: def0.carModels || null,
+      // (a lens's line to what it looks at, the buildings and the ground: the rides' outside views, lensguard.js)
+      sight: (a, b) => Math.min(reach.sight(a, b), lmSight()(a, b)), streetGroup: cityWorld?.sceneGroups?.streetDetails || null,
+      inRoom: (room, extra, shot, fn, t, o) => inRoom(room, extra, shot, fn, t, o),
+      // (a night's ritual: each set it plays held on its last frame into the next beat, hotelweek.js)
+      holdSet: (on) => { if (M) M.holdSet = !!on; },
+      // (a story car parked by a `car` step: by its name, else the last one parked)
+      parked: (name) => { const c = (name && M.parked.get(name)) || [...M.parked.values()].pop(); return c ? { x: c.obj.position.x, z: c.obj.position.z, h: c.obj.rotation.y } : null; },
+      // (round 3: a mark on a story block's sidewalk near (x, z), a little nearer the kerb than the shop fronts, and the
+      // street's two directions (along: its heading one way): the 10 insert's Jake on the market's pavement, not in Ellis's
+      // traffic lane)
+      kerbMark: (x, z, r = 45) => {
+        for (const b of blockMarks.values()) {
+          const qx = x - b.O.x, qz = z - b.O.z; if (Math.hypot(qx, qz) > r) continue;
+          const lx = Math.max(b.x0 + 1.5, Math.min(b.x1 - 1.5, qx * b.xdir.x + qz * b.xdir.z)), lz = Math.max(0.8, Math.min(b.walk - 0.9, b.walk * 0.58));
+          return { x: b.O.x + b.xdir.x * lx + b.zdir.x * lz, z: b.O.z + b.xdir.z * lx + b.zdir.z * lz, along: Math.atan2(b.xdir.x, b.xdir.z), out: Math.atan2(b.zdir.x, b.zdir.z) };
+        }
+        return null;
+      },
+      place: (x, z, h) => { putAt(W, { dan: [x, z, h] }); app.cameraSystem.resetForTeleport?.(); },
+    };
+    W.wardrobe = wardrobe; // (the hero's carried things: wardrobe.js heroCarry)
+    hwW = createHotelWeek(hwParts); hwTaxi = createHwDrive(hwParts);
+    // (hws2q2 cinema: the story's people on the street stand on a soft contact shadow, every tier, one draw (contact.js);
+    // the hero on foot too. A set's people have their own (sets.js))
+    if (!W.hwContact) importRetry(() => import('./contact.js')).then(({ createStreetContact }) => {
+      if (W.hwContact) return;
+      const C = W.hwContact = createStreetContact({ app, cm, people: () => { const out = []; for (const n of cast.names?.() || []) { const f = cast.get(n); if (f?.root) out.push(f.root); } if (cm.activeMode === 'person' && P.mesh) out.push(P.mesh); return out; } });
+      const loop = () => { if (W.hwContact !== C) return; try { C.tick(); } catch {} requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    }).catch((e) => console.warn('[storyrun] contact', e));
+    // (a world on the cast crew's cars: its chases on them, the ride cars fetched ahead: the Waymo and Doug's car as the world maps it)
+    if (def0.carModels) {
+      importRetry(() => import('../pursuit/cars.js')).then((m) => m.setChaseModels({ police: 'hotel/patrol-cruiser', suits: 'hotel/mercer-sedan', plain: 'hotel/gray-van' })).catch((e) => console.warn('[storyrun] chase models', e));
+      importRetry(() => import('./vehicles/hotel-cars.js')).then((H) => H.preloadHotelCars(['driftline-robotaxi', String(def0.carModels['doug-car'] || 'hotel/doug-interceptor').replace(/^hotel\//, '')])).catch((e) => console.warn('[storyrun] hotel cars', e));
+    }
+    return hwW;
+  };
+  for (const k of ['countdown', 'time', 'favor', 'impair', 'ritual', 'feed']) STEPS[k] = (d, t) => hw().steps[k](d, t);
+  // (driven: the player at the wheel, Mog City's own car view; hw-drive.js)
+  STEPS.robotaxi = (d, t) => { hw(); return hwTaxi.robotaxi(d, t); };
+  // (Hotel Week: the story crew's name for a police passenger ride, a ride with a driver: GameMog's gate refuses a `ride`
+  // with no horse. Played as one)
+  STEPS.ridealong = (d, t) => STEPS.ride({ ...d, driver: d.driver || 'doug' }, t);
+  // explore: a room's things looked at one by one (Hotel Week: Mission 01's Room 1412, M09's note and phone, Night Five's
+  // chain and the console). { interior: 'hotel-room' | a set room, items: [{ id, label, say: { who, text, how }, need,
+  // mark | at: [x, y, z] }], objective, set: { light, night, ... }, heroAt: [x, z], heroFace: degrees }
+  // The room is built as a cutscene's set with him in it; each thing gets a ring (a button over it: a tap or a click, 1-9
+  // on a keyboard); the lens moves onto it and he says its line, then back to the room. Done when every `need` thing has
+  // been looked at; with none needed, the done button (Enter), or every thing looked at. A room this engine does not have:
+  // the lines said in order. When the next step is a line, a call, a message or a choice, the room stays on screen for it
+  const EXPLORE_ROOMS = { 'hotel-room': 'room-1412', room: 'room-1412', lobby: 'hotel-lobby', market: 'reyes-market' };
+  const EXPLORE_MARKS = { laptop: 'laptop', television: 'tv', tv: 'tv', console: 'console', controller: 'console', 'usb-stick': 'console', usb: 'console',
+    drive: 'console', watch: 'nightstand', phone: 'nightstand', telephone: 'nightstand', note: 'nightstand', glass: 'nightstand', reservation: 'desk',
+    folder: 'desk', countdown: 'desk', 'door-sign': 'door', sign: 'door', dnd: 'door', chain: 'door', window: 'window', suitcase: 'suitcase', bed: 'bed' };
+  // a room held on screen while some steps play in it (Hotel Week's nightly ritual: the room, the countdown and the window
+  // beats in Room 1412 when the story gives them no set of their own): built as a set, his double in it, the lens on the
+  // room's named shot ('window', 'wide', ...), fn() run, then let go behind a dip. A room the engine lacks: fn() as it is
+  async function inRoom(room, extra, shotName, fn, t, { keep = false } = {}) {
+    if (!ROOMS[room]) return fn();
+    const dh = hwClock ? dayHour(hwClock.T) : null;
+    const def = { room, ...(dh ? { time: `${String(Math.floor(dh.hour) % 24).padStart(2, '0')}:${String(Math.floor((dh.hour % 1) * 60)).padStart(2, '0')}`, day: dh.day } : {}), ...(extra || {}),
+      people: (extra && extra.people) || (heroName ? [{ who: heroName, at: EXPLORE_VIEWS[room]?.windowAt || [0.35, -2.2], face: 180, pose: 'idle' }] : []) };
+    hudOutNow(); await ui.fade(1, 0.25); ui.cine(true); ui.objective(null);
+    if (linger) await endLinger(false);
+    try { await setsOf().prepare({ cut: def }, { prime: true }); } catch (err) { console.warn('[storyrun] room', err); return fn(); }
+    setRun.use('cut');
+    const R0 = setRun.active?.room || {}, portrait = innerHeight > innerWidth;
+    const sh = (portrait && R0.shots?.[shotName + 'Phone']) || R0.shots?.[shotName] || R0.shots?.wide || { pos: [0, 1.6, 3], look: [0, 1.2, 0], fov: 55 };
+    const D = createDirector(W); D.take(); W.cutscene = true;
+    const fov = portrait ? Math.min(100, (sh.fov || 50) * 1.45) : sh.fov || 50;
+    D.onFrame = () => { D.camera = { pos: sh.pos.slice(), look: sh.look.slice(), fov, roll: 0, band: false }; setRun?.frame({ pos: sh.pos, look: sh.look, fov }); };
+    ui.fade(0, 0.4);
+    let kept = false;
+    try { const r = await fn(); kept = keep && !M.tok.dead && !(r && (r.goto || r.end)); return r; }
+    finally {
+      D.onFrame = null; await D.release(0);
+      // (keep: the room held on its frame for the mission's end (a night's window to its MISSION PASSED), as a set's
+      // last frame is held: let go behind a dip by the next step that leaves it, or the mission's tidy)
+      if (kept && setRun?.active) { setRun.frame({ pos: sh.pos, look: sh.look, fov }); startLinger(); linger.also = new Set(['set', 'label', 'countdown']); }
+      else { await ui.fade(1, 0.3).catch(() => {}); try { await setRun.release(); } catch {} W.cutscene = false; ui.cine(false); ui.fade(0, 0.45); }
+    }
+  }
+  const EXPLORE_STAY = new Set(['call', 'dm', 'choice', 'say', 'feed']);
+  // (a room's own look round: a lens that takes in the whole room, where he stands out of its middle, and the things the
+  // room's marks share (the desk's laptop and folder) set apart; rooms-hw.js room1412's layout)
+  const EXPLORE_VIEWS = {
+    // (the purchased room's layout, rooms-hw.js room1412Bought; the built room, ?room1412=built, keeps its own below)
+    'room-1412': { wide: { pos: [0.1, 1.66, 2.4], look: [1.15, 0.95, -1.35], fov: 66 }, phone: { pos: [0.1, 1.66, 2.4], look: [0.5, 0.98, -1.35], fov: 70 }, // (round 2: 100 degrees up spent the top fifth on a bright ceiling, 03 on a phone) (round 3: from the computer's lens, its place and height, the tall frame turned a little right: Jake on the left third whole, arms and all, the window and the bed beside him, the floor under a quarter; it had stood lower and right, Jake jammed at the left edge, his arm cut, 40% floor)
+      heroAt: [0.15, 0.35], heroFace: 20, center: [1.0, 0.3], windowAt: [1.05, -1.4],
+      at: { laptop: [-0.56, 0.86, -1.06], reservation: [-0.5, 0.72, -0.78], countdown: [1.12, 0.62, 0.95], watch: [2.72, 0.6, -0.72], phone: [2.72, 0.62, -0.97], note: [2.68, 0.58, -0.8],
+        console: [-0.8, 0.95, -0.04], 'usb-stick': [-0.81, 0.82, 0.12], controller: [-0.78, 0.78, -0.32], television: [-0.83, 1.25, 0.63], tv: [-0.83, 1.25, 0.63], window: [1.15, 1.5, -2.0],
+        'door-sign': [0.12, 0.88, 4.95], chain: [0.02, 1.45, 4.95], suitcase: [2.25, 0.5, -1.4] } },
+    'room-1412-built': { wide: { pos: [0.15, 1.68, 3.0], look: [-0.05, 1.0, -1.3], fov: 60 }, phone: { pos: [0.9, 1.7, 3.05], look: [-0.6, 0.25, -1.4], fov: 100 },
+      heroAt: [0.55, -2.35], heroFace: 15, center: [0, 0.4], windowAt: [0.35, -2.2],
+      at: { laptop: [2.26, 0.92, -1.7], reservation: [2.3, 0.8, -1.1], countdown: [-2.66, 2.2, -1.6], watch: [2.42, 0.62, 0.02], phone: [2.38, 0.66, -0.22], note: [2.45, 0.62, 0.05],
+        console: [-2.38, 0.95, 0.55], 'usb-stick': [-2.3, 0.86, 0.82], controller: [-2.18, 0.72, -0.5], television: [-2.38, 1.3, 0.05], tv: [-2.38, 1.3, 0.05], window: [0.2, 1.55, -3.1],
+        'door-sign': [0.87, 0.95, 3.1], chain: [0.84, 1.45, 3.1], suitcase: [-2.25, 0.62, 1.85] } },
+  };
+  if (/[?&]room1412=built\b/.test(location.search)) EXPLORE_VIEWS['room-1412'] = EXPLORE_VIEWS['room-1412-built'];
+  STEPS.explore = async (d, t) => {
+    const items = (d.items || []).filter((x) => x && typeof x.id === 'string');
+    const room = d.room || EXPLORE_ROOMS[d.interior] || d.interior;
+    const lineOf = (x) => (x.say && typeof x.say.text === 'string' ? x.say : null);
+    const sayIt = (L) => say(castName(L.who || heroName) || heroName, L.text, t, L.how ? { how: L.how } : {});
+    M.log.push(['explore', d.id || room, items.length]);
+    if (!ROOMS[room]) { for (const x of items) { const L = lineOf(x); if (L) await sayIt(L); } return; }
+    const dh = hwClock ? dayHour(hwClock.T) : null;
+    const hm = dh ? `${String(Math.floor(dh.hour) % 24).padStart(2, '0')}:${String(Math.floor((dh.hour % 1) * 60)).padStart(2, '0')}` : null;
+    const def = { room, ...(dh ? { time: hm, day: dh.day } : {}), ...(d.set || {}),
+      people: (d.set && d.set.people) || (heroName ? [{ who: heroName, at: d.heroAt || EXPLORE_VIEWS[room]?.heroAt || [-0.7, 1.7], face: d.heroFace ?? EXPLORE_VIEWS[room]?.heroFace ?? 160, pose: 'idle' }] : []) };
+    hudOutNow();
+    await ui.fade(1, 0.25); ui.cine(true); ui.objective(null);
+    if (linger) await endLinger(false);
+    try { await setsOf().prepare({ cut: def }, { prime: true }); } catch (err) { console.warn('[storyrun] explore set', err); }
+    setRun.use('cut');
+    const S = setRun.active, R0 = S?.room || {}, marks = R0.marks || {};
+    const portrait = innerHeight > innerWidth, EV = EXPLORE_VIEWS[room] || {};
+    const wide = (portrait && (EV.phone || R0.shots?.phone)) || EV.wide || R0.shots?.wide || { pos: [0, 1.6, 3], look: [0, 1.2, 0], fov: 55 };
+    const spotOf = (x, k) => { if (Array.isArray(x.at) && x.at.length === 3) return x.at; if (EV.at?.[x.id]) return EV.at[x.id]; const m = marks[x.mark || EXPLORE_MARKS[x.id]]; if (m) return [m[0], m[1] ?? 1, m[2]];
+      const a = (k / Math.max(1, items.length)) * PI * 1.4 - PI * 0.7; return [wide.look[0] + Math.sin(a) * 1.6, 1, wide.look[2] + Math.cos(a) * 1.2]; };
+    // (two things on one mark, the console and its drive: spread a hand's width apart so each has its own ring)
+    const used = new Map();
+    const spots = items.map((x, k) => { const p = spotOf(x, k).slice(), key = p.map((v) => v.toFixed(2)).join(','), n = used.get(key) || 0; used.set(key, n + 1); if (n) { p[0] += (n % 2 ? 1 : -1) * 0.16 * Math.ceil(n / 2); p[1] += 0.1 * n; } return p; });
+    const D = createDirector(W); D.take();
+    const heroAt = def.people?.[0]?.who === heroName && Array.isArray(def.people[0].at) ? def.people[0].at : null;
+    const cur = { pos: wide.pos.slice(), look: wide.look.slice(), fov: wide.fov || 55 };
+    let goal = { pos: wide.pos, look: wide.look, fov: cur.fov };
+    const cam3 = new THREE.PerspectiveCamera(cur.fov, innerWidth / innerHeight, 0.05, 200), _p = new THREE.Vector3();
+    // (the marks: a ring over each thing, touch first, laid out by explore-ui.js: on a computer each ring named, inside the
+    // picture, apart, off him; on a phone rings for what is in the frame and arrows for what is not, the focused one named
+    // in the bottom band with the prompt and Done)
+    const phoneUI = document.documentElement.classList.contains('mc-phone');
+    const seen = new Set(), need = items.filter((x) => x.need);
+    let busy = false, finished = false;
+    const XU = createExploreUI({ items, phone: phoneUI, objective: d.objective ? String(tokens(d.objective)).replace(/\*\*/g, '') : '', onLook: (k) => look(k), onDone: () => { if (!busy) finished = true; } });
+    const root = XU.root;
+    XU.doneShown(!need.length);
+    (document.getElementById('wg') || document.body).appendChild(root);
+    // (keys: E looks at the focused mark, the arrows choose another (1 Dec, round 2: the marks carry no numbers now; the
+    // digits still look at a thing by its place in the list), Enter is Done)
+    const onKey = (e) => { if (e.repeat) return; const n = /^Digit([1-9])$/.exec(e.code); if (n && +n[1] <= items.length) look(+n[1] - 1);
+      else if (e.code === 'KeyE') { const k = XU.focused(); if (k >= 0) { e.stopImmediatePropagation(); look(k); } }
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.stopImmediatePropagation(); XU.cycle(e.code === 'ArrowLeft' ? -1 : 1); }
+      else if (e.code === 'Enter' && (!need.length || need.every((x) => seen.has(x.id))) && !busy) finished = true; };
+    addEventListener('keydown', onKey, true);
+    async function look(k) {
+      if (busy || finished) return; busy = true; XU.looking?.(k); XU.busy(true);
+      const x = items[k], p = spots[k];
+      try {
+        // (from the room's middle side of it: a thing behind the lens (the door's sign) is looked at from inside the room too)
+        const c0 = EV.center || [wide.look[0], wide.look[2]], dx = c0[0] - p[0], dz = c0[1] - p[2], L = Math.hypot(dx, dz) || 1, r = x.dist || 1.25;
+        goal = { pos: [p[0] + (dx / L) * r, p[1] + 0.35, p[2] + (dz / L) * r], look: p, fov: innerHeight > innerWidth ? 72 : 42 };
+        M.log.push(['explore', 'look', x.id]);
+        await delay(0.7, t);
+        const L2 = lineOf(x);
+        if (L2) await sayIt(L2); else { ui.help(x.label || x.id, 2); await delay(1.4, t); }
+        seen.add(x.id); XU.seen(k);
+        await delay(0.3, t);
+      } catch (e) { if (!(e instanceof Stop)) console.warn('[storyrun] explore', e); }
+      finally {
+        goal = { pos: wide.pos, look: wide.look, fov: wide.fov || 55 };
+        if (need.every((n) => seen.has(n.id))) XU.doneShown(true);
+        busy = false; XU.busy(false);
+      }
+    }
+    D.onFrame = (dt) => {
+      const k = Math.min(1, dt * 2.6);
+      for (const f of ['pos', 'look']) for (let i = 0; i < 3; i++) cur[f][i] += (goal[f][i] - cur[f][i]) * k;
+      cur.fov += (goal.fov - cur.fov) * k;
+      // (band: false: a look round is played, not watched; on a phone held upright it fills the screen, no cinema band)
+      D.camera = { pos: cur.pos.slice(), look: cur.look.slice(), fov: cur.fov, roll: 0, band: false };
+      setRun?.frame({ pos: cur.pos, look: cur.look, fov: cur.fov });
+      cam3.fov = cur.fov; cam3.aspect = innerWidth / innerHeight; cam3.updateProjectionMatrix(); cam3.position.set(...cur.pos); cam3.lookAt(...cur.look); cam3.updateMatrixWorld();
+      // (each thing's spot through the lens: out of the frame or behind it is `out`; the picture is the screen between the
+      // cinema bars; the hero's head and shoulders kept clear of the marks)
+      const pts = spots.map((sp) => { _p.set(...sp).project(cam3); const behind = _p.z > 1; if (behind) { _p.x = -_p.x * 4; _p.y = -_p.y * 4; } return { out: behind || Math.abs(_p.x) > 1 || Math.abs(_p.y) > 1, x: ((_p.x + 1) / 2) * innerWidth, y: ((1 - _p.y) / 2) * innerHeight }; });
+      const bt = document.querySelector('#wg .wg-bar.top')?.getBoundingClientRect(), bb = document.querySelector('#wg .wg-bar.bot')?.getBoundingClientRect();
+      const pic = { l: 0, r: innerWidth, t: bt ? Math.max(0, bt.bottom) : 0, b: bb ? Math.min(innerHeight, bb.top) : innerHeight };
+      // (on a phone the bottom band is part of the picture's edge: nothing under it)
+      const bandEl = root.querySelector('.band'); if (phoneUI && bandEl) pic.b = Math.min(pic.b, bandEl.getBoundingClientRect().top - 4);
+      const avoid = [];
+      // (his head where his double stands in the set (sets.js point), else where the step put him)
+      let hd = null; try { hd = setRun?.point?.('player'); } catch {}
+      if (!hd && heroAt) hd = [heroAt[0], 1.68, heroAt[1]];
+      if (hd) {
+        // (1 Dec, round 2: his whole figure, head to feet and an arm's reach either side (0.45 m), not his head and shoulders:
+        // a phone's marks sat on his hand and his hip)
+        const top = _p.set(hd[0], hd[1] + 0.2, hd[2]).project(cam3).clone(), feet = _p.set(hd[0], Math.max(0, hd[1] - 1.62), hd[2]).project(cam3).clone(), fx = cur.look[0] - cur.pos[0], fz = cur.look[2] - cur.pos[2], fl = Math.hypot(fx, fz) || 1, side = _p.set(hd[0] - (fz / fl) * 0.45, hd[1] - 0.5, hd[2] + (fx / fl) * 0.45).project(cam3).clone();
+        // (round 3: his shoes too: the floor a step toward the lens from his feet, and a margin under them; a '+5' pill had
+        // sat on his shoe)
+        const toe = _p.set(hd[0] - (fx / fl) * 0.3, Math.max(0, hd[1] - 1.68), hd[2] - (fz / fl) * 0.3).project(cam3).clone();
+        if (top.z < 1 && feet.z < 1) {
+          const X0 = ((top.x + 1) / 2) * innerWidth, hw = Math.max(30, Math.abs(((side.x + 1) / 2) * innerWidth - X0));
+          const fb = Math.max((1 - feet.y) / 2, toe.z < 1 ? (1 - toe.y) / 2 : 0) * innerHeight + 10;
+          avoid.push({ l: X0 - hw, r: X0 + hw, t: ((1 - top.y) / 2) * innerHeight, b: fb });
+        }
+      }
+      XU.frame({ pts, pic, avoid });
+    };
+    ui.fade(0, 0.35);
+    // (a test drive (?autopilot): every thing it needs looked at in turn, then done)
+    if (ctx.flags.autopilot) (async () => { for (let k = 0; k < items.length && !finished; k++) { if (need.length && !items[k].need) continue; await wait(() => !busy, t).catch(() => {}); await delay(0.4, t).catch(() => {}); look(k); } await wait(() => !busy, t).catch(() => {}); finished = true; })().catch(() => {});
+    try {
+      await wait(() => finished || (!busy && items.length > 0 && items.every((x) => seen.has(x.id))) || (!busy && need.length > 0 && need.every((n) => seen.has(n.id))), t);
+    } finally {
+      removeEventListener('keydown', onKey, true); XU.dispose();
+      D.onFrame = null;
+    }
+    M.log.push(['explore', 'done', [...seen]]);
+    if (d.flag) M.state.flags[flagName(d.flag)] = true;
+    // (the room held for a line, a call or a choice after it; else let go behind a dip)
+    const st = M.def.steps, n = st[M.i + 1];
+    const stay = !!n && !n.ref && (EXPLORE_STAY.has(n.type) || (n.type === 'cutscene' && !!n.set && typeof n.set === 'object'));
+    await D.release(stay ? 0 : 0.4);
+    // (a call or a message next: the lens cut in to him, chest up, on the left third and the call's card in the open side
+    // (on a phone held upright, his face over the card's), where the room's wide held him small in the middle for the
+    // whole call, the quality loop's 04)
+    let hold = wide;
+    if (stay && (n.type === 'call' || n.type === 'dm') && setRun?.active) {
+      // (round 2, the critics' 04: on a phone he was jammed against the right edge, his glasses cut, the card on his
+      // hair, 60% of the frame wall and mirror; on a computer his phone sat on the subtitle line and his look went off
+      // the frame. The lens nearer his own line (his look comes back toward it), the look a little low (his face on the
+      // upper third, the phone in his hand above the subtitle), and on a phone the look set toward his far side so his
+      // face sits about 40% from the left with room on the side he looks)
+      try { const up = innerHeight > innerWidth, L0 = setRun.point({ rel: heroName, fwd: up ? 1.5 : 1.45, right: up ? -0.05 : 0.16, up: up ? 0.04 : 0.0 }), H = setRun.point({ rel: heroName, right: up ? 0.02 : -0.3, up: up ? -0.26 : -0.22 });
+        // (round 3, 04 on a phone: his phone hand came in from the left edge with no arm: the look onto his middle and wider,
+        // the hand, its forearm and his face all in the tall frame)
+        const L1 = setRun.clampLens ? setRun.clampLens(L0, H) : L0; hold = { pos: L1, look: H, fov: up ? 54 : 38 }; } catch (e) { console.warn('[storyrun] call lens', e); }
+    }
+    if (stay) { setRun?.frame({ pos: hold.pos, look: hold.look, fov: hold.fov || 55 }); startLinger(); linger.also = EXPLORE_STAY; }
+    else { await ui.fade(1, 0.25); try { await setRun.release(); } catch {} ui.cine(false); ui.fade(0, 0.4); }
+  };
   STEPS.end = async (d) => { if (d.fail) throw new Fail(tokens(d.fail)); return { end: true }; };
   // timer: { name, seconds, label, fail: hard | soft, why, set, flag, lateLabel } starts one; { name, stop: true } stops
   // it (every one when it names none); { name, add: s } puts seconds on (or, negative, takes them off) a running one
@@ -529,7 +817,7 @@ export function createRunner(ctx) {
   };
 
   // drive: the corona, the GPS ('get there' the Mog City way: gps.drive), there inside the radius and slowed down
-  async function goTo(p, d, t, { name = p.name, objective = null, onFoot = 250, needsCar = false, back = null } = {}) {
+  async function goTo(p, d, t, { name = p.name, objective = null, onFoot = 250, needsCar = false, back = null, until = null } = {}) {
     const radius = d.radius || 8, stopV = d.stopSpeed ?? 4;
     mustReach(p.x, p.z, inCar() || needsCar || M.def.vehicle ? rideRule() : 'person', d, p);
     marker.at(p.x, groundY(p.x, p.z), p.z); M.dest = p;
@@ -545,6 +833,8 @@ export function createRunner(ctx) {
         nav.step();
         const tt = now();
         if (tt - told > 1000) { told = tt; const q = me(), L = gps.length; host.tell('progress', { mission: M.def?.id, step: d.id || null, kind: d.type, i: M.i, n: M.def?.steps.length, left: Math.max(0, Math.round(Number.isFinite(L) && L > 0 ? L : dist(q, p.x, p.z))) }); }
+        // (a leg that may end early: a ride's via place passed, hw-drive.js)
+        if (until && until()) return true;
         if (inCar()) return dist(car.position, p.x, p.z) < radius && (d.stop === false || Math.hypot(car.speed, car.slipV || 0) < stopV);
         return dist(P.position, p.x, p.z) < Math.max(3, radius * 0.75);
       }, t);
@@ -594,6 +884,8 @@ export function createRunner(ctx) {
   // the saddle first). Its leg, its GPS (a horse's: the streets, either way down a one-way, as a man walks them) and its
   // arrival a drive's; off the horse, 'Get back on <name>.' A world with no horse plays it as a drive
   STEPS.ride = async (d, t) => {
+    // (the player takes control as the driver, Det. Doug or Ruiz: hw-drive.js; no passenger view)
+    if (d.driver) { hw(); return hwTaxi.ride(d, t); }
     const list = [].concat(d.to).map((r) => placeOf(r));
     const p = list.length > 1 ? list.reduce((a, b) => (dist(me(), b.x, b.z) < dist(me(), a.x, a.z) ? b : a)) : list[0];
     const horse = car.kind === 'horse', name = car.label || (horse ? 'your horse' : 'your car');
@@ -625,7 +917,8 @@ export function createRunner(ctx) {
     gps.objective(obj, { x: pt.x, z: pt.z, name: p.name });
     const ring = createMarker(THREE, app.scene, { color: '#FFC93C', radius: Math.max(1.2, r * 0.6), height: d.beam ? 6 : 1.1, alpha: 0.22 }); ring.at(pt.x, groundY(pt.x, pt.z), pt.z);
     const watch = footWatch(pt, p, 'walk', (q) => { mustReach(q.x, q.z, 'person', d, p); ring.at(q.x, groundY(q.x, q.z), q.z); gps.objective(obj, { x: q.x, z: q.z, name: p.name }); });
-    try { await wait(() => { watch(); return !inCar() && dist(P.position, pt.x, pt.z) < r; }, t); } finally { ring.hide(); app.scene.remove(ring.group); gps.clear(); }
+    M.walkTo = pt; // (where the walk goes, for a test drive's look: W.mission.run)
+    try { await wait(() => { watch(); return !inCar() && dist(P.position, pt.x, pt.z) < r; }, t); } finally { M.walkTo = null; ring.hide(); app.scene.remove(ring.group); gps.clear(); }
   };
   // search: hold F there on foot (the van's search, ui.holdAct). The hold counts at the spot its ring is drawn on (a
   // corner's centre, cx/cz, when the place is a corner: the ring and the hold were 7 m apart there, VR 5 Nov).
@@ -734,6 +1027,9 @@ export function createRunner(ctx) {
     // nearer the street (side: 1 right, -1 left), not at the place's middle 15 m off; OF-1's 'search Jay's car')
     if (d.car && M.parked.has(d.car)) { const q = sprops.spot({ car: d.car, part: 'side', side: d.side ?? -1, along: d.along ?? 0.4 }, M.parked); if (q) { hx = q.x; hz = q.z; } }
     const pt = { x: hx, z: hz };
+    // (hwsr cinema s6: a search held on a set (`stay`): the street is not on screen, so he is stood at its spot at once
+    // and the hold plays over the set's frame; M13's office and floor)
+    if (d.stay && linger) try { putAt(W, { dan: [hx + 0.5, hz, W.person?.heading || 0] }); } catch (err) { console.warn('[storyrun] stay search', err); }
     // (the test drive: a spot no player can reach fails the mission: reach.js)
     mustReach(hx, hz, 'person', d, p, { label: d.label });
     // (the route and the blip lead to that same spot: they went to the place's lane point, up to 7 m off the corner's
@@ -835,6 +1131,11 @@ export function createRunner(ctx) {
     // (back on his feet after a fight in his own body: STEPS.fight puppet)
     cast.get(who)?.restore?.();
     let x, z;
+    // (a street scene's people are stood round where the scene is played: its cutscene's `place`, when the steps from
+    // here to it are only its people, lines and props. A full run arrives there by its ride, a ?step= jump (the beat
+    // camera, Mission select) at the mission's start: the people had been stood 0.8-3 km from the scene's lens, 08's lineup
+    // at the Clift and the lens at the station (hws2q1 cinema). Put at the scene's place first, both alike)
+    if (d.at && d.at.rel === 'player') { const sp = sceneAhead(); if (sp && M.sceneAt !== sp) { M.sceneAt = sp; putPlayer(placeOf(sp.place), inCar() && !sp.kerb ? 'car' : 'walk'); } }
     if (d.at && d.at.rel === 'player') {
       const e = cm.getActiveEntity(), h = e.heading, r = d.at.right || 0, f = d.at.fwd || 0;
       x = e.position.x - Math.cos(h) * r + Math.sin(h) * f; z = e.position.z + Math.sin(h) * r + Math.cos(h) * f;
@@ -854,8 +1155,21 @@ export function createRunner(ctx) {
     if (d.at && d.at.rel !== 'player') ({ x, z } = apart(who, x, z));
     const fig = await cast.spawn(who, { x, z, heading: Math.atan2(me().x - x, me().z - z) });
     if (fig) M.npcs.add(who);
+    // (stood up on the street in their idle: a body kept from a set's scene kept its pose there (the noodle counter's
+    // stool 'sit': Det. Doug crouched on the air at the kerb in M04's van scene, s2r0-slice-23)
+    if (fig && !d.pose) { try { if (fig.play) fig.play('idle', true, 0.2); else playClip(fig, 'idle'); } catch {} }
     if (fig && (d.push || d.lanyard || d.walk)) npcDress(fig, who, d, x, z);
   };
+  // (the street cutscene the steps from here lead into, with its place: only its people, lines, props and parked cars
+  // between)
+  const SCENE_LEAD = new Set(['npc', 'say', 'set', 'prop', 'car', 'label', 'time', 'countdown']);
+  function sceneAhead() {
+    const st = M?.def?.steps || [];
+    for (let k = M.i; k < st.length; k++) { const q = st[k]; if (!q) return null;
+      if (q.type === 'cutscene') return q.place && !(q.set && typeof q.set === 'object') && !q.board ? q : null;
+      if (!SCENE_LEAD.has(q.type) || q.remove) return null; }
+    return null;
+  }
   function apart(who, x, z) {
     const others = [];
     for (const n of M.npcs) { if (n === who) continue; const f = cast.get(n); if (f && f.root && f.root.visible !== false) others.push(f.root.position); }
@@ -925,15 +1239,41 @@ export function createRunner(ctx) {
     if (!(up > 0.1 && up < 2.4) || Math.hypot(v.x - e.position.x, v.z - e.position.z) > 2) return null;
     return v;
   }
+  // a city's named camera points (GameMog's CAM_POINTS, storykit/cities/sf/city.js camPoint, the same frame as this SF):
+  // the Bay Bridge's west span, worked out from the bridge as drawn ('bridge:bay'), and the Golden Gate's ('gg-*', Hotel
+  // Week's opening: the bridge out of the morning fog). Null for a name it does not know
+  const camNamed = new Map();
+  function namedCam(name) {
+    if (camNamed.has(name)) return camNamed.get(name);
+    const box = (n) => { let g = null; app.scene.traverse((o) => { if (!g && o.name === n) g = o; }); return g ? new THREE.Box3().setFromObject(g) : null; };
+    let q = null;
+    if (/^bridge-|^bay-/.test(name)) {
+      const b = box('bridge:bay'), ux = 0.87, uz = -0.5, x0 = 900, z0 = 200, c = b ? b.getCenter(new THREE.Vector3()) : { x: x0 + ux * 1600, z: z0 + uz * 1600 };
+      const mid = (k) => [x0 + (c.x - x0) * k, 70, z0 + (c.z - z0) * k];
+      q = { 'bridge-west-span': [1420, 11, 120], 'bridge-from-rincon': [760, 95, 330], 'bridge-deck-far': [1500, 6, -320], 'bridge-mid': mid(0.45), 'bridge-near': mid(0.15), 'bay-east': [x0 + ux * 5000, 30, z0 + uz * 5000 + 800] }[name] || null;
+    } else if (/^gg-/.test(name)) {
+      const b = box('bridge:golden-gate'); if (b) { const c = b.getCenter(new THREE.Vector3()), top = b.max.y;
+        q = { 'gg-mid': [c.x, top * 0.55, c.z], 'gg-south-tower': [c.x, top * 0.7, c.z + (b.max.z - c.z) * 0.6], 'gg-aerial': [c.x + 700, top + 60, b.max.z + 900], 'gg-aerial-to': [c.x + 420, top + 25, b.max.z + 420], 'gg-north': [c.x, top * 0.5, b.min.z] }[name] || null; }
+    }
+    if (q) camNamed.set(name, q);
+    return q;
+  }
   function camPt(ref, fallbackUp = 1.5) {
     // (a shot in a set: its own room's points, sets.js)
     if (setRun?.active) return setRun.point(ref, fallbackUp);
     // (a point the runner works out itself: a boss's wake beat)
     if (Array.isArray(ref) && ref.length === 3) return ref;
+    // (a point by the scene's house front (FRONTS: its marks, out toward the street, along it, up): Mission 02's doorstep,
+    // whose door stands back in the entry's arch, where a lens worked out from the people's heads ended in its walls)
+    if (ref && typeof ref === 'object' && ref.front && M?.front?.pl) { const F = M.front, b = F.pl[ref.front]; if (b) { const o = ref.out || 0, al = ref.along || 0; return [b[0] + F.out.x * o + F.ax.x * al, b[1] + (ref.up || 0), b[2] + F.out.z * o + F.ax.z * al]; } }
+    // (a point in a kerb scene's frame, kerbStage: { kerb: [along, out, up] }, along the kerb from his car's middle, out
+    // from the kerb line onto the pavement (negative: into the road), up over the ground there)
+    if (ref && typeof ref === 'object' && Array.isArray(ref.kerb) && M?.kerbF) { const [al, o, u] = ref.kerb, q = M.kerbF.at(+al || 0, +o || 0); return [q.x, cm.getGroundHeight(q.x, q.z, 'person') + (+u || 0), q.z]; }
     // (a point on one of the story's props or on a flotilla: storyprops.js)
     if (sprops.has(ref)) { const q = sprops.point(ref); if (q) return q; }
     const e = cm.getActiveEntity(), hh = !ref || ref === 'player' || (typeof ref === 'object' && ref.rel === 'player') ? heroHead() : null;
     if (!ref || ref === 'player') return hh ? [hh.x, hh.y, hh.z] : [e.position.x, e.position.y + (inCar() ? (car.kind === 'horse' ? 2.55 : 1.2) : 1.55), e.position.z];
+    if (typeof ref === 'string' && !ref.startsWith('@')) { const q = namedCam(ref); if (q) return q; }
     if (typeof ref === 'string' && ref.startsWith('@')) { const p = places.at(ref); if (p) return [p.cx ?? p.x, cm.getGroundHeight(p.cx ?? p.x, p.cz ?? p.z, 'person') + fallbackUp, p.cz ?? p.z]; }
     if (typeof ref === 'object' && ref.rel) {
       const fig = ref.rel !== 'player' ? cast.get(castName(ref.rel)) : null;
@@ -1017,7 +1357,34 @@ export function createRunner(ctx) {
   // made the first time a world asks for one; on the street, the traffic is held clear round the hero for it (nobody
   // is driven through), and let go after
   let setRun = null;
-  const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null }));
+  const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
+  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null;
+  // (a point where a lens is worked out, for a playtest's probe: a head in the set or on the street, hw-beats.mjs --probe)
+  W.hwPoint = (ref) => { try { return camPt(ref); } catch { return null; } };
+  // (round 2: no street or ride lens within the near plane + HEAD_ROOM of a shown head, the cast's and the hero's own:
+  // cine.js applies it to every director lens, last; lensguard.js headRoom)
+  // (it is checked again as the frame is drawn (the scene's onBeforeRender: every matrix final, before the frustum is
+  // worked out): a ride's lens is set before the car takes this frame's step and is carried on by the car's last one
+  // (robotaxi.js), so at the director's apply the seats' heads were still a step behind; at 13 mph the lens had stood
+  // 0.45 m from the faces with the guard reading 0.62)
+  { const heads = [], _hv = new THREE.Vector3(), _fw = new THREE.Vector3(), _lk = new THREE.Vector3(); let lensT = -1e9;
+    const gather = () => {
+      heads.length = 0; try { cast.heads?.(heads); } catch {}
+      const Q = W.dan, hb = Q?.bones?.head;
+      if (hb) { let vis = true; for (let o = Q.body; o; o = o.parent) if (o.visible === false) { vis = false; break; } if (vis) { hb.getWorldPosition(_hv); heads.push([_hv.x, _hv.y + 0.06, _hv.z]); } }
+      return heads.length;
+    };
+    // (?lensnear=0: the guard off, for a before shot)
+    if (!/[?&]lensnear=0\b/.test(globalThis.location?.search || '')) {
+      W.lensNear = (P, L, near) => { lensT = performance.now(); return gather() ? headRoom(P, L, heads, near) : 0; };
+      const sc = app.scene, prev = sc.onBeforeRender, cam0 = app.cameraSystem?.camera;
+      sc.onBeforeRender = function (r, s2, cam, rt) {
+        if (prev) prev.call(this, r, s2, cam, rt);
+        if (cam !== cam0 || performance.now() - lensT > 250 || !gather()) return;
+        cam.getWorldDirection(_fw); _lk.copy(cam.position).add(_fw);
+        if (headRoom(cam.position, _lk, heads, cam.near) > 0) cam.updateMatrixWorld(true);
+      };
+    } }
   // the cars a shot's lens must not be inside or look through: his own (unless he is out of it and it is put away), and
   // the story's parked ones, each a box in its own frame (shotcam.js carSight)
   function carBoxes() {
@@ -1213,9 +1580,23 @@ export function createRunner(ctx) {
   }
   function streetAct(list) {
     for (const a of list || []) {
+      // (hwsr cinema s6: a scene car parked hidden (sceneCars `hidden`) shown from this shot on, by its name: M13's four
+      // robotaxis arriving across the dock's gate at Junie's phone)
+      if (a && typeof a.show === 'string') { const T = M?.parked?.get(a.show); if (T?.obj) T.obj.visible = true; continue; }
       if (!a || typeof a.who !== 'string') continue;
-      if (a.who === 'player' || castName(a.who) === heroName) { if ('hug' in a) { const prev = heroHugOn; heroHug(a.hug, a.after || 0); if (heroHugOn && prev && a.after) heroHugOn.prev = prev; } continue; }
+      if (a.who === 'player' || castName(a.who) === heroName) {
+        if ('hug' in a) { const prev = heroHugOn; heroHug(a.hug, a.after || 0); if (heroHugOn && prev && a.after) heroHugOn.prev = prev; }
+        // (a thing in his hand for the scene, and put down at a mark of the scene's front (the bag on the doorstep))
+        if ('carry' in a) wardrobe.heroCarry(W, a.carry || null);
+        if (a.put) { const at = M?.front?.[a.put]; if (at) { const o = wardrobe.heroPut(W, at, M.front.pl?.heading || 0); if (o && M) (M.props ||= []).push(o); } else wardrobe.heroCarry(W, null); }
+        continue;
+      }
       const fig = cast.get(castName(a.who)); if (!fig) continue;
+      // (s2 round 1: a thing in their hands for the scene, { R, L }: wardrobe.js holdOn; Det. Doug's iced coffees, the bag)
+      if (a.hold && typeof a.hold === 'object') wardrobe.holdOn(fig, a.hold);
+      // (hwsr characters: what they wear for the scene, as a set's act has it: `wear` the whole list (a watch, a blanket,
+      // glasses on a cord, a hi-vis vest: wardrobe.js MAKERS), the ones worn before taken off)
+      if ('wear' in a) { for (const k of fig.streetWear || []) wardrobe.wear(fig, k, false); fig.streetWear = [].concat(a.wear || []).filter((k) => typeof k === 'string'); for (const k of fig.streetWear) wardrobe.wear(fig, k, true); }
       const faceTo = (who) => { const q = rootOf(who); if (q) { fig.heading = Math.atan2(q.x - fig.root.position.x, q.z - fig.root.position.z); fig.root.rotation.y = fig.heading; } };
       if (a.face) faceTo(a.face);
       let walking = null;
@@ -1243,8 +1624,11 @@ export function createRunner(ctx) {
           return;
         }
         if (hug) { if (hugT == null) { hugT = now(); faceTo(hug); snapIn(fig, hug); } hugArms(fig, hug, hugT); }
+        // (round 2: a doorway's own arms (stageFront: Dana's hand on the jamb and on her hip) kept through a shot's act on
+        // her; an act had replaced them, and she stood with a talking hand splayed at her chest)
+        else fig.frontPost?.(dt);
       };
-      if (hug === null && !walking) fig.post = null;
+      if (hug === null && !walking) fig.post = fig.frontPost || null;
     }
   }
   // a shot's spoken lines: lines [[who, text] | { who, text, how, pre, post, pause, overlap }] (2-4, S4: several lines in
@@ -1323,6 +1707,72 @@ export function createRunner(ctx) {
     console.info('[storyrun] speaker', M?.def?.id || '-', 'shot', si, s.frame, who, cl.how, H.gaze ? 'gaze' : H.face ? 'bone' : 'body', (pick.up ? 'up ' + pick.up : '') + (pick.deg ? ' turn ' + pick.deg : ''));
     return { A: cl.lens.A, B: cl.lens.B, LA: L.LA, LB: L.LB, fov: L.fov };
   }
+  // (a world whose cutscenes fill a phone held upright, no band: cine.portrait 'fill', cine.js portLens)
+  const cs0 = app.cameraSystem, portFill = () => def0.cine?.portrait === 'fill' && !!(cs0?.portK && cs0.portK() > 0);
+  // (?portaim=0: the portrait lens as round 2 left it, for the framing assert's before shots)
+  const PORT_AIM = !/[?&]portaim=0\b/.test(String(globalThis.location?.search || ''));
+  // (round 3, framing.js: the people a shot's lens can see, by name: the set's, else the cast on the street and the hero)
+  function shotPeople() {
+    const out = [], add = (name, fig) => { if (!fig) return; const P = pointsOf(fig); if (P) out.push({ name, pts: P }); };
+    if (setRun?.active && setRun.figures) { for (const [n, f] of setRun.figures()) add(n, f); return out; }
+    for (const n of cast.names?.() || []) if (n !== heroName) add(n, cast.get(n));
+    if (!inCar()) { heroHead(); if (heroBone) { let r = heroBone; while (r.parent && !r.parent.isScene) r = r.parent; add(heroName, { root: r, bones: { head: heroBone } }); } }
+    return out;
+  }
+  // (the shot's subject when no one is talking: the person its look (its portrait look first) is on, its card's, its frame's)
+  const relOf = (r) => (r && typeof r === 'object' && typeof r.rel === 'string' && r.rel !== 'cam' ? r.rel : null);
+  // (who the shot names: its on and at, the people its lens and look are written on; the playtest's assert wants each
+  // within 50 m of the lens)
+  function shotNames(s) { const out = new Set(); for (const n of [s?.on, s?.at, relOf(s?.cam), relOf(s?.look), relOf(s?.port?.look)]) { if (!n || typeof n !== 'string') continue; out.add(isHeroRef(n) ? heroName : castName(n)); } return [...out].filter(Boolean); }
+  function subjectOf(s) { const n = relOf(s?.port?.look) || relOf(s?.look) || relOf(s?.cam) || s?.card?.who || s?.on || null; return n ? (isHeroRef(n) ? heroName : castName(n)) : null; }
+  function portAimStep(st, p, l, fov, talking, s) {
+    const t = now(), who0 = talking ? castName(talking) : subjectOf(s), who = who0 && isHeroRef(who0) ? heroName : who0;
+    if (!who) return null;
+    if (t - st.t > 250 || who !== st.who) {
+      const ppl = shotPeople(), sp = ppl.find((q) => q.name === who); st.t = t;
+      if (!sp) st.to = null;
+      else {
+        // (the two-shot's other: the shot's subject when someone else is talking, else whoever else is nearest the line)
+        const subj = subjectOf(s), pn = subj && subj !== who ? ppl.find((q) => q.name === subj) : null;
+        const lens0 = lensOf(p, l, fov, cs0.camera.aspect || 0.46), others = ppl.filter((q) => q !== sp && q !== pn).map((q) => q.pts);
+        let partner = pn?.pts || null;
+        if (!partner) { let bd = Infinity; for (const q of ppl) { if (q === sp) continue; const b = bodyOf(lens0, q.pts); if (b && b.z > 0 && Math.abs(b.head.x - 0.5) < 0.9 && b.z < bd && b.z > bodyOf(lens0, sp.pts).z - 0.25) { bd = b.z; partner = q.pts; } } }
+        st.to = portAim({ pos: p, look: l, fov, aspect: cs0.camera.aspect || 0.46, speaker: sp.pts, partner, others: others.filter((x) => x !== partner) });
+      }
+      if (st.who === undefined && st.to) { st.yaw = st.to.yaw; st.pitch = st.to.pitch; }
+      st.who = who;
+    }
+    const k = 1 - Math.exp(-Math.min(0.1, (t - (st.last || t)) / 1000) * 5); st.last = t;
+    const ty = st.to ? st.to.yaw : 0, tp = st.to ? st.to.pitch : 0; st.yaw += (ty - st.yaw) * k; st.pitch += (tp - st.pitch) * k;
+    if (Math.abs(st.yaw) < 1e-4 && Math.abs(st.pitch) < 1e-4) return null;
+    return lensOf(p, l, fov, cs0.camera.aspect || 0.46, st.yaw, st.pitch).look();
+  }
+  // (the playtest's framing assert, hw-beats.mjs / hw-slice.mjs: the speaker (else the shot's subject) on the picture as
+  // drawn, the lens as it is this frame)
+  W.hwFrame = (opts = {}) => {
+    try {
+      // (in a set, the set's own camera: the picture is drawn through it, from the shot's lens before the city camera's
+      // near-plane guard backs that one off; a phone's close two-shot read 0.27 of the frame off)
+      const c = (setRun?.active && setRun.cam) || cs0.camera; c.updateMatrixWorld(); const d = c.getWorldDirection(new THREE.Vector3());
+      const pos = c.position.toArray(), look = [pos[0] + d.x, pos[1] + d.y, pos[2] + d.z], lens = lensOf(pos, look, c.fov, c.aspect);
+      const S = W.shotNow, ppl = shotPeople(), talking = S?.who || null;
+      let who = talking; if (who && !ppl.some((q) => q.name === who)) who = null;
+      if (!who) who = S?.subject || null;
+      const people = ppl.map((q) => { const b = bodyOf(lens, q.pts); return { name: q.name, head: b && [+b.head.x.toFixed(3), +b.head.y.toFixed(3)], z: b && +b.z.toFixed(2), cover: b ? +b.cover.toFixed(3) : 0, m: +nearest(lens, q.pts).toFixed(2) }; });
+      // (hws2q1: the speaker within 15 m, the shot's people within 50, no lens in a person, the phone's middle 60%)
+      const o2 = { phone: c.aspect < 1, pov: !!S?.pov, names: (S?.names || []).filter((n) => ppl.some((q) => q.name === n) || n === talking), talking, ...opts };
+      return { speaker: who, talking, people, problems: who || talking ? frameProblems(lens, ppl, who, o2) : [] };
+    } catch (e) { return { error: String(e).slice(0, 200), problems: [] }; }
+  };
+  // (hws2q2 cinema, for writing a lens: the shot's people as a lens written like a shot's (cam, look: points, marks,
+  // { rel }, { kerb }, { front }) would see them at this moment, for an aspect (1.78 a computer, 0.46 a phone), without
+  // moving the camera: [{ name, head: [x, y], z, cover, m }], the lens's points)
+  W.hwLensTry = (cam, look, fov, aspect = 1280 / 720) => {
+    try {
+      const p = camPt(cam), l = camPt(look), lens = lensOf(p, l, fov, aspect);
+      return { pos: p.map((v) => +v.toFixed(2)), look: l.map((v) => +v.toFixed(2)), people: shotPeople().map((q) => { const b = bodyOf(lens, q.pts); return { name: q.name, head: b && [+b.head.x.toFixed(3), +b.head.y.toFixed(3)], z: b && +b.z.toFixed(2), cover: b ? +b.cover.toFixed(3) : 0, m: +nearest(lens, q.pts).toFixed(2) }; }) };
+    } catch (e) { return { error: String(e).slice(0, 200) }; }
+  };
   async function shotList(shots, t, { skippable = true, beat = false, opening = false, set = null, hold = false } = {}) {
     const D = createDirector(W);
     const ssr0 = ssrOf()?.intensity.value ?? 0;
@@ -1332,7 +1782,7 @@ export function createRunner(ctx) {
     // scene is on first, so a call hangs up after the line it is saying and starts no other: calls.js end())
     if (!beat && W.voice?.left?.() > 0.08) { const t0 = now(); try { await wait(() => !(W.voice.left() > 0.08) || now() - t0 > 4000, t); } catch (e) { W.cutscene = false; throw e; } }
     if (!beat) { ui.cine(true); ui.objective(null); }
-    let skip = false, anySaid = false;
+    let skip = false, anySaid = false, fogWas;
     const local = tokOf(t);
     if (skippable && !beat) D.block(true, { onSkip: () => { skip = true; kill(local); } });
     D.take();
@@ -1344,6 +1794,12 @@ export function createRunner(ctx) {
         let s = live[si];
         if (skip) break;
         W.score?.fire(s);
+        // (the shot on screen, for a playtest's camera: hw-beats.mjs shoots a beat at the same step, shot and time on a
+        // computer and a phone)
+        W.shotNow = { step: opening ? 'opening' : M?.def?.steps?.[M.i]?.id || null, si, n: live.length, at: now(), who: null, subject: subjectOf(s), pov: !!s.pov, names: shotNames(s) };
+        // (a shot's subtitle at the top of the picture, `subPos: 'top'` (the line's words are its `sub`): what matters is at
+        // its foot. 1 Dec, round 2: mission/ui.js body.wg-subtop)
+        document.body.classList.toggle('wg-subtop', s.subPos === 'top');
         // (S5: 'single' is the grammar's close-up)
         if (s.frame === 'single') s = { ...s, frame: 'close' };
         // (the shot's set: its own, else the cutscene's; false or none, the street)
@@ -1354,6 +1810,18 @@ export function createRunner(ctx) {
         let talking = null; if (!beat) shotGaze(s, () => talking);
         // (a shot by its grammar, action.js frame(): the lens from where its people stand; a lens written out wins)
         const fr = !s.cam && s.frame && !setRun?.active ? action.frame(s, headOf) : null;
+        // (a phone held upright, the world filling it: an over-the-shoulder's lens 0.85 m behind and 0.42 m beside the near
+        // head put that shoulder 26 degrees off the axis, outside a tall frame's 11; brought in behind it, 1.05 m back,
+        // 0.17 m off and a little over it, so the shoulder stays in the frame's edge and the face across from it fills the rest (the quality
+        // loop's 12 on a phone: Dana a small figure on the pavement, Jake cut off by the edge))
+        if (fr && s.frame === 'ots' && portFill()) {
+          const H = headOf(s.on || 'player'), T = fr.LA;
+          if (H && T) { let dx = H[0] - T[0], dz = H[2] - T[2]; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
+            const sd = Math.sign((fr.A[0] - H[0]) * -dz + (fr.A[2] - H[2]) * dx) || 1, at = (b, r, u) => [H[0] + dx * b - dz * r * sd, H[1] + u, H[2] + dz * b + dx * r * sd];
+            fr.A = at(1.05, 0.17, 0.2); fr.B = at(0.95, 0.16, 0.19); fr.fov = Math.min(fr.fov, 26); }
+        }
+        // (and a two-shot on one: the tall frame holds the one who is talking, the other at its edge)
+        if (fr && s.frame === 'two' && portFill()) { const who = shotLines(s)[0]?.who || s.on, H = who ? headOf(who) : null; if (H) { fr.LA = [H[0], H[1] - 0.05, H[2]]; fr.LB = fr.LA; } }
         // (a worked-out lens is never under the street: kept 0.35 m over the ground where it stands)
         if (fr) for (const q of [fr.A, fr.B]) q[1] = Math.max(q[1], cm.getGroundHeight(q[0], q[2], 'person') + 0.35);
         const sc = fr ? null : (s.cam || (s.frame ? { rel: s.on && s.on !== 'player' && cast.get(castName(s.on)) ? s.on : 'player', fwd: 1.6, right: 0.4, up: 0.05 } : s.cam));
@@ -1378,9 +1846,16 @@ export function createRunner(ctx) {
         // stops at a car too (the story's, his own, unless the face is in it: shotcam.js carSight))
         // (and at a person standing between: the reunion's frame on Jay was Mandi's hair, the one on her Jay's back
         // (audit 27 Nov): the people round it as boxes too, for the line only; the one looked at is left out by carSight)
-        const boxes = street ? carBoxes() : [], seen = street ? boxes.concat(peopleBoxes(LA)) : [], csight = seen.length ? carSight(seen) : null, sight2 = csight ? (a, b) => Math.min(reach.sight(a, b), csight(a, b)) : reach.sight;
-        const cl = setRun?.active || path || !(lensOnPerson(s, scL) || sprops.has(scL)) ? { lens: { A: A0, B: B0 }, how: 'clear' } : clearLens({ A: A0, B: B0, LA, LB }, sight2);
+        const boxes = street ? carBoxes() : [], seen = street ? boxes.concat(peopleBoxes(LA)) : [], csight = seen.length ? carSight(seen) : null, sight0 = (a, b) => Math.min(reach.sight(a, b), lmSight()(a, b)), sight1 = csight ? (a, b) => Math.min(sight0(a, b), csight(a, b)) : sight0;
+        // (and on the street a pole or a tree's trunk in the line is a wall too: lensguard.js, the 05:15 review's lens
+        // behind a pole)
+        const sight2 = street ? (a, b) => { const k = sight1(a, b); return k < 0.999 ? k : Math.min(k, streetPoles().poleClear(a, b)); } : sight1;
+        // (in a set: its own room's walls, ceiling and furniture, sets.js sight: a lens written outside the room (the
+        // witness's from 3.6 m off in a car's front seat) is pulled in or swung round inside it)
+        const setSight = setRun?.active && setRun.sight ? (a, b) => setRun.sight(a, b) : null;
+        const cl = (setRun?.active && !setSight) || path || !(lensOnPerson(s, scL) || sprops.has(scL)) ? { lens: { A: A0, B: B0 }, how: 'clear' } : clearLens({ A: A0, B: B0, LA, LB }, setSight || sight2);
         let A = cl.lens.A, B = cl.lens.B;
+        if (setSight && setRun.clampLens && !path) { A = setRun.clampLens(A, LA); B = B === cl.lens.A ? A : setRun.clampLens(B, LB); }
         // (its room, on the street: out of a car's body it is not meant to be in (inside: true), under a deck its subject
         // is under, and ROOM m off the walls when the world asks (cine.room), its line to the face kept open)
         if (street && !path) {
@@ -1406,12 +1881,23 @@ export function createRunner(ctx) {
         if (s.caption) ui.caption(s.caption, '', '#FFC93C', Math.min(dur, 3));
         let frozen = null;
         if (opening) openBeat(s, dur);
+        // (a shot's own air, fog: 'haze' | 'clear' | 'marine' over the clock's: the opening's aerial from over the bay
+        // through the sky-matched haze, not the marine deck's flat grey, which whited out the bridge and cut the far hills
+        // off the sky in a hard grey step (the quality loop's 01). The clock's own back after the cutscene)
+        // (round 3: and its own grade over the clock's, s.grade { exposure factor, contrast, saturation }: clock.js)
+        { const g0 = W.shotGrade || null, g1 = s.grade && typeof s.grade === 'object' ? s.grade : null; if (g0 !== g1) { W.shotGrade = g1; try { hwClock?.apply(true); } catch {} } }
+        if (hwClock && s.fog && ['haze', 'clear', 'marine'].includes(s.fog)) { if (fogWas === undefined) fogWas = hwClock.fog; hwClock.fog = s.fog; hwClock.apply(true); }
+        else if (hwClock && fogWas !== undefined && hwClock.fog !== fogWas) { hwClock.fog = fogWas; hwClock.apply(true); }
+        // (Hotel Week round 2: a shot's marine layer at its own height, fogTop m (the opening's aerial: the deck at the
+        // bridge's roadway, the towers rising out of it); the city's own drifting 200 m layer back after)
+        { const ls = app.lightingSystem; if (ls) { ls.layerTop = Number.isFinite(s.fogTop) ? s.fogTop : null; if (ls.uLayerK) ls.uLayerK.value = Number.isFinite(s.fogK) ? s.fogK : 1; if (ls.uHazeK) ls.uHazeK.value = Number.isFinite(s.hazeK) ? s.hazeK : 1; if (ls.uLayerSoft) ls.uLayerSoft.value = Number.isFinite(s.fogSoft) ? s.fogSoft : 80; if (ls.uDeckEdge) ls.uDeckEdge.value = Number.isFinite(s.fogEdge) ? s.fogEdge : 1e6; } if (window.NYC) window.NYC.noRegionTrees = !!s.noTrees; }
         // (whoever says a line is seen saying it: a shot by its grammar whose lens does not show the speaker's face, too
         // small in a wide or a two-shot of people far apart, turned away, off the frame or behind something (action.js
         // readable), cuts to them for their line (speakerLens) and back for a line it does show; a wide that sets a
         // place, or one with a caption, is held EST s first. Never in an opening, in a set, or on a voice on the air)
         const est = s.frame === 'wide' || s.caption || s.where ? 1.2 : 0;
         let spkWho, spk = null;
+        const aimSt = { t: -1e9, yaw: 0, pitch: 0, to: null, who: undefined };
         const canCut = !!fr && !opening && !beat && !setRun?.active && !s.card && !s.title;
         // the shot's lines (one, or several in one shot: lines [...]), said in turn (radio/turns.js) while the lens moves.
         // A voiced line holds the shot for its voice and the beat after it, no longer: the shot's dur is the most a
@@ -1420,7 +1906,7 @@ export function createRunner(ctx) {
         let linesDone = !said.length, linesEnd = 0, lastL = null, cut = false;
         if (said.length) playTurns(W, said, {
           dead: () => skip || cut || local.dead, sleep: (ms) => delay(ms / 1000, local).catch(() => {}),
-          show: (L, i, secs) => { ui.sub(L.who || null, L.text, colorOf(L.who), onAir(L.who)); if (L.who) mumble(L.who, L.text, secs); M?.log.push(['say', L.who, L.text]); lastL = L; talking = L.who || null; },
+          show: (L, i, secs) => { ui.sub(L.who || null, L.text, colorOf(L.who), onAir(L.who)); subHow(L.how); if (L.who) mumble(L.who, L.text, secs); M?.log.push(['say', L.who, L.text]); lastL = L; talking = L.who || null; if (W.shotNow) W.shotNow.who = talking ? castName(talking) : null; },
           hide: () => {},
         }).finally(() => { linesDone = true; linesEnd = now(); });
         else if (s.text) ui.sub(null, tokens(s.text));
@@ -1448,9 +1934,26 @@ export function createRunner(ctx) {
               if (who !== spkWho) { spkWho = who; spk = who ? speakerCut(who, s, p, l, fov, si) : null; if (spk) spk.t0 = now(); }
               if (spk) { const u = Math.min(1, (now() - spk.t0) / 3000), e = u * (2 - u); p = spk.A.map((x, i) => x + (spk.B[i] - x) * e); l = spk.LA.map((x, i) => x + (spk.LB[i] - x) * e); fov = spk.fov; }
             }
-            D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh };
-            if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: s.fov || 40 });
-            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; }
+            // (a phone held upright, a world that fills it (cine.portrait 'fill'): the shot's own portrait lens if it has
+            // one (port: { cam, look, fov, third, across }), else this lens re-aimed for the tall frame, cine.js portLens)
+            let pl = null;
+            if (portFill() && !s.title) {
+              const po = s.port && typeof s.port === 'object' ? s.port : null;
+              const u = Math.min(1, Math.min(k, hold) / Math.max(0.01, hold)), e = ease.inOut(u), mix3 = (a, b) => a.map((x, i) => x + (b[i] - x) * e);
+              if (po?.cam) p = po.to ? mix3(camPt(po.cam), camPt(po.to)) : camPt(po.cam);
+              const pq = po?.look ? (po.lookTo ? mix3(camPt(po.look, 1.4), camPt(po.lookTo, 1.4)) : camPt(po.look, 1.4)) : l;
+              pl = portLens(cs0, p, pq, po?.fov || (setRun?.active && !fr ? s.fov || 40 : fov), po || {});
+            }
+            if (pl) { l = pl.look; fov = pl.fov; }
+            // (round 3: the tall frame turned, from where the lens stands, onto whoever is talking (else the shot's own
+            // subject), the two-shot's other head kept with them where both fit, and off a near shoulder that would
+            // cover them: framing.js portAim; never moved in nor down. Worked out every quarter second, eased)
+            // (hws2q2 cinema: a portrait lens composed for two people (port.aim false: both in the middle band, written with
+            // W.hwLensTry) is held as written; the aim's turn onto the speaker alone had pushed the other out of the frame)
+            if (pl && !opening && PORT_AIM && s.port?.aim !== false) { const a = portAimStep(aimSt, p, l, fov, talking || null, s); if (a) l = a; }
+            D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
+            if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
+            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
             if (!beat) stepSkip();
             // (its lines said, and the beat before the next shot's first line: a reply lands as the line ends)
             // (the last line's own pause and post were waited out in playTurns already: not again here)
@@ -1466,6 +1969,9 @@ export function createRunner(ctx) {
         if (!nextL && !(beat && !said.length)) ui.sub(null);
       }
     } finally {
+      W.shotNow = null; document.body.classList.remove('wg-subtop');
+      if (hwClock && fogWas !== undefined) { hwClock.fog = fogWas; hwClock.apply(true); }
+      if (app.lightingSystem) { app.lightingSystem.layerTop = null; if (app.lightingSystem.uLayerK) app.lightingSystem.uLayerK.value = 1; if (app.lightingSystem.uHazeK) app.lightingSystem.uHazeK.value = 1; if (W.shotGrade) { W.shotGrade = null; try { hwClock?.apply(true); } catch {} } if (window.NYC) window.NYC.noRegionTrees = false; if (app.lightingSystem.uLayerSoft) app.lightingSystem.uLayerSoft.value = 80; if (app.lightingSystem.uDeckEdge) app.lightingSystem.uDeckEdge.value = 1e6; }
       if (!beat || anySaid) ui.sub(null); ui.caption(null); ui.skip(null); keyL.intensity = 0; if (ssrOf()) ssrOf().intensity.value = ssr0;
       if (!beat) { heroHug(null); shotGaze(null); }
       // (hold: the set stays drawn on its last frame, the steps after it are in it: linger)
@@ -1569,10 +2075,14 @@ export function createRunner(ctx) {
   // that leaves the set dips to black and lets it go; the next set cutscene is built behind the dip
   let linger = null;
   const STAY_TYPES = new Set(['choice', 'say']);
+  // (hwsr cinema s6: a search or the act's end marked `stay: true` holds the set on screen under it: M13's hold inside the
+  // cold storage (s25/s27-search) over the floor and the office, never Terry A. Francois Blvd; N7's end card on black)
+  const STAY_ALSO = new Set(['search', 'actEnd']);
+  const stayStep = (n) => !!n?.stay && STAY_ALSO.has(n.type);
   function staysInSet() {
     const st = M.def.steps; let k = M.i + 1;
     while (k < st.length && st[k].if && !cond(st[k].if)) k++;
-    const n = st[k]; return !!n && !n.ref && (STAY_TYPES.has(n.type) || (n.type === 'cutscene' && !!n.set && typeof n.set === 'object'));
+    const n = st[k]; return !!n && !n.ref && (STAY_TYPES.has(n.type) || stayStep(n) || (n.type === 'cutscene' && !!n.set && typeof n.set === 'object'));
   }
   function startLinger() { linger = { at: now() }; W.cutscene = true; ui.cine(true); document.body.classList.add('wg-linger'); }
   async function endLinger(dip = true) {
@@ -1743,7 +2253,8 @@ export function createRunner(ctx) {
   STEPS.cutscene = async (d, t) => {
     await wrapSpan(t);
     if (d.bridge) bridgeCue(d.bridge); // (the M8 jump's leaves rising under the shots)
-    if (d.place) { const p = placeOf(d.place); putPlayer(p, inCar() ? 'car' : 'walk'); }
+    // (a kerb scene is played on foot at the kerb: out of the car he arrived in (M04's bag after the chase, at the wheel))
+    if (d.place) { const p = placeOf(d.place); putPlayer(p, inCar() && !d.kerb ? 'car' : 'walk'); }
     // (in a set: its room and its people; else on the street with the traffic held)
     if (d.set && typeof d.set === 'object') {
       // (into a set (a room of its own, off the street): a dip to black while it is built and compiled, the HUD out
@@ -1754,10 +2265,14 @@ export function createRunner(ctx) {
       if (linger) await endLinger(false);
       try { await setsOf().prepare({ cut: d.set }, { prime: true }); } catch (err) { console.warn('[storyrun] set', err); }
       ui.fade(0, 0.35);
-      const hold = staysInSet();
+      // (hwsr cinema-s3: a set cutscene's `linger: [step types]` holds its room on its last frame through the next steps
+      // of those types (M05's wake in Room 1412 under the voicemail and Jake's answer; M06's kitchen under Doug's call))
+      // (hwsr cinema-s5: `linger: true` holds it through the next call (M11's 08:00 call in Room 1412))
+      const hold = staysInSet() || !!M?.holdSet;
+      const keep = hold || !!d.linger;
       let held = false;
-      try { await shotList(d.shots, t, { set: 'cut', hold }); held = hold && !!setRun?.active; }
-      finally { if (held) startLinger(); else await setRun?.release(); }
+      try { await shotList(d.shots, t, { set: 'cut', hold: keep }); held = keep && !!setRun?.active; }
+      finally { if (held) { startLinger(); if (d.linger) linger.also = new Set([].concat(d.linger === true ? ['call'] : d.linger)); } else await setRun?.release(); }
       return;
     }
     // (board: { back, side, speed, after }: the hero starts on foot `back` m behind the car (`side` m across), and walks
@@ -1766,12 +2281,724 @@ export function createRunner(ctx) {
     const boarding = d.board ? boardStart(d.board) : null;
     const free = holdStreet();
     if (!boarding) try { toPavement(); } catch (err) { console.warn('[storyrun] pavement', err); }
+    // (a house front the scene's place needs, built against the buildings there and the people stood at it: FRONTS)
+    if (!boarding) try { await stageFront(d); } catch (err) { console.warn('[storyrun] frontage', err); }
+    // (s2q1: a lot the scene's place needs, built where he stands, the people on its marks: LOTS)
+    if (!boarding) try { await stageLot(d); } catch (err) { console.warn('[storyrun] lot', err); }
+    // (a scene played at the kerb beside his car (`kerb`): the car, him and its people stood in the kerb's frame;
+    // and the scene's own cars, parked in it for its shots: sceneCars)
+    const kf = !boarding && d.kerb && !inCar() ? kerbStage(d.kerb) : null;
+    const sc = boarding ? [] : await sceneCars(d.cars, kf);
     try {
       // (a board under the mission's title card: placed behind it, the walk and the lens held till it has cleared)
       if (boarding) { const hold = d.board.hold ?? (M?.i === 0 || M?.def?.steps?.[0] === d ? 2.7 : 0); if (hold > 0) await delay(hold, t); boarding.start(); }
       await shotList(d.shots, t); if (boarding) await boarding.done(t);
-    } finally { free(); }
+    } finally { free(); M.kerbF = null; for (const c of sc) if (!c.keep) { app.scene.remove(c.obj); if (c.name && M.parked.get(c.name) === c.T) M.parked.delete(c.name); } }
   };
+  // a scene at the kerb by his car (a cutscene's `kerb`: { car: { along } | false, hero: { along, out, face }, people:
+  // { <name>: { along, out, face } } }): the kerb nearest him (the road's edge), his car parked against it (`along` m
+  // down it from where he stood, in the lane, the way the traffic on that side goes), him and the scene's people on the
+  // pavement `out` m from the kerb line and `along` m down it from the car's middle, each turned to `face` (a name, or
+  // degrees off the kerb's way). Mission 03's coffee at the Clift's kerb, M04's van and bag: Det. Doug at his
+  // interceptor with Jake across it; toPavement had walked them 11 m off it, the car out of every shot (s2r0-slice-23)
+  function kerbStage(o) {
+    const net = app.trafficSystem?.network, J = { x: P.position.x, z: P.position.z };
+    let best = null;
+    for (const ed of net?.edges || []) { if (!ed.len) continue; const qx = J.x - ed.sx, qz = J.z - ed.sz, al = qx * ed.dx + qz * ed.dz; if (al < -4 || al > ed.len + 4) continue; const lat = qx * ed.rx + qz * ed.rz; if (Math.abs(lat) - (ed.half || 4) < -0.5) continue; if (!best || Math.abs(lat) - (best.ed.half || 4) < Math.abs(best.lat) - (best.ed.half || 4)) best = { ed, lat, al }; }
+    if (!best) return null;
+    const { ed, lat, al } = best, sg = Math.sign(lat) || 1, half = ed.half || 4;
+    // (the way the cars against this kerb go: the kerb on their right)
+    const fx = ed.dx * sg, fz = ed.dz * sg, nx = ed.rx * sg, nz = ed.rz * sg, h = Math.atan2(fx, fz);
+    const ox = ed.sx + ed.dx * al + ed.rx * sg * half, oz = ed.sz + ed.dz * al + ed.rz * sg * half;
+    const c0 = o.car === false ? 0 : +(o.car?.along || 0);
+    const at = (along, out) => ({ x: ox + fx * (c0 + along) + nx * out, z: oz + fz * (c0 + along) + nz * out });
+    const faceTo = (q, f, self) => { if (typeof f === 'number') return h + (f * PI) / 180; const t = f === 'car' ? at(0, -1.05) : f && f !== self ? spotOf[f] : null; return t ? Math.atan2(t.x - q.x, t.z - q.z) : h; };
+    const spotOf = {};
+    const hero = o.hero || {}, pq = at(+hero.along || 0, hero.out ?? 0.9); spotOf[heroName] = pq; spotOf.player = pq;
+    const ppl = Object.entries(o.people || {}).map(([n, v]) => { const nm = castName(n), q = at(+v.along || 0, v.out ?? 0.9); spotOf[nm] = q; spotOf[n] = q; return [nm, v, q]; });
+    if (o.car !== false) { const c = at(0, -1.05); putAt(W, { car: [c.x, c.z, h] }); }
+    putAt(W, { dan: [pq.x, pq.z, faceTo(pq, hero.face, 'player')] });
+    for (const [nm, v, q] of ppl) { const f = cast.get(nm); if (f && f.root.visible) f.at(q.x, q.z, faceTo(q, v.face, nm)); }
+    app.cameraSystem.resetForTeleport?.();
+    M.log.push(['kerb', Math.round(ox), Math.round(oz), +h.toFixed(2)]);
+    return (M.kerbF = { at, h });
+  }
+  // a street scene's cars (a cutscene's `cars`: [{ car: 'hotel/white-van' | a city body | a world's ride, color, name,
+  // fwd, right (m from where the hero stands, in his frame: fwd along his heading, right to his right), yaw (degrees off
+  // his heading), keep (left parked after the scene, else put away as it ends) }]): M04's white van at the SoMa kerb and
+  // stopped against the bollard under the freeway (the story: "two men in hi-vis run out with a duffel into a white van";
+  // "the van stops against a bollard"), the scene's lenses see it and their lines go round it (carBoxes)
+  // (in a kerb scene, kf: a car's `along` m down the kerb from his car's middle and `out` m from the kerb line (-1.05, the
+  // default, its middle in the lane against the kerb), turned `yaw` off the kerb's way)
+  async function sceneCars(list, kf = null) {
+    const out = [];
+    for (const x of [].concat(list || [])) {
+      if (!x || typeof x !== 'object' || !x.car) continue;
+      // (a car written in a kerb's frame with no kerb found: left out, never parked on him)
+      if (!kf && x.along != null) continue;
+      try {
+        const T = await towCar({ car: x.car, color: x.color, siren: !!x.beacons }), e = cm.getActiveEntity(); // (hwsr cinema-s5: `beacons` lights a parked car's bar, no siren sound)
+        let h = e.heading, px, pz;
+        if (kf) { const q = kf.at(+x.along || 0, x.out ?? -1.05); px = q.x; pz = q.z; h = kf.h; }
+        else { const r = +x.right || 0, f = +x.fwd || 0; px = e.position.x - Math.cos(h) * r + Math.sin(h) * f; pz = e.position.z + Math.sin(h) * r + Math.cos(h) * f; }
+        T.obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        T.obj.position.set(px, cm.getGroundHeight(px, pz, 'car'), pz); T.obj.rotation.set(0, h + ((+x.yaw || 0) * PI) / 180, 0);
+        T.obj.name = 'wagmi-parked'; app.scene.add(T.obj);
+        // (hwsr cinema s6: `hazards`, its amber corner lamps blinking as the robotaxi's do while it waits at a kerb
+        // (robotaxi.js buildLamps); `hidden`, parked out of sight until a shot's act { show: name })
+        if (x.hidden) T.obj.visible = false;
+        if (x.hazards) try { const R = await importRetry(() => import('./robotaxi.js')); const lp = R.buildLamps(+x.len || 2.3, +x.half || 0.9); T.obj.add(lp.L, lp.R);
+          const tk = setInterval(() => { const on = Math.floor(performance.now() / 450) % 2 === 0; lp.L.visible = on; lp.R.visible = on; }, 90);
+          const undo = new THREE.Object3D(); undo.removeFromParent = () => { clearInterval(tk); return undo; }; (M.props ||= []).push(undo); } catch (err) { console.warn('[storyrun] hazards', err); }
+        const name = x.name || null; if (name) { const old = M.parked.get(name); if (old) app.scene.remove(old.obj); M.parked.set(name, T); }
+        out.push({ obj: T.obj, T, name, keep: !!x.keep });
+      } catch (err) { console.warn('[storyrun] scene car', x.car, err); }
+    }
+    return out;
+  }
+  // (a landmark model's walls for a lens's line: lensguard.js landmarkSight, made on first use)
+  let lmS = null; const lmSight = () => lmS || (lmS = landmarkSight(app.scene));
+  // the street's poles and trunks for a cutscene's lens (lensguard.js), made on first use
+  let polesG = null;
+  const streetPoles = () => polesG || (polesG = createLensGuard({ app, cm, sight: null, groupName: cityWorld?.sceneGroups?.streetDetails || null }));
+  // a place whose scene needs a house front the city does not have (frontage.js): Jake and Dana's door on Guerrero St
+  // (Mission 02, the 05:15 slice review: "Dana stands in a plaza, with no house, door or porch behind her"). The front is
+  // stood against the nearest building on the far side of the pavement from the road, its stairs' foot in front of the
+  // hero; who answers the door (`at`) stands at its foot, the hero on the pavement facing them, the rest by the kerb.
+  // Built once a mission (M.front), put away with the mission's props
+  // (door: who answers opens it that far (rad) and stands in it, on the threshold, a hand flat on the jamb; barefoot, a
+  // pencil in the hair: Mission 02's "Dana, barefoot, a pencil through her hair, her hand flat on the frame so it only
+  // opens a foot", the characters crew 30 Nov. The hero a step off the stairs, the doorstep his bag's: the cutscene's
+  // acts carry and put it, streetAct)
+  // (round 2, 12: barefoot took her feet away (the forge leaves no feet under the shoes: ragged jean hems over nothing) and
+  // the pencil lay flat across her crown like a halo; she keeps her sneakers, the pencil is gone, and her free hand is on
+  // her hip: a guarded doorway, not a mannequin's splayed hand)
+  const FRONTS = { 'jake-house': { at: 'Dana', seed: 1482, door: 0.6, barefoot: false, hair: null, hip: 'R' } };
+  // (hwsr places-3: o.buildOnly builds the front at o.from (a mission that starts at the house: M14's start, double-back
+  // and departure) without anyone at its door, in the car or not)
+  async function stageFront(d, o = {}) {
+    const key = String(d.place || '').replace(/^@/, ''), spec = FRONTS[key];
+    if (!spec || (inCar() && !o.buildOnly)) return;
+    const e = cm.getActiveEntity(), J = o.from || { x: e.position.x, z: e.position.z };
+    if (!M.front || M.front.key !== key) {
+      const net = app.trafficSystem?.network;
+      // (the road nearest him: its way along and the side he is on)
+      let best = null;
+      for (const ed of net?.edges || []) { if (!ed.len) continue; const qx = J.x - ed.sx, qz = J.z - ed.sz, al = qx * ed.dx + qz * ed.dz; if (al < -6 || al > ed.len + 6) continue; const lat = qx * ed.rx + qz * ed.rz; if (!best || Math.abs(lat) < Math.abs(best.lat)) best = { ed, lat }; }
+      const n = best ? { x: best.ed.rx * Math.sign(best.lat || 1), z: best.ed.rz * Math.sign(best.lat || 1) } : { x: -Math.sin(e.heading || 0), z: -Math.cos(e.heading || 0) };
+      // (away from the road to the first building: its face)
+      let F = null;
+      // (a metre out from its collision outline: the city's bay windows and stoops stand out past it, and showed through)
+      for (let k = 0.5; k <= 14; k += 0.25) { const x = J.x + n.x * k, z = J.z + n.z * k; if (reach.inside(x, z)) { F = { x: x - n.x * 1.3, z: z - n.z * 1.3 }; break; } }
+      if (!F) F = { x: J.x + n.x * 3.2, z: J.z + n.z * 3.2 };
+      const out = { x: -n.x, z: -n.z }, h = Math.atan2(out.x, out.z), ax = { x: Math.cos(h), z: -Math.sin(h) };
+      const { buildRowhouse, placeFrontage } = await importRetry(() => import('./frontage.js'));
+      // (lit for the hour: the porch light and the rooms on from the golden hour's end, off by day)
+      const night = (() => { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') return true; hr = ((hr % 24) + 24) % 24; return hr >= 18.5 || hr < 6.5; })();
+      // (as tall as the building behind it, so none of it shows over the top: a floor for every 3 m of it)
+      let behindTop = 0; try { for (const c of cm.nearColliders(F.x + n.x * 3, F.z + n.z * 3, 5)) if (!c.carOnly && Number.isFinite(c.maxY)) behindTop = Math.max(behindTop, c.maxY); } catch {}
+      const gy0 = cm.getGroundHeight(F.x, F.z, 'person') || 0, floors = behindTop ? Math.round((behindTop - gy0 - 3.4) / 3.0) : 1;
+      const litK = (() => { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} return typeof hr === 'number' ? duskLit(hr) : 1; })();
+      const B = buildRowhouse({ night, lit: litK, seed: spec.seed, floors });
+      try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      // (its stairs' foot in front of where he stood: the front slid along the street by the foot's offset)
+      // (slid along the street, a step at a time either way, off a street tree or a pole standing in its arch's mouth or
+      // in front of its garage: the first spot whose front has none within reach, still against a building)
+      const foot = B.marks.stairFoot[0];
+      let slide = 0;
+      { const pg = streetPoles(), blockedAt = (sl) => { const cx = F.x + ax.x * sl, cz = F.z + ax.z * sl; for (const o of pg.near(cx - 6, cz - 6, cx + 6, cz + 6)) { if (o.r > 0.35) continue; const dx = o.x - cx, dz = o.z - cz, along = dx * ax.x + dz * ax.z, outw = dx * out.x + dz * out.z; if (outw > -0.2 && outw < 4.4 && along > -2.6 && along < 2.6) return true; } return false; };
+        const walled = (sl) => { const x = F.x + ax.x * sl + n.x * 1.5, z = F.z + ax.z * sl + n.z * 1.5; return reach.inside(x, z); };
+        for (const sl of [0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6, 7.5, -7.5]) if (!blockedAt(sl) && walled(sl)) { slide = sl; break; } }
+      const at = { x: F.x + ax.x * (slide - foot), z: F.z + ax.z * (slide - foot) }, gy = cm.getGroundHeight(at.x, at.z, 'person') || 0;
+      app.scene.add(B.group);
+      const pl = placeFrontage(B, { at, out, y: gy });
+      (M.props ||= []).push(B.group);
+      // (the street trees standing in its footprint or in front of its entry, hidden while it stands: trees.js treeHide)
+      { const N = window.NYC, pts = [], foot0 = pl.stairFoot, c = { x: at.x, z: at.z };
+        for (const [al, ow] of [[-4.4, -2.2], [4.4, -2.2], [-4.4, 0.7], [4.4, 0.7], [-11, -2.2], [11, -2.2], [-11, 0.2], [11, 0.2]]) pts.push([c.x + ax.x * al + out.x * ow, c.z + ax.z * al + out.z * ow]);
+        for (const [al, ow] of [[-2.3, 0], [2.3, 0], [-2.3, 3.4], [2.3, 3.4]]) pts.push([foot0[0] + ax.x * al + out.x * ow, foot0[2] + ax.z * al + out.z * ow]);
+        const R = { x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), z0: Math.min(...pts.map((p) => p[1])), z1: Math.max(...pts.map((p) => p[1])) };
+        if (N) { N.treeHide = [...(N.treeHide || []), R]; N.treeHideV = (N.treeHideV || 0) + 1; }
+        const undo = new THREE.Object3D(); undo.removeFromParent = () => { if (N?.treeHide) { N.treeHide = N.treeHide.filter((x) => x !== R); N.treeHideV = (N.treeHideV || 0) + 1; } return undo; };
+        M.props.push(undo); }
+      M.front = { key, pl, out, ax };
+      console.info('[storyrun] frontage', key, Math.round(at.x), Math.round(at.z), 'out', out.x.toFixed(2), out.z.toFixed(2), best ? 'road' : 'no road');
+    }
+    if (o.buildOnly) return;
+    // the people at it: whoever answers the door at the foot of the stairs, the hero facing them, the rest by the kerb
+    const { pl, out, ax } = M.front, foot = pl.stairFoot, h = pl.heading;
+    const who = cast.get(castName(spec.at));
+    const inDoor = !!(spec.door && pl.threshold && pl.openDoor);
+    if (inDoor) {
+      pl.openDoor(spec.door);
+      if (who?.at) { who.at(pl.threshold[0], pl.threshold[2], h); who.root.position.y = pl.threshold[1]; }
+      if (who?.root) {
+        // (her own clip's idle, not the folded arms she waits in: one hand is on the door)
+        who.fidget = null; try { who.play?.('idle'); } catch {}
+        if (spec.barefoot) who.root.traverse((o) => { if (o.isMesh && /^(sneakers|shoes|boots|work-boots|heels|flats|slides)/.test(o.material?.name || '')) o.visible = false; });
+        if (spec.hair && !who.pencil) { const pc = wardrobe.thing(spec.hair); if (pc) who.pencil = wardrobe.onHead(who, pc, [0.03, 0.085, -0.095], [0.95, 0.2, 1.05]); }
+        const jamb = new THREE.Vector3(...pl.jamb), pole = new THREE.Vector3();
+        // (the hand flat on the jamb at shoulder height, the elbow out and down; the feet not planted (she stands on the
+        // threshold, over the street's ground))
+        who.noPlant = true;
+        who.post = who.frontPost = () => { const B = who.bones; if (!B?.upperarm01_L) return; B.upperarm01_L.getWorldPosition(pole); pole.y -= 0.35; pole.x += Math.cos(h) * 0.35; pole.z -= Math.sin(h) * 0.35;
+          // (round 3, the critics' 12, the cause: the jamb's mark is the frame's street face, and she stands 20-30 cm back
+          // in the doorway: her hand sent to it came out in front of her own chest, palm to the street, fingers splayed:
+          // the "claw at her chest" of loop 2 (frontPost itself ran every frame). Now the hand goes to the jamb at her
+          // shoulder's own depth, at least 30 cm out to her left, the palm flat on it (the back of the hand to her middle),
+          // the fingers up)
+          try { const fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), lf = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), sh = B.upperarm01_L.getWorldPosition(new THREE.Vector3());
+            const t = jamb.clone(), d = t.clone().sub(sh); t.addScaledVector(fw, -d.dot(fw) + 0.06); const lat = d.dot(lf); if (lat < 0.3) t.addScaledVector(lf, 0.3 - lat);
+            t.y = Math.min(t.y, sh.y + 0.02);
+            const pl = sh.clone().addScaledVector(lf, 0.3).addScaledVector(fw, -0.25); pl.y -= 0.35;
+            armTo(B, 'L', t, pl, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); wardrobe.orientHand(B, 'L', new THREE.Vector3(0, 1, 0).addScaledVector(fw, 0.15).normalize(), lf.clone().negate(), 0.9); wardrobe.grip?.(B, 'L', 0.12, { thumb: 0.2, index: 0.1 }); } catch {}
+          // (the other hand on her hip: the heel of the hand at the waist's side, the fingers forward and down, the elbow
+          // out to the side and a little back)
+          if (spec.hip && B.pelvis) try { const sd = spec.hip, sx = sd === 'R' ? 1 : -1, rt = new THREE.Vector3(-Math.cos(h) * sx, 0, Math.sin(h) * sx), fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
+            const hp = B.pelvis.getWorldPosition(new THREE.Vector3()).addScaledVector(rt, 0.165).addScaledVector(fw, 0.015); hp.y += 0.09;
+            const el = hp.clone().addScaledVector(rt, 0.4).addScaledVector(fw, -0.18); el.y += 0.12;
+            armTo(B, sd, hp, el, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); wardrobe.orientHand(B, sd, new THREE.Vector3(0, -1, 0).addScaledVector(fw, 0.6).normalize(), rt.clone(), 0.8); } catch {} };
+      }
+      M.front.doorstep = pl.doorstep;
+    } else if (who?.at) who.at(foot[0], foot[2], h);
+    const jOut = inDoor ? 1.05 : 1.9, jx = foot[0] + out.x * jOut - ax.x * 0.35, jz = foot[2] + out.z * jOut - ax.z * 0.35;
+    putAt(W, { dan: [jx, jz, h + Math.PI] });
+    let k = 0;
+    for (const nm of M?.npcs || []) {
+      const f = cast.get(nm); if (!f || f === who || !f.root?.visible) continue;
+      const x = foot[0] + out.x * (1.5 + k * 0.4) - ax.x * (2.1 + k * 1.1), z = foot[2] + out.z * (1.5 + k * 0.4) - ax.z * (2.1 + k * 1.1);
+      f.at(x, z, Math.atan2(foot[0] - x, foot[2] - z)); k++;
+    }
+    app.cameraSystem.resetForTeleport?.();
+  }
+  // (s2q1, places) Hotel Week's own street places (lots-hw.js), each built in a frame on the city's street: its origin at
+  // the kerb, local x along the street, local z away from the road (a turn of the frame, never a mirror). Mission 03:
+  //   - 'cold-storage': the cold-storage building on the water side of Terry A. Francois Blvd at the dock's place, its
+  //     end wall and side door facing the stake-out's car, the dock along the boulevard; built as the mission starts
+  //   - 'hyde-st': the envelope stop's stoop, bins and kerb furniture where the car pulls over, and the people standing
+  //     about there in twos and threes (the city's own people, PersonCrowd, idle), the walkers kept off that pavement
+  //   - 'station': the station's back lot, built when the line-up begins, where Jake gets out (his side of the street):
+  //     the fence and gate, the lot, the station's back wall and door, the bins, the patrol cruiser with the bag on its
+  //     hood; Jake, Doug, Teo and Boyd stood on its marks (M.front: a lens may name its marks, as a house front's)
+  // The city's building parts and street trees standing in a place's footprint are put away while it stands, and every
+  // thing put back with the mission's props
+  //   - 'clift-kerb' (s2q2): M03's coffee on the Clift's kerb on Geary (its place named 'Geary St at Taylor St', hw-world.mts
+  //     CLIFT_KERB): the kerbstone and gutter, the valet's stand and sign, two box planters, people walking past both sides of
+  //     Geary, the kerb's parked cars; the city's parking meters along it put away (lots-hw.js buildCliftKerb)
+  const LOTS = { 'cold-storage': { ref: '@cold-storage-dock', street: /TERRY/i, seed: 4201 }, 'hyde-st': { ref: '@hyde-st', seed: 4301 }, station: { ref: '@station', seed: 4101 },
+    'clift-kerb': { named: 'Geary St at Taylor St', street: /GEARY/i, seed: 4401 },
+    // (hwsr places-2: Act II's lots: Price's glass house on Broadway (M08) and the lot under the bridge at Fort Point (M10))
+    'glass-house': { ref: '@glass-house', street: /BROADWAY/i, seed: 4501 }, 'bridge-lot': { ref: '@bridge-lot', seed: 4601, fixed: true },
+    // (hwsr places-2, S4-P8: Night Five's bus stop on Geary, the mission's start)
+    'night-stop': { ref: '@night-stop', street: /GEARY/i, seed: 4701, start: true },
+    // (hwsr places-2, S4-P5: the clinic's front on Post St, Mission 09's give blood)
+    'post-clinic': { ref: '@post-clinic', street: /POST/i, seed: 4801 },
+    // (hwsr places-2, s3 03: Bay Mercy's entrance where the Waymo stops, Pine & Franklin)
+    hospital: { ref: '@hospital', seed: 4901, front: 'hospital' },
+    // (hwsr places-3, Act III: Auntie's Auto Body under I-280 at 16th (M11, M12's start), lots-hw.js buildBodyShop; and the
+    // water's edge by the cold storage (M13's finale), lots-hw.js buildPierEnd, found from the lot's side door at run time)
+    'body-shop': { ref: '@body-shop', street: /16TH/i, seed: 4402 }, 'water-edge': { ref: '@water-edge', seed: 4901 },
+    // (and M14's corner grocery at Valencia & 15th, lots-hw.js buildCornerGrocery, on the kerb at the place)
+    'corner-grocery': { ref: '@corner-grocery', street: /VALENCIA/i, seed: 4601 },
+    // (M12's stand-off at City Hall at night: lots-hw.js buildCityHallNight on the Polk St pavement before the steps, M12 only)
+    'city-hall': { ref: '@city-hall', street: /POLK/i, seed: 4501, only: 'M12' } };
+  // (the street at a point: its nearest edge (by name when given), the point's side of it and the kerb's frame there)
+  function streetFrame(x, z, streetRe = null, side0 = 0) {
+    const net = app.trafficSystem?.network; let best = null;
+    for (const ed of net?.edges || []) { if (!ed.len || (streetRe && !streetRe.test(ed.name || ''))) continue; const qx = x - ed.sx, qz = z - ed.sz, al = qx * ed.dx + qz * ed.dz; if (al < -8 || al > ed.len + 8) continue; const lat = qx * ed.rx + qz * ed.rz; if (!best || Math.abs(lat) < Math.abs(best.lat)) best = { ed, lat, al }; }
+    if (!best) return null;
+    // (a point on the lane itself (a place is laid on its lane): the kerb on the lane's right, where a car pulls over)
+    const { ed } = best, side = side0 || (Math.abs(best.lat) < 0.5 ? 1 : Math.sign(best.lat)), n = { x: ed.rx * side, z: ed.rz * side }, half = ed.half || 6;
+    // (the kerb: a little past the road's half width, where the city's sidewalk map starts, if it says)
+    let kerb = half + 0.2; try { for (let k = half - 1; k <= half + 4; k += 0.1) { if (net.onSidewalk?.(ed.sx + ed.dx * best.al + n.x * k, ed.sz + ed.dz * best.al + n.z * k)) { kerb = k; break; } } } catch {}
+    const O = { x: ed.sx + ed.dx * best.al + n.x * kerb, z: ed.sz + ed.dz * best.al + n.z * kerb };
+    const h = Math.atan2(n.x, n.z), xdir = { x: Math.cos(h), z: -Math.sin(h) };
+    return { ed, al: best.al, lat: best.lat, side, n, half, kerb, O, h, xdir, road: 2 * kerb };
+  }
+  const lotW = (F, lx, lz) => ({ x: F.O.x + F.xdir.x * lx + F.n.x * lz, z: F.O.z + F.xdir.z * lx + F.n.z * lz });
+  // (the city's building parts and street trees in a local rect of a frame, put away until the mission ends)
+  function clearFootprint(F, x0, x1, z0, z1, key) {
+    const inside = (wx, wz) => { const qx = wx - F.O.x, qz = wz - F.O.z, lx = qx * F.xdir.x + qz * F.xdir.z, lz = qx * F.n.x + qz * F.n.z; return lx > x0 && lx < x1 && lz > z0 && lz < z1; };
+    const hidden = [], zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), cb = app.scene.children.find((o) => o.name === 'ManhattanCityBlocks');
+    const sweep = () => { const ch = new Set(); cb?.traverse((o) => { if (!o.isInstancedMesh || !o.geometry?.attributes?.boxBase) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; p.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (!inside(p.x, p.z)) continue; hidden.push({ o, i, m: m4.clone() }); o.setMatrixAt(i, zero); ch.add(o); } }); for (const o of ch) o.instanceMatrix.needsUpdate = true; };
+    sweep();
+    const N = window.NYC, pts = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([a, b]) => lotW(F, a, b)), R = { x0: Math.min(...pts.map((q) => q.x)), x1: Math.max(...pts.map((q) => q.x)), z0: Math.min(...pts.map((q) => q.z)), z1: Math.max(...pts.map((q) => q.z)) };
+    if (N) { N.treeHide = [...(N.treeHide || []), R]; N.treeHideV = (N.treeHideV || 0) + 1; }
+    // (the city writes its instances again as the lens moves: swept again every second while it stands)
+    const tk = setInterval(() => { try { sweep(); } catch {} }, 1000);
+    const undo = new THREE.Object3D(); undo.name = 'hw-lot-undo-' + key;
+    undo.removeFromParent = () => { clearInterval(tk); const ch = new Set(); for (const x of hidden) { x.o.setMatrixAt(x.i, x.m); ch.add(x.o); } for (const o of ch) o.instanceMatrix.needsUpdate = true; hidden.length = 0; if (N?.treeHide) { N.treeHide = N.treeHide.filter((x) => x !== R); N.treeHideV = (N.treeHideV || 0) + 1; } return undo; };
+    (M.props ||= []).push(undo);
+  }
+  function placeLot(B, F, key, mid = 8) {
+    // (the frame's floor at the ground a little in from the kerb (the city's paving stands a kerb's height over the road),
+    // and each of its ground pieces laid on the city's own ground under it: userData.drape, its lift)
+    const q = lotW(F, 0, mid), gy = cm.getGroundHeight(q.x, q.z, 'person') || cm.getGroundHeight(F.O.x, F.O.z, 'person') || 0;
+    B.group.position.set(F.O.x, gy, F.O.z); B.group.rotation.y = F.h; B.group.name = 'hw-lot-' + key; app.scene.add(B.group); (M.props ||= []).push(B.group);
+    B.group.updateMatrixWorld(true);
+    B.group.traverse((o) => { if (!o.isMesh || o.userData.drape == null) return; const pa = o.geometry.attributes.position, v = new THREE.Vector3(), inv = o.matrixWorld.clone().invert();
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); const gyy = cm.getGroundHeight(v.x, v.z, 'person'); if (!Number.isFinite(gyy)) continue; v.y = gyy + o.userData.drape; v.applyMatrix4(inv); pa.setY(i, v.y); }
+      pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); });
+    try { app.warm?.(B.group, { hold: false }); } catch {}
+    return gy;
+  }
+  async function stageLots(def) {
+    const js = JSON.stringify(def.steps || []);
+    // (the Clift's kerb first: M03 opens on it)
+    for (const [key, spec] of Object.entries(LOTS).sort((a, b) => (b[0] === 'clift-kerb') - (a[0] === 'clift-kerb'))) {
+      let P = null;
+      if (spec.named) { const m = js.match(new RegExp(`"at":\\[(-?[\\d.]+),(-?[\\d.]+)[^\\]]*\\][^{}]*"name":"${spec.named}"`)); if (!m) continue; P = { x: +m[1], z: +m[2] }; }
+      else { if (!js.includes(`"@${key}"`) && !(spec.start && def.start?.['@'] === key)) continue; try { P = placeOf(spec.ref); } catch {} }
+      if (!P) continue;
+      if (spec.only && def.id !== spec.only) continue;
+      const L = await importRetry(() => import('./lots-hw.js'));
+      const night = (() => { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') return false; hr = ((hr % 24) + 24) % 24; return hr >= 19.5 || hr < 6.5; })();
+      if (key === 'cold-storage') {
+        const F = streetFrame(P.x, P.z, spec.street); if (!F) continue;
+        // (the far pavement: from the road's other kerb to the first building across)
+        let across = 0; { const m = { x: -F.n.x, z: -F.n.z }; for (let k = F.kerb + 0.5; k <= F.kerb + 16; k += 0.25) { const q = { x: F.O.x + m.x * (k + F.kerb), z: F.O.z + m.z * (k + F.kerb) }; if (reach.inside(q.x, q.z)) { across = k - 0.2; break; } } }
+        const B = L.buildColdStorage({ night, seed: spec.seed, across, road: F.road, backGate: js.includes('"@water-edge"'), m13: def.id === 'M13' });
+        try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+        clearFootprint(F, -70, 22, 0.5, 34, key); const gy = placeLot(B, F, key);
+        // (the stake-out watches the side door: once Jake is out of the car by it (the ride over, the lines before the horn),
+        // he turns to face the door and the chase lens swings round behind him on its own; once. A reset of the lens there
+        // had started it overhead, looking down on the car, for the horn's first second)
+        { const dm = B.marks.door, door = lotW(F, dm[0], dm[2]); let done = false;
+          const tk = setInterval(() => { try { if (done || inCar() || M?.def?.steps?.[M.i]?.type === 'ridealong') return; const P = W.person, e = P?.position; if (!e || Math.hypot(door.x - e.x, door.z - e.z) > 80) return;
+            done = true; clearInterval(tk); const h = Math.atan2(door.x - e.x, door.z - e.z); P.heading = h; if (P.mesh) P.mesh.rotation.y = h; } catch {} }, 200);
+          const undo = new THREE.Object3D(); undo.removeFromParent = () => { clearInterval(tk); return undo; }; M.props.push(undo); void gy; }
+        // (hws2q2 cinema, 06: the stake-out's mark. The horn favour's `watch` ('@cold-side-door') had resolved to an open
+        // lot (the building stands in the lot's own frame, not in the city's collision), so the held view turned to the
+        // nearest city wall: the tan block ACROSS the boulevard and its red front door (s2r1-06). The side door is the
+        // lot's own mark now, with where the cruiser waits for it: at the far kerb, nose to the end wall 26 m along the
+        // boulevard, the door ahead across the road on the driver's side, seen through the yard's chain-link at a third off
+        // square (the door opens into the fenced yard: from the road it is seen through the fence or edge-on) (hotelweek.js
+        // honk parks it there and holds a long lens on it))
+        { const dm = B.marks.door, dc = lotW(F, dm[0] + 0.1, dm[2]), pk = lotW(F, 2.0, -F.road + 1.05);
+          (M.watchMarks ||= {})['@cold-side-door'] = { x: dc.x, y: gy + 0.18 + 1.05, z: dc.z, w: 0.95, h: 2.1, along: { x: F.n.x, z: F.n.z }, face: { x: F.xdir.x, z: F.xdir.z }, gy,
+            park: { x: pk.x, z: pk.z, h: Math.atan2(-F.xdir.x, -F.xdir.z) }, name: 'the cold-storage side door' }; }
+        // (hwsr places-3: the story's own '@cold-side-door' (an offset off the dock's place, 14 right 6 forward) landed across
+        // the boulevard by a tan block (s2r1-06). Put on the lot's own door mark: 1.8 m out on the apron, facing the red door;
+        // M13's walks and door2/dock2 stand there. M03's horn keeps its watch mark above)
+        M.coldLot = { F, B, gy }; if (def.id === 'M13') { exportLot('cold-storage', F, B, gy); try { W.hwColdDoor = B.openDoor; } catch {} }
+        if (js.includes('"@cold-side-door"') && places.aliases) { const dm = B.marks.door, q = lotW(F, dm[0] + 1.8, dm[2]);
+          places.aliases['cold-side-door'] = { at: [q.x, q.z, Math.atan2(-F.xdir.x, -F.xdir.z) * 180 / PI], name: places.aliases['cold-side-door']?.name || 'the side door with no handle on the outside' }; }
+        console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'across', across.toFixed(1));
+      } else if (key === 'body-shop') {
+        try { await stageBodyShop(L, P, spec, night); } catch (err) { console.warn('[storyrun] lot body-shop', err); }
+      } else if (key === 'corner-grocery') {
+        try { const F = streetFrame(P.x, P.z, spec.street) || streetFrame(P.x, P.z); if (F) {
+          let walk = 3.4; for (let k = 0.5; k <= 8; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+          const B = L.buildCornerGrocery({ night, seed: spec.seed, walk }); try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+          const gy = placeLot(B, F, key, walk / 2); const mk = exportLot(key, F, B, gy);
+          // (the search at the stand: the place on the pavement in front of the produce, facing it (it had been the junction's lane))
+          if (places.aliases?.['corner-grocery']) places.aliases['corner-grocery'] = { at: [mk.crate[0], mk.crate[2], F.h * 180 / PI], name: places.aliases['corner-grocery'].name };
+          console.info('[storyrun] lot corner-grocery', Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1)); } } catch (err) { console.warn('[storyrun] lot corner-grocery', err); }
+      } else if (key === 'city-hall') {
+        // (the story's @city-hall (-1440, 1037) is ordinary blocks: for M12 the place is put on the Polk St pavement before
+        // the steps (the city's own City Hall arrival, civiccenter), and put back when the mission ends (M05 keeps its own))
+        try { const C0 = (() => { try { return placeOf('@civiccenter'); } catch { return null; } })() || P, F = streetFrame(C0.x, C0.z, spec.street) || streetFrame(C0.x, C0.z); if (F) {
+          let walk = 4.0; for (let k = 0.5; k <= 12; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+          const B = L.buildCityHallNight({ night: true, seed: spec.seed, walk }); try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+          const gy = placeLot(B, F, key, 2); const mk = exportLot(key, F, B, gy, { danaCar: F.h + PI / 2, ruizCar: F.h + PI / 2, truck: F.h + PI / 2 });
+          const was = places.aliases['city-hall']; places.aliases['city-hall'] = { at: [mk.jakeMark[0], mk.jakeMark[2], (F.h + PI) * 180 / PI], name: was?.name || 'City Hall on Polk St' };
+          const undo = new THREE.Object3D(); undo.removeFromParent = () => { if (was) places.aliases['city-hall'] = was; else delete places.aliases['city-hall']; return undo; }; M.props.push(undo);
+          console.info('[storyrun] lot city-hall', Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1)); } } catch (err) { console.warn('[storyrun] lot city-hall', err); }
+      } else if (key === 'water-edge') {
+        try { await stageWaterEdge(L, P, spec, night); } catch (err) { console.warn('[storyrun] lot water-edge', err); }
+      } else if (key === 'station') {
+        const F = streetFrame(P.x, P.z); if (F) await buildStation(L, F, spec, night);
+      } else if (key === 'clift-kerb') {
+        const F = streetFrame(P.x, P.z, spec.street); if (!F) continue;
+        let walk = 3.0; for (let k = 0.5; k <= 8; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+        // (hwsr places-2, s3 15: the hotel's door along this kerb (@halcyon-door), for the entrance's dressing on the face)
+        let doorX = null; try { const D = placeOf('@halcyon-door'); const lx = (D.x - F.O.x) * F.xdir.x + (D.z - F.O.z) * F.xdir.z; if (Math.abs(lx) < 30 && def.id !== 'M03') doorX = lx; } catch {} // (Act I's M03 kerb left as shot)
+        const B = L.buildCliftKerb({ night, seed: spec.seed, walk, doorX });
+        try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+        const gy = placeLot(B, F, key, walk / 2);
+        // (M03 opens on this kerb: compiled before the scene's first frame, or it popped in seconds into the coffee)
+        try { await Promise.race([app.warm?.(B.group, { hold: true }), new Promise((r) => setTimeout(r, 4000))]); } catch {}
+        // (the city's parking meters along this stretch put away while it stands: a grey box on a pole by the cruiser in 02)
+        hideDetails(F, -14, 8, -1.2, walk + 0.5, /^ParkingMeter/, key);
+        // (the walkers: the two on the hotel's side, and two on the far pavement across Geary)
+        const far = -(F.road + 1.6);
+        walkPeople([...B.walkers, [-26, far, 8, far, 1.3], [14, far - 0.8, -18, far - 0.8, 1.1]], F, gy, key);
+        // (the kerb's parked cars past the hotel's loading zone, the city's own models, noses with the traffic)
+        try { const SK = await importRetry(() => import('./streetkit.js')), ql = lotW(F, 0, -1.25), yr0 = cm.getGroundHeight(ql.x, ql.z, 'car'), yr = (Number.isFinite(yr0) ? yr0 : gy) - gy;
+          const flip = F.xdir.x * F.ed.dx + F.xdir.z * F.ed.dz < 0;
+          SK.parkedFleet(B.group, SK.kerbCars({ x0: -34, x1: 34, z: -1.2, y: yr, flip, seed: spec.seed + 9, fill: 0.8, skip: [[-16, 9]] })).catch(() => {}); } catch (err) { console.warn('[storyrun] kerb cars', err); }
+        console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1));
+      } else if (key === 'post-clinic' || key === 'hospital') {
+        let F = streetFrame(P.x, P.z, spec.street); if (!F) continue;
+        let walk = null; for (let k = 0.5; k <= 10; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.1; break; } }
+        if (walk == null) { const F2 = streetFrame(P.x, P.z, spec.street, -F.side); if (F2) { F = F2; for (let k = 0.5; k <= 10; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.1; break; } } } }
+        const B = key === 'hospital' ? L.buildHospitalEntrance({ night, seed: spec.seed, walk: walk ?? 4.0 }) : L.buildClinicFront({ night, seed: spec.seed, walk: walk ?? 4.0 });
+        try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+        const gy = placeLot(B, F, key, (walk ?? 4) / 2); hideDetails(F, -7, 7, -1.2, (walk ?? 4) + 0.5, /^ParkingMeter/, key);
+        const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; } (W.hwLots ||= {})[key] = { ...mk, heading: F.h, along: Math.atan2(F.xdir.x, F.xdir.z) };
+        console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'walk', String(walk));
+      } else if (key === 'night-stop') {
+        const F = streetFrame(P.x, P.z, spec.street); if (!F) continue;
+        let walk = 4.0; for (let k = 0.5; k <= 9; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+        const B = L.buildNightStop({ night: true, seed: spec.seed, walk });
+        try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+        const gy = placeLot(B, F, key, walk / 2); hideDetails(F, -4, 4, -1.2, walk + 0.5, /^ParkingMeter/, key);
+        const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; } (W.hwLots ||= {})[key] = { ...mk, heading: F.h, along: Math.atan2(F.xdir.x, F.xdir.z) };
+        console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1));
+      } else if (key === 'glass-house' || key === 'bridge-lot') {
+        await stageActIILot(L, key, spec, P, night);
+      } else if (key === 'hyde-st') {
+        const F = streetFrame(P.x, P.z, null, 0); if (!F) continue;
+        // (the pavement's width: to the first building from the kerb)
+        let walk = 4.2; for (let k = 0.5; k <= 10; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+        const B = L.buildHydeStop({ night, seed: spec.seed, walk });
+        try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+        const gy = placeLot(B, F, key, walk / 2);
+        idlePeople(B.people, F, gy, key);
+        // (the kerb's parked cars both ways from where Doug pulls over, the city's own everyday models, noses with the traffic)
+        try { const SK = await importRetry(() => import('./streetkit.js')), ql = lotW(F, 0, -1.25), yr0 = cm.getGroundHeight(ql.x, ql.z, 'car'), yr = (Number.isFinite(yr0) ? yr0 : gy) - gy;
+          const flip = F.xdir.x * F.ed.dx + F.xdir.z * F.ed.dz < 0;
+          SK.parkedFleet(B.group, SK.kerbCars({ x0: -30, x1: 30, z: -1.2, y: yr, flip, seed: spec.seed + 9, fill: 0.85, skip: [[-6, 6]] })).catch(() => {}); } catch (err) { console.warn('[storyrun] lot cars', err); }
+        // (the walkers kept off this pavement while he is near it: hold rects along it, kerb to wall, 50 m)
+        const TS = app.trafficSystem, rects = []; for (let a = -26; a < 26; a += 4) { const q = [[a, 0.6], [a + 4, 0.6], [a, walk], [a + 4, walk]].map(([u, v]) => lotW(F, u, v)); rects.push({ minX: Math.min(...q.map((o) => o.x)), maxX: Math.max(...q.map((o) => o.x)), minZ: Math.min(...q.map((o) => o.z)), maxZ: Math.max(...q.map((o) => o.z)) }); }
+        const tk = setInterval(() => { try { if (!TS?.hold) return; const e = cm.getActiveEntity(), near = Math.hypot(e.position.x - F.O.x, e.position.z - F.O.z) < 70, cur = TS.__rects || [], has = cur.includes(rects[0]);
+          if (near && !has) TS.hold([...cur, ...rects]); else if (!near && has) TS.hold(cur.filter((r) => !rects.includes(r))); } catch {} }, 500);
+        const undo = new THREE.Object3D(); undo.removeFromParent = () => { clearInterval(tk); try { const cur = TS.__rects || []; if (cur.includes(rects[0])) TS.hold(cur.filter((r) => !rects.includes(r))); } catch {} return undo; }; M.props.push(undo);
+        console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1));
+      }
+    }
+    // (hwsr places-3: City Hall's dome floodlit gold on a night mission (landmarks.js cityHallDome), off again after it)
+    try { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') { const m = String(def.time || '').match(/(\d{1,2}):(\d{2})\s*$/); if (m) hr = +m[1] + m[2] / 60; }
+      const D = window.NYC?.cityHallDome; if (D && typeof hr === 'number' && (((hr % 24) + 24) % 24 >= 20.6 || ((hr % 24) + 24) % 24 < 5.8)) { D.lit(true); const undo = new THREE.Object3D(); undo.removeFromParent = () => { try { D.lit(false); } catch {} return undo; }; (M.props ||= []).push(undo); } } catch {}
+    // (the station's cruiser fetched now, for the line-up's lot)
+    if (js.includes('"@station"')) try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); HC.preloadHotelCars(['patrol-cruiser']).catch(() => {}); } catch {}
+  }
+  // (hwsr places-2: Act II's lots, built where the mission goes, their marks in the world for the cinema crews:
+  // W.hwLots[key] = { <mark>: [x, y, z], heading (the frame's +z, away from the street or the water), along (its +x),
+  // taxiHeading (glass house: the Waymo at the kerb facing downhill), tray (glass house: tray.fall()) })
+  //   - 'glass-house' (S4-P1): on Broadway's uphill (north) side at the place, the city's building on the plot put away
+  //   - 'bridge-lot' (S4-P2): no street there (the region's ground, 3.8 km past the last road): a fixed frame at the place,
+  //     its +z turned away from the Golden Gate's south tower (window.NYC.GEO), so the tower stands over the seawall
+  async function stageActIILot(L, key, spec, P, night) {
+    const gh = (q, d = 0) => { const y = cm.getGroundHeight(q.x, q.z, 'person'); return Number.isFinite(y) ? y : d; };
+    let F = null, B = null, gy = 0;
+    if (key === 'glass-house') {
+      F = streetFrame(P.x, P.z, spec.street); if (!F) return;
+      // (the uphill side: north, -z in the city's frame)
+      if (F.n.z > 0) F = streetFrame(P.x, P.z, spec.street, -F.side) || F;
+      const g0 = gh(lotW(F, 0, 8)), rise = gh(lotW(F, 0, 19.5), g0) - g0;
+      B = L.buildGlassHouseFront({ night: true, seed: spec.seed, rise });
+      try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      clearFootprint(F, -15, 19, 0.5, 36, key); gy = placeLot(B, F, key);
+      // (the guests' cars on the pad, the city's own models, each on the ground under it)
+      try { const SK = await importRetry(() => import('./streetkit.js')); for (const pk of B.parked || []) SK.parkedCar(B.group, { ...pk, y: gh(lotW(F, pk.x, pk.z), gy) - gy })?.catch?.(() => {}); } catch {}
+    } else {
+      let dir = { x: 0, z: -1 };
+      try { const T = window.NYC?.GEO?.bridges?.goldenGate?.towers || []; const tS = T.slice().sort((p, q) => q.c[1] - p.c[1])[0]; if (tS) { const dx = tS.c[0] - P.x, dz = tS.c[1] - P.z, n = Math.hypot(dx, dz) || 1; dir = { x: dx / n, z: dz / n }; } } catch {}
+      const n = { x: -dir.x, z: -dir.z }, h = Math.atan2(n.x, n.z), xdir = { x: Math.cos(h), z: -Math.sin(h) };
+      F = { O: { x: P.x, z: P.z }, n, h, xdir, fixed: true };
+      B = L.buildBridgeLot({ seed: spec.seed, night: true });
+      try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      // (the lot's floor at the highest of the region's ground under it, so no DEM pokes through the asphalt; its verge's
+      // skirt (lots-hw.js) runs down to the ground where it falls away)
+      gy = -Infinity; for (let a = -22; a <= 22; a += 4) for (let b = -15; b <= 17; b += 4) { const y = cm.getGroundHeight(F.O.x + F.xdir.x * a + F.n.x * b, F.O.z + F.xdir.z * a + F.n.z * b, 'person'); if (Number.isFinite(y) && y > gy) gy = y; }
+      if (!Number.isFinite(gy)) gy = gh(F.O, 0);
+      B.group.position.set(F.O.x, gy, F.O.z); B.group.rotation.y = F.h; B.group.name = 'hw-lot-' + key; app.scene.add(B.group); (M.props ||= []).push(B.group);
+      // (the region's ground under the lot flattened to the lot's: its asphalt, verge and path laid flat at the frame's floor;
+      // only the pieces past the seawall (none) would follow the DEM)
+      B.group.updateMatrixWorld(true); try { app.warm?.(B.group, { hold: false }); } catch {}
+    }
+    const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; }
+    const out = { ...mk, heading: F.h, along: Math.atan2(F.xdir.x, F.xdir.z), key };
+    if (key === 'glass-house') {
+      out.tray = B.tray;
+      const a = gh(lotW(F, -20, -2), gy), b = gh(lotW(F, 20, -2), gy); out.taxiHeading = b <= a ? Math.atan2(F.xdir.x, F.xdir.z) : Math.atan2(-F.xdir.x, -F.xdir.z);
+    }
+    (W.hwLots ||= {})[key] = out;
+    const undo = new THREE.Object3D(); undo.removeFromParent = () => { if (W.hwLots) delete W.hwLots[key]; return undo; }; M.props.push(undo);
+    console.info('[storyrun] lot', key, Math.round(F.O.x), Math.round(F.O.z), 'h', F.h.toFixed(2));
+  }
+  // (hwsr places-3: a built lot's marks in the world, [x, y, z] (and h for a car: radians, the way its nose points), for the
+  // cinema's staging and lenses: W.hwLots[key].marks)
+  function exportLot(key, F, B, gy, heads = {}) {
+    const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; if (heads[k] != null) mk[k].push(heads[k]); }
+    (M.lots ||= {})[key] = { F, B, gy, marks: mk }; try { (W.hwLots ||= {})[key] = { origin: [F.O.x, gy, F.O.z], h: F.h, marks: mk }; } catch {}
+    return mk;
+  }
+  // Auntie's Auto Body: on 16th St's kerb at the place, its front set back behind the apron; the city's building parts in
+  // the lot's footprint put away. The cinema's marks exported (thugCar nose out to the street, coupeDoor along the kerb)
+  async function stageBodyShop(L, P, spec, night) {
+    const F = streetFrame(P.x, P.z, spec.street) || streetFrame(P.x, P.z); if (!F) return;
+    let walk = 3.0; for (let k = 0.5; k <= 8; k += 0.2) { const q = lotW(F, 0, k); if (reach.inside(q.x, q.z)) { walk = k - 0.15; break; } }
+    const B = L.buildBodyShop({ night, seed: spec.seed, walk, deck: !!W.hwBodyShopDeck });
+    try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+    clearFootprint(F, -14, 22, 0.5, 21, 'body-shop'); const gy = placeLot(B, F, 'body-shop', 4);
+    exportLot('body-shop', F, B, gy, { thugCar: F.h + PI, ruizStop: Math.atan2(F.xdir.x, F.xdir.z), coupeDoor: Math.atan2(F.xdir.x, F.xdir.z) });
+    console.info('[storyrun] lot body-shop', Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1));
+  }
+  // the water's edge: from the cold storage's side door (M13), the nearest edge of the bay he can walk to in a straight line
+  // within 120 m, clear of the lot's own building and its yard's fences (neither is in the city's collision) and of the
+  // city's; there the pier end is built in a frame whose z runs out over the water, its deck on the land to the edge and
+  // a metre past it. '@water-edge' is put on its marks (it had been Pier 48, 675 m north: the 75 s timer could not be walked)
+  async function stageWaterEdge(L, P, spec, night) {
+    const C = M.coldLot; let best = null;
+    if (C) {
+      const { F: CF, B: CB } = C, dm = CB.marks.door, ox = dm[0] + 1.8, oz = dm[2];
+      const blockedLocal = (lx, lz, px, pz) => (lx < -23.6 && lx > -66.5 && lz > 4.2 && lz < 30.3) || (lx > -17.2 && lx < -2.8 && lz > 10.5 && lz < 13.5)
+        || ((pz < 24) !== (lz < 24) && lx > -24 && lx < 18 && !(lx > -22 && lx < -14))
+        || ((px < 18) !== (lx < 18) && lz > 0.7 && lz < 24) || ((pz < 0.7) !== (lz < 0.7) && lx > -23 && lx < 18);
+      for (let a = 0; a < 360; a += 6) {
+        const ca = Math.cos(a * PI / 180), sa = Math.sin(a * PI / 180); let px = ox, pz = oz, ok = true;
+        for (let d = 1.5; d <= 120 && ok; d += 1.5) {
+          const lx = ox + ca * d, lz = oz + sa * d; if (blockedLocal(lx, lz, px, pz)) { ok = false; break; }
+          const q = lotW(CF, lx, lz);
+          if (reach.water(q.x, q.z)) { const e = lotW(CF, px, pz); if (d > 3 && (!best || d < best.d)) best = { d, e, w: q }; ok = false; break; }
+          if (!reach.clear(q.x, q.z, 'person')) { ok = false; break; }
+          px = lx; pz = lz;
+        }
+      }
+    }
+    if (!best) { console.warn('[storyrun] water-edge: no edge within 120 m of the side door; the place as it is'); return; }
+    // (the frame: the origin a step in from the edge, z out over the water)
+    const nx = best.w.x - best.e.x, nz = best.w.z - best.e.z, nl = Math.hypot(nx, nz) || 1, n = { x: nx / nl, z: nz / nl }, h = Math.atan2(n.x, n.z);
+    const F = { O: { x: best.e.x, z: best.e.z }, n, h, xdir: { x: Math.cos(h), z: -Math.sin(h) }, road: 0 };
+    const B = L.buildPierEnd({ night, seed: spec.seed });
+    try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+    clearFootprint(F, -B.wid / 2 - 1, B.wid / 2 + 1, -B.len, 2, 'water-edge'); const gy = placeLot(B, F, 'water-edge', -3);
+    const mk = exportLot('water-edge', F, B, gy, { car: h + PI / 2 });
+    const j = mk.jake; places.aliases['water-edge'] = { at: [j[0], j[2], h * 180 / PI], name: places.aliases['water-edge']?.name || "the water's edge, the end of the pier" };
+    console.info('[storyrun] lot water-edge', Math.round(F.O.x), Math.round(F.O.z), 'from the side door', best.d.toFixed(1), 'm');
+  }
+  // (people standing about at a place: the city's own (PersonCrowd, PersonRig), each still on their spot, the weight
+  // shifting, a hand with a phone now and then; [x along, z out, heading] in the frame. Drawn till the mission ends)
+  function idlePeople(list, F, gy, key) {
+    const N = window.NYC; if (!N?.PersonCrowd || !N?.PersonRig || N.quality?.backend === 'webgl2' || !list?.length) return;
+    importRetry(() => import('./crowd-plan.js')).then(({ pose: handsOf, cheerer }) => {
+      let s0 = 4400; const rnd = () => ((s0 = (s0 * 1664525 + 1013904223) >>> 0) / 4294967296);
+      const C = new N.PersonCrowd(list.length, { farDistance: 30, name: 'HwIdle-' + key });
+      const G = new THREE.Group(); G.name = 'hw-idle-' + key; for (const m of C.meshes) G.add(m); app.scene.add(G); M.props.push(G);
+      const ppl = list.map(([lx, lz, lh], i) => { const female = rnd() < 0.5, q = lotW(F, lx, lz); return { x: q.x, z: q.z, h: F.h + lh, ...cheerer(rnd, i), style: i % 3 === 1 ? 'phone' : 'rest', rig: new N.PersonRig({ seed: 900 + i * 13.7, female, scale: female ? 0.9 + rnd() * 0.07 : 0.95 + rnd() * 0.08, girth: 0.86 + rnd() * 0.3, hair: female ? 0.5 + rnd() * 0.5 : rnd() * 0.35 }) }; });
+      // (the rig asks the ground as (owner, x, z): apocalypse/camps.js's)
+      const ground = (owner, x, z) => { const y = cm.getGroundHeight(x, z, 'person'); return Number.isFinite(y) ? y : gy; };
+      const phoneM = new THREE.MeshStandardMaterial({ color: '#101114', roughness: 0.3, emissive: '#5A7FA8', emissiveIntensity: 0.35 });
+      const phones = new THREE.InstancedMesh(new THREE.BoxGeometry(0.072, 0.145, 0.009), phoneM, list.length); phones.frustumCulled = false; G.add(phones);
+      const mx = new THREE.Matrix4(), qq = new THREE.Quaternion(), ee = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), hide = new THREE.Matrix4().makeScale(0, 0, 0), hp = new THREE.Vector3();
+      let last = performance.now(), t = 0;
+      const tick = (now) => {
+        if (!G.parent) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+        const cam = app.cameraSystem?.camera?.position; let np = 0;
+        C.begin();
+        for (const p of ppl) { const hh = p.h + Math.sin(t * 0.3 + p.ph) * 0.08; if (!p.placed) { p.placed = true; p.rig.reset?.(p.x, p.z, hh, ground, p); }
+          handsOf(p.style, p, t, p.hands, p.poles); p.rig.update(Math.max(1e-4, dt), p.x, p.z, hh, ground, p, 0, true); if (p.style !== 'rest' && p.rig.reach) p.rig.reach(p.hands, p.poles);
+          C.add(p.rig, cam ? Math.hypot(p.x - cam.x, p.z - cam.z) : 0);
+          if (p.style === 'phone' && p.rig.handAt) { hp.copy(p.rig.handAt[p.hand]); hp.y += 0.05; phones.setMatrixAt(np++, mx.compose(hp, qq.setFromEuler(ee.set(-0.5, p.rig.yaw ?? hh, 0)), one)); } }
+        for (let i = np; i < list.length; i++) phones.setMatrixAt(i, hide); phones.instanceMatrix.needsUpdate = true;
+        C.end(); requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }).catch((e) => console.warn('[storyrun] idle people', e));
+  }
+  // (s2q2: the city's street details (instanced: meters, posts) whose name matches, in a local rect of a frame, put away
+  // until the mission ends, as clearFootprint puts away the building parts)
+  function hideDetails(F, x0, x1, z0, z1, re, key) {
+    const SD = app.scene.getObjectByName('SFStreetDetails') || app.scene.getObjectByName(cityWorld?.sceneGroups?.streetDetails || ''); if (!SD) return;
+    const inside = (wx, wz) => { const qx = wx - F.O.x, qz = wz - F.O.z, lx = qx * F.xdir.x + qz * F.xdir.z, lz = qx * F.n.x + qz * F.n.z; return lx > x0 && lx < x1 && lz > z0 && lz < z1; };
+    const hidden = [], zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
+    const sweep = () => { const ch = new Set(); SD.traverse((o) => { if (!o.isInstancedMesh || !re.test(o.name || '')) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0 && m4.elements[10] === 0) continue; p.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (!inside(p.x, p.z)) continue; hidden.push({ o, i, m: m4.clone() }); o.setMatrixAt(i, zero); ch.add(o); } }); for (const o of ch) o.instanceMatrix.needsUpdate = true; };
+    sweep(); const tk = setInterval(() => { try { sweep(); } catch {} }, 1000);
+    const undo = new THREE.Object3D(); undo.name = 'hw-details-undo-' + key;
+    undo.removeFromParent = () => { clearInterval(tk); const ch = new Set(); for (const x of hidden) { x.o.setMatrixAt(x.i, x.m); ch.add(x.o); } for (const o of ch) o.instanceMatrix.needsUpdate = true; hidden.length = 0; return undo; };
+    (M.props ||= []).push(undo);
+  }
+  // (s2q2: people walking past at a place, the city's own (PersonCrowd, PersonRig): each up and down its own stretch of
+  // pavement [x0, z0, x1, z1, m/s] in the frame, turning at its ends, the rig's gait from its own motion. Drawn till the
+  // mission ends)
+  function walkPeople(list, F, gy, key) {
+    const N = window.NYC; if (!N?.PersonCrowd || !N?.PersonRig || N.quality?.backend === 'webgl2' || !list?.length) return;
+    let s0 = 4600; const rnd = () => ((s0 = (s0 * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const C = new N.PersonCrowd(list.length, { farDistance: 40, name: 'HwWalk-' + key });
+    const G = new THREE.Group(); G.name = 'hw-walk-' + key; for (const m of C.meshes) G.add(m); app.scene.add(G); M.props.push(G);
+    const ppl = list.map(([x0, z0, x1, z1, v], i) => { const female = rnd() < 0.5, a = lotW(F, x0, z0), b = lotW(F, x1, z1), L = Math.hypot(b.x - a.x, b.z - a.z);
+      return { a, b, L, v: v || 1.2, u: rnd() * L, dir: rnd() < 0.5 ? 1 : -1, rig: new N.PersonRig({ seed: 1200 + i * 17.3, female, scale: female ? 0.9 + rnd() * 0.07 : 0.95 + rnd() * 0.08, girth: 0.86 + rnd() * 0.3, hair: female ? 0.5 + rnd() * 0.5 : rnd() * 0.35 }) }; });
+    const ground = (owner, x, z) => { const y = cm.getGroundHeight(x, z, 'person'); return Number.isFinite(y) ? y : gy; };
+    let last = performance.now();
+    const tick = (now) => {
+      if (!G.parent) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const cam = app.cameraSystem?.camera?.position; C.begin();
+      for (const p of ppl) {
+        p.u += p.dir * p.v * dt; if (p.u > p.L) { p.u = p.L; p.dir = -1; } else if (p.u < 0) { p.u = 0; p.dir = 1; }
+        const k = p.u / (p.L || 1), x = p.a.x + (p.b.x - p.a.x) * k, z = p.a.z + (p.b.z - p.a.z) * k, h = Math.atan2((p.b.x - p.a.x) * p.dir, (p.b.z - p.a.z) * p.dir);
+        if (!p.placed) { p.placed = true; p.rig.reset?.(x, z, h, ground, p); }
+        p.rig.update(Math.max(1e-4, dt), x, z, h, ground, p, 0, true);
+        C.add(p.rig, cam ? Math.hypot(x - cam.x, z - cam.z) : 0);
+      }
+      C.end(); requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // the station's back lot, on the place's side of Golden Gate Ave (hw-world.mts puts the place at an open stretch of
+  // its kerb), the patrol cruiser on it and the bag on its hood; its marks kept for the line-up (stageLot)
+  async function buildStation(L, F, spec, night) {
+    let walk = 3.0; for (let k = 1.5; k <= 6; k += 0.25) { const q = lotW(F, 0, k); try { if (!app.trafficSystem.network.onSidewalk(q.x, q.z)) { walk = Math.max(2.4, k); break; } } catch { break; } }
+    const B = L.buildStationLot({ night, seed: spec.seed, walk });
+    try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+    clearFootprint(F, -16, 16, walk + 0.3, B.D + 15, 'station');
+    const gy = placeLot(B, F, 'station');
+    // (the patrol cruiser: the cast crew's, parked nose along the lot, the bag on its hood at the hood's height)
+    try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); await HC.preloadHotelCars(['patrol-cruiser']);
+      const car = HC.buildHotelCar(THREE, 'patrol-cruiser', { lod: 0 });
+      if (car) { car.group.position.set(B.car.x, 0, B.car.z); car.group.rotation.y = B.car.ry; B.group.add(car.group); B.group.updateMatrixWorld(true);
+        const rc = new THREE.Raycaster(B.group.localToWorld(new THREE.Vector3(B.marks.bag[0], 3, B.marks.bag[2])), new THREE.Vector3(0, -1, 0)); const hit = rc.intersectObject(car.group, true)[0];
+        B.bag.position.y = hit ? B.group.worldToLocal(hit.point.clone()).y - 0.01 : 1.0; } } catch (err) { console.warn('[storyrun] lot cruiser', err); }
+    // (the station's own cars parked nose to the wall on the lot's west half: the city's everyday models, dark paint)
+    try { const SK = await importRetry(() => import('./streetkit.js')); for (const [i, pk] of (B.parked || []).entries()) SK.parkedCar(B.group, { ...pk, id: ['sedan10', 'suv10', 'sedan80'][i % 3], paint: ['#3A3E44', '#22282E', '#5A5E62'][i % 3] })?.catch?.(() => {}); } catch {}
+    M.lot = { key: 'station', F, B, gy };
+    const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; }
+    // (its marks for a lens, as a house front's: { front: 'teo', out, along, up }; out is toward the street)
+    M.front = { key: 'station', pl: { ...mk, heading: F.h + Math.PI }, out: { x: -F.n.x, z: -F.n.z }, ax: { x: F.xdir.x, z: F.xdir.z } };
+    console.info('[storyrun] lot station', Math.round(F.O.x), Math.round(F.O.z), 'walk', walk.toFixed(1));
+  }
+  // the line-up on the lot's marks
+  async function stageLot(d) {
+    const key = String(d.place || '').replace(/^@/, '');
+    if (key !== 'station' || !M.lot || M.lot.key !== key) return;
+    // the people on the lot's marks: Jake at the gate facing in, Doug beside him turned to him, Teo at the cruiser's hood
+    // facing them, Boyd at Teo's shoulder
+    const { F, B } = M.lot, wp = (k) => { const v = B.marks[k]; return lotW(F, v[0], v[2]); };
+    const J = wp('jake'), Dg = wp('doug'), T = wp('teo'), Bo = wp('boyd');
+    // (Jake turned to Doug, a little toward Teo: the line-up is a conversation with the boy in Jake's eyeline)
+    const mid = { x: Dg.x * 0.7 + T.x * 0.3, z: Dg.z * 0.7 + T.z * 0.3 };
+    // (hws2q2 cinema: a cutscene may turn them on their marks, `lotFace: { <mark>: { <mark>: weight, ... } }`: each faces
+    // the weighted sum of the ways to the others (08's "That him?": Doug turned to the boy at the cruiser, Jake with him))
+    const MK = { jake: J, doug: Dg, teo: T, boyd: Bo };
+    const faceOf = (k, dflt) => { const w = d.lotFace?.[k]; if (!w) return dflt; let x = 0, z = 0; for (const [o, k2] of Object.entries(w)) { const q = MK[o]; if (!q) continue; const dx = q.x - MK[k].x, dz = q.z - MK[k].z, n = Math.hypot(dx, dz) || 1; x += (dx / n) * k2; z += (dz / n) * k2; } return Math.hypot(x, z) > 1e-3 ? { x: MK[k].x + x, z: MK[k].z + z } : dflt; };
+    const jTo = faceOf('jake', mid);
+    putAt(W, { dan: [J.x, J.z, Math.atan2(jTo.x - J.x, jTo.z - J.z)] });
+    // (each stood on his mark in his own idle: Doug had kept the driver's seat's pose from the ride, sat on the air)
+    // (by the scene's own names for them: the story's 'doug' is 'Det. Doug' since the owner's rename, which castName's
+    // letter match does not find)
+    const named = (id) => [...(M?.npcs || [])].find((n) => n.toLowerCase().replace(/[^a-z]/g, '').endsWith(id)) || castName(id);
+    const put = (nm, q, to) => { const f = cast.get(named(nm)); if (!f?.at) return; f.at(q.x, q.z, Math.atan2(to.x - q.x, to.z - q.z)); f.fidget = null; try { f.play?.('idle'); } catch {} };
+    put('doug', Dg, faceOf('doug', J)); put('teo', T, faceOf('teo', J)); put('boyd', Bo, faceOf('boyd', J));
+    app.cameraSystem.resetForTeleport?.();
+  }
+  // a story's own block (Hotel Week, quality loop 2, places): the city's building at a place gets the storefronts a scene
+  // needs on its ground floor and the kerb its furniture and parked cars (block-hw.js), built when a mission that goes
+  // there starts and put away with its props. Mission 02's Ellis St: Reyes Market's front on its own block, beside the
+  // liquor store, the SRO hotel's door and the cafe; the city's cars parked both sides where the street has room beside
+  // its outer lanes, none where the story parks its own (Doug pulls up at the market's kerb)
+  // (kerb: a point at the kerb the block's side is on and its market centred on: Mission 02's, where its car step parks
+  // Doug's interceptor at the market (the place's own point lies in the roadway, between the two kerbs))
+  const _bm = new THREE.Matrix4(), _bz = new THREE.Matrix4().makeScale(0, 0, 0);
+  const BLOCKS = { 'reyes-market': { street: /ELLIS/i, seed: 3301, left: 15.4, right: 23.8, kerb: [-1060.4, 438.9] } };
+  // (round 3: each built block's frame, for a mark on its sidewalk (hwParts.kerbMark): its face's origin, along the
+  // street (x), out to the street (z), the sidewalk's width, its extent along the street)
+  const blockMarks = new Map();
+  async function stageBlock(def) {
+    const js = JSON.stringify(def.steps || []);
+    for (const [key, spec] of Object.entries(BLOCKS)) {
+      if (!js.includes(`"@${key}"`)) continue;
+      let P = null; try { P = placeOf('@' + key); } catch {} if (!P) continue;
+      const net = app.trafficSystem?.network; let best = null;
+      for (const ed of net?.edges || []) { if (!ed.len || (spec.street && !spec.street.test(ed.name || ''))) continue; const qx = P.x - ed.sx, qz = P.z - ed.sz, al = qx * ed.dx + qz * ed.dz; if (al < -14 || al > ed.len + 14) continue; const lat = qx * ed.rx + qz * ed.rz; if (!best || Math.abs(lat) < Math.abs(best.lat)) best = { ed, lat, al }; }
+      if (!best) { console.warn('[storyrun] block', key, 'no street'); continue; }
+      const { ed } = best, kq = spec.kerb ? { x: spec.kerb[0] - ed.sx, z: spec.kerb[1] - ed.sz } : null;
+      const side = Math.sign((kq ? kq.x * ed.rx + kq.z * ed.rz : best.lat) || 1), n = { x: ed.rx * side, z: ed.rz * side }, half = ed.half || 7;
+      // (the market where the story's car pulls up along the street, the block kept 8 m clear of either junction)
+      const al = Math.max(spec.left + 8, Math.min(ed.len - spec.right - 8, kq ? kq.x * ed.dx + kq.z * ed.dz : best.al));
+      const at = (a, k) => ({ x: ed.sx + ed.dx * a + n.x * k, z: ed.sz + ed.dz * a + n.z * k });
+      let faceK = null; for (let k = half + 0.5; k <= half + 14; k += 0.25) { const q = at(al, k); if (reach.inside(q.x, q.z)) { faceK = k - 0.15; break; } }
+      if (faceK == null) { console.warn('[storyrun] block', key, 'no building'); continue; }
+      const zdir = { x: -n.x, z: -n.z }, h = Math.atan2(zdir.x, zdir.z), xdir = { x: zdir.z, z: -zdir.x };
+      const O = at(al, faceK), gy = cm.getGroundHeight(O.x, O.z, 'person') || 0;
+      const toW = (lx, lz) => ({ x: O.x + xdir.x * lx + zdir.x * lz, z: O.z + xdir.z * lx + zdir.z * lz });
+      const dy = (lx) => { const q = toW(lx, 1.0); return (cm.getGroundHeight(q.x, q.z, 'person') || gy) - gy; };
+      // (a bay only where the city's building stands behind it: its middle and both ends 1.5 m in)
+      const bayOk = (cx, w) => [cx - w / 2 + 0.6, cx, cx + w / 2 - 0.6].every((lx) => { const q = toW(lx, -1.5); return reach.inside(q.x, q.z); });
+      const night = (() => { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') return false; hr = ((hr % 24) + 24) % 24; return hr >= 19.5 || hr < 6.5; })();
+      const { buildBlock, ACROSS } = await importRetry(() => import('./block-hw.js'));
+      // (hwsr places-2, S4-P4: Day Five on Ellis from Mission 09 on: the market shuttered, Rosa's flowers next door;
+      // hwsr places-3: M14's drive past, the night before it reopens: the grille down with OPENING SATURDAY (block-hw.js: closed wins))
+      const day5 = key === 'reyes-market' && /^M(09|1\d)$/.test(String(def.id || ''));
+      const B = buildBlock({ night, seed: spec.seed, walk: faceK - half, bayOk, dy, day5, closed: key === 'reyes-market' && def.id === 'M14' });
+      B.group.position.set(O.x, gy, O.z); B.group.rotation.y = h; B.group.name = 'hw-block-' + key; app.scene.add(B.group); (M.props ||= []).push(B.group);
+      blockMarks.set(key, { O, xdir, zdir, walk: faceK - half, x0: -spec.left, x1: spec.right });
+      // (round 3, the Fold's hitches at a mission's load: the block's pipelines built now, off the loop (app.warm hold
+      // false), not on the frame it first comes into view)
+      try { app.warm?.(B.group, { hold: false }); } catch {}
+      const fronts = [{ O, xdir, zdir, x0: B.x0 ?? -20, x1: B.x1 ?? 20 }];
+      // (q3: the market's door and window on the pavement, in the world, for a lens or a mark: W.hwBlocks[key])
+      { const mk = {}; for (const [k, v] of Object.entries(B.marks || {})) { const q = toW(v[0], v[2]); mk[k] = [q.x, gy + dy(v[0]), q.z]; }
+        (W.hwBlocks ||= {})[key] = { ...mk, heading: h, face: [O.x, gy, O.z] }; }
+      // (q3: the far side of the street, opposite the market (block-hw.js ACROSS): the favour's insert looks across Ellis
+      // from in front of Jake, at the city's bare ground floor (loop2-10). Its face found as the market's is, from the
+      // street's middle out the other way; its own pavement, a can, a lamp)
+      let B2 = null;
+      { const n2 = { x: -n.x, z: -n.z }, at2 = (a, k) => ({ x: ed.sx + ed.dx * a + n2.x * k, z: ed.sz + ed.dz * a + n2.z * k });
+        let fk2 = null; for (let k = half + 0.5; k <= half + 14; k += 0.25) { const q = at2(al, k); if (reach.inside(q.x, q.z)) { fk2 = k - 0.15; break; } }
+        if (fk2 != null) {
+          const zd2 = { x: -n2.x, z: -n2.z }, h2 = Math.atan2(zd2.x, zd2.z), xd2 = { x: zd2.z, z: -zd2.x }, O2 = at2(al, fk2), gy2 = cm.getGroundHeight(O2.x, O2.z, 'person') || 0;
+          const toW2 = (lx, lz) => ({ x: O2.x + xd2.x * lx + zd2.x * lz, z: O2.z + xd2.z * lx + zd2.z * lz });
+          const dy2 = (lx) => { const q = toW2(lx, 1.0); return (cm.getGroundHeight(q.x, q.z, 'person') || gy2) - gy2; };
+          const bayOk2 = (cx, w) => [cx - w / 2 + 0.6, cx, cx + w / 2 - 0.6].every((lx) => { const q = toW2(lx, -1.5); return reach.inside(q.x, q.z); });
+          B2 = buildBlock({ night, seed: spec.seed + 101, walk: fk2 - half, bayOk: bayOk2, dy: dy2, bays: ACROSS, kerb: 'light' });
+          B2.group.name = 'hw-block-across'; B2.group.position.set(O2.x, gy2, O2.z); B2.group.rotation.y = h2; app.scene.add(B2.group); M.props.push(B2.group);
+          try { app.warm?.(B2.group, { hold: false }); } catch {}
+          fronts.push({ O: O2, xdir: xd2, zdir: zd2, x0: B2.x0 ?? -17, x1: B2.x1 ?? 17 });
+        } }
+      // (q3: the city's building parts that start in the air over these fronts, put away while the block stands: its SF
+      // bays are boxes from the second floor up with nothing under them, and over a storefront they read as a black slab
+      // cantilevered off the facade (loop2-10). Each such part (min height over 2.5 m) whose middle is within 3 m of a
+      // front's face and along its length; put back when the mission ends. Checked again with the lens's distance, as the
+      // city may write its instances again)
+      const hidden = [], faceMax = Math.max(faceK, ...fronts.slice(1).map((f) => Math.abs((f.O.x - ed.sx) * ed.rx + (f.O.z - ed.sz) * ed.rz)));
+      { const zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), cb = app.scene.children.find((o) => o.name === 'ManhattanCityBlocks');
+        cb?.traverse((o) => {
+          const bb = o.isInstancedMesh && o.geometry?.attributes?.boxBase; if (!bb) return;
+          for (let i = 0; i < o.count; i++) {
+            if (bb.array[i * 4 + 1] < 2.5) continue;
+            o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld);
+            // (along this street between its junctions, either side, from the kerb to 3 m behind either front's face)
+            const qx = p.x - ed.sx, qz = p.z - ed.sz, t = qx * ed.dx + qz * ed.dz, lat = Math.abs(qx * ed.rx + qz * ed.rz);
+            if (t < -6 || t > ed.len + 6 || lat < half - 1 || lat > faceMax + 3) continue;
+            hidden.push({ o, i, m: m4.clone() }); o.setMatrixAt(i, zero);
+          }
+          if (hidden.some((x) => x.o === o)) o.instanceMatrix.needsUpdate = true;
+        }); }
+      const rehide = () => { const ch = new Set(); for (const x of hidden) { x.o.getMatrixAt(x.i, _bm); if (_bm.elements[0] !== 0 || _bm.elements[5] !== 0) { x.o.setMatrixAt(x.i, _bz); ch.add(x.o); } } for (const o of ch) o.instanceMatrix.needsUpdate = true; };
+      // (out of the frame's way once the lens is 140 m off (Doug's ride away from the market): its draws and its cars' shadows
+      // not spent on a block behind him; back when he returns)
+      { const tk = setInterval(() => { try { const q = app.cameraSystem.camera.position; const on = Math.hypot(q.x - O.x, q.z - O.z) < 140; B.group.visible = on; if (B2) B2.group.visible = on; if (on) rehide(); } catch {} }, 500);
+        const undo = new THREE.Object3D(); undo.removeFromParent = () => { clearInterval(tk); const ch = new Set(); for (const x of hidden) { x.o.setMatrixAt(x.i, x.m); ch.add(x.o); } for (const o of ch) o.instanceMatrix.needsUpdate = true; hidden.length = 0; if (W.hwBlocks) delete W.hwBlocks[key]; return undo; }; M.props.push(undo); }
+      // (the parked cars: each kerb where its outer lane leaves a car's width, the city's own models; none in front of the
+      // market (Doug's kerb), the bus stop or the hydrant, nor within 8 m of a junction)
+      try {
+        const SK = await importRetry(() => import('./streetkit.js'));
+        // (every lane of the street here, both ways: a two-way street is two edges on one axis, the other's lanes on the
+        // other side of it)
+        const offs = [];
+        for (const e2 of net?.edges || []) { if (!e2.len || (e2.name || '') !== (ed.name || '')) continue; const par = e2.dx * ed.dx + e2.dz * ed.dz; if (Math.abs(par) < 0.95) continue;
+          const qx = e2.sx - ed.sx, qz = e2.sz - ed.sz; if (Math.abs(qx * ed.rx + qz * ed.rz) > 2.5) continue; const a2 = qx * ed.dx + qz * ed.dz; if (a2 > ed.len + 20 || a2 + e2.len * Math.sign(par) < -20) continue;
+          const sg = Math.sign(e2.rx * ed.rx + e2.rz * ed.rz) || 1; for (const l of e2.lanes || []) offs.push(l * sg); }
+        if (!offs.length) offs.push(...(ed.lanes || [-1.7, 1.7]));
+        const lo = Math.min(...offs), hi = Math.max(...offs);
+        const room = (s) => (s > 0 ? half - 1.35 - hi : half - 1.35 + lo) >= 2.3;
+        const myS = side, farS = -side, x0 = -(al - 8), x1 = ed.len - 8 - al;
+        const along = ed.dx * xdir.x + ed.dz * xdir.z;
+        const cars = [];
+        // (a kerb's cars drive the way of the lanes on its side: +d on the right of the edge's way; both kerbs one set of
+        // three models, so the dozen and more cars are a handful of instanced draws)
+        let only = null;
+        if (room(myS)) { const k1 = SK.kerbCars({ x0, x1, z: faceK - half + 1.2, flip: (myS > 0) !== (along > 0), seed: spec.seed + 11, fill: 0.8, skip: [[-7, 6], [11, 17], [-8.5, -4.5]] }); only = k1.models; cars.push(...k1); }
+        if (room(farS)) cars.push(...SK.kerbCars({ x0, x1, z: faceK + half - 1.2, flip: (farS > 0) !== (along > 0), seed: spec.seed + 13, fill: 0.85, only }));
+        for (const c of cars) c.y = dy(c.x);
+        const PG = await SK.parkedFleet(B.group, cars);
+        void PG; console.info('[storyrun] block', key, 'cars', cars.length, 'half', half.toFixed(1), 'lanes', lo, hi, 'walk', (faceK - half).toFixed(1));
+      } catch (e) { console.warn('[storyrun] block cars', e); }
+      try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      console.info('[storyrun] block', key, Math.round(O.x), Math.round(O.z), 'bays', B.bays.map((b) => b.kind).join(','), 'across', B2 ? B2.bays.map((b) => b.kind).join(',') : 'none', 'parts put away', hidden.length);
+    }
+  }
   function boardStart(b) {
     if (!W.ride?.getIn || !car?.position) return null;
     try {
@@ -1879,6 +3106,19 @@ export function createRunner(ctx) {
     for (const f of feeds) defs[vc.poolKey(f.video, f.who)] = vc.feedDef(f.video, f.who);
     try { return await setsOf().pool(defs); } catch (e) { console.warn('[storyrun] prewarm feeds', e); return 0; }
   }
+  // (the campaign clock as a chapter card shows it: the countdown / time steps straight after the card, set now, and the
+  // clock held (rate 0) until release(); null when nothing follows to set and nothing runs)
+  function cardClock(steps, from) {
+    const rate = hwClock.rate;
+    for (let i = from; i < (steps || []).length; i++) {
+      const s = steps[i];
+      if (s?.type === 'countdown' && !s.blend) { const h = parseCountdown(s.at); if (h != null) hwClock.setCountdown(h, { blend: 0 }); continue; }
+      if (s?.type === 'time' && !s.blend) { const c = parseClock(s.at); if (c) hwClock.setHour(c.hour, { day: c.day, blend: 0 }); continue; }
+      break;
+    }
+    hwClock.stop();
+    return { release: () => { if (hwClock.rate === 0 && rate > 0) hwClock.run(rate, { to: hwClock.to }); } };
+  }
   STEPS.transition = async (d, t) => {
     // (drone: the lens rides with him, lifting off his shoulder and up and out over the street as the picture goes, him
     // and his horse kept in the frame wherever he rides them (followShot); behind the card he is put on the far side,
@@ -1891,15 +3131,27 @@ export function createRunner(ctx) {
       lift = followShot(D, t, { secs: 2.7, from: { a: 0.08, r: 7, h: 3.0 }, to: { a: 0.62, r: 16, h: 11 }, lead: [3, 10], fov: [46, 52] }).catch((e) => { if (!(e instanceof Stop)) console.warn('[storyrun] drone', e); });
       await delay(1.2, t).catch((e) => { D.release(0); throw e; });
     }
-    let back = null;
-    await ui.fade(0.97, d.drone ? 1.1 : 0.6);
+    let back = null, clock0 = null;
+    // (a day's card in a world on the clock (Hotel Week's DAY TWO, 08:00) over black, never over the night it follows:
+    // 0.97 left the last night's Geary, the Clift's marquee and the patrol car, faint under it (s2r0-01))
+    const dayCard = !!(hwClock && d.clock && parseClock(String(d.clock)));
+    await ui.fade(dayCard ? 1 : 0.97, d.drone ? 1.1 : 0.6);
     try {
       if (lift) await lift;
       if (d.place) putPlayer(placeOf(d.place), inCar() ? 'car' : 'walk');
-      if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); } applySet(d.set);
+      // (and its hour the clock's, the card's own `clock`: its preset word ('dawn': the engine's twilight) had put the
+      // morning card and the first frames after it in a dim blue at 08:00)
+      if (dayCard) pinTo(String(d.clock)); else if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); }
+      applySet(d.set);
       // (the next scenes' people readied under the card, and held under the fade a moment more if they are not yet:
       // their first frame no hitch on the street, prewarm.js)
       const warm = ctx.flags.flowFast ? null : prewarm(M.i + 1).catch((e) => console.warn('[storyrun] prewarm', e));
+      // (s2 round 1, the UI critic's 01: DAY TWO's card said '136:00:00 to launch' while the launch clock beside it read
+      // 135:58:59 / D2 08:01, the last mission's clock still running under the card, and the countdown step after the card
+      // put it back a minute. The card is the moment: the clock steps the story sets straight after it (a countdown, an
+      // hour, with no blend) are set under it now, and the clock is held there until the card has gone; those steps
+      // still run after it as written (the same value again, and the phone's glance))
+      clock0 = hwClock ? cardClock(M.def.steps, M.i + 1) : null;
       await hud.card({ kicker: d.kicker || d.clock || '', text: tokens(d.text), sub: tokens(d.sub || '') }, ctx.flags.flowFast ? 0.8 : (d.secs || 2.6));
       // (the card's own time is the warm-up's: past it, held a beat at most, never up to 3 s more of black (the RC
       // review); whatever is not built by then is built on its first use)
@@ -1907,11 +3159,15 @@ export function createRunner(ctx) {
       if (d.ride && inCar()) { car.speed = d.ride; app.cameraSystem.resetForTeleport?.(); }
       if (D) back = followShot(D, t, { secs: 3.4, from: { a: 2.7, r: 9, h: 1.6 }, to: { a: 0.12, r: 7.5, h: 3.1 }, lead: [1, 4], fov: [40, 46] }).catch((e) => { if (!(e instanceof Stop)) console.warn('[storyrun] drone', e); });
     } finally {
+      if (clock0) clock0.release();
       await ui.fade(0, d.drone ? 1.0 : 0.6);
       if (D) { try { if (back) await back; } finally { await D.release(0.6); } }
     }
   };
   STEPS.actEnd = async (d, t) => {
+    // (hwsr cinema s6: `black`, the act's end on full black: the last frame faded out, the set let go behind the black, the
+    // card and the credits over it; on a phone no text over the city)
+    if (d.black) { await ui.fade(1, 0.9); if (linger) await endLinger(false); else try { await setRun?.release(); } catch {} }
     const stats = (d.stats || []).map((s) => [s.label, s.value]);
     ui.passed({ title: tokens(d.heading || d.title || ''), stats, note: d.quote ? `"${d.quote.text}"${d.quote.by ? ' · ' + d.quote.by : ''}` : '' }, ctx.flags.autoCard ? 1.5 : Math.max(4, d.minSecs || 0));
     await delay(ctx.flags.autoCard ? 1.6 : Math.max(4, d.minSecs || 0) + 0.4, t);
@@ -1956,6 +3212,9 @@ export function createRunner(ctx) {
   // a call: the car phone (auto / inCar: calls.js, its rules: only at the wheel, on hold on foot, wraps when its leg
   // ends) or a phone that rings (E or Y answers, X or N declines; the caller card, Mog City's), then its choice
   STEPS.call = async (d, t, ride) => {
+    // (hwsr cinema-s5: a call taken in a room (`room`: { set, shots }): the room built and its shots played first, held
+    // on screen through the call (roomCall below poses the hero on his phone); a ?step= jump to the call lands there too)
+    if (d.room?.set && !inCar() && !setRun?.active) { try { await STEPS.cutscene({ type: 'cutscene', set: d.room.set, shots: d.room.shots || [], linger: ['call'] }, t); } catch (e) { console.warn('[storyrun] call room', e); } }
     // (the card is the far end of the line: a call the hero makes (who: Cal) shows the one he calls, the first other
     // speaker; the hero never shows on a call card of his own)
     const lines0 = (d.lines || []).map(tuple), far = castName(d.who) === heroName ? lines0.map((l) => castName(l.who)).find((w) => w && w !== heroName) : null;
@@ -2023,8 +3282,16 @@ export function createRunner(ctx) {
     // (not over a line of the story's: it rings once the line is said, as the car phone's calls do (calls.js waiting);
     // ww6-05, the ring over Jay's line in the chase. 8 s at most)
     await lineClear(t);
-    sfx.play('ring', { gain: 0.16, times: d.auto ? 1 : 2 });
-    ui.caller(who, color, d.auto ? (d.role || 'Incoming call') : 'Incoming call');
+    // (hwsr ui-driving-3, N6: a call on the room phone (role 'the room phone', or bell: true) rings as the hotel's desk
+    // phone does, a classic bell, not Jake's cell ringtone, and its card says so)
+    const bell = d.bell === true || /room phone/i.test(String(d.role || ''));
+    if (bell) deskBell(d.auto ? 1 : 2); else sfx.play('ring', { gain: 0.16, times: d.auto ? 1 : 2 });
+    const roleText = bell ? String(d.role || 'the room phone').replace(/^./, (c) => c.toUpperCase()) : null;
+    ui.caller(who, color, roleText || (d.auto ? (d.role || 'Incoming call') : 'Incoming call'));
+    // (hwsr ui-driving-3, M12: a call that rings on a lock screen (lock: 'post', Dana's on Junie's phone: its wallpaper Jake's
+    // viral post) shows that screen beside the card while it rings, inside the phone's frame only; off once answered)
+    const lockEl = d.lock ? document.querySelector('.wg-caller') : null;
+    if (lockEl) lockEl.classList.add(`hw-lock-${String(d.lock).replace(/\W/g, '')}`);
     let answer = d.auto ? true : null;
     const onKey = (e) => { if (W.paused || e.repeat) return; if (['KeyE', 'KeyY'].includes(e.code)) { answer = true; e.stopImmediatePropagation(); } else if (['KeyX', 'KeyN'].includes(e.code)) { answer = false; e.stopImmediatePropagation(); } };
     addEventListener('keydown', onKey, true);
@@ -2038,6 +3305,9 @@ export function createRunner(ctx) {
     // (a ring that runs out: answered in a world that asks for it (calls.ringOut 'answer', ringSecs), else as it always
     // was, declined, its voicemail played (Pickup Time's), unless the run answers every call)
     if (answer == null && (ringOutAnswers() || ctx.flags.autoAnswer)) answer = true;
+    // (a call the story cannot do without (pickup: true, Mission 01's Dana with the shopping list): a ring that runs out is
+    // answered, and a decline is rung straight back)
+    if (d.pickup === true && !answer) { if (answer === false) { ui.help(`${who} calls straight back.`, 2.2); sfx.play('ring', { gain: 0.14, times: 1 }); await delay(1.6, t); } answer = true; }
     if (!answer) {
       ui.caller(null); sfx.play('hangup', { gain: 0.12 });
       applySet(d.decline);
@@ -2045,6 +3315,7 @@ export function createRunner(ctx) {
       if (d.voicemail) { await voicemail({ who: castName(d.voicemail.from) || who, text: d.voicemail.text, secs: d.voicemail.secs }, t); applySet(d.voicemail.set); }
       return;
     }
+    if (lockEl) lockEl.className = lockEl.className.replace(/\bhw-lock-\w+/g, '').trim();
     applySet(d.answer);
     ui.caller(who, color, d.role || 'On call');
     M.log.push(['call', who]);
@@ -2052,11 +3323,16 @@ export function createRunner(ctx) {
     let talking = true;
     // (on foot, the phone to the hero's ear while it lasts: game.js W.dan.phone)
     const onFoot = !inCar() && W.dan?.phone; if (onFoot) W.dan.phone(true);
+    // (in a set (Room 1412: the explore lingers through Dana's call), the hero's double holds his phone out on speaker,
+    // and the phone that lay lit on the bed is the one in his hand)
+    const roomCall = !!(setRun?.active && setRun.people?.get(heroName)) && who !== heroName;
+    const bedPhone = roomCall ? setRun.active.scene?.getObjectByName('hw-bed-phone') : null;
+    if (roomCall) { try { setRun.act([{ who: heroName, pose: 'phone', prop: 'phone' }]); } catch {} if (bedPhone) bedPhone.visible = false; }
     if (ui.fold && d.video && who !== heroName) vcallOf().feed(d.video, who, () => talking, tokOf(M.tok), 'vfeed', () => true).catch((err) => console.warn('[storyrun] vcall feed', err));
     try {
       for (const l of lines) await say(castName(l.who), l.text, t, { secs: l.secs, phone: castName(l.who) !== heroName, ...beatIn(l) });
       if (d.choice) return await choose(d.choice, t);
-    } finally { talking = false; if (onFoot) W.dan.phone(false); ui.caller(null); sfx.play('hangup', { gain: 0.12 }); }
+    } finally { talking = false; if (onFoot) W.dan.phone(false); if (roomCall) { try { setRun.act([{ who: heroName, pose: 'idle', prop: null }]); } catch {} if (bedPhone) bedPhone.visible = true; } ui.caller(null); sfx.play('hangup', { gain: 0.12 }); }
   };
   // (jh-polish2 B5, opt-in per world: a world's `calls: { ringOut: 'answer' }` (Jensen Heist's) rings RING_SECS at most
   // (a pack's own `ring` shorter only, never under RING_MIN) and a ring that runs out answers itself; only X or N
@@ -3132,6 +4408,21 @@ export function createRunner(ctx) {
       }, t);
     } finally { app.scene.remove(g); gps.unblip('tail'); gps.clear(); if (M.tail === D) M.tail = null; lift(); }
   };
+  // (Hotel Week, the owner 30 Nov: whenever a car moves he drives it as in free roam, "playable as usual with boosts",
+  // the route on the top-left map: the world's own drive and tail steps (Mission 04's tail, Mission 14's drives in Jake's
+  // hatch) get the driven rides' radar corner (body.hw-driving, phone-hud.js) and boost (hw-drive.js boostFor))
+  if (def0.carModels) for (const k of ['drive', 'tail']) {
+    const base = STEPS[k];
+    STEPS[k] = async (d, t, ...rest) => {
+      boostFor(car); document.body.classList.add('hw-driving');
+      // (hwsr ui-driving-3: Jake's own hatch (M14, "a quiet grey electric hatchback") drives in ALL ELECTRIC mode, as the
+      // Waymo does: quietly set, not saved, the player's mode put back after)
+      const hm = String(def0.carModels?.[M?.def?.vehicle] || ''), ev = d.electric === true || /jake-hatch/.test(hm);
+      let DM = null, before = null;
+      if (ev) { try { DM = await importRetry(() => import('../audio/drivemode.js')); before = DM.drive.mode; DM.setDriveMode('electric', { cue: false, save: false }); } catch {} }
+      try { return await base(d, t, ...rest); } finally { if (!W.hwDrive?.state) document.body.classList.remove('hw-driving'); if (DM && before) DM.setDriveMode(before, { cue: false, save: false }); }
+    };
+  }
 
   // a cue's sound (a trigger's `cue`): one of Mog City's sounds by name, or a walkie-talkie's: 'walkie' one beep with a
   // squelch, 'walkie2' two, 'walkie3' three (the crew closing in), made from the sound bank's own tones
@@ -3307,6 +4598,22 @@ export function createRunner(ctx) {
   const _tv = new THREE.Vector3(), _tq = new THREE.Quaternion(), _te = new THREE.Euler(0, 0, 0, 'YXZ');
   async function towCar(d) {
     const N = cityWorld.assets, ride = d.car && def0.rides?.[d.car];
+    // (Hotel Week: a car on the cast crew's ready-made model, wagmi/storyrun/vehicles/hotel-cars.js: a world's ride with
+    // model 'hotel/<id>', its carModels by the car's name, or 'hotel/<id>' named outright)
+    const hm = (ride && ride.model) || def0.carModels?.[d.car] || (typeof d.car === 'string' && d.car.startsWith('hotel/') ? d.car : null);
+    if (typeof hm === 'string' && hm.startsWith('hotel/')) {
+      try {
+        const H = await importRetry(() => import('./vehicles/hotel-cars.js')), id = hm.slice(6);
+        await H.preloadHotelCars([id]);
+        // (hwsr ui-driving-3: `lights: true` the same bar strobing for a parked story car: beacons only, no siren is heard)
+        const c = H.buildHotelCar(THREE, id, { siren: !!(d.siren || d.lights) });
+        if (c) {
+          const { seatsOf } = await importRetry(() => import('./robotaxi.js')), seats = seatsOf(c);
+          const zs = c.rims.map((w) => w.getWorldPosition(new THREE.Vector3()).z);
+          return { obj: c.group, hotel: c, seats, rs: null, wr: c.wheelR, zF: Math.max(...zs), zR: Math.min(...zs), half: c.hw, nose: c.hl };
+        }
+      } catch (e) { console.warn('[storyrun] hotel car', hm, e); }
+    }
     if (ride) {
       try {
         const { buildVehicle } = await importRetry(() => import('./vehicles/build-vehicle.js'));
@@ -3801,6 +5108,12 @@ export function createRunner(ctx) {
     try { B.hit?.(); } catch {}
   }
 
+  // (Hotel Week round 2: a story world's fights install alongside the story (game.js WAGMI.combatReady); a step that
+  // fights or brings the Suits waits for them, 20 s at most, as it begins)
+  // (hwsr ui-driving-3, Hotel Week baseline s5-09: 'F · Get in' over the struggle, a story car parked nearby. On foot in a
+  // fight no car is offered: F is held (W.carF, game.js), so neither the prompt nor the get-in comes up until it is over)
+  if (def0.carModels && STEPS.fight) { const base = STEPS.fight; STEPS.fight = async (d, t, ...rest) => { const f0 = W.carF, mine = () => true; W.carF = mine; try { return await base(d, t, ...rest); } finally { if (W.carF === mine) W.carF = f0; } }; }
+  for (const k of COMBAT_STEPS) { const f = STEPS[k]; if (f) STEPS[k] = async (...a) => { if (W.combatReady && !W.combat) await Promise.race([W.combatReady, new Promise((r) => setTimeout(r, 20000))]); return f(...a); }; }
   for (const k of KINDS_STUB) STEPS[k] = async (d) => { if (!M.stubbed.has(k)) { M.stubbed.add(k); console.info(`[storyrun] ${M.def.id}: '${k}' has no Mog City part yet; it passes`); } applySet(d.set); };
 
   /* ------------------------------------------------------- side steps -- */
@@ -3834,7 +5147,7 @@ export function createRunner(ctx) {
   // s (the step's, the mission's, the world's; 25) with no 4 m covered and nothing said, the step's `nudge` line
   // ([who, text], else the mission's or the world's `nudge`, its {objective} the step's objective in plain words) said
   // over the radio, the objective flashed again with its help; then again every 40 s, at most three times a step.
-  const IDLE_STEPS = new Set(['drive', 'walk', 'collect', 'search', 'mount', 'sneak', 'drove', 'track', 'stops', 'ride']);
+  const IDLE_STEPS = new Set(['drive', 'walk', 'collect', 'search', 'mount', 'sneak', 'drove', 'track', 'stops', 'ride', 'robotaxi', 'ridealong']);
   const plain = (o) => tokens(String(o || '')).replace(/\*\*(.+?)\*\*(\{\w+\})?/g, '$1');
   function idleNudge(d, t) {
     const line = d.nudge || M.def.nudge || def0.nudge;
@@ -3858,7 +5171,7 @@ export function createRunner(ctx) {
   /* --------------------------------------------------------- a mission -- */
   function snapshot(i) {
     const e = cm.getActiveEntity();
-    return { i, stats: { ...M.stats }, state: JSON.parse(JSON.stringify(M.state)), timers: M.timer.timers.snapshot(), pin: M.pin, at: { x: e.position.x, z: e.position.z, heading: e.heading, mode: inCar() ? 'car' : 'walk', ...(W.rides?.dual ? { ride: W.rides.active() } : {}) } };
+    return { i, stats: { ...M.stats }, state: JSON.parse(JSON.stringify(M.state)), timers: M.timer.timers.snapshot(), pin: M.pin, ...(hwClock ? { clock: hwClock.state() } : {}), at: { x: e.position.x, z: e.position.z, heading: e.heading, mode: inCar() ? 'car' : 'walk', ...(W.rides?.dual ? { ride: W.rides.active() } : {}) } };
   }
   function tidy() {
     for (const s of M.sides) kill(s.tok, new Stop());
@@ -3873,7 +5186,7 @@ export function createRunner(ctx) {
     hud.clear(); M.timer.stop(); juice.clear(); juice.live = false; action.clear();
     ui.objective(null); ui.sub(null); ui.help(null); ui.counter(null); ui.caller(null); ui.hold(null); ui.phone?.hide?.(); ui.offer?.(null);
     gps.clear(); app.mapSystem.waypoint = null; for (const id of [...gps.blips.keys()]) gps.unblip(id); marker.hide();
-    for (const n of M.npcs) { const f = cast.get(n); if (f && f.post && f.post === f.npcPost) f.post = null; cast.hide(n); } M.npcs.clear();
+    for (const n of M.npcs) { const f = cast.get(n); if (f && f.post && f.post === f.npcPost) f.post = null; if (f?.frontPost) { if (f.post === f.frontPost) f.post = null; f.frontPost = null; f.noPlant = false; } cast.hide(n); } M.npcs.clear();
     if (M.props) { for (const o of M.props) o.removeFromParent(); M.props = null; }
     sprops.tidy();
     if (linger) { linger = null; W.cutscene = false; document.body.classList.remove('wg-linger'); setRun?.release?.().catch?.(() => {}); ui.cine(false); }
@@ -3911,6 +5224,12 @@ export function createRunner(ctx) {
     };
     for (const m of meterDefs()) if (M.state.meters[m.id] == null) M.state.meters[m.id] = m.start ?? 0;
     W.mission = { id: def.id, phase: null, stop: () => kill(M.tok, new Stop()), pack: true };
+    // (Hotel Week: a mission that goes into Room 1412 fetches the purchased room ahead, so its first shot has it)
+    try { if (/"(room-1412|hotel-room)"/.test(JSON.stringify(def.steps))) importRetry(() => import('./rooms-hw.js')).then((R) => R.preloadRoom1412?.()).catch(() => {}); } catch {}
+    // (a test drive's look inside: the step it is on and its log, tools/storyrun/hw-drive.mjs)
+    W.mission.run = () => { const q = me(), dst = M.dest || M.walkTo || null, hd = M.holding || null;
+      return { i: M.i, n: steps.length, type: steps[M.i]?.type, id: steps[M.i]?.id || null, log: M.log.slice(-12), me: [+q.x.toFixed(1), +q.z.toFixed(1)], dest: dst ? [+dst.x.toFixed(1), +dst.z.toFixed(1)] : null,
+        hold: hd ? [+hd.x.toFixed(1), +hd.z.toFixed(1), hd.reach] : null, inCar: inCar(), cut: !!W.cutscene, ok: !M.tok.dead }; };
     // (jh-polish A8: its title card is due: no 'F · Get out' over the frames before it lands (the ride's module awaited,
     // the player put in the car), game.js cardUp; at most TITLE_DUE ms, so nothing stuck keeps the prompts off)
     W.titleDue = def.card !== false && !(cp && cp.from) ? performance.now() + TITLE_DUE : 0;
@@ -3946,11 +5265,17 @@ export function createRunner(ctx) {
     { const sheet = (def0.rides && def.vehicle && def0.rides[def.vehicle]) || null;
       // (a car he took in a town, wagmi/jack.js, 'jack-' worn: it stays his unless this mission has a ride of its own)
       const took = String(car.roadster?.__worn?.id || '').startsWith('jack-');
-      if (sheet || (car.roadster?.__worn?.id && !took)) { try { const R = await importRetry(() => import('./ride.js')); R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] ride', e); } } }
+      // (Hotel Week: the mission's car on the cast crew's model, Det. Doug's interceptor in Missions 03-04, Jake's hatch in
+      // 14: ride.js wearHotel; the hero's car seen again if a driven ride left it out of sight, hw-drive.js)
+      const hm = sheet && def0.carModels?.[def.vehicle];
+      if (W.hwShowCar) W.hwShowCar();
+      if (typeof hm === 'string' && hm.startsWith('hotel/')) { try { const R = await importRetry(() => import('./ride.js')), H = await importRetry(() => import('./vehicles/hotel-cars.js')), T = await importRetry(() => import('./vehicles/tune.js')); await H.preloadHotelCars([hm.slice(6)]); const hc = H.buildHotelCar(THREE, hm.slice(6)); const w = hc && R.wearHotel(THREE, car, hc, sheet, T.driveTune); if (w) R.seatOnHotel(THREE, car, w); else R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] hotel ride', e); } }
+      else if (sheet || (car.roadster?.__worn?.id && !took)) { try { const R = await importRetry(() => import('./ride.js')); R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] ride', e); } } }
     if (cp && cp.from) {
       // (a start at a step, Mission select or ?step=: where its `from` puts him)
       const fr = cp.from;
-      if (fr.car || fr.dan) { const c = fr.car && placeOf(fr.car), q = fr.dan && placeOf(fr.dan); putAt(W, { ...(c ? { car: [c.x, c.z, c.heading ?? 0] } : {}), ...(q ? { dan: [q.x, q.z, q.heading ?? 0] } : {}) }); if (!q) putPlayer(c, fr.mode || 'car'); }
+      // (a start that says where his car is left (places.js { at, car: [x, z, deg] }) is a place, not a from's car ref)
+      if ((fr.car && !Array.isArray(fr.car)) || fr.dan) { const c = fr.car && placeOf(fr.car), q = fr.dan && placeOf(fr.dan); putAt(W, { ...(c ? { car: [c.x, c.z, c.heading ?? 0] } : {}), ...(q ? { dan: [q.x, q.z, q.heading ?? 0] } : {}) }); if (!q) putPlayer(c, fr.mode || 'car'); }
       else { const p = placeOf(fr); putPlayer(p, (typeof fr === 'object' && fr.mode) || 'walk'); }
       M.cp = snapshot(cp.i);
       // (getIn: a step from his car door, and in he gets, the door up and all: the shipped ?m1=drive's way in, the ride's)
@@ -3964,12 +5289,18 @@ export function createRunner(ctx) {
       if (def.start) { const p = placeOf(def.start), mode = (typeof def.start === 'object' && def.start.mode) || (def.vehicle ? 'car' : 'walk'); mustReach(p.x, p.z, mode === 'car' ? rideRule() : 'person', { type: 'start' }, p); putPlayer(p, mode); M.cp = snapshot(0); }
     }
     // (the mission's time of day: its own, pinned (holdPin), else the world's; a world that says none is in daylight)
-    const own = def.time || act?.timeline?.[def.id]?.time || null;
+    let own = def.time || act?.timeline?.[def.id]?.time || null;
+    // (Hotel Week: a mission that opens on its countdown is at that hour: the countdown and the clock are one)
+    if (!own && hwClock) { const c0 = steps.slice(0, 4).find((s) => s && s.type === 'countdown'); const h = c0 && parseCountdown(c0.at); if (h != null) own = clockText(hwClock.unlock - h); }
+    if (hwClock && cp?.clock) hwClock.restore(cp.clock);
     // (a new hour over a city already showing another, Cold Harbor's CH-6 at midnight to CH-7 at dawn: a short fade
     // through black over the change, not a cut; the first mission's hour is already the city's (game.js), no fade)
     const nextHour = cp?.pin || own || (def0.dressing ? (def0.dressing.time || 'day') : null);
-    const curHour = app.lightingSystem?.activePresetId, toHour = nextHour ? (TIME_IDS[nextHour] || nextHour) : null;
-    const hourFade = !!(toHour && curHour && toHour !== curHour && ui?.fade);
+    const curHour = app.lightingSystem?.activePresetId, toHour = nextHour ? (isClockTime(nextHour) ? 'clock' : (TIME_IDS[nextHour] || nextHour)) : null;
+    // (a clock hour: faded only when the light really changes, the band of the hour it comes to not the city's now)
+    const clockTo = toHour === 'clock' && typeof nextHour === 'string' && parseClock(nextHour);
+    const bandTo = clockTo ? clockBand(clockTo.hour) : toHour, bandCur = curHour === 'clock' && hwClock ? clockBand(dayHour(hwClock.T).hour) : curHour;
+    const hourFade = !!(toHour && curHour && (clockTo ? bandTo !== bandCur : toHour !== curHour) && ui?.fade);
     if (hourFade) {
       try { await ui.fade(1, HOUR_FADE[0]); } catch {}
       // (the fade is a CSS transition, started when the page next lays out: on a busy frame (a mission's start, the gate
@@ -3977,8 +5308,29 @@ export function createRunner(ctx) {
       const fe = document.querySelector('.wg-fade'), t1 = performance.now();
       while (fe && +getComputedStyle(fe).opacity < 0.9 && performance.now() - t1 < 1500) await new Promise((r) => requestAnimationFrame(r));
     }
-    if (cp?.pin) pinTo(cp.pin); else if (own) pinTo(own); else setTime(def0.dressing ? (def0.dressing.time || 'day') : null);
+    if (cp?.pin) { if (cp.pin === 'clock' && hwClock) pinClock(); else pinTo(cp.pin); } else if (own) pinTo(own); else setTime(def0.dressing ? (def0.dressing.time || 'day') : null);
+    // (the clock runs through the mission: its own rate (game minutes a real second), the world's, else a quarter;
+    // the day's sky and fog; the countdown up on his phone as it starts)
+    if (hwClock) { hwClock.sky = def.clock?.sky ?? def.sky ?? null; hwClock.fog = def.clock?.fog ?? null; hwClock.run(def.clock?.rate ?? def0.clock?.rate ?? 0.25); if (M.pin === 'clock') hwClock.apply(true); hwPhone?.glance(5); }
+    // (Hotel Week round 2: a start at a step (?step=, Mission select) is at the hour the mission had reached there: the
+    // countdown and time steps before it said again at once (their sky, fog and rate too), and with ?clock=<'D1 19:16'>
+    // (a dev's and the beat camera's, tools/storyrun/hw-beats.mjs) the clock put at that hour, as a full run reaches it.
+    // M01's room was shot at 08:00, the 16:40 the story sets before it skipped; M02's beats ran back to 18:00 each)
+    if (hwClock && cp && cp.i > 0 && cp.from && !cp.clock) {
+      for (const s of steps.slice(0, cp.i)) if (s && (s.type === 'countdown' || s.type === 'time')) { try { await hw().steps[s.type]({ ...s, blend: 0, glance: 0, wait: false }, M.tok); } catch (e) { console.warn('[storyrun] replay', s.type, e); } }
+      const qc = parseClock(new URLSearchParams(location.search).get('clock') || '');
+      if (qc) { hwClock.setHour(qc.hour, { day: qc.day ?? dayHour(hwClock.T).day, blend: 0 }); pinClock(); }
+      if (M.pin === 'clock') hwClock.apply(true);
+    }
     missionWeather(def, toHour);
+    // (a story's own block on the city's street, dressed for the mission: BLOCKS, block-hw.js)
+    try { await stageBlock(def); } catch (err) { console.warn('[storyrun] block', err); }
+    // (s2q1: Hotel Week's own street places the mission goes to: LOTS, lots-hw.js)
+    try { await stageLots(def); } catch (err) { console.warn('[storyrun] lots', err); }
+    // (hwsr places-3: M14 starts, doubles back and leaves at Jake's own house: its front built at the start, porch lit)
+    if (def.id === 'M14' && def.start === '@jake-house') try { const p = placeOf('@jake-house'); await stageFront({ place: '@jake-house' }, { buildOnly: true, from: { x: p.x, z: p.z } }); } catch (err) { console.warn('[storyrun] M14 house front', err); }
+    // (sr ui-driving-2: Hotel Week's waiting Waymo at the kerb before the first drive, the scene cars on their lot marks)
+    if (usesHw) { try { hw(); await hwTaxi?.stage?.(def, cp?.i || 0); } catch (err) { console.warn('[storyrun] hw stage', err); } }
     bridgesDown(); // (a raised river bridge is back down for a new start or a retry: bascule.js)
     if (hourFade) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); try { await ui.fade(0, HOUR_FADE[1]); } catch {} }
     M.live = true;
@@ -4004,7 +5356,7 @@ export function createRunner(ctx) {
       ui.step(`pack:${def.id}:${i}`);
       host.tell('progress', { mission: def.id, step: d.id || null, kind: d.type, i, n: steps.length });
       // (a set held on screen: let go before a step that leaves it)
-      if (linger && (d.ref || !(STAY_TYPES.has(d.type) || (d.type === 'cutscene' && d.set && typeof d.set === 'object')))) await endLinger(true);
+      if (linger && (d.ref || !(STAY_TYPES.has(d.type) || stayStep(d) || linger.also?.has(d.type) || (d.type === 'cutscene' && d.set && typeof d.set === 'object')))) await endLinger(true);
       if (background(d)) { side(d, M.tok, true); if (d.after) applySet(d.after); i++; continue; }
       // (set dressing a step needs, a Mog City set piece: 'm1.park'; at once, before the step)
       if (d.dress && Object.prototype.hasOwnProperty.call(SCENES, d.dress)) { try { await SCENES[d.dress](W); } catch (e) { console.warn('[storyrun] dress', d.dress, e); } }
@@ -4015,6 +5367,9 @@ export function createRunner(ctx) {
       // (the step's help lines, Mog City's tips: [secs in, text, 'car' | 'person' only])
       for (const h of Array.isArray(d.help) ? d.help : []) if (Array.isArray(h)) delay(h[0] || 0, st).then(() => ui.help(parts(String(h[1] || '')), h[3] || 7, h[2] ? { mode: h[2] } : {})).catch(() => {});
       for (const x of d.during || []) side(x, st);
+      // (hwsr ui-driving-3: a step with chip: false hides the launch countdown's chip while it runs (N7's zero, whose own
+      // captions count 00:00:03, 02, 01: the chip's figure would disagree with them))
+      if (typeof document !== 'undefined') document.body.classList.toggle('hw-nochip', d.chip === false);
       if (IDLE_STEPS.has(d.type) && !d.ref) idleNudge(d, st);
       for (const k of ['trigger', 'comfort', 'patrol', 'stealth']) for (const x of [].concat(d[k] || [])) side({ at: 0, ...x, type: k }, st);
       let r;
@@ -4033,7 +5388,9 @@ export function createRunner(ctx) {
       if (deadOf(M.tok)) throw deadOf(M.tok).err || new Stop();
       M.fresh = false;
       if (d.after) applySet(d.after);
-      if (M.endNow || r.end || d.end) break;
+      // (a video call's own `end` ('leave' | 'drop': how the call ends) is not the mission's: Mission 01's leadership call
+      // ended the mission with it, 30 Nov)
+      if (M.endNow || r.end || (d.end && !(d.type === 'vcall' && typeof d.end === 'string'))) break;
       const to = M.gotoNow || r.goto || d.goto; M.gotoNow = null;
       const j = to ? find(to) : -1;
       if (to && j < 0) console.warn('[storyrun] no step', to);

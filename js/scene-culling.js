@@ -77,11 +77,14 @@ function copyObjectState(dst, src) {
 
 // One InstancedMesh per `cell` x `cell` m square of the instances' positions, sharing the source's vertex data and
 // material (so the same shader pipeline) with its per-instance data split up
-function chunkInstancedMesh(mesh, cell) {
+// (Mog City, Hotel Week round 2: `pick(i)`, only the instances it keeps: the phone's split of a batch into its tall and
+// its short instances, below)
+function chunkInstancedMesh(mesh, cell, pick = null) {
   const n = mesh.count;
   const src = mesh.instanceMatrix.array;
   const cells = new Map();
   for (let i = 0; i < n; i++) {
+    if (pick && !pick(i)) continue;
     const key = Math.floor(src[i * 16 + 12] / cell) + ',' + Math.floor(src[i * 16 + 14] / cell);
     let ids = cells.get(key);
     if (!ids) cells.set(key, (ids = []));
@@ -132,10 +135,10 @@ function proxyableMaterial(mat) {
     !mat.maskNode && !mat.maskShadowNode && !mat.depthNode && !mat.displacementMap;
 }
 
-function replaceWithChunks(mesh, cell) {
+function replaceWithChunks(mesh, cell, pick = null, keep = false) {
   const parent = mesh.parent;
-  const chunks = chunkInstancedMesh(mesh, cell);
-  parent.remove(mesh);
+  const chunks = chunkInstancedMesh(mesh, cell, pick);
+  if (!keep) parent.remove(mesh);
   chunks.forEach((chunk, k) => {
     parent.add(chunk);
     // Shader precompile: every chunk shares the first chunk's pipeline (main.js).
@@ -189,6 +192,33 @@ function setupSceneCulling(scene, roots, shadow = null, quality = {}) {
     // (a mesh may ask to go sooner: userData.cullScale, e.g. the signal masts' palm-sized heads, blades and walk signals)
     const cullDist = Math.max(CULL_MIN, instanceSize(mesh) * CULL_PER_METRE * glow * (mesh.userData.cullScale || 1));
     // big things (sidewalk slabs, light pools...) are kept at any distance: split for the view frustum only (3.)
+    // (Mog City, Hotel Week round 2, the phone tier: quality.phoneLarge { propFar, shortFar, tallH, cell }. A phone casts
+    // no shadows, so a batch's casting no longer keeps it whole (3. below): the stoops, garage doors and gables (a few
+    // metres each: propFar m), and the city's massing boxes split by height, the short ones (houses, under tallH m)
+    // hidden beyond shortFar m and the tall ones (the skyline) kept at any distance, all in cells the view frustum culls.
+    // On the Fold, San Francisco's ~84k massing boxes were ~1 M triangles every frame, all of them, wherever he looked)
+    if (cullDist > CULL_MAX && quality.phoneLarge && !shadow) {
+      const P = quality.phoneLarge, size = instanceSize(mesh);
+      const geo = mesh.geometry; if (!geo.boundingBox) geo.computeBoundingBox();
+      const gh = geo.boundingBox.max.y - geo.boundingBox.min.y, e = mesh.instanceMatrix.array;
+      const tall = (i) => Math.hypot(e[i * 16 + 4], e[i * 16 + 5], e[i * 16 + 6]) * gh >= P.tallH;
+      const parts = size < P.propSize ? [[null, P.propFar]] : [[(i) => !tall(i), P.shortFar], [tall, Infinity]];
+      const parent = mesh.parent;
+      parts.forEach(([pick, d], k) => {
+        const chunks = replaceWithChunks(mesh, P.cell, pick, true);
+        for (const chunk of chunks) {
+          chunk.castShadow = false;
+          if (Number.isFinite(d)) {
+            const sphere = chunk.boundingSphere.clone().applyMatrix4(chunk.matrixWorld);
+            culled.push({ mesh: chunk, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius, d });
+          }
+        }
+        stats.chunks += chunks.length;
+      });
+      parent.remove(mesh);
+      stats.phoneLarge = (stats.phoneLarge || 0) + 1;
+      continue;
+    }
     if (cullDist > CULL_MAX) {
       largeMeshes.push(mesh);
       continue;

@@ -463,36 +463,64 @@ function green(K, def) {
 // the front seat of a car, the phone on the dash: dark leather, the headrest behind them, the other front seat beside
 // them, the door and its window on their left (the street going by), the back seat and the rear window behind, the
 // pillars and the roof's lining; a dash's light on their face
+// (hwsr places-3: def.look 'coupe' (M13.partners, Det. Doug's black 70s coupe): two doors, one long window each side and no
+// rear door glass, black leather #1A1414 in tuck-and-roll, chrome on the dash and the window frames, a thin wood-rim
+// wheel; def.outlook 'water': the windows on a waterfront lot (parked cars, the seawall, the bay and the East Bay hills)
+// instead of the city's streets. M02.witness keeps the default)
+function waterView(seed = 1, wide = false) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); let s0 = seed * 9301 + 49297; const r = () => ((s0 = (s0 * 9301 + 49297) % 233280) / 233280);
+  const g = x.createLinearGradient(0, 0, 0, 230); g.addColorStop(0, '#9FB4C6'); g.addColorStop(1, '#D4DCE0'); x.fillStyle = g; x.fillRect(0, 0, 1024, 230);
+  x.fillStyle = '#7A8A9A'; x.beginPath(); x.moveTo(0, 205); for (let i = 0; i <= 1024; i += 32) x.lineTo(i, 186 + Math.sin(i * 0.011 + seed) * 12 + Math.sin(i * 0.037) * 5); x.lineTo(1024, 232); x.lineTo(0, 232); x.fill();
+  const wg = x.createLinearGradient(0, 228, 0, 330); wg.addColorStop(0, '#6E8496'); wg.addColorStop(1, '#4A5E6E'); x.fillStyle = wg; x.fillRect(0, 228, 1024, 102);
+  x.fillStyle = 'rgba(230,238,245,0.35)'; for (let i = 0; i < 140; i++) x.fillRect(r() * 1024, 232 + r() * 95, 6 + r() * 18, 1.5);
+  x.fillStyle = '#A8A49A'; x.fillRect(0, 328, 1024, 16); x.fillStyle = '#8A867C'; x.fillRect(0, 344, 1024, 6);
+  x.fillStyle = '#6A6862'; x.fillRect(0, 350, 1024, 162);
+  const cols = ['#2A2E34', '#8A1E1E', '#C8C8C4', '#3A4A5A', '#1A1A1C', '#6A6E5A'];
+  for (let i = 0; i < (wide ? 7 : 4); i++) { const cx = 40 + i * (wide ? 145 : 250) + r() * 30, cy = 395 + r() * 30, cw = 120 + r() * 20; x.fillStyle = cols[Math.floor(r() * cols.length)]; x.beginPath(); x.roundRect(cx, cy, cw, 42, 10); x.fill(); x.beginPath(); x.roundRect(cx + cw * 0.2, cy - 26, cw * 0.55, 30, 10); x.fill();
+    x.fillStyle = 'rgba(160,190,210,0.55)'; x.fillRect(cx + cw * 0.24, cy - 21, cw * 0.47, 18); x.fillStyle = '#121212'; x.beginPath(); x.arc(cx + 26, cy + 42, 13, 0, 7); x.arc(cx + cw - 26, cy + 42, 13, 0, 7); x.fill(); }
+  return c;
+}
 function car(K, def) {
-  const M = K.mat, x0 = -0.62, x1 = 1.28, zb = -1.75, top = 1.62, sill = 0.98;
-  const trim = K.std({ color: '#1B1C1F', roughness: 0.6 }), leather = K.std({ color: '#26272B', roughness: 0.48 }), liner = K.std({ color: '#3A3B3F', roughness: 0.95 }), pillar = K.std({ color: '#2A2B2F', roughness: 0.7 });
+  const M = K.mat, x0 = -0.62, x1 = 1.28, zb = -1.75, top = 1.62, sill = 0.98, coupe = def.look === 'coupe', water = def.outlook === 'water';
+  const view = (seed, tone) => (water ? { city: false, view: waterView(seed, true) } : { city: { seed, tone } });
+  const trim = K.std({ color: coupe ? '#141012' : '#1B1C1F', roughness: 0.6 }), leather = K.std({ color: coupe ? '#1A1414' : '#26272B', roughness: coupe ? 0.4 : 0.48 }), liner = K.std({ color: '#3A3B3F', roughness: 0.95 }), pillar = K.std({ color: '#2A2B2F', roughness: 0.7 });
   const out = K.scan('asphalt-clean', { tint: '#8E8A84', rough: 0.85, tile: 2 }); K.plane(40, 40, out, 0, -0.35, 0, { rx: -PI / 2 });
   K.box(x1 - x0, 0.08, 3.0, trim, (x0 + x1) / 2, 0.02, -0.4);
   K.box(x1 - x0 + 0.1, 0.06, 2.8, liner, (x0 + x1) / 2, top, -0.4);
   // (the doors: their panels below the glass, an armrest, the windows above them with the street through)
   for (const [x, ry] of [[x0, PI / 2], [x1, -PI / 2]]) {
     K.box(0.08, sill - 0.08, 2.6, trim, x, 0.08, -0.45); K.box(0.12, 0.05, 0.6, leather, x + (ry > 0 ? 0.08 : -0.08), 0.68, -0.05);
-    K.window({ x, z: x < 0 ? -0.25 : 0.25, y: sill, w: 0.95, h: top - sill - 0.08, ry, city: { seed: x < 0 ? 481 : 483, tone: '#9C8F80' }, frameM: pillar, mullions: 0, out: 5, sill: false, light: 0.8 });
-    K.window({ x, z: x < 0 ? -1.3 : 1.3, y: sill + 0.04, w: 0.7, h: top - sill - 0.14, ry, city: { seed: 485, tone: '#9C8F80' }, frameM: pillar, mullions: 0, out: 5, sill: false, light: 0.5 });
+    if (coupe) { K.window({ x, z: x < 0 ? -0.55 : 0.55, y: sill, w: 1.55, h: top - sill - 0.08, ry, ...view(x < 0 ? 481 : 483, '#9C8F80'), frameM: M.chrome, mullions: 0, out: 6, sill: false, light: 0.8 });
+      K.box(0.1, top - sill, 0.5, trim, x, sill, -1.6); K.box(0.03, 0.02, 2.5, M.chrome, x + (x < 0 ? 0.06 : -0.06), sill - 0.03, -0.45, { shadow: false }); }
+    else { K.window({ x, z: x < 0 ? -0.25 : 0.25, y: sill, w: 0.95, h: top - sill - 0.08, ry, ...view(x < 0 ? 481 : 483, '#9C8F80'), frameM: pillar, mullions: 0, out: 5, sill: false, light: 0.8 });
+      K.window({ x, z: x < 0 ? -1.3 : 1.3, y: sill + 0.04, w: 0.7, h: top - sill - 0.14, ry, ...view(485, '#9C8F80'), frameM: pillar, mullions: 0, out: 5, sill: false, light: 0.5 }); }
   }
-  for (const z of [0.42, -0.82]) for (const x of [x0, x1]) K.box(0.14, top - sill, 0.14, pillar, x, sill, z);
+  for (const z of coupe ? [0.42, -1.4] : [0.42, -0.82]) for (const x of [x0, x1]) K.box(0.14, top - sill, 0.14, pillar, x, sill, z);
   // (the back: the rear seat, its headrests, the parcel shelf, the rear window)
   K.box(x1 - x0 - 0.1, 0.42, 0.6, leather, (x0 + x1) / 2, 0.08, zb + 0.55, { r: 0.05 }); K.box(x1 - x0 - 0.1, 0.62, 0.16, leather, (x0 + x1) / 2, 0.5, zb + 0.2, { r: 0.05 });
   for (const x of [-0.05, 0.85]) K.box(0.26, 0.16, 0.1, leather, x, 1.16, zb + 0.18, { r: 0.04 });
   K.box(x1 - x0, 0.04, 0.3, trim, (x0 + x1) / 2, 1.12, zb + 0.02);
   K.plane(x1 - x0, top - sill, trim, (x0 + x1) / 2, (top + sill) / 2, zb - 0.16);
-  K.window({ x: (x0 + x1) / 2, z: zb - 0.12, y: 1.16, w: 1.5, h: 0.4, city: { seed: 487, tone: '#9C8F80' }, frameM: pillar, mullions: 0, out: 6, sill: false, light: 0.6 });
+  K.window({ x: (x0 + x1) / 2, z: zb - 0.12, y: 1.16, w: 1.5, h: 0.4, ...view(487, '#9C8F80'), frameM: coupe ? M.chrome : pillar, mullions: 0, out: 6, sill: false, light: 0.6 });
+  // (the bay ahead through the windscreen: a far picture across the front, and the dash with its chrome strip and the wheel)
+  if (water) { const p = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), new THREE.MeshBasicMaterial({ map: K.tex(waterView(489, true)), fog: false })); p.position.set((x0 + x1) / 2, 2.4, 14); p.rotation.y = PI; K.group.add(p); }
+  if (coupe) { K.box(x1 - x0, 0.03, 0.04, M.chrome, (x0 + x1) / 2, 0.98, 0.95, { shadow: false }); K.box(x1 - x0, 0.22, 0.4, trim, (x0 + x1) / 2, 0.78, 1.05);
+    const wh = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.014, 8, 40), K.std({ color: '#6A3E22', roughness: 0.35 })); wh.position.set(0, 0.9, 0.66); wh.rotation.x = -0.35; K.group.add(wh); K.cyl(0.02, 0.02, 0.3, M.chrome, 0, 0.76, 0.8, { rx: 1.2, seg: 8 }); }
   // (their seat: the cushion under them, the back behind, its headrest; the other front seat beside them)
   const seat = (x, them) => { K.box(0.56, 0.12, 0.56, leather, x, SEAT.y - 0.12, 0.02, { r: 0.05 }); K.box(0.4, SEAT.y - 0.12, 0.4, trim, x, 0, 0.02);
     const b = K.box(0.54, 0.82, 0.14, leather, x, 0, 0, { parent: K.grp(x, SEAT.y - 0.04, -0.3), r: 0.06 }); b.position.x = 0; b.parent.rotation.x = -0.16;
     K.box(0.28, 0.2, 0.12, leather, x, SEAT.y + 0.88, -0.44, { r: 0.05 }); for (const s of [-1, 1]) K.cyl(0.008, 0.008, 0.08, M.chrome, x + s * 0.08, SEAT.y + 0.82, -0.42, { seg: 6 });
     if (!them) K.box(0.08, 0.3, 0.3, trim, x - 0.36, SEAT.y - 0.15, 0.2); };
   seat(0, true); seat(0.78, false);
+  // (the coupe's tuck-and-roll: the rolls across each front seat's back and the rear bench)
+  if (coupe) for (const sx of [0, 0.78]) for (let i = 0; i < 5; i++) K.box(0.5, 0.035, 0.03, leather, sx, SEAT.y + 0.1 + i * 0.15, -0.36 + i * 0.022, { r: 0.012 });
   return {
     sky: K.night ? '#070A14' : null,
     light: { sun: { from: [-6, 7, -2], to: [0, 0.8, 0], ext: 3 }, hemi: 0.7, hemiK: 0.55, windowK: 0.9,
       points: [screenLight(1.4, '#D6E2FF'), { at: [0.3, 1.5, -0.4], k: 0.4, color: '#FFF3E0', dist: 2 }, { at: [0, 0.8, 0.7], k: 0.6, color: '#7FA6FF', dist: 1.4 }] },
     marks: {}, seat: SEAT, key: 1.7, env: 0.35,
+    // (the cabin's inside: a lens is kept in it (sets.js clampLens), the dash's end open for the phone's own lens)
+    box: { x: [x0 + 0.08, x1 - 0.08], y: [0.35, top - 0.08], z: [zb + 0.1, 1.1] },
   };
 }
 

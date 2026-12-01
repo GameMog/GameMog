@@ -1,0 +1,406 @@
+{
+  "storykit": 1,
+  "id": "hotel-week-dev",
+  "title": "Hotel Week (engine test)",
+  "kicker": "SAN FRANCISCO",
+  "tagline": "The engine crew's test world for Hotel Week's systems: the clock, the robotaxi, the police ride, the phone.",
+  "city": "sf",
+  "clock": {
+    "unlock": "D7 24:00",
+    "start": "160:00:00",
+    "rate": 0.25
+  },
+  "calls": {
+    "style": "fold"
+  },
+  "cast": {
+    "Jake": {
+      "color": "#FFFFFF",
+      "role": "Hotel Guy (stand-in body)",
+      "model": "mogcity/dan"
+    },
+    "Doug": {
+      "color": "#E8B04A",
+      "role": "Officer Doug (stand-in body)",
+      "model": "mogcity/gears"
+    },
+    "Dana": {
+      "color": "#6CB8FF",
+      "role": "Jake's wife",
+      "voiceOnly": true
+    },
+    "Waymo": {
+      "color": "#74DED9",
+      "role": "the robotaxi's voice",
+      "voiceOnly": true
+    },
+    "Mercer": {
+      "color": "#FF6A5C",
+      "role": "Ray Mercer",
+      "voiceOnly": true
+    }
+  },
+  "hero": "Jake",
+  "places": {
+    "hotel": {
+      "at": [
+        -832,
+        198,
+        270
+      ],
+      "name": "495 Geary"
+    },
+    "unionsq": {
+      "@": "unionsquare",
+      "name": "Union Square"
+    },
+    "chinatown": {
+      "@": "chinatown",
+      "name": "the edge of Chinatown"
+    },
+    "civic": {
+      "@": "civic",
+      "name": "Civic Center"
+    },
+    "market": {
+      "at": [
+        -1089,
+        451,
+        180
+      ],
+      "name": "Reyes Market"
+    },
+    "larkin": {
+      "@": "larkin_eddy",
+      "name": "Larkin Street"
+    },
+    "tl": {
+      "@": "leavenworth_eddy",
+      "name": "the Tenderloin"
+    },
+    "hill": {
+      "@": "powell",
+      "name": "California & Powell"
+    },
+    "glass": {
+      "@": "vanness",
+      "name": "Van Ness"
+    }
+  },
+  "acts": [
+    {
+      "id": "act1",
+      "name": "ENGINE TEST",
+      "order": [
+        "HW-1",
+        "HW-2",
+        "HW-8",
+        "HW-3"
+      ],
+      "end": {
+        "title": "END OF TEST",
+        "heading": "Hotel Week",
+        "next": {
+          "text": "Engine systems"
+        }
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "HW-1",
+      "title": "Out of Office",
+      "start": {
+        "@": "hotel",
+        "mode": "walk"
+      },
+      "clock": {
+        "rate": 1.5
+      },
+      "steps": [
+        {
+          "type": "countdown",
+          "at": "152:00:00"
+        },
+        {
+          "type": "feed",
+          "title": "Thirteen years. Do not disturb.",
+          "comments": [
+            {
+              "user": "mo_k",
+              "text": "legend behavior",
+              "likes": "4.1k"
+            },
+            {
+              "user": "brennan",
+              "text": "my wife would change the locks"
+            },
+            {
+              "user": "zee",
+              "text": "hotel guy for mayor"
+            },
+            {
+              "user": "pat.r",
+              "text": "is this the one on Geary? i can see the window lol"
+            }
+          ],
+          "secs": 6
+        },
+        {
+          "type": "robotaxi",
+          "id": "ride",
+          "from": "@hotel",
+          "to": "@market",
+          "via": [
+            "@civic"
+          ],
+          "stops": [],
+          "checkpoint": true,
+          "app": {
+            "destination": [
+              {
+                "label": "Reyes Market",
+                "to": "@market"
+              },
+              {
+                "label": "Home",
+                "to": "@larkin"
+              }
+            ],
+            "reroute": {
+              "label": "Avoid the closure",
+              "via": [
+                "@tl"
+              ]
+            }
+          },
+          "view": "cabin",
+          "voice": "Waymo"
+        },
+        {
+          "type": "say",
+          "who": "Jake",
+          "text": "Broccoli, tomatoes, peppers, avocados.",
+          "secs": 2
+        }
+      ]
+    },
+    {
+      "id": "HW-2",
+      "title": "The Passenger Seat",
+      "start": {
+        "@": "hotel",
+        "mode": "walk"
+      },
+      "steps": [
+        {
+          "type": "countdown",
+          "at": "136:00:00"
+        },
+        {
+          "type": "ride",
+          "driver": "Doug",
+          "car": "sedan",
+          "route": [
+            "@tl",
+            "@civic"
+          ],
+          "checkpoint": true,
+          "view": "cabin",
+          "talk": [
+            {
+              "who": "Doug",
+              "text": "Vietnamese iced coffee, from Larkin Street. Best thing in the Tenderloin that's legal."
+            },
+            {
+              "who": "Jake",
+              "text": "Thank you.",
+              "pause": 1.2
+            },
+            {
+              "who": "Doug",
+              "text": "You can automate a car. You can't automate judgment.",
+              "pause": 2
+            },
+            {
+              "who": "Jake",
+              "text": "Depends who's doing the judging."
+            }
+          ],
+          "favors": []
+        },
+        {
+          "type": "favor",
+          "id": "envelope",
+          "label": "Holds a thick envelope on the sidewalk",
+          "verb": "hold",
+          "secs": 4
+        },
+        {
+          "type": "impair",
+          "level": 0.7,
+          "secs": 6,
+          "fade": 2
+        },
+        {
+          "type": "choice",
+          "prompt": "Drink the coffee?",
+          "options": [
+            {
+              "text": "Now."
+            },
+            {
+              "text": "Later."
+            }
+          ]
+        },
+        {
+          "type": "ritual",
+          "night": 1,
+          "breaks": "window",
+          "windowTo": "D2 06:40",
+          "windowBlend": 6
+        },
+        {
+          "type": "favor",
+          "newsReplay": true,
+          "title": "BREAKING",
+          "secs": 1.8
+        }
+      ]
+    },
+    {
+      "id": "HW-8",
+      "title": "The Arrangement",
+      "start": {
+        "@": "glass",
+        "mode": "walk"
+      },
+      "steps": [
+        {
+          "type": "countdown",
+          "at": "76:00:00"
+        },
+        {
+          "type": "time",
+          "at": "D4 20:05",
+          "sky": "clear"
+        },
+        {
+          "type": "robotaxi",
+          "id": "escape",
+          "from": "@glass",
+          "to": "@civic",
+          "chaser": "Mercer",
+          "checkpoint": true,
+          "voice": "Waymo",
+          "app": {
+            "destination": [
+              {
+                "label": "495 Geary",
+                "to": "@hotel"
+              },
+              {
+                "label": "Civic Center",
+                "to": "@civic"
+              }
+            ],
+            "addStop": [
+              {
+                "label": "Union Square",
+                "at": "@unionsq"
+              }
+            ],
+            "reroute": {
+              "label": "Over the hill",
+              "via": [
+                "@hill"
+              ]
+            }
+          },
+          "why": "Mercer got the door open."
+        }
+      ]
+    },
+    {
+      "id": "HW-3",
+      "title": "Night One",
+      "start": {
+        "@": "hotel",
+        "mode": "walk"
+      },
+      "steps": [
+        {
+          "type": "countdown",
+          "at": "145:00:00"
+        },
+        {
+          "type": "favor",
+          "id": "recorder",
+          "label": "Carries the store's security recorder to Doug's car",
+          "verb": "hold",
+          "secs": 2,
+          "filmedBy": "a kid across the street"
+        },
+        {
+          "type": "favor",
+          "id": "horn",
+          "label": "Honks twice at the loading dock",
+          "verb": "honk",
+          "secs": 3
+        },
+        {
+          "type": "impair",
+          "level": 0.8
+        },
+        {
+          "type": "say",
+          "who": "Doug",
+          "text": "He looked at four hundred people. It's being managed.",
+          "secs": 3
+        },
+        {
+          "type": "choice",
+          "prompt": "The coffee.",
+          "options": [
+            {
+              "text": "Drink it now."
+            },
+            {
+              "text": "Hold it."
+            },
+            {
+              "text": "Set it down."
+            }
+          ]
+        },
+        {
+          "type": "impair",
+          "level": 0
+        },
+        {
+          "type": "ritual",
+          "night": 1,
+          "breaks": "window",
+          "windowTo": "D2 06:40",
+          "windowBlend": 5
+        },
+        {
+          "type": "feed",
+          "comments": [
+            "hotel guy at it again",
+            "who is that cop tho"
+          ],
+          "secs": 3,
+          "wait": true
+        },
+        {
+          "type": "favor",
+          "newsReplay": true,
+          "title": "BREAKING",
+          "secs": 1.5
+        }
+      ]
+    }
+  ]
+}

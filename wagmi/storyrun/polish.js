@@ -107,7 +107,22 @@ const HAIR = /^hair$/;
 // (mandi-hair: a GLB can flag its strand cards outright (extras.hair = true on the material: the forge's FiberBake cards,
 // named anything): drawn as hair whatever their name; and, on a tier without MSAA, their cut hashed (alphaHash, the
 // texture's alpha as the chance a pixel is drawn) instead of a hard cut, flagged cards only: no other body changes)
-const flagged = (m) => m?.userData?.hair === true;
+// (Hotel Week round 2: a MetaHuman groom's cards (extras.metahumanCards, Jake's private head) are strand cards too: without
+// the flag its thin strands' alpha averaged away down the mips and the back of his head went bald past a few metres, the
+// night window's 14; flagged, their coverage is kept and the low tier hashes their cut)
+const flagged = (m) => m?.userData?.hair === true || m?.userData?.metahumanCards === true;
+// (Hotel Week, MetaHuman faces: a GLB's MetaHuman parts (extras.metahuman / metahumanCards on the material: Jake's and
+// Doug's heads, CharacterPipeline / cast/metahuman builds) keep the colour and light their build gave them: their hair,
+// brows and lashes only get the soft cut edges (no volume normals, no strand sheen, no mottle, their own roughness and
+// specular), and their skin, with its own relief map, is never regraded (skinOf already passes a skin with a normal map))
+// (Hotel Week round 3: only a part flagged `metahuman` (cast/metahuman's integrate: Det. Doug's head, its own groom and
+// light). Jake's head (Jake/out/metahuman jk_assemble) flags its groom `metahumanCards` alone: its cards are drawn as the
+// round-2 close-up the owner picked had them (q2-characters-jake-glasses-after-forged.png): the hair's volume normals and
+// strand light, dark and soft, their own card normals kept (no volume normals: that close-up had none, since its head frame
+// then failed on the per-eye meshes; turned to the volume they light up grey-brown). Under the faces merge they had been
+// left flat, a mid-brown helmet)
+const isMH = (m) => m?.userData?.metahuman === true;
+const TEETH = /^(teeth|teethUp|teethLow)$/;
 const isHairMat = (m) => HAIR.test(m?.name || '') || flagged(m);
 const done = new WeakMap(), shaped = new WeakSet();
 
@@ -123,7 +138,7 @@ export function polishBody(inner, { msaa = typeof window === 'undefined' || wind
   if (OFF) return out;
   const r8 = MODE === 'r8';
   const head = r8 ? null : headFrame(inner);
-  if (head && hair) inner.traverse((o) => { if (o.isMesh && isHairMat(o.material) && shapeHair(o, head)) out.hair++; });
+  if (head && hair) inner.traverse((o) => { if (o.isMesh && isHairMat(o.material) && !isMH(o.material) && !o.material.userData?.metahumanCards && shapeHair(o, head)) out.hair++; });
   if (head && cloth && !r8) { out.cloth = collarWeights(inner); out.mended = mendCoat(inner); }
   // (the skin's band on every primitive its material draws, and the line's two colours once a material)
   const lines = new Map();
@@ -137,7 +152,7 @@ export function polishBody(inner, { msaa = typeof window === 'undefined' || wind
     if (done.has(m)) return done.get(m);
     let n = m;
     if (hair && (CARD.test(m.name || '') || flagged(m)) && (m.alphaTest > 0 || m.transparent)) {
-      n = r8 || m.name === 'hairShell' ? r8Card(m, msaa) : softCard(m, msaa, isHairMat(m) && !!o.geometry.attributes.tangent, !!o.geometry.userData.hairDepth); out.cards++;
+      n = r8 || m.name === 'hairShell' ? r8Card(m, msaa) : isMH(m) ? softCard(m, msaa, false, false, true) : softCard(m, msaa, isHairMat(m) && !!o.geometry.attributes.tangent, !!o.geometry.userData.hairDepth); out.cards++;
     } else if (skin && m.name === 'skin' && !m.normalMap && m.map) {
       n = r8 ? r8Skin(m) : skinOf(m, lines.get(m) || null, !!head, ageOf(inner, m)); out.skin++;
     } else if (eyes && !r8 && m.name === 'eyes' && m.map && !m.isMeshPhysicalMaterial) {
@@ -154,8 +169,17 @@ export function polishBody(inner, { msaa = typeof window === 'undefined' || wind
       // (its wrap, and on the high tier its layers), the rest as they are)
       n = asNode(m, m.name === 'skin' ? SkinMaterial : null); out.rigged = (out.rigged || 0) + 1;
     }
+    // (Hotel Week round 2, the critics: Jake's and Doug's black clothes crushed to flat silhouettes in every shot: a
+    // garment's albedo given a soft floor, CLOTH_FLOOR (linear; about sRGB 45 for a black), its darks lifted on a toe
+    // that leaves anything over twice the floor as painted, so a black shirt keeps its folds under the key and the rim)
+    if (!r8 && m.map && (fabricOf(m) || GARMENT.test(m.name || '')) && !(CARD.test(m.name || '') || flagged(m))) { if (!n.isNodeMaterial) n = asNode(n); if (n.isNodeMaterial && !n.userData?.floor) liftDark(n); }
     // (the high quality lighting tier: skin and cloth layers, hqLayers above)
-    if (hqOn()) n = n.name === 'skin' && n !== m ? hqLayers(n, 'skin') : n !== m && n.userData?.fabric ? hqLayers(n, 'cloth') : n;
+    if (hqOn()) n = n.name === 'skin' && n !== m ? hqLayers(n, 'skin') : n !== m && (n.userData?.fabric || (GARMENT.test(n.name || '') && n.sheen > 0)) ? hqLayers(n, 'cloth') : n;
+    // (s2 round 1, the critics' 15 phone: a grey-silver strip across Jake's upper teeth. A MetaHuman head's teeth are
+    // fairly glossy (roughness 0.45) and take the sky's reflection at full strength: on the low tier, with no contact
+    // shadow inside the mouth, the upper row's front caught it as a silver band. Teeth as enamel under lips: rougher, the
+    // reflection a third, never metal)
+    if (!r8 && TEETH.test(m.name || '')) { if (n === m) n = m.clone(); n.roughness = Math.max(0.62, n.roughness ?? 0.62); n.metalness = 0; n.envMapIntensity = Math.min(0.33, n.envMapIntensity ?? 1); out.teeth = (out.teeth || 0) + 1; }
     if (n !== m) n.userData = { ...m.userData, ...n.userData, polished: true };
     // (charlook: a world's people lit by their own rig as well, charlight.js; the GLB's own materials left alone)
     if (n !== m) n = rigged(n);
@@ -234,13 +258,16 @@ function rigged(n) {
 // the head's frame in the skin's bind space (the space every forged primitive is drawn in): the eyes' middle (from the
 // eyes' own points), the front of the eyes, the middle of the skull behind them (the forge's own: core.mjs HC)
 function headFrame(inner) {
-  let skin = null, eyes = null;
-  inner.traverse((o) => { if (!o.isSkinnedMesh) return; const n = o.material?.name; if (n === 'skin' && !skin) skin = o; if (n === 'eyes' && !eyes) eyes = o; });
-  if (!skin || !eyes || !eyes.geometry.index) return null;
-  const P = eyes.geometry.attributes.position, ix = eyes.geometry.index.array, M = toSkin(eyes, skin);
+  // (every eyes mesh: a MetaHuman head on a forged body (Hotel Week's Jake and Doug) draws each eye as a mesh of its own,
+  // and one eye alone failed the two-eyes test below: no frame, so no collar weights on the body either)
+  let skin = null; const eyes = [];
+  inner.traverse((o) => { if (!o.isSkinnedMesh) return; const n = o.material?.name; if (n === 'skin' && !skin) skin = o; if (n === 'eyes' && o.geometry.index) eyes.push(o); });
+  if (!skin || !eyes.length) return null;
   const p = new THREE.Vector3(); let n = 0, sx = 0, sy = 0, fz = -Infinity, lo = Infinity, hi = -Infinity;
-  const seen = new Set();
-  for (const v of ix) { if (seen.has(v)) continue; seen.add(v); p.fromBufferAttribute(P, v); if (M) p.applyMatrix4(M); sx += p.x; sy += p.y; fz = Math.max(fz, p.z); lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); n++; }
+  for (const e of eyes) {
+    const P = e.geometry.attributes.position, ix = e.geometry.index.array, M = toSkin(e, skin); const seen = new Set();
+    for (const v of ix) { if (seen.has(v)) continue; seen.add(v); p.fromBufferAttribute(P, v); if (M) p.applyMatrix4(M); sx += p.x; sy += p.y; fz = Math.max(fz, p.z); lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); n++; }
+  }
   // (two eyes, 5-8 cm apart, in metres: anything else is not a MakeHuman-built head, and nothing here is guessed for it)
   if (n < 20 || !(hi - lo > 0.04 && hi - lo < 0.12)) return null;
   const X = sx / n, EY = sy / n, EZ = fz;
@@ -322,8 +349,8 @@ function hairDepth(P, index, M, HC, AB, ab2) {
 
 // hair, brows, lashes and beard: soft cut edges (alpha to coverage on the texture's own alpha, eased round the GLB's cut,
 // under the MSAA; the low tier keeps the alpha test), their relief and sheen calmed; the hair lit as strands (hairShaded)
-function softCard(m, msaa, strands, deep = false) {
-  const H = POLISH.hair, isHair = isHairMat(m);
+function softCard(m, msaa, strands, deep = false, mh = false) {
+  const H = POLISH.hair, isHair = isHairMat(m) && !mh;
   const n = strands ? new HairMaterial() : new THREE.MeshPhysicalNodeMaterial();
   for (const k of ['name', 'color', 'map', 'roughness', 'roughnessMap', 'metalness', 'metalnessMap', 'side', 'vertexColors', 'specularIntensity', 'specularColor', 'envMapIntensity'])
     if (m[k] !== undefined && k in n) n[k] = m[k] && m[k].isColor ? m[k].clone() : m[k];
@@ -333,7 +360,10 @@ function softCard(m, msaa, strands, deep = false) {
   const cut = m.alphaTest > 0 ? m.alphaTest : H.cut;
   if (!m.map) { n.alphaTest = cut; return n; }
   // (mandi-hair: a flagged card's texture with its colour bled into the cut-away texels, see bleedMap)
-  const map = flagged(m) ? bleedMap(m.map) : m.map; n.map = map;
+  // (a MetaHuman groom's cards (mh) as flagged ones here: their strands' coverage kept down the mips, or the back of the head
+  // goes bald past a few metres (the night window), and their cut hashed on a tier without MSAA)
+  const strandCards = flagged(m) || mh;
+  const map = strandCards ? bleedMap(m.map) : m.map; n.map = map;
   const tex = texture(map), tint = uniform(m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
   // (the colour: the source's broad mottle (its own painted light and shade, the foil's crumple: patches a few
   // centimetres across) taken down, the single strands over it kept a little crisper)
@@ -345,7 +375,7 @@ function softCard(m, msaa, strands, deep = false) {
   if (isHair && H.mottle > 0) { const m2 = texture(map).level(2).rgb, m5 = texture(map).level(5).rgb; rgb = m5.add(m2.sub(m5).mul(1 - (light ? L7.mottle : H.mottle))).add(tex.rgb.sub(m2).mul(1 + (light ? L7.crisp : H.crisp))).max(0); }
   rgb = rgb.mul(tint);
   // (mandi-hair: flagged cards' coverage kept down the mips and thinned on a card seen edge on, see POLISH.hair.cards)
-  const cov = flagged(m) ? cardCoverage(map, a) : a;
+  const cov = strandCards ? cardCoverage(map, a, mh) : a;
   if (msaa) {
     n.alphaToCoverage = true; n.alphaTest = 0;
     // (the coverage eased over the texture's own alpha round the GLB's cut, so a strand's end fades over a few samples)
@@ -355,7 +385,7 @@ function softCard(m, msaa, strands, deep = false) {
     const sw = m.name === 'beard' ? Math.min(H.soft, 0.07) : H.soft;
     n.opacityNode = smoothstep(float(cut - sw), float(cut + sw), cov);
     n.maskNode = cov.greaterThan(Math.max(0.02, cut - sw));
-  } else if (flagged(m)) { n.colorNode = vec4(rgb, cov); n.alphaHash = true; n.alphaTest = 0; }
+  } else if (strandCards) { n.colorNode = vec4(rgb, cov); n.alphaHash = true; n.alphaTest = 0; }
   else { n.colorNode = vec4(rgb, a); n.alphaTest = cut; }
   // (its shadow cut as before)
   n.maskShadowNode = a.greaterThan(cut);
@@ -369,13 +399,17 @@ function softCard(m, msaa, strands, deep = false) {
     n.receivedShadowNode = (s) => s.mul(C.shadow).add(1 - C.shadow);
   }
   if (isHair) { n.roughness = Math.max(m.roughness ?? 0.6, H.rough); n.specularIntensity = (m.specularIntensity ?? 1) * H.spec * (light ? L7.spec : 1); }
-  else if (m.specularIntensity != null) n.specularIntensity = m.specularIntensity * 0.7;
+  else if (m.specularIntensity != null && !mh) n.specularIntensity = m.specularIntensity * 0.7;
   if (strands) {
     n.side = THREE.DoubleSide; n.normalNode = normalViewGeometry;
     // (the strands in the sheen: a strand lighter than the hair round it catches more of it)
     const lum = (c) => dot(c, vec3(0.2126, 0.7152, 0.0722));
     n.strandNode = lum(tex.rgb).add(0.004).div(lum(texture(map).level(4).rgb).add(0.004)).clamp(0.3, 2).sub(1).mul(light ? L7.strand : H.strand).add(1).max(0);
     if (light) n.kkScale = L7.kk;
+    // (the GLB's own specular, when its maker set one (KHR_materials_specular: Hotel Week's cast crew took Jake's hair down
+    // to 0.3, its 'glossy cap'): the strands' sheen scaled with it, so the finish here follows the body's material
+    // instead of drawing its own sheen over it; a GLB without one (1) as before)
+    if (isHair && m.specularIntensity != null && m.specularIntensity < 0.999) n.kkScale = (n.kkScale ?? 1) * Math.max(0.15, m.specularIntensity);
   }
   else if (m.normalMap) { n.normalMap = m.normalMap; n.normalScale = m.normalScale.clone().multiplyScalar(0.35); }
   return n;
@@ -414,11 +448,15 @@ function bleedMap(map) {
 // own derivatives over the texture's size: x 1 + mip * cards.mip, so the thin strands' alpha, averaged away down the
 // mips, still covers the hair at full-body distance), then thinned on a card seen edge on (its own flat face's |n.v|:
 // the strip's sliver in a profile goes to strands, not a slab's hard edge). A few instructions a pixel, no texture reads.
-function cardCoverage(map, a) {
-  const C = POLISH.hair.cards, img = map.image || {}, size = vec2(img.width || 1024, img.height || 1024);
+// (s2q2: a MetaHuman groom's cards (mh) thinned less seen edge on, to 70 % at the least: the cards under the back of
+// Jake's head curl in toward the nape, so from behind (Night Two's window, his head bowed) they were seen edge on and
+// thinned to 30 %, the hashed cut left almost none of them, and the back of his head read as a small curly cap over bare
+// skin while his front read as straight, full hair)
+function cardCoverage(map, a, mh = false) {
+  const C = POLISH.hair.cards, img = map.image || {}, size = vec2(img.width || 1024, img.height || 1024), edgeMin = mh ? Math.max(C.edgeMin, 0.7) : C.edgeMin;
   const st = uv(map.channel || 0).mul(size), dx = dFdx(st), dy = dFdy(st);
   const mip = max(dot(dx, dx), dot(dy, dy)).max(1e-8).log2().mul(0.5).max(0);
-  const edge = smoothstep(C.edge[0], C.edge[1], abs(dot(normalFlat, positionViewDirection))).mul(1 - C.edgeMin).add(C.edgeMin);
+  const edge = smoothstep(C.edge[0], C.edge[1], abs(dot(normalFlat, positionViewDirection))).mul(1 - edgeMin).add(edgeMin);
   return a.mul(mip.mul(C.mip).add(1)).mul(edge);
 }
 
@@ -608,6 +646,19 @@ function hqLayers(n, kind) {
     n.sheen = HQ_CLOTH.sheen;
     n.sheenColor = (n.color ? n.color.clone() : new THREE.Color(1, 1, 1)).multiplyScalar(HQ_CLOTH.tint).addScalar(0.08);
     n.sheenRoughness = HQ_CLOTH.sheenRoughness;
+    // (s2 round 1: the sheen's tint from the cloth's own colour, texture and all (materialColor), not the material's
+    // `color`: on a textured garment that is white, so every black tee and jacket got a 0.68-grey sheen at grazing angles
+    // on this tier (Jake's tee read mid-grey on foot, Det. Doug's jacket slate). The 0.08 lift only on a light cloth: a
+    // dark one's sheen stays as dark as it is)
+    const c = materialColor.rgb, lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    n.sheenNode = c.mul(HQ_CLOTH.tint).add(vec3(0.08).mul(smoothstep(0.06, 0.3, lum)));
+  } else if (kind === 'cloth' && n.sheen > 0 && n.sheenColor && !n.sheenNode) {
+    // (hwsr characters, BRIEF 1 Dec 00:25: a garment that came with a sheen of its own (the GLB's KHR_materials_sheen, a
+    // MetaHuman tee's) kept its flat sheen colour, a light grey or warm one, so Jake's black tee read grey-brown under the
+    // kitchen's warm key. Its sheen tinted from the cloth's own colour, texture and all, as above, at no more than its
+    // own strength: a black garment's sheen stays black)
+    const c = materialColor.rgb, lum = dot(c, vec3(0.2126, 0.7152, 0.0722)), own = Math.min(HQ_CLOTH.tint, Math.max(n.sheenColor.r, n.sheenColor.g, n.sheenColor.b));
+    n.sheenNode = c.mul(own).add(vec3(0.06).mul(smoothstep(0.06, 0.3, lum)));
   }
   n.userData = { ...n.userData, hqLayers: kind };
   return n;
@@ -719,6 +770,8 @@ const FABRIC = [
 const NOT_CLOTH = /boots|sneakers|shoes|peaked|cap|hat|helmet|glasses|button/;
 function fabricOf(m) {
   const u = m.userData || {}; if (u.kind !== 'cloth' && !u.garment) return null;
+  // (a garment re-woven by its world (wardrobe.js dyeCloth): its fabric named outright)
+  if (typeof u.fabric === 'string' && POLISH.fabric[u.fabric]) return u.fabric;
   const g = String(u.garment || m.name || ''); if (u.kind === 'shoes' || NOT_CLOTH.test(g)) return null; for (const [re, f] of FABRIC) if (re.test(g)) return f;
   return u.kind === 'cloth' ? 'plain' : null;
 }
@@ -737,6 +790,16 @@ const CLOTH_KEYS = ['name', 'color', 'map', 'normalMap', 'normalScale', 'roughne
   'transparent', 'opacity', 'side', 'envMapIntensity', 'vertexColors', 'specularIntensity', 'specularColor', 'emissive', 'emissiveMap', 'sheen', 'sheenColor', 'sheenRoughness'];
 // the garment's own relief (its normal map, the forge's weave and folds) with the scanned weave laid over it, the tile at
 // its size on the body; its roughness varied by the weave's
+const GARMENT = /^(clothes|suit|suit-collar|suit-lapels|suit-hem|jacket|overshirt|shirt|top|bottom|trousers|shorts|skirt|dress|hoodie)$/;
+export const CLOTH_FLOOR = 0.026;
+function liftDark(n) {
+  const map = n.map, c = uniform(n.color ? n.color.clone() : new THREE.Color(1, 1, 1)), f = float(CLOTH_FLOOR);
+  const t = texture(map), b = t.rgb.mul(c);
+  // (b + floor * max(0, 1 - b / (2 floor)): floor at black, b itself from 2x the floor up, rising all the way)
+  n.colorNode = vec4(b.add(f.mul(max(float(1).sub(b.div(f.mul(2))), vec3(0)))), t.a);
+  n.userData = { ...n.userData, floor: CLOTH_FLOOR };
+  return n;
+}
 function weave(m, mesh, fab) {
   const F = POLISH.fabric, [size, k] = F[fab] || F.plain, n = new THREE.MeshPhysicalNodeMaterial();
   for (const key of CLOTH_KEYS) if (m[key] !== undefined && key in n) n[key] = m[key] && (m[key].isColor || m[key].isVector2) ? m[key].clone() : m[key];

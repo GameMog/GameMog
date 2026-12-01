@@ -9,6 +9,27 @@
 //   const c = buildChaseCar(kind, i, { plain })  ->  { group, tilt (the body, pitched and rolled), rims, hw, hl, roof, mass, kind }
 import * as THREE from 'three/webgpu';
 import { world } from '../world/index.js';
+import { buildHotelCar, hotelCarLoaded, preloadHotelCars } from '../storyrun/vehicles/hotel-cars.js';
+
+// (Hotel Week: a world's own chase models, wagmi/storyrun/vehicles/hotel-cars.js. A world sets them once it starts,
+// setChaseModels({ police: 'hotel/patrol-cruiser', suits: 'hotel/mercer-sedan', plain: 'hotel/gray-van' }), or a caller
+// names one, buildChaseCar(kind, i, { model: 'hotel/doug-sedan' }); a model not loaded yet falls back to the built-in
+// bodies below, so a chase never waits on a file. preload: setChaseModels fetches them)
+const CHASE_MODELS = {};
+export function setChaseModels(m = {}) {
+  for (const k of Object.keys(CHASE_MODELS)) delete CHASE_MODELS[k];
+  Object.assign(CHASE_MODELS, m);
+  const ids = Object.values(CHASE_MODELS).filter((v) => typeof v === 'string' && v.startsWith('hotel/')).map((v) => v.slice(6));
+  return ids.length ? preloadHotelCars(ids).catch((e) => console.warn('[hotel-cars]', e)) : Promise.resolve();
+}
+function modelChase(kind, i, o) {
+  const name = o.model || (o.plain && CHASE_MODELS.plain) || CHASE_MODELS[kind];
+  if (!name || !name.startsWith('hotel/') || !hotelCarLoaded(name.slice(6))) return null;
+  const car = buildHotelCar(THREE, name.slice(6), { siren: kind === 'police' });
+  if (!car) return null;
+  car.group.name = `wagmi-chase-${kind}-${i}`; car.kind = kind;
+  return car;
+}
 
 const ACID = '#B6FF3B';
 const cache = {};
@@ -78,6 +99,7 @@ function fleetCruiser(i) {
 }
 
 export function buildChaseCar(kind = 'suits', i = 0, o = {}) {
+  try { const h = modelChase(kind, i, o); if (h) return h; } catch (err) { console.warn('[hotel-cars] chase', err); }
   if (kind === 'police') { try { const f = fleetCruiser(i); if (f) return f; } catch (err) { console.warn('[fleet] cruiser', err); } }
   const C = shared(), N = C.N, police = kind === 'police';
   const group = new THREE.Group(); group.name = `wagmi-chase-${kind}-${i}`;

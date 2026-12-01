@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Det. Doug's coupe's V8 (wagmi/audio/coupe.js) rendered offline through the game's own mixer: a scripted drive (idle, two
+     blips, a full-throttle launch through the gears, a lift-off with its pops, a coast, idle). window.__wav: the WAV as
+     base64 once done (tools/vehicles/coupe-exhaust.mjs saves it). Nothing recorded or downloaded. -->
+<meta charset="utf-8"><title>coupe exhaust</title>
+<pre id="out">rendering...</pre>
+<script type="module">
+import { createMixer } from '../../wagmi/audio/core.js';
+import { createCoupeV8 } from '../../wagmi/audio/coupe.js';
+import { feelCoupe } from '../../wagmi/storyrun/vehicles/doug-coupe-feel.js';
+const SR = 48000, SECS = +(new URLSearchParams(location.search).get('secs') || 14), STEP = 1 / 60;
+const ctx = new OfflineAudioContext(2, SR * SECS, SR);
+const M = createMixer(ctx);
+const eng = createCoupeV8(M, M.bus.sfx);
+// the car's own pace (doug-coupe-feel.js) drives the speed: torque shove, the plain top, lifted: coast and drag
+const car = feelCoupe({ handling: {}, springs: {} });
+let v = 0; const log = [];
+// throttle by time
+const plan = (t) => t < 2.6 ? 0 : t < 2.95 ? 0.9 : t < 3.6 ? 0 : t < 3.9 ? 1 : t < 4.8 ? 0 : t < 10.2 ? 1 : t < 12.2 ? 0 : t < 12.9 ? -1 : 0;
+const parked = (t) => t < 4.8;
+for (let t = STEP; t < SECS - 0.05; t += STEP) {
+  ctx.suspend(t).then(() => {
+    const th = plan(t);
+    if (!parked(t)) {
+      if (th > 0) v = Math.min(car.topSpeed, v + car.accel * (1 + car.torque.k * Math.max(0, 1 - v / car.torque.v)) * th * STEP);
+      else if (th < 0) v = Math.max(0, v - car.brake * STEP);
+      else v = Math.max(0, v - (car.rolling + car.coast) * STEP) / (1 + car.drag * v * STEP);
+    }
+    // (parked, the throttle only revs it: in neutral the converter's slip is all of it)
+    const s = eng.update(STEP, { speed: v, throttle: th, on: true });
+    if (Math.round(t * 60) % 15 === 0) log.push([+t.toFixed(2), +(v * 2.237).toFixed(0), s.gear, Math.round(s.rpm)]);
+    ctx.resume();
+  });
+}
+const buf = await ctx.startRendering();
+// 16-bit PCM WAV
+const n = buf.length, ch = buf.numberOfChannels, out = new DataView(new ArrayBuffer(44 + n * ch * 2));
+const W = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+W(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); W(8, 'WAVE'); W(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+out.setUint32(24, SR, true); out.setUint32(28, SR * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); W(36, 'data'); out.setUint32(40, n * ch * 2, true);
+const data = [...Array(ch).keys()].map((c) => buf.getChannelData(c)); let o = 44, peak = 0;
+for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, data[c][i])); peak = Math.max(peak, Math.abs(x)); out.setInt16(o, x * 32767, true); o += 2; }
+let bin = ''; const u8 = new Uint8Array(out.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+window.__wav = btoa(bin); window.__log = { peak: +peak.toFixed(3), log };
+document.getElementById('out').textContent = JSON.stringify(window.__log);
+</script>

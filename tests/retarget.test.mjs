@@ -109,7 +109,8 @@ test("the locomotion pack: Tripo's walk, run, idle, idleLook, swagger and phoneC
   assert.ok(x.speed.walkUal > 0.8 && x.speed.walkUal < 1.4, String(x.speed.walkUal));
   assert.match(src('wagmi/game.js'), /await loadLoco\(loadGLB\);/);
   assert.match(src('wagmi/game.js'), /gaitNames\(\)\.filter\(\(n\) => n !== 'idle'\)/);
-  assert.match(src('wagmi/storyrun/cast.js'), /loadLoco\(loadGLB\)\.then\(\(\) => loadGLB\('assets\/characters\/dan\.glb'\)\)/);
+  // (round 3: a forged cast takes Dan's clips from the clips-only pack, his whole file if that fails: pack.js DAN_CLIPS)
+  assert.match(src('wagmi/storyrun/cast.js'), /loadLoco\(loadGLB\)\.then\(\(\) => loadGLB\(DAN_CLIPS\)\.catch\(\(\) => loadGLB\('assets\/characters\/dan\.glb'\)\)\)/);
   assert.match(src('NOTICE'), /loco-walk\.glb/);
 });
 

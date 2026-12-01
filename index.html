@@ -67,6 +67,215 @@
     const MC_CITY = MC_Q.get('city') === 'sf' ? 'sf' : MC_PKG || MC_TOWN ? 'pkg' : 'ny';
   </script>
   <script>
+    // mcTitleArt(def, packHref) -> true when the world's key art is set: def.titleArt { land, port, fold } (paths beside the
+    // world: letters, digits, - _ . / only, .webp/.avif/.jpg/.png), each screen shape its own still (port: upright, under
+    // 3:4, shot 9:16; fold: squarer, under 6:5, shot 5:6 (the Fold open); land: the rest, shot 16:9), as the CSS vars
+    // --wg-art-land/-port/-fold and html.wg-art (the title's look, html.wg-tl below); the still for this shape is asked
+    // for first and html.wg-art-in set once it has decoded, so it fades up whole. accent: the name's last word, its rule
+    // and the start's pill (a #rrggbb; Mog City's gold otherwise). fx: the still's live touches per shape (mcTitleFx).
+    // Set once (title.js asks again, harmlessly); false: the world names no art
+    window.mcArtShape = () => (matchMedia('(max-aspect-ratio: 3/4)').matches ? 'port' : matchMedia('(max-aspect-ratio: 6/5)').matches ? 'fold' : 'land');
+    // (ph: a tiny blurred stand-in per shape, a data URL of a few hundred bytes, painted under the still at once: from the
+    // world, or from the last visit's note before the world is in)
+    const artPh = (a) => { const o = {}; if (a && a.ph && typeof a.ph === 'object') for (const k of ['land', 'port', 'fold']) { const v = a.ph[k]; if (typeof v === 'string' && v.length < 6000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(v)) o[k] = v; } return o; };
+    // (fx: per shape a list of at most 12 touches, numbers only (0..1 of the still's width and height) and a kind:
+    //   glow { x, y, s, c, p, d }   a light breathing (a street lamp, a lit sign), s its size (of the width), c its colour
+    //   flick { x, y, s, c, p, d }  the same, flickering now and then (a tired tube)
+    //   bar { x, y, s, w, p, d }    a police light bar: red and blue flashing in turn, w the bar's width
+    //   car { x, y, s, w, dx, dy, c: 'head'|'tail', p, d }  a pair of lamps travelling dx, dy (a car down the street))
+    const FXK = { glow: 1, flick: 1, bar: 1, car: 1 };
+    const fxOf = (a) => { const o = {}; const f = a && a.fx; if (!f || typeof f !== 'object') return o; for (const k of ['land', 'port', 'fold']) { if (!Array.isArray(f[k])) continue; o[k] = f[k].slice(0, 12).filter((e) => e && FXK[e.t]).map((e) => { const q = { t: e.t }; for (const n of ['x', 'y', 's', 'w', 'dx', 'dy', 'p', 'd']) if (e[n] != null && isFinite(+e[n])) q[n] = Math.max(-2, Math.min(60, +e[n])); if (typeof e.c === 'string' && /^(#[0-9a-fA-F]{6}|head|tail)$/.test(e.c)) q.c = e.c; return q; }); } return o; };
+    // mcTitleFx(): the touches for this shape drawn into the still's own box (#wg-boot .wg-art-fx), so they move with it
+    window.mcTitleFx = () => {
+      const box = document.querySelector('#wg-boot .wg-art-fx'), all = window.__mcArtFx; if (!box) return;
+      const shape = window.mcArtShape(); if (box.dataset.shape === shape && box.dataset.n === String(all ? 1 : 0)) return;
+      box.dataset.shape = shape; box.dataset.n = String(all ? 1 : 0); box.textContent = '';
+      for (const e of (all && all[shape]) || []) {
+        const i = document.createElement('i'); i.className = 'fx-' + e.t;
+        const set = (k, v) => i.style.setProperty(k, v);
+        set('--x', e.x ?? 0.5); set('--y', e.y ?? 0.5); set('--s', e.s ?? 0.05); set('--w', e.w ?? 0.06); set('--p', (e.p ?? 4) + 's'); set('--d', (e.d ?? 0) + 's');
+        set('--dx', e.dx ?? 0); set('--dy', e.dy ?? 0);
+        if (e.c && e.c[0] === '#') set('--c', e.c);
+        if (e.t === 'car') i.classList.add(e.c === 'tail' ? 'tail' : 'head');
+        if (e.t === 'bar') i.innerHTML = '<b></b><b></b>';
+        box.appendChild(i);
+      }
+    };
+    try { matchMedia('(max-aspect-ratio: 3/4)').addEventListener('change', () => window.mcTitleFx()); matchMedia('(max-aspect-ratio: 6/5)').addEventListener('change', () => window.mcTitleFx()); } catch (e) {}
+    // (keep false: Mog City's own art, in the page itself, needs no note for the next visit)
+    window.mcTitleArt = (def, packHref, keep = true) => {
+      const H = document.documentElement, a = def && def.titleArt;
+      if (!a || typeof a !== 'object') return false;
+      let base; try { base = new URL(packHref, location.href); } catch (e) { return false; }
+      const url = (p) => { if (typeof p !== 'string' || !/^[\w][\w./-]{0,200}\.(webp|avif|jpe?g|png)$/.test(p) || p.includes('..')) return null; try { const u = new URL(p, base); return u.origin === base.origin ? u.href : null; } catch (e) { return null; } };
+      const art = { land: url(a.land), port: url(a.port || a.land), fold: url(a.fold || a.port || a.land) };
+      if (!art.land) return false;
+      const ph = artPh(a), shape = window.mcArtShape();
+      // (kept for the next visit, so its still is asked for at the first script, before the world itself is in)
+      if (keep) try { localStorage.setItem('mc.art:' + base.href, JSON.stringify({ land: a.land, port: a.port, fold: a.fold, accent: a.accent, fx: a.fx, ph })); } catch (e) {}
+      if (typeof a.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(a.accent)) H.style.setProperty('--wg-acc', a.accent);
+      window.__mcArtFx = fxOf(a); window.mcTitleFx();
+      // (set again when the world's own file says otherwise than the last visit's note; the still asked for once a URL)
+      H.dataset.wgArt = 'set';
+      for (const k of ['land', 'port', 'fold']) H.style.setProperty('--wg-art-' + k, `url("${art[k]}")`);
+      if (ph[shape]) H.style.setProperty('--wg-art-ph', `url("${ph[shape]}")`);
+      H.classList.add('wg-art');
+      if (H.dataset.wgArtSrc === art[shape]) return true;
+      H.dataset.wgArtSrc = art[shape];
+      const im = new Image(); im.fetchPriority = 'high'; im.decoding = 'async';
+      const inn = () => H.classList.add('wg-art-in');
+      im.onload = () => (im.decode ? im.decode().then(inn, inn) : inn()); im.onerror = inn;
+      im.src = art[shape];
+      return true;
+    };
+    // mcTitleArtGuess(packHref): a world's first visit, before its file is in: the still where a world keeps one
+    // (title/keyart-<shape>.webp beside it) asked for at once, ahead of the engine's own files, and shown if it is there;
+    // the world's own titleArt then takes over (the same still, from the cache), or, naming none, takes it away
+    window.mcTitleArtGuess = (packHref) => {
+      const H = document.documentElement, shape = window.mcArtShape();
+      let u; try { u = new URL('title/keyart-' + shape + '.webp', packHref).href; } catch (e) { return; }
+      const im = new Image(); im.fetchPriority = 'high'; im.decoding = 'async';
+      const inn = () => { if (H.dataset.wgArt === 'none' || H.dataset.wgArt === 'set') return; H.dataset.wgArtSrc = u; for (const k of ['land', 'port', 'fold']) H.style.setProperty('--wg-art-' + k, `url("${u}")`); H.classList.add('wg-art', 'wg-art-in'); };
+      im.onload = () => (im.decode ? im.decode().then(inn, inn) : inn());
+      im.src = u;
+    };
+    // mcTitleMusic: the title's song (a world's titleMusic; Mog City's own below). Browsers keep a page silent until its
+    // first gesture, so it is armed with the title and starts on the first key, click or tap (the start's own tap too:
+    // then it plays through 'Starting…' and fades into the opening), faded up over 1.6 s to a calm level (its gain times
+    // the pause menu's Master and Music, wagmi.volume: none at 0). One media element, streamed (preload none until that
+    // gesture: nothing of it in the download before play), straight to the output, never through Web Audio (no second
+    // render path on a phone that is busy loading: the Fold's static). It plays once (no loop), pauses on a hidden tab and
+    // picks up again on its return, and stop(secs) fades it out and lets the stream go (the gate's start, ui.js: a long
+    // fade into the opening, a short one ahead of the trailer's own music). ?noaudio: never.
+    //   set(spec, worldHref): spec 'last-song' (a song of the game's own media/mog-music, streamed from there, nothing
+    //   copied) or { song, at, gain } or { src, at, gain } (a file beside the world, same origin); null: none
+    // mcIsStart(e): whether a gesture on the title is its start. While the title has a song to play (html.wg-pill) START
+    // is the pill itself (a click or a finger's release on it, a little slack round it), Enter, Space or a pad's A (sent
+    // as Enter, wagmi/pad.js); any other click, tap or key on the title starts the song only, so the title is heard before
+    // the game is (the owner, 30 Nov: "with Lexlife Last Song playing"). With no song (?noaudio, music at 0, a world that
+    // names none) any key, click or tap starts, as before
+    window.mcIsStart = (e) => {
+      const H = document.documentElement;
+      if (!H.classList.contains('wg-pill')) return true;
+      if (e.type === 'keydown') return e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space';
+      const go = document.querySelector('#wg .wg-gate .go') || document.querySelector('#wg-boot .wg-boot-go');
+      if (!go) return true;
+      let x = e.clientX, y = e.clientY;
+      if (e.changedTouches && e.changedTouches[0]) { x = e.changedTouches[0].clientX; y = e.changedTouches[0].clientY; }
+      if (!isFinite(x) || !isFinite(y)) return true;
+      // (the save's gate, CONTINUE or NEW GAME: its own buttons, anywhere on it)
+      if (go.classList.contains('m3save') && e.target && e.target.closest && e.target.closest('.m3save')) return true;
+      const r = go.getBoundingClientRect(), k = e.pointerType === 'touch' || e.type === 'touchend' ? 22 : 12;
+      if (r.width < 2) return true;
+      return x >= r.left - k && x <= r.right + k && y >= r.top - k && y <= r.bottom + k;
+    };
+    // mcNudge(): a gesture that wasn't the start: START answers it (a lift and a flash), so the next one finds it
+    window.mcNudge = () => {
+      const go = document.querySelector('#wg .wg-gate .go') || document.querySelector('#wg-boot .wg-boot-go');
+      if (!go || !go.animate) return;
+      try { go.animate([{ translate: '0 0', filter: 'brightness(1)' }, { translate: '0 -5px', filter: 'brightness(1.7)' }, { translate: '0 0', filter: 'brightness(1)' }], { duration: 520, easing: 'ease-out' }); } catch (e) {}
+    };
+    (() => {
+      const H = document.documentElement, Q = new URLSearchParams(location.search);
+      const M = (window.mcTitleMusic = { state: 'idle', url: null, at: 0, gain: 0.42, el: null, log: [] });
+      // (iPhone and iPad: a media element's volume is fixed there (read-only), so the song's level and its fades go through
+      // one gain node instead, made in the gesture; everywhere else the element's own volume, no Web Audio (the Fold's
+      // static). ?iosgain: the iPhone's way anywhere, for testing)
+      const IOS = Q.has('iosgain') || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let gn = null;
+      const getV = () => (gn ? gn.gain.value : M.el ? M.el.volume : 0);
+      const setV = (v) => { if (gn) gn.gain.value = v; else if (M.el) M.el.volume = v; };
+      M.vol = () => +getV().toFixed(3);
+      const note = (ev, x) => { M.log.push(Object.assign({ ev, t: Math.round(performance.now()) }, x || {})); };
+      const EVS = ['keydown', 'pointerdown', 'touchend', 'click'];
+      const level = () => { let v = { master: 1, music: 1 }; try { Object.assign(v, JSON.parse(localStorage.getItem('wagmi.volume') || '{}')); } catch (e) {} const k = (x) => (x == null || !isFinite(+x) ? 1 : Math.max(0, Math.min(1, +x))); return M.gain * k(v.master) * k(v.music); };
+      let fade = 0;
+      const ramp = (to, secs, then) => {
+        const el = M.el; clearInterval(fade); if (!el) return;
+        const v0 = getV(), t0 = performance.now(), d = Math.max(0.05, secs) * 1000, down = to < v0;
+        fade = setInterval(() => {
+          const k = Math.min(1, (performance.now() - t0) / d);
+          // (up: an ease out; down: quick at first, then a long tail, so the opening's first sounds come through soon)
+          const e = down ? 1 - (1 - k) * (1 - k) : Math.sin(k * Math.PI / 2);
+          try { setV(Math.max(0, Math.min(1, v0 + (to - v0) * e))); } catch (err) {}
+          if (k >= 1) { clearInterval(fade); if (then) then(); }
+        }, 40);
+      };
+      const disarm = () => { for (const k of EVS) removeEventListener(k, onGesture, true); };
+      function onGesture(e) {
+        if (!e.isTrusted || M.state !== 'armed') return;
+        // (the title's music button, #wg-snd, is its own: on and off there without starting the game)
+        if (e.target && e.target.closest && e.target.closest('#wg-snd')) return;
+        if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
+        if (e.type === 'pointerdown' && e.pointerType === 'touch') return;
+        // (the start itself is the gate's to call: the song with it only when there is time to hear it, ui.js)
+        if (window.mcIsStart && window.mcIsStart(e)) return;
+        M.play(e.type);
+      }
+      const release = () => { const el = M.el; if (!el) return; try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} M.el = null; if (gn) { try { gn.disconnect(); } catch (e) {} gn = null; } };
+      M.set = (spec, worldHref) => {
+        if (M.state !== 'idle' && M.state !== 'armed') return false;
+        if (Q.has('noaudio') || !spec) { M.url = null; return false; }
+        const s = typeof spec === 'string' ? { song: spec } : spec;
+        let url = null;
+        try {
+          if (typeof s.song === 'string' && /^[a-z0-9-]{1,60}$/.test(s.song)) url = new URL('media/mog-music/' + s.song + '.mp3', document.baseURI).href;
+          else if (typeof s.src === 'string' && /^[\w][\w./-]{0,200}\.(mp3|m4a|ogg|opus)$/.test(s.src) && !s.src.includes('..')) { const b = new URL(worldHref || location.href, location.href), u = new URL(s.src, b); if (u.origin === b.origin) url = u.href; }
+        } catch (e) {}
+        if (!url) return false;
+        M.url = url; M.at = Math.max(0, Math.min(600, +s.at || 0)); if (s.gain != null && isFinite(+s.gain)) M.gain = Math.max(0, Math.min(1, +s.gain));
+        // (music at 0 in the pause menu: no song, no button, and any key starts)
+        if (!(level() > 0)) { M.url = null; if (M.state === 'idle') { M.state = 'silent'; note('silent'); } return false; }
+        if (M.state === 'idle' && H.classList.contains('wg-t')) { M.state = 'armed'; for (const k of EVS) addEventListener(k, onGesture, true); note('armed'); H.classList.add('wg-snd', 'wg-pill'); }
+        return true;
+      };
+      M.play = (why) => {
+        if (M.state !== 'armed' || !M.url) return;
+        disarm();
+        const to = level();
+        if (!(to > 0)) { M.state = 'silent'; note('silent'); return; }
+        const el = (M.el = new Audio()); el.preload = 'auto'; el.loop = false; el.volume = 0;
+        el.src = M.at ? M.url + '#t=' + M.at : M.url;
+        if (IOS) try {
+          const L = window.__wgCtx || [], AC = window.AudioContext || window.webkitAudioContext;
+          const c = L[L.length - 1] || (AC && new AC());
+          if (c) { if (c.state !== 'running') c.resume().catch(() => {}); el.volume = 1; gn = c.createGain(); gn.gain.value = 0; c.createMediaElementSource(el).connect(gn); gn.connect(c.destination); }
+        } catch (err) { gn = null; el.volume = 0; note('nogain', { err: String(err && err.name) }); }
+        M.state = 'playing'; note('play', { why, at: M.at, to: +to.toFixed(3), gain: !!gn }); H.classList.add('wg-snd-on');
+        // (up when it is first heard, unless it was stopped or turned off meanwhile: never over a fade out)
+        el.addEventListener('playing', () => { if (!M.heard) { M.heard = true; note('heard'); } if (M.state === 'playing') ramp(to, 1.6); }, { once: true });
+        el.addEventListener('ended', () => { M.state = 'done'; note('ended'); release(); H.classList.remove('wg-snd', 'wg-snd-on'); });
+        const p = el.play();
+        // (refused after all: armed again for the next gesture)
+        if (p && p.catch) p.catch((err) => { if (M.state !== 'playing') return; note('refused', { err: String(err && err.name) }); release(); M.state = 'armed'; H.classList.remove('wg-snd-on'); for (const k of EVS) addEventListener(k, onGesture, true); });
+      };
+      // toggle(): the title's music button (#wg-snd): on (from the start, or on again from where it was paused), off (faded
+      // out in 0.5 s and paused: the start's tap then leaves it off too)
+      M.toggle = () => {
+        if (M.state === 'armed') { M.play('button'); return; }
+        if (M.state === 'playing' && M.el) { M.state = 'off'; H.classList.remove('wg-snd-on'); note('off'); const el = M.el; ramp(0, 0.5, () => { try { el.pause(); } catch (e) {} }); return; }
+        if (M.state === 'off' && M.el) { const to = level(); if (!(to > 0)) return; M.state = 'playing'; H.classList.add('wg-snd-on'); note('on'); const p = M.el.play(); if (p && p.catch) p.catch(() => {}); ramp(to, 0.8); }
+      };
+      M.stop = (secs = 0) => {
+        if (M.state === 'done' || M.state === 'fading') return;
+        disarm(); H.classList.remove('wg-snd', 'wg-snd-on');
+        // (not playing, or not heard yet: let go at once, so it never comes in under the opening)
+        if (M.state !== 'playing' || !M.el || !M.heard) { if (M.el) note('cut'); M.state = 'done'; release(); return; }
+        M.state = 'fading'; note('stop', { secs });
+        ramp(0, secs, () => { M.state = 'done'; release(); note('gone'); });
+      };
+      // (a hidden tab: paused where it is, never playing on unseen; back: on from there, if the title is still up)
+      document.addEventListener('visibilitychange', () => {
+        const el = M.el; if (!el) return;
+        if (document.hidden) { if (!el.paused) { el.pause(); M.hid = true; note('hidden'); } }
+        else if (M.hid) { M.hid = false; if (M.state === 'playing' || M.state === 'fading') { const p = el.play(); if (p && p.catch) p.catch(() => {}); note('shown'); } }
+      });
+      addEventListener('pagehide', () => { M.state = 'done'; release(); });
+    })();
+    // Mog City's own key art (the stills in assets/ui/keyart, shot in the game: tools/keyart/README.md: Dan by his car
+    // on Fifth Avenue at dusk, from the kerb, the towers over them and the Empire State past his shoulder), its live
+    // touches (fx: the street's lamps, the deli's sign, the car's light strip, cars down the avenue) and its gold
+    window.MC_OWN_ART = { land: 'assets/ui/keyart/mc-land.webp', port: 'assets/ui/keyart/mc-port.webp', fold: 'assets/ui/keyart/mc-fold.webp', accent: '#FFC93C', fx: {"land":[{"t":"glow","x":0.532,"y":0.305,"s":0.045,"c":"#ffe6b8","p":3.4},{"t":"glow","x":0.541,"y":0.612,"s":0.02,"c":"#ffe6b8","p":2.9,"d":1.1},{"t":"flick","x":0.47,"y":0.585,"s":0.06,"c":"#ff8a50","p":7,"d":1.5},{"t":"glow","x":0.44,"y":0.735,"s":0.07,"c":"#dcecff","p":2.6,"d":0.4},{"t":"car","x":0.785,"y":0.6,"s":0.005,"w":0.005,"dx":0.006,"dy":0.012,"c":"head","p":9,"d":2},{"t":"car","x":0.772,"y":0.603,"s":0.004,"w":0.004,"dx":-0.004,"dy":-0.004,"c":"tail","p":11,"d":6}],"port":[{"t":"glow","x":0.26,"y":0.45,"s":0.07,"c":"#ffe6b8","p":3.4},{"t":"glow","x":0.24,"y":0.705,"s":0.025,"c":"#ffe6b8","p":2.9,"d":1.1},{"t":"flick","x":0.1,"y":0.66,"s":0.1,"c":"#ff8a50","p":7,"d":1.5}],"fold":[{"t":"glow","x":0.415,"y":0.43,"s":0.06,"c":"#ffe6b8","p":3.4},{"t":"flick","x":0.33,"y":0.69,"s":0.08,"c":"#ff8a50","p":7,"d":1.5},{"t":"glow","x":0.12,"y":0.79,"s":0.08,"c":"#dcecff","p":2.6,"d":0.4}]} };
     // (Mog City: the instant title, #wg-boot in the body. On every start that shows the start gate the first thing
     // on screen is the gate itself, its title over a still of its own aerial, while the city loads behind it; the
     // other starts (?nointro, ?nogate, ?fight, ?m1=, ?m2=, ?m3=) keep the loading screen. wg-t-save: a saved game,
@@ -83,16 +292,37 @@
       if (sf) H.dataset.city = MC_CITY;
       // (?start=chase: the chase-first opening, wagmi/chase-start.js, straight in, no gate)
       if (Q.has('nointro') || Q.has('nogate') || Q.has('fight') || Q.get('m1') || Q.get('m2') || Q.get('m3') || Q.get('m4') || (sf && !Q.has('pack')) || (Q.get('start') === 'chase' && !Q.has('pack'))) return;
-      H.classList.add('wg-t');
+      H.classList.add('wg-t', 'wg-tl');
       // (a Mog's own save (wagmi/story S.save: the key with its story's id), Mog City's without ?story=)
       let key = 'wagmi.save.v1';
       try { const st = Q.get('story'); if (st && st !== 'off') key += ':' + new URL(st, location.href).pathname.replace(/^\/|\/story\.json$/g, '').replace(/^tools\/story\/test-packs\//, 'test/').replace(/\.json$/, ''); } catch (e) {}
       try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s && Array.isArray(s.done) && s.done.length) H.classList.add('wg-t-save'); } catch (e) {}
+      // (a story world's own key art, html.wg-art: a world on this origin or GameMog's is asked for now, from the page's
+      // first script, and if it names titleArt the still for this screen's shape is under its title as soon as it is in,
+      // long before the engine has loaded (wagmi/storyrun/pack.js takes these same bytes, window.__mcPackPre, rather than
+      // asking again; wagmi/storyrun/title.js puts the world's lockup over it, and the art again if this had none))
+      if (Q.has('pack')) try {
+        const u = new URL(Q.get('pack'), location.href);
+        if (/^https?:$/.test(u.protocol) && !u.username && !u.password && (u.origin === location.origin || u.origin === 'https://gamemog.com')) {
+          const bytes = fetch(u.href, { credentials: 'omit', redirect: 'error', cache: 'no-cache' }).then((r) => (r.ok && (!r.url || r.url === u.href) ? r.arrayBuffer() : null)).catch(() => null);
+          window.__mcPackPre = { href: u.href, bytes };
+          // (the last visit's note: its art at once, its stand-in painted now; 'none': a world with no art, nothing asked;
+          // no note: a first visit, the still guessed where worlds keep it)
+          let c = null; try { c = JSON.parse(localStorage.getItem('mc.art:' + u.href) || 'null'); } catch (e) {}
+          if (c && typeof c === 'object') window.mcTitleArt({ titleArt: c }, u.href); else if (c !== 'none') window.mcTitleArtGuess(u.href);
+          bytes.then((b) => {
+            if (!b) return; const def = JSON.parse(new TextDecoder().decode(b));
+            if (!window.mcTitleArt(def, u.href)) { H.dataset.wgArt = 'none'; H.classList.remove('wg-art', 'wg-art-in'); try { localStorage.setItem('mc.art:' + u.href, '"none"'); } catch (e) {} }
+            window.mcTitleMusic.set(def.titleMusic, u.href);
+          }).catch(() => {});
+        }
+      } catch (e) {}
       if (sf) return;
-      const l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'image'; l.setAttribute('fetchpriority', 'high');
-      l.href = 'assets/ui/gate-aerial-' + (matchMedia('(max-aspect-ratio: 3/4)').matches ? 'port' : matchMedia('(min-aspect-ratio: 2/1)').matches ? 'wide' : 'land') + '.webp';
-      document.head.appendChild(l);
+      // (Mog City's own title: its key art, its poster's scene made a title screen (Dan beside his white car on a lit
+      // Manhattan avenue at dusk), shot in the game per screen shape, MOG CITY over it as the poster sets it (html.wg-tl);
+      // its song, the owner's Last Song. A Mog of it (?story=) is Mog City's game too: the same title)
+      window.mcTitleArt({ titleArt: window.MC_OWN_ART }, location.href, false);
+      window.mcTitleMusic.set('last-song');
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -193,12 +423,12 @@
       }, true);
     })();
   </script>
-  <script src="js/net-retry.js?v=20261130-r50" defer></script>
+  <script src="js/net-retry.js?v=20261201-r51" defer></script>
   <script src="wagmi/stats.js" async></script>
   <!-- (how this machine runs the game: the graphics tier it picks, js/gfx-auto.js, and the anonymous report of it, wagmi/perf.js;
        ?v= the engine scripts' own cache stamp, v and assetVersion below: a release changes all four together, tests/gfx-auto.test.mjs) -->
-  <script src="wagmi/perf.js?v=20261130-r50" defer></script>
-  <script src="js/gfx-auto.js?v=20261130-r50" defer></script>
+  <script src="wagmi/perf.js?v=20261201-r51" defer></script>
+  <script src="js/gfx-auto.js?v=20261201-r51" defer></script>
   <meta name="theme-color" content="#0b0b0c" />
   <meta name="description" content="MOG CITY: Unfinished Business, an open-world mission game in the browser. Dan, a first-year banker at JPBank, has been fired and charged with insider trading, and the bank's security just took the laptop that proves he was set up. Get it back. Built on Slop New York (three.js WebGPU + TSL)." />
   <link rel="canonical" href="https://mc.gamemog.com/" />
@@ -234,7 +464,7 @@
       // (San Francisco's own modules from cities/sf/js; the ones both cities share as they are (the people, the touch
       // and pad controls, the cameras with their hill clearance, the culling, the lamps) from js/. Not SF's settings
       // dialog or its robotaxi ride: Mog City's pause menu and Dan's car are the game's)
-      const v = '20261130-r50';
+      const v = '20261201-r51';
       const sf = (f) => `./cities/sf/js/${f}?v=${v}`, shared = (f) => `./js/${f}?v=${v}`;
       // (a Hometown package: its own geodata.js (window.NYC.GEO, PLACE_DATA and PKG, tools/hometown/compile.py) in
       // place of San Francisco's geodata and places, then the same engine)
@@ -303,7 +533,7 @@
         sf('main.js')
       ];
     })() : (() => {
-      const assetVersion = '20261130-r50';
+      const assetVersion = '20261201-r51';
       return [
         './js/nyc-geodata.js',
         // (New York's buildings as mapped: heights, facade and roof colours, pitched roofs; tools/geo-looks.py)
@@ -446,6 +676,8 @@
       text-shadow: 0 2px 10px rgba(0,0,0,.7); background: radial-gradient(closest-side, rgba(6,8,12,.55), rgba(6,8,12,0)); white-space: nowrap; }
     #wg-boot .wg-boot-go span { display: none; }
     html.wg-t #wg-boot .wg-boot-go .k-key { display: inline; }
+    /* (with a song on the title (html.wg-pill) START is the pill, Enter, Space or A: its words say so; ui.js the same) */
+    html.wg-pill :is(#wg-boot .wg-boot-go, .wg-gate .go) .k-any, html:not(.wg-pill) :is(#wg-boot .wg-boot-go, .wg-gate .go) .k-pill { display: none !important; }
     html.wg-t-save #wg-boot .wg-boot-go { visibility: hidden; }
     /* (the line's gold rules either side, breathing out with its pulse; drawn once the type is in, with the line, ui.js's
        .wg-gate .go the same) */
@@ -459,6 +691,8 @@
     @media (max-width: 560px) { html.wg-t #wg-boot .wg-boot-go { font-size: 4.3vw; padding: 8px 12px; top: 60%; } html.wg-t #wg-boot .wg-boot-fine { letter-spacing: 1px; } }
     /* (a phone, as body.touch-enabled sets the gate on one: the tap's words, the thumbs' sizes, the safe edges) */
     @media (pointer: coarse) { html.wg-t #wg-boot .wg-boot-go .k-key { display: none; } html.wg-t #wg-boot .wg-boot-go .k-tap { display: inline; } }
+    /* (a phone by the game's own rule, js/gfx-auto.js html.mc-phone: its pen the primary pointer (the Fold's S Pen) all the same) */
+    html.wg-t.mc-phone #wg-boot .wg-boot-go .k-key { display: none; } html.wg-t.mc-phone #wg-boot .wg-boot-go .k-tap { display: inline; }
     @media (any-pointer: coarse) {
       html.wg-t #wg-boot .wg-boot-go { font-size: 20px; letter-spacing: 3px; padding: 12px 26px; }
       html.wg-t #wg-boot .wg-boot-fine { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--bar) + 2.6vh + env(safe-area-inset-bottom)); }
@@ -563,13 +797,181 @@
       #wg-boot .wg-boot-fx .flash, #wg-boot .wg-boot-fx .streak, #wg-boot .wg-boot-fx .mote { display: none; }
       html.wg-t.wg-type #wg-boot .wg-boot-go::before, html.wg-t.wg-type #wg-boot .wg-boot-go::after { animation: wgT_fade .5s .5s backwards; animation-duration: .5s !important; transform: none; }
     }
+    /* (a story world's own key art, html.wg-art (mcTitleArt above; wagmi/storyrun/title.js): its still full bleed under the
+       title as soon as it has decoded, pushed in slowly over the wait (transform only), and kept, not faded out to the live
+       city, through the gate until the start takes the whole title away (#wg-boot.done). Mog City's own look (its gold
+       motes, leaks and streaks, the letterbox bars) is not the world's: off. The veil keeps the type readable: the right
+       third darker on a wide screen (the lockup's side), the top and bottom on an upright one) */
+    /* (the stand-in, --wg-art-ph: a blurred few hundred bytes under the still from the first frame, when there is one) */
+    html.wg-art.wg-t #wg-boot { background: #07070c var(--wg-art-ph, none) 50% 50% / cover no-repeat; }
+    html.wg-art.wg-t #wg-boot .wg-boot-pic { background: #07070c var(--wg-art-land) 50% 50% / cover no-repeat !important; opacity: 0; animation: none; transition: opacity 1.2s ease; transform-origin: 50% 48%; will-change: transform; }
+    @media (max-aspect-ratio: 6/5) { html.wg-art.wg-t #wg-boot .wg-boot-pic { background-image: var(--wg-art-fold) !important; } }
+    @media (max-aspect-ratio: 3/4) { html.wg-art.wg-t #wg-boot .wg-boot-pic { background-image: var(--wg-art-port) !important; } }
+    html.wg-art-in.wg-t #wg-boot .wg-boot-pic, html.wg-art-in.wg-t #wg-boot.live .wg-boot-pic { opacity: 1; animation: wgArt_push 40s cubic-bezier(.35,0,.65,1) infinite alternate; }
+    @keyframes wgArt_push { from { transform: scale(1.005); } to { transform: scale(1.075) translateY(-.6%); } }
+    html.wg-art #wg-boot .wg-boot-bar, html.wg-art #wg-boot .wg-boot-fx, html.wg-art #wg-load { display: none !important; }
+    html.wg-art.wg-t #wg-boot .wg-boot-veil { background: linear-gradient(rgba(6,6,12,.5), rgba(6,6,12,0) 42%, rgba(6,6,12,0) 62%, rgba(6,6,12,.65)); }
+    html.wg-art #wg .wg-gate { background: none; }
+    /* (the story's own HUD (the launch clock's chip, #hw-phone) is play's, not the title's: away while the title is up) */
+    html.wg-art #wg-boot:not(.done) ~ #wg #hw-phone, html.wg-art body.wg-gating #hw-phone { visibility: hidden !important; }
+    /* THE TITLE AS GAMEMOG'S THUMBNAILS ARE (html.wg-tl: Mog City's and every world's title, the instant one and the
+       gate's (.wg-gtitle), set alike so the hand-over has no jump). The owner, 30 Nov: "stick to the style and look and
+       feel of the THUMBNAILS, just larger for a title page" and "don't make a replica, make it stylish like the
+       thumbnail but outfitted for a title page". So: Mog City's poster's type (mogcity-og.jpg), a game's main title:
+       the kicker in tracked capitals over the name; the name in the heavy condensed italic, white with its last word in
+       the world's accent (--wg-acc), given depth (a dark edge and a cast shadow under every letter, one layer, ::before)
+       and light (the glint across the last word); the rule; the subtitle tracked wide; 'play free'. On a wide screen a
+       column on the left third (the art keeps the hero and his car right of it), upright at the top. START: a pill in
+       the accent, breathing, low in the same column (centred upright), the meter's thin line under it */
+    /* A TITLE SCREEN, not the link poster: the lockup is one centred block (on a wide screen in the left half, over the
+       art's open sky; upright and on the Fold across the top), the name set big (a fifth of the screen's height), and
+       START hangs under it as part of it (--tl-gotop, measured: mcPlaceGo below), with the load's thin line under START */
+    html.wg-tl { --wg-acc: #FFC93C; --tl-l: 3vw; --tl-w: min(47vw, 900px); --tl-go: 17vh; --tl-gotop: calc(100% - var(--tl-go) - 3.4em); --tl-mtop: calc(100% - var(--tl-go) + 14px); }
+    html.wg-tl :is(#wg-boot .wg-boot-title, .wg-gtitle) { left: var(--tl-l); right: auto; width: var(--tl-w); top: max(7vh, calc(50% - 330px)); text-align: center; }
+    html.wg-tl :is(#wg-boot .wg-boot-kick, .wg-gtitle .kick) { display: block; margin: 0 auto .55em; max-width: 30em; font: 700 clamp(14px, min(1.5vw, 2.6vh), 30px)/1.3 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #fff; text-wrap: balance;
+      text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 2px 16px rgba(0,0,0,.5); }
+    html.wg-tl :is(#wg-boot .wg-boot-kick, .wg-gtitle .kick):empty { display: none; }
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) { --tn: 8; font: italic 800 min(21vh, calc(var(--tl-w) * 1.92 / var(--tn)))/.9 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .004em; color: #fff; }
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo)::before { -webkit-text-stroke: .045em rgba(5,7,13,.62); text-shadow: 0 .045em 0 rgba(5,7,13,.72), 0 .1em .32em rgba(0,0,0,.5), 0 0 .6em rgba(0,0,0,.22); }
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) b { color: var(--wg-acc); }
+    /* (light on the name: a warm sheen down the white letters, the last word's own colour glowing a little into the sky) */
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > span, html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > :not(b) span { background: linear-gradient(#fff 52%, #f1ece2); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) b { text-shadow: 0 0 .22em color-mix(in srgb, var(--wg-acc) 40%, transparent); }
+    html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) .g > i { color: color-mix(in srgb, var(--wg-acc) 30%, #fff); text-shadow: 0 0 .14em color-mix(in srgb, var(--wg-acc) 85%, transparent); }
+    html.wg-tl :is(#wg-boot .wg-boot-rule, .wg-gtitle .rule) { width: clamp(84px, 12vw, 210px); height: clamp(3px, .33vw, 5px); margin: clamp(10px, 1.6vh, 18px) auto 0; background: var(--wg-acc); transform-origin: 50% 50%; box-shadow: 0 1px 8px rgba(0,0,0,.35); }
+    html.wg-tl :is(#wg-boot .wg-boot-tag, .wg-gtitle .tag) { display: block; margin-top: clamp(10px, 1.7vh, 20px); padding: 0; background: none; font: 700 clamp(17px, min(2.25vw, 3.9vh), 44px)/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .3em; padding-left: .3em; color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,.65), 0 2px 18px rgba(0,0,0,.5); }
+    html.wg-tl :is(#wg-boot .wg-boot-free, .wg-gtitle .free) { display: block; margin-top: clamp(12px, 2.2vh, 24px); font: 700 clamp(12px, min(1.1vw, 1.9vh), 21px)/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.4); }
+    html.wg-tl :is(#wg-boot .wg-boot-free, .wg-gtitle .free)::before { content: ''; display: inline-block; width: .55em; height: .55em; margin: 0 .7em .08em .1em; background: var(--wg-acc); transform: skewX(-14deg); }
+    :is(#wg-boot .wg-boot-kick, #wg-boot .wg-boot-free), :is(.wg-gtitle .kick, .wg-gtitle .free) { display: none; }
+    /* (their arrival with the name's: the kicker first, 'play free' last; out with the blow-out into the opening) */
+    html.wg-tl.wg-t #wg-boot .wg-boot-kick { animation: wgT_fade .5s .05s backwards; }
+    html.wg-tl.wg-t #wg-boot .wg-boot-free { animation: wgT_fade .5s .95s backwards; }
+    html.wg-tl .wg-gtitle.on .kick { animation: wgG_fade .5s .05s backwards; }
+    html.wg-tl .wg-gtitle.on .free { animation: wgG_fade .5s .95s backwards; }
+    html.wg-tl .wg-gtitle.out :is(.kick, .free) { animation: wgG_gone .22s .06s both; }
+    html.wg-t.wg-tl:not(.wg-type) #wg-boot :is(.wg-boot-kick, .wg-boot-free) { animation-play-state: paused !important; }
+    /* START: the accent's pill, its line breathing and its glow with it; the gate's own (ui.js .wg-gate .go) the same */
+    html.wg-tl :is(.wg-gate .go:not(.m3save), #wg-boot .wg-boot-go) { left: calc(var(--tl-l) + var(--tl-w) / 2); top: var(--tl-gotop); bottom: auto; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: .7em 1.55em .66em 1.7em; border: 2px solid var(--wg-acc); border-radius: 999px;
+      background: rgba(6,8,14,.46); font: 700 clamp(15px, min(1.45vw, 2.5vh), 28px)/1.2 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .2em; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: wgTl_pulse 2.2s ease-in-out infinite; }
+    /* (the pill itself in with its words, at 1.15 s, never an empty outline while the type is on its way) */
+    html.wg-tl.wg-t #wg-boot .wg-boot-go { animation: wgT_fade .45s 1.15s backwards, wgTl_pulse 2.2s ease-in-out infinite; }
+    html.wg-tl.wg-t:not(.wg-type) #wg-boot .wg-boot-go { animation-play-state: paused; }
+    html.wg-tl .wg-gate.on .go:not(.m3save) { animation: wgG_fade .45s 1.15s backwards, wgTl_pulse 2.2s ease-in-out infinite; }
+    html.wg-tl.wg-t:not(.wg-type) .wg-gate .go { animation-play-state: paused; }
+    html.wg-tl.wg-t :is(.wg-gate .go:not(.m3save), #wg-boot .wg-boot-go)::before { display: none; }
+    html.wg-tl.wg-t :is(.wg-gate .go:not(.m3save), #wg-boot .wg-boot-go)::after { content: ''; display: block; position: absolute; inset: -2px; left: -2px; right: -2px; top: -2px; width: auto; height: auto; margin: 0; border-radius: inherit; background: none; pointer-events: none;
+      box-shadow: 0 0 18px 2px color-mix(in srgb, var(--wg-acc) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--wg-acc) 25%, transparent); transform: none; opacity: 0; animation: wgTl_glow 2.2s ease-in-out infinite; }
+    @keyframes wgTl_pulse { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
+    @keyframes wgTl_glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    html.wg-tl.wg-t-start :is(.wg-gate .go, #wg-boot .wg-boot-go), html.wg-tl :is(.wg-gate.wait .go) { animation: none; opacity: .95; }
+    html.wg-tl.wg-t-start :is(.wg-gate .go, #wg-boot .wg-boot-go)::after, html.wg-tl .wg-gate.wait .go::after { animation: none; opacity: .5; }
+    /* (the load's line under START, clear of it (its top measured from the pill's bottom), its words under the line) */
+    html.wg-tl #mc-meter { left: calc(var(--tl-l) + var(--tl-w) / 2); top: var(--tl-mtop); bottom: auto; transform: translateX(-50%); width: min(180px, 40vw); }
+    html.wg-tl #mc-meter .mm-label { position: absolute; left: 50%; top: 100%; translate: -50% 0; width: max-content; max-width: 80vw; text-align: center !important; }
+    html.wg-tl #mc-meter .mm-track { height: 3px; background: rgba(255,255,255,.22); }
+    html.wg-tl #mc-meter .mm-fill { background: var(--wg-acc); }
+    html.wg-tl:not(.wg-t-start) #mc-meter .mm-label { visibility: hidden; }
+    html.wg-tl #mc-meter .mm-label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+    html.wg-tl :is(.wg-gate .fine, #wg-boot .wg-boot-fine) { left: var(--tl-l); right: auto; width: min(60vw, 520px); bottom: max(14px, 2.6vh); text-align: left; color: rgba(255,255,255,.62); letter-spacing: 1.5px; }
+    /* (no letterbox and no gold motes on this title: the thumbnails have neither; the grain and vignette kept) */
+    html.wg-tl #wg-boot .wg-boot-bar, html.wg-tl #wg-boot .wg-boot-fx :is(.leak, .glow, .flash, .streak, .mote) { display: none !important; }
+    /* (nor the opening's own bars (ui.js .wg-bar, up behind the gate while the opening is made ready) over the title's art:
+       they are the opening's, once the title is done) */
+    html.wg-tl.wg-art #wg-boot:not(.done) ~ #wg .wg-bar { visibility: hidden; }
+    html.wg-tl.wg-t #wg-boot .wg-boot-veil { background: radial-gradient(42% 58% at 26% 36%, rgba(4,6,14,.5), rgba(4,6,14,.22) 60%, rgba(4,6,14,0)), linear-gradient(rgba(4,6,14,.2), rgba(4,6,14,0) 26%, rgba(4,6,14,0) 74%, rgba(4,6,14,.4)); }
+    /* upright (a phone) and squarer (the Fold open): the lockup centred at the top, START low and centred */
+    @media (max-aspect-ratio: 6/5) {
+      html.wg-tl { --tl-l: 0px; --tl-w: 100vw; --tl-go: 12vh; }
+      html.wg-tl :is(#wg-boot .wg-boot-title, .wg-gtitle) { left: 0; right: 0; width: auto; padding: 0 16px; top: max(calc(env(safe-area-inset-top) + 2vh), 5vh); text-align: center; }
+      html.wg-tl :is(#wg-boot .wg-boot-kick, .wg-gtitle .kick) { margin: 0 auto .5em; max-width: 22em; font-size: clamp(13px, 3.6vw, 20px); letter-spacing: .13em; }
+      html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) { font-size: min(11.5vh, calc(92vw * 1.92 / var(--tn))); }
+      html.wg-tl :is(#wg-boot .wg-boot-rule, .wg-gtitle .rule) { margin-left: auto; margin-right: auto; transform-origin: 50% 50%; width: clamp(70px, 22vw, 160px); }
+      html.wg-tl :is(#wg-boot .wg-boot-tag, .wg-gtitle .tag) { font-size: clamp(15px, 4.4vw, 26px); letter-spacing: .26em; padding-left: .26em; }
+      html.wg-tl :is(#wg-boot .wg-boot-free, .wg-gtitle .free) { font-size: clamp(11px, 3vw, 14px); margin-top: 1.1em; }
+      html.wg-tl :is(.wg-gate .go:not(.m3save), #wg-boot .wg-boot-go) { font-size: clamp(15px, 4.2vw, 20px); }
+      html.wg-tl #mc-meter { width: min(160px, 40vw); }
+      html.wg-tl :is(.wg-gate .fine, #wg-boot .wg-boot-fine) { left: 16px; right: 16px; width: auto; text-align: center; bottom: calc(max(12px, 2.2vh) + env(safe-area-inset-bottom)); }
+      html.wg-tl.wg-t #wg-boot .wg-boot-veil { background: linear-gradient(rgba(4,6,14,.55), rgba(4,6,14,.22) 26%, rgba(4,6,14,0) 40%, rgba(4,6,14,0) 70%, rgba(4,6,14,.55) 92%); }
+    }
+    @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 6/5) {
+      html.wg-tl { --tl-go: 10.5vh; }
+      html.wg-tl :is(#wg-boot .wg-boot-title, .wg-gtitle) { top: max(env(safe-area-inset-top), 3.5vh); }
+      html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) { font-size: min(11.5vh, calc(84vw * 1.92 / var(--tn))); }
+      html.wg-tl.wg-t #wg-boot .wg-boot-veil { background: linear-gradient(rgba(4,6,14,.55), rgba(4,6,14,.2) 28%, rgba(4,6,14,0) 42%, rgba(4,6,14,0) 74%, rgba(4,6,14,.5) 94%); }
+    }
+    /* (a phone held on its side: the lockup smaller, the kicker and 'play free' left out) */
+    @media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+      html.wg-tl { --tl-go: 14vh; }
+      html.wg-tl :is(#wg-boot .wg-boot-title, .wg-gtitle) { top: 7vh; }
+      html.wg-tl :is(#wg-boot .wg-boot-kick, .wg-gtitle .kick, #wg-boot .wg-boot-free, .wg-gtitle .free) { display: none; }
+      html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) { font-size: min(22vh, calc(var(--tl-w) * 1.92 / var(--tn))); }
+    }
+    /* (a phone's own sizes the gate set, ui.js body.touch-enabled, kept to the lockup's) */
+    html.wg-tl body.touch-enabled #wg .wg-gate .fine { left: max(16px, var(--tl-l)); right: auto; text-align: left; }
+    @media (max-aspect-ratio: 6/5) { html.wg-tl body.touch-enabled #wg .wg-gate .fine { left: 16px; right: 16px; text-align: center; bottom: calc(max(12px, 2.2vh) + env(safe-area-inset-bottom)); } }
+    html.wg-tl body.touch-enabled #wg .wg-gate .go:not(.m3save) { font-size: clamp(15px, 4.2vw, 20px); letter-spacing: .2em; padding: .7em 1.55em .66em 1.7em; }
+    @media (any-pointer: coarse) { html.wg-tl.wg-t #wg-boot .wg-boot-go { font-size: clamp(15px, 4.2vw, 20px); letter-spacing: .2em; padding: .7em 1.55em .66em 1.7em; } }
+    /* THE ART (html.wg-art): the still in a box of its own shape (--wg-ar), covering the screen, so its live touches (fx,
+       mcTitleFx) sit on the picture wherever the screen crops it; pushed in and drifting slowly (40 s, there and back),
+       leaning a little against the pointer (the lockup leans with it: depth) */
+    html.wg-art.wg-t #wg-boot .wg-boot-pic { --wg-ar: 1.7778; inset: auto; left: 50%; top: 50%; width: max(100vw, calc(100vh * var(--wg-ar))); height: max(100vh, calc(100vw / var(--wg-ar)));
+      translate: calc(-50% + var(--wg-px, 0px) * -.7) calc(-50% + var(--wg-py, 0px) * -.7); background-size: 100% 100% !important; }
+    @media (max-aspect-ratio: 6/5) { html.wg-art.wg-t #wg-boot .wg-boot-pic { --wg-ar: .8333; } }
+    @media (max-aspect-ratio: 3/4) { html.wg-art.wg-t #wg-boot .wg-boot-pic { --wg-ar: .5625; } }
+    html.wg-art-in.wg-t #wg-boot .wg-boot-pic, html.wg-art-in.wg-t #wg-boot.live .wg-boot-pic { animation: wgArt_drift 40s cubic-bezier(.35,0,.65,1) infinite alternate; }
+    @keyframes wgArt_drift { from { transform: scale(1.012) translate3d(-.5%, .2%, 0); } to { transform: scale(1.07) translate3d(.6%, -.5%, 0); } }
+    #wg-boot .wg-art-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    html:not(.wg-art-in) #wg-boot .wg-art-fx { display: none; }
+    #wg-boot .wg-art-fx > i { position: absolute; display: block; mix-blend-mode: screen; --c: #ffd9a0; }
+    /* (a lamp breathing; a tube flickering) */
+    #wg-boot .wg-art-fx > :is(.fx-glow, .fx-flick) { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--s) * 100%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 75%, transparent), color-mix(in srgb, var(--c) 22%, transparent) 45%, transparent); animation: wgFx_breath var(--p) var(--d) ease-in-out infinite alternate; }
+    #wg-boot .wg-art-fx > .fx-flick { animation: wgFx_flick var(--p) var(--d) steps(1, end) infinite; }
+    @keyframes wgFx_breath { from { opacity: .45; } to { opacity: .95; } }
+    @keyframes wgFx_flick { 0%, 100% { opacity: .9; } 61% { opacity: .35; } 63% { opacity: .9; } 66% { opacity: .2; } 68% { opacity: .85; } 84% { opacity: .7; } 86% { opacity: .9; } }
+    /* (a police light bar: red and blue flashing in turn, each a double flash, with its wash on what is near) */
+    #wg-boot .wg-art-fx > .fx-bar { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--w) * 100%); height: 0; }
+    #wg-boot .wg-art-fx > .fx-bar b { position: absolute; top: 0; width: calc(var(--s) * 100vmax); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; animation: wgFx_strobe var(--p) var(--d) linear infinite; }
+    #wg-boot .wg-art-fx > .fx-bar b:first-child { left: 0; background: radial-gradient(closest-side, rgba(255,60,60,.95), rgba(255,30,40,.38) 22%, rgba(255,20,40,.12) 55%, transparent); }
+    #wg-boot .wg-art-fx > .fx-bar b:last-child { left: 100%; background: radial-gradient(closest-side, rgba(90,140,255,.95), rgba(40,90,255,.38) 22%, rgba(30,70,255,.12) 55%, transparent); animation-delay: calc(var(--d) + var(--p) / 2); }
+    @keyframes wgFx_strobe { 0% { opacity: 0; } 3% { opacity: 1; } 10% { opacity: .15; } 14% { opacity: 1; } 22% { opacity: 0; } 100% { opacity: 0; } }
+    /* (a car down the street: its pair of lamps, white coming or red going, travelling dx, dy of the still and fading in
+       and out; the layer the still's own size, so the move is in its units) */
+    #wg-boot .wg-art-fx > .fx-car { inset: 0; opacity: 0; animation: wgFx_car var(--p) var(--d) linear infinite; }
+    #wg-boot .wg-art-fx > .fx-car::before, #wg-boot .wg-art-fx > .fx-car::after { content: ''; position: absolute; top: calc(var(--y) * 100%); width: calc(var(--s) * 100%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(closest-side, #fff, rgba(255,244,214,.75) 18%, rgba(255,226,170,.22) 48%, transparent); }
+    #wg-boot .wg-art-fx > .fx-car::before { left: calc((var(--x) - var(--w) / 2) * 100%); }
+    #wg-boot .wg-art-fx > .fx-car::after { left: calc((var(--x) + var(--w) / 2) * 100%); }
+    #wg-boot .wg-art-fx > .fx-car.tail::before, #wg-boot .wg-art-fx > .fx-car.tail::after { background: radial-gradient(closest-side, #ffd0c8, rgba(255,40,30,.85) 20%, rgba(255,20,20,.25) 52%, transparent); }
+    @keyframes wgFx_car { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); } }
+    @media (prefers-reduced-motion: reduce) { html.wg-art-in.wg-t #wg-boot .wg-boot-pic, #wg-boot .wg-art-fx > i, #wg-boot .wg-art-fx > i b { animation: none !important; } #wg-boot .wg-art-fx > .fx-car { display: none; } html.wg-tl :is(.wg-gate .go, #wg-boot .wg-boot-go), html.wg-tl :is(.wg-gate .go, #wg-boot .wg-boot-go)::after { animation: none !important; } }
+    /* the title's music button (#wg-snd): a round chip, top right; its bars dancing while the song plays */
+    #wg-snd { display: none; position: fixed; z-index: 41; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; padding: 0; border: 1.5px solid rgba(255,255,255,.55); border-radius: 50%;
+      background: rgba(6,8,14,.42); color: #fff; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: border-color .3s, background .3s; }
+    html.wg-t.wg-snd:not(.wg-t-start) #wg-snd { display: block; }
+    #wg-snd svg { position: absolute; left: 11px; top: 11px; width: 20px; height: 20px; opacity: .92; }
+    #wg-snd span { display: none; position: absolute; right: 7px; bottom: 9px; gap: 2px; align-items: flex-end; height: 10px; }
+    #wg-snd span i { display: block; width: 2px; height: 100%; background: var(--wg-acc, #FFC93C); transform-origin: 50% 100%; animation: wgSnd 1s ease-in-out infinite alternate; }
+    #wg-snd span i:nth-child(2) { animation-delay: -.4s; } #wg-snd span i:nth-child(3) { animation-delay: -.7s; }
+    @keyframes wgSnd { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+    html.wg-snd-on #wg-snd { border-color: var(--wg-acc, #FFC93C); }
+    html.wg-snd-on #wg-snd span { display: flex; }
+    html.wg-snd-on #wg-snd svg { left: 8px; }
+    html:not(.wg-snd-on) #wg-snd::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 1.5px; margin: -.75px 0 0 -13px; background: rgba(255,255,255,.8); transform: rotate(-45deg); }
   </style>
+  <!-- (Hotel Week round 3, the phone's download before play: three.js as the CDN's minified copies of the same commit, 2.4 MB
+       less raw (3.68 to 1.28); the builds' own imports of one another (./three.core.js, ./three.tsl.js) mapped to the same
+       copies, so there is one three.js in the page) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.js",
-        "three/webgpu": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.js",
-        "three/tsl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.tsl.js",
+        "three": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.min.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.min.js",
+        "three/tsl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.tsl.min.js",
+        "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.js": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.min.js",
+        "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.core.js": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.core.min.js",
+        "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.tsl.js": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.tsl.min.js",
         "three/addons/": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/examples/jsm/"
       }
     }
@@ -680,12 +1082,14 @@
        gate's paths a start made on it is kept: the start gate (wagmi/mission/ui.js) adopts it, takes its place, and
        fades its still out over the live city once that is ready. It goes by itself 25 s after the city is up if
        nothing took it; a story world's (?pack=) waits for its gate, 10 minutes at most) -->
-  <div id="wg-boot" aria-hidden="true"><div class="wg-boot-pic"></div><div class="wg-boot-bar top"></div><div class="wg-boot-bar bot"></div><div class="wg-boot-veil"></div>
+  <div id="wg-boot" aria-hidden="true"><div class="wg-boot-pic"><div class="wg-art-fx"></div></div><div class="wg-boot-bar top"></div><div class="wg-boot-bar bot"></div><div class="wg-boot-veil"></div>
     <div class="wg-boot-fx"><i class="leak"></i><i class="glow"></i><i class="flash"></i><i class="streak"></i><i class="mote m1"></i><i class="mote m2"></i><i class="grain"></i><i class="vig"></i></div>
-    <div class="wg-boot-title"><div class="wg-boot-logo" data-t="MOG CITY"><span style="--x:-3">M</span><span style="--x:-2">O</span><span style="--x:-1">G</span> <b><span style="--x:1">C</span><span style="--x:2">I</span><span style="--x:3">T</span><span style="--x:4">Y</span><i class="g" aria-hidden="true"><i><span>C</span><span>I</span><span>T</span><span>Y</span></i></i></b></div><div class="wg-boot-rule"></div><div class="wg-boot-tag"><span style="--x:-9">U</span><span class="k" style="--x:-8">n</span><span style="--x:-7">f</span><span style="--x:-6">i</span><span style="--x:-5">n</span><span style="--x:-4">i</span><span style="--x:-3">s</span><span style="--x:-2">h</span><span style="--x:-1">e</span><span style="--x:0">d</span> <span style="--x:2">B</span><span style="--x:3">u</span><span style="--x:4">s</span><span style="--x:5">i</span><span style="--x:6">n</span><span style="--x:7">e</span><span style="--x:8">s</span><span style="--x:9">s</span></div></div>
-    <div class="wg-boot-go"><span class="k-key">Click or press any key to start</span><span class="k-tap">Tap to start</span><span class="k-wait">Starting…</span></div>
+    <div class="wg-boot-title"><div class="wg-boot-kick">They framed the wrong guy.</div><div class="wg-boot-logo" data-t="MOG CITY"><span style="--x:-3">M</span><span style="--x:-2">O</span><span style="--x:-1">G</span> <b><span style="--x:1">C</span><span style="--x:2">I</span><span style="--x:3">T</span><span style="--x:4">Y</span><i class="g" aria-hidden="true"><i><span>C</span><span>I</span><span>T</span><span>Y</span></i></i></b></div><div class="wg-boot-rule"></div><div class="wg-boot-tag"><span style="--x:-9">U</span><span class="k" style="--x:-8">n</span><span style="--x:-7">f</span><span style="--x:-6">i</span><span style="--x:-5">n</span><span style="--x:-4">i</span><span style="--x:-3">s</span><span style="--x:-2">h</span><span style="--x:-1">e</span><span style="--x:0">d</span> <span style="--x:2">B</span><span style="--x:3">u</span><span style="--x:4">s</span><span style="--x:5">i</span><span style="--x:6">n</span><span style="--x:7">e</span><span style="--x:8">s</span><span style="--x:9">s</span></div><div class="wg-boot-free">Play free in your browser</div></div>
+    <div class="wg-boot-go"><span class="k-key k-any">Click or press any key to start</span><span class="k-key k-pill">Click or press Enter to start</span><span class="k-tap">Tap to start</span><span class="k-wait">Starting…</span></div>
     <div class="wg-boot-fine">Community entertainment project. Have fun!</div></div>
   <div id="wg-load" aria-hidden="true"><i></i></div>
+  <!-- (the title's music on and off, mcTitleMusic.toggle: up while the title is, with a song to play; never a start) -->
+  <button id="wg-snd" type="button" aria-label="Title music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2.2v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.6" fill="currentColor"/><circle cx="16.6" cy="15.4" r="2.6" fill="currentColor"/></svg><span><i></i><i></i><i></i></span></button>
   <script>
     (() => {
       const H = document.documentElement, boot = document.getElementById('wg-boot'), load = document.getElementById('wg-load');
@@ -702,7 +1106,7 @@
         const drop = setInterval(() => {
           if (T.adopted || !boot.isConnected) { clearInterval(drop); return; }
           const dt = performance.now() - t0, W = window.WAGMI, P = W && W.pack;
-          if (dt >= 25000 && (!story || (P && !P.ok) || (W && W.storyFailed)) || dt >= 600000) { clearInterval(drop); boot.remove(); }
+          if (dt >= 25000 && (!story || (P && !P.ok) || (W && W.storyFailed)) || dt >= 600000) { clearInterval(drop); boot.remove(); try { window.mcTitleMusic.stop(2); } catch (e) {} }
         }, 500);
       }, 100);
       if (!H.classList.contains('wg-t')) { load.remove(); return; }
@@ -712,8 +1116,30 @@
       // ('Tap to start' blinks on the page's clock, its gold rules breathing with it: the gate's own line is set to the
       // same, so neither flickers at the hand-over. The rules are drawn with the type)
       const goEl = boot.querySelector('.wg-boot-go');
-      const pulse = () => { try { for (const a of goEl.getAnimations({ subtree: true })) if (/^wg(Blink|Breath)$/.test(a.animationName)) a.startTime = 0; } catch (e) {} };
-      const typed = () => { if (H.classList.contains('wg-type')) return; H.classList.add('wg-type'); T.typeAt = Math.round(performance.now()); pulse(); };
+      // (START hung under the lockup: --tl-gotop the lockup's bottom and a gap, --tl-mtop the load's line under START; the
+      // gate's lockup (ui.js .wg-gtitle) is set as this one, so it is measured once it is up. Again on a resize, when the
+      // type or a world's own words are in (a ResizeObserver on the lockup), and when the gate is up (ui.js show))
+      const place = (window.mcPlaceGo = () => {
+        if (!H.classList.contains('wg-tl')) return;
+        const gt = document.querySelector('#wg .wg-gtitle.on'), bt = boot.isConnected ? boot.querySelector('.wg-boot-title') : null;
+        let r = null; for (const t of [gt, bt]) { if (!t) continue; const q = t.getBoundingClientRect(); if (q.height > 8) { r = q; break; } }
+        if (!r) return;
+        const top = Math.round(r.bottom + Math.max(14, Math.min(36, innerHeight * 0.032)));
+        H.style.setProperty('--tl-gotop', top + 'px');
+        const go = document.querySelector('#wg .wg-gate .go:not(.m3save)') || goEl, gh = go ? go.offsetHeight : 0;
+        H.style.setProperty('--tl-mtop', Math.round(top + (gh || 48) + 12) + 'px');
+      });
+      try { new ResizeObserver(() => place()).observe(boot.querySelector('.wg-boot-title')); } catch (e) {}
+      addEventListener('resize', () => place(), { passive: true });
+      place(); for (const ms of [300, 1200, 3000]) setTimeout(place, ms);
+      const pulse = () => { try { for (const a of goEl.getAnimations({ subtree: true })) if (/^wg(Blink|Breath|Tl_pulse|Tl_glow)$/.test(a.animationName)) a.startTime = 0; } catch (e) {} };
+      // (a Mog of Mog City, ?story=: its own episode, not the poster's line over the name)
+      if (/[?&]story=/.test(location.search) && !/[?&]story=off\b/.test(location.search)) { const k = boot.querySelector('.wg-boot-kick'); if (k) k.textContent = ''; }
+      // (the still's live touches, now its box is in; the music's button: on and off, never a start)
+      try { window.mcTitleFx && window.mcTitleFx(); } catch (e) {}
+      const snd = document.getElementById('wg-snd');
+      if (snd) snd.addEventListener('click', (e) => { if (!e.isTrusted) return; try { window.mcTitleMusic.toggle(); } catch (err) {} snd.setAttribute('aria-pressed', String(H.classList.contains('wg-snd-on'))); });
+      const typed = () => { if (H.classList.contains('wg-type')) return; H.classList.add('wg-type'); T.typeAt = Math.round(performance.now()); pulse(); place(); };
       try { document.fonts.load('italic 800 64px "Barlow Condensed"').then(typed, typed); } catch (e) { typed(); }
       setTimeout(typed, 3000);
       pulse();
@@ -744,6 +1170,7 @@
       const off = () => { for (const k of EVS) removeEventListener(k, on, true); };
       function on(e) {
         if (!e.isTrusted) return;
+        if (e.target && e.target.closest && e.target.closest('#wg-snd')) return;
         // (who plays with a finger, kept as wagmi/touch.js keeps it once it is in: body.wg-touchlast, so the trailer's
         // and the game's prompts read as a phone's after a start made here)
         const B = document.body.classList;
@@ -754,6 +1181,8 @@
         if (window.__wgWarmAudio) window.__wgWarmAudio();
         if (e.type === 'pointerup' && e.pointerType !== 'touch') return;
         if (H.classList.contains('wg-t-save')) return;
+        // (with a song on the title, START is the pill, Enter, Space or A: anything else is the song's, START nudged)
+        if (window.mcIsStart && !window.mcIsStart(e)) { if (e.type === 'keydown' || e.type === 'click') window.mcNudge && window.mcNudge(); return; }
         e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault();
         T.started = { t: Math.round(performance.now()), type: e.type }; H.classList.add('wg-t-start'); off(); punch();
       }

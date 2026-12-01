@@ -38,7 +38,8 @@ import { createPause } from './pause.js'; import { createPhoto } from './photo.j
 import { janePortrait } from './jane.js';
 // (the story pack: every string these methods show is S.t of what they are given, a speaker's label S.name of its id;
 // with Mog City's own pack each returns what it is given, wagmi/story/index.js)
-import { S as story } from '../story/index.js'; import { importRetry } from '../net.js'; import { readable } from './contrast.js';
+import { pageSub, displayText } from './subpage.js';
+import { S as story } from '../story/index.js'; import { importRetry } from '../net.js'; import { readable, subName, labelColor, labelSet } from './contrast.js';
 export const COLORS = { yellow: '#FFC93C', green: '#4ADE80', red: '#EF4444', blue: '#6CB8FF', acid: '#B6FF3B', white: '#FFFFFF' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,6 +52,9 @@ const CSS = `
 .wg-bar.top { top: 0; transform: translateY(-101%); } .wg-bar.bot { bottom: 0; transform: translateY(101%); }
 body.wg-cine .wg-bar { transform: none; }
 body.wg-cine .hud, body.wg-cine #touch-controls, body.wg-gating .hud { opacity: 0 !important; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+/* (30 Nov, round 1: a cutscene's locomotion controls not drawn at all, the stick and its hints too: hidden by opacity they still
+   took a phone's taps under a scene's own buttons) */
+body.wg-cine #touch-controls, body.wg-cine #wg-touch, body.wg-cine .touch-look-hint { display: none !important; }
 body.wg-gating .hud, body.wg-gating #touch-controls { transition: none !important; }
 body .hud { transition: opacity .5s; }
 body.wg-hidehint #hud-controls-hint { opacity: 0 !important; }
@@ -138,6 +142,11 @@ body.wg-cine .wg-place { bottom: calc(var(--bar) + 3.2vh); }
 
 .wg-cap { position: absolute; left: 5vw; bottom: calc(var(--bar) + 10vh); opacity: 0; transform: translateX(-18px); transition: opacity .35s, transform .5s cubic-bezier(.2,.7,.2,1); z-index: 3; border-left: 4px solid var(--c, #fff); padding: 2px 0 2px 14px; }
 .wg-cap.on { opacity: 1; transform: none; }
+/* (round 3, a phone held upright: the card in the top third (ui.caption sets --cap-top under the pill), the name smaller,
+   the role's plate inside a 16 px gutter, its letters closer, its lines balanced: no word alone on a line) */
+html.mc-phone #wg .wg-cap.top { top: var(--cap-top, 64px); bottom: auto !important; left: 16px !important; right: 16px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+html.mc-phone #wg .wg-cap.top .n { font-size: 42px; }
+html.mc-phone #wg .wg-cap .r { max-width: 100%; box-sizing: border-box; letter-spacing: 1.2px; line-height: 1.25; text-wrap: balance; white-space: normal; }
 .wg-cap .n { font: italic 800 54px/0.95 'Barlow Condensed'; text-transform: uppercase; letter-spacing: 1px; }
 .wg-cap .r { margin-top: 6px; font: 700 15px/1 'Barlow Condensed'; letter-spacing: 3px; text-transform: uppercase; color: var(--c, #fff); display: inline-block; padding: 3px 8px 2px; border-radius: 5px; background: rgba(8,10,14,0.62); }
 
@@ -177,7 +186,28 @@ body.wg-story .wg-help { top: 20px; }
 .wg-obj.hide, .wg-sub.hide { opacity: 0; }
 /* (a cutscene's line on a plate of its own, so it reads over anything the shot puts behind it: a white certificate, the
    lit screen, a lamp; the glass theme has its own) */
-html:not(.ui-glass) body.wg-cine #wg .wg-sub { display: table; margin: 0 auto; padding: 6px 16px 8px; border-radius: 8px; background: rgba(8,10,14,0.66); font-size: clamp(24px, 1.75vw, 30px); }
+html:not(.ui-glass) body.wg-cine #wg .wg-sub { display: table; margin: 0 auto; padding: 6px 16px 8px; border-radius: 8px; background: rgba(8,10,14,0.78); font-size: clamp(24px, 1.75vw, 30px); }
+/* (1 Dec, round 2, the UI critic: the subtitle's plate sat on the picture over Kessler's gun hand, Jake's hands on Victor and
+   his phone, while the 80 px bar under the picture held only the skip prompt. A computer's letterboxed cutscene puts the
+   line in the bar: its middle on the bar's, a two-line plate just fits it, a longer one straddles its top edge; kept
+   clear of the skip prompt at the bar's right. A shot may ask for it at the top instead (a shot's subPos: 'top', body.wg-subtop:
+   under the top bar), when what matters is at the bottom of the picture. Lines balanced, no word alone on a line) */
+#wg .wg-sub { text-wrap: balance; }
+html:not(.mc-phone) body.wg-cine:not(.wg-band):not(.wg-vcall) #wg .wg-line { top: auto; bottom: calc(var(--bar) / 2); transform: translate(-50%, 50%); width: min(820px, calc(100vw - 2 * max(230px, 18vw))); }
+body.wg-cine.wg-subtop:not(.wg-vcall) #wg .wg-line { bottom: auto !important; top: calc(var(--bar) + 1.6vh) !important; transform: translateX(-50%) !important; }
+/* (a phone: the plate on the picture's foot, just over the bottom bar, at most two balanced lines: a longer line is shown in
+   timed parts at its sentences, sub() below; the same words, the same voice) */
+html.mc-phone body.wg-cine:not(.wg-vcall) #wg .wg-line { bottom: calc(var(--bar) + 8px); }
+html.mc-phone body.wg-cine #wg .wg-sub { padding: 5px 12px 6px; text-wrap: wrap; }
+/* (round 3: a page's lines are laid out by sub() (subpage.js), so the browser's balancing is off on a phone. s2 round 2:
+   the name always on a line of its own on a phone (subpage.js nameAbove), one shape for every caption: 04 and 08 had it
+   inline before the words, 02 and 15 on its own line) */
+html.mc-phone #wg .wg-sub b { display: block; margin: 0 0 1px; }
+/* (a page that goes on with the sentence before it, subpage.js cont: the words never over three lines) */
+#wg .wg-sub.cont .t::before { content: '\u2026\u00a0'; }
+/* (a phone's video call: the line under the phone, over the skip pill; not in the band's bar the director keeps, cine.js,
+   which put it on the call's tiles) */
+html.mc-phone body.wg-vcall #wg .wg-line { top: auto !important; bottom: 46px !important; }
 
 .wg-help { position: absolute; left: 20px; top: 92px; max-width: 360px; padding: 12px 16px; background: rgba(8,10,14,0.84); border-left: 3px solid #FFC93C; border-radius: 10px; font: 600 17px/1.3 'Barlow Condensed'; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; z-index: 4; backdrop-filter: blur(6px); }
 .wg-help.on { opacity: 1; transform: none; }
@@ -185,6 +215,12 @@ html:not(.ui-glass) body.wg-cine #wg .wg-sub { display: table; margin: 0 auto; p
 
 .wg-skip { position: absolute; right: 3.2vw; bottom: calc(5.5vh - 11px); display: flex; align-items: center; gap: 10px; font: 600 14px/1 'Barlow Condensed'; letter-spacing: 1px; color: rgba(255,255,255,.6); opacity: 0; transition: opacity .4s; z-index: 5; }
 .wg-skip.on { opacity: 1; }
+/* (a phone: on a dark pill in the bottom black bar, the bar's own height; gone at once when the play controls are back, never
+   a ghost under JUMP and SPRINT (slice-23). 1 Dec, round 2) */
+html.mc-phone #wg .wg-skip { bottom: max(4px, env(safe-area-inset-bottom)) !important; right: max(10px, var(--wg-r, 10px)) !important; height: 30px; padding: 0 6px 0 12px; gap: 8px; border-radius: 15px;
+  background: rgba(8,10,14,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12); color: #fff; font-size: 14px; }
+html.mc-phone #wg .wg-skip svg { width: 18px; height: 18px; }
+html.mc-phone body:not(.wg-cine) #wg .wg-skip, html.mc-phone body:has(#wg-touch:not([hidden])) #wg .wg-skip { display: none !important; }
 .wg-skip svg { width: 22px; height: 22px; transform: rotate(-90deg); }
 .wg-skip circle { fill: none; stroke-width: 3; }
 
@@ -417,7 +453,70 @@ body.touch-enabled.wg-cine #wg .wg-sub { font-size: 21px; }
    .open). What stays: the radar, the route's arrows, the call's video, the buttons, the meters. A phone only (html.mc-phone,
    js/gfx-auto.js isPhone): a computer, touch screen or not, keeps it all) */
 html.mc-phone body:not(.wg-cine) #wg .wg-sub, html.mc-phone body:not(.wg-cine) #wg .wg-obj { display: none !important; }
-html.mc-phone #wg .wg-track:not(.open) { display: none !important; }
+html.mc-phone #wg .wg-track:not(.open), html.mc-phone .wg-track:not(.open) { display: none !important; }
+/* (30 Nov, round 1: the tracker lives in .hud-bottom-left when the city's HUD has one, outside #wg, so the rule above
+   missed it: 'OBJECTIVE / Carry the recorder...' over the sky on a phone. Its message card too: on a phone in play an
+   incoming message goes to the brief (and a ride's dock, phone-hud.js), with a dot on the Brief button, never over the
+   city) */
+html.mc-phone body:not(.wg-cine) #wg .wg-dm { display: none !important; }
+/* (1 Dec, round 2, the phone critic: on foot nothing said what to do, only the Brief button's dot. Round 3 (the critic's
+   slice-17 and -23): that strip, a full-width band under the radar, came back at every objective update (each thing
+   picked up in the market) and so stood over the street the whole step, cut short with an ellipsis ('Collect broccoli,
+   tomatoes, peppers and avo...'). Now a short toast at a new step, never at a count's change: the objective's whole
+   words (wrapped, never cut) in a card under the toolbar at the right, then it docks into the Brief button, whose dot
+   stays; the Brief sheet holds the full words after) */
+#wg .wg-ostrip { display: none; }
+html.mc-phone body:not(.wg-cine):not(.wg-endcard):not(.wg-paused) #wg .wg-ostrip.on { display: block; }
+html.mc-phone #wg .wg-ostrip { position: absolute; right: max(10px, var(--wg-r, 10px)); top: calc(var(--wg-t, 12px) + var(--wg-radar, 108px) + 10px); z-index: 4;
+  width: max-content; max-width: min(300px, calc(100vw - 20px - var(--wg-r, 0px) - var(--wg-l, 0px))); box-sizing: border-box; padding: 8px 12px 9px; border-radius: 12px;
+  background: rgba(10,12,16,.94); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 4px 14px rgba(0,0,0,.35);
+  font: 600 16px/1.22 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .3px; color: #fff; pointer-events: none; transform-origin: 100% 0;
+  animation: wgStripIn .3s ease-out both; }
+html.mc-phone #wg .wg-ostrip b { display: block; margin-bottom: 3px; color: #FFC93C; font-weight: 800; letter-spacing: 1.2px; font-size: 11px; line-height: 1; text-transform: uppercase; }
+html.mc-phone #wg .wg-ostrip span { display: block; white-space: normal; overflow-wrap: break-word; text-wrap: pretty; }
+html.mc-phone #wg .wg-ostrip.dock { animation: wgStripDock .55s cubic-bezier(.5,0,.75,0) both; }
+@keyframes wgStripIn { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes wgStripDock { to { opacity: 0; transform: translate(var(--dock-x, 0px), var(--dock-y, -60px)) scale(.12); } }
+@media (prefers-reduced-motion: reduce) { html.mc-phone #wg .wg-ostrip, html.mc-phone #wg .wg-ostrip.dock { animation: none; } }
+/* (s2 round 1, the UI critic's 05: a held favour's time ('HOLD IT 7s') was small white type cut by the right edge on a
+   computer and missing on a phone. ui.timer: a backed pill with a progress ring, a computer's under the launch clock at
+   the top of the picture, a phone's inside the objective card, which ui.objectivePin keeps up for the step) */
+#wg .wg-htimer { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 10px;
+  padding: 6px 16px 6px 7px; border-radius: 999px; background: rgba(10,12,16,.86); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.35);
+  color: #fff; font: 700 13px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 2.5px; text-transform: uppercase; pointer-events: none; }
+#wg .wg-htimer.on { display: flex; }
+body.wg-cine #wg .wg-htimer, body.wg-paused #wg .wg-htimer, body.wg-endcard #wg .wg-htimer { display: none !important; }
+#wg .wg-ring { width: 30px; height: 30px; flex: none; transform: rotate(-90deg); }
+#wg .wg-ring circle { fill: none; stroke-width: 3; }
+#wg .wg-ring .bk { stroke: rgba(255,255,255,.18); }
+#wg .wg-ring .p { stroke: #FFC93C; stroke-linecap: round; stroke-dasharray: 56.55; transition: stroke-dashoffset .12s linear; }
+#wg .wg-htimer .v, #wg .wg-ostrip .tm .v { font: 800 24px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #FFC93C; min-width: 1.6em; text-transform: none; }
+/* (s2 round 2, the UI critic's 05 phone: the hold's time was a row in the objective card held up over the facade, against
+   the phone's no-text-over-the-city rule. On a phone it is a compact chip docked in the top HUD row, between the radar and
+   the launch pill, the pill's height (ui.timer places it from the pill: --hwt-*; under the radar on a phone too narrow),
+   the ring beside its label over its seconds; the card is not held up for it) */
+html.mc-phone #wg .wg-htimer { left: var(--hwt-left, auto); right: var(--hwt-right, max(10px, env(safe-area-inset-right))); top: var(--hwt-top, calc(max(12px, env(safe-area-inset-top)) + 62px));
+  transform: none; height: var(--hwt-h, 32px); box-sizing: border-box; padding: 0 9px 0 4px; gap: 0 6px; display: none; grid-template-columns: auto auto; grid-template-rows: auto auto;
+  align-content: center; align-items: center; border-radius: 999px; font-size: 8.5px; letter-spacing: 1.1px; }
+html.mc-phone #wg .wg-htimer.on { display: grid; }
+html.mc-phone #wg .wg-htimer .wg-ring { grid-row: 1 / span 2; width: 24px; height: 24px; }
+html.mc-phone #wg .wg-htimer .l { grid-column: 2; grid-row: 1; opacity: .8; line-height: 1; }
+html.mc-phone #wg .wg-htimer .v { grid-column: 2; grid-row: 2; font-size: 16px; min-width: 0; line-height: 1; }
+html.mc-phone body:is(.wg-cine, .wg-paused, .wg-endcard, .sr-chapter) #wg .wg-htimer { display: none !important; }
+#wg .wg-ostrip .tm { display: none; }
+html.mc-phone #wg .wg-ostrip.timing .tm { display: flex; align-items: center; gap: 9px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.14);
+  font: 700 12px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.85); }
+html.mc-phone #wg .wg-ostrip .tm b { display: inline; margin: 0; color: rgba(255,255,255,.85); font-size: 12px; letter-spacing: 2px; }
+html.mc-phone #wg .wg-ostrip .tm .wg-ring { width: 26px; height: 26px; }
+/* (the Brief sheet on a phone: the objective's whole words, wrapped) */
+html.mc-phone .wg-track.open .o { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+html.mc-phone body.wg-brief-new #btn-brief { position: relative; }
+html.mc-phone body.wg-brief-new #btn-brief::after { content: ''; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #FFC93C; box-shadow: 0 0 0 2px rgba(10,12,16,.85); }
+/* (a story world on a computer: a new objective docks to the tracker, a pulse on it, not a second copy over the middle of
+   the picture under the subtitles) */
+body.wg-story .wg-track.fresh { animation: wgTrackFresh 2.6s ease-out 1; }
+@keyframes wgTrackFresh { 0% { box-shadow: 0 0 0 0 rgba(255,201,60,0); transform: translateX(-6px); } 12% { box-shadow: 0 0 0 3px rgba(255,201,60,.85), 0 0 26px rgba(255,201,60,.45); transform: none; } 100% { box-shadow: 0 0 0 0 rgba(255,201,60,0); } }
+@media (prefers-reduced-motion: reduce) { body.wg-story .wg-track.fresh { animation: none; box-shadow: 0 0 0 2px rgba(255,201,60,.7); } }
 /* (and the turn by turn under the radar and the guide's name and distance at the bottom: the radar and the route's
    arrows on the street show the way; the guide's arrow stays, its words go) */
 html.mc-phone .wg-turn, html.mc-phone #sr-guide .l { display: none !important; }
@@ -503,7 +602,9 @@ export function createUI() {
   // (the episode's title under MOG CITY: the pack's, its letters centred, the P-a kern only in Mog City's own; its
   // letters escaped as the pack's text is everywhere)
   const EP = [...story.episode].map((c) => esc(c));
-  const gTitle = el('wg-gtitle', `<div class="logo" aria-hidden="true" data-t="MOG CITY">${LET('MOG', -3)} <b>${LET('CITY', 1)}<i class="g" aria-hidden="true"><i>${[...'CITY'].map((c) => `<span>${c}</span>`).join('')}</i></i></b></div><div class="rule"></div><div class="tag" aria-hidden="true">${LET(EP, -Math.floor((EP.length - 1) / 2), story.isDefault ? [1] : [])}</div>`);
+  // (set as GameMog's thumbnails are, index.html html.wg-tl: the kicker over the name, the subtitle under its rule, 'play
+  // free' under that; Mog City's kicker its poster's line, a world's its own, title.js)
+  const gTitle = el('wg-gtitle', `<div class="kick" aria-hidden="true">${story.isDefault ? 'They framed the wrong guy.' : ''}</div><div class="logo" aria-hidden="true" data-t="MOG CITY">${LET('MOG', -3)} <b>${LET('CITY', 1)}<i class="g" aria-hidden="true"><i>${[...'CITY'].map((c) => `<span>${c}</span>`).join('')}</i></i></b></div><div class="rule"></div><div class="tag" aria-hidden="true">${LET(EP, -Math.floor((EP.length - 1) / 2), story.isDefault ? [1] : [])}</div><div class="free" aria-hidden="true">Play free in your browser</div>`);
   gTitle.setAttribute('role', 'img'); gTitle.setAttribute('aria-label', story.title());
   // (the instant title's lettering clock onto the gate's, by name (index.html's wgT_x, here wgG_x): its arrival, and a
   // punch it took, mid-way or done, so the gate's takes its place without a jump or a second arrival. Its arrival's parts
@@ -528,7 +629,18 @@ export function createUI() {
   const line = el('wg-line', `<div class="wg-obj hide"></div><div class="wg-sub hide"></div>`);
   const objEl = line.querySelector('.wg-obj'), subEl = line.querySelector('.wg-sub');
   const helpEl = el('wg-help');
-  const skipEl = el('wg-skip', `<span>Hold <kbd>SPACE</kbd> to skip</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.25)"/><circle class="p" cx="12" cy="12" r="9" stroke="#FFC93C" stroke-dasharray="56.5" stroke-dashoffset="56.5"/></svg>`);
+  const SKIP_WORDS = { keys: 'Hold <kbd>SPACE</kbd> to skip', touch: 'Tap and hold to skip', pad: 'Hold <kbd>SPACE</kbd> to skip' }; // (pad.js names a pad's cap: A)
+  let keysLast = false; // (a key pressed since the last touch: a tablet with a keyboard says Space)
+  addEventListener('keydown', (e) => { if (e.isTrusted) keysLast = true; }, { capture: true, passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') keysLast = false; }, { capture: true, passive: true });
+  const skipWord = () => {
+    const B = document.body.classList;
+    if (B.contains('wg-pad')) return 'pad';
+    if (B.contains('wg-touchlast') || document.documentElement.classList.contains('mc-phone')) return 'touch';
+    try { if (!keysLast && matchMedia('(pointer: coarse)').matches) return 'touch'; } catch {}
+    return 'keys';
+  };
+  const skipEl = el('wg-skip', `<span>${SKIP_WORDS.keys}</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.25)"/><circle class="p" cx="12" cy="12" r="9" stroke="#FFC93C" stroke-dasharray="56.5" stroke-dashoffset="56.5"/></svg>`);
   const blurEl = el('wg-blur');
   const phoneEl = el('wg-phone', `<div class="frame"><div class="screen"><div class="island"></div><div class="status"><span>5:45</span><span>5G ▮▮▮</span></div><div class="content"></div></div></div>`);
   const callerEl = el('wg-caller', `<div class="av"></div><div><div class="n"></div><div class="s"></div></div>`);
@@ -583,6 +695,61 @@ export function createUI() {
     trackO.innerHTML = trackHtml || 'No objective right now.'; trackO.classList.toggle('none', !trackHtml);
     trackEl.classList.toggle('off', !trackHtml && !trackEl.classList.contains('open'));
   }
+  // (a new objective docked: the tracker pulsed once (a computer), the Brief button's dot (a phone, in play))
+  // the phone's objective toast (see the style): the objective's words, up for STRIP_SECS once the screen is play again,
+  // then docked into the Brief button. Once a step: an update of the same objective (a count, a thing ticked off) is the
+  // Brief button's dot only
+  const RING = '<svg class="wg-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="bk" cx="12" cy="12" r="9"/><circle class="p" cx="12" cy="12" r="9" stroke-dashoffset="56.55"/></svg>';
+  const stripEl = el('wg-ostrip', `<b>Objective</b><span></span><div class="tm">${RING}<b class="l"></b><span class="v"></span></div>`);
+  const STRIP_SECS = 3.2;
+  // (stripPin: the card held up, not docked, for as long as a step asks: a favour's hold or watch, ui.objectivePin)
+  let stripWant = false, stripT = 0, stripRetry = 0, stripKey = null, stripPin = false, dmUnread = false;
+  function stripTick() {
+    const phone = document.documentElement.classList.contains('mc-phone'), B = document.body.classList;
+    // (a cutscene or a card coming up over the toast: put back, to be shown again when play comes back)
+    if (phone && stripEl.classList.contains('on') && !stripEl.classList.contains('dock') && (B.contains('wg-cine') || B.contains('wg-endcard') || B.contains('wg-paused'))) { clearTimeout(stripT); stripEl.classList.remove('on'); stripWant = true; }
+    if (!phone || !stripWant || !trackText) return;
+    // (not under a cutscene, an end card, the black of a fade or the loading cover: asked again shortly)
+    const fo = +getComputedStyle(fadeEl).opacity || 0;
+    if (B.contains('wg-cine') || B.contains('wg-endcard') || B.contains('wg-gating') || B.contains('wg-paused') || fo > 0.08 || !window.WAGMI?.ready) { clearTimeout(stripRetry); stripRetry = setTimeout(stripTick, 300); return; }
+    stripWant = false; stripEl.classList.remove('on', 'dock'); void stripEl.offsetWidth; stripEl.classList.add('on');
+    // (the objective on screen in its card: read, so the Brief button's dot is not left standing for it)
+    if (!dmUnread) document.body.classList.remove('wg-brief-new');
+    clearTimeout(stripT); if (!stripPin) stripT = setTimeout(dock, STRIP_SECS * 1000);
+  }
+  function dock() {
+    // (toward the Brief button: the toast shrinks into it, where the dot says there is a brief to read)
+    const b = document.getElementById('btn-brief'), r = b && b.getBoundingClientRect(), q = stripEl.getBoundingClientRect();
+    if (r && r.width > 0) { stripEl.style.setProperty('--dock-x', `${Math.round(r.left + r.width / 2 - q.right)}px`); stripEl.style.setProperty('--dock-y', `${Math.round(r.top + r.height / 2 - q.top)}px`); }
+    stripEl.classList.add('dock');
+    // (s2 round 1, the phone critic: the Brief button's dot stood in every phone frame. The objective it marked has been
+    // read once its card has been up: the dot stays only for a message not yet opened)
+    clearTimeout(stripT); stripT = setTimeout(() => { stripEl.classList.remove('on', 'dock'); if (!dmUnread) document.body.classList.remove('wg-brief-new'); }, 600);
+  }
+  // (an objective's kind: its words without its counts and numbers, so '2/4' and '3/4' are one)
+  const stripKind = (t) => `${stepId || ''}|${String(t).replace(/\d+\s*\/\s*\d+|\d+/g, '#').replace(/\s+/g, ' ').trim()}`;
+  function strip(force = false) {
+    if (!trackText) return false;
+    const k = stripKind(trackText); if (!force && k === stripKey) return false; stripKey = k;
+    stripEl.querySelector(':scope > span').textContent = trackText; stripWant = true; stripTick();
+    return true;
+  }
+  // (the held favour's time, its ring and its seconds: a computer's pill, a phone's row in the objective card)
+  const timerEl = el('wg-htimer', `${RING}<b class="l"></b><span class="v"></span>`);
+  function drawTimer(box, o) {
+    box.querySelector('.l').textContent = story.t(o.label || ''); box.querySelector('.v').textContent = `${o.left}s`;
+    box.querySelector('.wg-ring .p').setAttribute('stroke-dashoffset', String((56.55 * (1 - Math.max(0, Math.min(1, +o.k || 0)))).toFixed(2)));
+  }
+  new MutationObserver(stripTick).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  function freshen() {
+    // (a new objective: the dot until its card has been on screen (stripTick: under a cutscene it waits); a count's change
+    // on the same objective is not news: no dot)
+    const phone = document.documentElement.classList.contains('mc-phone');
+    if (phone && !trackEl.classList.contains('open') && trackText && stripKind(trackText) !== stripKey) document.body.classList.add('wg-brief-new');
+    strip();
+    trackEl.classList.remove('fresh'); requestAnimationFrame(() => trackEl.classList.add('fresh'));
+    clearTimeout(freshen.t); freshen.t = setTimeout(() => trackEl.classList.remove('fresh'), 9000);
+  }
   function drawLog() {
     const lines = said.slice(-5).map(([w, c, t]) => `<div class="l">${w ? `<b style="color:${c}">${esc(w.toUpperCase())}</b>` : ''}${esc(t)}</div>`).join('');
     const help = helped.slice(-1).map((h) => `<div class="hp">${h}</div>`).join('');
@@ -590,7 +757,54 @@ export function createUI() {
   }
   trackEl.addEventListener('click', () => ui.brief());
 
-  let objHtml = null, subOn = false;
+  let objHtml = null, subOn = false, chunkT = 0;
+  // the speakers' label colours, one a person (ui.labels({ name: colour }), the story runner's cast; contrast.js labelColor)
+  // (the role with the name it begins with left out: 'Det. Doug. He is always...' under DET. DOUG reads 'He is always...')
+  const capRole = (nm, role) => { const k = (x) => String(x || '').toUpperCase().replace(/[^\p{L}\p{N}]+/gu, ''); const n = k(nm); if (!n || !role) return role || '';
+    let i = 0, got = ''; while (i < role.length && got.length < n.length) { const c = k(role[i]); got += c; i++; }
+    return got === n && !/[\p{L}\p{N}]/u.test(role[i] || '') ? role.slice(i).replace(/^[\s.,:;\u2014\u2013-]+/, '') || role : role; };
+  const labelCol = new Map();
+  let labelAsFn = null;
+  const labelOf = (nm, color) => labelCol.get(String(nm).toUpperCase()) || labelColor(color, nm);
+  // a phone's cutscene line is laid out here, line by line, and shown in pages when it is longer than three lines
+  // (subpage.js: a page begins only at a sentence or a clause that begins with a capital, the name never alone with one
+  // word on the first line, never a break at a hyphen), each page up for its letters' share of the line's voice: the same
+  // words, the same voice, one recording. The words on the plate are the page; the whole line stays the line's
+  // (dataset.full, subs.js ownsSub). 1 Dec, round 3 (the UI critic): the browser's balanced wrap had put the name and
+  // one word on the first line ('DET. DOUG That's / what a house is for.'), the parts had begun mid-sentence in lowercase
+  // ('week / to play a video game.') and 'Fourteen- / twelve' broke at its hyphen
+  let measureCtx = null;
+  function subMeasure(tEl) {
+    if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+    const cs = getComputedStyle(tEl); measureCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    try { measureCtx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing; } catch {}
+    const memo = new Map();
+    return (x) => { let w = memo.get(x); if (w == null) { w = measureCtx.measureText(x).width; memo.set(x, w); } return w; };
+  }
+  function chunk(speaker, text) {
+    if (!document.documentElement.classList.contains('mc-phone') || !document.body.classList.contains('wg-cine')) return;
+    const tEl = subEl.querySelector('.t'), bEl = subEl.querySelector('b'); if (!tEl) return;
+    // (the plate's inside width: the line's box less the plate's padding, a few px kept for the measure's rounding)
+    const lineBox = subEl.parentElement, cs = getComputedStyle(subEl);
+    const width = (lineBox ? lineBox.clientWidth : innerWidth - 32) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 6;
+    if (!(width > 80)) return;
+    const label = bEl ? bEl.getBoundingClientRect().width : 0, gap = bEl ? (parseFloat(getComputedStyle(bEl).marginRight) || 0) + 4 : 0;
+    const pages = pageSub(text, { measure: subMeasure(tEl), width, label, gap, maxLines: 3, nameAbove: true, maxText: 3 });
+    if (!pages.length) return;
+    subEl.dataset.pages = String(pages.length);
+    const total = pages.reduce((a, p) => a + p.text.length, 0), t0 = performance.now();
+    const durOf = () => window.WAGMI?.voice?.dur?.(speaker, text) || Math.max(1.6, text.length / 14);
+    let k = 0;
+    const show = () => {
+      if (subEl.dataset.full !== text) return;
+      const p = pages[k];
+      tEl.innerHTML = p.lines.map(esc).join('<br>'); subEl.classList.toggle('lblk', !!p.labelBlock); subEl.classList.toggle('cont', !!p.cont); tEl.style.fontSize = p.scale && p.scale < 1 ? `${p.scale}em` : ''; subEl.dataset.long = p.count > 3 ? '1' : '';
+      if (++k >= pages.length) return;
+      const at = (pages.slice(0, k).reduce((a, q) => a + q.text.length, 0) / total) * durOf() * 1000;
+      chunkT = setTimeout(show, Math.max(250, at - (performance.now() - t0)));
+    };
+    show();
+  }
   // the step and his mode: what is asked of him follows both (see step() at the top)
   let stepId = null, said1 = null, base = null, baseSecs = 7, ask = false, askT = 0, helpMode = null;
   const askText = /^\s*get (back )?in(to)? (your|the|a) (car|vehicle)/i;
@@ -644,7 +858,17 @@ export function createUI() {
     caption(name, role = '', color = '#FFFFFF', secs = 2.8) {
       if (!name) { capEl.classList.remove('on'); return; }
       capEl.style.setProperty('--c', readable(color)); // (lightened until it reads: contrast.js)
-      capEl.querySelector('.n').textContent = story.t(name); capEl.querySelector('.r').textContent = story.t(role);
+      // (round 3: a role that begins with the card's own name says it twice ('DET. DOUG' over 'DET. DOUG. HE IS ALWAYS IN THE
+      // NEIGHBORHOOD.'): the repeat left out of what is shown, the story's words as they are)
+      const nmT = story.t(name), roleT = capRole(nmT, story.t(role));
+      capEl.querySelector('.n').textContent = nmT; capEl.querySelector('.r').textContent = roleT; capEl.querySelector('.r').hidden = !roleT;
+      // (a phone held upright: the card in the top third, under the launch pill and the top bar, clear of the person's head
+      // and the subtitle at the foot; round 3, the critic's 01b: it sat over Doug's hands and chest, the subtitle under it)
+      if (document.documentElement.classList.contains('mc-phone') && innerHeight > innerWidth) {
+        let top = 12;
+        for (const e of document.querySelectorAll('#wg .wg-bar.top, #hw-phone .chip.on, #hw-phone .chip')) { const r = e.getBoundingClientRect(); if (r.height > 1 && r.top < innerHeight * 0.3 && getComputedStyle(e).display !== 'none') top = Math.max(top, r.bottom); }
+        capEl.style.setProperty('--cap-top', `${Math.round(top + 12)}px`); capEl.classList.add('top');
+      } else capEl.classList.remove('top');
       capEl.classList.remove('on'); void capEl.offsetWidth; capEl.classList.add('on');
       later('cap', secs * 1000, () => capEl.classList.remove('on'));
     },
@@ -652,17 +876,32 @@ export function createUI() {
     sub(speaker, text, color = '#FFFFFF', radio = false) {
       // (the line's recorded voice, if it has one: wagmi/radio/voices.js plays it once per showing)
       window.WAGMI?.voice?.sub?.(speaker, text);
-      if (!text) { subOn = false; subEl.classList.add('hide'); if (objHtml) objEl.classList.remove('hide'); return; }
+      clearTimeout(chunkT); chunkT = 0;
+      if (!text) { subOn = false; subEl.classList.add('hide'); delete subEl.dataset.full; if (objHtml) objEl.classList.remove('hide'); return; }
       // (the label the speaker's name as the story has it; the id kept on the line for whoever asks who speaks: face.js
       // subLine. The words come already as the story has them: the say loops' S.line)
       // (the words in a span of their own, so a theme can set them under the name and bring each line in; radio: a line
       // over the radio or a phone, for a theme to mark; the name's colour lightened until it reads, contrast.js)
-      subEl.innerHTML = (speaker ? `<b style="color:${readable(color)}">${esc(story.name(speaker).toUpperCase())}</b>` : '') + `<span class="t">${esc(text)}</span>`;
-      subEl.dataset.who = speaker || ''; subEl.classList.toggle('radio', !!radio);
+      // (one colour a person, whoever puts the line up: the cast's own, labelColor; 1 Dec, round 2: Doug's name was pink in a
+      // scene and gold on a call, KESSLER, OCAMPO and PRIYA one grey)
+      // (round 3: the name shown may be another than the speaker's, labelAs: a masked man is MASKED MAN until he is unmasked
+      // (Hotel Week's robbers). Shown only: the voice, the face that talks and whoever asks who speaks keep the speaker)
+      const as = speaker && labelAsFn ? labelAsFn(speaker) : null;
+      if (as && as.color) color = as.color;
+      const nm = as ? story.name(as.name) : speaker ? story.name(speaker) : '';
+      subEl.innerHTML = (speaker ? `<b style="color:${labelOf(nm, color)}">${esc(nm.toUpperCase())}</b>` : '') + `<span class="t">${esc(displayText(text))}</span>`;
+      subEl.dataset.who = speaker || ''; subEl.dataset.full = text; subEl.classList.toggle('radio', !!radio);
+      subEl.classList.remove('lblk', 'cont'); subEl.dataset.pages = ''; subEl.dataset.long = '';
       subOn = true; subEl.classList.remove('hide'); objEl.classList.add('hide');
+      chunk(speaker, text);
       const last = said[said.length - 1];
-      if (!last || last[2] !== text) { said.push([speaker, readable(color), text]); if (said.length > 12) said.shift(); }
+      if (!last || last[2] !== text) { said.push([as ? nm : speaker, readable(color), text]); if (said.length > 12) said.shift(); }
     },
+    // (the name a speaker's line is shown under, when not theirs: fn(speaker) -> { name, color } | null; null: none)
+    labelAs(fn) { labelAsFn = typeof fn === 'function' ? fn : null; },
+    // the speakers' label colours: { name: colour } (the cast's), one a person whatever colour a caller passes, no two
+    // alike (contrast.js labelSet; s2 round 2: PRICE was a grey, BOYD/PARK/SAL one green)
+    labels(map) { labelCol.clear(); for (const [n, c] of labelSet(Object.fromEntries(Object.entries(map || {}).filter(([n, c]) => n && c)))) labelCol.set(String(story.name(n) || n).toUpperCase(), c); },
     // the objective: the line for a few seconds, the tracker until the next one (track: false leaves the tracker be)
     objective(parts, secs = 7, { track: keep = true } = {}) {
       // (the step's own objective remembered, so one that asks him into his car can give way to it; one asking him in
@@ -674,7 +913,11 @@ export function createUI() {
       }
       if (keep) track(parts || null);
       if (!parts) { objHtml = null; objEl.classList.add('hide'); return; }
-      const html = rich(parts); if (window.WAGMI?.calmHud && keep && said1 && said1[0] === stepId && said1[1] === html) return; if (keep) said1 = [stepId, html]; objHtml = html; objEl.innerHTML = `<span class="t">${objHtml}</span>`; // (calm-hud.js: said once a step)
+      const html = rich(parts); if (window.WAGMI?.calmHud && keep && said1 && said1[0] === stepId && said1[1] === html) return; if (keep) said1 = [stepId, html];
+      // (a story world: the objective once, in the tracker (a computer: pulsed as it docks; a phone: the Brief button's dot),
+      // never a second copy over the picture's middle with a subtitle under or over it. 30 Nov, round 1)
+      if (keep && document.body.classList.contains('wg-story')) { objHtml = null; objEl.classList.add('hide'); freshen(); return; }
+      objHtml = html; objEl.innerHTML = `<span class="t">${objHtml}</span>`; // (calm-hud.js: said once a step)
       if (!subOn) objEl.classList.remove('hide');
       // (a theme may hold the line shorter, --wg-obj-secs: the tracker keeps it, the line only announces it)
       const cap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wg-obj-secs'));
@@ -683,9 +926,43 @@ export function createUI() {
     // the brief: the tracker opened on the last lines and help (on: true / false, or a toggle); shut again after 10 s
     brief(on) {
       const open = on == null ? !trackEl.classList.contains('open') : !!on;
+      // (the sheet itself holds the objective's words: no toast over it; round 2 had shown the strip again here)
+      if (open) { clearTimeout(stripT); stripEl.classList.remove('on', 'dock'); stripWant = false; }
+      else if (stripPin && !stripEl.classList.contains('on')) { stripWant = true; setTimeout(stripTick, 0); }
+      if (open) { document.body.classList.remove('wg-brief-new'); dmUnread = false; }
       if (open) drawLog();
       trackEl.classList.toggle('open', open); trackEl.classList.toggle('off', !open && !trackHtml);
       clearTimeout(briefT); if (open) briefT = setTimeout(() => ui.brief(false), 10000);
+    },
+    // the objective card held up on a phone (not docked) while on: a favour's hold or watch, its whole step (s2 round 1,
+    // 06: 'Tap the horn twice if anyone comes out of the side door' had docked away 3 s in, before the horn's cue)
+    objectivePin(on) {
+      on = !!on; if (on === stripPin) return; stripPin = on;
+      if (on) {
+        clearTimeout(stripT); stripEl.classList.remove('dock');
+        if (!stripEl.classList.contains('on') && trackText) { stripEl.querySelector(':scope > span').textContent = trackText; stripWant = true; stripTick(); }
+      } else if (stripEl.classList.contains('on') && !stripEl.classList.contains('dock')) { clearTimeout(stripT); stripT = setTimeout(dock, 400); }
+      else stripWant = false;
+    },
+    // a held favour's time: { label, left (s), k (0..1 done) } / null (s2 round 1, 05)
+    timer(o) {
+      if (!o) { timerEl.classList.remove('on'); stripEl.classList.remove('timing'); return; }
+      drawTimer(timerEl, o);
+      // (a phone: docked in the top HUD row beside the launch pill, its height; under the pill if the radar is in the way)
+      if (document.documentElement.classList.contains('mc-phone')) {
+        const pill = document.querySelector('#hw-phone .chip.on'), q = pill && pill.getBoundingClientRect();
+        if (q && q.width > 0) {
+          const w = timerEl.classList.contains('on') ? timerEl.offsetWidth : 76, mm = document.querySelector('#minimap-card'), mq = mm ? mm.getBoundingClientRect() : null;
+          // (beside the pill when it fits between the radar and the pill; a narrower phone: under the radar, the left column's
+          // top, clear of the objective toast that comes down the right column)
+          const beside = !mq || !(mq.width > 0) || q.left - 6 - w >= mq.right + 4;
+          const set = (k, v) => timerEl.style.setProperty(k, v);
+          if (beside) { set('--hwt-right', `${Math.round(innerWidth - q.left + 6)}px`); set('--hwt-left', 'auto'); set('--hwt-top', `${Math.round(q.top)}px`); }
+          else { set('--hwt-right', 'auto'); set('--hwt-left', `${Math.round(mq.left)}px`); set('--hwt-top', `${Math.round(mq.bottom + 8)}px`); }
+          set('--hwt-h', `${Math.round(q.height)}px`);
+        } else for (const k of ['--hwt-right', '--hwt-left', '--hwt-top', '--hwt-h']) timerEl.style.removeProperty(k);
+      }
+      timerEl.classList.add('on');
     },
     // what the pause menu shows: the objective (html and plain), the last lines [speaker, colour, text], the last help
     recent() { return { objective: trackHtml, text: trackText, lines: said.slice(-6), help: helped.slice(-2) }; },
@@ -701,6 +978,10 @@ export function createUI() {
     },
     skip(k) {
       if (k == null) { skipEl.classList.remove('on'); return; }
+      // (the one place the prompt is worded, by the input in hand when it comes up: a finger has no Space (a phone, a coarse
+      // pointer not since used with keys, or a touch the last thing used) and holds anywhere; a pad's cap pad.js names; keys hold
+      // Space. 30 Nov: phone cutscenes before the first touch said 'Hold SPACE', touch.js's cap rule waits for a touch)
+      if (!skipEl.classList.contains('on')) { const w = skipWord(); if (skipEl.dataset.input !== w) { skipEl.dataset.input = w; skipEl.querySelector('span').innerHTML = SKIP_WORDS[w]; } }
       skipEl.classList.add('on'); skipEl.querySelector('circle.p').setAttribute('stroke-dashoffset', String(56.5 * (1 - Math.min(1, k))));
     },
     // a hold-to-act ring in the middle of the screen (k 0..1; label null hides)
@@ -779,6 +1060,9 @@ export function createUI() {
     },
     dm(from, text, secs = 8) {
       if (!from) { dmEl.classList.remove('on'); return; }
+      // (kept for the brief, and offered to a ride's dock on a phone, where the card itself is not drawn over the city)
+      said.push([story.t(from), '#6CB8FF', story.t(text)]); if (said.length > 12) said.shift();
+      if (document.documentElement.classList.contains('mc-phone') && !document.body.classList.contains('wg-cine')) { document.body.classList.add('wg-brief-new'); dmUnread = true; try { dispatchEvent(new CustomEvent('wg:dm', { detail: { from: story.t(from), text: story.t(text), secs } })); } catch {} }
       dmEl.querySelector('.a').textContent = `New message · ${story.t(from)}`; dmEl.querySelector('.b').textContent = story.t(text);
       dmEl.classList.add('on'); later('dm', secs * 1000, () => dmEl.classList.remove('on'));
     },
@@ -846,9 +1130,9 @@ export function createUI() {
     // answers: the package's words may land after the gate is up)
     gate({ fine = '', when = () => true, onStart = null, hold = null, credit = null } = {}) {
       document.body.classList.add('wg-gating');
-      const touch = matchMedia('(pointer: coarse)').matches;
+      const touch = matchMedia('(pointer: coarse)').matches || document.documentElement.classList.contains('mc-phone');
       // (with a game pad the last used: its A, wagmi/pad.js)
-      const g = el('wg-gate', `<div class="go">${touch ? '<span>Tap to start</span>' : '<span class="wg-nopad">Click or press any key to start</span><span class="wg-padonly">Press <kbd data-pad="A">A</kbd> to start</span>'}</div><div class="fine">${esc(fine)}<span class="cr"></span></div>`);
+      const g = el('wg-gate', `<div class="go">${touch ? '<span>Tap to start</span>' : '<span class="wg-nopad k-any">Click or press any key to start</span><span class="wg-nopad k-pill">Click or press Enter to start</span><span class="wg-padonly">Press <kbd data-pad="A">A</kbd> to start</span>'}</div><div class="fine">${esc(fine)}<span class="cr"></span></div>`);
       const goEl = g.querySelector('.go');
       if (credit) {
         const cr = g.querySelector('.fine .cr');
@@ -857,7 +1141,7 @@ export function createUI() {
       }
       const T = window.__wgTitle?.adopt?.() || null;
       // (its line blinks on the page's clock, its gold rules breathing with it, as the title's do)
-      try { for (const a of goEl.getAnimations({ subtree: true })) if (/^wg(Blink|Breath)$/.test(a.animationName)) a.startTime = 0; } catch {}
+      try { for (const a of goEl.getAnimations({ subtree: true })) if (/^wg(Blink|Breath|Tl_pulse|Tl_glow)$/.test(a.animationName)) a.startTime = 0; } catch {}
       // (the live city under it drifting, the camera eased in from the opening's first frame once the still is out and
       // back onto it with the start: wagmi/gate-drift.js, fetched now, nothing waiting on it)
       const drift = { d: null, live: false, stopped: false };
@@ -874,6 +1158,8 @@ export function createUI() {
         g.classList.add('on'); gTitle.classList.add('on'); setTimeout(() => g.classList.add('in'), 1700);
         // (its lettering on the title's clock: where the title's arrival (or a punch) is, done or mid-way)
         if (T) { try { syncTitle(boot, gTitle, g); } catch {} void g.offsetWidth; g.classList.remove('now'); gTitle.classList.remove('now'); T.handover(); } else ui.bootOff();
+        // (START hung under the lockup, measured from this one now it is up: index.html mcPlaceGo)
+        try { window.mcPlaceGo?.(); requestAnimationFrame(() => window.mcPlaceGo?.()); } catch {}
       };
       // (the still out over the live city, two frames on: the opening's camera the one drawn under it by then; the drift
       // from the moment it goes)
@@ -890,14 +1176,23 @@ export function createUI() {
         const EVS = ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click'];
         // (the title's veil and motion out with it, index.html; the drift eased back onto the opening's camera, at once
         // when the trailer's black is about to cover it)
+        const trailer = () => !!window.WAGMI?.trailer || /[?&]trailer=1\b/.test(location.search);
         const finish = () => {
           g.classList.remove('on'); setTimeout(() => g.remove(), 900);
+          // (the title's song (index.html mcTitleMusic) out with the gate: quickly ahead of the trailer, whose own music
+          // starts on its black; else a long fade into the opening's first seconds)
+          try { window.mcTitleMusic?.stop(trailer() ? 0.8 : 4.5); } catch {}
           try { window.mcLoad?.done(); } catch {}
           drift.stopped = true; drift.d?.stop(!!window.WAGMI?.trailer);
           try { T?.done?.(); } catch {}
           res();
         };
-        const waiting = () => { g.classList.add('wait'); goEl.className = 'go'; goEl.textContent = 'Starting…'; document.documentElement.classList.add('wg-t-start'); };
+        // ('Starting…' up a while: the title's song (index.html mcTitleMusic) under it if it isn't on yet, faded into the
+        // opening with the gate. Never ahead of the trailer, whose own music starts on its black)
+        const waiting = () => {
+          g.classList.add('wait'); goEl.className = 'go'; goEl.textContent = 'Starting…'; document.documentElement.classList.add('wg-t-start');
+          if (!trailer()) try { window.mcTitleMusic?.play('start'); } catch {}
+        };
         const release = () => Promise.resolve().then(() => {
           let h = null; try { h = hold?.() || null; } catch (err) { console.warn(err); }
           if (!h) { finish(); return; }
@@ -913,9 +1208,14 @@ export function createUI() {
         };
         const go = (e) => {
           if (!shown) return;
+          // (the title's music button, index.html #wg-snd: its own, never a start)
+          if (e.target?.closest?.('#wg-snd')) return;
           if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey || e.repeat)) return;
           if (e.type === 'pointerdown' && e.pointerType === 'touch') { e.stopImmediatePropagation(); return; }
           if (e.type === 'pointerup' && e.pointerType !== 'touch') return;
+          // (with a song on the title, START is the pill, Enter, Space or A (index.html mcIsStart): any other gesture is
+          // the song's, START nudged for it)
+          if (window.mcIsStart && !window.mcIsStart(e)) { if (e.type === 'keydown' || e.type === 'click') window.mcNudge?.(); return; }
           e.stopImmediatePropagation(); if (e.type === 'keydown') e.preventDefault();
           for (const t of EVS) removeEventListener(t, go, true);
           begin();

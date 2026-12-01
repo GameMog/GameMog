@@ -9,6 +9,7 @@ import { loadGLB } from './glb.js';
 import { buildRoadster, createDriver } from './roadster.js';
 import { createStand } from './stand.js';
 import { createPlant } from './plant.js';
+import { createShoulders } from './shoulders.js';
 import { danOn, danClips, gaitOn, loadLoco, gaitSpeed, gaitNames, walkStyled, walkSpeedOf } from './retarget.js';
 import { drive, installDriveMode } from './audio/drivemode.js';
 import { world } from './world/index.js';
@@ -692,6 +693,12 @@ installDriveMode(WAGMI);
   const stand = createStand(THREE, body, bones), STAND_EASE = 0.25;
   // coming to a stop, his feet stay where they landed and step onto the idle's stance (wagmi/plant.js), not glide there
   const plant = createPlant(THREE, body, bones);
+  // (a forged hero's shoulders as the cast's are (storyrun/cast.js, wagmi/shoulders.js): Dan's loco idle and walk drop a
+  // forged body's collarbones to a 40-44 degree coat-hanger slope, the shoulder line gone into the arms; held to the cast
+  // entry's `heroShoulders` (else its `shoulders`) [lo, hi] when it gives one; null: the caps only. Made now, at rest.
+  // Dan's own: none)
+  const heroCast = onBody ? PACK.castOf?.(PACK.heroName) : null, heroHold = heroCast && 'heroShoulders' in heroCast ? heroCast.heroShoulders : heroCast?.shoulders, heroRange = Array.isArray(heroHold) && heroHold.length === 2 ? heroHold.map(Number) : null;
+  const heroShoulders = onBody ? createShoulders(THREE, body, bones, { ref: clipOf('idle'), range: heroRange }) : null;
   let standW = 0;
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   // the gaits and the speed each clip was captured at, on his legs (m/s: the planted foot goes back at exactly this,
@@ -940,6 +947,7 @@ installDriveMode(WAGMI);
       for (const n of LOCO) { W[n] += (want[n] - W[n]) * Math.min(1, dt * 10); act(n).setEffectiveWeight(W[n] * rem); }
       if (fwOn) act('fight/upper').time = act('fight').time; // (in step with the guard below it)
       mixer.update(d);
+      heroShoulders?.restore();
       body.position.y = 0;
       lean(dt, p, v, L, air);
       plant.restore();
@@ -953,10 +961,13 @@ installDriveMode(WAGMI);
         let mv = 0; for (const [n, sp] of GAITS) if (sp) mv += W[n];
         plant.apply(dt, still, mv * rem);
       }
+      if (heroShoulders && !p.inVehicle) heroShoulders.apply();
       // the hands' reach, over the pose
       for (const s of ['L', 'R']) { const h = hands[s]; h.w += (h.want - h.w) * Math.min(1, dt * 14); if (h.w > 0.01) { body.updateMatrixWorld(true); ik(s, h); } }
       phoneLayer(dt);
       Q.post?.(d, p, air);
+      // (a thing he carries for a step, after his pose: storyrun/wardrobe.js heroCarry)
+      Q.carrying?.post?.();
     },
   };
 }
@@ -995,7 +1006,8 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _cl = new THREE.Vector
 const toWorld = (lx, lz, out = new THREE.Vector3()) => { const c = Math.cos(car.heading), s = Math.sin(car.heading); return out.set(car.position.x + lx * c + lz * s, car.position.y, car.position.z - lx * s + lz * c); };
 const toLocal = (p, out = { x: 0, z: 0 }) => { const c = Math.cos(car.heading), s = Math.sin(car.heading), dx = p.x - car.position.x, dz = p.z - car.position.z; out.x = dx * c - dz * s; out.z = dx * s + dz * c; return out; };
 const ground = (p) => cm.getGroundHeight(p.x, p.z, 'person');
-const near = () => Math.hypot(person.position.x - car.position.x, person.position.z - car.position.z) < (MOUNT ? 3.0 : 4.2 * (rs.scale || 1));
+// (a car out of sight, Hotel Week's left at the kerb by a driven ride (storyrun/hw-drive.js), is not one to get into)
+const near = () => car.mesh?.visible !== false && Math.hypot(person.position.x - car.position.x, person.position.z - car.position.z) < (MOUNT ? 3.0 : 4.2 * (rs.scale || 1));
 // (a spot he can't stand on: in a building)
 const walled = (p) => { _v.set(p.x, ground(p), p.z); cm.resolveHorizontalCollision(_v, 0.35, _v.y + 1.0); return hdist(_v, p) > 0.02; };
 const sound = (name, vol = 1, at = null) => { const p = at || toWorld(((car.body?.hx ?? 1) + 0.1) * (door.side === 'R' ? -1 : 1), 0.1, _w); WAGMI.audio?.play?.(name, { pos: [p.x, p.y + 0.8, p.z], vol }); };
@@ -1312,9 +1324,12 @@ addEventListener('keydown', (e) => {
   if (car.wet) return;
   // (a world's step holding F at the wheel, a tow's hook-up: wagmi/storyrun/runner.js; never set without ?pack=)
   if (WAGMI.carF && WAGMI.carF()) return;
+  // (a story's hold-F ring in reach (a search, a favour): F is that, not the car's door beside it, as the touch button
+  // has it (touch.js action). Hotel Week's Mission 02 put him in his car at the market's window, 30 Nov)
+  if (cm.activeMode === 'person' && document.body.classList.contains('wg-holding') && document.querySelector('#wg .wg-hold.on:not(.far)')) return;
   // (the game's own F: the old way, at once; a game pad's (wagmi/pad.js, e.wgPad) is the player's, as a real key)
   if (!e.isTrusted && !e.wgPad) { if (cm.activeMode === 'person' && rides?.nearBy() != null && !(near() && rides.nearBy() > rides.nearActive())) { if (rides.swap(rides.parked().kind)) inQuick(); } else if (cm.activeMode === 'person' && near()) inQuick(); else if (cm.activeMode === 'car' && Math.abs(car.speed) < 4) outQuick(); return; }
-  if (WAGMI.cutscene || WAGMI.directed) return;
+  if (WAGMI.cutscene || WAGMI.directed || document.body.classList.contains('hw-riding') || (cm.activeMode === 'person' && WAGMI.hwNoBoard?.())) return;
   if (ride.phase) return skip();
   // (the other of the two rides stood by, nearer than this one: swapped over, then in or up)
   if (cm.activeMode === 'person' && rides?.nearBy() != null && !(near() && rides.nearBy() > rides.nearActive())) { if (rides.swap(rides.parked().kind)) getIn(!!WAGMI.combat?.fighting); }
@@ -1353,7 +1368,7 @@ if (MOUNT) try { HORSE.install(WAGMI, { THREE, rs, rider: drv, drive: HD, ride }
 //     idle(dt)   (game.js's tick: the horse stood by)
 if (ALONG && HORSE && WAGMI.stableRs && HD && !MOUNT) {
   const carRs = rs, horseRs = WAGMI.stableRs, drvCar = drv, drvHorse = seated(HORSE.createRider(THREE, horseRs, Q));
-  const CAR_KEYS = ['kind', 'vclass', 'label', 'body', 'axle', 'mass', 'chaseDistance', 'chaseHeight', 'chase', 'topSpeed', 'boostSpeed', 'accel', 'boostAccel', 'boostLaunch', 'springs', 'rolling', 'drag', 'coast', 'brake', 'boostBrake', 'noBoost', 'handling', 'words', 'stopV', 'headY', 'dial', 'voice'];
+  const CAR_KEYS = ['kind', 'vclass', 'label', 'body', 'axle', 'mass', 'chaseDistance', 'chaseHeight', 'chase', 'topSpeed', 'boostSpeed', 'accel', 'boostAccel', 'boostLaunch', 'springs', 'rolling', 'drag', 'coast', 'brake', 'boostBrake', 'noBoost', 'handling', 'words', 'stopV', 'headY', 'dial', 'voice', 'torque'];
   let keep = null;
   const activeKind = () => (car.kind === 'horse' ? 'horse' : 'car');
   // (a ride's body: the car's with every mission ride it has worn (wagmi/storyrun/ride.js wearRide, on the chassis beside it))
@@ -1604,7 +1619,9 @@ let last = performance.now();
   const rescue = WAGMI.carRescue?.() || '';
   const carded = cardUp();
   if (document.body.classList.contains('wg-cardup') !== carded) document.body.classList.toggle('wg-cardup', carded);
-  const show = ride.phase || WAGMI.paused || WAGMI.cutscene || WAGMI.directed || (WAGMI.carF && WAGMI.carF()) || carded ? '' : cm.activeMode === 'person' && rides?.nearBy() != null && !(near() && rides.nearBy() > rides.nearActive()) ? (rides.parked().kind === 'horse' ? 'F  ·  Mount' : 'F  ·  Get in')
+  // (a story's passenger ride, Hotel Week's robotaxi and Doug's car (body.hw-riding): no door of his own to offer)
+  // (Hotel Week, sr ui-driving-2: no door offered on foot while a fight, walk, hold, scene or call runs: WAGMI.hwNoBoard)
+  const show = ride.phase || document.body.classList.contains('hw-riding') || (cm.activeMode === 'person' && WAGMI.hwNoBoard?.()) || WAGMI.paused || WAGMI.cutscene || WAGMI.directed || (WAGMI.carF && WAGMI.carF()) || carded ? '' : cm.activeMode === 'person' && rides?.nearBy() != null && !(near() && rides.nearBy() > rides.nearActive()) ? (rides.parked().kind === 'horse' ? 'F  ·  Mount' : 'F  ·  Get in')
     : cm.activeMode === 'person' && near() ? (MOUNT ? 'F  ·  Mount' : 'F  ·  Get in')
     : cm.activeMode === 'person' && !WAGMI.noJack && WAGMI.jackPrompt?.() ? WAGMI.jackPrompt()
     // (Mission 4's helicopter: in, by it on foot; out, landed: its own F, wagmi/mission/m4-heli.js)
@@ -1635,5 +1652,18 @@ WAGMI.trailerEarly = importRetry(() => import('./trailer.js')).then((m) => m.cre
 // ?start=chase in any city: free roam opened on a chase, wagmi/chase-start.js)
 const ROAM = !PACK && (world.id !== 'ny' || CHASE_START);
 for (const m of PACK ? ['./pad.js', './audio/index.js', './combat/index.js', './street/index.js', './crash/index.js', './pursuit/index.js', './radio/index.js', './mission/calls.js', './jack.js', './storyrun/index.js'] : ROAM ? ['./pad.js', './audio/index.js', './combat/index.js', './street/index.js', './crash/index.js', './pursuit/index.js', './radio/index.js', './mission/calls.js', './jack.js', './city.js'] : ['./pad.js', './audio/index.js', './combat/index.js', './street/index.js', './crash/index.js', './pursuit/index.js', './radio/index.js', './mission/calls.js', './intro.js', './mission/m2.js', './mission/m3.js', './mission/m4.js', './mission/m4-gallery.js']) {
+  // (Hotel Week round 2, the phone's download before play: a story world's fights are installed alongside the story,
+  // not ahead of it. Their bodies (thug.glb and the Suits' clip pack, ~6 MB) held the story's start behind them, though
+  // a story's opening seldom fights; the story's fight steps wait for WAGMI.combatReady (runner.js COMBAT_STEPS))
+  if (PACK && m === './combat/index.js') {
+    let go; const gate = new Promise((r) => { go = r; });
+    WAGMI.combatReady = gate.then(() => importRetry(() => import(m), m)).then((mod) => mod.install?.(WAGMI)).catch((err) => console.error('[wagmi]', m, err));
+    // (started once the story has the screen (its precover gone), no cutscene holds the camera, and the page is idle, 6 s
+    // at most from then; 25 s at most from here (combat/camera.js hooks the camera only once it is free). Not after this loop: the story's install resolves only with its run)
+    const t0 = performance.now();
+    const poll = () => { if ((WAGMI.mission && !document.getElementById('wg-precover') && !WAGMI.cutscene && !WAGMI.directed) || performance.now() - t0 > 25000) (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => go(), { timeout: 6000 }); else setTimeout(poll, 400); };
+    poll();
+    continue;
+  }
   try { const mod = await importRetry(() => import(m), m); if (mod.install) await mod.install(WAGMI); } catch (err) { console.error('[wagmi]', m, err); if (m === './storyrun/index.js') { WAGMI.storyFailed = true; document.getElementById('wg-precover')?.remove(); } }
 }

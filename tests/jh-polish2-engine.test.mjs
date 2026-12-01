@@ -70,7 +70,8 @@ test('A4: a call\'s office on the car screen keeps its shadow maps at FEED_SHADO
 
 test('A7: a set\'s room.grade is laid on the city\'s grade for its frame and the street\'s given back; the stage takes the split down', async () => {
   const sets = src('wagmi/storyrun/sets.js');
-  assert.match(sets, /const g0 = gradeOn\(S\.room\.grade\);\n\s*try \{ return render0\(\.\.\.a\); \} finally \{[^\n]*gradeOff\(g0\); \}/);
+  // (Hotel Week, 30 Nov: the city's aerial fog off for the set's frame too, fogOff / fogBack)
+  assert.match(sets, /const g0 = gradeOn\(S\.room\.grade\)(, f0 = fogOff\(\))?;\n\s*try \{ return render0\(\.\.\.a\); \} finally \{[^\n]*gradeOff\(g0\);( fogBack\(f0\);)? \}/);
   const a = sets.indexOf('  const GRADE_KEYS'), b = sets.indexOf('\n  }\n', sets.indexOf('  function gradeOff')) + 4;
   const V3 = class { constructor() { this.v = [1, 1, 1]; } set(...x) { this.v = x; } toArray() { return this.v.slice(); } };
   const C = { split: { value: 1 }, saturation: { value: 1.08 }, balance: { value: new V3() } };

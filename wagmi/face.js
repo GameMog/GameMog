@@ -63,7 +63,10 @@ export const chatter = (t) => Math.max(0, Math.sin(t * 25.1) * 0.5 + 0.5) * (0.3
 // the subtitle on screen: { who, text }, or null
 // (who: the speaker's id as the line was given (ui.sub keeps it on the line: a Mog's names are shown, not asked), else
 // its label; text: the words after the label)
-export const subLine = () => { const s = typeof document !== 'undefined' && document.querySelector('#wg .wg-sub'); if (!s || s.classList.contains('hide')) return null; const b = s.querySelector('b'), label = b ? b.textContent.trim() : '', who = s.dataset.who ?? label; return { who, text: s.textContent.trim().slice(label.length).trim() }; };
+export const subLine = () => { const s = typeof document !== 'undefined' && document.querySelector('#wg .wg-sub'); if (!s || s.classList.contains('hide')) return null; const b = s.querySelector('b'), label = b ? b.textContent.trim() : '', who = s.dataset.who ?? label; return { who, text: s.textContent.trim().slice(label.length).trim(), how: s.dataset.how || null }; };
+// (a line said under strain: the brows up and drawn in for it, and they ease back after; a baked face also drops its
+// resting smile for it (face-baked.js TENSE))
+export const TENSE = { urgent: 0.95, scared: 1, shout: 0.8, angry: 0.55, hushed: 0.6 };
 
 /* ------------------------------------------------------------ landmarks -- */
 // Found on the body as it was built (its primitives' shared vertices, the skin's triangles):
@@ -194,7 +197,7 @@ const LID = { up: 0.74, lo: 0.12, over: 0.21, mid: -0.00055 };
 // (beard: a model's beard shells over the skin, Mr. Big's: they go with the jaw and the upper lip as the skin under them does)
 // (teethLow: Gears' and Fiona's lower teeth and tongue, built into their bodies (cast2, 28 Oct): down with the jaw as the
 // chin's skin goes; their upper row, 'teethUp', stays on the head)
-const MORPHS = { skin: ['jaw', 'lip', 'blink', 'blink2', 'brow'], lashes: ['blink', 'blink2'], brows: ['brow'], eyes: ['lookX', 'lookY'], hair: ['brow'], beard: ['jaw', 'lip'], teethLow: ['jaw'] };
+const MORPHS = { skin: ['jaw', 'lip', 'blink', 'blink2', 'brow', 'tense'], lashes: ['blink', 'blink2'], brows: ['brow'], eyes: ['lookX', 'lookY'], hair: ['brow'], beard: ['jaw', 'lip'], teethLow: ['jaw'] };
 // opt: fix { parting (m under the eyes' middle), chin (the same), lipZ (m ahead of the eyes' front), lidUp, lidMid }: numbers found by hand, in place of the
 // finder's (Jane keeps her round-2 ones); hair: the fringe goes up with the brows (a model whose hair is in its body)
 export function faceMorphs(meshes, { fix = {}, hair = false } = {}) {
@@ -221,7 +224,7 @@ export function faceMorphs(meshes, { fix = {}, hair = false } = {}) {
   // the lids: how far the upper ones turn down to close, and where upper and lower split (the opening's middle)
   const lidUp = fix.lidUp ?? (lm.lids ? lm.lids.up - lm.lids.lo + LID.over : LID.up);
   const lidMid = fix.lidMid ?? (lm.lids ? eyes[0].r * (Math.sin(lm.lids.up) + Math.sin(lm.lids.lo)) / 2 : LID.mid), sh = lidMid - LID.mid;
-  const off = () => new Float32Array(n * 3), out = { jaw: off(), lip: off(), blink: off(), blink2: off(), brow: off(), lookX: off(), lookY: off() };
+  const off = () => new Float32Array(n * 3), out = { jaw: off(), lip: off(), blink: off(), blink2: off(), brow: off(), tense: off(), lookX: off(), lookY: off() };
   // (a vertex turned about the eye's middle by a about x: down over the front for a > 0; its offset into the two stages:
   // the first half of the turn, then the rest)
   const lid = (v, e, a) => {
@@ -256,6 +259,11 @@ export function faceMorphs(meshes, { fix = {}, hair = false } = {}) {
     { const f = fmAt(Math.abs(p.x)), upper = sv == null ? sstep(f - 0.0001, f + 0.0012, p.y) : 1 - sv;
       const lw = sstep(0.027, 0.008, Math.abs(p.x)) * sstep(f + 0.017, f + 0.005, p.y) * upper * sstep(lipZ - 0.031, lipZ - 0.011, p.z);
       if (lw > 0.002) { out.lip[v * 3 + 1] = 0.0021 * lw; out.lip[v * 3 + 2] = 0.0006 * lw; } }
+    // (tense: the mouth's corners drawn down and in a little, the lips pressed: no resting smile on a frightened line)
+    { const ax = Math.abs(p.x), f = fmAt(ax), dy = p.y - f;
+      const cw = sstep(0.007, 0.022, ax) * (1 - sstep(0.03, 0.04, ax)) * (1 - sstep(0.007, 0.016, Math.abs(dy))) * sstep(lipZAt(ax) - 0.03, lipZAt(ax) - 0.012, p.z);
+      const pw = (1 - sstep(0.008, 0.024, ax)) * (1 - sstep(0.0015, 0.007, Math.abs(dy))) * sstep(lipZAt(ax) - 0.02, lipZAt(ax) - 0.006, p.z);
+      if (cw > 0.002 || pw > 0.002) { out.tense[v * 3] = -Math.sign(p.x) * 0.0011 * cw; out.tense[v * 3 + 1] = -0.0028 * cw - 0.0005 * pw * Math.sign(dy); out.tense[v * 3 + 2] = -0.0005 * cw; } }
   }
   for (const v of verts(by.lashes)) { const e = eyeOf(P.getX(v)); if (P.getY(v) > e.c.y - 0.002 + sh) lid(v, e, lidUp); }
   // (people6: a forged brow of single hairs (the forge's browStrands; or a brow of thousands of points) goes up as the
@@ -464,16 +472,32 @@ function autoLoop(now) {
 // (faceMorphs), auto (it runs itself; false: only when a scene calls live())
 // smile: a resting smile, 0..0.4 (a baked face only: face-baked.js; a pack's cast face.smile), at least REST_SMILE unless
 // stern (a pack's cast face.stern)
+// (a baked face's eyes' middle in its skin's bind space, from its own eyes (every mesh drawn with the eyes' material:
+// a MetaHuman head draws one per eye), for where it looks from: the fixed guess (1.64 m) was a forged woman's height,
+// Hotel Week's Doug has his eyes at 1.72 m)
+function bakedEyesMid(baked, skinM) {
+  const c = V(), p = V(), M = new THREE.Matrix4(); let n = 0;
+  for (const m of baked) {
+    if (!m.isSkinnedMesh || m.material?.name !== 'eyes') continue;
+    const P = m.geometry.attributes.position; M.copy(skinM.bindMatrixInverse).multiply(m.bindMatrix);
+    for (let i = 0; i < P.count; i++) { c.add(p.fromBufferAttribute(P, i).applyMatrix4(M)); n++; }
+  }
+  return n > 8 ? c.multiplyScalar(1 / n) : null;
+}
 export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false } = {}) {
   // (a body with its face's morphs baked in (eyeBlinkLeft, jawOpen, the visemes...: docs/FACE-CONTRACT.md) keeps them
   // and is driven by them; any other has its own made from the geometry, as before)
-  const baked = bakedMeshes(inner), BK = baked ? createBakedFace(baked, { smile, open, stern }) : null;
+  const baked = bakedMeshes(inner), BK = baked ? createBakedFace(baked, { smile, open, stern, mh: baked.some((m) => m.material?.userData?.metahuman === true) }) : null;
+  // (a MetaHuman face (its materials flagged extras.metahuman: Hotel Week's Jake and Doug) has its upper lids in its own
+  // eyeLookDown shapes (the rig's), so the lids' follow below is not added on top: with it, Doug looking at someone on
+  // the floor had his eyes all but shut)
+  const lidFollow = baked && baked.some((m) => m.material?.userData?.metahuman === true) ? 0 : 0.3;
   const { body, fm, morphed } = baked ? { body: baked, fm: null, morphed: [] } : morphMeshes(inner, { fix, hair });
   const setM = (k, x) => { for (const m of morphed) { const i = m.morphTargetDictionary[k]; if (i != null) m.morphTargetInfluences[i] = x; } };
   const skinM = baked ? (baked.find((m) => m.isSkinnedMesh && m.material?.name === 'skin') || baked.find((m) => m.isSkinnedMesh) || null) : body.find((m) => m.material.name === 'skin');
   const headIx = skinM && bones.head ? skinM.skeleton.bones.indexOf(bones.head) : -1;
   const ok = !!(skinM && headIx >= 0);
-  const Mh = new THREE.Matrix4(), Mi = new THREE.Matrix4(), tb = V(), mid = fm ? fm.eyes[0].c.clone().add(fm.eyes[1].c).multiplyScalar(0.5) : V(0, 1.64, 0.12);
+  const Mh = new THREE.Matrix4(), Mi = new THREE.Matrix4(), tb = V(), mid = fm ? fm.eyes[0].c.clone().add(fm.eyes[1].c).multiplyScalar(0.5) : (baked && skinM && bakedEyesMid(baked, skinM)) || V(0, 1.64, 0.12);
   // the head's rest frame (the body's bind space) to the world, as the head bone has it now
   const headM = () => { bones.head.updateWorldMatrix(true, false); return Mh.multiplyMatrices(bones.head.matrixWorld, skinM.skeleton.boneInverses[headIx]).multiply(skinM.bindMatrix); };
   // a point's direction from between the eyes, in that frame: [yaw toward their left, pitch up]
@@ -490,7 +514,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
   // a target to a world point now (a point, an Object3D: its head bone or itself, a function returning either)
   const _t = V();
   const pointOf = (x) => { if (typeof x === 'function') x = x(); if (!x) return null; if (x.isVector3) return x; if (x.userData?.face) return x.userData.face.eyes(_t); if (x.isObject3D) return x.getWorldPosition(_t); if (Array.isArray(x)) return _t.set(x[0], x[1], x[2]); return null; };
-  const fs = { blink: 0, brow: 0, lookX: 0, lookY: 0 };
+  const fs = { blink: 0, brow: 0, lookX: 0, lookY: 0, tense: 0 };
   const L = { t: 0, mouth: mouthFollower(), slow: 0, blinkAt: 1 + Math.random() * 3, blinkT: -1, gaze: 0, gazeAt: 0, mx: 0, my: 0, microAt: 0, ex: 0, ey: 0, hy: 0, hp: 0, brow: 0, browT: -9, manual: -1, jaw: 0 };
   const face = {
     speaker,
@@ -504,7 +528,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
     set(o) {
       Object.assign(fs, o); const b = clamp(fs.blink, 0, 1);
       if (BK) { BK.blink(b); BK.brow(clamp(fs.brow, 0, 1)); BK.look(fs.lookX, fs.lookY); return; }
-      setM('blink', Math.min(1, b * 2)); setM('blink2', Math.max(0, b * 2 - 1)); setM('brow', clamp(fs.brow, 0, 1)); setM('lookX', clamp(fs.lookX, -1, 1)); setM('lookY', clamp(fs.lookY, -1, 1));
+      setM('blink', Math.min(1, b * 2)); setM('blink2', Math.max(0, b * 2 - 1)); setM('brow', clamp(fs.brow, 0, 1)); setM('lookX', clamp(fs.lookX, -1, 1)); setM('lookY', clamp(fs.lookY, -1, 1)); setM('tense', clamp(fs.tense, 0, 1));
     },
     // the head turned toward a world point by k of the way (plus yaw / pitch / roll of its own), the eyes on `eyes` (the
     // same point by default) for the rest
@@ -551,9 +575,12 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       // the brows: up through the end of a question, and with a word they lean on now and then
       if (mouth > 0.85 && Math.random() < dt * 0.5) L.browT = t;
       const q = talking && /\?/.test(o.text || v?.text || '') && (!v || v.t > v.dur * 0.5);
-      L.brow += ((q ? 0.75 : 0) + (t - L.browT < 0.5 ? 0.45 : 0) - L.brow) * (1 - Math.exp(-dt / 0.12));
+      // (a tense line (urgent, scared, a shout): the brows held up through it and a moment after, eased down over a second)
+      const how = v?.how || o.how || null;
+      if (talking && TENSE[how]) { L.tense = TENSE[how]; L.tenseT = t; } else if (L.tense && t - (L.tenseT || 0) > 1.2) L.tense = Math.max(0, L.tense - dt);
+      L.brow += (Math.max((q ? 0.75 : 0) + (t - L.browT < 0.5 ? 0.45 : 0), L.tense || 0) - L.brow) * (1 - Math.exp(-dt / 0.12));
       // (looking down, the lids come down with the eyes)
-      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * 0.3), brow: L.brow, lookX: L.ex / LOOK, lookY: L.ey / LOOK });
+      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: L.brow, lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: L.tense || 0 });
       // (a baked face: its smile (a warm line's grin, the resting one) and the lips' shapes with the words)
       if (BK) BK.frame({ dt, mouth, how: v?.how || o.how || null, talking: !!v || !!o.talking, text: v?.text || o.text || '', t: v ? v.t : 0, dur: v ? v.dur : 0 });
       return { mouth, blink: b, gaze: L.gaze, brow: L.brow };
@@ -588,7 +615,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
         }
         look = best;
       }
-      face.live(dt, { auto: true, talking: mine, text: mine ? sub.text : '', look });
+      face.live(dt, { auto: true, talking: mine, text: mine ? sub.text : '', how: mine ? sub.how : null, look });
     },
     rig: fm,
     found: fm?.found,

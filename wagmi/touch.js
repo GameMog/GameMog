@@ -62,6 +62,11 @@ function install(W, app) {
 
   /* ------------------------------------------------------ where he is at -- */
   const failUp = () => !!$('#wg .wg-big.on .choices');
+  // (an end or result card up: MISSION PASSED, a fail, a story card. 1 Dec, round 2 (the phone critic, slice-18): the stick,
+  // 'Move & steer', JUMP and SPRINT stayed live under MISSION PASSED; none of them is the player's while a card is up)
+  // (round 3: and the story runner's own MISSION PASSED (hud.js .sr-pass), which the list above missed: the stick, JUMP and
+  // SPRINT under every pass card on a phone, slice-18, -32, -37; and the end credits' roll)
+  const cardUp = () => !!$('#wg .wg-big.on, #wg .sr-card.on, #wg .sr-pass.on, #wg .sr-roll.on');
   let fightT = 0;
   function nearFight(now) {
     const C = W.combat; if (!C) return false;
@@ -77,7 +82,7 @@ function install(W, app) {
     if (!app.ready || !body.contains('touch-enabled')) return 'off';
     if (app.mapSystem?.isFullMapOpen || W.paused || body.contains('wg-paused')) return 'off';
     if (body.contains('wg-gating') || body.contains('wg-cine') || W.cutscene || W.directed || W.cineSkip) return 'off';
-    if (failUp() || body.contains('wg-ko')) return 'off';
+    if (failUp() || cardUp() || body.contains('wg-ko')) return 'off';
     if (cm.activeMode === 'car') return 'car';
     if (cm.activeMode === 'helicopter') return 'heli';
     if (cm.activeMode !== 'person') return 'off';
@@ -86,7 +91,9 @@ function install(W, app) {
 
   // the hold ring's job, as a button: 'Hold F to search the van' -> SEARCH, "take Mack's phone" -> TAKE PHONE (out of
   // reach, 'Walk up to the van, then hold F', by what it is about)
-  const verbOf = (s) => { const w = s.split(' ').filter(Boolean), v = (w[0] || 'hold').toUpperCase(); return /^(TAKE|PICK|GRAB|OPEN|USE)$/.test(v) && w.length > 1 ? v + ' ' + w[w.length - 1].replace(/[^\w]/g, '').toUpperCase() : v; };
+  // (1 Dec, round 2: 'PICK VEGETABLES' ran out of its 80 px circle on a phone (slice-17); a name longer than the button
+  // holds, ten letters, is its verb alone: PICK)
+  const verbOf = (s) => { const w = s.split(' ').filter(Boolean), v = (w[0] || 'hold').toUpperCase(); const two = /^(TAKE|PICK|GRAB|OPEN|USE)$/.test(v) && w.length > 1 ? v + ' ' + w[w.length - 1].replace(/[^\w]/g, '').toUpperCase() : v; return two.length > 10 ? v : two; };
   function holdName() {
     const t = ($('#wg .wg-hold span')?.textContent || '').replace(/\s+/g, ' ').trim();
     const m = /^hold\b.*?\bto (.+)$/i.exec(t);
@@ -135,9 +142,32 @@ function install(W, app) {
   const driveLabel = () => { const t = ($('#wg-drive .w')?.textContent || '').trim(); return t ? t.toUpperCase() : ''; };
 
   /* ------------------------------------------------------------ the style -- */
-  const T = 'body.wg-touchlast:not(.wg-pad)';
+  // (who the words are for: body.wg-tapui, a finger the last thing used, or a phone (html.mc-phone) whatever it was last
+  // touched with; never while a game pad is the one played with. 1 Dec, round 2 (the owner, a Galaxy Z Fold 5): his S Pen
+  // is a 'pen' pointer, neither a finger nor a mouse, so a phone played with it never got wg-touchlast and every cap read as
+  // its key: 'TAKEDOWN READY · RMB', 'Map M', 'Brief B'. A phone's words are a phone's: tap)
+  const T = 'body.wg-tapui';
   const CSS = `
 #wg-touch { display: none; }
+/* (an end or result card up: none of the play controls; 1 Dec, round 2) */
+body.wg-endcard #touch-controls, body.wg-endcard #wg-touch, body.wg-endcard .touch-look-hint { display: none !important; }
+/* (and back after it, faded in as the next step's controls come (an element's animation runs again each time it is shown
+   after display: none): round 3) */
+@keyframes wgTcIn { from { opacity: 0; } to { opacity: 1; } }
+body.touch-enabled #touch-controls, body.touch-enabled #wg-touch { animation: wgTcIn .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { body.touch-enabled #touch-controls, body.touch-enabled #wg-touch { animation: none; } }
+/* (the stick's 'Move & steer' faded once it is known: stickHint) */
+body.touch-enabled #touch-controls .touch-caption { transition: opacity .8s ease; }
+body.wg-stick-known #touch-controls .touch-caption { opacity: 0; }
+/* (the gold button doing the hold ring's job: the ring's key-cap box over the city says it twice; the button alone) */
+body.wg-tapui.wg-tc-act #wg .wg-hold { display: none !important; }
+/* (the toolbar's own caps, Map M, Brief B, Pause Esc, Close Esc: a phone's toolbar has none) */
+body.wg-tapui .tool-btn kbd, body.wg-tapui .fullmap-close kbd { display: none !important; }
+/* (round 3: the car HUD's own caps on a phone: the camera chip's V (a phone beat run that ended in a car, 'key cap: V') and
+   the Electric / Engine chip's Q; their touch buttons carry the words) */
+body.wg-tapui #wg-drive kbd, html.mc-phone #wg-drive kbd, body.wg-tapui #camera-switch kbd, html.mc-phone #camera-switch kbd { display: none !important; }
+/* (the fight's TAKEDOWN READY: its cap reads as the button, 'TAP HEAVY') */
+body.wg-tapui #wf .wf-td kbd[data-touch]::after { content: 'TAP ' attr(data-touch); }
 body.touch-enabled #wg-touch { display: block; position: fixed; z-index: 25; right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
   width: 270px; height: 232px; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 body.touch-enabled #wg-touch[hidden], body.wg-cine #wg-touch, body.wg-gating #wg-touch, body.wg-paused #wg-touch { display: none !important; }
@@ -328,6 +358,27 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
   let wasW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== wasW) { wasW = innerWidth; releaseAll(); } });
 
+  /* ------------------------------------------------ the words' audience -- */
+  // body.wg-tapui (see T): kept here each frame, and the buttons' tooltips put the same way ('Brief [B]' -> 'Brief'),
+  // which an S Pen's hover shows
+  const phoneUI = () => document.documentElement.classList.contains('mc-phone');
+  let tapWas = null, titlesT = 0;
+  function tapUI() {
+    const on = !body.contains('wg-pad') && (body.contains('wg-touchlast') || phoneUI());
+    // (the tooltips again now and then: a button made, or its title set again, since: pause.js's own)
+    const now = performance.now();
+    if (on === tapWas && !(on && now - titlesT > 1000)) return on;
+    titlesT = now;
+    if (on !== tapWas) { tapWas = on; body.toggle('wg-tapui', on); }
+    for (const b of document.querySelectorAll('[title*="["], [data-keytitle]')) {
+      if (on && b.dataset.keytitle != null && b.title !== b.dataset.keytitle && /\[[^\]]*\]\s*$/.test(b.title)) b.dataset.keytitle = b.title;
+      if (on) { if (b.dataset.keytitle == null) b.dataset.keytitle = b.title; b.title = b.dataset.keytitle.replace(/\s*\[[^\]]*\]\s*$/, ''); }
+      else if (b.dataset.keytitle != null) b.title = b.dataset.keytitle;
+    }
+    return on;
+  }
+  W.tapUI = () => body.contains('wg-tapui');
+
   /* ------------------------------------------------- the key caps' names -- */
   function capName(kbd) {
     // (a cap that names its own button, ui.js's [F|TAKE PHONE]: that name, whatever the key)
@@ -388,15 +439,29 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
 
   /* ---------------------------------------------------------- each frame -- */
   let ctxWas = 'off', actWas = null, rideWas = null, ridePush = false, holdWas = '';
+  // (s2 round 1, the phone critic: 'Move & steer' under the stick stood in every phone frame of the game. A lesson, not a
+  // label: it fades once the stick has been held for a few seconds in all (STICK_LEARNT), or after 20 s of play with
+  // the stick on screen, and stays gone for the rest of the tab's session (sessionStorage, the next mission's load too))
+  const STICK_LEARNT = 3, STICK_SHOWN = 20, HINT_KEY = 'wg-stick-known';
+  let stickHeld = 0, stickShown = 0, stickT = 0;
+  try { if (sessionStorage.getItem(HINT_KEY)) body.add('wg-stick-known'); } catch {}
+  function stickHint(now, c) {
+    const dt = stickT ? Math.min(0.1, (now - stickT) / 1000) : 0; stickT = now;
+    if (body.contains('wg-stick-known') || (c !== 'foot' && c !== 'car' && c !== 'fight')) return;
+    if (document.getElementById('touch-stick')?.classList.contains('is-pressed')) stickHeld += dt;
+    stickShown += dt;
+    if (stickHeld >= STICK_LEARNT || stickShown >= STICK_SHOWN) { body.add('wg-stick-known'); try { sessionStorage.setItem(HINT_KEY, '1'); } catch {} }
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     try { step(now); } catch (err) { console.warn(TAG, err); }
   }
   function step(now) {
     if (body.contains('wg-pad')) body.remove('wg-touchlast');
+    tapUI();
     if (!root) { if (body.contains('touch-enabled')) build(); else return; }
-    // the key caps (while a finger is the last used)
-    const fingers = body.contains('wg-touchlast');
+    // the key caps (while a finger is the last used, or on a phone)
+    const fingers = body.contains('wg-tapui');
     if (fingers !== observing) {
       observing = fingers;
       if (fingers) { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); scanWant = true; } else mo.disconnect();
@@ -406,8 +471,10 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
     if (fingers && body.contains('wg-holding')) { const h = JSON.stringify(holdName()); if (h !== holdWas) { holdWas = h; document.body.style.setProperty('--wgt-hold', h); } }
 
     const c = context(now);
+    { const e = cardUp(); if (e !== body.contains('wg-endcard')) body.toggle('wg-endcard', e); }
+    stickHint(now, c);
     if (c !== ctxWas) { releaseAll(); ctxWas = c; root.dataset.c = c; root.hidden = c === 'off'; body.toggle('wg-tc-busy', c === 'car' || c === 'fight' || c === 'heli'); }
-    if (c === 'off') { actWas = null; return; }
+    if (c === 'off') { actWas = null; if (body.contains('wg-tc-act')) body.remove('wg-tc-act'); return; }
 
     // the gold button
     const a = action(c);
@@ -419,6 +486,7 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
       if (a) label('act', a[1]);
     }
     show('act', !!a);
+    if (!!a !== body.contains('wg-tc-act')) body.toggle('wg-tc-act', !!a);
     if (a && a[2] === 'hold') { cls('act', 'ring', true); els.act.style.setProperty('--k', holdK().toFixed(3)); } else cls('act', 'ring', false);
 
     // getting in or out: a fresh push of the stick past half way, as W or S (keeps him driving, or gets him in at once)
@@ -433,7 +501,10 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
     rideWas = ride;
 
     if (c === 'foot') {
-      show('jump', !ride); show('sprint', true);
+      // (W.standStill: a stand-still beat (Hotel Week's hold favour, hotelweek.js): no JUMP or SPRINT to break it with, put
+      // away (and let go) until it ends. s2 round 2, the UI critic's 05 phone: both live under 'Hold the envelope')
+      const still = !!W.standStill;
+      show('jump', !ride && !still); show('sprint', !still);
     } else if (c === 'fight') {
       show('strike', true); show('heavy', true); show('dodge', true);
       cls('heavy', 'glow', !!$('#wf .wf-combo.wf-ready, #wf .wf-fin.wf-on'));
@@ -452,7 +523,8 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
       show('dashL', !!u.dash && !ride); show('dashR', !!u.dash && !ride);
       if (u.hop) { const k = Math.max(0, Math.min(1, +rd.hop || 0)); cls('hop', 'ring', k < 1); cls('hop', 'cool', k < 1); els.hop.style.setProperty('--k', k.toFixed(3)); }
       if (u.dash) for (const id of ['dashL', 'dashR']) { const k = Math.max(0, Math.min(1, +rd.dash || 0)); cls(id, 'ring', k < 1); cls(id, 'cool', k < 1); els[id].style.setProperty('--k', k.toFixed(3)); }
-      show('exit', ride !== 'bail' && ride !== 'out');
+      // (Hotel Week: at the wheel as Det. Doug or Ruiz, Jake is the passenger, no door of his own: hw-drive.js W.hwNoExit)
+      show('exit', ride !== 'bail' && ride !== 'out' && !W.hwNoExit);
       const dl = driveLabel(); show('drive', !!dl && !ride);
       if (dl) { label('drive', dl === 'ELECTRIC' ? '⚡ ELECTRIC' : 'ENGINE'); cls('drive', 'ev', dl === 'ELECTRIC'); cls('drive', 'eng', dl !== 'ELECTRIC'); }
       show('radio', !!W.radio && !ride); if (W.radio) cls('radio', 'off', !W.radio.on);

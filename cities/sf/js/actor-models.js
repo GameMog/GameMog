@@ -308,7 +308,8 @@ const BODY_SPECS = {
     rails: true
   }
 };
-// San Francisco's robotaxi (Story Kit: a neutral slate-blue fleet crossover with a low roof sensor bar, unbranded) takes the
+// San Francisco's robotaxi (Hotel Week: the invented Driftline fleet, a crossover with a roof sensor dome and lidar puck; its
+// white paint is the traffic's 'taxi' colour, js/traffic.js taxiYellow, still slate-blue in r49) takes the
 // place of New York's yellow cab: the player's car and the 'taxi' class of the traffic
 BODY_SPECS.robotaxi = Object.assign({}, BODY_SPECS.sedan, { name: 'robotaxi', sign: false, sensors: true, chrome: false });
 BODY_SPECS.taxi = BODY_SPECS.robotaxi;
@@ -951,8 +952,9 @@ function buildTaxiSign(spec) {
   return [part(sign, CAR_PARTS.SIGN), part(mount, CAR_PARTS.TRIM)];
 }
 
-// Robotaxi sensor suite (Story Kit: a neutral, unbranded fleet, not anyone's product): a low, flat sensor bar on two
-// trim-coloured feet over the roof, a dark lens band along its front and back. No spinning dome, no fender pods.
+// Robotaxi sensor suite (Hotel Week: the invented Driftline fleet, not anyone's product; HotelWeek/vehicles has its hero
+// model): a roof rack on two trim-coloured feet carrying a round sensor dome in the car's paint with a dark window band,
+// and the lidar puck on top in dark smoked glass. Part of the car's one merged geometry, so no extra draw.
 function sensorDomePlacement(spec) {
   const L = carLayout(spec);
   const cab = spec.cabin;
@@ -965,8 +967,11 @@ function buildSensorSuite(spec) {
   const { z, y } = sensorDomePlacement(spec);
   const parts = [];
   for (const side of [-1, 1]) parts.push(part(roundedBox(0.05, 0.03, 0.34, 0.02, 0.008).translate(side * 0.34, y + 0.03, z), CAR_PARTS.TRIM));
-  parts.push(part(roundedBox(0.5, 0.045, 0.44, 0.04, 0.014).translate(0, y + 0.1, z), CAR_PARTS.BODY));
-  parts.push(part(roundedBox(0.46, 0.022, 0.46, 0.02, 0.006).translate(0, y + 0.1, z), CAR_PARTS.SENSOR));
+  parts.push(part(roundedBox(0.36, 0.02, 0.08, 0.01, 0.005).translate(0, y + 0.05, z), CAR_PARTS.TRIM));
+  parts.push(part(new THREE.CylinderGeometry(0.185, 0.205, 0.15, 18).translate(0, y + 0.13, z), CAR_PARTS.BODY));
+  parts.push(part(new THREE.CylinderGeometry(0.207, 0.207, 0.045, 18).translate(0, y + 0.145, z), CAR_PARTS.SENSOR));
+  parts.push(part(new THREE.CylinderGeometry(0.105, 0.115, 0.09, 16).translate(0, y + 0.25, z), CAR_PARTS.SENSOR));
+  parts.push(part(new THREE.CylinderGeometry(0.095, 0.105, 0.016, 16).translate(0, y + 0.303, z), CAR_PARTS.BODY));
   return parts;
 }
 
@@ -1014,7 +1019,7 @@ function buildCarProxyGeometry(spec) {
   }
   if (spec.sensors) {
     const { z, y } = sensorDomePlacement(spec);
-    parts.push(part(new THREE.BoxGeometry(1.0, 0.09, 0.44).translate(0, y + 0.1, z), CAR_PARTS.SENSOR));
+    parts.push(part(new THREE.BoxGeometry(0.4, 0.26, 0.4).translate(0, y + 0.18, z), CAR_PARTS.SENSOR));
   }
   return mergeGeometries(parts);
 }

@@ -195,7 +195,7 @@ function buildLandmarks(scene) {
   // outline) unless `y` is given, turned so the model's +x runs along the outline's long axis (or `yaw`). Colliders
   // given in the model's frame (collide()) follow it as oriented boxes with minY / maxY.
   // ---------------------------------------------------------------------------------------------------------------
-  const site = (name) => LANDMARK_SITES[name];
+  const site = (name) => LANDMARK_SITES[name] || INVENTED_SITES[name];
   let place = null; // the current model's frame
   function frameOf(s, { yaw, offset = [0, 0], y, centre = 'box' } = {}) {
     const ob = orientedBox(s.ring);
@@ -490,7 +490,11 @@ function buildLandmarks(scene) {
   // windows; a colonnade round the drum (ESTIMATE: 32 columns on the 46-56 m stage) =====
   const granite = paintMat(0xe3e3de, 0xb9b8b0, 3, 0.4, { floorHeight: 6.0, windowWidth: 2.6 });
   model('San Francisco City Hall', (P, s, f) => {
-    const top = renderParts(P, s, f, (p, roof) => (/#61c1c3|#f2e923/i.test(p.colour) || roof ? matOfColour(p.colour || p.roofColour || '#61c1c3', mats.copperGreen) : p.h - p.min > 8 ? granite : matOfColour(p.colour, mats.stoneLight)));
+    // (hwsr places-3: the drum's, dome's and lantern's materials kept, so a night can floodlight them gold:
+    // window.NYC.cityHallDome.lit(on): a low warm glow, the gilded finial (#f2e923) brighter, no bloom-out)
+    const domeMats = new Set();
+    const top = renderParts(P, s, f, (p, roof) => { if (/#61c1c3|#f2e923/i.test(p.colour) || roof) { const m = matOfColour(p.colour || p.roofColour || '#61c1c3', mats.copperGreen); if (m !== mats.copperGreen) domeMats.add(m); return m; } return p.h - p.min > 8 ? granite : matOfColour(p.colour, mats.stoneLight); });
+    try { const N = (window.NYC ||= {}); N.cityHallDome = { mats: [...domeMats], lit(on) { for (const m of domeMats) { if (!m.emissive) continue; const gold = m.color && m.color.getHexString && /f2e923/i.test('#' + m.color.getHexString()); m.emissive.set(on ? (gold ? '#FFD070' : '#E8B860') : '#000000'); m.emissiveIntensity = on ? (gold ? 0.9 : 0.22) : 1; m.needsUpdate = true; } } }; } catch {}
     const drum = s.parts.find((p) => p.min === 46 && p.h === 56);
     if (drum) {
       const r = localRing(f, drum.rings[0]);
@@ -669,7 +673,10 @@ function buildLandmarks(scene) {
   // ===== Chase Center (docs/landmarks/chase-center.md): OSM's outline (a ~155 m drum) to its 38.1 m height; white
   // aluminium panels over a glass base (Architect's Newspaper via the notes); ESTIMATES: the glass base (to 9 m), the
   // three set-back tiers =====
-  const panelWhite = std(0xeef0ee, 0.45, 0.35);
+  // (s2q1, places: its skin had been one flat white, an untextured capsule down Terry A. Francois Blvd from the cold-storage
+  // stake-out (M03 06). The panels now the paint mode's (panel joints by world position) with narrow vertical slots for the
+  // aluminium skin's fins, a band every 4.5 m, a little off-white, nothing lit)
+  const panelWhite = paintMat(0xe6e8e4, 0xb4bac0, 3, 0.0, { floorHeight: 4.5, windowWidth: 1.4, windowRatioX: 0.1, windowRatioY: 0.86 });
   model('Chase Center', (P, s, f) => {
     const r = localRing(f, s.ring), H = s.topH || 38.1;
     const shrink = (k) => r.map(([x, z]) => [x * k, z * k]);
@@ -1011,6 +1018,134 @@ function buildLandmarks(scene) {
     group.add(g);
     return { name: 'Lombard Street', slug: 'lombard-street', tris: st.tris + beds.length * 12, draws: st.draws + 1 };
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Hotel Week: The Clift (HotelWeek/PLACES.md), the Clift Royal Sonesta on the real south-west corner of Geary & Taylor,
+  // near Union Square, named with the owner's written permission (30 Nov): its name in plain lettering, never its logo. The
+  // massing below is still the places crew's invented hotel, not yet the real building's look. Its site is the DataSF footprint on that corner (a 42 m square
+  // lot: 42 m along Geary west from Taylor, 42 m down Taylor), boxed 0.4 m proud all round so the generated midrise on it
+  // (30 m) stands hidden inside the model. Frame: +x east along Geary, -z north (the Geary front), +x end on Taylor.
+  // A granite base of two storeys with its lobby's glass lit warm behind it, a brass marquee over the door with a grid of
+  // bulbs under it (the shot of the door at night), a blade sign at the corner, fifteen storeys of cream masonry
+  // (the paint material: windows and their night lights by world position), a cornice, a set-back crown and a water
+  // tank. Phone budget: one mesh per material (11 draws), about 1.5k triangles. ESTIMATES: all of it but the lot
+  // ---------------------------------------------------------------------------------------------------------------
+  const INVENTED_SITES = {};
+  {
+    // (the lot: its centre, the Geary front's direction, its size; base from the ground under it when the terrain is up)
+    const cx = -858.2, cz = 232.3, ang = -0.1555, L = 43.1, D = 43.2, cs = Math.cos(ang), sn = Math.sin(ang);
+    const ring = [];
+    for (const [u, v] of [[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]]) ring.push(cx + u * cs - v * sn, cz + u * sn + v * cs);
+    let base = 25.6;
+    if (T && T.heightAt) { base = Infinity; for (let i = 0; i < ring.length; i += 2) base = Math.min(base, T.heightAt(ring[i], ring[i + 1])); if (!isFinite(base)) base = 25.6; }
+    INVENTED_SITES['The Clift'] = { x: cx, z: cz, ring, base, slug: 'halcyon', yaw: ang, L, D };
+  }
+  const hotelStone = paintMat(0xe6dcc6, 0xcfc2a4, 3, 0.42, { floorHeight: 3.3, windowWidth: 2.1, windowRatioX: 0.46 });
+  const hotelGranite = std(0x2c2a2a, 0.38, 0.1);
+  const lobbyGlow = new THREE.MeshBasicNodeMaterial({ color: 0xffc98a });
+  lobbyGlow.userData.noShadow = true;
+  // (the lobby through its windows: warm light, a chandelier's glow at the top, red drapes at the sides, the floor darker)
+  const lobbyWarm = (() => {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const v = g.createLinearGradient(0, 0, 0, 128); v.addColorStop(0, '#6a4a2a'); v.addColorStop(0.45, '#c8965a'); v.addColorStop(0.8, '#a87a46'); v.addColorStop(1, '#3a2818');
+    g.fillStyle = v; g.fillRect(0, 0, 128, 128);
+    const r = g.createRadialGradient(64, 22, 2, 64, 22, 40); r.addColorStop(0, 'rgba(255,236,190,1)'); r.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#5a1a1e'; g.fillRect(0, 0, 18, 128); g.fillRect(110, 0, 18, 128);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 3; i++) g.fillRect(4 + i * 5, 0, 2, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshBasicNodeMaterial({ map: t });
+  })();
+  lobbyWarm.userData.noShadow = true;
+  const bulbs = new THREE.MeshBasicNodeMaterial({ color: 0xfff0c8 });
+  bulbs.userData.noShadow = true;
+  // the name in brass-lit letters: across the marquee's face and down the blade sign
+  const halcyonSign = (() => {
+    // (one canvas, 1024 square: the marquee's face across the top 96 rows, THE CLIFT; the blade's letters stacked
+    // upright down a 160 px column from row 128, C L I F T, centred in the column's seven places)
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 1024;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#1a1512'; g.fillRect(0, 0, 1024, 1024);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffe7b0'; g.font = '600 72px Georgia, serif'; g.fillText('T H E   C L I F T', 512, 50);
+    g.strokeStyle = '#c9a24a'; g.lineWidth = 4; g.strokeRect(6, 6, 1012, 84);
+    g.font = '700 112px Georgia, serif';
+    'CLIFT'.split('').forEach((ch, i) => g.fillText(ch, 80, 128 + 64 + (i + 1) * 128));
+    g.strokeRect(6, 134, 148, 884);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardNodeMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.5 });
+  })();
+  model('The Clift', (P, s, f) => {
+    const L = s.L, D = s.D, x0 = -L / 2, x1 = L / 2, zF = -D / 2;
+    // (the ground at the door, the Geary front's middle: the street's height there, over the lot's lowest)
+    const gy = T && T.heightAt ? Math.max(0, T.heightAt(...toWorld(f, -2, zF - 3)) - f.y) : 0;
+    const B = gy + 8.4, TOP = gy + 8.4 + 13 * 3.3, CROWN = TOP + 4.2;
+    // the base: granite to B, its piers and its window bays
+    P.box(hotelGranite, 0, 0, 0, L, B, D);
+    // (s2 round 2, places: the piers stood 0.7 m out over a pavement not much wider, from the door's ground up: where Geary
+    // falls away west they hung clear of it, and in 02 one read as a dark free-standing slab between Det. Doug and Jake,
+    // its foot in the air. Grounded at the lot's lowest now and 0.3 m proud; the front's own look is the deferred work)
+    for (let i = 0; i <= 8; i++) P.box(hotelGranite, x0 + (i * L) / 8, 0, zF - 0.15, 1.1, B, 0.3);
+    // (the bays: the lobby and its bar lit warm behind the glass either side of the door, the shops' dark at the ends; a
+    // transom of dark glass over each)
+    for (let i = 0; i < 8; i++) {
+      if (i === 4) continue;
+      const bx = x0 + ((i + 0.5) * L) / 8, lit = i >= 1 && i <= 6;
+      P.box(lit ? lobbyWarm : mats.glassDark, bx, gy + 0.6, zF - 0.06, L / 8 - 1.4, 3.4, 0.2);
+      P.box(mats.glassDark, bx, gy + 4.4, zF - 0.06, L / 8 - 1.4, 2.6, 0.2);
+      P.box(mats.gold, bx, gy + 4.05, zF - 0.12, L / 8 - 1.3, 0.12, 0.12);
+    }
+    // (the shops' and the bar's windows warm behind the glass on Taylor)
+    for (let i = 0; i < 6; i++) P.box(lobbyGlow, x1 + 0.06, gy + 0.8, -D / 2 + 4 + i * 6.6, 0.12, 3.0, 4.2);
+    // the door: a recess 6 m wide, the lobby's light through glass doors, a revolving door's drum
+    P.box(lobbyGlow, -2, gy, zF - 0.06, 5.6, 4.2, 0.2);
+    P.box(hotelGranite, -2, gy + 4.2, zF - 0.1, 6.8, 0.6, 1.2);
+    P.cyl(mats.glassDark, -2, gy, zF - 1.0, 1.45, 1.45, 3.0, 16, 0, true);
+    P.cyl(mats.gold, -2, gy + 3.0, zF - 1.0, 1.55, 1.55, 0.2, 16);
+    for (const sx of [-1, 1]) P.box(mats.gold, -2 + sx * 3.1, gy, zF - 0.35, 0.16, 4.2, 0.16);
+    // the marquee: a brass-edged canopy over the pavement, its face lettered, bulbs in a grid under it, two tie rods
+    const mW = 9.0, mD = 4.4, mY = gy + 4.6, mz = zF - mD / 2;
+    P.box(hotelGranite, -2, mY, mz, mW, 0.55, mD);
+    P.box(mats.gold, -2, mY - 0.08, zF - mD, mW + 0.3, 0.78, 0.18);
+    P.box(mats.gold, -2 - mW / 2, mY - 0.08, mz, 0.18, 0.78, mD);
+    P.box(mats.gold, -2 + mW / 2, mY - 0.08, mz, 0.18, 0.78, mD);
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) P.box(bulbs, -2 - mW / 2 + 0.6 + (i * (mW - 1.2)) / 8, mY - 0.06, zF - 0.5 - (k * (mD - 1.0)) / 3, 0.14, 0.06, 0.14);
+    // (the face's letters: the canvas's top half on a plane facing north)
+    {
+      const g = new THREE.PlaneGeometry(mW - 0.6, 0.62);
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - 96 / 1024 + uv.getY(i) * (96 / 1024));
+      P.add(halcyonSign, g, P.at(-2, mY + 0.27, zF - mD - 0.1, Math.PI));
+    }
+    for (const sx of [-1, 1]) P.beam(mats.gold, [-2 + sx * (mW / 2 - 0.4), mY + 0.5, zF - mD + 0.3], [-2 + sx * (mW / 2 - 0.4), mY + 4.0, zF - 0.1], 0.07);
+    // the blade sign at the corner of Geary & Taylor: up the second to the sixth floors, its letters both sides
+    {
+      const bx = x1 - 0.2, bz = zF - 1.6, by = B + 1.0, bh = 13.5;
+      P.box(hotelGranite, bx, by, bz, 0.5, bh, 1.9);
+      const g = new THREE.PlaneGeometry(1.6, bh - 0.8);
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (160 / 1024), uv.getY(i) * (1 - 128 / 1024));
+      P.add(halcyonSign, g, P.at(bx + 0.27, by + bh / 2, bz, Math.PI / 2));
+      P.add(halcyonSign, g.clone(), P.at(bx - 0.27, by + bh / 2, bz, -Math.PI / 2));
+      for (let i = 0; i < 16; i++) P.box(bulbs, bx, by + 0.4 + i * 0.85, bz - 1.0, 0.56, 0.08, 0.08);
+      for (const y of [by + 2, by + bh - 2]) P.beam(mats.gold, [bx, y, bz + 0.95], [bx, y, -D / 2 + 0.4], 0.08);
+    }
+    // the tower: cream masonry to TOP, a stone belt over the base, the cornice, the set-back crown, the tank
+    P.box(mats.stoneLight, 0, B - 0.4, 0, L + 0.5, 0.6, D + 0.5);
+    P.box(hotelStone, 0, B, 0, L, TOP - B, D);
+    P.box(mats.stoneLight, 0, TOP, 0, L + 1.2, 0.9, D + 1.2);
+    P.box(mats.stoneLight, 0, TOP - 2.2, 0, L + 0.4, 0.4, D + 0.4);
+    P.box(hotelStone, 0, TOP + 0.9, 0, L - 6, CROWN - TOP - 0.9, D - 6);
+    P.box(mats.stoneLight, 0, CROWN, 0, L - 5.4, 0.6, D - 5.4);
+    P.cyl(mats.redTile, 9, CROWN + 0.6, 8, 2.2, 2.2, 3.4, 12);
+    P.cyl(mats.redTile, 9, CROWN + 4.0, 8, 2.4, 0.3, 1.4, 12);
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P.box(mats.steelGrey, 9 + a * 1.6, CROWN + 0.6, 8 + b * 1.6, 0.18, 1.6, 0.18);
+    collide(0, 0, L, D, 0, CROWN + 6);
+    return { cover: true };
+  }, { yaw: -0.1555, centre: 'site' });
 
   // ---------------------------------------------------------------------------------------------------------------
   // Build every model whose site resolved

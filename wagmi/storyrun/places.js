@@ -53,7 +53,9 @@ export function namedPlaces(world, aliases = (world && world.places) || {}) {
     if (typeof v !== 'object') return;
     if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
     if (typeof v['@'] === 'string') key(v['@']);
-    if (typeof v.face === 'string') key(v.face.replace(/^@/, ''));
+    // (a set's person faces someone by name: not a place)
+    // (and a kerb scene's person, runner.js kerbStage: { along, out, face: <name> })
+    if (typeof v.face === 'string' && !((v.who || 'along' in v || 'out' in v) && !v.face.startsWith('@'))) key(v.face.replace(/^@/, ''));
     for (const [k, x] of Object.entries(v)) if (k !== '@') walk(x, depth + 1);
   };
   for (const m of (world && world.missions) || []) walk(m, 0);
@@ -151,6 +153,10 @@ export function createPlaces(W, world) {
   }
   function at(ref) {
     if (!ref) return null;
+    // (a mark written in place, { at: [x, z, heading in degrees], name, car? }: a step's own spot worked out at run time, Hotel
+    // Week's favour carried to the car parked for it; car: [x, z, heading in degrees], where his car is left when he is put
+    // there on foot, so it is not at his elbow for the shot)
+    if (typeof ref === 'object' && !ref['@'] && Array.isArray(ref.at) && ref.at.length >= 2 && ref.at.slice(0, 2).every((v) => Number.isFinite(v) && Math.abs(v) < 20000)) return { x: ref.at[0], z: ref.at[1], heading: (ref.at[2] || 0) * Math.PI / 180, name: ref.name || 'there', ...(Array.isArray(ref.car) && ref.car.length >= 2 && ref.car.slice(0, 2).every((v) => Number.isFinite(v) && Math.abs(v) < 20000) ? { car: [ref.car[0], ref.car[1], (ref.car[2] || 0) * Math.PI / 180] } : {}) };
     const isSite = isSiteRef(ref);
     const key = isSite ? null : typeof ref === 'string' ? ref.replace(/^@/, '') : ref['@'];
     const s0 = isSite ? siteAt(ref) : null;

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Week car studio</title>
+<style>html, body { margin: 0; height: 100%; background: #16181b; overflow: hidden; } canvas { display: block; }
+  #out { position: fixed; left: 8px; bottom: 8px; margin: 0; color: #cfd3d8; font: 12px/1.35 ui-monospace, monospace; white-space: pre-wrap; max-width: 60vw; }
+  body.clean #out { display: none; }</style>
+<!-- (a dev page, not part of the game: one Hotel Week car under studio light with the game's own three.js build (WebGPU),
+     the SF city's lofted car bodies loaded as the game loads them (cities/sf/js/actor-models.js), so the Waymo, which is
+     built at run time, can be seen and checked like the cars that are files.
+       ?car=<id>  [&lod=0|1|2] [&phone=1] [&view=front|rear|side|top|cabin|rear-seat|two] [&siren=1] [&clean=1]
+     window.__studio = { state: 'done', checks } once the frame is drawn) -->
+<script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@bc7d0b3c3838d5da9495b5e603afd77ed3154d57/examples/jsm/" } }
+</script>
+</head>
+<body>
+<pre id="out">loading...</pre>
+<script type="module">
+  import * as THREE from 'three/webgpu';
+  import * as TSL from 'three/tsl';
+  import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  const q = new URLSearchParams(location.search), out = document.getElementById('out');
+  if (q.get('clean')) document.body.classList.add('clean');
+  const log = (s) => { out.textContent += '\n' + s; };
+  window.__studio = { state: 'loading' };
+  try {
+    // the parts of window.NYC the city's car bodies read (index.html sets these up for the game)
+    window.NYC = Object.assign(window.NYC || {}, { THREE, TSL, Addons: { mergeGeometries, mergeVertices }, cityUniforms: { uInteriorGlow: TSL.uniform(0), uNight: TSL.uniform(0) } });
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = '../../../cities/sf/js/actor-models.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
+    const H = await import('./hotel-cars.js');
+    const id = q.get('car') || 'waymo', lod = +(q.get('lod') || 0), view = q.get('view') || 'front';
+    await H.preloadHotelCars([id], { lod });
+    const car = H.buildHotelCar(THREE, id, { lod, siren: !!q.get('siren') });
+    const renderer = new THREE.WebGPURenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true; document.body.prepend(renderer.domElement);
+    await renderer.init();
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#2b2f35');
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.9;
+    const sun = new THREE.DirectionalLight('#fff4e6', 2.4); sun.position.set(5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); scene.add(sun);
+    scene.add(new THREE.HemisphereLight('#dfe8ff', '#3a3632', 0.5));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardNodeMaterial({ color: '#3a3d42', roughness: 0.55, metalness: 0.0 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    scene.add(car.group);
+    for (const n of (q.get('hide') || '').split(',').filter(Boolean)) car.group.traverse((o) => { if (o.name === n) o.visible = false; });
+    // checks (the same as hotel-cars-check.html)
+    const meta = H.HOTEL_CARS[H.hotelCarId(id)], miss = [];
+    if (car.rims.length !== 4) miss.push('wheels');
+    if (lod < 2 && meta.siren && !(car.beacons.red && car.beacons.blue)) miss.push('beacons');
+    if (meta.lidar && lod === 0 && !car.lidar) miss.push('lidar');
+    if (lod === 0 && !(car.seats.driver && car.seats.passenger && car.seats.rear)) miss.push('seats');
+    if (!(car.hl > 1.8 && car.hl < 3.2 && car.hw > 0.7 && car.hw < 1.2 && car.roof > 1.2 && car.roof < 2.8 && car.wheelR > 0.25 && car.wheelR < 0.45)) miss.push('size');
+    let tris = 0, draws = 0; car.group.traverse((m) => { if (m.isMesh) { draws++; const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+    const seat = (k) => car.seats[k] ? car.seats[k].getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)) : null;
+    const checks = { id, resolved: H.hotelCarId(id), lod, phone: car.phone, ok: !miss.length, miss, hw: +car.hw.toFixed(2), hl: +car.hl.toFixed(2), roof: +car.roof.toFixed(2), wheelR: +car.wheelR.toFixed(2), tris: Math.round(tris), draws, seats: { driver: seat('driver'), passenger: seat('passenger'), rear: seat('rear') }, lidar: !!car.lidar, beacons: !!car.beacons.red };
+    log(JSON.stringify(checks));
+    // the lens
+    const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.03, 200);
+    const L = car.hl, sp = (k) => { const v = car.seats[k].getWorldPosition(new THREE.Vector3()); return v; };
+    const V = {
+      front: [[3.6, 1.55, 5.6], [0, 0.7, 0.2], 32], rear: [[-3.8, 1.6, -5.4], [0, 0.75, 0], 32], side: [[7.5, 1.1, 0], [0, 0.75, 0], 30],
+      top: [[3.2, 6.5, 3.4], [0, 0.4, 0], 34], low: [[2.6, 0.55, 4.6], [0, 0.75, 0.3], 36],
+    };
+    if (view === 'cabin' || view === 'two') {
+      // (the two-shot: from outside the passenger's open window, looking across both front seats)
+      const p = sp('passenger'); cam.fov = 50; cam.position.set(p.x - 1.25, p.y + 0.62, p.z + 0.25); cam.lookAt(p.x + 0.55, p.y + 0.42, p.z - 0.05);
+    } else if (view === 'front-seat') {
+      // (from the passenger's eye across the dash to the driver's side)
+      const p = sp('passenger'); cam.fov = 72; cam.position.set(p.x - 0.05, p.y + 0.66, p.z - 0.05); cam.lookAt(p.x + 0.85, p.y + 0.42, p.z + 0.75);
+      car.group.traverse((o) => { if (o.name === 'RobotaxiHeroDetails') o.visible = false; });
+    } else if (view === 'rear-seat') {
+      // (the ride's back-seat eye, as robotaxi.js puts it: the rear seat's hip + (0.02, 0.72, 0.05), looking ahead)
+      const p = sp('rear'); cam.fov = 70; car.group.traverse((o) => { if (o.name === 'RobotaxiHeroDetails') o.visible = false; }); cam.position.set(p.x + 0.02, p.y + 0.72, p.z + 0.05); cam.lookAt(p.x + 0.3, p.y + 0.62, p.z + 6);
+    } else { const [p, t, f] = V[view] || V.front; cam.fov = f; cam.position.set(...p); cam.lookAt(...t); }
+    cam.updateProjectionMatrix();
+    for (let k = 0; k < 24; k++) { car.update(1 / 30, 0); await renderer.renderAsync(scene, cam); }
+    window.__studio = { state: 'done', checks };
+  } catch (e) { log('ERROR ' + (e.stack || e)); window.__studio = { state: 'error', error: String(e.stack || e) }; }
+</script>
+</body>
+</html>

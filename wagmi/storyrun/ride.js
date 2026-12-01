@@ -12,6 +12,8 @@
 import { buildVehicle } from './vehicles/build-vehicle.js';
 import { buildFleetCar, fleetModelReady } from '../fleet-car.js';
 import { rideFleetOf } from '../fleet-picks.js';
+// (Hotel Week: a ready-made model with a feel of its own, Det. Doug's coupe: its pace, springs, steer and V8 voice)
+import { FEELS } from './vehicles/doug-coupe-feel.js';
 
 // (a sheet naming one of a town fleet's ready-made models, fleet: '<id>', wagmi/fleet-car.js, wears it when it has
 // loaded; the sheet's own Story Kit body otherwise. In a town, a sheet's own pickup or SUV wears the fleet's full-size
@@ -123,7 +125,7 @@ export function fitSheet(car, rs) {
 // driver's seat anchor kept), the sheet's body shown on the same chassis, the car's numbers (box, axles, chase framing,
 // pace, brakes, handling, name) the sheet's while it is worn and the hero car's again after.
 //   wearRide(THREE, car, sheet | null)
-const WORN_KEYS = ['body', 'axle', 'mass', 'chaseDistance', 'chaseHeight', 'chase', 'topSpeed', 'boostSpeed', 'accel', 'boostAccel', 'boostLaunch', 'springs', 'rolling', 'drag', 'coast', 'brake', 'boostBrake', 'label', 'vclass', 'noBoost'];
+const WORN_KEYS = ['body', 'axle', 'mass', 'chaseDistance', 'chaseHeight', 'chase', 'topSpeed', 'boostSpeed', 'accel', 'boostAccel', 'boostLaunch', 'springs', 'rolling', 'drag', 'coast', 'brake', 'boostBrake', 'torque', 'label', 'vclass', 'noBoost'];
 export function wearRide(THREE, car, sheet) {
   // (never on a horse: a horse alongside the car is ridden as it is, wagmi/game.js the two rides; the car wears it)
   const rs = car.roadster; if (!rs || rs.kind === 'horse') return false;
@@ -164,6 +166,8 @@ export function wearRide(THREE, car, sheet) {
     weigh(car, sheet, w.springs || null, vehicleClass(sheet));
     setClass(car, vehicleClass(sheet));
     car.voice = null;   // (its class's engine, not the hero car's own voice: the Kastell's V8, gwagon.js)
+    // (a hotel car's own feel on top, vehicles/doug-coupe-feel.js FEELS: its pull, torque, springs, steer and voice)
+    { const feel = w.hotel && FEELS[w.hotel.id]; if (feel) try { feel(car); } catch (err) { console.warn('[storyrun] feel', err); } }
     // (the hero rig still runs (its wheel the hands hold), its flame off; the sheet's body turns its own wheels)
     rs.update = (dt, v, s) => { st.base.update.call(rs, dt, v, s); w.update(dt, v, s); };
     rs.setThrust = (a, b) => { st.base.setThrust.call(rs, 0, 0); w.setThrust?.(a, b); };
@@ -184,4 +188,56 @@ export function wearRide(THREE, car, sheet) {
   }
   const lab = typeof document !== 'undefined' && document.getElementById('hud-active-mode'); if (lab) lab.textContent = car.label;
   return true;
+}
+
+// Hotel Week: the hero's car wears one of the cast crew's ready-made models (vehicles/hotel-cars.js: the Waymo, Det. Doug's
+// interceptor and coupe, Ruiz's patrol car, Jake's hatch) on Mog City's own car (the owner, 30 Nov: every drive on the
+// classic controller, chase camera and boost). The model is a rig as a sheet's is (wearRide's), its numbers from the
+// story's sheet for the car (tune.js driveTune on the model's measured size), else from a plain one of the model's class;
+// its wheels turn and steer with the car's. -> the rig (w.hotel: the hotel car) or null
+//   wearHotel(THREE, car, hc, sheet | null)    hc: buildHotelCar's car; sheet: the pack's ride sheet, or null
+const HOTEL_HANDLING = {
+  suv: { pace: 0.1, pull: 0.45, grip: 0.3, weight: 0.5, turnIn: 0, brakes: 0.3, character: 'planted' },
+  cruiser: { pace: 0.45, pull: 0.4, grip: 0.35, weight: 0.45, turnIn: 0, brakes: 0.4, character: 'planted' },
+  coupe: { pace: 0.35, pull: 0.45, grip: 0.1, weight: 0.4, turnIn: -0.1, brakes: 0.1, character: 'floaty' },
+};
+export function hotelSheet(hc, sheet) {
+  const cls = hc.meta?.cls || 'sedan', klass = cls === 'compact-hatch' ? 'hatch' : cls;
+  const base = sheet && sheet.handling ? sheet : { family: 'car4', handling: HOTEL_HANDLING[cls] || HOTEL_HANDLING.cruiser };
+  return { ...base, family: base.family || 'car4', id: `${(sheet && sheet.id) || 'hotel'}@${hc.id}`, class: klass === 'hatch' ? 'sedan' : klass, label: hc.meta?.label || (sheet && sheet.label) };
+}
+export function wearHotel(THREE, car, hc, sheet = null, driveTune = null) {
+  const rs = car.roadster; if (!rs || rs.kind === 'horse' || !hc) return null;
+  const st = rs.__worn || (rs.__worn = { id: null, base: null, rigs: {} });
+  const sh = hotelSheet(hc, sheet);
+  if (!st.rigs[sh.id]) {
+    const group = new THREE.Group(); group.name = `hotel-ride-${hc.id}`; group.add(hc.group);
+    const zs = hc.rims.map((w) => { w.updateWorldMatrix(true, false); return hc.group.worldToLocal(w.getWorldPosition(new THREE.Vector3())).z; });
+    const zF = Math.max(...zs), zR = Math.min(...zs);
+    const dims = { width: hc.hw * 2, zF: hc.hl, zR: -hc.hl, height: hc.roof, wheelbase: Math.max(2.2, zF - zR), length: hc.hl * 2 };
+    let tune = {}, springs = null;
+    try { if (driveTune) { const r = driveTune(sh, dims); tune = r.tune; springs = r.springs; } } catch (e) { console.warn('[storyrun] hotel tune', e); }
+    if (!tune.body) tune.body = { hx: +(dims.width / 2).toFixed(2), z0: +(-hc.hl).toFixed(2), z1: +hc.hl.toFixed(2), top: +hc.roof.toFixed(2) };
+    if (tune.axle == null) tune.axle = +(dims.wheelbase / 2).toFixed(2);
+    const w = { group, tune, springs, label: sh.label, hotel: hc, sheet: sh, seat: null,
+      update(dt, v, s) { hc.update(dt, v || 0); hc.setSteer?.(Math.max(-0.5, Math.min(0.5, -(s || 0) * 0.55))); },
+      setThrust() {} };
+    group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    car.chassisPivot.add(group); group.visible = false;
+    st.rigs[sh.id] = w;
+  }
+  wearRide(THREE, car, sh);
+  return st.rigs[sh.id];
+}
+// the hero's own driver seat (the base car's anchor, the wheel and yoke his hands hold) moved onto a worn model's driver
+// seat mark, his hip onto its hip, as a fleet model's is (wearRide); wearRide puts them back on the next wear
+export function seatOnHotel(THREE, car, w) {
+  const rs = car.roadster, st = rs?.__worn, hc = w?.hotel; if (!st?.base?.seatAt || !hc?.seats?.driver || !rs.anchor || !rs.seat?.hip) return false;
+  try {
+    car.chassisPivot.updateMatrixWorld(true);
+    const want = hc.seats.driver.getWorldPosition(new THREE.Vector3()), have = rs.anchor.localToWorld(new THREE.Vector3(...rs.seat.hip));
+    const d = want.sub(have);
+    for (const [o] of st.base.seatAt) { const at = o.getWorldPosition(new THREE.Vector3()).add(d); o.position.copy(o.parent.worldToLocal(at)); }
+    return true;
+  } catch (err) { console.warn('[storyrun] hotel seat', err); return false; }
 }

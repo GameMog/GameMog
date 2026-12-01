@@ -42,4 +42,24 @@ export const SF_PLACES = {
   harrison_8th: { x: -568, z: 1661, name: 'Harrison & 8th' },
   channel_4th: { x: 919, z: 1598, name: 'Channel & 4th' },
   vn_broadway: { x: -1880, z: -779, name: 'Van Ness & Broadway' },
+  // Hotel Week (HotelWeek/PLACES.md): the story's places on the real grid. Every business is invented and named only in
+  // the story's own words (its signs and lines), never here: a place's name is the street it is on. The Halcyon is an
+  // invented hotel on the real corner of Geary & Taylor (cities/sf/js/landmarks.js builds it); its door is a foot place
+  halcyon: { x: -865, z: 201, name: 'Geary St at Taylor St' },
+  'halcyon-door': { x: -864, z: 208, name: 'the hotel door on Geary St', foot: true },
+  'reyes-market': { x: -1060, z: 447, name: 'Ellis St at Leavenworth St' },
+  'larkin-coffee': { x: -1370, z: 549, name: 'Larkin St between Ellis and Eddy' },
+  'noodle-counter': { x: -1242, z: 423, name: "Hyde St between O'Farrell and Ellis" },
+  'cold-storage': { x: 1370, z: 2120, name: 'Terry A. Francois Blvd by the piers' },
+  'cold-storage-dock': { x: 1392, z: 2124, name: 'the loading dock on Terry A. Francois Blvd', foot: true },
+  'city-hall': { x: -1440, z: 1037, name: 'City Hall on Polk St' },
+  'fidi-restaurant': { x: 587, z: -884, name: 'the Embarcadero at Washington St' },
+  'soma-building': { x: 374, z: 450, name: 'Folsom St between 2nd and 3rd' },
+  'glass-house': { x: -2387, z: -697, name: 'Broadway in Pacific Heights' },
+  'bridge-lot': { x: -6585, z: -2392, name: 'the lot under the bridge by Fort Point', foot: true },
+  'body-shop': { x: 690, z: 2455, name: 'under I-280 at 16th St' },
+  'jake-house': { x: -1961, z: 2388, name: 'Guerrero St between 14th and 15th' },
+  'post-clinic': { x: -1211, z: 152, name: 'Post St between Leavenworth and Hyde' },
+  'bakery-embarcadero': { x: 466, z: -749, name: 'Clay St at Drumm St' },
+  hospital: { x: -1913, z: -54, name: 'Pine St at Franklin St' },
 };

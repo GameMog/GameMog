@@ -269,8 +269,12 @@ export function createFightCamera(c) {
   }
 
   // ------------------------------------------------------------------ the frame
-  const orig = cs.update.bind(cs);
-  cs.update = function (dt, elapsed) {
+  // (Hotel Week round 2: a story world installs the fights alongside the story (game.js WAGMI.combatReady), so this may
+  // run while a cutscene's director holds the camera (cine.js take: cs.update wrapped, put back on release). Hooked then,
+  // the director's release put back what it had found and dropped this, or this bound a glide that ended: the doorstep's
+  // lenses (M02, 12) became the follow camera. Hooked only once the camera has been free a second)
+  let orig = null;
+  const hookFrame = function (dt, elapsed) {
     c.frame(dt);
     if (c.W.cutscene || c.W.directed) { st.w = 0; st.cine = null; st.handback = false; } // a cutscene owns the camera at once
     const want = c.cameraWants() && cs.activePresetId === 'chase';
@@ -312,6 +316,9 @@ export function createFightCamera(c) {
     c.cost += performance.now() - t0;
     c.afterCamera(dt);
   };
+  { const free = () => !c.W.cutscene && !c.W.directed; let calm = 0;
+    const attach = () => { orig = cs.update.bind(cs); cs.update = hookFrame; };
+    if (free()) attach(); else { const iv = setInterval(() => { calm = free() ? calm + 1 : 0; if (calm >= 4) { clearInterval(iv); attach(); } }, 250); } }
   // the lens for a yaw, elevation and distance about the pivot
   function lensAt(yaw, el, dist, out) { const f = fwd(yaw, _f); out.copy(st.pivot).addScaledVector(f, -Math.cos(el) * dist); out.y += Math.sin(el) * dist; return out; }
   function frameFight(dt, w) {

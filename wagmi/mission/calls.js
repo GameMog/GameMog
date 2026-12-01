@@ -713,7 +713,8 @@ export function createCalls(W) {
   const scene = () => !!(W.cutscene || W.directed);
   const me = () => (cm()?.activeMode === 'car' ? W.car?.position : W.person?.position);
   // the line on screen ('JANE' + its words), or null: one that isn't the call's is the mission's
-  const subNow = () => { const e = document.querySelector('#wg .wg-sub'); return e && !e.classList.contains('hide') ? e.textContent : null; };
+  // (a phone's long line is put up in parts, ui.js sub(): the whole line is dataset.full)
+  const subNow = () => { const e = document.querySelector('#wg .wg-sub'); if (!e || e.classList.contains('hide')) return null; return e.dataset?.full != null ? (e.querySelector?.('b')?.textContent || '') + e.dataset.full : e.textContent; };
   const heardOf = (id) => { if (!heard.has(id)) heard.set(id, { main: false, extra: new Set(), rang: false }); return heard.get(id); };
   // (the caller: Jane, or a world's call's own caller and colour: wagmi/storyrun, W.calls.define)
   const card = (status, C = cur) => W.ui?.caller?.(C?.def.who || 'Jane', C?.def.color || BLUE, status);

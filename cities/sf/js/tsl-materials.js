@@ -2498,12 +2498,19 @@ function createCurbMaterial() {
     const camDist = length(positionWorld.sub(cameraPosition));
     const detail = smoothstep(180.0, 16.0, camDist);
 
+    const topFace = smoothstep(0.5, 0.85, normalWorldGeometry.y);
     const tone = noise2D(vec2(wx.mul(0.6), wz.mul(0.6)));
-    const speckle = noise2D(vec2(wx.mul(18.0), wz.mul(18.0))).sub(0.5).mul(0.06).mul(detail);
+    // (the speckle in the face's own plane: on the curb's face a noise of world x and z alone is the same all the way up,
+    // a vertical streak every few centimetres, wood grain under a low sun (Hotel Week q3, the Ellis St favour))
+    const speckleTop = noise2D(vec2(wx.mul(18.0), wz.mul(18.0)));
+    const speckleFace = noise2D(vec2(wx.add(wz).mul(18.0), positionWorld.y.mul(18.0)));
+    const speckle = mix(speckleFace, speckleTop, topFace).sub(0.5).mul(0.06).mul(detail);
     const stone = mix(color(0x4c4c45), color(0x63635a), tone).add(speckle);
 
-    const joints = max(gridLine(wx, 1.5, 0.038), gridLine(wz, 1.5, 0.038)).mul(detail);
-    const topFace = smoothstep(0.5, 0.85, normalWorldGeometry.y);
+    // (the joints on the curb's top only: on its face, a street off the world's axes ran the world-z grid lines across the
+    // stone as a stripe every few centimetres, wood grain under a low sun (Hotel Week q3, the Ellis St favour: "a
+    // plank-textured sidewalk"))
+    const joints = max(gridLine(wx, 1.5, 0.038), gridLine(wz, 1.5, 0.038)).mul(detail).mul(topFace);
     const wetFilm = smoothstep(0.2, 0.8, cityUniforms.uRoadWetness); // rain-darkened granite, like the roadway's film
     return mix(stone.mul(0.68), stone, topFace).mul(float(1.0).sub(joints.mul(0.42))).mul(mix(float(1.0), float(0.78), wetFilm));
   })();
@@ -3568,14 +3575,20 @@ function createGodRayMaterial() {
 /**
  * Soft Rounded-Rectangle Under-Vehicle Contact Shadow (Ambient Occlusion) TSL Material
  */
-function createContactShadowMaterial() {
+function createContactShadowMaterial({ round = false } = {}) {
   const mat = new THREE.MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
     fog: false
   });
 
-  const shadowOpacity = Fn(() => {
+  // (a person's: round and soft, darkest under the feet and gone well before the quad's edge. The car's rounded box had
+  // been laid under the hero too, a hard square of dark under Jake on a phone, where the low tier has no sun shadow:
+  // Hotel Week s2r0-05/06 phone)
+  const shadowOpacity = round ? Fn(() => {
+    const r = length(uv().sub(vec2(0.5, 0.5)).mul(2.0));
+    return smoothstep(1.0, 0.0, r).pow(1.6).mul(0.62);
+  })() : Fn(() => {
     const uvCentered = uv().sub(vec2(0.5, 0.5)).mul(2.0);
     const p = abs(uvCentered);
     // Rounded-box SDF in normalized [-1, 1]^2 quad coords with smooth falloff to 0 before quad edges

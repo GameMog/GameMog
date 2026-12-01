@@ -1186,6 +1186,7 @@ function createTreeField(scene, sites, opts = {}) {
   const fwd = new V3(), lastFwd = new V3(); // (viewCull) the view's horizontal direction, and at the last re-level
   let lastTrim = true;
   let cullCos = -2; // (viewCull) cos of the widest angle off the view's direction a far tree is drawn at (-2: all)
+  let hideV = 0;
   function update(position, camera = null) {
     cam.copy(position);
     let turned = false;
@@ -1211,12 +1212,20 @@ function createTreeField(scene, sites, opts = {}) {
     const trim = trimOn();
     if (trim !== lastTrim) turned = true;
     lastTrim = trim;
+    // (Mog City, Hotel Week: a story's set dressing standing where a street tree is (a house front built on the
+    // pavement, wagmi/storyrun/frontage.js) hides the trees inside its rects: NYC.treeHide [{ x0, x1, z0, z1 }], bumped
+    // NYC.treeHideV when they change)
+    const hv = window.NYC.treeHideV || 0;
+    if (hv !== hideV) { hideV = hv; turned = true; }
+    const hide = window.NYC.treeHide && window.NYC.treeHide.length ? window.NYC.treeHide : null;
     if (!turned && scale === lodScale && Math.abs(r - reach) < RELEVEL_STEP && cam.distanceToSquared(last) < step * step) return false;
     lodScale = scale;
     reach = r;
     lastFwd.copy(fwd);
     last.copy(cam);
     const low = cam.y < 40;
+    // (opts.far: a phone's street trees end here at street level, PHONE_PROFILE.treeFar; from the air they keep the tiers')
+    const farCut = opts.far && above < 40 ? opts.far : Infinity;
     let changed = false;
     nearest.fill(Infinity);
     for (let i = 0; i < N; i++) {
@@ -1224,8 +1233,9 @@ function createTreeField(scene, sites, opts = {}) {
       const dy = py[i] - cam.y;
       const dz = pz[i] - cam.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      const maxD = low ? Math.min(MAX_DIST[tier[i]], LOW_CUTOFF) : MAX_DIST[tier[i]];
+      const maxD = Math.min(low ? Math.min(MAX_DIST[tier[i]], LOW_CUTOFF) : MAX_DIST[tier[i]], farCut);
       // levels 0-2, 3 = hidden; next to a boundary a tree keeps the level it has
+      if (hide) { let inR = false; for (const R of hide) if (px[i] > R.x0 && px[i] < R.x1 && pz[i] > R.z0 && pz[i] < R.z1) { inR = true; break; } if (inR) { if (lod[i] !== 255) { lod[i] = 255; changed = true; } continue; } }
       const curL = lod[i] === 255 ? 3 : lod[i];
       const near = nearOf[i] * lodScale, mid = midOf[i] * lodScale;
       let nextL = d < near ? 0 : d < mid ? 1 : d < maxD ? 2 : 3;

@@ -20,3 +20,14 @@ The project’s MIT license applies to software; it does not relicense the geogr
 OSM-derived regional coastline, island and ferry-route geometry also retains ODbL terms. The regional export
 combines sources; use the provenance and transformation notes in [data sources](docs/data-sources.md) rather
 than treating all generated assets as MIT-licensed code.
+
+## Hotel Week: the robotaxi ride (ported)
+
+`wagmi/storyrun/robotaxi.js` and `wagmi/storyrun/robotaxi-law.js` are a by-hand port of the ride in Slop San Francisco
+(https://github.com/unable12/slop-sanfrancisco, `js/ride.js`, `js/ride-ui.js`, `js/ride-audio.js`), Copyright (c) Kamil
+(@unable0_) and Mr.doob, used under the MIT License (`LICENSE` in this folder). What was carried over: the ride's phases
+(pickup, boarding, driving, dropoff, alighting, complete), its pace rule (the lesser of the limit and sqrt(3 x the metres
+left), slower into a sharp bend), its stop for a red light and its yield to what is ahead, and its procedural chimes.
+The code was read on the web and rewritten for Mog City's story runner; no file was downloaded or run. No brand string
+was in those files and none was copied; the build's robotaxi is its own invented brand. The upstream's other robotaxi
+files (its branded detail, artwork and review notes) were never copied.

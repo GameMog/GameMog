@@ -19,12 +19,16 @@ import { loadGLB, releaseGLB } from '../glb.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { createFace, dropFace } from '../face.js';
 import { relaxArms } from '../combat/suitarms.js';
-import { unhang } from './pack.js';
+import { unhang, DAN_CLIPS } from './pack.js';
 import { danOn, loadLoco, walkStyled, walkSpeedOf } from '../retarget.js';
 import { polishBody } from './polish.js'; import { importRetry } from '../net.js';
 import { createFootLock } from '../footlock.js';
 import { createShoulders } from '../shoulders.js';
 import { createSlipMeter } from '../footslip.js';
+import { createArmFold } from './armfold.js';
+import { eyewearOf, wearGlasses } from './eyewear.js';
+const _head = new THREE.Vector3();
+import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn } from './wardrobe.js';
 
 // (8: a set's cutscene stands up to seven at once, the hero's double besides: sets.js)
 const MAX = 8;
@@ -47,7 +51,7 @@ export function createCast(W, world) {
   const touch = (name) => { const i = order.indexOf(name); if (i >= 0 && i < order.length - 1) { order.splice(i, 1); order.push(name); } };
   const scene = W.app.scene, cm = W.app.controllerManager;
   let danClips = null;
-  const clipsOfDan = () => danClips || (danClips = loadLoco(loadGLB).then(() => loadGLB('assets/characters/dan.glb')).catch(() => null));
+  const clipsOfDan = () => danClips || (danClips = loadLoco(loadGLB).then(() => loadGLB(DAN_CLIPS).catch(() => loadGLB('assets/characters/dan.glb'))).catch(() => null));
   const entry = (name) => world.castOf(name);
   const cast = {
     color(name) { const c = entry(name); return (c && c.color) || '#FFFFFF'; },
@@ -55,6 +59,20 @@ export function createCast(W, world) {
     isHero: (name) => !!name && name === world.heroName,
     native: (name) => !!entry(name)?.model,
     get: (name) => live.get(name) || null,
+    // (the live cast's names: framing.js, the playtest's framing assert)
+    names: () => [...live.keys()],
+    // every shown head's middle (the live cast and the doubles; a hidden one, as a rider's own seat in his eye view, left
+    // out): the lens's near-plane guard (lensguard.js headRoom)
+    // (bones: [bone, its world position] pairs instead, for a caller that follows each head from frame to frame)
+    heads(out = [], bones = false) {
+      for (const M of [live, doubles]) for (const f of M.values()) {
+        const b = f?.bones?.head; if (!b) continue;
+        let vis = true; for (let o = f.root; o; o = o.parent) if (o.visible === false) { vis = false; break; }
+        if (!vis || !f.root.parent) continue;
+        const v = b.getWorldPosition(bones ? new THREE.Vector3() : _head); out.push(bones ? [b, v] : [v.x, v.y + 0.06, v.z]);
+      }
+      return out;
+    },
     // the voice plan's clips into W.voice (a recorded registry line needs nothing: its words find its recording)
     registerVoices() {
       const V = W.voice, plan = def.voice; if (!V?.clip || !plan) return 0;
@@ -71,6 +89,8 @@ export function createCast(W, world) {
     },
     async spawn(name, at = null) {
       // (asked for again: the last to be let go now, jh-polish2 A4)
+      // (hwsr: a body built for another mission's dress (byMission) let go, so this mission's is built)
+      if (live.has(name) && (live.get(name).variant || '') !== (entry(name)?.variant || '') && !building.has(name)) cast.remove(name);
       if (live.has(name)) { const f = live.get(name); touch(name); if (at) f.at(at.x, at.z, at.heading ?? f.heading); f.root.visible = true; return f; }
       const c = entry(name);
       if (!c || c.voiceOnly || c.pet) return null;
@@ -89,6 +109,10 @@ export function createCast(W, world) {
       building.set(name, job);
       try { f = await job; } finally { building.delete(name); }
       if (!f) return null;
+      // (hwsr characters: a world's cast entry may wear something on every appearance, `wearing: [kind]` (`wear` is the hero's own, pack.js WEARS) (wardrobe.js MAKERS:
+      // Park's grey raincoat), shown before the first frame; a set's or a scene's own `wear` is kept apart from it)
+      if (Array.isArray(c.wearing)) for (const k of c.wearing) if (typeof k === 'string') try { wearOn(f, k, true); } catch {}
+      f.variant = c.variant || '';
       live.set(name, f); order.push(name);
       // (past MAX the one used longest ago goes, one a call's pooled office holds (pin) only when every other is held)
       while (order.length > MAX) { let k = order.findIndex((n) => !pins.get(n)); if (k < 0) k = 0; const old = order.splice(k, 1)[0]; live.get(old)?.dispose(); live.delete(old); }
@@ -138,7 +162,19 @@ export function createCast(W, world) {
     inner.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
     // (a forged or hand-built body finished for the close lens: its cloth laid under the layer over it, soft hair edges,
     // its skin graded: polish.js; Mog City's own people as they shipped)
+    // (the forge's painted mask, Hotel Week's masked men (the head's own skin tinted black): the skin given back; a
+    // balaclava is worn over it where the story masks them, wardrobe.js)
+    if (!nat) try { unmask(inner); } catch {}
+    // (the skin under its clothes not drawn, so a bent limb's skin doesn't poke through the cloth: wardrobe.js coverSkin)
+    if (!nat) try { inner.updateMatrixWorld(true); coverSkin(inner); coverCloth(inner); } catch (err) { console.warn('[storyrun] cover', name, err); }
+    if (!nat && c.brows) try { tintBrows(inner, c.brows); } catch {}
+    if (!nat && c.hair) try { tintHair(inner, c.hair); } catch {}
+    if (!nat && c.cloth) try { dyeCloth(inner, c.cloth); } catch {}
+    // (a world's extra stood as someone else: a garment or a thing of the body's left off, by its material: `strip`)
+    if (Array.isArray(c.strip)) inner.traverse((o) => { if (o.isMesh && c.strip.includes(o.material?.name)) o.visible = false; });
     if (!nat) try { polishBody(inner); } catch (err) { console.warn('[storyrun] polish', name, err); }
+    // (their glasses, when the world gives them: eyewear.js, on the head bone)
+    { const e = !nat && eyewearOf(c); if (e) try { wearGlasses(inner, e); } catch (err) { console.warn('[storyrun] glasses', name, err); } }
     if (nat && nat[2]) try { W.combat?.dressSuit?.(inner, 'a'); } catch {}
     const bones = {}; inner.traverse((o) => { if (o.isBone) bones[o.name] = o; });
     const mixer = new THREE.AnimationMixer(inner);
@@ -153,6 +189,8 @@ export function createCast(W, world) {
       try { relaxArms(own, g.scene); } catch {}
     } else {
       // (Dan's clips put on this body's own rest, a forged or hand-built body's: wagmi/retarget.js. Mr. Big as he shipped)
+      // (s2q2: the body's own arm hang, a world's cast field `hang` (hw-hangs.json), read by danOn off the GLTF)
+      if (!nat && c.hang && typeof c.hang === 'object') g.userData.hwHang = c.hang;
       const dan = await clipsOfDan(), rt = dan && !nat ? danOn(THREE, dan, g) : null;
       if (rt) legRatio = rt.legRatio;
       // (their walk style, when their entry's walk names one: retarget.js WALK_STYLES)
@@ -189,10 +227,14 @@ export function createCast(W, world) {
     // Suit's rig (thug.glb) has none of Dan's leg names: left as its clips have it)
     if (!suit) { let h = 2166136261; for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; f.feet = createFootLock(THREE, root, bones, { seed: h });
       // (its shoulders kept down where the clips shrug them: wagmi/shoulders.js; made now, while its bones are at rest)
-      f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle') });
+      // (and a cast field `shoulders: [lo, hi]` keeps each collarbone that many degrees above level on the street too, not
+      // only in a set (sets.js): Det. Doug's standard human, 30 Nov)
+      f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       const fa = clip('arms'), fr = clip('shift') || clip('idle');
-      if (fa && fr && fr !== fa) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h); }
+      if (fa && fr && fr !== fa) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h);
+      // (and while they are folded, the forearms laid on this body's own front, armfold.js)
+      if (fa && !nat) try { f.fold = createArmFold(inner, root, bones, mixer, fa); } catch (e) { console.warn('[storyrun] arm fold', name, e); } }
     // (its leg over Dan's: a gait's capture speed times it is the pace its feet stay planted at, sets.js / runner.js walks)
     f.legRatio = legRatio * walkSp;
     // (played: evaluated at once, so its bones are the clip's from the first read, not the state they were first bound in: sets.js blend)
@@ -231,7 +273,7 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) }); slipOf(f, dt, top); } f.shoulders?.apply(); gazeStep(f, dt); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];

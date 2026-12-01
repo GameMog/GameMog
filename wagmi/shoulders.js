@@ -12,7 +12,11 @@
 //   createShoulders(THREE, root, bones) -> { restore(), apply(), lift() } | null   Off with ?shoulders=0.
 export const SHOULDERS = { on: !/[?&]shoulders=0\b/.test(globalThis.location?.search || ''), CAP: 0.012, CAPF: 0.015, TOL: 0.005, LEVEL: 0.006, LEVEL_MAX: 0.03 };
 
-export function createShoulders(THREE, root, bones, { ref = null } = {}) {
+// range [lo, hi] (degrees, a cast field `shoulders`; Hotel Week's standard human, 30 Nov): after the caps, each collarbone
+// kept between lo and hi above level (clavicle joint to the humeral head), the arm's own world turn kept so it hangs as
+// the clip has it (sets.js does the same inside a set). Dan's loco idle and walk drop a forged man's collarbones 21-24
+// degrees under level, his shoulders a coat hanger (Det. Doug on the street: 35-43 degrees neck to shoulder joint)
+export function createShoulders(THREE, root, bones, { ref = null, range = null } = {}) {
   const B = bones, SIDES = ['L', 'R'];
   const chain = (s) => [B['clavicle_' + s], B['shoulder01_' + s], B['upperarm01_' + s], B['lowerarm01_' + s], B['wrist_' + s]];
   if (!SIDES.every((s) => chain(s).every(Boolean)) || !B.neck01) return null;
@@ -36,6 +40,7 @@ export function createShoulders(THREE, root, bones, { ref = null } = {}) {
   for (const [o, q, p] of saved) { o.quaternion.copy(q); o.position.copy(p); }
   root.updateMatrixWorld(true);
   const own = [...chain('L'), ...chain('R')], under = own.map(Q), wrote = own.map(() => new THREE.Quaternion(NaN, NaN, NaN, NaN));
+  const keepQ = Q(), rq = Q();
   const clipW = { L: V(), R: V() }, clipE = { L: V(), R: V() }, clipWq = { L: Q(), R: Q() }, pole = V();
   function turnWorld(b, q) { b.getWorldQuaternion(_w); _q2.copy(q).multiply(_w); b.parent.getWorldQuaternion(_w); b.quaternion.copy(_w.invert().multiply(_q2)); b.updateMatrixWorld(true); }
   function setWorld(b, q) { b.parent.getWorldQuaternion(_w); b.quaternion.copy(_w.invert().multiply(q)); b.updateMatrixWorld(true); }
@@ -73,7 +78,9 @@ export function createShoulders(THREE, root, bones, { ref = null } = {}) {
         const dW = (yR + downW(mv.R)) - (yL + downW(mv.L)), hi = dW > 0 ? 'R' : 'L', over = Math.min(SHOULDERS.LEVEL_MAX, Math.abs(dW) - SHOULDERS.LEVEL);
         if (over > 0) { chest.getWorldQuaternion(_w); mv[hi].add(_p.set(0, -over, 0).applyQuaternion(_q2.copy(_w).invert())); } }
       for (const s of SIDES) if (mv[s].lengthSq() > 1e-6) any = true;
-      if (!any) return;
+      const elev = (s) => { const [cl, , ua] = chain(s); cl.getWorldPosition(_a); ua.getWorldPosition(_b); const d = _b.sub(_a), hz = Math.hypot(d.x, d.z); return hz < 1e-4 ? null : Math.atan2(d.y, hz) * 180 / Math.PI; };
+      const outOfRange = range && SIDES.some((s) => { const e = elev(s); return e != null && (e < range[0] - 0.05 || e > range[1] + 0.05); });
+      if (!any && !outOfRange) return;
       own.forEach((b, i) => under[i].copy(b.quaternion));
       for (const s of SIDES) { const c = chain(s); c[4].getWorldPosition(clipW[s]); c[3].getWorldPosition(clipE[s]); c[4].getWorldQuaternion(clipWq[s]); }
       for (const s of SIDES) {
@@ -87,6 +94,10 @@ export function createShoulders(THREE, root, bones, { ref = null } = {}) {
         turnWorld(cl, _q.setFromUnitVectors(from, to));
         reach(s, clipW[s], clipE[s]); setWorld(wr, clipWq[s]);
       }
+      if (range) for (const s of SIDES) { const e = elev(s); if (e == null) continue; const t = Math.min(range[1], Math.max(range[0], e)); if (Math.abs(t - e) < 0.05) continue;
+        const [cl, , ua] = chain(s); cl.getWorldPosition(_a); ua.getWorldPosition(_b); const d = _b.sub(_a);
+        ua.getWorldQuaternion(keepQ); rq.setFromAxisAngle(_n.set(d.x, 0, d.z).normalize().cross(_p.set(0, 1, 0)).normalize(), ((t - e) * Math.PI) / 180);
+        turnWorld(cl, rq); setWorld(ua, keepQ); }
       own.forEach((b, i) => wrote[i].copy(b.quaternion));
     },
   };

@@ -21,6 +21,7 @@ export const SMILE_HOW = { warm: 0.45, tease: 0.38, smug: 0.32 };
 // dark slit across the cast. A resting smile of at least REST_SMILE (with the cheeks and the eyes it carries) unless the
 // caller asks for a stern face (opt.stern); a pack's cast face.smile over it is kept)
 export const REST_SMILE = 0.28;
+const TENSE_HOW = new Set(['urgent', 'scared', 'shout', 'angry']);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 export function bakedMeshes(root) {
@@ -55,7 +56,14 @@ export function visemeAt(text, k) {
   return q[Math.min(q.length - 1, Math.max(0, Math.floor(clamp(k) * q.length)))];
 }
 
-export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false } = {}) {
+// (Hotel Week round 3, the critics: a MetaHuman head's eyeLookDown shapes carry its upper lids down with the eyes (the
+// rig's), all the way at a full look down: Jake reading his phone in 04 and Det. Doug looking down at Victor in 09 stood
+// with their eyes all but shut, a white fleck of the eye's specular on the lowered lid and slivers of sclera under it.
+// mh (the meshes flagged extras.metahuman): the look down held to LOOK_DOWN_MH of the shape (the eyes still drop: the
+// head takes the rest of a look down, face.js), and the upper lids held open a little against it (eyeWide), so the eyes
+// read open at any look and the lids never fall over the eye's highlight)
+export const LOOK_DOWN_MH = 0.55, LID_OPEN_MH = 0.35;
+export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false, mh = false } = {}) {
   smile = stern ? smile : Math.max(REST_SMILE, smile || 0);
   const idx = new Map();
   for (const m of meshes) for (const [k, i] of Object.entries(m.morphTargetDictionary)) if (ALL.has(k)) (idx.get(k) || idx.set(k, []).get(k)).push([m, i]);
@@ -63,7 +71,7 @@ export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false 
   const set = (k, x) => { const l = idx.get(k); if (l) for (const [m, i] of l) m.morphTargetInfluences[i] = x; };
   const vis = VISEMES.filter((v) => has('viseme_' + v)), lips = vis.length >= 3;
   const w = Object.fromEntries(vis.map((v) => [v, 0]));
-  const S = { smile: clamp(smile, 0, 0.4), smileNow: clamp(smile, 0, 0.4), jaw: 0 };
+  const S = { smile: clamp(smile, 0, 0.4), smileNow: clamp(smile, 0, 0.4), jaw: 0, down: 0 };
   const F = {
     has, set, visemes: vis,
     // the mouth, 0..1 (face.js's jaw: the voice's envelope times the cap): jawOpen, half of it when the lips shape the words
@@ -74,18 +82,22 @@ export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false 
     look(x, y) {
       x = clamp(x, -1, 1); y = clamp(y, -1, 1);
       set('eyeLookOutLeft', Math.max(0, x)); set('eyeLookInRight', Math.max(0, x)); set('eyeLookInLeft', Math.max(0, -x)); set('eyeLookOutRight', Math.max(0, -x));
-      set('eyeLookUpLeft', Math.max(0, y)); set('eyeLookUpRight', Math.max(0, y)); set('eyeLookDownLeft', Math.max(0, -y)); set('eyeLookDownRight', Math.max(0, -y));
+      const dn = Math.max(0, -y) * (mh ? LOOK_DOWN_MH : 1); S.down = mh ? Math.max(0, -y) : 0;
+      set('eyeLookUpLeft', Math.max(0, y)); set('eyeLookUpRight', Math.max(0, y)); set('eyeLookDownLeft', dn); set('eyeLookDownRight', dn);
     },
     smileTo(x) { S.smile = clamp(x, 0, 0.6); },
     get state() { return { smile: S.smileNow, jaw: S.jaw, visemes: { ...w } }; },
     // each frame: the smile (a warm line's grin, eased in a quarter second; the resting one else), the lips' shape
     frame({ dt = 0.016, mouth = 0, how = null, talking = false, text = '', t = 0, dur = 0 } = {}) {
-      const want = Math.max(S.smile, talking && SMILE_HOW[how] ? SMILE_HOW[how] : 0) * (talking && mouth > 0.6 ? 0.8 : 1);
+      // (a tense line: no resting smile under it, the brows up (face.js holds them), the eyes a little wide)
+      const tense = talking && TENSE_HOW.has(how);
+      const want = tense ? 0 : Math.max(S.smile, talking && SMILE_HOW[how] ? SMILE_HOW[how] : 0) * (talking && mouth > 0.6 ? 0.8 : 1);
       S.smileNow += (want - S.smileNow) * (1 - Math.exp(-dt / 0.25));
       const sm = S.smileNow;
       set('mouthSmileLeft', sm); set('mouthSmileRight', sm); set('cheekSquintLeft', sm * 0.55); set('cheekSquintRight', sm * 0.55); set('eyeSquintLeft', sm * 0.3); set('eyeSquintRight', sm * 0.3);
-      const sad = talking && how === 'sad' ? 0.35 : 0, scared = talking && how === 'scared' ? 0.4 : 0;
-      set('mouthFrownLeft', sad); set('mouthFrownRight', sad); set('eyeWideLeft', scared); set('eyeWideRight', scared);
+      const sad = talking && how === 'sad' ? 0.35 : tense ? 0.18 : 0, scared = talking && how === 'scared' ? 0.4 : tense ? 0.15 : 0;
+      const wide = Math.max(scared, S.down * LID_OPEN_MH);
+      set('mouthFrownLeft', sad); set('mouthFrownRight', sad); set('eyeWideLeft', wide); set('eyeWideRight', wide);
       if (lips) {
         const v = talking && mouth > 0.02 && dur > 0 ? visemeAt(text, t / dur) : 'sil', k = 1 - Math.exp(-dt / 0.045);
         for (const x of vis) { w[x] += ((x === v ? (x === 'sil' ? 0.3 : clamp(0.35 + mouth * 0.75)) : 0) - w[x]) * k; set('viseme_' + x, w[x]); }

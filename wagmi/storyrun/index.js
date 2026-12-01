@@ -50,8 +50,24 @@ export function opensNow(def, Q, k, save, resume = null) {
 
 export async function install(W) {
   const world = W.pack;
+  // (a world whose cutscenes fill the upright screen, cine.portrait 'fill': marked before the UI (and its rotate card,
+  // mission/rotate.js) is made, so the card never comes up over its opening)
+  try { document.documentElement.classList.toggle('wg-portfill', world?.def?.cine?.portrait === 'fill'); } catch {}
   const ui = (W.ui = createUI()), sfx = (W.sfx = createAudio());
   ui.story(true); document.body.classList.add('wg-onfoot');
+  // (the speakers' label colours, one a person: the cast's own, mission/ui.js labels)
+  try { const c = world?.def?.cast; if (c && typeof c === 'object') ui.labels?.(Object.fromEntries(Object.entries(c).map(([n, v]) => [n, v?.color]).filter(([, v]) => typeof v === 'string'))); } catch {}
+  // (a speaker's line shown under another name until the story says who they are, the world's labelAs: [{ who, as, until }],
+  // `until` the mission id from which their own name is shown (Hotel Week: the masked robbers are MASKED MAN until they are
+  // unmasked). The words, the voice and the face that talks are the speaker's; only the label and its colour change)
+  try {
+    const rules = Array.isArray(world?.def?.labelAs) ? world.def.labelAs.filter((r) => r && typeof r.who === 'string' && typeof r.as === 'string') : [];
+    if (rules.length) {
+      const order = (world.def.missions || []).map((m) => m.id);
+      const before = (until) => { const at = order.indexOf(W.mission?.id), u = order.indexOf(until); return u < 0 || at < u; };
+      ui.labelAs?.((who) => { const r = rules.find((x) => x.who.toUpperCase() === String(who).toUpperCase() && before(x.until)); return r ? { name: r.as, color: world.def.cast?.[r.as]?.color || null } : null; });
+    }
+  } catch (e) { console.warn('[storyrun] labelAs', e); }
   W.app.mapSystem.waypoint = null; W.app.mapSystem.onTeleport = null;
   // (the sandbox's mode keys 1-4 are the developers': F gets in and out; a choice's number keys are its own)
   addEventListener('keydown', (e) => { if (/^Digit[1-4]$/.test(e.code) && !Q.has('sandbox') && !document.body.classList.contains('wg-offering') && !W.storyrun?.choosing) e.stopImmediatePropagation(); }, true);
@@ -72,7 +88,7 @@ export async function install(W) {
   requestAnimationFrame(() => document.getElementById('wg-precover')?.remove());
   // the title: the world's own, alone (never MOG CITY's lockup: Mog City is the engine), on the tab, the instant title
   // and the start gate (title.js)
-  showTitle(def, document.querySelector('#wg .wg-gtitle'), isOwn(world));
+  showTitle(def, document.querySelector('#wg .wg-gtitle'), isOwn(world), world.titleArt);
   const heroName = world.heroName || 'Dan';
   if (W.dan && !W.dan.face) W.dan.face = createFace(W, { speaker: heroName, inner: W.dan.body, bones: W.dan.bones, hair: true, open: 0.42 });
   else if (W.dan?.face) W.dan.face.speaker = heroName; // (Dan's face made before the world: it answers to the hero's lines)
@@ -107,8 +123,8 @@ export async function install(W) {
   // the save, per world (never Mog City's own)
   const KEY = `mc.pack.${def.id}.v1`;
   // (`resume`: the mission he was in and its last checkpoint, for Continue: { id, cp } (runner.js snapshot))
-  const save = (() => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.done)) return { done: Object.fromEntries(s.done.map((id) => [id, true])), meters: s.meters || {}, flags: s.flags || {}, resume: s.resume && typeof s.resume.id === 'string' ? s.resume : null, medals: s.medals && typeof s.medals === 'object' && !Array.isArray(s.medals) ? s.medals : {} }; } catch {} return { done: {}, meters: {}, flags: {}, resume: null, medals: {} }; })();
-  const writeSave = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, done: Object.keys(save.done), meters: save.meters, flags: save.flags, resume: save.resume, medals: save.medals, at: Date.now() })); } catch {} };
+  const save = (() => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.done)) return { done: Object.fromEntries(s.done.map((id) => [id, true])), meters: s.meters || {}, flags: s.flags || {}, resume: s.resume && typeof s.resume.id === 'string' ? s.resume : null, medals: s.medals && typeof s.medals === 'object' && !Array.isArray(s.medals) ? s.medals : {}, ...(s.campaign && typeof s.campaign === 'object' && !Array.isArray(s.campaign) ? { campaign: s.campaign } : {}) }; } catch {} return { done: {}, meters: {}, flags: {}, resume: null, medals: {} }; })();
+  const writeSave = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, done: Object.keys(save.done), meters: save.meters, flags: save.flags, resume: save.resume, medals: save.medals, ...(save.campaign ? { campaign: { ...save.campaign, ...(W.hwClock ? { T: W.hwClock.T } : {}) } } : {}), at: Date.now() })); } catch {} };
   const flags = {
     autopilot: Q.has('autopilot'), autoAnswer: Q.has('autoanswer') || Q.has('autopilot'), autoChoose: Q.has('autochoose') ? Math.max(0, +Q.get('autochoose') || 0) : (Q.has('autopilot') ? 0 : null),
     autoCard: Q.has('autocard'), autoContinue: Q.has('autocontinue'), flowFast: Q.has('flowfast'), autoRetry: Q.has('autopilot'), failStop: Q.has('failstop'), stealthFair: Q.has('stealthfair'),
@@ -124,7 +140,9 @@ export async function install(W) {
     try { window.dispatchEvent(new CustomEvent('mc:checkpoint', { detail: { id } })); } catch {}
     if (flags.autopilot || Q.has('nosave')) return; save.resume = { id, cp }; writeSave();
   };
-  const runner = createRunner({ W, world, places, cast, hud, host, save, flags, onCheckpoint });
+  // (Hotel Week's campaign state, save.campaign: the clock, the favour log, the nights; hotelweek.js campaignOf)
+  const onCampaign = () => { if (flags.autopilot || Q.has('nosave')) return; if (save.campaign && W.hwClock) save.campaign.T = W.hwClock.T; writeSave(); };
+  const runner = createRunner({ W, world, places, cast, hud, host, save, flags, onCheckpoint, onCampaign });
   // (the story's line first: no prompt, note or passing alert over it, talkfirst.js)
   installTalkFirst(W);
   // a pet that goes with the hero (pets[] "follows": pet.js), only when the world has one
@@ -136,6 +154,14 @@ export async function install(W) {
   rigScene(W.app.scene, 'city');
   // every frame, as Mog City's missions do (m1.js): the GPS route followed, the HUD told whether he is on foot
   let lastT = performance.now();
+  // (the touch look hint, 'Drag to look · Pinch to zoom': on a phone once a session, through his first few seconds on
+  // foot, then gone (30 Nov, round 1: it floated over the buildings all through Mission 02); never in a ride or a scene)
+  let footT = 0, looked = false;
+  try { looked = sessionStorage.getItem('sr.looked') === '1'; } catch {}
+  if (!document.getElementById('sr-look-css')) { const st = document.createElement('style'); st.id = 'sr-look-css';
+    st.textContent = 'html.mc-phone body.sr-looked .touch-look-hint, html.mc-phone body:not(.wg-onfoot) .touch-look-hint, html.mc-phone body.wg-cine .touch-look-hint { display: none !important; }';
+    document.head.appendChild(st); }
+  if (looked) document.body.classList.add('sr-looked');
   (function frame() {
     requestAnimationFrame(frame);
     const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
@@ -145,6 +171,9 @@ export async function install(W) {
     if (W.storyrun?.fronts) try { W.storyrun.fronts.update(dt); } catch (e) { console.warn('[storyrun] fronts', e); W.storyrun.fronts = null; }
     if (W.storyrun?.ranch) W.storyrun.ranch.update(dt);
     document.body.classList.toggle('wg-onfoot', W.app.controllerManager.activeMode !== 'car');
+    if (!looked && W.ready && W.app.controllerManager.activeMode !== 'car' && !W.cutscene && !document.body.classList.contains('wg-cine') && !document.body.classList.contains('hw-riding')) {
+      footT += dt; if (footT > 6) { looked = true; document.body.classList.add('sr-looked'); try { sessionStorage.setItem('sr.looked', '1'); } catch {} }
+    }
   })();
   // the end credits' sections (rules.js creditsRoll), from what the world has when its story ends: its pack, its city's
   // map data (credits.js: a town's own data only, New York's and San Francisco's their own), whether its lines are
@@ -256,10 +285,14 @@ export async function install(W) {
   // (the ranch up before the first mission names it; never held more than 25 s)
   if (W.storyrun.ranch) await Promise.race([W.storyrun.ranch.ready.catch(() => null), sleep(25000)]);
   let autopilot = null;
-  if (flags.autopilot) {
+  // (?driveassist=1: the drives alone steered, for a playtest that plays the rest itself (tools/storyrun/hw-slice.mjs):
+  // Hotel Week's driven rides at the wheel along the GPS, a long leg jumped after &driveassist=<s> of real driving (8))
+  const driveAssist = !flags.autopilot && Q.has('driveassist');
+  if (flags.autopilot || driveAssist) {
     const { startAutopilot } = await importRetry(() => import('./autopilot.js'));
     autopilot = startAutopilot(W, runner, {
-      missionSecs: +(Q.get('missionsecs') || 240), skipScenes: +(Q.get('skipscenes') || 0), realPace: Q.has('realpace'), fair: Q.has('fair'),
+      drivesOnly: driveAssist, jumpAfter: driveAssist ? (+Q.get('driveassist') > 1 ? +Q.get('driveassist') : 8) : 1.2,
+      missionSecs: +(Q.get('missionsecs') || (driveAssist ? 100000 : 240)), skipScenes: +(Q.get('skipscenes') || 0), realPace: Q.has('realpace'), fair: Q.has('fair'),
       onTimeout: (m, d, i) => { tell('mission-fail', { id: m.id, why: `The test drive timed out at step ${i + 1} (${d?.type}${d?.id ? ' ' + d.id : ''}).`, step: d?.id || null, kind: d?.type || null, timeout: true }); runner.M?.fail?.({ reason: `The test drive timed out at step ${i + 1} (${d?.type}).` }); },
       // (the autopilot could finish a step only as no player could: through a wall, from inside a building; reach.js)
       onUnreachable: (info) => runner.unreachable(info),
@@ -283,6 +316,8 @@ export async function install(W) {
     const { def: m, act } = order[k];
     // between missions: free roam, the next one's start marked with its giver's letter (not before the first, nor in a
     // test drive's fast flow)
+    // (Hotel Week: his own car back for free roam if a driven ride left it out of sight, hw-drive.js)
+    if (!first && W.hwFreeCar) await W.hwFreeCar();
     if (!first && !flags.flowFast) await between(m);
     first = false;
     if (replayAsk) { k = Math.max(0, order.findIndex((o) => o.def.id === replayAsk)); replayAsk = null; continue; }
@@ -292,7 +327,7 @@ export async function install(W) {
     resume = null;
     if (replayAsk) { k = Math.max(0, order.findIndex((o) => o.def.id === replayAsk)); replayAsk = null; first = true; continue; }
     if (r.how === 'pass') {
-      save.done[m.id] = true; if (save.resume?.id === m.id) save.resume = null; Object.assign(save.meters, r.state.meters); Object.assign(save.flags, r.state.flags); writeSave();
+      save.done[m.id] = true; if (save.resume?.id === m.id) save.resume = null; Object.assign(save.meters, r.state.meters); Object.assign(save.flags, r.state.flags); if (W.hwClock) save.campaign = { favors: [], nights: {}, ...(save.campaign || {}), v: 1, mission: m.id, T: W.hwClock.T }; writeSave();
       sfx.play('passed');
       // (the card's stats: the mission's own list, Mission 1's TIME, SUITS DOWN, HITS TAKEN; else the time and the meters)
       const P0 = m.pass || {};
@@ -351,10 +386,14 @@ export async function install(W) {
     tell('story-end', { id: def.id });
     // (the story's end, unmistakable: STORY COMPLETE over the world's title and its closing line, held, then its title
     // lockup, then free roam)
+    // (hwsr cinema s6: a world that ends on black (`endBlack`, Hotel Week's zero in Room 1412) keeps full black under its
+    // last cards and the credits: the set was let go behind the black, so the street must never show between them)
+    const endBlack = !!(def.endBlack || world.endBlack);
+    if (endBlack) await ui.fade(1, 0.3);
     await hud.passed({ head: 'STORY COMPLETE', title: def.title, line: def.tagline || 'Thanks for playing.' }, flags.autoCard ? 2.2 : 6);
     // (the title lockup over a fade, and under it the city back in daylight: a story that ends at night (Pickup Time's
     // PT-15) does not leave free roam in the dark)
-    await ui.fade(0.97, 0.6);
+    await ui.fade(endBlack ? 1 : 0.97, 0.6);
     try {
       try { W.app.selectTime('midday'); } catch {}
       try { const N = window.NYC; N?.Weather?.set('clear', { fade: 0 }); N?.Bascules?.down?.(); } catch {} // (dry; bridges)

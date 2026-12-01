@@ -45,11 +45,14 @@ export const RIG = {
   LEVELS: {
     play: { day: [0.55, 0.6, 0.5], golden: [0.5, 0.6, 0.6], night: [0.5, 0.55, 0.45] },
     close: { day: [1.1, 0.7, 0.9], golden: [1.0, 0.65, 1.0], night: [0.95, 0.6, 0.8] },
-    set: { day: [0.45, 0.5, 0], golden: [0.45, 0.5, 0], night: [0.45, 0.45, 0] },
+    // (round 3, black cloth and backlit faces (03, 04, 14): a set's people get the rig's rim too, a kicker from behind on
+    // the far side of the key, on the people only (never the room): the hair's and the shoulders' edge off a bright
+    // window or the night's skyline, a black tee's folds caught at its edge; warm by day, the city's cool glow at night)
+    set: { day: [0.45, 0.5, 1.4], golden: [0.45, 0.5, 1.6], night: [0.45, 0.45, 2.4] },
   },
   // the colours: the key a soft warm white (a lamp's amber at night), the fill the sky's, the rim the sun's or a cool moon
   COLORS: {
-    day: { key: '#FFF1E4', fill: '#E6EEFF', rim: '#FFF4E6' }, golden: { key: '#FFE2C4', fill: '#D8E2FF', rim: '#FFC98A' },
+    day: { key: '#FFF1E4', fill: '#E6EEFF', rim: '#FFE8CC' }, golden: { key: '#FFE2C4', fill: '#D8E2FF', rim: '#FFC98A' },
     night: { key: '#FFD9AE', fill: '#9FB2E6', rim: '#A9C0FF' },
   },
 };

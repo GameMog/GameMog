@@ -19,6 +19,8 @@ import { createSupercar, preloadEngine } from './supercar.js';
 import { createElectric, driveCue } from './electric.js';
 import { drive } from './drivemode.js';
 import { createUtility, utilityKinds } from './utility.js';
+// (Hotel Week: Det. Doug's coupe, car.voice 'v8coupe': its own V8 in place of the supercar's, the boost's sounds kept)
+import { createCoupeV8 } from './coupe.js';
 
 const XFADE = 0.4;
 // the car's level in the mix (sfx bus): 1.65 = +4.4 dB over the street (the owner, 3 Nov)
@@ -35,7 +37,7 @@ export function createPlayerCar(M, E, dest = M.bus.sfx, opt = {}) {
   const ramp = (p, v, k = 0.04) => p.setTargetAtTime(v, M.now(), k);
   // the engine for the car's class (voice): the supercar, or a van's, truck's, suv's or sedan's
   let voice = null;
-  const makeEngine = (bus) => (utilityKinds.includes(voice) ? createUtility(M, bus, voice) : createSupercar(M, bus, { voice: opt.voice }));
+  const makeEngine = (bus) => (voice === 'v8coupe' ? createCoupeV8(M, bus) : utilityKinds.includes(voice) ? createUtility(M, bus, voice) : createSupercar(M, bus, { voice: opt.voice }));
 
   function build() {
     const out = M.gain(0, dest), S = [];

@@ -17,6 +17,7 @@
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { fetchRetry } from '../net.js';
+import { lookAt as clockLook } from './clock.js';
 
 const PI = Math.PI;
 
@@ -214,8 +215,8 @@ export function painting(seed, pal = ['#1F3A5F', '#C9A66B', '#E8E2D4', '#8C3B2E'
 // water tanks on the roofs), 'near' (the building across the street: its facade, its windows and their sills, a fire
 // escape, the roofline against the sky). Transparent above their roofs; drawn once a session per seed and light.
 const LAYERS = new Map();
-export function cityLayer(kind, { night = false, golden = false, seed = 31, w = 2048, h = 1024, tone = null } = {}) {
-  const key = [kind, night, golden, seed, w, h, tone].join('|'); if (LAYERS.has(key)) return LAYERS.get(key);
+export function cityLayer(kind, { night = false, golden = false, seed = 31, w = 2048, h = 1024, tone = null, warm = 0 } = {}) {
+  const key = [kind, night, golden, seed, w, h, tone, warm].join('|'); if (LAYERS.has(key)) return LAYERS.get(key);
   const [c, x] = canvas(w, h), r = rng(seed * 7 + kind.length);
   const haze = night ? '#151A2C' : golden ? '#E7C9A4' : '#C9D9EA';
   if (kind === 'sky') {
@@ -244,7 +245,8 @@ export function cityLayer(kind, { night = false, golden = false, seed = 31, w = 
       if (!far && r() < 0.35) { const tx = x0 + wd * (0.2 + r() * 0.5); x.fillStyle = night ? '#07090F' : shade('#6B5442', 0.8 + r() * 0.3); x.fillRect(tx, top - 34, 22, 26); x.beginPath(); x.moveTo(tx - 2, top - 34); x.lineTo(tx + 11, top - 46); x.lineTo(tx + 24, top - 34); x.fill(); x.fillRect(tx + 2, top - 8, 2, 8); x.fillRect(tx + 18, top - 8, 2, 8); x.fillStyle = base; }
       if (r() < 0.12) { x.fillRect(x0 + wd / 2 - 1, top - 90, 2, 90); }
       // (light down one side, the shade on the other)
-      if (!night) { const sg = x.createLinearGradient(x0, 0, x0 + wd, 0); sg.addColorStop(0, 'rgba(255,250,235,0.16)'); sg.addColorStop(0.55, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(10,20,40,0.18)'); x.fillStyle = sg; x.fillRect(x0, top, wd, h - top); }
+      // (round 3, warm: a lower sun in the late afternoon, its side warm and stronger, the shade side deeper and cooler)
+      if (!night) { const sg = x.createLinearGradient(x0, 0, x0 + wd, 0); sg.addColorStop(0, warm ? `rgba(255,${Math.round(236 - 40 * warm)},${Math.round(200 - 70 * warm)},${(0.18 + 0.22 * warm).toFixed(2)})` : 'rgba(255,250,235,0.16)'); sg.addColorStop(0.55, 'rgba(255,255,255,0)'); sg.addColorStop(1, `rgba(10,20,40,${(0.18 + 0.16 * warm).toFixed(2)})`); x.fillStyle = sg; x.fillRect(x0, top, wd, h - top); }
       const cw = far ? 3 + r() * 2 : 6 + r() * 5, ch = far ? 4 + r() * 2 : 8 + r() * 4, gx = far ? 3 : 5, gy = far ? 4 : 6;
       for (let yy = top + 6; yy < h; yy += ch + gy) for (let xx = x0 + 4; xx < x0 + wd - cw - 2; xx += cw + gx) {
         if (night) { if (r() < (far ? 0.3 : 0.4)) { x.fillStyle = r() < 0.7 ? '#FFD58A' : '#CFE3FF'; x.globalAlpha = 0.45 + r() * 0.5; x.fillRect(xx, yy, cw, ch); x.globalAlpha = 1; } }
@@ -458,23 +460,72 @@ export function kit(scene, { night = false, golden = false } = {}) {
   K.ready = () => Promise.allSettled(K.pending);
   // (once it is all there: the set's own still pieces drawn as one mesh per material, the draw calls of a room a few
   // dozen instead of hundreds; the library's scans, the see-through and the ordered ones stay as they are)
-  K.bake = () => {
+  // (round 3, the phone's draws: { look: true } bins by what a material looks like, not which object it is (a kit call
+  // makes a new material each time: the Ellis block's four meters were four), indexed and not together, the shadow flag
+  // left out when { shadows: false }; { atlas: true } puts the still textured pieces' pictures (signs, shop glass, flyers:
+  // a canvas each, never repeated) on one atlas per look, so 27 textured pieces are a few draws. Only for a set that never
+  // changes a material after it is built (block-hw.js): a room's lamps that dim later keep their own)
+  K.bake = ({ look = false, atlas = false, shadows = true } = {}) => {
     group.updateMatrixWorld(true);
     const bins = new Map();
+    const lookKey = (m) => [m.type, m.color?.getHexString(), m.roughness, m.metalness, m.emissive?.getHexString(), m.emissiveIntensity, m.side, m.opacity, m.envMapIntensity ?? '', m.normalMap?.uuid || '', m.roughnessMap?.uuid || '', m.vertexColors].join('|');
+    // (atlas: an opaque standard piece whose picture, if it has one, is drawn once across its faces (no tiling, no normal
+    // map): its colour and its glow go on two shared canvases, a picture's place or a flat patch of its colour, and the
+    // pieces of one finish (gloss or matte, metal or not) are one draw)
+    const canAtlas = (m) => atlas && m.type === 'MeshStandardMaterial' && !m.userData?.tile && !m.normalMap && !m.roughnessMap && !m.alphaMap && !m.aoMap && m.side === THREE.FrontSide &&
+      (!m.map || (m.map.image && (m.map.image.width || 0) > 0 && m.map.repeat.x === 1 && m.map.repeat.y === 1 && !m.map.offset.x && !m.map.offset.y)) && (!m.emissiveMap || m.emissiveMap === m.map);
+    const finish = (m) => `atlas|${m.roughness < 0.3 ? 'gloss' : 'matte'}|${m.metalness > 0.4 ? 'metal' : 'dielectric'}`;
     group.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.keep || o.renderOrder || Array.isArray(o.material) || o.material.transparent) return;
       if (Object.keys(o.geometry.attributes).sort().join(',') !== 'normal,position,uv') return;
-      const k = o.material.uuid + (o.castShadow ? '|s' : '|n') + (o.geometry.index ? '|i' : '|f');
+      const m = o.material, at = canAtlas(m);
+      const mk = at ? finish(m) : look ? lookKey(m) + '|' + (m.map?.uuid || '') + '|' + (m.emissiveMap?.uuid || '') : m.uuid;
+      const k = mk + (shadows ? (o.castShadow ? '|s' : '|n') : '') + (look || at ? '' : o.geometry.index ? '|i' : '|f');
       if (!bins.has(k)) bins.set(k, []); bins.get(k).push(o);
     });
     let n = 0;
-    for (const list of bins.values()) {
+    for (const [key, list] of bins) {
       if (list.length < 2) continue;
-      const geos = list.map((o) => o.geometry.clone().applyMatrix4(o.matrixWorld));
+      let mat = list[0].material;
+      const flat = look || key.startsWith('atlas|');
+      const geos = list.map((o) => { let g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (flat && g.index) { const x = g.toNonIndexed(); g.dispose(); g = x; } return g; });
+      if (key.startsWith('atlas|')) {
+        const S = 2048, keyOf = (m) => (m.map ? 'm' + m.map.uuid : 'c' + m.color.getHexString()) + '|' + m.color.getHexString() + '|' + m.emissive.getHexString() + '|' + m.emissiveIntensity + '|' + !!m.emissiveMap;
+        const mats = new Map(); for (const o of list) mats.set(keyOf(o.material), o.material);
+        const size = (m, sc) => (m.map ? (() => { const im = m.map.image, k = Math.min(1, 512 / Math.max(im.width, im.height)) * sc; return [Math.max(4, Math.round(im.width * k)), Math.max(4, Math.round(im.height * k))]; })() : [8, 8]);
+        let place = null;
+        for (let sc = 1; sc > 0.2 && !place; sc *= 0.75) {
+          const P = new Map(); let x = 0, y = 0, row = 0, ok = true;
+          for (const [k, m] of [...mats].sort((a, b) => size(b[1], sc)[1] - size(a[1], sc)[1])) { const [w, h] = size(m, sc); if (x + w + 4 > S) { x = 0; y += row + 4; row = 0; } if (y + h + 4 > S) { ok = false; break; } P.set(k, [x + 2, y + 2, w, h]); x += w + 4; row = Math.max(row, h); }
+          if (ok) place = P;
+        }
+        if (!place) { for (const x of geos) x.dispose(); continue; }
+        // (the glow's scale: the brightest piece's at 1 on the canvas, the material's intensity that much)
+        let E = 0; for (const m of mats.values()) E = Math.max(E, m.emissiveIntensity * Math.max(m.emissive.r, m.emissive.g, m.emissive.b));
+        const [cv, cx] = canvas(S, S), [ev, ex] = canvas(S, S); ex.fillStyle = '#000'; ex.fillRect(0, 0, S, S);
+        for (const [k, m] of mats) {
+          const [px, py, w, h] = place.get(k), pad = (c, f) => { c.drawImage(c.canvas, px, py, w, 1, px, py - 2, w, 2); c.drawImage(c.canvas, px, py + h - 1, w, 1, px, py + h, w, 2); c.drawImage(c.canvas, px, py - 2, 1, h + 4, px - 2, py - 2, 2, h + 4); c.drawImage(c.canvas, px + w - 1, py - 2, 1, h + 4, px + w, py - 2, 2, h + 4); };
+          if (m.map) { cx.drawImage(m.map.image, px, py, w, h); if (m.color.getHex() !== 0xffffff) { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#' + m.color.getHexString(); cx.fillRect(px, py, w, h); cx.globalCompositeOperation = 'source-over'; } }
+          else { cx.fillStyle = '#' + m.color.getHexString(); cx.fillRect(px, py, w, h); }
+          pad(cx);
+          const e = E > 0 ? (m.emissiveIntensity * Math.max(m.emissive.r, m.emissive.g, m.emissive.b)) / E : 0;
+          if (e > 0.001) {
+            if (m.emissiveMap) ex.drawImage(m.emissiveMap.image, px, py, w, h); else { ex.fillStyle = '#FFFFFF'; ex.fillRect(px, py, w, h); }
+            const c = m.emissive.clone().multiplyScalar(m.emissiveIntensity / E); ex.globalCompositeOperation = 'multiply'; ex.fillStyle = '#' + new THREE.Color(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b)).getHexString(); ex.fillRect(px, py, w, h); ex.globalCompositeOperation = 'source-over';
+            pad(ex);
+          }
+        }
+        const at = tex(cv), et = tex(ev); for (const t of [at, et]) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; }
+        const rs = list.map((o) => o.material.roughness).sort((a, b) => a - b), ms = list.map((o) => o.material.metalness).sort((a, b) => a - b);
+        mat = new THREE.MeshStandardMaterial({ map: at, roughness: rs[rs.length >> 1], metalness: ms[ms.length >> 1], emissive: E > 0 ? '#FFFFFF' : '#000000', emissiveMap: E > 0 ? et : null, emissiveIntensity: E || 1 });
+        mat.name = 'baked-atlas';
+        list.forEach((o, i) => { const [px, py, w, h] = place.get(keyOf(o.material)), uv = geos[i].attributes.uv, has = !!o.material.map;
+          for (let j = 0; j < uv.count; j++) { const u = has ? uv.getX(j) : 0.5, v = has ? uv.getY(j) : 0.5; uv.setXY(j, (px + u * w) / S, 1 - (py + (1 - v) * h) / S); } uv.needsUpdate = true; });
+      }
       let g = null; try { g = mergeGeometries(geos, false); } catch {}
       for (const x of geos) if (x !== g) x.dispose();
       if (!g) continue;
-      const m = new THREE.Mesh(g, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true; group.add(m);
+      const m = new THREE.Mesh(g, mat); m.castShadow = list.some((o) => o.castShadow); m.receiveShadow = true; m.userData.shadow = list.some((o) => o.userData.shadow); group.add(m);
       for (const o of list) { o.removeFromParent(); o.geometry.dispose(); }
       n += list.length - 1;
     }
@@ -528,7 +579,12 @@ export function kit(scene, { night = false, golden = false } = {}) {
   K.clock = (x, y, z, ry = 0, parent = group) => {
     const G = K.grp(x, y, z, ry, parent); const [c, cx] = canvas(256, 256); cx.fillStyle = '#F6F3EC'; cx.beginPath(); cx.arc(128, 128, 126, 0, 2 * PI); cx.fill(); cx.strokeStyle = '#222'; cx.lineWidth = 6;
     for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; cx.beginPath(); cx.moveTo(128 + Math.sin(a) * 100, 128 - Math.cos(a) * 100); cx.lineTo(128 + Math.sin(a) * 118, 128 - Math.cos(a) * 118); cx.stroke(); }
-    cx.lineWidth = 8; cx.beginPath(); cx.moveTo(128, 128); cx.lineTo(128 + 52, 128 + 30); cx.moveTo(128, 128); cx.lineTo(128 - 18, 128 - 86); cx.stroke();
+    // (s2q1, places: its two hands at the set's clock (K.time 'HH:MM', sets.js), not a fixed ten to four: the Clift's clocks
+    // read the story's hour; a set with no clock keeps the old 3:50)
+    const hm = clockHours(K.time), hr = hm == null ? 3 + 50 / 60 : hm, mn = (hr * 60) % 60, aH = ((hr % 12) / 12) * 2 * PI, aM = (mn / 60) * 2 * PI;
+    cx.lineCap = 'round'; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(128, 128); cx.lineTo(128 + Math.sin(aH) * 58, 128 - Math.cos(aH) * 58); cx.stroke();
+    cx.lineWidth = 5; cx.beginPath(); cx.moveTo(128, 128); cx.lineTo(128 + Math.sin(aM) * 92, 128 - Math.cos(aM) * 92); cx.stroke();
+    cx.fillStyle = '#222'; cx.beginPath(); cx.arc(128, 128, 7, 0, 2 * PI); cx.fill();
     const f = K.cyl(0.17, 0.17, 0.04, M.black, 0, -0.17, 0, { parent: G, rx: PI / 2 }); f.position.set(0, 0, 0.02);
     const p = new THREE.Mesh(new THREE.CircleGeometry(0.155, 32), std({ map: tex(c), roughness: 0.4 })); p.position.z = 0.042; G.add(p); return G;
   };
@@ -561,7 +617,7 @@ export function kit(scene, { night = false, golden = false } = {}) {
         const W = w + 3.6 * D, H = W / 2, t = cityLayer(kind, { ...mood, seed: seed + D, tone: kind === 'near' ? o.tone : null });
         const col = night ? new THREE.Color(1, 1, 1) : new THREE.Color(k, k, k * 1.02);
         const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, color: col, transparent: kind !== 'sky', depthWrite: kind === 'sky', fog: false }));
-        p.position.set(0, cy + (opts.dy || 0) * H, -D); p.renderOrder = -10 + D * 0.001; G.add(p); return p;
+        p.position.set(0, cy + (opts.dy || 0) * H, -D); p.renderOrder = -10 - D * 0.001; G.add(p); return p;
       };
       layer('sky', out * 18, 1.7, { dy: o.high ? -0.05 : 0.18 });
       layer('far', out * 9, 1.3, { dy: o.high ? 0.0 : 0.12 });
@@ -569,7 +625,8 @@ export function kit(scene, { night = false, golden = false } = {}) {
       if (!o.high) layer('near', out, 1.0, { dy: 0.12 });
     }
     // the glass: clear, faintly catching the room
-    { const gm = std({ color: '#E4EEF6', roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.07, depthWrite: false }); gm.envMapIntensity = 1.6; const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), gm); p.position.set(0, y + h / 2, -0.03); G.add(p); }
+    // (round 2: roughness 0.03 caught each of a room's point lights as a hard white dot on the street beyond, the market's 08)
+    { const gm = std({ color: '#E4EEF6', roughness: 0.16, metalness: 0.1, transparent: true, opacity: 0.07, depthWrite: false }); gm.envMapIntensity = 1.6; const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), gm); p.position.set(0, y + h / 2, -0.03); G.add(p); }
     if (blinds > 0) { const n = Math.round((h * blinds) / 0.045), bm = std({ color: '#C9C0AA', roughness: 0.55, side: THREE.DoubleSide }); for (let i = 0; i < n; i++) { const s = K.box(w + 0.04, 0.003, 0.038, bm, 0, y + h - 0.05 - i * 0.045, 0.08, { parent: G }); s.rotation.x = 0.35; } K.box(w + 0.08, 0.05, 0.06, bm, 0, y + h + 0.01, 0.08, { parent: G }); for (const s of [-0.3, 0.3]) K.cyl(0.002, 0.002, h * blinds, bm, s * w, y + h - h * blinds, 0.1, { parent: G, shadow: false }); }
     if (curtains) {
       const cm = std({ color: curtains, roughness: 0.95, side: THREE.DoubleSide });
@@ -583,6 +640,8 @@ export function kit(scene, { night = false, golden = false } = {}) {
   // [{ wall: 'back' | 'front' | 'left' | 'right', x (along it), y, w, h }]), a skirting board, a crown moulding, a dado
   // rail or panelling; the soft dark of its corners (where the floor and the ceiling meet the walls)
   K.room = ({ w, d, h, floor, wall, wallBack = wall, ceiling = M.white, holes = [], skirting = M.offwhite, wainscot = null, panels = true, lightsAt = null, crown = undefined, ao = 0.38 }) => {
+    // (the room's inside, for a lens kept in it: sets.js clampLens)
+    K.box3 = { x: [-w / 2, w / 2], y: [0, h], z: [-d / 2, d / 2] };
     K.plane(w, d, floor, 0, 0, 0, { rx: -PI / 2, ox: -w / 2, oy: -d / 2 });
     K.plane(w, d, ceiling, 0, h, 0, { rx: PI / 2 });
     const walls = { back: [w, 0, -d / 2, 0], front: [w, 0, d / 2, PI], left: [d, -w / 2, 0, PI / 2], right: [d, w / 2, 0, -PI / 2] };
@@ -684,3 +743,182 @@ export function kit(scene, { night = false, golden = false } = {}) {
   return K;
 }
 
+
+/* ------------------------------------------------ the clock in a set (additions, Hotel Week) -- */
+// (Hotel Week, BRIEF 4b: every scene has a clock time, and the light through a set's windows follows it over the 24
+// hours and the week.) phaseOf(def) reads a set's def: time 'HH:MM' (24 h), day 1..7 (the master prompt's section 8: each
+// day its own light), weather 'clear' | 'fog' | 'overcast' | 'rain', light (sets.js's mood, when the story gives one).
+// It returns the phase (late: midnight to 4:30, the 2 a.m. look; dawn; fog: the morning's marine layer; day; golden;
+// dusk; night), the mood sets.js lights by (day | golden | night: give the set the same `light`, or leave `light` out and
+// the city's time picks it), and the palette: the window's sky, the city's tint, whether its windows are lit, a fog veil,
+// rain, and the sun, window, hemisphere and background colours a room returns for its light. A set with no time and no
+// light keeps the kit's own mood (K.night / K.golden): every older room is as it was.
+const PHASES = {
+  late: { mood: 'night', sky: ['#020309', '#080D1E', '#16162A'], tint: [0.62, 0.66, 0.86], lit: true, litShare: 0.55, sun: { color: '#5E74B8', k: 0.22 }, window: { color: '#5F72A8', k: 0.5 }, hemi: { sky: '#26304F', ground: '#120E0B', k: 0.32 }, bg: '#04060C' },
+  dawn: { mood: 'golden', sky: ['#33405F', '#A28BA3', '#EDBE9C'], tint: [0.6, 0.58, 0.68], lit: true, litShare: 0.75, sun: { color: '#FFB48E', k: 1.1 }, window: { color: '#C8B0C4', k: 0.42 }, hemi: { sky: '#8C8AA8', ground: '#3A3028', k: 0.6 }, bg: '#6E6A84' },
+  fog: { mood: 'day', sky: ['#A9B3BC', '#C3CACF', '#D6D9DA'], tint: [0.88, 0.9, 0.93], lit: false, veil: 0.62, veilColor: '#D3D8DB', sun: { color: '#E6EBF0', k: 1.0 }, window: { color: '#DCE3EA', k: 0.85 }, hemi: { sky: '#D8DEE4', ground: '#6E6A64', k: 0.9 }, bg: '#C9CFD4' },
+  day: { mood: 'day', sky: null, tint: [1, 1, 1.02], lit: false, sun: { color: '#FFEFD6', k: 3.0 }, window: { color: '#E4EEFF', k: 1 }, hemi: { sky: '#DCE8FF', ground: '#7A6A58', k: 0.85 }, bg: '#BFD6EE' },
+  golden: { mood: 'golden', sky: null, tint: [1.05, 0.96, 0.86], lit: false, sun: { color: '#FFC07A', k: 2.6 }, window: { color: '#FFD3A0', k: 1 }, hemi: { sky: '#FFE2BC', ground: '#7A5E48', k: 0.8 }, bg: '#E9C9A0' },
+  dusk: { mood: 'night', sky: ['#18204A', '#5E4878', '#E0845A'], tint: [0.82, 0.74, 0.9], lit: true, litShare: 0.85, sun: { color: '#FF9466', k: 0.9 }, window: { color: '#B096C8', k: 1.3 }, hemi: { sky: '#4A4478', ground: '#2A1C18', k: 0.55 }, bg: '#2A2440' },
+  night: { mood: 'night', sky: null, tint: [1, 1, 1], lit: true, sun: { color: '#9DB4FF', k: 0.5 }, window: { color: '#7F95D0', k: 1 }, hemi: { sky: '#3A4A78', ground: '#1A1410', k: 0.5 }, bg: '#070A14' },
+};
+// (the master prompt's section 8, a day's light when a scene gives no weather of its own: Day One warm daylight, Two
+// bright and kinetic, Three institutional marble then the lobby bar's low light, Four the Bay at dusk, Five an overcast
+// hangover then fog under the bridge, Six rain and fog, Seven hard daylight, a violent dusk, a calm clear night)
+export const DAY_LOOK = {
+  1: { weather: 'clear', warmth: 1.06 }, 2: { weather: 'clear', warmth: 1.0, contrast: 1.1 }, 3: { weather: 'clear', warmth: 0.98 },
+  4: { weather: 'clear', warmth: 1.04 }, 5: { weather: 'overcast', warmth: 0.9 }, 6: { weather: 'rain', warmth: 0.86 }, 7: { weather: 'clear', warmth: 1.0, contrast: 1.15 },
+};
+export function clockHours(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t ?? '')); return m ? ((+m[1] % 24) + +m[2] / 60) : null; }
+export function phaseOf(def = {}, K = null) {
+  const h = clockHours(def.time);
+  let phase;
+  // (the week is in June: the golden hour runs to about 18:45 and the dusk to 20:30, as the campaign clock has it
+  // (clock.js: golden at 18:00, twilight at 19:45); Mission 02's market at 18:00 is golden, not dusk)
+  // (round 3, the June sun: sunset 20:35, so the late afternoon is a blue sky over a warming sun (day to 17:30, golden
+  // light from there), the amber sky only 19:18-20:48, dusk to 21:18; the room's sun colour the street's own, clock.js)
+  if (h != null) phase = h < 4.5 ? 'late' : h < 6.5 ? 'dawn' : h < 10 ? 'fog' : h < 17.5 ? 'day' : h < 20.8 ? 'golden' : h < 21.3 ? 'dusk' : 'night';
+  else if (def.light) phase = def.light === 'night' ? 'night' : def.light === 'golden' ? 'golden' : 'day';
+  else phase = K ? (K.night ? 'night' : K.golden ? 'golden' : 'day') : 'day';
+  const look = DAY_LOOK[def.day] || {};
+  const weather = def.weather || look.weather || 'clear';
+  const P = { ...PHASES[phase], phase, hour: h, weather, day: def.day ?? null };
+  if (h != null && (phase === 'day' || phase === 'golden')) {
+    // (how far into the evening's warmth, 0 at 15:30 to 1 at 20:18; the window's sky amber only from 19:18; the sun's
+    // colour the clock's at that hour, so a room's window and its street agree)
+    const w = Math.max(0, Math.min(1, (h - 15.5) / 4.8)); P.warm = w * w * (3 - 2 * w); P.amber = phase === 'golden' && h >= 19.3;
+    const sc = clockLook(h).sunColor; P.sun = { ...P.sun, color: '#' + sc.toString(16).padStart(6, '0') };
+    // (the late light before the amber hour: a clear blue sky, its horizon a little warm; the room's window light warm)
+    if (phase === 'golden' && !P.amber) { P.tint = [1.02, 0.98, 0.93]; P.bg = '#C9D6E0'; P.sky = ['#4A82C4', '#98BADF', '#E6DCC8']; P.window = { color: '#FFE6C8', k: 1 }; }
+    if (phase === 'day' && P.warm > 0) P.tint = [1 + 0.04 * P.warm, 1 - 0.01 * P.warm, 1.02 - 0.06 * P.warm];
+  }
+  // (a morning without the marine layer when the day is clear and the story says so: weather 'clear' at fog time is a
+  // bright morning; the veil is the fog's)
+  if (phase === 'fog' && def.weather === 'clear') Object.assign(P, { veil: 0, tint: [0.98, 0.98, 1.0], sky: ['#7FA9D6', '#B9D0E6', '#E2EAF0'], sun: { color: '#FFF2DE', k: 2.4 } });
+  if (weather === 'fog') P.veil = Math.max(P.veil || 0, P.mood === 'night' ? 0.4 : 0.6), P.veilColor = P.mood === 'night' ? '#2A3040' : '#CDD3D7';
+  if (weather === 'overcast' || weather === 'rain') {
+    P.tint = P.tint.map((v, i) => v * (i === 2 ? 0.92 : 0.82)); P.sun = { ...P.sun, k: P.sun.k * 0.45, color: '#C8D0DA' };
+    if (P.mood !== 'night') P.sky = weather === 'rain' ? ['#5E6670', '#7E868E', '#9AA0A6'] : ['#8A939C', '#A8AFB5', '#C2C6C9'];
+    P.veil = Math.max(P.veil || 0, weather === 'rain' ? 0.32 : 0.2); P.veilColor = P.mood === 'night' ? '#1C2230' : '#A8AEB4';
+    P.window = { ...P.window, k: P.window.k * 0.7 };
+  }
+  P.rain = weather === 'rain';
+  if (look.warmth && look.warmth !== 1) P.tint = [P.tint[0] * look.warmth, P.tint[1], P.tint[2] / look.warmth];
+  if (def.light && def.light !== P.mood) P.mood = def.light;
+  return P;
+}
+// the sky through a window at a phase: its gradient, a low sun's glow at dawn and dusk, a few stars late; cached
+const PSKY = new Map();
+export function phaseSky(ph, { w = 1024, h = 512, seed = 3 } = {}) {
+  const key = [ph.phase, ph.weather, (ph.sky || []).join(','), w, h, seed].join('|'); if (PSKY.has(key)) return PSKY.get(key);
+  const [c, x] = canvas(w, h), r = rng(seed), [a, b, d] = ph.sky;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(0.55, b); g.addColorStop(1, d); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  if (ph.phase === 'dawn' || ph.phase === 'dusk') { const s = x.createRadialGradient(w * (ph.phase === 'dawn' ? 0.8 : 0.2), h * 0.92, 4, w * 0.5, h, w * 0.6); s.addColorStop(0, 'rgba(255,170,110,0.75)'); s.addColorStop(1, 'rgba(255,170,110,0)'); x.fillStyle = s; x.fillRect(0, 0, w, h); }
+  if (ph.phase === 'late' && ph.weather === 'clear') for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(220,228,255,${0.2 + r() * 0.6})`; x.fillRect(r() * w, r() * h * 0.55, 1.5, 1.5); }
+  if (ph.weather !== 'clear' || ph.phase === 'fog') for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(255,255,255,${0.05 + r() * 0.08})`; x.beginPath(); x.ellipse(r() * w, h * (0.1 + r() * 0.6), 80 + r() * 160, 16 + r() * 24, 0, 0, 2 * PI); x.fill(); }
+  const t = tex(c); t.userData.keep = true; PSKY.set(key, t); return t;
+}
+// San Francisco at night from a high floor downtown (Hotel Week's Room 1412, the cinematography pass): the towers lit
+// floor by floor, a pyramid's spire and the tallest tower's rounded crown glowing, red beacons on the tops, the Bay
+// Bridge's span across the water east (its towers, the cables strung with white lights, the deck's amber line and the
+// lights trailing on the water), and the fog's glow: the city's sodium light thrown up into the low fog over it. dusk:
+// the last light behind; late: the city mostly asleep, the fog lower and warmer. The middle third of the canvas is what a
+// window shows (timeWindow's layer is wide): everything that matters is there. Transparent above the skyline; cached
+const SKYLINE = new Map();
+export function nightSkyline({ phase = 'night', weather = 'clear', seed = 1412, w = 2048, h = 1024 } = {}) {
+  const key = [phase, weather, seed, w, h].join('|'); if (SKYLINE.has(key)) return SKYLINE.get(key);
+  const [c, x] = canvas(w, h), r = rng(seed * 13 + 5), late = phase === 'late', dusk = phase === 'dusk', foggy = weather !== 'clear';
+  const horizon = h * 0.6, water = h * 0.64;
+  // (the fog's glow over the city: warm low, the cloud deck's underside lit; stronger in fog and late)
+  // (the quality loop's 14: at 00:12 this glow read as a peach sunset behind the skyline. Now a night: navy over it, the
+  // city's sodium glow a thin warm band at the horizon only, the towers' windows the warm light)
+  { const g = x.createLinearGradient(0, h * 0.25, 0, horizon); const a = foggy ? 0.32 : late ? 0.16 : 0.13;
+    g.addColorStop(0, 'rgba(14,22,48,0)'); g.addColorStop(0.7, `rgba(40,46,80,${a * 0.6})`); g.addColorStop(1, `rgba(190,120,80,${a})`); x.fillStyle = g; x.fillRect(0, h * 0.25, w, horizon - h * 0.25);
+    for (let i = 0; i < 26; i++) { const px = w * (0.2 + r() * 0.6), py = h * (0.3 + r() * 0.16), rx = 90 + r() * 220, ry = 14 + r() * 26; const gg = x.createRadialGradient(px, py, 1, px, py, rx); gg.addColorStop(0, `rgba(110,100,130,${0.03 + r() * 0.04})`); gg.addColorStop(1, 'rgba(210,150,120,0)'); x.fillStyle = gg; x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, 2 * PI); x.fill(); } }
+  // (the water: dark, the city's light on it)
+  { const g = x.createLinearGradient(0, water, 0, h); g.addColorStop(0, '#0B1222'); g.addColorStop(1, '#05080F'); x.fillStyle = g; x.fillRect(w * 0.42, water, w * 0.58, h - water); }
+  const litWin = (x0, y0, wd, hh, share, warm = 0.72, cw = 3, ch = 4, gx = 2, gy = 3) => {
+    for (let yy = y0 + 4; yy < y0 + hh - 2; yy += ch + gy) for (let xx = x0 + 2; xx < x0 + wd - cw - 1; xx += cw + gx) if (r() < share) { x.fillStyle = r() < warm ? '#FFD796' : r() < 0.6 ? '#D8E6FF' : '#FFF4DC'; x.globalAlpha = 0.45 + r() * 0.55; x.fillRect(xx, yy, cw, ch); }
+    x.globalAlpha = 1;
+  };
+  const share = late ? 0.22 : dusk ? 0.6 : 0.42;
+  // (the Bay Bridge, east: from the city's edge across the middle to the right, its two towers, the cables in lights)
+  { const x0 = w * 0.47, x1 = w * 0.78, deck = water - 6, tw = [x0 + (x1 - x0) * 0.3, x0 + (x1 - x0) * 0.72], top = deck - 95;
+    x.fillStyle = '#05070C'; x.fillRect(x0, deck, x1 - x0, 6);
+    for (const tx of tw) { x.fillRect(tx - 5, top, 10, deck - top + 40); x.fillRect(tx - 12, top + 30, 24, 4); x.fillRect(tx - 12, top + 70, 24, 4); x.fillStyle = '#FF2A1A'; x.fillRect(tx - 2, top - 4, 4, 4); x.fillStyle = '#05070C'; }
+    // (the main cables, their lights: white bulbs along each, some brighter)
+    const cable = (ax, bx) => { const pts = []; for (let i = 0; i <= 80; i++) { const t = i / 80, px = ax + (bx - ax) * t, py = ax === x0 ? top + 4 + (deck - top - 8) * (1 - t) * (1 - t) : bx === x1 ? top + 4 + (deck - top - 8) * t * t : top + 4 + 80 * 4 * t * (1 - t); pts.push([px, py]); } return pts; };
+    const spans = [cable(x0, tw[0]), cable(tw[0], tw[1]), cable(tw[1], x1)];
+    x.strokeStyle = 'rgba(40,44,60,0.9)'; x.lineWidth = 2;
+    for (const sp of spans) { x.beginPath(); sp.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); for (const [px, py] of sp) { x.fillStyle = `rgba(240,244,255,${0.6 + r() * 0.4})`; x.fillRect(px - 1, py - 1, 2.4, 2.4); } }
+    // (the suspenders: faint lit verticals, the art lights on them)
+    for (let px = tw[0] + 6; px < tw[1] - 6; px += 9) { const t = (px - tw[0]) / (tw[1] - tw[0]), py = top + 4 + 80 * 4 * t * (1 - t); x.fillStyle = `rgba(220,230,255,${0.12 + r() * 0.3})`; x.fillRect(px, py, 1.2, deck - py); }
+    // (the deck's lamps, amber; the traffic's head and tail lights)
+    for (let px = x0; px < x1; px += 7) { x.fillStyle = 'rgba(255,190,110,0.95)'; x.fillRect(px, deck - 2, 2, 2); if (r() < 0.25) { x.fillStyle = r() < 0.5 ? 'rgba(255,60,40,0.9)' : 'rgba(255,250,235,0.9)'; x.fillRect(px + 3, deck + 1, 2, 1.5); } }
+    // (the lights trailing down on the water)
+    for (let px = x0; px < x1; px += 5) { if (r() > 0.55) continue; const len = 10 + r() * 40, g = x.createLinearGradient(0, deck + 8, 0, deck + 8 + len); g.addColorStop(0, `rgba(255,200,140,${0.18 + r() * 0.2})`); g.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = g; x.fillRect(px, deck + 8, 1.5, len); }
+  }
+  // (the far towers: a band of them along the horizon to the left of the water, lit floor by floor)
+  for (let x0 = w * 0.05; x0 < w * 0.56; x0 += 18 + r() * 30) { const wd = 16 + r() * 34, top = horizon - 30 - r() * 130; x.fillStyle = '#0A0D18'; x.fillRect(x0, top, wd, horizon - top + 40); litWin(x0, top, wd, horizon - top + 40, share); }
+  // (the tall ones downtown: the tallest with its rounded crown lit, a pyramid with its spire, others with setbacks)
+  const tower = (cx, wd, top, crown) => {
+    const g = x.createLinearGradient(cx - wd / 2, 0, cx + wd / 2, 0); g.addColorStop(0, '#0E1220'); g.addColorStop(0.5, '#141A2C'); g.addColorStop(1, '#090B14'); x.fillStyle = g;
+    if (crown === 'pyramid') { x.beginPath(); x.moveTo(cx - wd / 2, horizon + 40); x.lineTo(cx - wd * 0.12, top + 40); x.lineTo(cx, top - 10); x.lineTo(cx + wd * 0.12, top + 40); x.lineTo(cx + wd / 2, horizon + 40); x.closePath(); x.fill();
+      for (let yy = top + 50; yy < horizon + 30; yy += 7) { const k = (yy - top) / (horizon - top), half = wd * (0.12 + 0.38 * k); for (let xx = cx - half + 3; xx < cx + half - 3; xx += 5) if (r() < share * 0.9) { x.fillStyle = '#FFE2A8'; x.globalAlpha = 0.5 + r() * 0.5; x.fillRect(xx, yy, 2.5, 3.5); } } x.globalAlpha = 1;
+      x.fillStyle = '#F6F2E8'; x.fillRect(cx - 1, top - 40, 2, 32); x.fillStyle = '#FF3020'; x.fillRect(cx - 2, top - 44, 4, 4); return; }
+    x.beginPath(); if (crown === 'round') { x.moveTo(cx - wd / 2, horizon + 40); x.lineTo(cx - wd / 2, top + wd * 0.5); x.quadraticCurveTo(cx - wd / 2, top, cx, top); x.quadraticCurveTo(cx + wd / 2, top, cx + wd / 2, top + wd * 0.5); x.lineTo(cx + wd / 2, horizon + 40); } else { x.rect(cx - wd / 2, top, wd, horizon + 40 - top); } x.fill();
+    litWin(cx - wd / 2, top + (crown === 'round' ? wd * 0.6 : 6), wd, horizon + 40 - top, share * 1.1, 0.6, 3, 4, 2, 2);
+    if (crown === 'round') { const cg = x.createLinearGradient(0, top, 0, top + wd * 0.9); cg.addColorStop(0, 'rgba(255,255,255,0.0)'); cg.addColorStop(0.3, 'rgba(210,225,255,0.85)'); cg.addColorStop(1, 'rgba(160,190,255,0.25)'); x.fillStyle = cg; x.beginPath(); x.moveTo(cx - wd / 2 + 2, top + wd * 0.9); x.lineTo(cx - wd / 2 + 2, top + wd * 0.5); x.quadraticCurveTo(cx - wd / 2 + 2, top + 2, cx, top + 2); x.quadraticCurveTo(cx + wd / 2 - 2, top + 2, cx + wd / 2 - 2, top + wd * 0.5); x.lineTo(cx + wd / 2 - 2, top + wd * 0.9); x.fill(); }
+    x.fillStyle = '#FF3020'; x.fillRect(cx - 2, top - 6, 4, 4);
+  };
+  const shuffle = [[w * 0.405, 40, horizon - 270, 'round'], [w * 0.445, 42, horizon - 225, 'pyramid'], [w * 0.375, 36, horizon - 175, 'flat'], [w * 0.465, 30, horizon - 150, 'flat'], [w * 0.425, 28, horizon - 135, 'flat'], [w * 0.35, 30, horizon - 125, 'flat'], [w * 0.39, 26, horizon - 110, 'flat']];
+  for (const [cx, wd, top, crown] of shuffle.slice().reverse()) tower(cx, wd, top, crown);
+  // (the low city in front: roofs, signs and the streets' glow between them)
+  for (let x0 = 0; x0 < w; x0 += 10 + r() * 24) { const wd = 12 + r() * 30, top = horizon + 10 + r() * 60; x.fillStyle = '#07090F'; x.fillRect(x0, top, wd, h - top); litWin(x0, top, wd, h - top, share * 0.7, 0.8, 2, 3, 3, 3); }
+  { const g = x.createLinearGradient(0, horizon + 40, 0, h); g.addColorStop(0, 'rgba(255,170,90,0.0)'); g.addColorStop(1, 'rgba(255,160,80,0.22)'); x.fillStyle = g; x.fillRect(0, horizon + 40, w, h - horizon - 40); }
+  // (dusk: the last light low behind the far towers)
+  if (dusk) { const g = x.createLinearGradient(0, h * 0.3, 0, horizon); g.addColorStop(0, 'rgba(120,80,140,0)'); g.addColorStop(1, 'rgba(230,120,80,0.35)'); x.globalCompositeOperation = 'destination-over'; x.fillStyle = g; x.fillRect(0, h * 0.3, w, horizon - h * 0.3); x.globalCompositeOperation = 'source-over'; }
+  const t = tex(c); t.userData.keep = true; t.anisotropy = 4; SKYLINE.set(key, t); return t;
+}
+// rain on the glass: streaks and beads, see-through (a window on a rain day: Day Six)
+let RAINT = null;
+export function rainTexture() {
+  if (RAINT) return RAINT; const [c, x] = canvas(512, 512), r = rng(97);
+  x.clearRect(0, 0, 512, 512);
+  for (let i = 0; i < 220; i++) { const px = r() * 512, py = r() * 512, l = 8 + r() * 40; const g = x.createLinearGradient(px, py, px, py + l); g.addColorStop(0, 'rgba(220,230,240,0)'); g.addColorStop(1, `rgba(220,230,240,${0.25 + r() * 0.35})`); x.strokeStyle = g; x.lineWidth = 1 + r() * 1.5; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 3, py + l); x.stroke(); }
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(230,236,244,${0.2 + r() * 0.4})`; x.beginPath(); x.arc(r() * 512, r() * 512, 0.8 + r() * 2.2, 0, 2 * PI); x.fill(); }
+  RAINT = tex(c); RAINT.userData.keep = true; return RAINT;
+}
+// a window whose city follows the clock: K.window's frame, glass, blinds or curtains and its daylight (K.rects), with
+// the view behind it drawn for the phase (phaseOf): the phase's sky, the city's layers lit or not and tinted for the
+// hour and the weather, the fog's veil between them, rain on the glass. high: a view from a high floor (no building
+// across the street: the skyline). Returns the window's group.
+export function timeWindow(K, ph, { x = 0, z, y = 0.9, w = 1.6, h = 1.6, ry = 0, seed = 31, high = false, out = 3.5, tone = null, ...rest } = {}) {
+  const G = K.window({ x, z, y, w, h, ry, city: false, out, ...rest });
+  const V = K.grp(x, 0, z, ry), cy = y + h / 2, lit = ph.lit, golden = (ph.phase === 'golden' && ph.amber !== false) || ph.phase === 'dawn', warm = golden ? 0 : Math.round((ph.warm || 0) * 4) / 4;
+  const tint = (k) => new THREE.Color(ph.tint[0] * k, ph.tint[1] * k, ph.tint[2] * k);
+  const layer = (map, D, k, dy, opaque = false) => {
+    const W = w + 3.6 * D, H = W / 2;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map, color: tint(k), transparent: !opaque, depthWrite: opaque, fog: false }));
+    p.position.set(0, cy + dy * H, -D); p.renderOrder = -10 - D * 0.001; V.add(p); return p;
+  };
+  const skyMap = ph.sky ? phaseSky(ph, { seed }) : cityLayer('sky', { night: lit, golden, seed: seed + out * 18 });
+  // (by day the layers a little under K.window's: a window that is the shot's subject keeps its sky's colour)
+  layer(skyMap, out * 18, ph.sky ? 1.0 : (lit ? 1 : golden ? 1.2 : 1.45), high ? -0.05 : 0.18, true);
+  // (a high floor at night: the skyline with the bridge and the fog's glow (nightSkyline) in place of the far towers)
+  if (high && lit) layer(nightSkyline({ phase: ph.phase, weather: ph.weather, seed }), out * 9, ph.phase === 'late' ? 1.1 : 1.15, 0.1);
+  else layer(cityLayer('far', { night: lit, golden, warm, seed: seed + out * 9 }), out * 9, lit ? 1 : golden ? 1.0 : 1.15, high ? 0.0 : 0.12);
+  // (the fog's veil in front of the far towers; thinner again in front of the near ones)
+  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil, depthWrite: false, fog: false }); const W = w + 3.6 * out * 6; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 6); p.renderOrder = -10 - out * 6 * 0.001; V.add(p); }
+  if (!(high && lit)) layer(cityLayer('mid', { night: lit, golden, warm, seed: seed + out * 3.6 }), out * 3.6, lit ? 1 : golden ? 0.92 : 1.02, high ? -0.08 : 0.16);
+  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil * 0.45, depthWrite: false, fog: false }); const W = w + 3.6 * out * 2; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 2); p.renderOrder = -10 - out * 2 * 0.001; V.add(p); }
+  if (!high) layer(cityLayer('near', { night: lit, golden, seed: seed + out, tone }), out, 1.0, 0.12);
+  if (ph.rain) { const rm = new THREE.MeshBasicMaterial({ map: rainTexture(), transparent: true, depthWrite: false, opacity: 0.85, fog: false }); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), rm); p.position.set(0, cy, -0.04); V.add(p); }
+  return G;
+}
+// the light a room returns for the clock (sets.js reads it: its sky, the hemisphere, the sun's colour and strength and
+// the windows' daylight), over the room's own: lightFor(ph, { sun: { from, to, ext }, points, ... })
+export function lightFor(ph, L = {}) {
+  const sun = L.sun === false ? false : { ...(L.sun || {}), color: ph.sun.color, k: (L.sun && L.sun.kScale ? L.sun.kScale : 1) * ph.sun.k };
+  return { ...L, sun, sky: ph.hemi.sky, ground: ph.hemi.ground, hemi: ph.hemi.k * (L.hemiScale || 1), window: ph.window.color, windowK: ph.window.k * (L.windowK ?? 1) };
+}

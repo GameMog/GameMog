@@ -155,6 +155,10 @@ body.touch-enabled #wg-pause .keys { display: none; }
   body.touch-enabled #wg-pause .mi { margin: 0; font-size: 17px; letter-spacing: 1px; padding: 12px 10px 10px; }
   body.touch-enabled #wg-pause .rule { margin: 8px 0 12px; }
 }
+/* (a finger's controls: what, then the touch screen's way, nothing else; and the keyboard's footer never on a phone) */
+#wg-pause .ctl.tap .row { grid-template-columns: minmax(0, 1fr) auto; }
+#wg-pause .ctl.tap .row .tc { text-align: right; color: rgba(255,255,255,.8); }
+html.mc-phone #wg-pause .keys, body.wg-tapui #wg-pause .keys { display: none; }
 @media (max-width: 600px) {
   #wg-pause .ctl.tch .row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
   #wg-pause .ctl.tch .row .ky { display: none; }
@@ -308,6 +312,8 @@ export function createPause(ui) {
   }
   function setGfx(k) { const q = quality(); if (!q) return; try { q.set(k); } catch (e) { console.warn('[pause] graphics', e); } gfxPick = k; drawPanel(); }
   const touchUI = () => document.body.classList.contains('touch-enabled');
+  // (the words for a finger: a phone, or a finger the last thing used, and no game pad in hand (touch.js wg-tapui))
+  const tapOnly = () => !document.body.classList.contains('wg-pad') && (document.documentElement.classList.contains('mc-phone') || !!W.tapUI?.() || document.body.classList.contains('wg-tapui'));
   // the recover key's name, from the driving track (WAGMI.recoverCar.key: 'KeyX' or 'X'), for the controls
   const recoverKey = () => { const k = W.recoverCar?.key; return k ? String(k).replace(/^Key|^Digit/, '') : 'see the car controls'; };
   // Mission select: the story's missions (W.storyList(), mission/m3-save.js); a passed one can be played again (W.replay)
@@ -320,6 +326,9 @@ export function createPause(ui) {
     return `${head}<div class="t">Objective</div><div class="ob sh">${r.objective || '<span class="mu">No objective right now.</span>'}</div>
       ${lines ? `<div class="t g">Lately</div>${lines}` : ''}${r.help.length ? `<div class="t g">Help</div>${r.help.map((h) => `<div class="ln">${h}</div>`).join('')}` : ''}`;
   }
+  // (a help line's key caps for a finger: a cap that names its button ([F|TAKE PHONE]) reads as that name, any other goes;
+  // the words beside it say what to do)
+  function untouchCaps(el) { for (const k of el.querySelectorAll('kbd')) { const t = k.dataset.touchAs; if (t) k.replaceWith(document.createTextNode(t.toUpperCase())); else k.remove(); } }
   function checkpoints() {
     const M = W.missions.active();
     if (!M) return { M: null, list: [] };
@@ -332,11 +341,14 @@ export function createPause(ui) {
   function drawPanel() {
     const id = ITEMS[sel][0];
     panel.classList.toggle('focus', inPanel);
-    if (id === 'resume' || id === 'brief') panel.innerHTML = brief();
+    if (id === 'resume' || id === 'brief') { panel.innerHTML = brief(); if (tapOnly()) untouchCaps(panel); }
+    // (a phone (html.mc-phone) or a finger the last thing used (body.wg-tapui), no pad: the touch screen's controls only, no
+    // key and no controller button anywhere on the page; 1 Dec, round 3: the owner saw the keyboard's column on the Fold)
+    else if (id === 'controls' && tapOnly()) panel.innerHTML = `<div class="cols ctl tch tap">${controlsFor().map(([h, rows]) => [h, rows.filter(([, k, , t]) => t && (k !== 'recover' || W.recoverCar))]).filter(([, rows]) => rows.length).map(([h, rows]) => `<div><div class="row th"><span class="t">${esc(h)}</span><span>Touch</span></div>${rows.map(([a, , , t]) => `<div class="row"><span>${esc(a)}</span><span class="tc">${esc(t)}</span></div>`).join('')}</div>`).join('')}</div>`;
     else if (id === 'controls' && touchUI()) panel.innerHTML = `<div class="cols ctl tch">${controlsFor().map(([h, rows]) => `<div><div class="row th"><span class="t">${esc(h)}</span><span>Touch</span><span class="ky">Keys</span><span>Controller</span></div>${rows.filter(([, k]) => k !== 'recover' || W.recoverCar).map(([a, k, p, t]) => `<div class="row"><span>${esc(a)}</span><span class="tc">${esc(t || '—')}</span><span class="ky">${esc(k === 'recover' ? recoverKey() : k || '—')}</span><span class="pd">${padCol(p)}</span></div>`).join('')}</div>`).join('')}</div>`;
     else if (id === 'controls') panel.innerHTML = `<div class="cols ctl">${controlsFor().map(([h, rows]) => `<div><div class="row th"><span class="t">${esc(h)}</span><span>Keys</span><span>Controller</span></div>${rows.filter(([, k]) => k !== 'recover' || W.recoverCar).map(([a, k, p]) => `<div class="row"><span>${esc(a)}</span><span>${esc(k === 'recover' ? recoverKey() : k || '—')}</span><span class="pd">${padCol(p)}</span></div>`).join('')}</div>`).join('')}</div>`;
     else if (id === 'recover') panel.innerHTML = W.car?.kind === 'horse' ? `<div class="t">Back on the road</div><div class="ln">Ranger caught on rubble, a wall or a wreck? He's put back on the nearest street, facing along it.</div>` : `<div class="t">Reset car to road</div><div class="ln">Stuck on a wall, a kerb or a lamp post? Your car goes back on the nearest lane, upright and facing the way the traffic goes.</div>
-      <div class="mu" style="margin-top:10px;font-size:15px"><kbd>Enter</kbd> to reset${W.recoverCar?.key ? ` · in the car, any time: <kbd>${esc(recoverKey())}</kbd>` : ''}</div>`;
+      ${tapOnly() ? `<div style="height:10px"></div><button class="opt" data-recover="1">Reset car to road<small>In the car, any time: RESET CAR</small></button>` : `<div class="mu" style="margin-top:10px;font-size:15px"><kbd>Enter</kbd> to reset${W.recoverCar?.key ? ` · in the car, any time: <kbd>${esc(recoverKey())}</kbd>` : ''}</div>`}`;
     else if (id === 'restart') {
       const { M, list } = checkpoints();
       panel.innerHTML = M ? `<div class="t">${esc(Story.t(M.act || 'Mission'))}</div><div class="ms sh">${esc(Story.t(M.title))}</div>
@@ -344,7 +356,7 @@ export function createPause(ui) {
         : `<div class="t">Restart</div><div class="mu">No mission running: nothing to restart.</div>`;
     } else if (id === 'sound') {
       panel.innerHTML = `<div class="t">Sound</div>${W.audio?.bus ? VOLS.map(([k, label], i) => `<div class="sl${inPanel && i === sub ? ' sel' : ''}" data-v="${k}"><span>${label}</span><div class="bar"><i style="width:${Math.round(vol[k] * 100)}%"></i></div><span class="v">${Math.round(vol[k] * 100)}%</span></div>`).join('')
-        : radioRows().length ? '' : '<div class="mu">No sound in this session.</div>'}${radioHTML()}<div class="mu" style="margin-top:12px;font-size:15px">${inPanel ? '<kbd>←</kbd><kbd>→</kbd> change · <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> OK' : '<kbd>Enter</kbd> to change'}</div>`;
+        : radioRows().length ? '' : '<div class="mu">No sound in this session.</div>'}${radioHTML()}<div class="mu" style="margin-top:12px;font-size:15px">${tapOnly() ? 'Tap a bar to set it' : inPanel ? '<kbd>←</kbd><kbd>→</kbd> change · <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> OK' : '<kbd>Enter</kbd> to change'}</div>`;
     } else if (id === 'select') {
       panel.innerHTML = `<div class="t">Mission select</div>${story().map((m, i) => `<button class="opt${inPanel && i === sub ? ' sel' : ''}${m.passed ? '' : ' lock'}" data-ms="${i}">${esc(Story.t(m.title))}<small>${m.passed ? 'Replay' : 'Not passed yet'}</small></button>`).join('') || '<div class="mu">No missions yet.</div>'}
         <div class="mu" style="margin-top:8px;font-size:15px">A replay starts the mission from the top. Your story stays where it is.</div>`;
@@ -365,7 +377,7 @@ export function createPause(ui) {
         ${code ? `<div class="mu" style="margin-top:8px;font-size:14px">Machine report code: <b>${esc(code)}</b></div>` : ''}`;
     } else if (id === 'photo') {
       panel.innerHTML = `<div class="t">Photo mode</div><div class="ln">The game held where it is, the HUD gone, a free camera round you and your ride: orbit, zoom, height, a look (none, warm, noir, vivid), then save a PNG.</div>
-        <div class="mu" style="margin-top:10px;font-size:15px">${touchUI() ? 'Tap Photo mode to start · drag to orbit, pinch to zoom' : '<kbd>Enter</kbd> to start · in play, any time: <kbd>O</kbd>'}</div>`;
+        <div class="mu" style="margin-top:10px;font-size:15px">${touchUI() || tapOnly() ? 'Tap Photo mode to start · drag to orbit, pinch to zoom' : '<kbd>Enter</kbd> to start · in play, any time: <kbd>O</kbd>'}</div>`;
     } else if (id === 'credits') {
       panel.innerHTML = creditsHTML();
     } else if (id === 'title') {
@@ -528,6 +540,7 @@ export function createPause(ui) {
     if (t.dataset.gfxreset) return gfxDo('reset');
     if (t.dataset.gfxlight) { inPanel = true; sub = GFX().length + gfxExtra().indexOf('light'); return gfxDo('light'); }
     if (t.dataset.reload) return location.reload();
+    if (t.dataset.recover) return act('recover');
     if (t.dataset.radio || t.dataset.skip || t.dataset.score) { inPanel = true; const i = radioRows().indexOf(t.dataset.score ? 'score' : t.dataset.radio ? 'radio' : 'skip'); sub = nVol() + i; return radioAct(i); }
     if (t.dataset.yes) return toTitle();
     if (t.dataset.no) { inPanel = false; return draw(); }

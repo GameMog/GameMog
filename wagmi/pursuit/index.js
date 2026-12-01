@@ -151,7 +151,7 @@ export function install(W) {
   const proxy = { heading: 0, speed: 0, vx: 0, vz: 0, angularVel: 0, pitchVel: 0, rollVel: 0, heaveVel: 0, body: { hx: 1, z0: -2, z1: 2 }, lastCollisionSpark: null };
   const _pos = new THREE.Vector3();
   function makeCar(ch, i, at) {
-    const c = buildChaseCar(ch.kind, i, { plain: ch.plain });
+    const c = buildChaseCar(ch.kind, i, { plain: ch.plain, ...(ch.model ? { model: ch.model } : {}) });
     scene.add(c.group);
     const P = Object.assign(c, {
       isP: true, i, ch, x: at.x, z: at.z, h: at.h, y: cm.getGroundHeight(at.x, at.z, 'car'), speed: at.speed ?? 10, vx: 0, vz: 0, w: 0, steer: 0, acc: 0,
@@ -719,7 +719,7 @@ export function install(W) {
       kind, cars: [], state: 'on', seen: true, lastSeen: { x: 0, z: 0 }, esc: 0, hideT: 0, prog: 0, inCircle: true, hidT: 0, t: 0, lose, target,
       reinforce: opts.reinforce, want: 0, refill: 0, caughtT: 0, caughtSent: false, _heat: clamp(opts.heat ?? 2, 1, 5),
       crews: [], ramNext: 0, brute: false, escN: opts.escape ?? null, vmaxN: opts.vmax ?? null, open: world.id === 'pkg', icAt: opts.calm > 0 ? opts.calm : -99, ics: 0, ramAt: -99, calm: Math.max(0, opts.calm || 0),
-      cue: world.id === 'pkg' && opts.ahead === false && !from && !opts.behind ? CUE.at : null, cueN: 0, plain: !!opts.plain,
+      cue: world.id === 'pkg' && opts.ahead === false && !from && !opts.behind ? CUE.at : null, cueN: 0, plain: !!opts.plain, model: typeof opts.model === 'string' ? opts.model : null,
       on(ev, cb) { (listeners[ev] || (listeners[ev] = [])).push(cb); return ch; },
       off(ev, cb) { listeners[ev] = (listeners[ev] || []).filter((x) => x !== cb); return ch; },
       emit(ev, d) { for (const cb of listeners[ev] || []) { try { cb(d); } catch (e) { console.error('[pursuit]', ev, e); } } },

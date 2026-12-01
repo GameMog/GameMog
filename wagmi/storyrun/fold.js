@@ -26,6 +26,8 @@ body.wg-fold-style #wg .wg-caller { opacity: 0 !important; pointer-events: none;
   perspective: calc(var(--fw) * 9); opacity: 0; transform: translateY(46px); transition: opacity .3s, transform .45s cubic-bezier(.2,.8,.25,1); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; }
 #wg .wg-fold.on { opacity: 1; transform: none; }
 #wg .wg-fold.scene { right: auto; left: calc(50% - var(--fw)); top: 28px; z-index: 2; }
+/* (a phone: the device under the launch pill's slot in the top bar, phone-hud.js; there is room under it before the subtitle) */
+html.mc-phone #wg .wg-fold.scene { top: calc(max(4px, env(safe-area-inset-top)) + 42px); }
 body.touch-enabled #wg .wg-fold:not(.scene) { right: calc(var(--wg-r) + var(--wg-toolbar)); top: calc(var(--wg-t) + 4px); }
 /* (a phone held upright: the caller card's place under the toolbar, small enough to sit over the meters) */
 @media (orientation: portrait) {
@@ -65,7 +67,8 @@ body.touch-enabled #wg .wg-fold .btn kbd { display: none; }
 #wg .wg-fold.done .half, #wg .wg-fold.done .flap { visibility: hidden; }
 #wg .wg-fold .scr .bz { position: absolute; inset: 0; border-radius: inherit; z-index: 3; pointer-events: none; box-shadow: inset 0 0 0 calc(var(--fw) * .035) #1B1D22, inset 0 0 0 calc(var(--fw) * .035 + 1px) rgba(255,255,255,.08); }
 #wg .wg-fold .scr .lens { left: 75%; }
-#wg .wg-fold .scr .crease { position: absolute; left: 50%; top: calc(var(--fw) * .035); bottom: calc(var(--fw) * .035); width: 2px; margin-left: -1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.07), rgba(0,0,0,.18), rgba(255,255,255,0)); z-index: 4; pointer-events: none; }
+/* (30 Nov, round 1: the crease ran a line down the middle of every face and tile of a call on the open screen; left out) */
+#wg .wg-fold .scr .crease { display: none; position: absolute; left: 50%; top: calc(var(--fw) * .035); bottom: calc(var(--fw) * .035); width: 2px; margin-left: -1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.07), rgba(0,0,0,.18), rgba(255,255,255,0)); z-index: 4; pointer-events: none; }
 #wg .wg-fold .scr .bar { position: absolute; left: calc(var(--fw) * .09); right: calc(var(--fw) * .09); top: calc(var(--fw) * .1); height: calc(var(--fh) * .14); display: flex; align-items: center; gap: calc(var(--fw) * .06); z-index: 2; }
 #wg .wg-fold .scr .bar .av { width: calc(var(--fh) * .1); height: calc(var(--fh) * .1); font-size: calc(var(--fh) * .055); }
 #wg .wg-fold .scr .bar .who { min-width: 0; flex: 1; }
@@ -95,6 +98,27 @@ body.wg-vcall.wg-fold-style #wg .wg-vc .top, body.wg-vcall.wg-fold-style #wg .wg
 body.wg-vcall.wg-fold-style #wg .wg-vc .tile .nm { left: 5px; bottom: 5px; padding: 3px 7px 4px; font-size: 13px; }
 body.wg-vcall.wg-fold-style #wg .wg-vc .tile { border-radius: 8px; }
 body.wg-vcall.wg-fold-style #wg .wg-vc .toast { top: 14px; z-index: 6; }
+/* (1 Dec, round 2: the camera's lens a small hole in the top bezel, not over the call's header corner) */
+#wg .wg-fold .scr .lens { top: calc(var(--fw) * .0175 - var(--fw) * .0125); width: calc(var(--fw) * .025); height: calc(var(--fw) * .025); margin-left: calc(var(--fw) * -.0125); left: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+/* (the call's title in full: two lines if it needs them, never cut) */
+#wg .wg-fold.scene .scr .sn { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.05; }
+/* (a phone held upright, a video call: the phone as tall as the screen allows under the launch pill, over the subtitle; its
+   picture a column of full-width tiles (vcall.js layout fill), the header and the controls kept small) */
+html.mc-phone #wg .wg-fold.scene.tall .scr .bar { top: calc(var(--fw) * .07); height: calc(var(--fh) * .085); }
+html.mc-phone #wg .wg-fold.scene.tall .scr .bar .av { width: 34px; height: 34px; font-size: 19px; }
+html.mc-phone #wg .wg-fold.scene.tall .scr .sn { font-size: 19px; } html.mc-phone #wg .wg-fold.scene.tall .scr .ss { font-size: 13px; }
+html.mc-phone #wg .wg-fold.scene.tall .scr .vid { top: calc(var(--fh) * .125); bottom: calc(var(--fh) * .115); left: calc(var(--fw) * .06); right: calc(var(--fw) * .06); }
+html.mc-phone #wg .wg-fold.scene.tall .scr .ctl { bottom: calc(var(--fh) * .025); } html.mc-phone #wg .wg-fold.scene.tall .scr .ctl .btn { width: 44px; height: 44px; }
+/* (a phone in a cutscene, a call open (Dana's, in Room 1412): not the open phone over the picture, where it sat on Jake's
+   hair, but a pill in the top bar beside the launch pill: her initial, her name, the call's time) */
+#wg .wg-fold .pl { display: none; }
+html.mc-phone body.wg-cine #wg .wg-fold.pill { right: auto; left: max(8px, env(safe-area-inset-left)); top: max(3px, calc((var(--bar) - 30px) / 2)); width: auto; height: auto; transform: none; perspective: none; }
+html.mc-phone body.wg-cine #wg .wg-fold.pill .dev { display: none; }
+html.mc-phone body.wg-cine #wg .wg-fold.pill .pl { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 4px; border-radius: 15px; background: rgba(8,10,14,.92); box-shadow: 0 0 0 1px rgba(255,255,255,.14); max-width: 100px; }
+#wg .wg-fold .pl .av { width: 22px; height: 22px; font-size: 13px; }
+#wg .wg-fold .pl .pn { font: 800 13px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#wg .wg-fold .pl .pt { font: 600 11px/1 system-ui, sans-serif; color: ${GREEN}; font-variant-numeric: tabular-nums; }
+#wg .wg-fold .pl .pw { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 `;
 let styled = false;
 
@@ -110,7 +134,8 @@ export function createFold(W, { heads = {} } = {}) {
     <div class="scr"><i class="bz"></i><i class="lens"></i><i class="crease"></i>
       <div class="bar"><div class="av"></div><div class="who"><div class="sn"></div><div class="ss"></div></div></div>
       <div class="vid"><div class="pv"><div class="av"></div></div><div class="wt"></div></div>
-      <div class="ctl"><b class="btn ic">${I.mic}</b><b class="btn ic">${I.cam}</b><b class="btn end">${END}</b></div></div></div>`;
+      <div class="ctl"><b class="btn ic">${I.mic}</b><b class="btn ic">${I.cam}</b><b class="btn end">${END}</b></div></div></div>
+    <div class="pl"><div class="av"></div><div class="pw"><span class="pn"></span><span class="pt">00:00</span></div></div>`;
   (document.getElementById('wg') || document.body).appendChild(root);
   const $ = (s) => root.querySelector(s), dev = $('.dev'), vid = $('.vid');
   // (the cover's answer and decline: the keys the call listens for, as if pressed)
@@ -129,6 +154,11 @@ export function createFold(W, { heads = {} } = {}) {
   const size = () => {
     const touch = document.body.classList.contains('touch-enabled'), iw = innerWidth, ih = innerHeight;
     let w;
+    // (a phone held upright, a video call: as wide as the screen and as tall as it has room for, under the launch pill and
+    // over the subtitle (1 Dec, round 2: faces three times the size); its own height, not 2.4 x its half width)
+    const tall = !!scene && document.documentElement.classList.contains('mc-phone') && ih > iw;
+    root.classList.toggle('tall', tall);
+    if (tall) { w = Math.round(Math.min((iw - 20) / 2, 210)); const fh = Math.round(Math.max(w * 2.4, Math.min(ih - 46 - 168, w * 4))); if (root.style.getPropertyValue('--fw') !== w + 'px' || root.style.getPropertyValue('--fh') !== fh + 'px') { root.style.setProperty('--fw', w + 'px'); root.style.setProperty('--fh', fh + 'px'); } return; }
     if (scene || big) { const h = Math.max(220, ih - 28 - (touch ? 150 : 190)); w = Math.min(h / 2.4, (iw - 32) / 2, 300); }
     // (a live video call (vcall.js playLive) in the corner: bigger than a phone call's, its picture a face you can read
     // at the wheel, still out of the road's way)
@@ -146,7 +176,9 @@ export function createFold(W, { heads = {} } = {}) {
     const r = state === 'ring' ? Math.sin(t * 1.1 + sway0) * 1.2 : 0;
     dev.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg)`;
     if (state === 'open' && !root.classList.contains('done') && t - openT > 0.6) root.classList.add('done');
-    if (state === 'open' || state === 'hold') { const tm = root.querySelector('.ss b'); if (tm) tm.textContent = mmss(Math.max(0, t - t0)); }
+    if (state === 'open' || state === 'hold') { const tm = root.querySelector('.ss b'); if (tm) tm.textContent = mmss(Math.max(0, t - t0)); $('.pt').textContent = mmss(Math.max(0, t - t0)); }
+    // (a phone, a call open in a cutscene: the pill in the top bar in place of the open phone)
+    { const pm = !scene && (state === 'open' || state === 'hold') && document.documentElement.classList.contains('mc-phone') && document.body.classList.contains('wg-cine'); if (pm !== root.classList.contains('pill')) root.classList.toggle('pill', pm); }
     $('.ct').textContent = clock();
     if (closing && t > closing) { closing = 0; cancelAnimationFrame(raf); raf = 0; }
   };
@@ -166,7 +198,7 @@ export function createFold(W, { heads = {} } = {}) {
     root.classList.remove('ring');
     if (fresh || who !== nm) t0 = now();
     if (who !== nm) root.classList.remove('live');
-    face($('.bar .av'), name || nm, color); face($('.pv .av'), name || nm, color); $('.sn').textContent = nm;
+    face($('.bar .av'), name || nm, color); face($('.pv .av'), name || nm, color); face($('.pl .av'), name || nm, color); $('.sn').textContent = nm; $('.pn').textContent = nm;
     const hold = /^on hold/i.test(s); root.classList.toggle('hold', hold); status(hold ? 'On hold' : s);
     $('.wt').classList.remove('on');
     if (fresh) { openT = now(); requestAnimationFrame(() => root.classList.add('open')); }
@@ -175,7 +207,7 @@ export function createFold(W, { heads = {} } = {}) {
   function close() {
     if (state === 'off') return;
     state = 'off'; who = null;
-    root.classList.remove('done', 'live', 'ring', 'hold', 'open');
+    root.classList.remove('done', 'live', 'ring', 'hold', 'open', 'pill');
     // (folded on its hinge, then slid away)
     setTimeout(() => { if (state === 'off') root.classList.remove('on'); }, 560);
     closing = now() + 1.2;

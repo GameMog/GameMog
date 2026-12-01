@@ -17,6 +17,7 @@ const CHUNK = 64;
 const TILE = 512;
 const LOD_STEPS = [2, 4, 8, 16]; // metres between vertices
 const LOD_DIST = [150, 400, 900]; // switch to the next level beyond these distances (m)
+const LOD_DIST_PHONE = [90, 250, 600];
 const HYSTERESIS = 0.1; // a chunk moves back to the finer level only 10% inside its threshold
 const UPDATE_SECONDS = 0.25;
 const UPDATE_MOVE = 20;
@@ -202,6 +203,9 @@ function buildTerrainMesh(scene) {
   }
 
   // Level of each chunk from the camera's distance to it (with hysteresis)
+  // (Hotel Week round 2, the phone: each level ~0.6x as far, LOD_DIST_PHONE: on the Fold ~250 k triangles of ground a
+  // frame on foot, its 2 m and 4 m levels out to 400 m, sub-pixel on a phone's screen past ~250 m)
+  const dist = window.NYC.quality?.phone ? LOD_DIST_PHONE : LOD_DIST;
   function chooseLevels(px, py, pz) {
     for (const c of chunks) {
       if (!c.land) continue;
@@ -211,9 +215,9 @@ function buildTerrainMesh(scene) {
       const dy = Math.max(c.lo - py, 0, py - c.hi);
       const d = Math.hypot(dx, dy, dz);
       let lod = 0;
-      while (lod < LOD_DIST.length && d > LOD_DIST[lod]) lod++;
+      while (lod < dist.length && d > dist[lod]) lod++;
       // stay finer while within the hysteresis band of the threshold just crossed outwards
-      if (lod > c.lod && d < LOD_DIST[lod - 1] * (1 + HYSTERESIS)) lod = c.lod;
+      if (lod > c.lod && d < dist[lod - 1] * (1 + HYSTERESIS)) lod = c.lod;
       c.lod = lod;
     }
   }

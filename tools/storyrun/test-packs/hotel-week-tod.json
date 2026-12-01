@@ -1,0 +1,17 @@
+{
+  "storykit": 1,
+  "id": "hotel-week-tod",
+  "title": "Hotel Week (time of day)",
+  "kicker": "SAN FRANCISCO",
+  "tagline": "A still world for the clock: one long wait outside 495 Geary while the day turns (tools/storyrun/hw-timelapse.mjs).",
+  "city": "sf",
+  "clock": { "unlock": "D7 24:00", "start": "160:00:00", "rate": 0 },
+  "cast": { "Jake": { "color": "#FFFFFF", "role": "Hotel Guy (stand-in body)", "model": "mogcity/dan" } },
+  "hero": "Jake",
+  "places": { "hotel": { "at": [-806, 193, 270], "name": "495 Geary" } },
+  "acts": [{ "id": "act1", "name": "CLOCK", "order": ["TOD-1"], "end": { "title": "END", "heading": "Clock", "next": { "text": "-" } } }],
+  "missions": [
+    { "id": "TOD-1", "title": "A Day on Geary", "start": { "@": "hotel", "mode": "walk" }, "clock": { "rate": 0 },
+      "steps": [{ "type": "countdown", "at": "160:00:00", "glance": 2 }, { "type": "wait", "secs": 3600 }] }
+  ]
+}

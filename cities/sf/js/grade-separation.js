@@ -720,8 +720,18 @@ function buildGradeSeparation(scene, network) {
     concrete: new THREE.MeshStandardNodeMaterial({ color: 0x9a958b, roughness: 0.86, metalness: 0.0 }),
     light: new THREE.MeshBasicNodeMaterial({ color: 0xfff1d6 })
   };
+  // (Hotel Week round 2, the phone: each material's quads in 400 m cells the view frustum culls; one mesh each spans the
+  // city's freeways, so its ~170 k triangles were drawn wherever he looked. A computer keeps one mesh: its sun cascades
+  // would draw every cell again)
+  const cellOf = window.NYC.quality?.phone ? (q) => Math.floor(q[0] / 400) + ',' + Math.floor(q[2] / 400) : () => '';
+  const parts = [];
   for (const [key, tris] of Object.entries(geo)) {
     if (key === 'paint' || !tris.length) continue;
+    const byCell = new Map();
+    for (const q of tris) { const c = cellOf(q); let l = byCell.get(c); if (!l) byCell.set(c, (l = [])); l.push(q); }
+    for (const list of byCell.values()) parts.push([key, list]);
+  }
+  for (const [key, tris] of parts) {
     const pos = new Float32Array(tris.flat());
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));

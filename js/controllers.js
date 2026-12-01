@@ -60,7 +60,10 @@ function driveSpeed(speed, throttle, boost, dt, d) {
   const top = boost ? d.boostSpeed : d.speed, limit = throttle < 0 ? top * d.reverse : top;
   // (jh-drive round 2: a boost from below the car's own top pushes with boostLaunch, if it has one, a shove on its
   // weight; over its top, the boost's own pull as before)
-  const pull = Math.abs(throttle) * (boost ? (d.boostLaunch && magnitude < d.speed ? d.boostLaunch : d.boostAccel) : d.accel) * dt;
+  // (Hotel Week: a car with a torque curve, d.torque { k, v }: its pull k more at a standstill, easing to its plain pull
+  // by v m/s, a big engine's shove off the line; none: as before)
+  const shove = d.torque ? 1 + d.torque.k * Math.max(0, 1 - magnitude / d.torque.v) : 1;
+  const pull = Math.abs(throttle) * (boost ? (d.boostLaunch && magnitude < d.speed ? d.boostLaunch : d.boostAccel) : d.accel) * shove * dt;
   return Math.sign(throttle) * Math.min(Math.max(limit, coasting), magnitude + pull);
 }
 const _drive = {};
@@ -1243,12 +1246,18 @@ class ThirdPersonControllerManager {
 
     // Modulate clustered vehicle & bike lights by time of day (off during Midday & Golden Hour; fade in at Dusk & Night)
     const glow = cityUniforms && cityUniforms.uInteriorGlow ? cityUniforms.uInteriorGlow.value : 0.48;
-    const beamScale = Math.min(1.28, Math.max(0.0, (glow - 0.60) * 1.45));
+    const beamScale = Math.min(1.28, Math.max(0.0, (glow - 0.60) * 1.45)) * (Number.isFinite(window.NYC && window.NYC.beamGate) ? window.NYC.beamGate : 1); // (a story clock's sun up: wagmi/storyrun/clock.js lampsAt)
     const car = this.entities.car;
     if (car.headLights) {
+      // (the car's engine off, parked with no one at the wheel (the hero on foot), its low beams off: fade out over half a
+      // second, back on as he gets in. Hotel Week's Night Two, s2r0-16: Jake's hatch parked on Geary with its beams lighting
+      // a white wall of drizzle beside him. car.engineOn = true keeps a parked car's lamps lit)
+      const want = this.activeMode === 'car' || car.engineOn === true ? 1 : 0;
+      car.beamK = car.beamK == null ? want : car.beamK + (want - car.beamK) * Math.min(1, dt * 4);
+      if (Math.abs(car.beamK - want) < 0.01) car.beamK = want;
       for (const spot of car.headLights) {
         // Accelerating does not change the headlamp output or range.
-        spot.intensity = HEADLIGHTS.intensity * beamScale;
+        spot.intensity = HEADLIGHTS.intensity * beamScale * car.beamK;
       }
     }
     const bike = this.entities.cyclist;
@@ -1376,7 +1385,7 @@ class ThirdPersonControllerManager {
     const brake = c.brake ?? 9.0;
     const drive = Object.assign(_drive, {
       speed: (c.topSpeed ?? 23.5) * lk, boostSpeed: (c.boostSpeed ?? 36.0) * lk, reverse: 0.45, accel: c.accel ?? 14.0, boostAccel: c.boostAccel ?? 21.0, boostLaunch: c.boostLaunch || 0,
-      rolling: c.rolling ?? 0.18, drag: c.drag ?? 0.0012, coast: c.coast ?? 0.6, brake, boostBrake: c.boostBrake ?? brake
+      rolling: c.rolling ?? 0.18, drag: c.drag ?? 0.0012, coast: c.coast ?? 0.6, brake, boostBrake: c.boostBrake ?? brake, torque: c.torque || null
     });
 
     let throttle = 0;
@@ -1455,7 +1464,8 @@ class ThirdPersonControllerManager {
     // 3-DOF Spring-Damper Chassis Suspension (Pitch, Roll & Vertical Heave)
     // (Mog City, after Slop New York f3132b6: nose up as it pulls, down as it slows, level at a steady cruise; full at
     // its accel)
-    const targetPitch = -Math.max(-1, Math.min(1, acceleration / drive.accel)) * 0.026;
+    // (Hotel Week: soft springs squat and dive further, c.springs.squat x; none: 1)
+    const targetPitch = -Math.max(-1, Math.min(1, acceleration / drive.accel)) * 0.026 * ((c.handling && c.springs && c.springs.squat) || 1);
     // (a handled car rolls with its tyres' sideways pull: 0.048 rad at 30 m/s², as the old way at its top speed)
     // (jh-drive round 2: a car with springs of its own, c.springs { roll, k, damp } from its sheet's class and weight
     // (wagmi/storyrun/ride.js weigh; Dan's in wagmi/game.js): its roll at its tyres' grip, how stiff, how damped)

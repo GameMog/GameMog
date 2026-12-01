@@ -194,8 +194,14 @@ function createWeather(scene, lightingSystem, renderer) {
     const P = U.lampP.element(i), D = U.lampD.element(i), C = U.lampC.element(i);
     const v = pR.sub(P.xyz), d2 = dot(v, v), ld = v.div(sqrt(max(d2, 1e-4)));
     const range = C.w.mul(C.w);
-    const att = P.w.div(d2.add(1.0)).mul(smoothstep(range, range.mul(0.35), d2));
-    const cone = select(D.w.lessThan(-1.0), float(1.0), smoothstep(D.w, D.w.add(0.12), dot(ld, D.xyz)));
+    // (hws2q1: a lamp's light in the air is soft: a radial falloff across its cone (no hard edge where the cone's cosine
+    // is crossed), the distance falloff out to its range, and the drop's share rolled off before it saturates: a
+    // headlight's 700 cd lit every drop in front of the bonnet to the same white, an opaque slab with straight sides on a
+    // phone (s2r0-16))
+    const att0 = P.w.div(d2.add(1.0)).mul(smoothstep(range, range.mul(0.2), d2));
+    const att = att0.div(att0.mul(0.12).add(1.0));
+    const ca = dot(ld, D.xyz), cw = max(float(1.0).sub(D.w), 0.02);
+    const cone = select(D.w.lessThan(-1.0), float(1.0), pow(clamp(ca.sub(D.w).div(cw), 0.0, 1.0), 1.5));
     const phase = pow(max(dot(ld, toCam), 0.0), 5.0).mul(2.2).add(0.3);
     lit = lit.add(C.xyz.mul(att.mul(cone).mul(phase)));
   }

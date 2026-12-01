@@ -449,7 +449,10 @@ function buildSFStreetDetails(scene, network, buildingColliders = []) {
   // (a Hometown town: its tree levels by the graphics tier, and (r14) no shadow from a level beyond the cascades' reach, no
   // far tree well outside the view; trees.js)
   const town = document.documentElement.dataset.city === 'pkg';
-  const treeField = sites.length && window.NYC.createTreeField ? window.NYC.createTreeField(scene, sites, { tierLod: town, shadowReach: town, viewCull: town }) : null;
+  // (Hotel Week round 2: a phone's too, as a town's, with its street trees hidden beyond PHONE_PROFILE.treeFar m: on the
+  // Fold ~1.5 M triangles of street trees a frame, most of them whole-crown cards far down the hills)
+  const phone = !!window.NYC.quality?.phone, lean = town || phone;
+  const treeField = sites.length && window.NYC.createTreeField ? window.NYC.createTreeField(scene, sites, { tierLod: lean, shadowReach: town, viewCull: lean, far: phone ? window.NYC.PHONE_PROFILE?.treeFar : null }) : null;
   if (treeField) group.add(treeField.group);
 
   // Meshes: one instanced mesh per part
@@ -475,7 +478,9 @@ function buildSFStreetDetails(scene, network, buildingColliders = []) {
     new THREE.CircleGeometry(0.38, 8).rotateZ(Math.PI / 8).translate(0, 0, 0.02),
     new THREE.CircleGeometry(0.38, 8).rotateZ(Math.PI / 8).rotateY(Math.PI).translate(0, 0, -0.02)
   ]);
-  const lampHeadGeo = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.3, 0.16, 0.65);
+  // (the cobra head closed underneath by its lens: the open dome alone showed only its rim from the pavement, a white
+  // crescent that read as floating off the arm (Hotel Week q1, beat 11))
+  const lampHeadGeo = mergeGeometries([new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.CircleGeometry(1, 12).rotateX(Math.PI / 2)]).scale(0.3, 0.16, 0.65);
   const hydrantGeo = mergeGeometries([
     new THREE.CylinderGeometry(0.14, 0.17, 0.62, 10),
     new THREE.SphereGeometry(0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.31, 0),

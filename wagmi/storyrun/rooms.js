@@ -12,6 +12,7 @@ import * as THREE from 'three/webgpu';
 import { SURF, lettering, drawing, photo, painting } from './setkit.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { stage } from './stage-room.js';
+import { HW_ROOMS } from './rooms-hw.js';
 
 const PI = Math.PI;
 
@@ -233,6 +234,8 @@ function pizzeria(K, def) {
   for (const x of [-2.0, -0.4, 1.2]) K.pendant(x, -1.6, 2.05, h, { shadeC: '#B23A20', r: 0.18 });
   // tables and chairs by the window; a fridge of drinks; framed photographs of the family's first store
   for (const [x, z] of [[-2.3, 1.6], [0, 1.9], [2.3, 1.6]]) { K.cyl(0.36, 0.36, 0.03, M.white, x, 0.74, z, { seg: 28 }); K.cyl(0.04, 0.04, 0.74, M.chrome, x, 0, z); K.cyl(0.25, 0.25, 0.02, M.chrome, x, 0, z); K.blob(x, z, 1.4, 1.0, 0.35); for (const s of [-1, 1]) K.chair(x + s * 0.55, z, -s * PI / 2, M.chrome, K.std({ color: '#A83232', roughness: 0.6 }));
+    // (a third chair at the middle table, its back to the counter: Hotel Week's lunch for three, hws2q1)
+    if (x === 0) K.chair(x, z - 0.55, 0, M.chrome, K.std({ color: '#A83232', roughness: 0.6 }));
     K.cyl(0.035, 0.035, 0.12, K.std({ color: '#E8E2D4', roughness: 0.3, metalness: 0.5 }), x + 0.1, 0.77, z - 0.1); K.cyl(0.025, 0.025, 0.1, K.std({ color: '#C62828', roughness: 0.3 }), x - 0.1, 0.77, z + 0.05); }
   K.box(0.8, 2.0, 0.7, K.std({ color: '#D7DADF', roughness: 0.3, metalness: 0.5 }), w / 2 - 0.5, 0, -0.6); K.box(0.6, 1.5, 0.02, K.std({ color: '#B7E4FF', emissive: '#CDEBFF', emissiveIntensity: 1.2 }), w / 2 - 0.5, 0.3, -0.24, { shadow: false });
   { const r = K.rng(171); for (let s = 0; s < 4; s++) for (let i = 0; i < 6; i++) K.cyl(0.03, 0.03, 0.2, K.std({ color: ['#C62828', '#2E7D32', '#F9A825', '#1565C0'][Math.floor(r() * 4)], roughness: 0.3 }), w / 2 - 0.72 + i * 0.08, 0.38 + s * 0.36, -0.36, { seg: 10, shadow: false }); }
@@ -549,7 +552,10 @@ function alley(K, def) {
 }
 
 // an arena's keynote stage, from the floor (stage-room.js): the LED wall, the truss's light and haze, the house
-export const ROOMS = { 'bank-office': bankOffice, school, hideout, pizzeria, apartment, garage, steps, park, lobby, plaza, alley, stage };
+// (Hotel Week's rooms, rooms-hw.js: the hotel's lobby and bar, lift, fourteenth-floor hallway and Room 1412, Reyes
+// Market, the noodle counter, City Hall's rotunda for a hearing, the glass house's reception, a hospital room, the bakery,
+// Jake's kitchen, the body shop's paint booth, the cold-storage office)
+export const ROOMS = { 'bank-office': bankOffice, school, hideout, pizzeria, apartment, garage, steps, park, lobby, plaza, alley, ...HW_ROOMS, stage };
 
 // (the desk things and the banker's lamp, for the video-call offices: offices.js)
 export { bankersLamp, mug, folders, penPot };

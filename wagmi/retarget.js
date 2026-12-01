@@ -135,6 +135,10 @@ export function retargetClips(THREE, clips, { corr = {}, parentOf = () => null, 
 // 24 cm and 10). Per gait, his upper arms and forearms are swung in toward his sides about his forward axis on every
 // key (deg; the fore-and-aft swing kept): HANG. The jog, run and sprint carry the arms bent and across, as runners do.
 export const HANG = Object.freeze({ walk: [3, 10], walkF: [3, 10], walkHeavy: [2, 8], drunkWalk: [2, 6] });
+// (a forged body's arms, after the retarget: upper arm, forearm, degrees in (and, optionally, the hand tipped out at the
+// wrist: a third number, hangArms); danOn. idle: Det. Doug 15.3 -> 1.8 cm, Jake
+// 13.8 -> 2.1 cm wrist to thigh (anatomy-check); shift (Jake's idle): wrists 14-15 -> 2-3 cm past the hip joints)
+export const FORGED_HANG = Object.freeze({ idle: [10, 6], shift: [10, 8], walk: [3, 2], walkF: [3, 2], walkHeavy: [3, 2] });
 const ARM_CHAIN = ['root', 'spine05', 'spine04', 'spine03', 'spine02', 'spine01'];
 export function hangArms(THREE, clips, hang = HANG) {
   const Z = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion();
@@ -155,11 +159,46 @@ export function hangArms(THREE, clips, hang = HANG) {
         const Wfa = Wsh.clone().multiply(Lua).multiply(Lu2).multiply(new THREE.Quaternion().fromArray(fa.values, i * 4));
         const Wu2n = R1.clone().multiply(Wsh).multiply(Lua).multiply(Lu2); // (the swung upper arm's twist bone, the forearm's parent)
         Wu2n.invert().multiply(R2).multiply(R1).multiply(Wfa).toArray(faV, i * 4); }
+      // (s2q2: a third number, the hand tipped out at the wrist about the same forward axis (deg): the fingers, which hang
+      // curled toward the thigh, kept off it while the wrist stays by it. Its parent's new world is the swung forearm's)
+      const wr = tr.get('wrist_' + s);
+      if (h[2] && wr) { const R3 = new THREE.Quaternion().setFromAxisAngle(Z, (-sg * h[2] * Math.PI) / 180), wrV = Float32Array.from(wr.values);
+        for (let i = 0; i < wr.times.length; i++) { const t = wr.times[i], Wsh = world(chain, t);
+          const Wp = R2.clone().multiply(R1).multiply(Wsh).multiply(at('upperarm01_' + s, t, new THREE.Quaternion())).multiply(at('upperarm02_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm01_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm02_' + s, t, new THREE.Quaternion()));
+          Wp.clone().invert().multiply(R3).multiply(Wp).multiply(new THREE.Quaternion().fromArray(wr.values, i * 4)).toArray(wrV, i * 4); }
+        wr.values = wrV; }
       ua.values = uaV; fa.values = faV;
     }
     return k;
   });
 }
+// Dan's walk also arches his low back: against his idle the chest rides 1.5-2 cm further behind the hips (spine04 and
+// spine05 bent back ~4-6 deg), so a slim man's pelvis and shirt hem lead his chest in a stride (the anatomy check's
+// "belly ahead of the chest", G2 1 Dec). Per gait, the lumbar is brought forward about the body's side-to-side axis at
+// spine04 by TILT deg and given back at spine01, so the chest goes back over the hips and the shoulders, arms and head
+// keep their world turn (the thorax pitch rises ~2 deg).
+export const TILT = Object.freeze({ walk: 4 });
+export function tiltSpine(THREE, clips, tilt = TILT) {
+  const X = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion();
+  return clips.map((clip) => {
+    const a = tilt[clip.name]; if (!a) return clip;
+    const k = clip.clone(), tr = new Map(k.tracks.filter((t) => t.name.endsWith('.quaternion')).map((t) => [t.name.slice(0, -11), t]));
+    const at = (n, t, out) => { const x = tr.get(n); return x ? out.fromArray(x.createInterpolant().evaluate(t)) : out.identity(); };
+    const world = (names, t) => { const w = new THREE.Quaternion(); for (const n of names) w.multiply(at(n, t, q)); return w; };
+    const lo = tr.get('spine04'), hi = tr.get('spine01'); if (!lo || !hi) return clip;
+    const R = new THREE.Quaternion().setFromAxisAngle(X, (a * Math.PI) / 180), Ri = R.clone().invert();
+    // (old worlds first, from the untouched tracks: spine04's parent chain and spine01's)
+    const loV = Float32Array.from(lo.values), hiV = Float32Array.from(hi.values);
+    for (let i = 0; i < lo.times.length; i++) { const Wp = world(['root', 'spine05'], lo.times[i]);
+      Wp.clone().invert().multiply(R).multiply(Wp).multiply(new THREE.Quaternion().fromArray(lo.values, i * 4)).toArray(loV, i * 4); }
+    for (let i = 0; i < hi.times.length; i++) { const Wp = world(['root', 'spine05', 'spine04', 'spine03', 'spine02'], hi.times[i]);
+      Wp.clone().invert().multiply(Ri).multiply(Wp).multiply(new THREE.Quaternion().fromArray(hi.values, i * 4)).toArray(hiV, i * 4); }
+    lo.values = loV; hi.values = hiV; return k;
+  });
+}
+// (merged 1 Dec from MERGE-QUEUE #7 without its HANG idle [9, 8] / walk [5, 12]: this engine already hangs a forged body's
+// arms after the retarget (FORGED_HANG, danOn); both together put the hands 8-12 cm inside the thigh on all 22 standard
+// bodies (HotelWeek/cast/standard/measure/install-cast/*.intP.txt). With TILT and FORGED_HANG: *.intT.txt)
 const hung = new WeakMap();
 // Dan's clips with HANG on them (cached per clip list); ?gait=classic: as they were
 export function danClips(THREE, clips) {
@@ -167,7 +206,7 @@ export function danClips(THREE, clips) {
   if (!hung.has(clips)) { let out = clips;
     // (the locomotion pack's clips in place of his by name, then his walks' arms hung in)
     if (LOCO) { const by = new Map(LOCO.clips.map((c) => [c.name, c])), have = new Set(out.map((c) => c.name)); out = [...out.map((c) => by.get(c.name) || c), ...LOCO.clips.filter((c) => !have.has(c.name))]; }
-    try { out = hangArms(THREE, out); } catch (err) { console.warn('[retarget] hang', err); } hung.set(clips, out); }
+    try { out = hangArms(THREE, out); } catch (err) { console.warn('[retarget] hang', err); } try { out = tiltSpine(THREE, out); } catch (err) { console.warn('[retarget] tilt', err); } hung.set(clips, out); }
   return hung.get(clips);
 }
 export const gaitOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('gait') !== 'classic'; } catch { return true; } };
@@ -175,8 +214,13 @@ export const gaitOn = () => { try { return new URLSearchParams(globalThis.locati
 // Dan's clips for a body (cached per body and clip list). danGltf: dan.glb as loaded; bodyGltf: the body's GLTF.
 const cache = new WeakMap(), rigs = new WeakMap();
 const rigCached = (THREE, g) => { if (!rigs.has(g)) rigs.set(g, rigOf(THREE, g.scene)); return rigs.get(g); };
-export function danOn(THREE, danGltf, bodyGltf, clips = danClips(THREE, danGltf.animations)) {
-  let per = cache.get(bodyGltf); if (!per) cache.set(bodyGltf, (per = new WeakMap()));
+// opt.hang (or the GLTF's userData.hwHang, set by cast.js and pack.js from a world's cast field `hang`): this body's own arm hang in place of FORGED_HANG ({ idle: [upper arm, forearm] ... }, degrees in; a clip it
+// leaves out is not hung), fitted to the body's clothes offline (HotelWeek/cast/tools/hangfit.mjs: the largest swing in
+// that keeps every finger out of the trousers, the hips' cloth and a jacket's skirt)
+export function danOn(THREE, danGltf, bodyGltf, clips = danClips(THREE, danGltf.animations), opt = {}) {
+  if (!opt.hang && bodyGltf?.userData?.hwHang) opt = { ...opt, hang: bodyGltf.userData.hwHang };
+  let per0 = cache.get(bodyGltf); if (!per0) cache.set(bodyGltf, (per0 = new Map()));
+  const hk = opt.hang ? JSON.stringify(opt.hang) : ''; let per = per0.get(hk); if (!per) per0.set(hk, (per = new WeakMap()));
   if (per.has(clips)) return per.get(clips);
   let out = { clips, legRatio: 1, rootScale: 1, deg: {}, on: false };
   try {
@@ -192,6 +236,13 @@ export function danOn(THREE, danGltf, bodyGltf, clips = danClips(THREE, danGltf.
       let rc = retargetClips(THREE, clips, { corr, parentOf, rootScale, splay: Math.max(0, Math.min(12, splay)) });
       // (a body's own corrections to the seated and phone takes, where it asks for them: pose-fix.js; Mandi, 26 Nov)
       const fix = poseFixOf(bodyGltf); if (fix) try { rc = fixPoses(THREE, rc, bodyGltf, fix); } catch (err) { console.warn('[retarget] pose fix', err); }
+      // (Hotel Week, 1 Dec: on a forged body Dan's idle stands the arms out like an A-pose, the wrists 14-15 cm off the
+      // thigh (cast/tools/anatomy-check.mjs, Jake 13.8, Det. Doug 15.3), and his walk 6-14: the upper arms and forearms
+      // swung in toward the sides on every key, FORGED_HANG, so the hands hang by the thighs. Dan's own clips untouched.
+      // s2q2: the one swing put the fingers of a slim man in jeans 5-30 % into his thigh (Jake, the 'detached finger' at
+      // his fly on phones: the fingertips under the cloth, one knuckle out) and a jacket's wearer's 50-85 % into its
+      // skirt; a body fitted offline brings its own, opt.hang)
+      try { rc = hangArms(THREE, rc, opt.hang && typeof opt.hang === 'object' ? opt.hang : FORGED_HANG); } catch (err) { console.warn('[retarget] forged hang', err); }
       out = { clips: rc, legRatio, rootScale, deg, on: true, poseFix: fix };
     }
   } catch (err) { console.warn('[retarget]', err); }

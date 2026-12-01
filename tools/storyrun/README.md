@@ -250,3 +250,60 @@ edges, the scalp's line at the temples drawn again without its teeth, pores and 
 | `&nosave` | no Continue checkpoint saved |
 | `&polish=0` | every forged person as their GLB has them (no `polish.js`: hard hair cards, the skin ungraded), for a look at the difference |
 | `&polish=r8` | every forged person with r8's finish only (alpha to coverage, the skin graded), the look before people2 |
+
+## Hotel Week (local only, never committed: `test-packs/hotel-week/`)
+
+`hw-world.mts` seals the story crew's pack (GameMog `storykit/packs/hotel-week.json`, from the worktree `--gamemog` names)
+into `test-packs/hotel-week/world.json`, the bodies and voice clips linked, never copied. Every ride is **driven** (the
+owner, 30 Nov): a `robotaxi` step puts Jake at the wheel of the Waymo, a `ridealong` puts the player at the wheel as its
+driver (Det. Doug's Interceptor M02-M09, his coupe from M10, Ruiz's patrol car), Jake in the passenger seat, all on Mog
+City's own car controller, chase camera, boost and touch controls, the route on the top-left map (a computer's radar
+moves there for the drive, `body.hw-driving`) (`wagmi/storyrun/hw-drive.js`). A chase's car is the step's `chaserCar`. `&driveassist=<s>` steers only the drives along the GPS route for a playtest that plays
+the rest itself, a long leg jumped after `<s>` s of real driving (`autopilot.js` drivesOnly); `&autopilot=1` steers them
+too. `hw-slice.mjs --assist <s> [--missions M08 --step escape]` plays the slice (or a mission jump) that way.
+
+### The campaign's slices after the opening (`hw-sets.mjs`)
+
+The quality loop's slices s2..s6 (HotelWeek/ACT-ROUNDS-PLAN.md): s2 M03,M04,N2; s3 M05,M06,N3,M07; s4 M08,N4,M09,M10,N5;
+s5 M11,M12,N6; s6 M13,M14,N7. Each is a set of 12-16 named beats (a cutscene's shot `step/si/secs`, or a played moment's
+page test `when/wait`; the jump step, its clock, and `drive` for a drive seen in the chase camera, played by the assist).
+
+| Command | What it does |
+|---|---|
+| `hw-slice.mjs --set s2 --both --out <dir>` | plays the slice's units on the computer (1280x720), then the phone (393x852, touch, a phone's user agent), the drives (and a favour's drive) by the assist, calls answered, the horn on cue, fights fought, a fail retried twice; logs `<prefix>-desktop.jsonl` / `-phone.jsonl` (prefix `s2r0-slice`) |
+| `hw-slice.mjs --missions M08,N4 [--phone]` | exactly those units |
+| `hw-beats.mjs --set s2 --learn <dir>/s2r0-slice-desktop.jsonl` | the set's clocks from that run into `hw-sets-clocks.json` (`"s2": {...}`); no Chrome |
+| `hw-beats.mjs --set s2 --both --sheet --out <dir>` | the set's beats, computer then phone (`s2r0-NN-<beat>(-phone).png`), and the labelled sheets `s2r0-sheet-desktop.png` / `-phone.png` |
+| `hw-beats.mjs ... --dextra '&gfx=high'` | url params for the computer's shots only (headless Chrome's Auto settles on the low tier, no sun shadows, on a busy Mac) |
+
+The beat camera's gate (hws2q1, `framing.js frameProblems`, `hw-check.mjs FRAME`): a beat is `ok: false` (and the run exits 1)
+when it was not reached or has any problem: the speaker off the picture or more than 15 m from the lens (a shot marked
+`pov: true` is exempt), anyone the shot names (its on, at, the people its lens is written on) more than 50 m off, a lens
+within 0.4 m of a person, on a phone the speaker's head outside the middle 60% of the width, a line said with no one on
+the picture. With `--only --sheet --prior <logs>` the summary counts the sheet's other beats from their earlier logs.
+
+A street scene's people (`npc` steps placed by the player) are stood where its cutscene is played: its `place`, put first
+by the first of them, so a `?step=` jump and a full run stage it alike. A street cutscene may carry `kerb: { car: { along } |
+false, hero: { along, out, face }, people: { <name>: { along, out, face } } }` (the hero's car parked against the nearest
+kerb, the people on the pavement in the kerb's frame: `along` m down the kerb from the car's middle, `out` m from the kerb
+line, `face` a name or degrees off the kerb's way, + toward the road), lens points `{ kerb: [along, out, up] }`, and `cars:
+[{ car: 'hotel/white-van', name, along, out (-1.05), yaw }]` (or `fwd`/`right` from the hero without a kerb) parked for its
+shots and put away after (`keep: true` leaves them). A night's ritual holds each set on its last frame into the next beat
+and plays the beats after a set of its own (N2's news) in Room 1412, at the window.
+
+(hws2q2 cinema) More for writing and checking a scene's lenses:
+- `W.hwLensTry(cam, look, fov, aspect)`: the shot's people as a lens written like a shot's (points, `{ rel }`, `{ kerb }`,
+  `{ front }`, a set's room points) would see them now, for an aspect (1.78 a computer, 0.46 a phone), without moving the
+  camera: each one's head on the picture, depth, cover and nearest distance. Evaluate many lenses at one moment of a
+  `?step=` jump instead of re-shooting each.
+- A shot's `port: { ..., aim: false }`: a portrait lens composed for two people is held as written (the auto-aim onto the
+  speaker alone had pushed the other out of the tall frame).
+- A station line-up cutscene's `lotFace: { <mark>: { <mark>: weight } }` turns people on the lot's marks (`jake`, `doug`,
+  `teo`, `boyd`): each faces the weighted sum of the ways to the others.
+- A horn favour's `watch` names a mark a staged place leaves (`M.watchMarks`, the cold storage's `@cold-side-door`): the
+  mission's car is parked at the mark's kerb and a long lens is held on it while he waits (hotelweek.js `watchLens`);
+  `W.hwWatchFrame()` gives the watched door's bounds on the picture, and a beat's `watch: { area }` (hw-sets.mjs) fails
+  when they are off the picture, outside its middle 80%, or under `area` of it.
+- The story's people on the street stand on a soft contact shadow (`contact.js`, one instanced decal, every tier; darker
+  where the tier has no sun shadow map).
+

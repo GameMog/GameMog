@@ -11,6 +11,7 @@
 //   await load() -> world | null      world: { ok, why, url, hash, id, title, def (the checked JSON), asset(path) -> URL
 //                                     or null, heroGLTF(loadGLB), sheetCar, modelCar, ... }
 import { packUrl, packHash, assetUrl, hostOf } from './allow.js';
+import { setPackAt } from './private-files.js';
 import { watch, error as hostError } from './host.js';
 import { showTitle, plainTitle, isOwn, loaderTitle } from './title.js';
 import { applyTheme, THEMES } from './theme.js';
@@ -19,7 +20,10 @@ import { townLockMismatch } from '../world/town-src.js';
 import { SITE_KINDS } from '../world/common.js';
 import { isSiteRef, siteRefs, SITE_KEYS } from './places.js';
 import { RANCH_MARKS } from './ranch-plan.js';
+import { hwStepErrors } from './hotelweek.js'; import { parseClock, parseCountdown } from './clock.js';
 import { fleetPickOf } from '../fleet-picks.js'; import { fetchRetry, importRetry } from '../net.js';
+// Dan's clips without his mesh or textures, for forged bodies (tools/clips-pack.mjs)
+export const DAN_CLIPS = /[?&]danclips=0\b/.test(String(globalThis.location?.search || '')) ? 'assets/characters/dan.glb' : 'assets/anim/dan-clips.glb';
 // (a world's `look`: charlight.js reads the same words)
 export const PEOPLE_LOOKS = ['cinematic'];
 // (a hero's wear: wear.js WEARS, kept here too so the check needs no three.js)
@@ -28,14 +32,17 @@ const WEARS = new Set(['rider']);
 export const STEP_KINDS = new Set(['drive', 'stops', 'walk', 'pursuit', 'timer', 'call', 'voicemail', 'voicenote', 'choice', 'cutscene',
   'place', 'set', 'say', 'wait', 'goto', 'end', 'label', 'transition', 'vignette', 'wallet', 'actEnd', 'comfort', 'tail',
   'stealth', 'patrol', 'convoy', 'trigger', 'beat', 'roadblock', 'passenger', 'npc', 'fight', 'dm', 'search', 'scene', 'tow', 'ally', 'car',
-  'collect', 'mount', 'dismount', 'herd', 'sneak', 'flee', 'drove', 'track', 'ambush', 'ride', 'vcall', 'bridge', 'prop', 'flotilla']);
+  'collect', 'mount', 'dismount', 'herd', 'sneak', 'flee', 'drove', 'track', 'ambush', 'ride', 'vcall', 'bridge', 'prop', 'flotilla',
+  // (Hotel Week: hotelweek.js, robotaxi.js; CONTRACT.md. ridealong is a ride with a driver under the story crew's name for
+  // it, GameMog's gate refusing a ride with no horse; explore, a room's things looked at one by one: runner.js)
+  'countdown', 'time', 'favor', 'impair', 'ritual', 'feed', 'robotaxi', 'ridealong', 'explore']);
 // the steps that ride the horse (a world whose car is a car rides one alongside it: wagmi/game.js the two rides)
 export const HORSE_STEPS = new Set(['mount', 'ride']);
 /** A world's horse alongside its car: { label } (its `horse`, else Ranger), or null (no step rides one, or its car is the horse). */
 export function horseAlongOf(def) {
   if (!def || typeof def !== 'object') return null;
   if (def.car && typeof def.car === 'object' && def.car.model === 'mogcity/horse') return null;
-  const any = (list) => (list || []).some((s) => s && (HORSE_STEPS.has(s.type) || any(s.during) || any(s.do)));
+  const any = (list) => (list || []).some((s) => s && ((HORSE_STEPS.has(s.type) && !(s.type === 'ride' && s.driver)) || any(s.during) || any(s.do)));
   const named = def.horse && typeof def.horse === 'object' && !Array.isArray(def.horse);
   if (!named && !(def.missions || []).some((m) => any(m && m.steps))) return null;
   const label = named && typeof def.horse.name === 'string' && /^[A-Za-z][A-Za-z' .-]{0,23}$/.test(def.horse.name.trim()) ? def.horse.name.trim() : 'Ranger';
@@ -56,6 +63,13 @@ async function sha256(buf) {
   try { const d = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch { return null; }
 }
 async function getBytes(url) {
+  // (the world index.html's first script asked for already, for its key art (window.__mcPackPre): those bytes, once)
+  const pre = globalThis.window?.__mcPackPre;
+  if (pre && pre.href === String(url)) {
+    globalThis.window.__mcPackPre = null;
+    const b = await Promise.resolve(pre.bytes).catch(() => null);
+    if (b && b.byteLength && b.byteLength <= MAX_BYTES) return b;
+  }
   const r = await fetchRetry(url, { credentials: 'omit', redirect: 'error', cache: 'no-cache' }, { network: false });
   if (!r.ok) throw new Error(`${r.status}`);
   if (r.url && r.url !== String(url)) throw new Error('redirected');
@@ -80,7 +94,12 @@ export function storyHour(def) {
   let first = null, act = null;
   for (const a of acts) { for (const id of (a && a.order) || []) if (byId.has(id)) { first = byId.get(id); act = a; break; } if (first) break; }
   if (!first && missions[0]) { first = missions[0]; act = acts[0] || null; }
-  const t = first?.time || act?.timeline?.[first?.id]?.time || def.dressing?.time || (def.dressing ? 'day' : null);
+  let t = first?.time || act?.timeline?.[first?.id]?.time || def.dressing?.time || (def.dressing ? 'day' : null);
+  // (Hotel Week: a clock time, or the first mission opening on its countdown: the band of that hour, clock.js)
+  // (self-contained: tests/coldharbor.test.mjs reads this function's own text. The bands are clock.js bandOf's, its keys' midpoints)
+  const band = (h) => (h < 5.35 ? 'midnight' : h < 6.3 ? 'twilight' : h < 10.25 ? 'golden' : h < 17.625 ? 'midday' : h < 20.125 ? 'golden' : h < 21.525 ? 'twilight' : 'midnight'); // (round 3: the June evening)
+  if (!t && Array.isArray(first?.steps)) { const c = first.steps.slice(0, 4).find((s) => s && s.type === 'countdown'), m = c && /^\s*(\d{1,3}):(\d{2}):(\d{2})\s*$/.exec(String(c.at)); if (m) t = band((((168 - (+m[1] + +m[2] / 60 + +m[3] / 3600)) % 24) + 24) % 24); }
+  { const m = typeof t === 'string' && /^\s*(?:D\d\s+)?(\d{1,2}):(\d{2})\s*$/i.exec(t); if (m) t = band(+m[1] + +m[2] / 60); }
   if (typeof t !== 'string') return null;
   const id = HOURS[t] || t;
   return PRESETS.has(id) ? id : null;
@@ -198,7 +217,8 @@ export function creatureStep(s, city) {
   }
   if (s.type === 'mount' && s.at != null && !isPlaceRef(s.at)) errs.push('at');
   // (a ride: a drive on the horse, to a place or the nearest of a few)
-  if (s.type === 'ride' && !(isPlaceRef(s.to) || (Array.isArray(s.to) && s.to.length >= 1 && s.to.length <= 6 && s.to.every(isPlaceRef)))) errs.push('to');
+  // (a ride with a driver is Hotel Week's police passenger ride: its route, hotelweek.js hwStepErrors)
+  if (s.type === 'ride' && !s.driver && !(isPlaceRef(s.to) || (Array.isArray(s.to) && s.to.length >= 1 && s.to.length <= 6 && s.to.every(isPlaceRef)))) errs.push('to');
   if (s.type === 'herd' && !s.remove && !(s.id && s.at == null && (s.hold || s.walkTo || s.scatter))) {
     if (city !== 'sf') errs.push('wildlife in San Francisco only');
     if (s.creature != null && !['creature-horse', ...CREATURES].includes(s.creature)) errs.push(`no creature ${s.creature}`);
@@ -266,12 +286,18 @@ export function check(w) {
     if (c.wear != null && !WEARS.has(c.wear)) bad(`cast ${name}: wear ${c.wear}`);
     // (a phone copy of the body, GameMog's glbPhone: only beside a glb, and a .glb itself)
     if (c.glbPhone != null && (typeof c.glbPhone !== 'string' || !/\.glb$/.test(c.glbPhone) || typeof c.glb !== 'string')) bad(`cast ${name}: glbPhone`);
+    // (their hair's tint: a colour, wardrobe.js tintHair)
+    if (c.hair != null && (typeof c.hair !== 'string' || !COLOUR.test(c.hair))) bad(`cast ${name}: hair`);
+    // (their glasses: eyewear.js; true, or { color, style, lens })
+    if (c.eyewear != null && c.eyewear !== true && (typeof c.eyewear !== 'object' || (c.eyewear.color != null && !COLOUR.test(c.eyewear.color)))) bad(`cast ${name}: eyewear`);
   }
   if (!Array.isArray(w.missions) || !w.missions.length) bad('missions');
   else for (const m of w.missions) {
     if (!m || typeof m.id !== 'string' || !/^[A-Z0-9][A-Z0-9-]{0,11}$/.test(m.id)) { bad('mission id'); continue; }
     if (!Array.isArray(m.steps) || !m.steps.length) { bad(`${m.id}: steps`); continue; }
-    const kinds = (list, at) => { for (const [i, s] of (list || []).entries()) { if (!s || !STEP_KINDS.has(s.type)) bad(`${m.id} ${at}[${i}]: kind ${s && s.type}`); else if (s.ref != null && s.type !== 'call' && !PART_REFS.has(s.ref)) bad(`${m.id} ${at}[${i}]: no Mog City part ${s.ref}`); else { kinds(s.during, `${at}[${i}].during`); kinds(s.do, `${at}[${i}].do`); } } };
+    const kinds = (list, at) => { for (const [i, s] of (list || []).entries()) { if (!s || !STEP_KINDS.has(s.type)) bad(`${m.id} ${at}[${i}]: kind ${s && s.type}`); else if (s.ref != null && s.type !== 'call' && !PART_REFS.has(s.ref)) bad(`${m.id} ${at}[${i}]: no Mog City part ${s.ref}`); else { kinds(s.during, `${at}[${i}].during`); kinds(s.do, `${at}[${i}].do`);
+      // (a ritual's beats are steps too: hotelweek.js plays them)
+      if (s.beats && typeof s.beats === 'object') for (const [b, l] of Object.entries(s.beats)) if (Array.isArray(l)) kinds(l, `${at}[${i}].beats.${b}`); } } };
     kinds(m.steps, 'steps');
     // (the shapes the play steps read: a stealth's watchers, a convoy's route, an ally's way there)
     const shapes = (list, at) => { for (const [i, s] of (list || []).entries()) {
@@ -291,6 +317,8 @@ export function check(w) {
       }
       if (s.type === 'convoy' && s.band != null && !(Array.isArray(s.band) && s.band.length === 2 && s.band[0] < s.band[1])) bad(`${m.id} ${at}[${i}]: convoy band`);
       for (const e of creatureStep(s, w.city || 'ny')) bad(`${m.id} ${at}[${i}]: ${e}`);
+      for (const e of hwStepErrors(s)) bad(`${m.id} ${at}[${i}]: ${e}`);
+      if (s.type === 'ritual' && s.beats) for (const [b, l] of Object.entries(s.beats)) { if (Array.isArray(l)) { kinds(l, `${at}[${i}].beats.${b}`); shapes(l, `${at}[${i}].beats.${b}`); } }
       shapes(s.during, `${at}[${i}].during`);
     } };
     shapes(m.steps, 'steps');
@@ -302,6 +330,9 @@ export function check(w) {
     if (m.weather != null && !WEATHERS.includes(m.weather)) bad(`${m.id}: weather (one of ${WEATHERS.join(', ')})`);
   }
   if (!Array.isArray(w.acts) || !w.acts.length) bad('acts');
+  // (Hotel Week's clock: { unlock: 'D7 24:00', start: '160:00:00', rate: game minutes a real second }; a mission's own clock { rate, sky, fog })
+  if (w.clock != null && (typeof w.clock !== 'object' || Array.isArray(w.clock) || (w.clock.unlock != null && !(parseClock(w.clock.unlock) || {}).day) || (w.clock.start != null && parseCountdown(w.clock.start) == null) || (w.clock.rate != null && !(w.clock.rate >= 0 && w.clock.rate <= 120)))) bad("clock: { unlock: 'D7 24:00', start: '160:00:00', rate }");
+  for (const m of w.missions || []) if (m && m.clock != null && (typeof m.clock !== 'object' || Array.isArray(m.clock) || (m.clock.rate != null && !(m.clock.rate >= 0 && m.clock.rate <= 120)))) bad(`${m.id}: clock { rate, sky, fog }`);
   // (the world's film score, wagmi/audio/score.js: { cues: { name: { url, loop, loopStart, loopEnd, bar, vol } } }; none, silent as before)
   if (w.score != null) {
     const c = w.score && typeof w.score === 'object' && !Array.isArray(w.score) ? w.score.cues : null;
@@ -440,7 +471,28 @@ export function phoneBodies(Q = q, g = globalThis) {
 export function usePhoneBodies(def) {
   let n = 0;
   for (const c of Object.values(def?.cast || {})) if (c && typeof c.glbPhone === 'string' && typeof c.glb === 'string') { c.glbFull = c.glb; c.glb = c.glbPhone; n++; }
+  for (const c of Object.values(def?.cast || {})) for (const v of Object.values(c?.byMission || {})) if (v && typeof v.glbPhone === 'string' && typeof v.glb === 'string') { v.glbFull = v.glb; v.glb = v.glbPhone; }
+  // (a set's background people marked `phone: false` (Hotel Week's M08 party: 6 of its 13 extras on a phone) are not stood
+  // on a phone: dropped from every step's set, its `during` and a ritual's beats too, before anything prewarms or fetches
+  // their bodies)
+  const drop = (st, d = 0) => {
+    if (!st || typeof st !== 'object' || d > 4) return;
+    const S = st.set; if (S && Array.isArray(S.people) && S.people.some((p) => p && p.phone === false)) S.people = S.people.filter((p) => !(p && p.phone === false));
+    for (const x of Array.isArray(st.during) ? st.during : []) drop(x, d + 1);
+    if (st.beats && typeof st.beats === 'object') for (const b of Object.values(st.beats)) for (const x of [].concat(b || [])) drop(x, d + 1);
+  };
+  for (const m of def?.missions || []) for (const st of m?.steps || []) drop(st);
   return n;
+}
+
+// a world's key art (def.titleArt { land, port, fold, accent, kick, fx }: a still per screen shape, beside the world): their
+// addresses as its other files' are allowed (allow.js assetUrl), or null; title.js puts them under the title
+export function titleArtOf(def, url) {
+  const a = def?.titleArt;
+  if (!a || typeof a !== 'object') return null;
+  const at = (p) => (typeof p === 'string' && /\.(webp|avif|jpe?g|png)$/i.test(p) ? assetUrl(p, url) : null);
+  const land = at(a.land);
+  return land ? { land, port: at(a.port) || land, fold: at(a.fold) || at(a.port) || land } : null;
 }
 
 export async function load() {
@@ -449,7 +501,7 @@ export async function load() {
   const out = { ok: false, why: null, url: null, hash: null, id: null, title: null, def: null };
   const url = packUrl(raw, location, hostOf(q.get('host')));
   if (!url) { out.why = 'address not allowed'; hostError('load', 'the world did not load: its address is not allowed'); plainTitle(); return out; }
-  out.url = url;
+  out.url = url; setPackAt(url);
   try {
     const bytes = await getBytes(url);
     const h = await sha256(bytes), want = packHash(url);
@@ -466,30 +518,46 @@ export async function load() {
     // (its people's look, before any of them is built: charlight.js charLook)
     if (PEOPLE_LOOKS.includes(def.look) && globalThis.window?.NYC) globalThis.window.NYC.charLook = def.look;
   } catch (err) { out.why = String(err.message || err); }
-  if (!out.ok) { console.warn('[storyrun] world refused:', out.why); hostError('load', `the world did not load: ${out.why}`); plainTitle(); return out; }
+  if (!out.ok) { console.warn('[storyrun] world refused:', out.why); hostError('load', `the world did not load: ${out.why}`); plainTitle(); try { globalThis.window?.mcTitleMusic?.stop(1.5); } catch {} return out; }
   if (phoneBodies()) out.phoneBodies = usePhoneBodies(out.def);
   applyTheme(out.def);
-  showTitle(out.def, null, isOwn(out));
+  out.titleArt = titleArtOf(out.def, url);
+  showTitle(out.def, null, isOwn(out), out.titleArt);
+  // (its title song, def.titleMusic: index.html's mcTitleMusic, armed for the first gesture if the page's first script
+  // has not already; a song of the game's own Mog Music by name, or a file beside the world)
+  try { globalThis.window?.mcTitleMusic?.set(out.def.titleMusic, url); } catch {}
   const W = out, def = W.def;
   W.asset = (p) => (typeof p === 'string' && /^assets\/[\w/.-]+$/.test(p) && !p.includes('..') ? p : assetUrl(p, url));
   // (the cast by display name; the hero's)
-  W.castOf = (name) => (name && Object.prototype.hasOwnProperty.call(def.cast, name) ? def.cast[name] : null);
+  W.castOf = (name) => { const c = name && Object.prototype.hasOwnProperty.call(def.cast, name) ? def.cast[name] : null;
+    // (hwsr characters: a person dressed for one mission, `byMission: { M10: { glb, glbPhone, cloth, wear, ... } }` over
+    // their own entry while that mission runs: Ruiz out of uniform in M10, Mercer off duty at the reception)
+    const v = c && c.byMission && W.mission?.id ? c.byMission[W.mission.id] : null; return v ? { ...c, ...v, variant: W.mission.id } : c; };
   W.heroName = def.hero || null;
   const hero = W.castOf(W.heroName);
   // the hero's body: a registry Dan is Dan's own file; a forged hero is their GLB, with Dan's clips on it (one rig)
   W.heroGlb = hero && !hero.model && hero.glb ? W.asset(hero.glb) : null;
   // (onBody(dan, g) -> Dan's clips put on this body's rest (wagmi/retarget.js, from game.js); without it, as they are)
+  // (Hotel Week round 3, the phone's download: a forged hero draws none of Dan's mesh or textures, only his clips go on
+  // the body, so it loads the clips-only pack (assets/anim/dan-clips.glb, tools/clips-pack.mjs: his skeleton and every
+  // clip, 1.96 MB against 3.67); Dan's whole file only for a registry Dan, or if the forged body fails)
   W.heroGLTF = async (loadGLB, onBody = null) => {
-    const dan = await loadGLB('assets/characters/dan.glb');
-    if (!W.heroGlb) return dan;
+    if (!W.heroGlb) return loadGLB('assets/characters/dan.glb');
+    const dan = await loadGLB(DAN_CLIPS).catch(() => loadGLB('assets/characters/dan.glb'));
     try {
       const g = await loadGLB(W.heroGlb);
+      // (s2q2: the hero's own arm hang, his cast entry's `hang`, read by retarget.js danOn off the GLTF)
+      if (hero.hang && typeof hero.hang === 'object') g.userData.hwHang = hero.hang;
       g.animations = heroClips(onBody ? onBody(dan, g) : dan.animations, g.animations, heroOwnOf(g));
+      // (the skin under the clothes not drawn, as the cast's: wardrobe.js coverSkin)
+      try { g.scene.updateMatrixWorld(true); const Wd = await importRetry(() => import('./wardrobe.js')); Wd.coverSkin(g.scene); Wd.coverCloth?.(g.scene); if (hero.brows) Wd.tintBrows(g.scene, hero.brows); if (hero.hair) Wd.tintHair?.(g.scene, hero.hair); } catch (err) { console.warn('[storyrun] hero cover', err); }
       // (their surfaces finished as the cast's are: polish.js)
       try { (await importRetry(() => import('./polish.js'))).polishBody(g.scene); } catch (err) { console.warn('[storyrun] hero polish', err); }
+      // (their glasses, when the world gives them: eyewear.js)
+      try { const E = await importRetry(() => import('./eyewear.js')), e = E.eyewearOf(hero); if (e) E.wearGlasses(g.scene, e); } catch (err) { console.warn('[storyrun] hero glasses', err); }
       unhang(g.scene);
       return g;
-    } catch (err) { console.warn('[storyrun] hero body', err); return dan; }
+    } catch (err) { console.warn('[storyrun] hero body', err); return loadGLB('assets/characters/dan.glb'); }
   };
   // the player's car: a vehicle sheet (wagmi/storyrun/vehicles) or a stock one (the roadster is Dan's own)
   W.sheetCar = def.car && typeof def.car === 'object' && def.car.sheet ? def.car.sheet : null;

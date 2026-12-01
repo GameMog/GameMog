@@ -160,7 +160,11 @@ export function install(W) {
     read(s) {
       const L = s.stick(0), R = s.stick(2), E = s.edges;
       fam(s.pad.id);
-      if (E.some(Boolean) || Math.hypot(L.x, L.y) > 0.12 || Math.hypot(R.x, R.y) > 0.12 || s.value(BTN.LT) > 0.3 || s.value(BTN.RT) > 0.3) usePad();
+      // (a phone (html.mc-phone): only a real pad's button takes over, a standard-mapped one pressed. 1 Dec, round 2: on the
+      // owner's Galaxy Z Fold 5 something the browser lists as a pad (a phone's own sensor, no standard mapping) drifted its
+      // axes, so the game took the phone for a pad player: 'Press any key or click for sound', key caps for pad glyphs)
+      const phone = document.documentElement.classList.contains('mc-phone');
+      if (phone ? s.pad.mapping === 'standard' && E.some(Boolean) : (E.some(Boolean) || Math.hypot(L.x, L.y) > 0.12 || Math.hypot(R.x, R.y) > 0.12 || s.value(BTN.LT) > 0.3 || s.value(BTN.RT) > 0.3)) usePad();
       // (a button let go lets go of its key)
       for (const [i] of down) if (!s.held[i]) letGo(i);
       const at = where();
@@ -389,7 +393,14 @@ export function install(W) {
   const noSound = /[?&]noaudio\b/.test(location.search);
   const heard = () => noSound || (navigator.userActivation ? navigator.userActivation.hasBeenActive : true);
   let tipOn = false;
-  function sound() { const on = active && !heard(); if (on !== tipOn) { tipOn = on; tip.classList.toggle('on', on); } }
+  // (the words for who holds it: a phone, or a finger the last used, taps; 1 Dec, round 2)
+  const tapWords = () => document.documentElement.classList.contains('mc-phone') || document.body.classList.contains('wg-touchlast');
+  function sound() {
+    const on = active && !heard();
+    { const w = tapWords() ? 'Tap the screen for sound' : 'Press any key or click for sound', sp = tip.querySelector('span'); if (sp.textContent !== w) sp.textContent = w; }
+    if (on !== tipOn) { tipOn = on; tip.classList.toggle('on', on); }
+  }
+  sound();
 
   W.pad = { active: false, family, ids: IDS, glyph: glyphHTML };
   gp.attach(layer);

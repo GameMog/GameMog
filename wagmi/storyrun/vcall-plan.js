@@ -14,6 +14,8 @@
 //   faceOf(height)      a body's face, chin to crown (m), from its height
 //   rtSize(w, h, dpr, max)   a picture's render target for a w x h css px rect at dpr: [pw, ph], its width at most max
 export const OFFICE_LOOKS = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house'];
+// (a story's own rooms that a call can be taken in, built by its rooms (rooms-hw.js 'office-room1412': Hotel Week's Room 1412))
+export const ROOM_OFFICES = ['room1412'];
 export const CALL_EVENTS = ['mute', 'unmute', 'join', 'drop', 'freeze', 'unfreeze', 'share', 'unshare', 'blur', 'unblur', 'hand', 'wait'];
 export const CAMS = ['close', 'wide', 'low'];
 export const LIMITS = { people: [2, 6], items: 40, events: 24 };
@@ -27,7 +29,7 @@ export function planCall(d, { name = (x) => x, hero = 'player' } = {}) {
   for (const p of Array.isArray(d.people) ? d.people : []) {
     const w = who(p && p.who); if (!w || seen.has(w)) { warn.push(`person ${p && p.who}`); continue; }
     seen.add(w);
-    people.push({ who: w, office: OFFICE_LOOKS.includes(p.office) ? p.office : 'exec', label: str(p.label, 24) || w, sub: str(p.sub, 32),
+    people.push({ who: w, office: OFFICE_LOOKS.includes(p.office) || ROOM_OFFICES.includes(p.office) ? p.office : 'exec', label: str(p.label, 24) || w, sub: str(p.sub, 32),
       blur: !!p.blur, muted: !!p.muted, late: !!p.late, light: ['day', 'golden', 'night'].includes(p.light) ? p.light : null, cam: CAMS.includes(p.cam) ? p.cam : 'close', isHero: w === hero });
     if (people.length >= LIMITS.people[1]) break;
   }
@@ -75,9 +77,24 @@ export function gridOf(n, aw, ah, gap = 10, aspect = 16 / 9) {
   }
   return best || { c: 1, r: n, tw: aw, th: aw / aspect };
 }
-export function layout(n, w, h, { mode = 'grid', stage = null, top = 56, bottom = 150, side = 16, gap = 10 } = {}) {
+// fill: the tiles fill the area edge to edge (a phone's call screen, fold.js): no 16:9 column in the middle with the
+// backdrop showing either side (1 Dec, round 2: a narrow centre column, white dead bars either side). Upright, a column
+// of full-width tiles (1 x n); wider, rows of tiles, the last row's stretched across: a filled grid
+export function fillGrid(n, aw, ah, gap = 6) {
+  if (n <= 0) return [];
+  let c = 1, best = -1;
+  for (let k = 1; k <= n; k++) { const r = Math.ceil(n / k), tw = (aw - (k - 1) * gap) / k, th = (ah - (r - 1) * gap) / r, a = tw / th; const score = -Math.abs(Math.log(a / 1.45)); if (score > best || best === -1) { best = score; c = k; } }
+  const r = Math.ceil(n / c), th = (ah - (r - 1) * gap) / r, out = [];
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / c), inRow = row === r - 1 ? n - row * c : c, col = i - row * c, tw = (aw - (inRow - 1) * gap) / inRow;
+    out.push([col * (tw + gap), row * (th + gap), tw, th]);
+  }
+  return out;
+}
+export function layout(n, w, h, { mode = 'grid', stage = null, top = 56, bottom = 150, side = 16, gap = 10, fill = false } = {}) {
   const ax = side, ay = top, aw = Math.max(80, w - side * 2), ah = Math.max(60, h - top - bottom);
   const tiles = [];
+  if (fill && mode !== 'speaker') return { tiles: fillGrid(n, aw, ah, gap).map((r) => [r[0] + ax, r[1] + ay, r[2], r[3]].map((v) => Math.round(v))), stage: null };
   if (mode === 'speaker' && (stage === 'share' || (Number.isInteger(stage) && stage >= 0 && stage < n))) {
     const rest = [...Array(n).keys()].filter((i) => i !== stage), m = rest.length;
     const stripH = m ? Math.min(ah * 0.24, 170) : 0, sh = ah - stripH - (m ? gap : 0);
@@ -120,8 +137,11 @@ export function faceOf(height) {
 // (and the eyes on the upper third of the tile, `up` of its height over the middle, not EYES_UP's 42% from the top:
 // head and shoulders as a portrait is framed, the owner's lead, 25 Nov)
 export const PORTRAIT = { close: { fov: 26, drop: 0.0, up: 0.165 }, low: { fov: 28, drop: 0.06, up: 0.15 }, wide: { fov: 32, drop: 0, up: 0.13 } };
+// (a wide tile, a phone's call screen: the face bigger in it, about half its height, its crown 15% under the tile's top
+// (the hair's headroom), 1 Dec, round 2: faces tiny, Jake's and Priya's hair touching the tile's top)
+export const STRIP = { frac: 0.5, fov: 40, drop: 0.02 }, STRIP_PORTRAIT = { fov: 26, drop: 0, up: 0.5 - 0.15 - CROWN * 0.5 };
 export function camOf(head, kind = 'close', { face = FACE, portrait = false } = {}) {
-  const [x, y, z] = head, F = portrait ? { ...(FRAME[kind] || FRAME.close), ...(PORTRAIT[kind] || PORTRAIT.close) } : FRAME[kind] || FRAME.close;
+  const [x, y, z] = head, F = kind === 'strip' ? (portrait ? { ...STRIP, ...STRIP_PORTRAIT } : STRIP) : portrait ? { ...(FRAME[kind] || FRAME.close), ...(PORTRAIT[kind] || PORTRAIT.close) } : FRAME[kind] || FRAME.close;
   const fc = Number.isFinite(face) ? Math.max(0.16, Math.min(0.32, face)) : FACE;
   const H = fc / F.frac, d = H / (2 * Math.tan((F.fov * Math.PI) / 360));
   return { pos: [x + 0.035, y - F.drop, z + Math.sqrt(Math.max(0, d * d - F.drop * F.drop))], look: [x, y - (F.up ?? EYES_UP) * H, z], fov: F.fov };

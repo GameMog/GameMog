@@ -70,7 +70,13 @@ const QUALITY_PRESETS = {
 // quarter of the resolution, and the resolution steps of New York's phone tier (js/gfx-auto.js: down to 0.6). The tier
 // is still 'low' for everything that reads it (the trees, the fleet's models, the story's dressing), so a phone loses
 // nothing Low keeps on a computer. ?phone=1 / ?phone=0 force it on or off for this load (tests, a desktop check)
-const PHONE_PROFILE = { distance: 2200, trees: 1600, propScale: 0.6, bloomScale: 0.25, groundFar: 700 };
+// (Hotel Week round 2, the Fold: on foot in the open city the phone drew 4.8-6.9 M triangles a frame at 13-26 fps. Now
+// also: the big instanced batches split and culled (scene-culling.js phoneLarge: houses beyond 1.1 km, stoops and garage
+// doors beyond 450 m; the towers kept), the ground's detail cells nearer (420 m), the far horizon's terrain at a coarser
+// level by distance (region.js farStride) and the street trees' levels nearer with the far ones outside the view hidden
+// (trees.js tierLod/viewCull, as a Hometown town's, and phoneFar))
+const PHONE_PROFILE = { distance: 2200, trees: 1600, propScale: 0.6, bloomScale: 0.25, groundFar: 420,
+  phoneLarge: { propSize: 8, propFar: 450, shortFar: 1100, tallH: 26, cell: 500 }, treeFar: 450 };
 function phoneProfileOn(tier, probe) {
   let force = null;
   try { force = new URLSearchParams(location.search).get('phone'); } catch (e) { /* no URL */ }
@@ -132,6 +138,7 @@ function createQuality(probe) {
   return q;
 }
 window.NYC.quality = createQuality(null);
+window.NYC.PHONE_PROFILE = PHONE_PROFILE; // (read by trees and the region: sf-street-details.js, region.js)
 
 function samplePath(keys, u) {
   const f = u * (keys.length - 1);
@@ -393,7 +400,7 @@ async function initApp() {
   const phoneCull = window.NYC.quality.phone;
   const cullingStats = setupSceneCulling(scene, cullingRoots, phoneCull ? null : lightingSystem.sunLight.shadow, {
     ...(document.documentElement.dataset.city === 'pkg' ? { propCell: 2.5 } : {}),
-    ...(phoneCull ? { propScale: PHONE_PROFILE.propScale, glowScale: 1, groundFar: { names: /^(SFCurbIslands|SFCurbs|SFParkLawns|RoadMarkings)$/, d: PHONE_PROFILE.groundFar } } : {})
+    ...(phoneCull ? { propScale: PHONE_PROFILE.propScale, glowScale: 1, groundFar: { names: /^(SFCurbIslands|SFCurbs|SFParkLawns|RoadMarkings)$/, d: PHONE_PROFILE.groundFar }, phoneLarge: PHONE_PROFILE.phoneLarge } : {})
   });
   markInit('culling');
   // (platform, 29 Nov: a town's static city frozen, as New York's js/main.js does) A town's ground, street furniture,
@@ -1047,6 +1054,7 @@ async function initApp() {
     selectTime,
     warm, // (loadfix: the game's late arrivals' shaders built ahead of their first frame, see warm())
     getFps: () => currentFps,
+    signalTime: () => elapsed, // (Hotel Week, wagmi/storyrun/robotaxi.js: the signals' clock, js/traffic.js phaseOf, for a story car that stops at red)
     debug: {
       // draw calls, triangles & live counts for the probe (tools/dev/probe.mjs)
       stats: () => ({

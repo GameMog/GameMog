@@ -51,7 +51,9 @@ test('heroClips is idempotent: the GLTF is cached (glb.js), so a second call, or
 test("pack.js heroGLTF uses heroClips; Dan himself (no hero GLB) is Dan's file untouched; cast.js keeps own-first", () => {
   const pack = fs.readFileSync(path.join(ROOT, 'wagmi/storyrun/pack.js'), 'utf8');
   const hero = pack.slice(pack.indexOf('W.heroGLTF = async'), pack.indexOf('};', pack.indexOf('W.heroGLTF = async')));
-  assert.match(hero, /if \(!W\.heroGlb\) return dan;/);
+  // (round 3: Dan himself is his own file, untouched; a forged hero's clips from the clips-only pack, tools/clips-pack.mjs)
+  assert.match(hero, /if \(!W\.heroGlb\) return loadGLB\('assets\/characters\/dan\.glb'\);/);
+  assert.match(hero, /const dan = await loadGLB\(DAN_CLIPS\)/);
   // (Dan's clips, put on the body's own rest by the caller's onBody when it gives one: wagmi/retarget.js danOn)
   assert.match(hero, /g\.animations = heroClips\(onBody \? onBody\(dan, g\) : dan\.animations, g\.animations, heroOwnOf\(g\)\);/);
   const cast = fs.readFileSync(path.join(ROOT, 'wagmi/storyrun/cast.js'), 'utf8');

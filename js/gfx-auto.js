@@ -62,8 +62,11 @@
       return /\b(Android|iPhone)\b.*\bMobile\b/.test(navigator.userAgent || '');
     } catch (e) { return false; }
   }
+  // (1 Dec, round 2: a phone whose pen is its primary pointer (an S Pen out, the Fold's digitiser) reports pointer: fine
+  // and any-pointer: coarse; a touch screen on a phone's browser (mobile) is a phone all the same)
   function isPhone() {
     const short = Math.min(screen.width || Infinity, screen.height || Infinity);
+    if (mm('(any-pointer: coarse)') && !mm('(pointer: coarse)') && mobileUA()) return true;
     return mm('(pointer: coarse)') && (short <= 500 || !mm('(any-pointer: fine)') || mobileUA());
   }
   const hash = (s) => {

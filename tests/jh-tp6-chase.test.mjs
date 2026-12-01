@@ -82,7 +82,8 @@ test("a story's own crew: gunmetal rims and no acid glow; Delgado's Suits keep t
   assert.match(cars, /if \(!police && !plain\) \{\s*const glow/);
   assert.doesNotMatch(cars.match(/gunmetal = new THREE\.MeshStandardNodeMaterial\(\{[^}]*\}/)[0], /B6FF3B|emissive/i);
   const pu = src('wagmi/pursuit/index.js');
-  assert.match(pu, /buildChaseCar\(ch\.kind, i, \{ plain: ch\.plain \}\)/);
+  // (a step may name its chaser's model too, Hotel Week's driven chases: hw-drive.js chaserCar)
+  assert.match(pu, /buildChaseCar\(ch\.kind, i, \{ plain: ch\.plain(, \.\.\.\(ch\.model \? \{ model: ch\.model \} : \{\}\))? \}\)/);
   assert.match(pu, /plain: !!opts\.plain,/);
 });
 
