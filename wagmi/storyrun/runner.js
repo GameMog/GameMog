@@ -1230,6 +1230,7 @@ export function createRunner(ctx) {
   // this' looked at a head 1.55 m up, a fixed standing height, and Jack's head is at 1.79 m: his shirt filled the frame,
   // his head cut off. Null in a car or on a horse, or with no bone found near him (the fixed height then, as before)
   let heroBone = null, heroBoneOf = null;
+  const _osv = new THREE.Vector3();
   const isHeadBone = (o) => o.isBone && /^(mixamorig:?)?head$/i.test(o.name);
   function heroHead() {
     if (inCar()) return null;
@@ -1260,6 +1261,19 @@ export function createRunner(ctx) {
     if (q) camNamed.set(name, q);
     return q;
   }
+  // (a body that is in the street scene: not one the cast keeps hidden under the street (prewarm(), sets.js pool(): 60 m
+  // down, every one on the same spot) nor one a set has (its own scene). A street lens on such a body sat under the city
+  // at the water with the kept bodies' heads in one another, 1 Dec; it frames the hero instead)
+  function onStreet(fig) {
+    if (!fig || !fig.root) return fig;
+    try {
+      if (setRun?.active) return fig;
+      let p = fig.root; while (p.parent) p = p.parent; if (p !== app.scene) return null;
+      const w = fig.root.getWorldPosition(_osv), g = cm.getGroundHeight(w.x, w.z, 'person');
+      if (Number.isFinite(g) && w.y < g - 5) return null;
+    } catch {}
+    return fig;
+  }
   function camPt(ref, fallbackUp = 1.5) {
     // (a shot in a set: its own room's points, sets.js)
     if (setRun?.active) return setRun.point(ref, fallbackUp);
@@ -1278,7 +1292,7 @@ export function createRunner(ctx) {
     if (typeof ref === 'string' && !ref.startsWith('@')) { const q = namedCam(ref); if (q) return q; }
     if (typeof ref === 'string' && ref.startsWith('@')) { const p = places.at(ref); if (p) return [p.cx ?? p.x, cm.getGroundHeight(p.cx ?? p.x, p.cz ?? p.z, 'person') + fallbackUp, p.cz ?? p.z]; }
     if (typeof ref === 'object' && ref.rel) {
-      const fig = ref.rel !== 'player' ? cast.get(castName(ref.rel)) : null;
+      const fig = ref.rel !== 'player' ? onStreet(cast.get(castName(ref.rel))) : null;
       const base = fig ? fig.head(_v) : hh ? _v.copy(hh) : _v.set(e.position.x, e.position.y + (inCar() ? (car.kind === 'horse' ? 2.55 : 1.2) : 1.55), e.position.z);
       const h = fig ? fig.heading : e.heading, f = ref.fwd || 0, r = ref.right || 0;
       return [base.x + Math.sin(h) * f - Math.cos(h) * r, base.y + (ref.up || 0), base.z + Math.cos(h) * f + Math.sin(h) * r];
@@ -1294,7 +1308,7 @@ export function createRunner(ctx) {
       o.h = e.heading; o.car = inCar() && car.kind !== 'horse'; o.down = !!hh && hh.y - e.position.y < DOWN;
       if (hh && heroBone) { if (heroRig.of !== heroBoneOf) { heroRig.of = heroBoneOf; heroRig._fok = null; } faceOfBone(o, heroBone, e.heading, heroRig); } return o;
     }
-    const fig = cast.get(castName(ref)); if (!fig || !fig.head) return null;
+    const fig = onStreet(cast.get(castName(ref))); if (!fig || !fig.head) return null;
     const v = fig.head(new THREE.Vector3()), o = [v.x, v.y, v.z]; o.h = fig.heading || 0; o.down = !!fig.root && v.y - fig.root.position.y < DOWN;
     if (fig.bones?.head) faceOfBone(o, fig.bones.head, fig.root?.rotation.y ?? o.h, fig);
     // (a body the cutscene turns to look at someone (cast.js gazeStep): its face where the turn puts it, the gaze's
@@ -2266,6 +2280,15 @@ export function createRunner(ctx) {
       await ui.fade(1, 0.25); ui.cine(true); ui.objective(null);
       if (linger) await endLinger(false);
       try { await setsOf().prepare({ cut: d.set }, { prime: true }); } catch (err) { console.warn('[storyrun] set', err); }
+      // (1 Dec: a set that did not come up is built again once, from nothing (a half-made one let go first); a scene is
+      // never played on the street in place of its room: its lenses would go to its people's bodies wherever the cast
+      // keeps them (prewarm(): hidden 60 m under the street, all on one spot))
+      if (!setRun?.has?.('cut')) {
+        console.warn('[storyrun] set: not built, again', M?.def?.id, M?.def?.steps?.[M.i]?.id);
+        try { await setRun?.release(); } catch {}
+        try { await setsOf().prepare({ cut: d.set }, { prime: true }); } catch (err) { console.warn('[storyrun] set (again)', err); }
+        M?.log.push(['set-again', !!setRun?.has?.('cut')]);
+      }
       ui.fade(0, 0.35);
       // (hwsr cinema-s3: a set cutscene's `linger: [step types]` holds its room on its last frame through the next steps
       // of those types (M05's wake in Room 1412 under the voicemail and Jake's answer; M06's kitchen under Doug's call))
@@ -2450,15 +2473,28 @@ export function createRunner(ctx) {
           // shoulder's own depth, at least 30 cm out to her left, the palm flat on it (the back of the hand to her middle),
           // the fingers up)
           try { const fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), lf = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), sh = B.upperarm01_L.getWorldPosition(new THREE.Vector3());
-            const t = jamb.clone(), d = t.clone().sub(sh); t.addScaledVector(fw, -d.dot(fw) + 0.06); const lat = d.dot(lf); if (lat < 0.3) t.addScaledVector(lf, 0.3 - lat);
+            // (hwfix 1 Dec, the owner's 6.webp: "wife doesn't even show her arm". On the standard body (her shoulders at
+            // their own width) the 30 cm out to her left from the jamb's line put the hand past the jamb, inside the
+            // wall: the whole arm behind the casing from the street. Now she stands far enough from the jamb (moved
+            // once along the threshold, at most 20 cm, toward the opening's middle) that it is 28 cm out to her left,
+            // and the hand is on the jamb's inside face, 5 cm back from its street face: in the opening, seen)
+            let d = jamb.clone().sub(sh), lat = d.dot(lf);
+            if (!who.jambSet) { who.jambSet = true; const mv = Math.min(0.2, Math.max(0, 0.28 - lat)); if (mv > 0) { who.root.position.addScaledVector(lf, -mv); who.root.updateMatrixWorld(true); B.upperarm01_L.getWorldPosition(sh); d = jamb.clone().sub(sh); lat = d.dot(lf); } }
+            const t = jamb.clone().addScaledVector(fw, -0.05).addScaledVector(lf, -0.035);
             t.y = Math.min(t.y, sh.y + 0.02);
             const pl = sh.clone().addScaledVector(lf, 0.3).addScaledVector(fw, -0.25); pl.y -= 0.35;
             armTo(B, 'L', t, pl, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); wardrobe.orientHand(B, 'L', new THREE.Vector3(0, 1, 0).addScaledVector(fw, 0.15).normalize(), lf.clone().negate(), 0.9); wardrobe.grip?.(B, 'L', 0.12, { thumb: 0.2, index: 0.1 }); } catch {}
           // (the other hand on her hip: the heel of the hand at the waist's side, the fingers forward and down, the elbow
           // out to the side and a little back)
-          if (spec.hip && B.pelvis) try { const sd = spec.hip, sx = sd === 'R' ? 1 : -1, rt = new THREE.Vector3(-Math.cos(h) * sx, 0, Math.sin(h) * sx), fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
-            const hp = B.pelvis.getWorldPosition(new THREE.Vector3()).addScaledVector(rt, 0.165).addScaledVector(fw, 0.015); hp.y += 0.09;
-            const el = hp.clone().addScaledVector(rt, 0.4).addScaledVector(fw, -0.18); el.y += 0.12;
+          // (hwfix 1 Dec: the standard bodies have no 'pelvis' bone, only pelvis_L / pelvis_R (the hip joints), so this never
+          // ran and her right arm hung in the idle clip's place, inside her torso's width: no arm seen from the street. The
+          // hips' middle stands for the pelvis)
+          const pv = B.pelvis ? B.pelvis.getWorldPosition(new THREE.Vector3()) : B.pelvis_L && B.pelvis_R ? B.pelvis_L.getWorldPosition(new THREE.Vector3()).add(B.pelvis_R.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5) : null;
+          if (spec.hip && pv) try { const sd = spec.hip, sx = sd === 'R' ? 1 : -1, rt = new THREE.Vector3(-Math.cos(h) * sx, 0, Math.sin(h) * sx), fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
+            // (hwfix 1 Dec: the hand a little forward of the waist and the elbow out and a little forward of her body's
+            // plane, clear of the open leaf that swings in on her right, so the arm reads from the street)
+            const hp = pv.clone().addScaledVector(rt, 0.17).addScaledVector(fw, 0.05); hp.y += 0.09;
+            const el = hp.clone().addScaledVector(rt, 0.3).addScaledVector(fw, 0.08); el.y += 0.12;
             armTo(B, sd, hp, el, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); wardrobe.orientHand(B, sd, new THREE.Vector3(0, -1, 0).addScaledVector(fw, 0.6).normalize(), rt.clone(), 0.8); } catch {} };
       }
       M.front.doorstep = pl.doorstep;

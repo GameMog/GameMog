@@ -248,7 +248,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // the side as idle has it. Dan's 'phone' clip is a call held to the ear with the free hand talking, which in a set's
   // close shot read as a hand thrown up and the other one waving)
   function phoneOf(P) {
-    if (P.pose === 'phone') { if (!P.hand) { P.hand = { side: 'R', at: [0.06, 1.3, 0.3], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    if (P.pose === 'phone') { if (!P.hand) { P.hand = { side: 'R', at: [0.05, 1.38, 0.27], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
@@ -302,9 +302,14 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   async function stand(S, p) {
     const raw = p.who === 'player' ? heroName : castName(p.who) || p.who, isHero = raw === heroName;
     let fig = null;
+    // (whether the body was seen where it stood before the set took it, read before the cast is asked for it: cast.spawn
+    // shows a live body as it hands it over, so a body kept hidden 60 m under the street (prewarm()) was put back there
+    // SHOWN when the set let it go, and after the market every one of its people stood visible on that one spot, heads
+    // in one another: the owner's 1 Dec 'Sign here'. A body made for the set has nowhere it was seen: hidden after)
+    const was = isHero ? null : (cast.get?.(raw) || null), vis0 = was ? !!was.root?.visible : false;
     try { fig = isHero ? (hero || (hero = await cast.double(heroName))) : await cast.spawn(raw, null); } catch (e) { console.warn('[storyrun] set: cast', raw, e); }
     if (!fig) { console.warn('[storyrun] set: no body for', raw); return; }
-    if (!moved.has(fig)) moved.set(fig, { parent: fig.root.parent, pos: fig.root.position.clone(), rot: fig.root.rotation.y, h: fig.heading, vis: fig.root.visible });
+    if (!moved.has(fig)) moved.set(fig, { parent: fig.root.parent, pos: fig.root.position.clone(), rot: fig.root.rotation.y, h: fig.heading, vis: isHero ? fig.root.visible : was === fig ? vis0 : false });
     S.scene.add(fig.root);
     // (hidden: in the set, not seen until a shot's act shows them. It was read only from an act, so ST1's Jensen, hidden
     // for his walk on, stood in the wings from the first shot with his head in Marge's close, 19 Nov)
@@ -347,6 +352,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       place(S, P);
       if ('pose' in a || 'seat' in a) { P.pose = a.pose ?? P.pose; P.seat = a.seat ?? P.seat; pose(S, P); }
     }
+    // (an act that moved someone onto someone else: apart again, sets.js spaceOut)
+    if ((list || []).some((a) => a.at || 'hidden' in a)) { spaceOut(S, 'act'); for (const P of S.people.values()) if (P.fig) { const f = P.fig; f.root.position.x = P.x; f.root.position.z = P.z; if (P.blob) P.blob.position.set(P.x, 0.012, P.z); } }
     // (everyone's heading again: who faces whom may have moved)
     for (const P of S.people.values()) if (typeof P.face === 'string') { P.h = heading(S, P); P.fig.root.rotation.y = P.h; P.fig.heading = P.h; }
   }
@@ -621,13 +628,16 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       // fingers forward and across, the palm up toward the face, the phone lying in it screen up, the fingers and the
       // thumb closed round its long edges)
       const ahead = V(Math.sin(h), 0, Math.cos(h));
-      const fw = V().addScaledVector(ahead, 0.62).addScaledVector(left, 0.62).addScaledVector(V(0, 1, 0), 0.42); fw.addScaledVector(back, -fw.dot(back)).normalize();
+      // (hwfix 1 Dec, the owner's 2.webp: on the call in Room 1412 the phone read as held flat at his hip, the fingers
+      // splayed under it. The hand now at the chest (P.hand above, 8 cm higher and in closer), the fingers more up than
+      // across so the screen tips toward his face, and the fingers and thumb closed round the phone's edges)
+      const fw = V().addScaledVector(ahead, 0.5).addScaledVector(left, 0.5).addScaledVector(V(0, 1, 0), 0.75); fw.addScaledVector(back, -fw.dot(back)).normalize();
       try { orientHand(B, s, fw, back, 0.95); } catch {}
-      grip(B, s, 0.6, { thumb: 0.75, index: 0.5 });
+      grip(B, s, 0.85, { thumb: 0.95, index: 0.8 });
       const F = handFrame(B, s); if (!F) return;
       const scrN = F.up.clone().negate(), z = F.fwd.clone(); z.addScaledVector(scrN, -z.dot(scrN)).normalize(); const x = V().crossVectors(scrN, z).normalize();
       P.prop.matrix.makeBasis(x, scrN, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix);
-      P.prop.position.copy(F.at).addScaledVector(scrN, 0.013).addScaledVector(F.fwd, 0.02);
+      P.prop.position.copy(F.at).addScaledVector(scrN, 0.016).addScaledVector(F.fwd, -0.005);
       return;
     }
     w.getWorldPosition(_a); f.getWorldPosition(_b); hd.getWorldPosition(_f);
@@ -753,12 +763,43 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
 
   // (a set built: its room, its scans in before anything is compiled (a prop does not pop in on the first frame), its
   // people stood up and posed)
+  // (1 Dec, the owner's play: four heads stacked into each other in one frame. Nobody in a scene stands inside anybody
+  // else: two people on marks under SPACE m apart (a missing mark is [0, 0] for everyone who lacks one) are moved apart
+  // along the line between them, the later one off the earlier, unless the scene puts them together (a hug, a held hand,
+  // both hands pressed on someone, a lie on the floor beside them). A guard, never a mark the story chose: it is logged)
+  const SPACE = 0.6;
+  const linked = (A, B) => [[A, B], [B, A]].some(([p, q]) => {
+    const n = (w) => (w === 'player' ? heroName : castName(w) || w);
+    return (p.hug && n(p.hug) === q.name) || (p.hold && n(p.hold.who || p.hold) === q.name) || (p.press && n(p.press.who) === q.name) || (p.hands && p.hands.some?.((h) => h && n(h.who) === q.name)) || p.pose === 'lie' || SIT.has(p.pose);
+  });
+  function spaceOut(S, why) {
+    const list = [...S.people.values()].filter((P) => P.fig && !P.hidden);
+    for (let pass = 0; pass < 3; pass++) {
+      let moved = 0;
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const A = list[i], B = list[j]; if (linked(A, B)) continue;
+        if (Math.abs((A.y || 0) - (B.y || 0)) > 1.2) continue; // (one up a stair, a stage, a seat over the other)
+        let dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+        if (d >= SPACE) continue;
+        if (d < 1e-3) { const a = (j * 2.399) % (2 * PI); dx = Math.sin(a); dz = Math.cos(a); d = 1; } else { dx /= d; dz /= d; }
+        const push = SPACE - Math.min(d, SPACE) + 0.02;
+        B.x += dx * push; B.z += dz * push; moved++;
+        note('space', S.id, why, A.name, B.name, +d.toFixed(2));
+        console.warn('[storyrun] set: too close, moved apart', S.id, A.name, B.name, +d.toFixed(2));
+      }
+      if (!moved) break;
+    }
+  }
   async function raise(id, def) {
     const S = build(id, def); if (!S) return null;
     S.id = id;
     try { await Promise.race([S.K.ready(), new Promise((r) => setTimeout(r, 12000))]); } catch {}
     try { S.baked = S.K.bake(); } catch (e) { console.warn('[storyrun] set bake', e); }
-    for (const p of def.people || []) await stand(S, p);
+    // (one person's body failing to stand (a lost body, a wardrobe piece) costs that person, never the whole set: a set
+    // that threw here was never built, and its cutscene played on the street on the bodies prewarm() keeps hidden 60 m
+    // under it, every one on the same spot: the owner's 1 Dec 'Sign here', four heads in one place under the city)
+    for (const p of def.people || []) { try { await stand(S, p); } catch (e) { console.warn('[storyrun] set: could not stand', p && p.who, e); } }
+    spaceOut(S, 'marks');
     for (const P of S.people.values()) place(S, P);
     for (const P of S.people.values()) { place(S, P); pose(S, P); }
     return S;
@@ -783,11 +824,16 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   }
   // (a pooled office's bodies let go by it: the cast may let them go again past its MAX)
   function unpin(S) { for (const nm of S.pins || []) cast.pin?.(nm, false); S.pins = null; }
+  // (a body put back where the cast keeps it hidden, 60 m under the street (prewarm()): never shown there)
+  const _us = V();
+  function underStreet(fig) {
+    try { if (fig.root.parent !== app.scene) return false; const w = fig.root.getWorldPosition(_us), g = app.controllerManager?.getGroundHeight?.(w.x, w.z, 'person'); return Number.isFinite(g) && w.y < g - 5; } catch { return false; }
+  }
   // (a body back where it was before a set took it)
   function giveBack(fig) {
     const m = fig && moved.get(fig); if (!m) return;
     fig.post = null; fig.hold = false; if (fig.face) fig.face.look = null;
-    m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis; try { fig.play?.('idle'); } catch {}
+    m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {}
     moved.delete(fig);
   }
   // (a set's own geometry, materials and drawn textures let go; the library's scans and the shared city layers are
@@ -1007,7 +1053,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
-      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) fig.face.look = null; m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis; try { fig.play?.('idle'); } catch {} }
+      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) fig.face.look = null; m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();
       // (the set's own geometry, materials and drawn textures let go; the library's scans and the shared city layers

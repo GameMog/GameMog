@@ -141,6 +141,10 @@ export function startFoghorn(W, live, { every = 20, first = 4, gain = 0.16 } = {
 const NO_BOARD = new Set(['robotaxi', 'ridealong', 'fight', 'walk', 'search', 'explore', 'cutscene', 'say', 'call', 'voicemail', 'voicenote', 'npc', 'ritual', 'feed', 'favor', 'transition', 'countdown', 'impair', 'time', 'set']);
 export function noBoard(R) {
   const M = R.M?.(); if (!M?.live || !M.def?.steps) return false;
+  // (1 Dec, the owner's Act I play, 9.webp: "couldn't get in car". A mission that has ended keeps its M, live, its step
+  // index on its last step (Mission 02's statement, a cutscene) until the next one starts, so free roam between missions
+  // offered no door at all. Its steps say nothing once it is over)
+  if (M.ending || M.tok?.dead) return false;
   const s = M.def.steps[M.i]; if (!s) return false;
   if (s.type === 'favor' && /drive|honk/.test(String(s.verb || ''))) return false;
   if (R.W?.combat?.fighting) return true;

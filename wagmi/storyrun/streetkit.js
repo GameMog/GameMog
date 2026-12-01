@@ -44,9 +44,53 @@ export function parkedCar(parent, { x = 0, y = 0, z = 0, ry = 0, id = 'sedan10',
     const c = F.buildCar(model, { paint });
     // (parked: its lamps dark, no flashing; livery 2 is the fleet's 'parked')
     c.setState?.(0, 0, 0, 2);
-    G.add(c.group); keep(G); return G;
+    G.add(c.group); keep(G);
+    const D = F.data.models[id]; kerbApi();
+    KERB_SOLIDS.add({ G, x: 0, z: 0, ry: 0, hw: (D.width || 1.9) / 2, hl: (D.length || 4.5) / 2, hide: (h) => { c.group.visible = !h; } });
+    return G;
   }).catch((e) => { console.warn('[storyrun] parked car', id, e?.message || e); return null; });
 }
+// (1 Dec, the owner's play: Jake walked through the kerbs' parked cars, and the Waymo stopped inside one at Ellis St at
+// Leavenworth St. Every story kerb car (parkedFleet's instances, parkedCar's groups) is kept in KERB_SOLIDS: its box for
+// the on-foot body (wagmi/game.js person.collide, WAGMI.kerbBodies) and a way to take it off the kerb and put it back
+// (a ride's stop zone, hw-drive.js: WAGMI.kerbClear))
+const KERB_SOLIDS = new Set();
+const _kv = new THREE.Vector3(), _kq = new THREE.Quaternion(), _ke = new THREE.Euler();
+function kerbWorld(c) {
+  const G = c.G; let p = G; while (p.parent) { if (!p.visible) return null; p = p.parent; } if (!G.visible) return null;
+  if (!(p.isScene)) return null;
+  G.updateWorldMatrix(true, false); _kv.set(c.x, c.y || 0, c.z).applyMatrix4(G.matrixWorld);
+  G.getWorldQuaternion(_kq); _ke.setFromQuaternion(_kq, 'YXZ');
+  return { x: _kv.x, y: _kv.y, z: _kv.z, yaw: _ke.y + (c.ry || 0) };
+}
+function kerbApi() {
+  const W = typeof window !== 'undefined' ? window.WAGMI : null; if (!W || W.kerbBodies) return;
+  // [x, z, yaw, half width, half length] as wagmi/crash bodies() gives them; y: only those within 2.6 m of it
+  W.kerbBodies = (x, z, r = 8, y = null) => {
+    const out = [];
+    for (const c of KERB_SOLIDS) {
+      if (!c.G.parent) { KERB_SOLIDS.delete(c); continue; }
+      if (c.off) continue;
+      const q = kerbWorld(c); if (!q || Math.abs(q.x - x) > r + c.hl || Math.abs(q.z - z) > r + c.hl) continue;
+      if (y != null && Math.abs(q.y - y) > 2.6) continue;
+      out.push([q.x, q.z, q.yaw, c.hw, c.hl]);
+    }
+    return out;
+  };
+  // the kerb cars whose middle is inside a rect { minX, maxX, minZ, maxZ } taken off the kerb (hidden); returns a
+  // function that puts them back
+  W.kerbClear = (rects) => {
+    const gone = [];
+    for (const c of KERB_SOLIDS) {
+      if (c.off || !c.G.parent) continue;
+      const q = kerbWorld(c); if (!q) continue;
+      if (!rects.some((r) => q.x > r.minX - c.hl && q.x < r.maxX + c.hl && q.z > r.minZ - c.hl && q.z < r.maxZ + c.hl)) continue;
+      c.off = true; gone.push(c); c.hide(true);
+    }
+    return () => { for (const c of gone) { c.off = false; c.hide(false); } };
+  };
+}
+const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 // many parked cars at once, drawn as the traffic draws its cars: per model one instanced body, glass, lamps, decals and
 // wheels (a phone's draw budget: a dozen cars of three models are ~15 draws, not ~110). list: [{ id, paint, x, y, z, ry }]
 // resolves to the group (its children the instanced meshes)
@@ -70,6 +114,13 @@ export function parkedFleet(parent, list) {
     const wheelMats = (ws) => mats.flatMap((mx) => ws.map((q) => { w.position.set(q.x, q.y, q.z); w.rotation.set(0, q.side < 0 ? PI : 0, 0); w.updateMatrix(); return M4.multiplyMatrices(mx, w.matrix).clone(); }));
     if (front.length) put(inst(g.wheel, F.material('wheel', { own }), n * front.length, false, false), wheelMats(front));
     if (rear.length && g.wheelR) put(inst(g.wheelR, F.material('wheel', { own }), n * rear.length, false, false), wheelMats(rear));
+    // (each car solid, and able to be taken off the kerb: its instances in every mesh scaled to nothing, then back)
+    const D = F.data.models[id], ims = G.children.filter((im) => im.isInstancedMesh && im.name === 'hw-parked-' + id && im.count >= n); kerbApi();
+    cars.forEach((cc, i) => {
+      const slots = ims.map((im) => { const per = im.count / n; const idx = []; for (let k = 0; k < per; k++) idx.push(i * per + k); return { im, idx, keep: idx.map((j) => { const mm = new THREE.Matrix4(); im.getMatrixAt(j, mm); return mm; }) }; });
+      KERB_SOLIDS.add({ G, x: cc.x, y: cc.y || 0, z: cc.z, ry: cc.ry || 0, hw: (D.width || 1.9) / 2, hl: (D.length || cc.len || 4.5) / 2,
+        hide: (h) => { for (const s2 of slots) { s2.idx.forEach((j, k) => s2.im.setMatrixAt(j, h ? _zero : s2.keep[k])); s2.im.instanceMatrix.needsUpdate = true; } } });
+    });
   }).catch((e) => console.warn('[storyrun] parked fleet', id, e?.message || e)))).then(() => G);
 }
 // a kerb's cars along local x from x0 to x1 (their noses along +x, or -x when flip), at z: the list for parkedFleet

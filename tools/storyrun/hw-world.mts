@@ -61,7 +61,12 @@ const JAKE_FORGED: Record<string, string> = a.includes('--forged-jake') ? { 'jak
   // out (the phone copy's caps showed skin), the tee's hang below the waist brought in over the jeans (no pear in the day
   // beats; no heavier), the body's skin toned to the face's, and the back hair drawn on toward a nape line over a
   // hair-dark scalp that fades out under it: HotelWeek/cast/standard/tools/jakefix.mjs -> metahuman/q3/s2q2/. --q3-jake: round 3's files)
-  : { 'jake.glb': 'metahuman/q3/s2q2/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q2/jake-mh-ref-phone.glb' };
+  // (hwfix 1 Dec, the owner's 2.webp: a dark seam round his neck under the jaw. s2q2's files with the head's own colour
+  // map evened under the chin to the clean neck below it (the baked grey stubble band that ringed the neck) and its normal
+  // map's neck folds halved, under the chin only: HotelWeek/cast/standard/tools/jakeneck.mjs -> metahuman/q3/s2q3/, no
+  // heavier (2.81 / 0.85 MB). --s2q2-jake: s2q2's files)
+  : a.includes('--s2q2-jake') ? { 'jake.glb': 'metahuman/q3/s2q2/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q2/jake-mh-ref-phone.glb' }
+  : { 'jake.glb': 'metahuman/q3/s2q3/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q3/jake-mh-ref-phone.glb' };
 // (round 3, the owner: "Doug's shoulders need work ... side view of Det. Doug, and definitely shoulders": Det. Doug
 // re-forged (weight average, muscle strong, frame broad, 191 cm, late forties), his shoulders let out 2.5 cm a side and
 // the belly taken in (physique.mjs), dressed again and his MetaHuman head grafted again (cast/metahuman/integrate/q3
@@ -268,7 +273,9 @@ const jakePress = { who: 'Jake', at: MKT.jake, face: 0, pose: 'kneel', press: { 
 // (round 3, the phone: the over-the-shoulder from a little further round, so his head and shoulder are the frame's left
 // edge and Dana stands clear of them to below the knee: the tall frame from the computer's lens had his hair over her
 // waist down (loop2-slice-30, and the framing assert))
-const toDana = { cam: { front: 'stairFoot', out: 1.95, along: -0.74, up: 1.62 }, look: { front: 'threshold', out: 0.05, up: 1.36 }, fov: 21, keyK: 0.45, warm: true,
+// (1 Dec, the owner's play (6.webp): the back of Jake's head filled the frame's lower left over Dana. The computer's lens
+// from the other side of the stairs' line, 26 degrees off his head: Dana square in the door, Jake out of the frame)
+const toDana = { cam: { front: 'stairFoot', out: 2.0, along: 0.25, up: 1.62 }, look: { front: 'threshold', out: 0.05, up: 1.36 }, fov: 21, keyK: 0.45, warm: true,
   port: { cam: { front: 'stairFoot', out: 2.0, along: -1.2, up: 1.66 }, look: { front: 'threshold', out: 0.05, up: 1.2 }, fov: 32, open: 1, third: 0.05 } };
 // (Jake's head where runner.js FRONTS stands him: 1.05 m out from the stairs' foot, 0.35 along; the lens's look a point,
 // not his head, so the lens is not pulled out of the city's wall behind the door, which the front stands in)
@@ -1114,6 +1121,18 @@ const STAGING: Record<string, Record<string, any>> = {
   //   his hand as the scene opens, on the step from the next shot (runner.js FRONTS opens the door and stands Dana in it)
   'M02/door': { acts: { 0: [{ who: 'player', carry: 'bag' }], 1: [{ who: 'player', put: 'doorstep' }] }, reshoot: doorLenses('door') },
   'M02/door-1': { reshoot: doorLenses('door-1') },
+  // (1 Dec, the owner's play (5.webp): Det. Doug's hands went through the counter on "Do me a favor, Jake": his mark 0.33 m
+  // off the counter's front (x 1.93), his talking arms over it. 0.7 m off it, still on Jake's line)
+  'M02/favor1': { people: { [DOUG]: { at: [1.22, -0.72] } } },
+  // (1 Dec, the owner's play (7/8.webp): 'Sign here' at 20:30 was played under the city, four heads in one place. The
+  // statement is the two of them only (the story's cast: Jake and Det. Doug), in its room (sets.js: a set that does not
+  // come up is built again, never played on the street). The story's marks stood Det. Doug inside the desk's front (z
+  // -1.4..-0.5) and Jake behind the visitors' chairs: Det. Doug behind his desk, Jake in the visitor's chair across it,
+  // the wide from the door's corner over both)
+  'M02/statement': { set: { people: [
+      { who: 'Jake', at: [-0.6, 0.2], face: DOUG, pose: 'sit', seat: 0.47, look: DOUG },
+      { who: DOUG, at: [-0.1, -1.75], face: 'Jake', pose: 'talk', look: 'Jake' }] },
+    reshoot: [{ cam: [2.25, 1.75, 1.95], look: [-0.35, 0.95, -0.85], fov: 50, dur: 2.8, port: { cam: [1.6, 1.7, 1.9], look: [-0.35, 1.0, -0.9], fov: 62, open: 1 } }] },
   'N1/start': { start: { ...CLIFT_KERB, mode: 'walk' } },
   // (q1: M01 too: his hatch had stood in Geary's lane at the Clift's door, F · Get in over the call in the street)
   'M01/start': { start: { ...CLIFT_KERB, mode: 'walk' } },
@@ -1483,6 +1502,21 @@ if (world.opening && world.clock) world.opening.time = 'D1 08:00';
   if (sh) Object.assign(sh, { cam: { rel: D, right: 0.55, up: -0.02, fwd: 1.45 }, look: { rel: D, up: -0.06 }, fov: 30 }); }
 // (every top step named, so a playtest can start on it: ?step=s3-explore. A step's own id is kept)
 for (const m of world.missions) m.steps.forEach((s: any, i: number) => { if (!s.id) s.id = `s${i}-${s.type}`; });
+// (1 Dec, the owner's Act I play (owner-notes/dec1-play1/9.webp): "the last one i got stuck, couldn't get in car to go to
+// next stop". Mission 02 ends on Det. Doug's "Ten minutes at the station, then I'll run you back to your hotel" and the
+// statement at the station; Night One opens with Doug dropping Jake at Geary St at Taylor St. Between them the game left
+// Jake on foot on Guerrero St, 2.5 km off, with no car to take: Jake does not drive his own car. Now the story's own ride:
+// Night One starts at the station's lot (its card covers the cut, no free-roam leg: between.ride false) and its first
+// play is Doug's run to the hotel, the player at the wheel as Doug on the Interceptor's engine (a ridealong, as Mission
+// 02's patrol), his car left at the kerb for the drop-off scene. No words added: the objective is the drive's own)
+{ const n1 = world.missions.find((m: any) => m.id === 'N1');
+  if (n1 && world.places?.station && !n1.steps.some((s: any) => s.id === 'home-ride')) {
+    n1.start = { '@': 'station', mode: 'walk' };
+    n1.between = { ...(n1.between || {}), ride: false };
+    const i = n1.steps.findIndex((s: any) => s.type === 'countdown');
+    n1.steps.splice(i + 1, 0, { type: 'ridealong', id: 'home-ride', driver: nameOf('doug'), car: 'doug-car', route: [{ ...CLIFT_KERB }],
+      objective: '**Drive** Jake back to his hotel', driveOff: false, checkpoint: true });
+  } }
 // (hwsr cinema-s3: its added steps (above S3_CINEMA's block) once every step has its id, so the story's ids stay put)
 s3Steps(world);
 // (S4_CINEMA, S4-C7: N4's fragments, after "Let's get you horizontal": four wordless inserts in Room 1412 at night, the lamp

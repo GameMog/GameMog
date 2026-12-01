@@ -29,7 +29,13 @@ test("the master prompt's countdowns fall on the hours its scenes name", () => {
 test("the blend lands on the city's own presets at their hours, and is continuous everywhere", () => {
   const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
   // (round 3: the evening keyed to the June sun, the golden preset at 19:45, the twilight at 21:09)
-  assert.ok(near(lookAt(12.5).sunIntensity, 6.6) && near(lookAt(19.75).sunIntensity, 5.8) && near(lookAt(21.15).sunIntensity, 3.1) && near(lookAt(23.5).skyExposure, 0.022));
+  assert.ok(near(lookAt(12.5).sunIntensity, 6.6) && near(lookAt(19.75).sunIntensity, 5.8) && near(lookAt(23.5).skyExposure, 0.022));
+  // (1 Dec, the owner's Act I play: D1 21:03 read as broad daylight. Half an hour after the sunset it is night: the key
+  // a dim one, the sky dark, the night's share most of the way, the windows on; the sunset itself (20:30) still warm and lit)
+  { const n = lookAt(21.05), t = lookAt(20.5);
+    assert.ok(n.sunIntensity < 2.2 && n.skyExposure < 0.06 && n.nightFactor > 0.55 && n.interiorGlow > 1.35, JSON.stringify(n));
+    assert.ok(t.sunIntensity > 3.8 && t.skyExposure > 0.1 && t.nightFactor < 0.25);
+    assert.deepEqual(lookAt(19.5), lookAt(19.5)); assert.ok(near(lookAt(23.5).sunIntensity, 1.45)); }
   assert.equal(lookAt(19.75).skyHorizon, 0xebd1b5); assert.equal(lookAt(12.5).skyTop, 0x225ea8);
   // (no jumps: the light changes by little from one minute to the next, all day; the streetlights on at night, off at noon)
   let prev = lookAt(0), worst = 0;

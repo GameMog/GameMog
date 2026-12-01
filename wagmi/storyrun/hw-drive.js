@@ -418,6 +418,32 @@ export function createHwDrive(R) {
     const objective = driverObjective(d.objective) || (taxi ? `**Drive** to **${dest.name}**.` : `**Drive** to **${dest.name}**.`);
     const legs = legsOf({ via, stops, dest });
     let end = null;
+    // (1 Dec, the owner's play: the Waymo stopped at Ellis St at Leavenworth St inside a parked car. Every stop and the
+    // destination keep their kerb clear while the ride runs: the traffic's hold zone (traffic.js hold: nothing is parked or
+    // placed in one) round each, and a parked car already standing in one taken out of the street (TS.take); the hold is
+    // given back as it was when the ride ends)
+    const TSk = app.trafficSystem, zoneR = 14;
+    const zones = TSk?.hold ? legs.filter((L) => !L.via && L.p && Number.isFinite(L.p.x) && Number.isFinite(L.p.z)).map((L) => ({ minX: L.p.x - zoneR, maxX: L.p.x + zoneR, minZ: L.p.z - zoneR, maxZ: L.p.z + zoneR })) : [];
+    const clearKerbs = () => {
+      if (!zones.length) return 0; let n = 0;
+      // (the story's own kerb cars (streetkit.js parkedFleet: a block's dressing) taken off it for good: the Waymo waits
+      // there after, hazards on)
+      try { W.kerbClear?.(zones); } catch {}
+      for (const v of TSk.parked || []) if (v.placed && !v.taken && zones.some((r) => v.x > r.minX - 2 && v.x < r.maxX + 2 && v.z > r.minZ - 2 && v.z < r.maxZ + 2)) { try { if (TSk.take(v)) n++; } catch {} }
+      return n;
+    };
+    if (zones.length) { try { TSk.hold([...(TSk.__rects || []), ...zones]); } catch {} const n = clearKerbs(); R.M()?.log.push(['hw-kerb-clear', zones.length, n]); }
+    // (and where he actually pulls in: the stop is reached 12 m or so off its point, and the car rolls on to the kerb. As
+    // he slows near a stop (or has stopped at it), the kerb round the car is cleared too and stays clear)
+    const nearStop = () => { const c = car.position; return legs.some((L) => !L.via && L.p && Math.hypot(c.x - L.p.x, c.z - L.p.z) < 45); };
+    const kerbTick = zones.length ? setInterval(() => {
+      if (gone) return;
+      if ((S.state === 'arrived' || nearStop()) && Math.abs(car.speed || 0) < 8) {
+        const c = car.position, r = 9, z = { minX: c.x - r, maxX: c.x + r, minZ: c.z - r, maxZ: c.z + r };
+        if (!zones.some((q) => q.minX <= z.minX && q.maxX >= z.maxX && q.minZ <= z.minZ && q.maxZ >= z.maxZ)) { zones.push(z); try { TSk.hold([...(TSk.__rects || []), z]); } catch {} }
+      }
+      clearKerbs();
+    }, 500) : null;
     try {
       for (let k = 0; k < legs.length; k++) {
         const L = legs[k], next = legs[k + 1]?.p || null; legK = k;
@@ -446,6 +472,8 @@ export function createHwDrive(R) {
       await R.wait(() => { car.speed *= 0.9; return talkOver || R.now() - t1 > 45000; }, t);
     } finally {
       gone = true; S.state = null; document.body.classList.remove('hw-driving'); if (dot) dot.remove();
+      if (kerbTick) clearInterval(kerbTick);
+      if (zones.length) try { const cur = TSk.__rects || []; TSk.hold(cur.filter((r) => !zones.includes(r))); } catch {}
       if (police) { W.carF = carF0; W.hwNoExit = false; }
       if (taxi) { W.carF = carF0; W.hwNoExit = false; }
       if (HL && hl0) HL.intensity = hl0.i; for (const [sp, a, pn] of spots0) { sp.angle = a; sp.penumbra = pn; }

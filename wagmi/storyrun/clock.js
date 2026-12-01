@@ -186,6 +186,7 @@ function evening(p, E) {
   o.skyTint = mixHex(0xffffff, E.tint, w); o.glowColor = E.glowColor; o.glow = E.glow * w; o.glowDir = [o.sunDir[0], 0, o.sunDir[2]];
   return o;
 }
+const DUSK_K = 0.85;
 export function lookAt(hour, { sky = null, day = null, evenings = null } = {}) {
   const { a, b, k } = span(hour);
   const p = blend(a[1], b[1], k);
@@ -200,6 +201,16 @@ export function lookAt(hour, { sky = null, day = null, evenings = null } = {}) {
     const m = p.sunDir.map((v, j) => v + (real[j] - v) * w), n = Math.hypot(...m) || 1;
     p.sunDir = m.map((v) => v / n);
   }
+  // (1 Dec, the owner's Act I play, D1 21:03 on Guerrero: "broad daylight" half an hour after the sunset. Under 1 degree
+  // the key goes back to the presets' height (24 degrees at the sunset key, 21 at the twilight key) and the keys after
+  // the sunset were still the engine's twilight preset at full strength: a 3-4 intensity key, the sky at 0.12 exposure,
+  // the night's share 0.28: a low afternoon sun on the street at nine. Now, in the evening, from the sun's setting to
+  // nautical dusk (1 to -8 degrees, 20:27 to 21:35) the look is taken toward the night's (DUSK_K of the way at most):
+  // the key a dim night light from above, the sky the blue hour's, the windows and streetlights on by 21:00. The sun's
+  // height while it is up (and so Mission 07's golden hour and Day Seven's dusk, both over 1 degree) and the morning
+  // are as they were)
+  const dk = ((hour % 24) + 24) % 24 >= 12 && e < 1 ? smooth(Math.min(1, (1 - e) / 9)) : 0;
+  if (dk > 0) { const dir = p.sunDir; Object.assign(p, blend(p, BASE.midnight, DUSK_K * dk)); p.sunDir = dir; }
   const E = eveningAt(hour, day, evenings, sky);
   const q = skyOf(E ? evening(p, E) : p, sky);
   // (hwsr cinema-s5: under the storm the streetlights and windows come on from 17:50, not at the clear sky's dusk)

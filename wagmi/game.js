@@ -648,11 +648,28 @@ installDriveMode(WAGMI);
     pos.x = x + nx * cs + nz * sn; pos.z = z - nx * sn + nz * cs;
     return true;
   };
+  // (Hotel Week, 1 Dec, the owner: "issues with walking through cars". Every other car standing in the street is solid to
+  // him too: the town's parked cars, the traffic's, the story's scene cars ('wagmi-parked': a cruiser, the coupe, a van),
+  // the mission's standing vehicles (wagmi/crash bodies(), the boxes the cars themselves meet) and the story's kerb cars
+  // (wagmi/storyrun/streetkit.js kerbBodies). A car more than 2 m over or
+  // under him (a deck, a ramp) is not in his way)
+  const XB = { hx: 0, z0: 0, z1: 0 };
+  const othersOut = (pos, r) => {
+    let hit = false;
+    let list = null; try { list = [...(WAGMI.crash?.bodies?.(pos.x, pos.z, 8, pos.y) || []), ...(WAGMI.kerbBodies?.(pos.x, pos.z, 8, pos.y) || [])]; } catch { list = null; }
+    for (const b of list || []) {
+      const [x, z, h, hw, hl] = b; if (!(hw > 0.3 && hl > 0.5)) continue;
+      XB.hx = hw; XB.z0 = -hl; XB.z1 = hl;
+      if (outOfBox(pos, r, x, z, h, XB)) hit = true;
+    }
+    return hit;
+  };
   person.collide = (pos, r) => {
     const by = WAGMI.rides?.parked?.(), B = car.body;
     const hitBy = !!(by && by.shown && pos.y <= by.y + by.body.top && outOfBox(pos, r, by.x, by.z, by.h, by.body));
-    if (cm.activeMode === 'car' || !car.mesh.visible || pos.y > car.position.y + B.top) return hitBy;
-    return outOfBox(pos, r, car.position.x, car.position.z, car.heading, B) || hitBy;
+    const hitOthers = othersOut(pos, r);
+    if (cm.activeMode === 'car' || !car.mesh.visible || pos.y > car.position.y + B.top) return hitBy || hitOthers;
+    return outOfBox(pos, r, car.position.x, car.position.z, car.heading, B) || hitBy || hitOthers;
   };
 }
 

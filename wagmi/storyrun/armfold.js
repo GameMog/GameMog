@@ -18,7 +18,7 @@ const V = () => new THREE.Vector3();
 // does at run time): [{ d (m below the shoulders), z (m in front of the shoulder joints) }]
 function measureFront(inner) {
   const p = V(), m = new THREE.Matrix4(), bands = [0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4].map((d) => ({ d, z: -Infinity }));
-  let found = false;
+  let found = false, half = 0;
   inner.traverse((o) => {
     if (!o.isSkinnedMesh || !o.skeleton || !o.geometry?.attributes?.position || o.visible === false) return;
     const nm = (o.name || '') + ' ' + (o.material?.name || '');
@@ -26,7 +26,7 @@ function measureFront(inner) {
     const sk = o.skeleton, iL = sk.bones.findIndex((b) => b.name === 'upperarm01_L'), iR = sk.bones.findIndex((b) => b.name === 'upperarm01_R');
     if (iL < 0 || iR < 0) return;
     const bl = V().setFromMatrixPosition(m.copy(sk.boneInverses[iL]).invert()), br = V().setFromMatrixPosition(m.copy(sk.boneInverses[iR]).invert());
-    const sy = (bl.y + br.y) / 2, sx = (bl.x + br.x) / 2, sz = (bl.z + br.z) / 2;
+    const sy = (bl.y + br.y) / 2, sx = (bl.x + br.x) / 2, sz = (bl.z + br.z) / 2; half = Math.abs(bl.x - br.x) / 2;
     const P = o.geometry.attributes.position, n = P.count, step = n > 60000 ? 3 : n > 25000 ? 2 : 1;
     for (let i = 0; i < n; i += step) {
       p.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix);
@@ -34,7 +34,8 @@ function measureFront(inner) {
       for (const b of bands) if (Math.abs(sy - p.y - b.d) < 0.025 && p.z - sz > b.z) { b.z = p.z - sz; found = true; }
     }
   });
-  return found ? bands.filter((b) => Number.isFinite(b.z)) : null;
+  if (!found) return null;
+  const out = bands.filter((b) => Number.isFinite(b.z)); out.half = half; return out;
 }
 
 export function createArmFold(inner, root, bones, mixer, armsClip) {
@@ -49,15 +50,37 @@ export function createArmFold(inner, root, bones, mixer, armsClip) {
   if (!(deep > 0.06 && deep < 0.3)) return null;
   const act = mixer.clipAction(armsClip), _m = new THREE.Matrix4(), tL = V(), tR = V(), pL = V(), pR = V(), _a = V(), _b = V();
   const W_ = (v) => v.applyMatrix4(root.matrixWorld);
+  // (hwfix 1 Dec, the owner's Victor at the till and Dana at the door: on the standard bodies (shoulders at their own
+  // width, no belly take-in) the forearms' place at the deepest band, 18 cm out, across to the far side was further than
+  // the arm reaches: each arm solved straight, from its shoulder diagonally through the chest and the belly, the forearms
+  // sunk in the body and Dana's left arm gone inside her. The place is now one the arm reaches bent (shoulder to wrist at
+  // most REACH of the arm's length, the elbow easy at the side): the band and the crossing chosen once, the nearest to
+  // the old choice that fits; the forearms always on the body's front at that band)
+  const REACH = 0.8, armLen = { L: 0, R: 0 };
+  const lenOf = (s) => { const p = (n) => B[n + s].getWorldPosition(V()).applyMatrix4(_m); const u = p('upperarm01_'), e = p('lowerarm01_'), w = p('wrist_'); return (u.distanceTo(e) + e.distanceTo(w)) || 0.5; };
+  let pick = null, sc = 0;
+  const choose = (y0, x0, z0, half, aL, aR) => {
+    const lat0 = Math.max(0.08, half * 0.55), lats = [lat0, lat0 * 0.75, lat0 * 0.5, 0.03], cands = [];
+    for (const b of front) if (b.d >= 0.2 && b.d <= 0.36) for (let li = 0; li < lats.length; li++) {
+      const lat = lats[li], yc = y0 - b.d * sc, zf = z0 + b.z * sc + 0.045;
+      const kL = Math.hypot(x0 - lat - aL.x, yc + 0.01 - aL.y, zf - aL.z) / armLen.L, kR = Math.hypot(x0 + lat - aR.x, yc - 0.03 - aR.y, zf + 0.075 - aR.z) / armLen.R;
+      cands.push({ d: b.d, z: b.z, lat, k: Math.max(kL, kR), cost: Math.abs(b.d - cross) * 4 + li * 0.15 });
+    }
+    const ok = cands.filter((c) => c.k <= REACH).sort((p, q) => p.cost - q.cost);
+    return ok[0] || cands.sort((p, q) => p.k - q.k)[0] || { d: cross, z: deep, lat: lat0, k: 1 };
+  };
   const fold = () => {
     const w = act.isRunning() ? act.getEffectiveWeight() : 0;
     if (w < 0.02 || !root.visible) return;
     root.updateMatrixWorld(true);
     _m.copy(root.matrixWorld).invert();
+    if (!armLen.L) { armLen.L = lenOf('L'); armLen.R = lenOf('R'); }
+    if (!sc) { const h = Math.abs(B.upperarm01_L.getWorldPosition(V()).applyMatrix4(_m).x - B.upperarm01_R.getWorldPosition(V()).applyMatrix4(_m).x) / 2; sc = front.half > 0.05 && h > 0.05 ? Math.min(1.3, Math.max(0.7, h / front.half)) : 1; }
     // (the shoulders where the clip and the shoulder fix have them now: the fold follows the breath and the sway)
     B.upperarm01_L.getWorldPosition(_a).applyMatrix4(_m); B.upperarm01_R.getWorldPosition(_b).applyMatrix4(_m);
     const y0 = (_a.y + _b.y) / 2, x0 = (_a.x + _b.x) / 2, z0 = (_a.z + _b.z) / 2, half = Math.abs(_a.x - _b.x) / 2;
-    const yc = y0 - cross, zf = z0 + deep + 0.045, over = 0.075, lat = Math.max(0.08, half * 0.55);
+    if (!pick) { pick = choose(y0, x0, z0, half, _a, _b); fold.front.pick = pick; }
+    const yc = y0 - pick.d * sc, zf = z0 + pick.z * sc + 0.045, over = 0.075, lat = pick.lat;
     // (the left wrist to the right side, against the body; the right one over it, out and a touch lower)
     W_(tL.set(x0 - lat, yc + 0.01, zf));
     W_(tR.set(x0 + lat, yc - 0.03, zf + over));
@@ -66,6 +89,6 @@ export function createArmFold(inner, root, bones, mixer, armsClip) {
     W_(pR.set(x0 - half - 0.35, yc - 0.14, zf - 0.02));
     try { armTo(B, 'L', tL, pL, w, MH_ARM); armTo(B, 'R', tR, pR, w, MH_ARM); } catch {}
   };
-  fold.front = { cross, deep };
+  fold.front = { cross, deep, pick: null };
   return fold;
 }
