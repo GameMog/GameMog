@@ -3,7 +3,7 @@
 //   node --test tests/hw-clock.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseClock, parseCountdown, countdownText, dayHour, tOf, clockText, unlockOf, lookAt, gradeAt, bandOf, trafficAt, fogAt, UNLOCK, KEYS, sunElev } from '../wagmi/storyrun/clock.js';
+import { parseClock, parseCountdown, countdownText, dayHour, tOf, clockText, unlockOf, lookAt, gradeAt, bandOf, trafficAt, fogAt, UNLOCK, KEYS, sunElev, EVENINGS } from '../wagmi/storyrun/clock.js';
 
 test('clock strings and countdowns parse; the countdown is the unlock less the clock', () => {
   assert.deepEqual(parseClock('D3 19:30'), { day: 3, hour: 19.5 });
@@ -52,6 +52,33 @@ test('the bands, the grade, the traffic and the fog follow the hour; a day may d
   assert.equal(fogAt(7), 'marine'); assert.equal(fogAt(13), 'haze'); assert.equal(fogAt(7, 'clear'), 'clear');
   assert.ok(lookAt(13, { sky: 'overcast' }).sunIntensity < lookAt(13).sunIntensity * 0.5 && lookAt(13, { sky: 'overcast' }).cloudCoverage >= 0.82);
   assert.ok(gradeAt(13, { sky: 'storm' }).saturation < gradeAt(13).saturation);
+});
+
+test("a world's own evenings (Hotel Week: Mission 07's golden hour, Day Seven's violent dusk) ease in and out on their day only", () => {
+  const E = EVENINGS['hotel-week'], elev = (p) => Math.asin(p.sunDir[1]) * 180 / Math.PI, red = (c) => (c >> 16) & 255, blue = (c) => c & 255;
+  // (no evenings given, another day, or the hours outside a window: the look exactly as it was)
+  for (const [day, h] of [[4, 17.2], [3, 17.2], [5, 17.2], [7, 13], [7, 23], [4, 12.5], [6, 20], [1, 19.9]]) {
+    assert.deepEqual(lookAt(h, { day, evenings: day === 4 || day === 7 ? null : E }), lookAt(h));
+    assert.deepEqual(gradeAt(h, { day, evenings: day === 4 || day === 7 ? null : E }), gradeAt(h));
+  }
+  for (const [day, h] of [[4, 10], [4, 16.5], [4, 18.5], [4, 20], [7, 18], [7, 19.6], [7, 20.8], [7, 23]]) {
+    assert.deepEqual(lookAt(h, { day, evenings: E }), lookAt(h), `D${day} ${h}`); assert.deepEqual(gradeAt(h, { day, evenings: E }), gradeAt(h), `D${day} ${h}`);
+  }
+  // (Mission 07 at 17:10: a low sun (long shadows), a warmer key and grade, more haze than the June afternoon's)
+  const g0 = lookAt(17.17), g1 = lookAt(17.17, { day: 4, evenings: E });
+  assert.ok(elev(g0) > 30 && elev(g1) < 16 && blue(g1.sunColor) < blue(g0.sunColor) - 40 && g1.fogDensity > g0.fogDensity);
+  assert.ok(gradeAt(17.17, { day: 4, evenings: E }).balance[2] < gradeAt(17.17).balance[2]);
+  // (Day Seven at 20:00: a red sun near the horizon, an orange-red horizon under a purple sky, the grade harder and more saturated)
+  const d0 = lookAt(20), d1 = lookAt(20, { day: 7, evenings: E }), dg = gradeAt(20, { day: 7, evenings: E });
+  assert.ok(elev(d1) < 6 && Math.abs(elev(d1) - elev(d0)) < 1e-9 && red(d1.skyHorizon) > 200 && blue(d1.skyHorizon) < 80 && blue(d1.skyTop) > red(d1.skyTop) && d1.skyTint !== 0xffffff && d1.glow > 0);
+  assert.ok(dg.saturation > gradeAt(20).saturation + 0.08 && dg.contrast > gradeAt(20).contrast && d0.glow === undefined);
+  // (no jumps: in and out with the clock, minute by minute; Day Seven's turns in 11 game minutes, 44 s at the story's
+  // 0.25 game minutes a second, between the dock at 19:42 and the pier at 19:50)
+  for (const day of [4, 7]) {
+    let prev = lookAt(15, { day, evenings: E }), worst = 0;
+    for (let m = 15 * 60 + 1; m <= 22 * 60; m++) { const p = lookAt(m / 60, { day, evenings: E }); worst = Math.max(worst, Math.abs(p.sunIntensity - prev.sunIntensity) / 6, Math.abs(p.sunDir[1] - prev.sunDir[1]), Math.abs((p.glow || 0) - (prev.glow || 0))); prev = p; }
+    assert.ok(worst < (day === 7 ? 0.08 : 0.03), `D${day}: largest change in a minute ${worst}`);
+  }
 });
 
 test("pack.js storyHour's own bands agree with the clock's", async () => {

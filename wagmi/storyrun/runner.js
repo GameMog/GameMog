@@ -50,7 +50,7 @@ import { closeLock } from './headlock.js';
 import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-plan.js';
 import { gaitPace } from '../retarget.js';
 import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest } from './framing.js';
-import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
+import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit, EVENINGS } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
 import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
 import { beatOf, gapAfter, readingTime, playTurns, DECODE, cutInto } from '../radio/turns.js'; import { reactPools, callTup, OVERLAP_IN } from './talk.js'; import { importRetry } from '../net.js';
 
@@ -153,6 +153,8 @@ export function createRunner(ctx) {
   // steps (hotelweek.js). Every other world's hours are as they were)
   const usesHw = (() => { const any = (l) => (l || []).some((x) => x && (HW_STEPS.includes(x.type) || (x.type === 'ride' && x.driver) || (typeof x.time === 'string' && parseClock(x.time)) || any(x.during) || any(x.do) || (x.beats && Object.values(x.beats).some(any)))); return !!def0.clock || (def0.missions || []).some((m) => (typeof m?.time === 'string' && parseClock(m.time)) || any(m?.steps)); })();
   const hwClock = usesHw ? (W.hwClock || (W.hwClock = createClock(W, { unlock: unlockOf(def0.clock?.unlock) }))) : null;
+  // (a world's own evenings by its id, clock.js EVENINGS: Hotel Week's Mission 07 golden hour and Day Seven dusk)
+  if (hwClock) hwClock.evenings = EVENINGS[def0.id] || null;
   if (hwClock && def0.clock?.start && ctx.save?.campaign?.T == null) hwClock.T = hwClock.unlock - (parseCountdown(def0.clock.start) ?? 160);
   if (hwClock && typeof ctx.save?.campaign?.T === 'number') hwClock.T = ctx.save.campaign.T;
   const hwPhone = usesHw ? (W.hwPhone || (W.hwPhone = createPhoneHud(W, { clock: hwClock }))) : null;

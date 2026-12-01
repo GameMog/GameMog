@@ -135,7 +135,58 @@ export function sunElev(hour) {
   const H = ((((hour % 24) + 24) % 24) - 13.2) * 15 * (Math.PI / 180), lat = 37.77 * (Math.PI / 180), dec = 23.4 * (Math.PI / 180);
   return (Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) * 180) / Math.PI;
 }
-export function lookAt(hour, { sky = null } = {}) {
+// (1 Dec, the owner: "Engine light change: make it for M07's golden hour and Day Seven's dusk? sure"; REVIEW-ACTS-II-III
+// lesson 5) a world's evenings of its own: a look laid over the hour's by a weight that eases in, holds and eases out
+// with the clock, on one day only. Hotel Week's two: Mission 07's low golden hour at the Clift kerb and on the mask
+// drive west (D4 17:00-17:40: the June sun at 37 degrees read as a blue midday, so the sun is taken down to 13 degrees,
+// a warm key, a soft warm haze) and Day Seven's violent dusk on the pier (D7 19:50-20:10: the sun at its own June
+// height, 6 to 3 degrees (taken lower, the whole pier went into the sheds' shadow, black), a red-orange key, a purple
+// fill, an orange horizon under a purple sky, a harder and more saturated grade, the lamps on). Numbers only, through
+// the same preset and grade (the sky's tint and horizon glow are the sky shader's own uniforms, lighting.js): no new
+// pass. A world has them only by its id (runner.js gives the clock EVENINGS[def0.id]); any other world, day or hour,
+// or a storm or overcast day, the look as it was. Each window: day, [eases in from, full at], [eases out from, gone at]
+export const EVENINGS = {
+  'hotel-week': [
+    { day: 4, from: [16.5, 17.0], to: [17.7, 18.4], look: 'golden-low' }, // Mission 07, the only mission on D4 16:00-19:40
+    { day: 7, from: [19.65, 19.83], to: [20.17, 20.75], look: 'violent-dusk' }, // Mission 13, D7 08:00-20:20
+  ],
+};
+const EVE = {
+  'golden-low': {
+    elev: 13, tint: 0xfff0dc, glowColor: 0xff9a48, glow: 0.18, lamps: 0,
+    look: { sunColor: 0xffb877, sunIntensity: 5.4, hemiSky: 0x8ea8d4, hemiGround: 0xd0905e, hemiIntensity: 1.28, skyTop: 0x3a5f94, skyHorizon: 0xf3c592, fogColor: 0xe4bd96, fogDensity: 0.00034, canyonBounce: 0.48, envIntensity: 0.5, turbidity: 9.5, rayleigh: 2.6, mieCoefficient: 0.012, mieDirectionalG: 0.9 },
+    grade: { exposure: 1.0, contrast: 1.14, saturation: 1.12, balance: [1.07, 1.0, 0.92], bloom: 0.26, threshold: 1.15 },
+  },
+  'violent-dusk': {
+    elev: null, tint: 0xd8b4e6, glowColor: 0xff4a18, glow: 0.4, lamps: 1,
+    look: { sunColor: 0xff8a4a, sunIntensity: 4.8, hemiSky: 0x6a5cae, hemiGround: 0x5e4048, hemiIntensity: 1.15, skyTop: 0x3c2470, skyHorizon: 0xf07a40, fogColor: 0x7a4458, fogDensity: 0.0003, interiorGlow: 1.05, roadWetness: 0.35, envIntensity: 0.36, canyonBounce: 0.3, turbidity: 9, rayleigh: 3.2, mieCoefficient: 0.012, mieDirectionalG: 0.92, cloudCoverage: 0.46, cloudDensity: 0.48, skyExposure: 0.15, nightFactor: 0.06 },
+    grade: { exposure: 1.02, contrast: 1.16, saturation: 1.18, balance: [1.03, 0.98, 1.0], bloom: 0.3, threshold: 1.0 },
+  },
+};
+// the evening on at this day and hour and its weight, 0..1, or null
+export function eveningAt(hour, day, evenings, sky = null) {
+  if (!evenings || !day || sky === 'storm' || sky === 'overcast') return null;
+  const h = ((hour % 24) + 24) % 24;
+  for (const e of evenings) {
+    if (e.day !== day || h <= e.from[0] || h >= e.to[1] || !EVE[e.look]) continue;
+    const w = h < e.from[1] ? smooth((h - e.from[0]) / (e.from[1] - e.from[0])) : h > e.to[0] ? 1 - smooth((h - e.to[0]) / (e.to[1] - e.to[0])) : 1;
+    if (w > 0) return { ...EVE[e.look], id: e.look, w };
+  }
+  return null;
+}
+function evening(p, E) {
+  const o = blend(p, { ...p, ...E.look }, E.w), w = E.w;
+  o.sunDir = p.sunDir;
+  if (E.elev != null) {
+    const hz = Math.hypot(p.sunDir[0], p.sunDir[2]) || 1, ex = E.elev * (Math.PI / 180);
+    const low = [(p.sunDir[0] / hz) * Math.cos(ex), Math.sin(ex), (p.sunDir[2] / hz) * Math.cos(ex)];
+    const m = p.sunDir.map((v, j) => v + (low[j] - v) * w), n = Math.hypot(...m) || 1;
+    o.sunDir = m.map((v) => v / n);
+  }
+  o.skyTint = mixHex(0xffffff, E.tint, w); o.glowColor = E.glowColor; o.glow = E.glow * w; o.glowDir = [o.sunDir[0], 0, o.sunDir[2]];
+  return o;
+}
+export function lookAt(hour, { sky = null, day = null, evenings = null } = {}) {
   const { a, b, k } = span(hour);
   const p = blend(a[1], b[1], k);
   const s = a[2].map((v, j) => v + (b[2][j] - v) * k), L = Math.hypot(...s) || 1;
@@ -149,15 +200,18 @@ export function lookAt(hour, { sky = null } = {}) {
     const m = p.sunDir.map((v, j) => v + (real[j] - v) * w), n = Math.hypot(...m) || 1;
     p.sunDir = m.map((v) => v / n);
   }
-  const q = skyOf(p, sky);
+  const E = eveningAt(hour, day, evenings, sky);
+  const q = skyOf(E ? evening(p, E) : p, sky);
   // (hwsr cinema-s5: under the storm the streetlights and windows come on from 17:50, not at the clear sky's dusk)
   if (sky === 'storm') { const hh = ((hour % 24) + 24) % 24; if (hh >= 17.8 && hh < 23.5) q.nightFactor = Math.max(q.nightFactor, Math.min(0.75, 0.45 + (hh - 17.8) * 0.3)); }
   return q;
 }
-export function gradeAt(hour, { sky = null } = {}) {
+export function gradeAt(hour, { sky = null, day = null, evenings = null } = {}) {
   const { a, b, k } = span(hour), A = GRADE[a[3]], B = GRADE[b[3]];
   const g = {}; for (const n of ['exposure', 'contrast', 'saturation', 'bloom', 'threshold']) g[n] = A[n] + (B[n] - A[n]) * k;
   g.balance = A.balance.map((v, j) => v + (B.balance[j] - v) * k);
+  const E = eveningAt(hour, day, evenings, sky);
+  if (E) { for (const n of ['exposure', 'contrast', 'saturation', 'bloom', 'threshold']) g[n] += (E.grade[n] - g[n]) * E.w; g.balance = g.balance.map((v, j) => v + (E.grade.balance[j] - v) * E.w); }
   if (sky === 'overcast' || sky === 'storm') { g.saturation *= 0.88; g.contrast *= 0.96; g.balance = [g.balance[0] * 0.985, g.balance[1], g.balance[2] * 1.02]; }
   return g;
 }
@@ -212,9 +266,9 @@ export function duskLit(hour) {
   return k * k * (3 - 2 * k);
 }
 const REBAKE_MS = 1000, TRAFFIC_STEP = 0.05;
-export function createClock(W, { unlock = UNLOCK } = {}) {
+export function createClock(W, { unlock = UNLOCK, evenings = null } = {}) {
   const C = {
-    T: 8, rate: 0, to: null, sky: null, fog: null, unlock, listeners: new Set(), blendFrom: null,
+    T: 8, rate: 0, to: null, sky: null, fog: null, unlock, evenings, listeners: new Set(), blendFrom: null,
     countdown: () => Math.max(0, C.unlock - C.T),
     dayHour: () => dayHour(C.T),
     text: () => clockText(C.T),
@@ -241,24 +295,27 @@ export function createClock(W, { unlock = UNLOCK } = {}) {
     apply,
   };
   const L = () => W.app?.lightingSystem, PRE = () => L()?.constructor?.PRESETS;
-  let bakeAt = 0, lastTraffic = -1, lastFog = null, raf = 0, last = performance.now(), lastEmit = 0;
+  let lastGlow = false, bakeAt = 0, lastTraffic = -1, lastFog = null, raf = 0, last = performance.now(), lastEmit = 0;
   function emit() { for (const f of C.listeners) { try { f(C); } catch (e) { console.warn('[clock]', e); } } }
   // the hour's look into the 'clock' preset; written into the city's uniforms when it is the city's preset
   function apply(force = false) {
     const ls = L(), P = PRE();
     if (!ls || !P) return false;
-    const { hour } = dayHour(C.T);
-    const p = lookAt(hour, { sky: C.sky }), V = window.NYC?.THREE?.Vector3;
+    const { day, hour } = dayHour(C.T), at = { sky: C.sky, day, evenings: C.evenings };
+    const p = lookAt(hour, at), V = window.NYC?.THREE?.Vector3;
     const pre = P.clock || (P.clock = { id: 'clock', name: 'Clock' });
-    Object.assign(pre, p, { id: 'clock', name: `Clock · ${clockText(C.T).slice(3)}` });
+    // (the sky's tint and horizon glow white and none unless a world's evening is on: the preset's keys outlive a frame)
+    Object.assign(pre, { skyTint: 0xffffff, glowColor: 0, glow: 1 }, p, { id: 'clock', name: `Clock · ${clockText(C.T).slice(3)}` });
     pre.sunDir = V ? new V(...p.sunDir) : pre.sunDir;
+    pre.glowDir = p.glowDir && V ? new V(...p.glowDir) : undefined;
     // (round 3: a street shot's own grade over the hour's, W.shotGrade { exposure (a factor), contrast, saturation }:
     // the opening's aerial half an EV down with more contrast, so it is not a milky white-out)
-    const G = window.NYC?.GRADE_LOOKS; if (G) { const g = gradeAt(hour, { sky: C.sky }), sg = W.shotGrade;
+    const G = window.NYC?.GRADE_LOOKS; if (G) { const g = gradeAt(hour, at), sg = W.shotGrade;
       if (sg) { if (Number.isFinite(sg.exposure)) g.exposure *= sg.exposure; for (const k of ['contrast', 'saturation', 'threshold']) if (Number.isFinite(sg[k])) g[k] = sg[k]; }
       G.clock = g; }
     // (the beams' gate, cities/sf/js/traffic.js and controllers.js: the clock's only while its look is the city's)
-    if (window.NYC) window.NYC.beamGate = ls.activePresetId === 'clock' ? lampsAt(hour) : undefined;
+    const eve = eveningAt(hour, day, C.evenings, C.sky);
+    if (window.NYC) window.NYC.beamGate = ls.activePresetId === 'clock' ? Math.max(lampsAt(hour), eve ? eve.lamps * eve.w : 0) : undefined;
     if (ls.activePresetId !== 'clock') return false;
     const t = performance.now();
     if (force || t - bakeAt > REBAKE_MS) { bakeAt = t; ls.applyPreset('clock', true); W.app.postFX?.colorGrade?.applyPreset?.('clock'); }
@@ -283,6 +340,8 @@ export function createClock(W, { unlock = UNLOCK } = {}) {
     U.uSunColor.value.setHex(p.sunColor); U.uSkyTopColor.value.setHex(p.skyTop); U.uSkyHorizonColor.value.setHex(p.skyHorizon); U.uSkySunDir.value.copy(p.sunDir);
     U.uInteriorGlow.value = p.interiorGlow; U.uRoadWetness.value = p.roadWetness; if (U.uCanyonBounce) U.uCanyonBounce.value = p.canyonBounce;
     W.app.scene.environmentIntensity = p.envIntensity;
+    // (a world's evening: the sky's tint and its glow toward the sun eased with the clock between bakes too)
+    if (p.glowColor || lastGlow) { lastGlow = !!p.glowColor; ls.uSkyTint?.value.setHex(p.skyTint ?? 0xffffff); ls.uGlowColor?.value.setHex(p.glowColor ?? 0).multiplyScalar(p.glow ?? 1); if (p.glowDir) ls.uGlowDir?.value.copy(p.glowDir).setY(0).normalize(); }
     // (the fog's density from its preset again first: weatherSky 'apply' takes the values it finds as the weather's base
     // and puts the weather's share on them, and live() does not set the fog itself, so between bakes each frame's share
     // went on the last: Night One's drizzle took the night's aerial fog from 0.0009 to 186,000 in a minute, every street
