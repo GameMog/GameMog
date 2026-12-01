@@ -95,11 +95,22 @@ export function hullRadii(pts, cx, cz, NB) {
 // (fix pass: and the cloth takes the weights of the body point it was cut from (no relax): 5-9 mm off the skin it bends
 // as the skin does; relaxed over 60 passes, the jacket's top sank 0.5-1.5 cm under the bare shoulder in the folded arms
 // and the walk. The collar's stiffening is kept)
+// (G4 fix pass, 1 Dec: a lofted garment keeps its loft. The standard fit took a puffer down to 2 cm over the chest (a
+// skin-tight quarter-zip with the pecs and deltoids showing, Teo) and a hoodie to a compression top (Junie): the loft
+// was the dome, the envelope and the hang, all cut. It comes back as a uniform layer along the body's normals (no barrel,
+// no dome): the puffer's down, the fleece's knit ease, the sleeves a little less; with that room the smoothing bridges the
+// muscle under it (the sleeves smoothed 24 passes, not 8: the deltoid's relief came through a fleece sleeve). Measured
+// (anatomy-check, nude twin): clothes add 2.1 -> 4.0 cm to Teo's chest, 1.9 -> 3.7 to Junie's (cap 4.5))
 export const STD_FIT = { ease: 0.005, chestMax: 0.012, hangMax: 0.012, floor: 0.004, trap: 0.016, relax: 0 };
+export const STD_LOFT = { puffer: 0.016, hoodie: 0.011 };
 export function stdFit(spec) {
   const s = { ...spec, ease: Math.min(spec.ease ?? 0.004, STD_FIT.ease), relax: STD_FIT.relax };
+  const L = STD_LOFT[spec.id]; if (L && spec.thick) { const t0 = spec.thick; s.thick = (p, c, f) => t0(p, c, f) + (c === 1 ? 0.7 * L : L); s.loft = L; s.smoothArm = Math.max(spec.smoothArm ?? 3, 24); }
   if (s.chest) s.chest = { ...s.chest, max: Math.min(s.chest.max ?? 0.06, STD_FIT.chestMax), domeRows: 0, domeCols: 0 };
-  if (s.hang) s.hang = { ...s.hang, max: Math.min(s.hang.max ?? 0.06, STD_FIT.hangMax) };
+  // (G4 fix pass: not a pair of trousers' legs. Their hang is what makes loose trousers loose (each leg falls from the
+  // thigh); capped at 1.2 cm the library's loose work trousers hugged the hips and thighs like leggings, a V into the
+  // crotch (Auntie, 58; Sal). The cap was for a torso's barrel)
+  if (s.hang && !s.hang.legs) s.hang = { ...s.hang, max: Math.min(s.hang.max ?? 0.06, STD_FIT.hangMax) };
   return s;
 }
 export function shell(ctx, spec) {
