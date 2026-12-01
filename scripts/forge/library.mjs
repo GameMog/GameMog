@@ -86,7 +86,35 @@ export function hullRadii(pts, cx, cz, NB) {
 /* -------------------------------------------------------------------- shell -- */
 // spec: { id, field(p, cls, v) -> m (> 0 inside), thick(p, cls, f) -> m, ease (extra over inner layers, m), drape (iters),
 //         skirt: { len (m below the hip line), flare, rings } | null, paint(p, n, f, cls) -> [r,g,b] (0..255), tex (px) }
+// (HW standard human, 30 Nov: the owner's "chest sticking out like a gorilla". Measured on Det. Doug, the shell's chest
+// envelope (capped at 7 cm), its dome (the highest radius within 20 degrees and 2.4 cm) and its hang (5 cm) took an oval
+// torso to a round barrel: a jacket's front 8-10 cm off the chest, its back 1-2. A body forged with fit 'standard'
+// (sheet "fit": "standard") keeps every shell garment near the body: ease 5 mm over what is under it, the chest
+// envelope and the hang at most 1.2 cm, no dome. The cloth still bridges the sternum's groove and falls from the chest,
+// it no longer stands off it. Opt-in: every body forged before keeps its cut)
+// (fix pass: and the cloth takes the weights of the body point it was cut from (no relax): 5-9 mm off the skin it bends
+// as the skin does; relaxed over 60 passes, the jacket's top sank 0.5-1.5 cm under the bare shoulder in the folded arms
+// and the walk. The collar's stiffening is kept)
+// (G4 fix pass, 1 Dec: a lofted garment keeps its loft. The standard fit took a puffer down to 2 cm over the chest (a
+// skin-tight quarter-zip with the pecs and deltoids showing, Teo) and a hoodie to a compression top (Junie): the loft
+// was the dome, the envelope and the hang, all cut. It comes back as a uniform layer along the body's normals (no barrel,
+// no dome): the puffer's down, the fleece's knit ease, the sleeves a little less; with that room the smoothing bridges the
+// muscle under it (the sleeves smoothed 24 passes, not 8: the deltoid's relief came through a fleece sleeve). Measured
+// (anatomy-check, nude twin): clothes add 2.1 -> 4.0 cm to Teo's chest, 1.9 -> 3.7 to Junie's (cap 4.5))
+export const STD_FIT = { ease: 0.005, chestMax: 0.012, hangMax: 0.012, floor: 0.004, trap: 0.016, relax: 0 };
+export const STD_LOFT = { puffer: 0.016, hoodie: 0.011 };
+export function stdFit(spec) {
+  const s = { ...spec, ease: Math.min(spec.ease ?? 0.004, STD_FIT.ease), relax: STD_FIT.relax };
+  const L = STD_LOFT[spec.id]; if (L && spec.thick) { const t0 = spec.thick; s.thick = (p, c, f) => t0(p, c, f) + (c === 1 ? 0.7 * L : L); s.loft = L; s.smoothArm = Math.max(spec.smoothArm ?? 3, 24); }
+  if (s.chest) s.chest = { ...s.chest, max: Math.min(s.chest.max ?? 0.06, STD_FIT.chestMax), domeRows: 0, domeCols: 0 };
+  // (G4 fix pass: not a pair of trousers' legs. Their hang is what makes loose trousers loose (each leg falls from the
+  // thigh); capped at 1.2 cm the library's loose work trousers hugged the hips and thighs like leggings, a V into the
+  // crotch (Auntie, 58; Sal). The cap was for a torso's barrel)
+  if (s.hang && !s.hang.legs) s.hang = { ...s.hang, max: Math.min(s.hang.max ?? 0.06, STD_FIT.hangMax) };
+  return s;
+}
 export function shell(ctx, spec) {
+  if (ctx.fit === 'standard') { spec = stdFit(spec); ctx.log?.(`${spec.id}: standard fit (ease ${spec.ease}, chest ${spec.chest?.max ?? '-'}, hang ${spec.hang?.max ?? '-'}, no dome)`); }
   const { bPos, N, nBody, bodyIdx, uv, si, sw, cls } = ctx;
   const f = new Float32Array(nBody); for (let v = 0; v < nBody; v++) f[v] = spec.field([bPos[v * 3], bPos[v * 3 + 1], bPos[v * 3 + 2]], cls[v], v);
   // (the vertices: the body's own inside the field, and points on the edges the zero line crosses)
@@ -229,7 +257,14 @@ export function shell(ctx, spec) {
     let n = 0; if (yN > 0) for (let i = 0; i < nv; i++) { const ax = Math.abs(Pp[i * 3]); if (ax < 0.08 || ax > 0.3 || C[i] === 2) continue; const line = yN - spec.shoulder.slope * (ax - 0.075) - (spec.shoulder.round ?? 0) * (ax - 0.075) ** 2 + 0.003, y = Pp[i * 3 + 1]; if (y <= line) continue;
       // (people3: eased out over the deltoid, from 2 cm past the shoulder joint to 0.3 m out: it stopped dead at 0.3 m, a
       // 1-2 cm step across the top of the arm that the arm hanging down turned into a notch out of the sleeve's side)
-      const w = sm(0.08, 0.11, ax) * (1 - sm(SX + 0.02, 0.3, ax)); Pp[i * 3 + 1] = y - (y - line) * 0.8 * w; n++; }
+      const w = sm(0.08, 0.11, ax) * (1 - sm(SX + 0.02, 0.3, ax)); let drop = (y - line) * 0.8 * w;
+      // (HW standard human, fix pass: the line is let down onto, never into, the body. On a big man's trapezius (Det. Doug)
+      // the sloped line ran 3.6-4.8 cm under the skin 8-16 cm out from the neck: the visible shoulders sank into a
+      // pyramid, the jacket 2.9 cm narrower than the bare shoulders. With fit 'standard' a point comes down at most to
+      // its own thickness over the body point it was made from (its offset along that point's normal))
+      if (ctx.fit === 'standard') { const ny = Nn[i * 3 + 1], off = (Pp[i * 3] - P0[i * 3]) * Nn[i * 3] + (y - P0[i * 3 + 1]) * ny + (Pp[i * 3 + 2] - P0[i * 3 + 2]) * Nn[i * 3 + 2], fl = Math.max(STD_FIT.floor, need[wOfI[i]] * 0.8);
+        if (ny > 0.05) drop = Math.min(drop, Math.max(0, (off - fl) / ny)); }
+      if (drop <= 0) continue; Pp[i * 3 + 1] = y - drop; n++; }
     ctx.log?.(`${spec.id}: shoulder line from ${yN.toFixed(3)}, ${n} points let down`); };
   letDown();
   // (forge v2.2, the shoulder bridge (spec.shoulder.bridge): tailored cloth spans from the neck point to the shoulder
@@ -275,6 +310,16 @@ export function shell(ctx, spec) {
   // two rings round it are spread out again over that surface (each point to its neighbours' middle in height, angle and
   // radius, the rest held), until none is left)
   untangle();
+  // (HW standard human, fix pass: no cloth inside the body. Every pass after the thickness (the shoulder line, the
+  // smoothing's flatten, the untangle) may take a point back under the skin it was made from; with fit 'standard' each
+  // point ends at least STD_FIT.floor (4 mm) off that body point along its normal, so the outline is never the body's less)
+  // (and over the trapezius, beside the neck, the cloth's roll toward its collar: at least STD_FIT.trap (1.6 cm) off the
+  // body there. The neckline's points carry part of the neck's weights, so when the engine lifts a dropped collarbone
+  // (sets.js / shoulders.js `shoulders`, Det. Doug's [2, 10]) the bare trapezius rose 1.1-1.8 cm past the cloth over it)
+  if (ctx.fit === 'standard') { let pushed = 0, worst = 0; const NY = ctx.NECKY; for (let w = 0; w < nW; w++) { const i = first[w]; if (C[i] === 2) continue; const off = (Pp[i * 3] - P0[i * 3]) * Nn[i * 3] + (Pp[i * 3 + 1] - P0[i * 3 + 1]) * Nn[i * 3 + 1] + (Pp[i * 3 + 2] - P0[i * 3 + 2]) * Nn[i * 3 + 2];
+      const ax = Math.abs(P0[i * 3]), y = P0[i * 3 + 1], tw = C[i] === 0 ? sm(0.055, 0.075, ax) * (1 - sm(0.15, 0.19, ax)) * sm(NY - 0.11, NY - 0.06, y) * sm(0.3, 0.6, Nn[i * 3 + 1]) : 0, fl = STD_FIT.floor + (STD_FIT.trap - STD_FIT.floor) * tw;
+      if (off >= fl) continue; worst = Math.max(worst, fl - off); for (const j of members[w]) for (let k = 0; k < 3; k++) Pp[j * 3 + k] += Nn[i * 3 + k] * (fl - off); pushed++; }
+    ctx.log?.(`${spec.id}: standard fit, ${pushed} points brought out of the body, deepest ${(worst * 1000).toFixed(1)} mm`); }
   // (relief added after the smoothing: a puffer's channels)
   if (spec.relief) for (let i = 0; i < nv; i++) { const d0 = spec.relief([P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]], C[i], F[i]); if (d0) for (let k = 0; k < 3; k++) Pp[i * 3 + k] += Nn[i * 3 + k] * d0; }
   // (forge v2.4, HD: the hem band. Where the field's hem line crossed the body's triangles the cloth's lowest few
@@ -325,7 +370,11 @@ export function shell(ctx, spec) {
         const tb = (HB.follow ?? 0) * sm(yTop, y0, Math.max(y0, row.y)), q = tb > 0 ? nearestBody(ctx, p) : -1, m = new Map(); for (const [jj, w] of Wn[b]) m.set(jj, (m.get(jj) || 0) + w * (q >= 0 ? 1 - tb : 1));
         if (q >= 0) for (let kk = 0; kk < 4; kk++) { const w = ctx.sw[q * 4 + kk] / 255; if (w > 0) m.set(ctx.si[q * 4 + kk], (m.get(ctx.si[q * 4 + kk]) || 0) + w * tb); }
         const e = [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4), s0 = e.reduce((x, y) => x + y[1], 0) || 1; while (e.length < 4) e.push([0, 0]); for (const [jj, w] of e) { BJ.push(jj); BW.push(w / s0); } } });
-      const RW = NR + 1; for (let k = 0; k + 1 < rows.length; k++) for (let j = 0; j < NR; j++) { const a = k * RW + j, b2 = a + RW; BI2.push(a, b2, a + 1, a + 1, b2, b2 + 1); }
+      const RW = NR + 1; let opened = 0; for (let k = 0; k + 1 < rows.length; k++) for (let j = 0; j < NR; j++) { const a = k * RW + j, b2 = a + RW;
+        // (HB.open(x, y, z): an opening the band leaves (a jacket's quarters cut away under its button))
+        if (HB.open && [a, a + 1, b2, b2 + 1].some((q) => HB.open(BP[q * 3], BP[q * 3 + 1], BP[q * 3 + 2]))) { opened++; continue; }
+        BI2.push(a, b2, a + 1, a + 1, b2, b2 + 1); }
+      if (opened) ctx.log?.(`${spec.id}: hem band open in front, ${opened} quads left out`);
       band = { P: Float32Array.from(BP), UV: Float32Array.from(BUV), JI: Int32Array.from(BJ), WT: Float32Array.from(BW), F: Float32Array.from(BF), C: new Uint8Array(BF.length), AO: new Float32Array(BF.length), idx: Uint32Array.from(BI2), nv: BF.length, cz, y0, yTop };
       // (the cloth under the band cut away: a triangle of the torso or legs wholly under the cut)
       const keep = []; let cut = 0; for (let q = 0; q < idx.length; q += 3) { const t = [idx[q], idx[q + 1], idx[q + 2]]; if (t.every((i) => torso(i) && P0[i * 3 + 1] < cutY)) { cut++; continue; } keep.push(...t); }
@@ -801,12 +850,17 @@ function suitJacket(ctx, o) {
   // stiff (weights spread), so the old boss's collar and shoulders keep their insides hidden when he talks or sits)
   const snug = o.collarGap != null;
   const base = torsoArmField(ctx, { hem: hemTop, neckBase: 0.014, neckFront: 0.03, cuff: 0.03, neckBack: snug ? 0.01 : 0 });
-  const field = (p, c, v) => { const f0 = base(p, c, v); if (c !== 0 || p[2] < nz || p[1] < yV - 0.02) return f0; const t = Math.min(1.5, (p[1] - yV) / (yT - yV));
+  // (HW standard human, o.open 'quarters': worn open under its top button, the fronts cut away below it as a real
+  // single-breasted jacket's quarters fall open (G at the hem either side of the closure), so the belt and what is
+  // clipped on it show at the front; the hem band leaves the opening; the lower button goes)
+  const open = o.open === 'quarters' && !db, yQ = yV - 0.015, G = 0.12, gap = (y) => (y >= yQ ? 0 : G * Math.pow(clamp((yQ - y) / (yQ - hemTop), 0, 1), 0.6));
+  const field = (p, c, v) => { const f0 = base(p, c, v); if (c !== 0 || p[2] < nz) return f0;
+    if (p[1] < yV - 0.02) return open && p[1] < yQ ? Math.min(f0, Math.abs(p[0] - edgeX) - gap(p[1])) : f0; const t = Math.min(1.5, (p[1] - yV) / (yT - yV));
     const xl = edgeX + (xT - edgeX) * t, xr = edgeX + (-xT - edgeX) * t, inV = Math.min(p[0] - xr, xl - p[0]); return Math.min(f0, -inV); };
   const thick = (p, c) => (c === 1 ? 0.0075 : 0.0085);
   const spec = { id: db ? 'suit-db' : 'suit', field, thick, ease: 0.009, drape: 3, smooth: 120, smoothArm: 8, shoulder: { slope: 0.27, round: 2.9, bridge: true }, flatten: 0.006,
     chest: { top: ctx.NECKY - 0.045, bottom: hemTop - 0.03, max: 0.07, keep: 0.002, taper: 0.05 }, hang: { from: Math.min(ctx.NECKY - 0.17, (ctx.ARMPIT ?? ctx.NECKY - 0.2) - 0.03), max: 0.05, taper: 0.05 }, hideIn: 0.004,
-    skirt: null, hemBand: { y: hemTop, h: 0.035, taper: 0.02, room: 0.01 }, stiff: snug ? { iters: 8, only: (c, p) => (c === 0 || c === 1) && p[1] > ctx.NECKY - 0.11 && Math.hypot(p[0], p[2] - nz) < 0.17 } : null };
+    skirt: null, hemBand: { y: hemTop, h: 0.035, taper: 0.02, room: 0.01, open: open ? (x, y, z) => z > nz && Math.abs(x - edgeX) < gap(hemTop) + 0.004 : null }, stiff: snug ? { iters: 8, only: (c, p) => (c === 0 || c === 1) && p[1] > ctx.NECKY - 0.11 && Math.hypot(p[0], p[2] - nz) < 0.17 } : null };
   const sh = shell(ctx, spec);
   const weave = (p) => CLOTH.wool(p) * (o.pattern === 'stripe' ? 1 : 1);
   // (a chalk pinstripe for pattern 'stripe': fine light lines 13 mm apart round the body, down the sleeves)
@@ -834,7 +888,7 @@ function suitJacket(ctx, o) {
     const u = uv[1]; let k = weave(p) * stripe(p, 0) * (u < 0.26 ? 1.16 - 0.5 * Math.max(0, u - 0.1) : 1) * (u > 0.93 ? 0.78 : 1);
     // (the pick stitch 6 mm in from the edge)
     if (u > 0.8 && u < 0.86 && Math.sin(uv[0] * 900) > 0.6) k *= 0.82; return shade(col, k); } });
-  const spots = db ? [[0.058, yV - 0.005], [-0.058, yV - 0.005], [0.055, yV - 0.08], [-0.055, yV - 0.08], [0.052, yV - 0.155], [-0.052, yV - 0.155]] : [[edgeX + 0.002, yV - 0.012], [edgeX + 0.002, yV - 0.115]];
+  const spots = db ? [[0.058, yV - 0.005], [-0.058, yV - 0.005], [0.055, yV - 0.08], [-0.055, yV - 0.08], [0.052, yV - 0.155], [-0.052, yV - 0.155]] : (open ? [[edgeX + 0.002, yV - 0.012]] : [[edgeX + 0.002, yV - 0.012], [edgeX + 0.002, yV - 0.115]]);
   extras.push({ name: spec.id + '-buttons', mesh: buttons(sh, spots, { r: 0.0085, h: 0.0035 }), S: 64, base: hexRGB(o.accent2, [24, 20, 18]), rough: 0.45, paint: null });
   // (people3: the collar's and lapels' weights, copied point by point from the nearest cloth, relaxed over each piece)
   for (const e of extras) if (/-(collar|lapels|neckband)$/.test(e.name) && e.mesh?.JI && e.mesh.idx) relaxMesh(e.mesh, 8);

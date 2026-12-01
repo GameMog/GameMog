@@ -835,7 +835,7 @@ const jpos = (name) => { const i = SKEL.findIndex((b) => b.name === name), h = S
   for (const S0 of SHOULDER) if (S0.arm.has(i)) for (let k = 0; k < 3; k++) h[k] += S0.D[k]; return h; };
 const LIB = CFG.lib?.length ? (() => {
   const gB = group(B, 'body'), bodyIdx = bIdx.subarray(gB.start, gB.start + gB.count); let nBody = 0; for (const v of bodyIdx) nBody = Math.max(nBody, v + 1);
-  const ctx = prepare({ bPos, nBody, bodyIdx, uv: B.get('uv'), si: B.get('skinIndex'), sw: B.get('skinWeight'), SKEL, jpos, NECKY, WAIST, EY, EZ, ARMPIT: NECKY - (B.J.landmarks.neck - B.J.landmarks.armpit), sex: CFG.sex, log: (m) => console.error('library', m) });
+  const ctx = prepare({ bPos, nBody, bodyIdx, uv: B.get('uv'), si: B.get('skinIndex'), sw: B.get('skinWeight'), SKEL, jpos, NECKY, WAIST, EY, EZ, ARMPIT: NECKY - (B.J.landmarks.neck - B.J.landmarks.armpit), sex: CFG.sex, fit: CFG.fit || null, log: (m) => console.error('library', m) });
   const bodyVs = []; for (let v = 0; v < nBody; v++) bodyVs.push(v); const nearB = nearestOf(bPos, bodyVs);
   const done = [], hide = new Set();
   for (const g of CFG.lib) {
@@ -850,7 +850,13 @@ const LIB = CFG.lib?.length ? (() => {
     const layUnder = (r0) => { let laid = 0; const sk = r0.shell.skirt, skTop = sk ? Math.max(...Array.from({ length: sk.P.length / 3 }, (_, i) => sk.P[i * 3 + 1])) : 0, skBot = sk ? Math.min(...Array.from({ length: sk.P.length / 3 }, (_, i) => sk.P[i * 3 + 1])) : 0, nz = jpos('neck01')[2];
       wearT.forEach((T, wi) => { for (const v of new Set(T)) { const p = [pPos[v * 3], pPos[v * 3 + 1], pPos[v * 3 + 2]], b = nearB(p); if (b < 0) continue; const fb = r0.field([bPos[b * 3], bPos[b * 3 + 1], bPos[b * 3 + 2]], ctx.cls[b], b);
         // (under it, or just past its neckline at the sides and back (a shirt's collar there would show through as shards); the front's V keeps its shirt)
-        const under = fb > 0.004 || (fb > -0.014 && p[2] < nz + 0.025 && p[1] > NECKY - 0.12) || (sk && p[1] < skTop && p[1] > skBot + 0.05 && (ctx.cls[b] === 3 || ctx.cls[b] === 0)); if (!under) continue;
+        const under = fb > 0.004 || (fb > -0.014 && p[2] < nz + 0.025 && p[1] > NECKY - 0.12) || (sk && p[1] < skTop && p[1] > skBot + 0.05 && (ctx.cls[b] === 3 || ctx.cls[b] === 0));
+        // (HW standard human: the pack top's front shown in a jacket's V or opening held to 8 mm off the chest (it stood
+        // 2.3-2.6 cm off: a dress shirt sits ~5 mm off), from 6 cm under the neck's base down to its hem (fix pass: it was
+        // held only to 12 cm under the waist, and its tail stood off in a jacket worn open, a dark pouch over the fly))
+        if (!under && CFG.fit === 'standard' && (ctx.cls[b] === 0 || ctx.cls[b] === 3) && p[2] > nz && p[1] < NECKY - 0.06 && p[1] > WAIST - 0.3) { const off = (p[0] - bPos[b * 3]) * ctx.N[b * 3] + (p[1] - bPos[b * 3 + 1]) * ctx.N[b * 3 + 1] + (p[2] - bPos[b * 3 + 2]) * ctx.N[b * 3 + 2];
+          if (off > 0.008) { for (let k = 0; k < 3; k++) pPos[v * 3 + k] = bPos[b * 3 + k] + ctx.N[b * 3 + k] * 0.008 + (p[k] - bPos[b * 3 + k] - ctx.N[b * 3 + k] * off); laid++; } }
+        if (!under) continue;
         for (let k = 0; k < 3; k++) pPos[v * 3 + k] = bPos[b * 3 + k] + ctx.N[b * 3 + k] * 0.003; laid++; } }); return laid; };
     if (inner.length) { layUnder(r); const inner2 = []; for (const T of wearT) for (const v of new Set(T)) inner2.push([pPos[v * 3], pPos[v * 3 + 1], pPos[v * 3 + 2]]); for (const d of done) for (const p of d.r.parts) for (let i = 0; i < p.mesh.P.length; i += 3) inner2.push([p.mesh.P[i], p.mesh.P[i + 1], p.mesh.P[i + 2]]); ctx.inner = inner2; r = make(ctx, g); }
     for (const t of r.shell.hide) hide.add(t);
@@ -897,6 +903,14 @@ if (LIB && CFG.suit) { const jacket = LIB.done.find((d) => /^suit-jacket/.test(d
     const back = (v) => pPos[v * 3 + 1] > yC && !(pPos[v * 3 + 2] > nz + 0.02 && Math.abs(pPos[v * 3]) < xVf(pPos[v * 3 + 1]));
     wearT.forEach((T, wi) => { if (CFG.wear[wi][3] !== 'suit') return; const keep = []; for (let q = 0; q < T.length; q += 3) { if ((back(T[q]) ? 1 : 0) + (back(T[q + 1]) ? 1 : 0) + (back(T[q + 2]) ? 1 : 0) >= 1) { cut++; continue; } keep.push(T[q], T[q + 1], T[q + 2]); } wearT[wi] = keep; });
     console.error('suit (C5): shirt collar triangles under the jacket collar dropped', cut);
+    // (HW standard human, fix pass: under a standard-fit jacket the shirt is worn open-necked (Det. Doug's henley): the
+    // front of its collar band (its top 2.5 cm before the neck) dropped. Kept, it stood round the throat to the jaw and
+    // as he looked down (beat 09, at Victor on the floor) it crumpled into a grey wad over his chin. The grafted neck's
+    // skin reaches below it)
+    if (CFG.fit === 'standard') { let top = -9; wearT.forEach((T, wi) => { if (CFG.wear[wi][3] === 'suit') for (const v of T) if (pPos[v * 3 + 2] > nz) top = Math.max(top, pPos[v * 3 + 1]); });
+      let nk = 0; wearT.forEach((T, wi) => { if (CFG.wear[wi][3] !== 'suit') return; const keep = []; for (let q = 0; q < T.length; q += 3) { const t3 = [T[q], T[q + 1], T[q + 2]];
+        if (t3.every((v) => pPos[v * 3 + 2] > nz - 0.01) && t3.some((v) => pPos[v * 3 + 1] > top - 0.025)) { nk++; continue; } keep.push(...t3); } wearT[wi] = keep; });
+      console.error('suit (standard fit): the shirt collar band\'s front dropped', nk, 'from', top.toFixed(3)); }
     // (F6: the jacket's own front edge kept out of the V: the few triangles of it inside the lapels' line dropped, and its
     // neckline and its front under the lapels given the collar's and the lapels' weights, so its inside does not ride up
     // past them in talk and the turns: the old boss's collar flecks 51 -> 41, the cloth gate 34 -> 31)
@@ -3168,7 +3182,7 @@ if (CFG.cap?.make) {
   await doc.transform(prune({ propertyTypes: [PT.MESH, PT.PRIMITIVE, PT.PRIMITIVE_TARGET, PT.MATERIAL, PT.TEXTURE, PT.ACCESSOR, PT.SKIN], keepLeaves: true, keepAttributes: true, keepIndices: true, keepSolidTextures: true })); }
 doc.getRoot().getAsset().generator = 'glTF-Transform v4.5.1';
 const glb = await io.writeBinary(doc);
-const lm = (() => { const lm = findMouth(bPos, skinT, eyesT, EYEFRONT, REF) || {}; return JSON.parse(JSON.stringify({ ...lm, sex: CFG.sex, armSplay: CFG.armSplay || 0, props: CFG.props || [], sheet: CFG.sheetId || null, mouthUsed: CFG.mouth, mouthHalf: CFG.mouthHalf ?? null, eyeFront: EYEFRONT, height: CFG.height, sole: LIB ? Math.max(0, ...LIB.done.map((d) => d.r.report?.soleH ?? 0)) : 0, shoes: LIB?.done.find((d) => d.r.report)?.r.report ?? null })); })();
+const lm = (() => { const lm = findMouth(bPos, skinT, eyesT, EYEFRONT, REF) || {}; return JSON.parse(JSON.stringify({ ...lm, sex: CFG.sex, armSplay: CFG.armSplay || 0, ...(CFG.fit ? { fit: CFG.fit } : {}), props: CFG.props || [], sheet: CFG.sheetId || null, mouthUsed: CFG.mouth, mouthHalf: CFG.mouthHalf ?? null, eyeFront: EYEFRONT, height: CFG.height, sole: LIB ? Math.max(0, ...LIB.done.map((d) => d.r.report?.soleH ?? 0)) : 0, shoes: LIB?.done.find((d) => d.r.report)?.r.report ?? null })); })();
 const info = { face: FACE ? { fields: FACE.fields, totalMm: FACE.totalMm, capped: FACE.log } : null, verts: { body: body.count, pack: pack.count }, tris: { skin: skinT.length / 3, eyes: eyesT.length / 3, brows: browT.length / 3, lashes: lashT.length / 3, lowerLashesCut: lowerCut / 3, hair: hairT.length / 3, wear: wearT.map((t) => t.length / 3), shoes: shoeT.length / 3 },
   eyes: eyeC.map((c) => c.map((x) => +x.toFixed(4))), mouth, height: CFG.height, scale: +sc.toFixed(4), mouthKept: keepMouth.map((k) => k.kind),
   bounds: (() => { let lo = [9, 9, 9], hi = [-9, -9, -9]; for (const P of [body.pos, pack.pos]) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); } return { lo: lo.map((x) => +x.toFixed(3)), hi: hi.map((x) => +x.toFixed(3)) }; })() };

@@ -38,14 +38,19 @@ export async function phoneDiet(srcGlb, env, opt = {}) {
   // (the triangles)
   const prims = root.listMeshes().flatMap((m) => m.listPrimitives());
   const before = prims.reduce((a, p) => a + trisOf(p), 0);
-  const free = prims.filter((p) => p.getMode() === 4 && !p.listTargets().length && !FACE.test(p.getMaterial()?.getName() ?? ''));
+  const free = prims.filter((p) => p.getMode() === 4 && !p.listTargets().length && !(P.face || FACE).test(p.getMaterial()?.getName() ?? ''));
   const kept = before - free.reduce((a, p) => a + trisOf(p), 0), loose = before - kept;
   if (MeshoptSimplifier && F.simplifyPrimitive && loose > 0 && before > P.tris) {
-    const ratio = Math.min(1, Math.max(P.minRatio, (P.tris - kept) / loose));
-    if (ratio < 1) for (const p of free) {
+    // (opt.ratios { materialRegex: ratio }, HW standard human fix pass: a part's own share, the rest share what is left.
+    // Det. Doug's lean copy spent 14k of its 30k triangles on his boots (laces, eyelets) and 1.2k on his jacket, whose
+    // open fronts then read torn on a phone; the boots at 0.06 give the jacket and the shirt 2.5x theirs. Without it, as before)
+    const own = (p) => { if (!P.ratios) return null; const n = p.getMaterial()?.getName() ?? ''; for (const [k, r] of Object.entries(P.ratios)) if (new RegExp(k).test(n)) return r; return null; };
+    const fixedT = free.reduce((a, p) => a + (own(p) != null ? trisOf(p) : 0), 0), fixedKeep = free.reduce((a, p) => a + (own(p) != null ? trisOf(p) * own(p) : 0), 0);
+    const ratio = Math.min(1, Math.max(P.minRatio, (P.tris - kept - fixedKeep) / Math.max(1, loose - fixedT)));
+    if (ratio < 1 || fixedT) for (const p of free) { const r = own(p) ?? ratio; if (r >= 1) continue;
       if (F.dequantizePrimitive) F.dequantizePrimitive(p, { pattern: /^(POSITION|NORMAL|TANGENT)$/ });
       if (F.weldPrimitive) F.weldPrimitive(p, {});
-      F.simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: P.error, lockBorder: true });
+      F.simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: r, error: own(p) != null ? Math.max(P.error, 0.05) : P.error, lockBorder: true });
     }
   }
   const after = prims.reduce((a, p) => a + trisOf(p), 0);
