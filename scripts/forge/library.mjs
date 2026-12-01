@@ -92,9 +92,12 @@ export function hullRadii(pts, cx, cz, NB) {
 // (sheet "fit": "standard") keeps every shell garment near the body: ease 5 mm over what is under it, the chest
 // envelope and the hang at most 1.2 cm, no dome. The cloth still bridges the sternum's groove and falls from the chest,
 // it no longer stands off it. Opt-in: every body forged before keeps its cut)
-export const STD_FIT = { ease: 0.005, chestMax: 0.012, hangMax: 0.012 };
+// (fix pass: and the cloth takes the weights of the body point it was cut from (no relax): 5-9 mm off the skin it bends
+// as the skin does; relaxed over 60 passes, the jacket's top sank 0.5-1.5 cm under the bare shoulder in the folded arms
+// and the walk. The collar's stiffening is kept)
+export const STD_FIT = { ease: 0.005, chestMax: 0.012, hangMax: 0.012, floor: 0.004, trap: 0.016, relax: 0 };
 export function stdFit(spec) {
-  const s = { ...spec, ease: Math.min(spec.ease ?? 0.004, STD_FIT.ease) };
+  const s = { ...spec, ease: Math.min(spec.ease ?? 0.004, STD_FIT.ease), relax: STD_FIT.relax };
   if (s.chest) s.chest = { ...s.chest, max: Math.min(s.chest.max ?? 0.06, STD_FIT.chestMax), domeRows: 0, domeCols: 0 };
   if (s.hang) s.hang = { ...s.hang, max: Math.min(s.hang.max ?? 0.06, STD_FIT.hangMax) };
   return s;
@@ -243,7 +246,14 @@ export function shell(ctx, spec) {
     let n = 0; if (yN > 0) for (let i = 0; i < nv; i++) { const ax = Math.abs(Pp[i * 3]); if (ax < 0.08 || ax > 0.3 || C[i] === 2) continue; const line = yN - spec.shoulder.slope * (ax - 0.075) - (spec.shoulder.round ?? 0) * (ax - 0.075) ** 2 + 0.003, y = Pp[i * 3 + 1]; if (y <= line) continue;
       // (people3: eased out over the deltoid, from 2 cm past the shoulder joint to 0.3 m out: it stopped dead at 0.3 m, a
       // 1-2 cm step across the top of the arm that the arm hanging down turned into a notch out of the sleeve's side)
-      const w = sm(0.08, 0.11, ax) * (1 - sm(SX + 0.02, 0.3, ax)); Pp[i * 3 + 1] = y - (y - line) * 0.8 * w; n++; }
+      const w = sm(0.08, 0.11, ax) * (1 - sm(SX + 0.02, 0.3, ax)); let drop = (y - line) * 0.8 * w;
+      // (HW standard human, fix pass: the line is let down onto, never into, the body. On a big man's trapezius (Det. Doug)
+      // the sloped line ran 3.6-4.8 cm under the skin 8-16 cm out from the neck: the visible shoulders sank into a
+      // pyramid, the jacket 2.9 cm narrower than the bare shoulders. With fit 'standard' a point comes down at most to
+      // its own thickness over the body point it was made from (its offset along that point's normal))
+      if (ctx.fit === 'standard') { const ny = Nn[i * 3 + 1], off = (Pp[i * 3] - P0[i * 3]) * Nn[i * 3] + (y - P0[i * 3 + 1]) * ny + (Pp[i * 3 + 2] - P0[i * 3 + 2]) * Nn[i * 3 + 2], fl = Math.max(STD_FIT.floor, need[wOfI[i]] * 0.8);
+        if (ny > 0.05) drop = Math.min(drop, Math.max(0, (off - fl) / ny)); }
+      if (drop <= 0) continue; Pp[i * 3 + 1] = y - drop; n++; }
     ctx.log?.(`${spec.id}: shoulder line from ${yN.toFixed(3)}, ${n} points let down`); };
   letDown();
   // (forge v2.2, the shoulder bridge (spec.shoulder.bridge): tailored cloth spans from the neck point to the shoulder
@@ -289,6 +299,16 @@ export function shell(ctx, spec) {
   // two rings round it are spread out again over that surface (each point to its neighbours' middle in height, angle and
   // radius, the rest held), until none is left)
   untangle();
+  // (HW standard human, fix pass: no cloth inside the body. Every pass after the thickness (the shoulder line, the
+  // smoothing's flatten, the untangle) may take a point back under the skin it was made from; with fit 'standard' each
+  // point ends at least STD_FIT.floor (4 mm) off that body point along its normal, so the outline is never the body's less)
+  // (and over the trapezius, beside the neck, the cloth's roll toward its collar: at least STD_FIT.trap (1.6 cm) off the
+  // body there. The neckline's points carry part of the neck's weights, so when the engine lifts a dropped collarbone
+  // (sets.js / shoulders.js `shoulders`, Det. Doug's [2, 10]) the bare trapezius rose 1.1-1.8 cm past the cloth over it)
+  if (ctx.fit === 'standard') { let pushed = 0, worst = 0; const NY = ctx.NECKY; for (let w = 0; w < nW; w++) { const i = first[w]; if (C[i] === 2) continue; const off = (Pp[i * 3] - P0[i * 3]) * Nn[i * 3] + (Pp[i * 3 + 1] - P0[i * 3 + 1]) * Nn[i * 3 + 1] + (Pp[i * 3 + 2] - P0[i * 3 + 2]) * Nn[i * 3 + 2];
+      const ax = Math.abs(P0[i * 3]), y = P0[i * 3 + 1], tw = C[i] === 0 ? sm(0.055, 0.075, ax) * (1 - sm(0.15, 0.19, ax)) * sm(NY - 0.11, NY - 0.06, y) * sm(0.3, 0.6, Nn[i * 3 + 1]) : 0, fl = STD_FIT.floor + (STD_FIT.trap - STD_FIT.floor) * tw;
+      if (off >= fl) continue; worst = Math.max(worst, fl - off); for (const j of members[w]) for (let k = 0; k < 3; k++) Pp[j * 3 + k] += Nn[i * 3 + k] * (fl - off); pushed++; }
+    ctx.log?.(`${spec.id}: standard fit, ${pushed} points brought out of the body, deepest ${(worst * 1000).toFixed(1)} mm`); }
   // (relief added after the smoothing: a puffer's channels)
   if (spec.relief) for (let i = 0; i < nv; i++) { const d0 = spec.relief([P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]], C[i], F[i]); if (d0) for (let k = 0; k < 3; k++) Pp[i * 3 + k] += Nn[i * 3 + k] * d0; }
   // (forge v2.4, HD: the hem band. Where the field's hem line crossed the body's triangles the cloth's lowest few

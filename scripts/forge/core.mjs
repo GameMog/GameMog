@@ -852,8 +852,9 @@ const LIB = CFG.lib?.length ? (() => {
         // (under it, or just past its neckline at the sides and back (a shirt's collar there would show through as shards); the front's V keeps its shirt)
         const under = fb > 0.004 || (fb > -0.014 && p[2] < nz + 0.025 && p[1] > NECKY - 0.12) || (sk && p[1] < skTop && p[1] > skBot + 0.05 && (ctx.cls[b] === 3 || ctx.cls[b] === 0));
         // (HW standard human: the pack top's front shown in a jacket's V or opening held to 8 mm off the chest (it stood
-        // 2.3-2.6 cm off: a dress shirt sits ~5 mm off), from 6 cm under the neck's base to the waist; the collar kept)
-        if (!under && CFG.fit === 'standard' && ctx.cls[b] === 0 && p[2] > nz && p[1] < NECKY - 0.06 && p[1] > WAIST - 0.12) { const off = (p[0] - bPos[b * 3]) * ctx.N[b * 3] + (p[1] - bPos[b * 3 + 1]) * ctx.N[b * 3 + 1] + (p[2] - bPos[b * 3 + 2]) * ctx.N[b * 3 + 2];
+        // 2.3-2.6 cm off: a dress shirt sits ~5 mm off), from 6 cm under the neck's base down to its hem (fix pass: it was
+        // held only to 12 cm under the waist, and its tail stood off in a jacket worn open, a dark pouch over the fly))
+        if (!under && CFG.fit === 'standard' && (ctx.cls[b] === 0 || ctx.cls[b] === 3) && p[2] > nz && p[1] < NECKY - 0.06 && p[1] > WAIST - 0.3) { const off = (p[0] - bPos[b * 3]) * ctx.N[b * 3] + (p[1] - bPos[b * 3 + 1]) * ctx.N[b * 3 + 1] + (p[2] - bPos[b * 3 + 2]) * ctx.N[b * 3 + 2];
           if (off > 0.008) { for (let k = 0; k < 3; k++) pPos[v * 3 + k] = bPos[b * 3 + k] + ctx.N[b * 3 + k] * 0.008 + (p[k] - bPos[b * 3 + k] - ctx.N[b * 3 + k] * off); laid++; } }
         if (!under) continue;
         for (let k = 0; k < 3; k++) pPos[v * 3 + k] = bPos[b * 3 + k] + ctx.N[b * 3 + k] * 0.003; laid++; } }); return laid; };
@@ -3173,7 +3174,7 @@ if (CFG.cap?.make) {
   await doc.transform(prune({ propertyTypes: [PT.MESH, PT.PRIMITIVE, PT.PRIMITIVE_TARGET, PT.MATERIAL, PT.TEXTURE, PT.ACCESSOR, PT.SKIN], keepLeaves: true, keepAttributes: true, keepIndices: true, keepSolidTextures: true })); }
 doc.getRoot().getAsset().generator = 'glTF-Transform v4.5.1';
 const glb = await io.writeBinary(doc);
-const lm = (() => { const lm = findMouth(bPos, skinT, eyesT, EYEFRONT, REF) || {}; return JSON.parse(JSON.stringify({ ...lm, sex: CFG.sex, armSplay: CFG.armSplay || 0, props: CFG.props || [], sheet: CFG.sheetId || null, mouthUsed: CFG.mouth, mouthHalf: CFG.mouthHalf ?? null, eyeFront: EYEFRONT, height: CFG.height, sole: LIB ? Math.max(0, ...LIB.done.map((d) => d.r.report?.soleH ?? 0)) : 0, shoes: LIB?.done.find((d) => d.r.report)?.r.report ?? null })); })();
+const lm = (() => { const lm = findMouth(bPos, skinT, eyesT, EYEFRONT, REF) || {}; return JSON.parse(JSON.stringify({ ...lm, sex: CFG.sex, armSplay: CFG.armSplay || 0, ...(CFG.fit ? { fit: CFG.fit } : {}), props: CFG.props || [], sheet: CFG.sheetId || null, mouthUsed: CFG.mouth, mouthHalf: CFG.mouthHalf ?? null, eyeFront: EYEFRONT, height: CFG.height, sole: LIB ? Math.max(0, ...LIB.done.map((d) => d.r.report?.soleH ?? 0)) : 0, shoes: LIB?.done.find((d) => d.r.report)?.r.report ?? null })); })();
 const info = { face: FACE ? { fields: FACE.fields, totalMm: FACE.totalMm, capped: FACE.log } : null, verts: { body: body.count, pack: pack.count }, tris: { skin: skinT.length / 3, eyes: eyesT.length / 3, brows: browT.length / 3, lashes: lashT.length / 3, lowerLashesCut: lowerCut / 3, hair: hairT.length / 3, wear: wearT.map((t) => t.length / 3), shoes: shoeT.length / 3 },
   eyes: eyeC.map((c) => c.map((x) => +x.toFixed(4))), mouth, height: CFG.height, scale: +sc.toFixed(4), mouthKept: keepMouth.map((k) => k.kind),
   bounds: (() => { let lo = [9, 9, 9], hi = [-9, -9, -9]; for (const P of [body.pos, pack.pos]) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], P[i + k]); hi[k] = Math.max(hi[k], P[i + k]); } return { lo: lo.map((x) => +x.toFixed(3)), hi: hi.map((x) => +x.toFixed(3)) }; })() };

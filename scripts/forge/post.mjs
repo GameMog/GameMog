@@ -130,7 +130,15 @@ report.clips = Object.assign(report.clips, { from: SR.getAsset().extras?.forgeKi
 // corner's points most, a flat panel's not at all, at most 3 cm in at the cap's middle, less toward its edges, then the surface evened a little), and mapped back through its own skinning matrix
 // into the bind. The walk and the run hang the arm as the idle does, so the round carries there; the body under it is
 // cut away, so nothing shows through, and his build (the chest, the arm) is untouched. FORGE_NO_POSECAP=1 leaves it off)
-if (!env.flag?.('FORGE_NO_POSECAP')) { const memo = new Map(), WQ = new T3.Quaternion(), ONE = new T3.Vector3(1, 1, 1);
+// (HW standard human, fix pass, 30 Nov: a body forged with fit 'standard' keeps its cap as cut. Its cloth lies 5-9 mm
+// off the body with the body's own weights, so posed it folds as the shoulder under it does. The round (3 cm, then 1 cm
+// tried) took the cap in through the deltoid and the trapezius (the body there is cut away, so only the outline showed
+// it): Det. Doug's visible shoulders sat 1-4 cm under his bare ones in the talk, the folded arms and the walk, a pyramid
+// from the front. Without it the clothed shoulder line follows the bare one in every clip (slope idle 17.9 deg against
+// the bare 20.2, the cap 0.6-1.9 cm over the deltoid: a sleeve head, not a pad))
+const STD_CAP = LM?.fit === 'standard';
+if (STD_CAP) console.error('posecap: standard fit, the cap kept as cut');
+if (!env.flag?.('FORGE_NO_POSECAP') && !STD_CAP) { const memo = new Map(), WQ = new T3.Quaternion(), ONE = new T3.Vector3(1, 1, 1);
   const worldM = (node) => { if (memo.has(node)) return memo.get(node); const par = node.listParents().find((x) => x.propertyType === 'Node'); let m;
     if (!par || node === armature) m = new T3.Matrix4().compose(new T3.Vector3(...armature.getTranslation()), new T3.Quaternion(...armature.getRotation()), new T3.Vector3(...armature.getScale()));
     else { const lev = /^armhang_[LR]$/.test(node.getName()), t = sampleAt(idle, node, 'translation', 1.2) || node.getTranslation(), r = lev ? [0, 0, 0, 1] : sampleAt(idle, node, 'rotation', 1.2) || node.getRotation();

@@ -35,6 +35,10 @@ export function compile(S) {
   C.shoulder = note('shoulder', sh, clamp(sh, fem ? 0.88 : 0.72, fem ? 0.95 : 0.86));
   C.slope = { drop: clamp((fem ? 0.009 : 0.011) + (age > 60 ? 0.004 : 0) + (I.build.weight === 'heavy' ? 0.003 : 0), 0.009, 0.016) };
   C.armSplay = clamp({ thin: 0, slim: 0, average: 2, stocky: 6, heavy: 10 }[I.build.weight] + (I.build.frame === 'broad' ? 2 : 0), 0, 12);
+  // (HW standard human, fix pass: the splay keeps a heavy man's arms clear of the cloth the old cut stood off his sides;
+  // the standard fit's cloth sits 5 mm off, so half of it does (Det. Doug, stocky + broad: 8 hung the arms 17.7 degrees out,
+  // the hands 7.7 cm off the thighs, an ape's stance; 4: 13.8 degrees, 3.9 cm, the walk's forearm still clear of the jacket)
+  if (C.fit === 'standard') C.armSplay = Math.round(C.armSplay / 2);
   C.headScale = clamp(age < 18 ? 1.015 : 1, 0.98, 1.03);
 
   /* the blend */
