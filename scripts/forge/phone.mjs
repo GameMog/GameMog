@@ -38,7 +38,7 @@ export async function phoneDiet(srcGlb, env, opt = {}) {
   // (the triangles)
   const prims = root.listMeshes().flatMap((m) => m.listPrimitives());
   const before = prims.reduce((a, p) => a + trisOf(p), 0);
-  const free = prims.filter((p) => p.getMode() === 4 && !p.listTargets().length && !FACE.test(p.getMaterial()?.getName() ?? ''));
+  const free = prims.filter((p) => p.getMode() === 4 && !p.listTargets().length && !(P.face || FACE).test(p.getMaterial()?.getName() ?? ''));
   const kept = before - free.reduce((a, p) => a + trisOf(p), 0), loose = before - kept;
   if (MeshoptSimplifier && F.simplifyPrimitive && loose > 0 && before > P.tris) {
     const ratio = Math.min(1, Math.max(P.minRatio, (P.tris - kept) / loose));

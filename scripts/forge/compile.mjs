@@ -20,7 +20,7 @@ const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
 export function compile(S) {
   const log = [], note = (k, want, got) => { if (want !== got) log.push(`${k}: ${JSON.stringify(want)} -> ${JSON.stringify(got)}`); return got; };
   const I = S.identity, sex = I.body, fem = sex === 'female', age = clamp(I.age, 16, 92);
-  const C = { sex, sheetId: S.id };
+  const C = { sex, sheetId: S.id, fit: S.fit === 'standard' ? 'standard' : null };
 
   /* the body */
   const H = I.heightCm / 100, [hl, hh] = fem ? [1.45, 1.85] : [1.55, 2.0];
@@ -486,7 +486,7 @@ export function compile(S) {
   if (coatOverSuit) log.push(`overcoat over a ${top.item}: the jacket left off (the coat over the suit's shirt and tie)`);
   if (suitTop) { if (fem) C.wear.push(['female_casualsuit01', 'top', [1, 1, 1], 'bake', { tint: lin3(hex(top.accent2 || null, [226, 226, 222])), floor: 0.5 }]);
     // (C5: over the base suit's shirt, whose collar is kept only in the V (core.mjs), the jacket's collar sits closer on the neck)
-    if (!coatOverSuit) C.lib.push({ item: top.item, color: G(top, [38, 40, 48]), pattern: top.pattern || 'plain', fit: top.fit || 'regular', layer: 3, ...(fem ? {} : { collarGap: 0.003 }) }); }
+    if (!coatOverSuit) C.lib.push({ item: top.item, color: G(top, [38, 40, 48]), pattern: top.pattern || 'plain', fit: top.fit || 'regular', open: top.open || null, layer: 3, ...(fem ? {} : { collarGap: 0.003 }) }); }
   for (const o of W.over || []) if (o.item === 'overcoat' && !libTop) C.lib.push({ item: 'overcoat', color: G(o, [60, 60, 66]), accent: o.accent || null, layer: 5 });
   if (belted && !coated) { const o = W.over.find((x) => x.item === 'western-belt'); C.lib.push({ item: 'western-belt', color: G(o, [64, 44, 30]), accent: o.accent || null, layer: 3.5 }); }
   for (const it of ['vest', 'ranch-jacket', 'duster']) for (const o of overW) if (o.item === it) C.lib.push({ item: it, color: G(o, { vest: [74, 52, 38], 'ranch-jacket': o.pattern === 'canvas' ? [128, 98, 62] : [58, 78, 108], duster: [104, 86, 62] }[it]), accent: o.accent || null, pattern: o.pattern || null, layer: OVERW[it], ...(it === 'vest' && belted ? { belted: true } : {}) });

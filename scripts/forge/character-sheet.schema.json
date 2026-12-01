@@ -660,8 +660,8 @@
       "walkCool",
       "walkHeavy",
       "jog",
-        "swagger",
-        "ual"
+      "swagger",
+      "ual"
      ]
     }
    }
@@ -726,6 +726,12 @@
      "maxLength": 40
     }
    }
+  },
+  "fit": {
+   "enum": [
+    "standard"
+   ],
+   "description": "the standard human fit (Hotel Week, 30 Nov): every made garment cut near the body, no barrel chest"
   }
  },
  "$defs": {
@@ -784,6 +790,12 @@
       "regular",
       "oversized"
      ]
+    },
+    "open": {
+     "enum": [
+      "quarters"
+     ],
+     "description": "suit-jacket only: worn open under its top button, the quarters cut away (the belt shows)"
     }
    }
   }
