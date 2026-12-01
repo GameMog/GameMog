@@ -78,7 +78,8 @@ export async function runMandiVoiceChecks(ok: Ok) {
   // (owner, 29 Nov: release r49, the opening cut to her walk to the Kastell: chained on release r47's world, the last migration)
   const iR9 = MIGRATIONS.findIndex((m) => m.id === '2026-11-30-mandis-revenge-r49');
   ok('release r49 (the opening: her walk to the Kastell, the audition cut) is a migration of its own, async, appended after r47 (chained on release r47\'s world)',
-    iR9 === MIGRATIONS.length - 1 && iR9 > iR7 && !!MIGRATIONS[iR9]?.async && /^[0-9a-f]{64}$/.test(MR_R49_FROM)
+    // (the last Mandi's Revenge migration; Hotel Week's publish, 2026-12-01-hotel-week, may follow it)
+    iR9 === MIGRATIONS.map((m) => m.id).filter((id) => id.includes('mandis-revenge')).length - 1 + MIGRATIONS.findIndex((m) => m.id.includes('mandis-revenge')) && iR9 > iR7 && !!MIGRATIONS[iR9]?.async && /^[0-9a-f]{64}$/.test(MR_R49_FROM)
       && ![MR_VOICE_FROM, MR_DIALOGUE_FROM, MR_JAY56_FROM, MR_R46_FROM, MR_R47_FROM].includes(MR_R49_FROM) && MR_R49_FROM.startsWith('11588fc19bcd'), `${iR7} ${iR9}`);
   if (iPub < 0 || iV < 0 || iD < 0 || iJ < 0 || iR < 0 || iR7 < 0) return;
   const PUB = MIGRATIONS[iPub], V = MIGRATIONS[iV], R46 = MIGRATIONS[iR], R47 = MIGRATIONS[iR7];

@@ -2812,6 +2812,112 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => mrSealRecord(db, path, MR_R49_FROM, { story: true }),
   },
+  {
+    // 1 Dec, the owner: Hotel Week, GameMog's fourth showcase story world, the first in Mog City's San Francisco (base
+    // { engine 'mogcity-1', city 'sf', cityBuild 'sf-mogcity-1' }: the play page frames Mog City with ?city=sf). "Push
+    // everything to live but don't list under New Releases. link only": published HIDDEN with meta.unlisted = 1 (the admin's
+    // "Link only": in no list, feed or New Releases, new_release 0; anyone with /g/hotel-week plays it). Its record,
+    // deploy/migrations/hotel-week-story.json (scripts/storykit-showcase-hotel.ts --export), names the gated pack, the
+    // game's meta and every file by its SHA-256; the sealed world is deploy/migrations/hotel-week/world.json. EVERY body
+    // (Jake's likeness, Det. Doug's MetaHuman-derived head, the rest of the cast and extras with them), the title's key art
+    // the game's four cards (they show Jake) and the two purchased models Mog City fetches from here by SHA-256 (Det. Doug's
+    // interceptor, Room 1412: no redistribution) are private: src 'private:<sha256>.<ext>', read from the server's own
+    // data/storykit-private/ (put there by the owner, off the repo). The voices are deploy/migrations/hotel-week/voice/.
+    // It WAITS (unrecorded, tried at the next boot) until every private file is there. Once only: a showcase already
+    // there (meta.storykit.packId) is left alone, so is another game at /g/hotel-week or with its id.
+    id: '2026-12-01-hotel-week',
+    async: true,
+    async run(db, path) {
+      if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
+      const rec = file('hotel-week-story.json'), worldBytes = file('hotel-week/world.json');
+      if (!rec || !worldBytes) throw new Error('waiting: deploy/migrations/hotel-week-story.json and hotel-week/world.json are not in this build');
+      const R = JSON.parse(rec.toString('utf8'));
+      if (R.v !== 1 || R.slug !== 'hotel-week' || R.pack?.id !== 'hotel-week' || R.pack.storykit !== 2 || R.pack.base?.engine !== 'mogcity-1' || R.pack.base?.city !== 'sf' || R.meta?.mode !== 'storykit' || R.meta.storykit?.showcase !== true || R.meta.storykit?.city !== 'sf' || R.meta.unlisted !== 1 || !Array.isArray(R.files) || !R.art) throw new Error('hotel-week-story.json is not the Hotel Week showcase');
+      const sha = (b) => createHash('sha256').update(b).digest('hex');
+      const had = db.prepare("SELECT slug, hidden FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'hotel-week' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+      if (had) return `already there: /g/${had.slug} (hidden ${had.hidden})`;
+      if (db.prepare('SELECT 1 FROM games WHERE slug = ?').get(R.slug)) return `left alone: /g/${R.slug} is another game`;
+      if (db.prepare('SELECT 1 FROM games WHERE id = ?').get(R.id)) return 'left alone: its id is taken';
+
+      // every file, read and checked against the record before anything is written (the private ones from the server's
+      // own folder: a file not there yet waits, it is never fetched)
+      if (sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error('hotel-week/world.json is not the record\'s world');
+      const PRIV = join(dirname(resolve(path)), 'storykit-private');
+      const SRC = /^(deploy\/migrations\/hotel-week\/voice\/[0-9a-f]{8}-[0-9a-f]{8}\.ogg|private:[0-9a-f]{64}\.(glb|webp|jpg))$/;
+      // (model: a purchased model Mog City fetches from the world's origin by SHA-256, its wagmi/storyrun/private-files.js)
+      const KIND_EXT = { glb: 'glb', phone: 'glb', voice: 'ogg', art: 'webp', model: 'glb' };
+      const magic = (b, ext) => ext === 'glb' ? b.readUInt32LE(0) === 0x46546c67 : ext === 'ogg' ? b.subarray(0, 4).toString('latin1') === 'OggS'
+        : ext === 'webp' ? b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+      const read = (f, what) => {
+        if (!SRC.test(String(f.src)) || !/^[0-9a-f]{64}$/.test(f.hash)) throw new Error(`hotel-week-story.json: a bad file (${what})`);
+        const priv = String(f.src).startsWith('private:');
+        if (priv && f.src !== `private:${f.hash}.${f.src.split('.').pop()}`) throw new Error(`hotel-week-story.json: a private file must be named by its own SHA-256 (${what})`);
+        const at = priv ? join(PRIV, f.src.slice('private:'.length)) : f.src;
+        if (!existsSync(at)) throw new Error(priv ? `waiting: the private file ${what} (${f.hash.slice(0, 12)}) is not in ${PRIV} yet` : `${f.src} is not in this build`);
+        const b = readFileSync(at);
+        if (sha(b) !== f.hash || b.length !== f.bytes) throw new Error(`${what} is not the file the record names (its SHA-256 differs)`);
+        if (!magic(b, String(f.src).split('.').pop())) throw new Error(`${what} is not the kind of file its name says`);
+        return b;
+      };
+      const blobs = new Map([[R.world.hash, { ext: 'json', bytes: worldBytes }]]);
+      for (const f of R.files) {
+        if (!KIND_EXT[f.kind] || f.ext !== KIND_EXT[f.kind] || !String(f.src).endsWith(`.${f.ext}`)) throw new Error(`hotel-week-story.json: a bad file (${f.kind} ${f.name})`);
+        blobs.set(f.hash, { ext: f.ext, bytes: read(f, `${f.kind} ${f.name}`) });
+      }
+      const art = {};
+      for (const k of ['cover', 'wide', 'icon', 'sky']) {
+        const a = R.art[k];
+        if (!a || !String(a.src).endsWith('.jpg')) throw new Error(`hotel-week-story.json: no ${k} card`);
+        art[k] = read(a, `the ${k} card`);
+      }
+      const named = new Set(R.files.map((f) => f.hash));
+      for (const m of worldBytes.toString('utf8').matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
+
+      if (!columns(db, 'games').has('art_avatar')) db.exec('ALTER TABLE games ADD COLUMN art_avatar BLOB');
+      const cols = columns(db, 'games');
+      if (!cols.has('hidden')) throw new Error('the games table has no hidden column');
+      const { StoryStore, LIMITS } = await storykit();
+      const s = new StoryStore(join(dirname(resolve(path)), 'storykit'));
+      const fresh = [...blobs].filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+      const need = fresh.reduce((n, [, b]) => n + b.bytes.length, 0);
+      if (s.used() + need > LIMITS.disk) throw new Error(`waiting: the Story Kit store has no room for Hotel Week (${need} bytes more than ${s.used()} used of ${LIMITS.disk})`);
+
+      const storeId = randomUUID(), t = Date.now();
+      for (const [h, b] of fresh) {
+        const p = s.blobPath(h, b.ext);
+        if (existsSync(p) && sha(readFileSync(p)) === h) continue;
+        mkdirSync(dirname(p), { recursive: true });
+        const tmp = `${p}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+        writeFileSync(tmp, b.bytes); renameSync(tmp, p);
+      }
+      s.db.exec('BEGIN');
+      try {
+        const blob = s.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)');
+        for (const [h, b] of blobs) blob.run(h, b.ext, b.bytes.length, t);
+        s.db.prepare("INSERT INTO drafts (id, token_hash, pack, parent, state, created_at, touched_at) VALUES (?, ?, ?, NULL, 'draft', ?, ?)")
+          .run(storeId, sha(randomBytes(24)), JSON.stringify(R.pack), t, t);
+        const row = s.db.prepare('INSERT INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)');
+        for (const f of R.files) row.run(storeId, f.kind, f.name, f.hash, f.ext, f.bytes, f.meta ? JSON.stringify(f.meta) : null, t);
+        row.run(storeId, 'pack', 'world.json', R.world.hash, 'json', R.world.bytes, null, t);
+        s.db.exec('COMMIT');
+      } catch (e) { s.db.exec('ROLLBACK'); throw e; }
+      try {
+        const meta = { ...R.meta, storykit: { ...R.meta.storykit, pack: storeId, world: R.world.hash } };
+        const code = `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`;
+        const g = { id: R.id, slug: R.slug, title: R.meta.title, tagline: R.meta.tagline, blurb: R.meta.blurb, difficulty: 'endless', spec: '{}',
+          prompt: 'first-party world: hotel-week', featured: 0, created_at: t, format: 'world', code, meta: JSON.stringify(meta),
+          cover: art.cover, art_icon: art.icon, art_wide: art.wide, art_avatar: art.sky, parent_id: null, root_id: null, generation: 0, mog_prompt: null,
+          hidden: 1, new_release: 0 };
+        const keys = Object.keys(g).filter((k) => cols.has(k));
+        db.prepare(`INSERT INTO games (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).run(...keys.map((k) => g[k]));
+        if (!s.db.prepare("UPDATE drafts SET state = 'kept', world = ?, game_id = ? WHERE id = ?").run(R.world.hash, R.id, storeId).changes) throw new Error('the store could not keep the world');
+        return `published /g/${R.slug} LINK ONLY (hidden, unlisted; store draft ${storeId}, world ${R.world.hash.slice(0, 12)}, ${R.files.length} files, ${need} bytes stored)`;
+      } catch (e) {
+        try { const d = s.db.prepare('SELECT * FROM drafts WHERE id = ?').get(storeId); if (d) { s.release(storeId); s.abandon(s.db.prepare('SELECT * FROM drafts WHERE id = ?').get(storeId)); } } catch { /* swept later */ }
+        throw e;
+      }
+    },
+  },
 ];
 
 /**

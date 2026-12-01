@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gatePack, toRunnerPack, type PackV2 } from '../storykit/pack/gate.ts';
-import { PLACES, foreignIn } from '../storykit/pack/cities.ts';
+import { PLACES, HOTEL_WEEK_SF, foreignIn } from '../storykit/pack/cities.ts';
 import { places as sfLibrary } from '../storykit/cities/sf/city.js';
 import { packageProblems, hometownBase, cityLock, tileSetHash, type CityPackage } from '../storykit/hometown/city-package.ts';
 import { classify, displayName, withheldNames, SENSITIVE_KINDS, violenceIn } from '../storykit/hometown/safety.ts';
@@ -38,7 +38,8 @@ export function runHometownChecks(ok: Ok) {
   ok('the Okemah fixture is a readable city package', packageProblems(OK).length === 0, show(packageProblems(OK)));
   ok('San Francisco\'s adapter builds a readable city package', packageProblems(SF).length === 0, show(packageProblems(SF)));
   const sfKeys = SF.places.map((p) => p.id).sort().join();
-  ok('SF\'s package offers exactly the keys of the gate\'s San Francisco list (arrivals and the place library)', sfKeys === Object.keys(PLACES.sf).sort().join(), `${SF.places.length} places`);
+  // (Hotel Week's own places, HOTEL_WEEK_SF, are Mog City's San Francisco's, not the storykit-1 module's: left out here)
+  ok('SF\'s package offers exactly the keys of the gate\'s San Francisco list (arrivals and the place library)', sfKeys === Object.keys(PLACES.sf).filter((k) => !(k in HOTEL_WEEK_SF)).sort().join(), `${SF.places.length} places`);
   const lib = sfLibrary() as Record<string, { x: number; z: number; foot?: boolean }>;
   ok('SF\'s library places keep city.js\'s coordinates and walk-only marks', Object.entries(lib).every(([k, p]) => { const q = SF.places.find((x) => x.id === k)!; return q.x === p.x && q.z === p.z && !!q.foot === !!p.foot; }));
   ok('SF\'s package has districts, landmarks in the core, arrivals and roads', SF.districts.length >= 10 && SF.landmarks.length > 100 && SF.spawnPoints.length === 14 && SF.roadsSummary.streets > 100);
@@ -65,7 +66,7 @@ export function runHometownChecks(ok: Ok) {
   ok('the system prompt carries the town, not New York\'s place list', sys.includes(list) && sys.includes('playing Okemah, Oklahoma') && !sys.includes("Mog City's place list (base.city \"ny\""));
   ok('the New York system prompt is unchanged by the place-list parameter', storykitSystem('ny') === storykitSystem('ny', placeList('ny')));
   ok('a Create\'s turn pins the town\'s base exactly', hometownTurn('a mechanic comes home', OK).includes(JSON.stringify(hometownBase(OK))));
-  ok('SF\'s builder list is the gate\'s SF keys (the same path as a town)', Object.keys(PLACES.sf).every((k) => hometownPlaceList(SF).includes(`@${k}:`)));
+  ok('SF\'s builder list is the gate\'s SF keys (the same path as a town)', Object.keys(PLACES.sf).filter((k) => !(k in HOTEL_WEEK_SF)).every((k) => hometownPlaceList(SF).includes(`@${k}:`)));
 
   // ── the fixture stories (the stand-in model's replies) ──
   const okReply = R('okemah.reply.json'), sfReply = R('sf.reply.json');

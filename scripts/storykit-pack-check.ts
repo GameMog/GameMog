@@ -10,6 +10,7 @@ import { ownRecord, OWN_RECORD } from './storykit-own-world.ts';
 import { showcaseProblems, SHOWCASE_ID, SHOWCASE_RECORD } from './storykit-showcase.ts';
 import { jhProblems, jhGate, jhBodyProblems, JH_RECORD, JH_DIR, BODIES, BODY_SOURCES, JH_CREDIT } from './storykit-showcase-jensen.ts';
 import { mrGate, mrProblems, mrPacingProblems, PREMIUM, MR_RECORD, MR_LEG_MAX } from './storykit-showcase-mandi.ts';
+import { hwGate } from './storykit-showcase-hotel.ts';
 import { gateHometown } from '../storykit/hometown/hometown-gate.ts';
 import { gatePack, toRunnerPack, lineHash, isLicensed, type GateResult } from '../storykit/pack/gate.ts';
 import { PLACES, CAM_POINTS, HOTEL_WEEK_SF } from '../storykit/pack/cities.ts';
@@ -60,7 +61,7 @@ export function runStoryPackChecks(ok: Ok) {
   const sfFoot = keysIn(sfCity, /const PLACES = \{/, /^\s{2}([a-z][a-z0-9_]*):.*foot: true/gm);
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
   ok('the gate\'s New York place list is the 42 keys Mog City\'s runtime resolves', Object.keys(PLACES.ny).length === 42, `${Object.keys(PLACES.ny).length} in cities.ts`);
-  ok('the gate\'s San Francisco place list is the city\'s (arrivals and PLACES), with the same walk-only places', same(Object.keys(PLACES.sf).filter((k) => !(k in HOTEL_WEEK_SF)), sf) && same(Object.entries(PLACES.sf).filter(([, p]) => p.foot).map(([k]) => k), sfFoot), `${sf.length} in the city, ${Object.keys(PLACES.sf).length} in cities.ts`);
+  ok('the gate\'s San Francisco place list is the city\'s (arrivals and PLACES), with the same walk-only places', same(Object.keys(PLACES.sf).filter((k) => !(k in HOTEL_WEEK_SF)), sf) && same(Object.entries(PLACES.sf).filter(([k, p]) => p.foot && !(k in HOTEL_WEEK_SF)).map(([k]) => k), sfFoot), `${sf.length} in the city, ${Object.keys(PLACES.sf).length} in cities.ts`);
   ok('the gate\'s camera points are San Francisco\'s camPoint names', same(CAM_POINTS.sf, [...sfCity.matchAll(/case '([a-z-]+)':/g)].map((m) => m[1])));
 
   // good packs
@@ -353,6 +354,10 @@ export function runStoryPackChecks(ok: Ok) {
     const id = f.replace(/\.json$/, ''), src = JSON.parse(R(`storykit/packs/${f}`));
     // (a showcase in a hometown, Jensen Heist: gated with its town's table, below; it has no built fixture here)
     if (src?.base?.city === 'hometown') continue;
+    // (Hotel Week: its world is Mog City's own tool's (tools/storyrun/hw-world.mts), its bodies private, published from its
+    // record (scripts/storykit-showcase-hotel.ts --export, deploy/migrate.mjs 2026-12-01-hotel-week): no built fixture or
+    // forged cast here; its gate and its story's own checks are hwGate's)
+    if (id === 'hotel-week') { const h = hwGate(); ok('hotel-week: passes the gate as a showcase and its story\'s own checks (scripts/storykit-showcase-hotel.ts --gate)', h.g.ok && !h.g.warnings.length && !h.story.length, [...h.g.problems, ...h.g.warnings, ...h.story].slice(0, 3).join(' | ')); continue; }
     const g = gatePack(src, { own: id === 'mog-city', showcase: SHOWCASE_PACKS.includes(id) });
     // (a showcase's story may name another city in its dialogue, as Pickup Time names Miami: the gate notes it, never on screen)
     const warns = g.warnings.filter((w: string) => !(SHOWCASE_PACKS.includes(id) && /\(dialogue, so allowed\)$/.test(w)));

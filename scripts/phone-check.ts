@@ -41,6 +41,11 @@ export const PHONE_BUDGET = { heapPeakMB: 350, readyMB: 20, readyS: 20, p95Frame
  * (storykit/pack/phone.ts PHONE_STATIC).
  */
 export const PHONE_ADVISORY = new Set<keyof typeof PHONE_BUDGET>(['readyS', 'p95FrameMs']);
+/**
+ * A world's own budgets over PHONE_BUDGET, by slug (the owner's word per world). Hotel Week (the owner, 30 Nov and 1 Dec):
+ * 40 MB downloaded BEFORE PLAY is the gate (readyMB); what play streams after it (the city round the hero) is not held to it.
+ */
+export const PHONE_BUDGET_BY_SLUG: Record<string, Partial<typeof PHONE_BUDGET>> = { 'hotel-week': { readyMB: 40 } };
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(`--${name}`);
@@ -52,6 +57,7 @@ const site = opt('site', 'https://gamemog.com')!;
 const engine = opt('engine');
 const desk = flag('desk');
 const out = resolve(opt('out', join('data', 'phone-check', `${slug}-${desk ? 'desk' : 'phone'}`))!);
+const BUDGET = { ...PHONE_BUDGET, ...(PHONE_BUDGET_BY_SLUG[slug] ?? {}) };
 mkdirSync(out, { recursive: true });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -231,21 +237,21 @@ async function run() {
       samples,
     };
     const checks = desk ? [] : [
-      ['JS heap peak', result.heapPeakMB, PHONE_BUDGET.heapPeakMB, 'MB', 'heapPeakMB'],
-      ['Download before ready', result.readyMB, PHONE_BUDGET.readyMB, 'MB', 'readyMB'],
-      ['Time to ready', result.readyS, PHONE_BUDGET.readyS, 's', 'readyS'],
-      ['Frame time p95 (median window)', result.p95FrameMs ?? Infinity, PHONE_BUDGET.p95FrameMs, 'ms', 'p95FrameMs'],
-      ['Draws per frame (peak)', result.drawsPeak, PHONE_BUDGET.drawsPeak, '', 'drawsPeak'],
+      ['JS heap peak', result.heapPeakMB, BUDGET.heapPeakMB, 'MB', 'heapPeakMB'],
+      ['Download before ready', result.readyMB, BUDGET.readyMB, 'MB', 'readyMB'],
+      ['Time to ready', result.readyS, BUDGET.readyS, 's', 'readyS'],
+      ['Frame time p95 (median window)', result.p95FrameMs ?? Infinity, BUDGET.p95FrameMs, 'ms', 'p95FrameMs'],
+      ['Draws per frame (peak)', result.drawsPeak, BUDGET.drawsPeak, '', 'drawsPeak'],
     ] as const;
     const fails = checks.filter(([, v, max, , key]) => v > max && !PHONE_ADVISORY.has(key));
     const advised = checks.filter(([, v, max, , key]) => v > max && PHONE_ADVISORY.has(key)).map(([name]) => name);
-    const scaleFail = !desk && result.scaleMin < PHONE_BUDGET.pixelRatioMin;
-    writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, budget: desk ? null : PHONE_BUDGET, advisory: [...PHONE_ADVISORY], overAdvisory: advised, pass: !fails.length && !scaleFail && !crashed }, null, 2));
+    const scaleFail = !desk && result.scaleMin < BUDGET.pixelRatioMin;
+    writeFileSync(join(out, 'result.json'), JSON.stringify({ ...result, budget: desk ? null : BUDGET, advisory: [...PHONE_ADVISORY], overAdvisory: advised, pass: !fails.length && !scaleFail && !crashed }, null, 2));
     console.log(`\n${slug} on ${desk ? 'a desktop' : 'a phone'}: ready in ${result.readyS} s after ${result.readyMB} MB (${result.readyRequests} requests); ${result.totalMB} MB in all (${result.totalRequests} requests)`);
     console.log(`page: frame ${page?.frame?.join('x') ?? '?'}${page?.deskNote ? ', desktop-only note shown' : ''}; tier ${result.tier}; render scale min ${result.scaleMin}`);
     console.log(`peaks: heap ${result.heapPeakMB} MB (of ${result.heapTotalPeakMB} MB), decoded audio ${result.audioPeakMB} MB, GPU ${result.gpuPeakMB} MB, draws ${result.drawsPeak}; frame p95 ${result.p95FrameMs} ms`);
     for (const [name, v, max, unit, key] of checks) console.log(`  ${v > max ? (PHONE_ADVISORY.has(key) ? 'over ' : 'OVER ') : 'ok   '} ${name}: ${v}${unit} (budget ${max}${unit})${PHONE_ADVISORY.has(key) ? ', advisory: emulated timing, never fails the run' : ''}`);
-    if (!desk) console.log(`  ${scaleFail ? 'OVER ' : 'ok   '} Render scale: ${result.scaleMin} (budget >= ${PHONE_BUDGET.pixelRatioMin})`);
+    if (!desk) console.log(`  ${scaleFail ? 'OVER ' : 'ok   '} Render scale: ${result.scaleMin} (budget >= ${BUDGET.pixelRatioMin})`);
     if (crashed) console.log('  CRASHED');
     console.log(`files: ${out}`);
     return fails.length || scaleFail || crashed ? 1 : 0;

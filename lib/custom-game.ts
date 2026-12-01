@@ -316,6 +316,9 @@ export function storyMogClosed(meta?: string | null): boolean {
     const m = JSON.parse(meta) as { mode?: unknown; storykit?: { city?: unknown; hometown?: { place?: unknown } } };
     if (m.mode !== 'storykit' || typeof m.storykit?.city !== 'string') return false;
     if (m.storykit.city === 'hometown') return typeof m.storykit.hometown?.place !== 'string';
+    // (San Francisco stays MOG Soon: Mog City plays it now (sf-mogcity-1, Hotel Week, 1 Dec), but no Mog of an SF world
+    // has been built or test-driven there yet, and SF 2040's store draft is a runner world the builder cannot take)
+    if (m.storykit.city === 'sf') return true;
     return !MOGCITY_BUILDS[m.storykit.city as CityId];
   } catch { return false; }
 }
