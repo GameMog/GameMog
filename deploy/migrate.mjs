@@ -2918,6 +2918,17 @@ export const MIGRATIONS = [
       }
     },
   },
+  {
+    // 1 Dec, the owner played Act I and sent his notes ("walking through cars, hands in wrong place, wife doesn't even show
+    // her arm and the last one i got stuck, couldn't get in car to go to next stop"). Release r53 (Mog City 20261201-r53):
+    // the story's steps and staging (Night One starts at the station with Det. Doug driving Jake home; the statement's,
+    // the favour's and the door's people placed apart) and Jake's head with his neck evened (s2q3: his two private bodies,
+    // the desktop's and the phone's). HW_R53_FROM is the world 2026-12-01-hotel-week sealed. LINK ONLY as it was: the row's
+    // hidden, unlisted and new_release are not touched. It WAITS until Jake's two new bodies are in data/storykit-private/.
+    id: '2026-12-01-hotel-week-r53',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R53_FROM, { story: true, bodies: ['glb:jake', 'phone:jake'] }),
+  },
 ];
 
 /**
@@ -3120,6 +3131,110 @@ export const MR_R47_FROM = '2aa60c35c01bc21674b54b24f916af0f13ed85597e2dcdaa9cda
  */
 export const MR_R49_FROM = '11588fc19bcda3752ac66a76677fc2c7f97212bbd517f2d288c724eb51da9abb';
 export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f598eb7e2c71f36';
+
+/**
+ * Hotel Week release r53 (2026-12-01-hotel-week-r53): the world it replaces, what 2026-12-01-hotel-week sealed.
+ */
+export const HW_R53_FROM = '70efe6cfd033950dae131c35b65789cb08c5b5a31705b352a32b3183134cafca';
+
+/**
+ * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
+ * draft 2026-12-01-hotel-week kept takes the record's world and pack (the old world kept as a was- row, still served).
+ * `story`: no voice clip, art or model may be new to the draft. `bodies`: exactly these private bodies ('<kind>:<name>',
+ * kind glb or phone) change, each read from the server's data/storykit-private/ by its SHA-256 (it waits until each is
+ * there). Only meta.storykit's world and pack and the module change: the row's words, art, hidden, unlisted and
+ * new_release stay as they are (Hotel Week is LINK ONLY).
+ */
+async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } = {}) {
+  if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
+  const rec = file('hotel-week-story.json'), worldBytes = file('hotel-week/world.json');
+  if (!rec || !worldBytes) throw new Error('deploy/migrations/hotel-week-story.json or hotel-week/world.json is not in this build');
+  const R = JSON.parse(rec.toString('utf8'));
+  if (R.v !== 1 || R.slug !== 'hotel-week' || R.pack?.id !== 'hotel-week' || R.meta?.storykit?.showcase !== true || R.meta.unlisted !== 1 || !Array.isArray(R.files)) throw new Error('hotel-week-story.json is not the Hotel Week showcase (link only)');
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  if (sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error('hotel-week/world.json is not the record\'s world');
+  const text = worldBytes.toString('utf8');
+  if (JSON.parse(text).id !== 'hotel-week') throw new Error('hotel-week/world.json is not the Hotel Week world');
+
+  const g = db.prepare("SELECT id, slug, meta FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'hotel-week' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!g) throw new Error('waiting: Hotel Week is not in this database yet (2026-12-01-hotel-week)');
+  if (g.id !== R.id) return `left alone: /g/${g.slug} is not the record's game`;
+  const meta = JSON.parse(g.meta ?? '{}');
+  if (meta.storykit?.world === R.world.hash) return `already there: /g/${g.slug} plays ${R.world.hash.slice(0, 12)}`;
+  if (meta.storykit?.world !== FROM) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${FROM.slice(0, 12)}`;
+  const { StoryStore, LIMITS } = await storykit();
+  const s = new StoryStore(join(dirname(resolve(path)), 'storykit'));
+  const d = typeof meta.storykit.pack === 'string' ? s.db.prepare("SELECT id, world, pack FROM drafts WHERE id = ? AND state = 'kept' AND game_id = ?").get(meta.storykit.pack, g.id) : null;
+  if (!d) throw new Error('Hotel Week\'s kept store draft is not in the store');
+  if (d.world !== FROM) return `left alone: the store draft holds ${String(d.world).slice(0, 12)}, not ${FROM.slice(0, 12)}`;
+  // (every file the world names that the draft does not hold, read and checked before anything is written: only the
+  // bodies asked for, from the private store)
+  const has = s.db.prepare('SELECT 1 FROM files WHERE draft_id = ? AND kind = ? AND name = ? AND hash = ?');
+  const PRIV = join(dirname(resolve(path)), 'storykit-private');
+  const bodies = [], other = [];
+  for (const f of R.files) {
+    if (has.get(d.id, f.kind, f.name, f.hash)) continue;
+    const k = `${f.kind}:${f.name}`;
+    if (!['glb', 'phone'].includes(f.kind) || !want.includes(k)) { other.push(k); continue; }
+    if (f.ext !== 'glb' || !/^[0-9a-f]{64}$/.test(f.hash) || String(f.src) !== `private:${f.hash}.glb`) throw new Error(`hotel-week-story.json: a bad body (${k})`);
+    const at = join(PRIV, `${f.hash}.glb`);
+    if (!existsSync(at)) throw new Error(`waiting: the private body ${k} (${f.hash.slice(0, 12)}) is not in ${PRIV} yet`);
+    const b = readFileSync(at);
+    if (sha(b) !== f.hash || b.length !== f.bytes || b.readUInt32LE(0) !== 0x46546c67) throw new Error(`the private body ${k} is not the body the record names`);
+    bodies.push({ f, bytes: b });
+  }
+  if (story && other.length) throw new Error(`the record is not a story change: ${other.join(', ')} new to the store draft`);
+  const changed = bodies.map((c) => `${c.f.kind}:${c.f.name}`).sort().join(','), wanted = [...want].sort().join(',');
+  if (changed !== wanted) throw new Error(`the record does not change exactly the bodies ${wanted || 'none'}: it changes ${changed || 'none'}`);
+  const named = new Set(R.files.map((f) => f.hash));
+  for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
+  if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
+  const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, 'glb', c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+  if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for Hotel Week r53');
+  for (const [h, ext, b] of fresh) {
+    const p = s.blobPath(h, ext);
+    if (!(existsSync(p) && sha(readFileSync(p)) === h)) {
+      mkdirSync(dirname(p), { recursive: true });
+      const tmp = `${p}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+      writeFileSync(tmp, b); renameSync(tmp, p);
+    }
+  }
+  const t = Date.now(), old = d.pack;
+  const oldBytes = s.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(FROM)?.bytes ?? 0;
+  // (the body rows a changed body replaces, as they are now: put back if the games row cannot be updated)
+  const oldBodies = bodies.map((c) => s.db.prepare('SELECT * FROM files WHERE draft_id = ? AND kind = ? AND name = ?').get(d.id, c.f.kind, c.f.name) ?? { kind: c.f.kind, name: c.f.name });
+  s.db.exec('BEGIN');
+  try {
+    for (const [h, ext, b] of blobs) s.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(h, ext, b.length, t);
+    const row = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'pack', ?, ?, 'json', ?, NULL, 0, ?)");
+    row.run(d.id, `was-${FROM}.json`, FROM, oldBytes, t);
+    row.run(d.id, 'world.json', R.world.hash, worldBytes.length, t);
+    // (a changed body replaces the draft's row of its kind and name: the old blob stays, still served to the old world)
+    const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, 'glb', ?, ?, 0, ?)");
+    for (const c of bodies) body.run(d.id, c.f.kind, c.f.name, c.f.hash, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
+    s.db.prepare('UPDATE drafts SET pack = ?, world = ?, touched_at = ? WHERE id = ?').run(JSON.stringify(R.pack), R.world.hash, t, d.id);
+    s.db.exec('COMMIT');
+  } catch (e) { s.db.exec('ROLLBACK'); throw e; }
+  try {
+    const next = { ...meta, storykit: { ...meta.storykit, pack: d.id, world: R.world.hash } };
+    const r = db.prepare('UPDATE games SET meta = ?, code = ? WHERE id = ?').run(JSON.stringify(next), `GameMog.world({ storykit: ${JSON.stringify(R.pack)} });\n`, g.id);
+    if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
+  } catch (e) {
+    try {
+      s.db.exec('BEGIN');
+      s.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(FROM, oldBytes, d.id);
+      s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${FROM}.json`);
+      for (const b of oldBodies) {
+        if (b.hash) s.db.prepare('UPDATE files SET hash = ?, bytes = ?, at = ? WHERE draft_id = ? AND kind = ? AND name = ?').run(b.hash, b.bytes, b.at, d.id, b.kind, b.name);
+        else s.db.prepare('DELETE FROM files WHERE draft_id = ? AND kind = ? AND name = ?').run(d.id, b.kind, b.name);
+      }
+      s.db.prepare('UPDATE drafts SET pack = ?, world = ? WHERE id = ?').run(old, FROM, d.id);
+      s.db.exec('COMMIT');
+    } catch { try { s.db.exec('ROLLBACK'); } catch { /* as it is */ } }
+    throw e;
+  }
+  return `/g/${g.slug} (link only as it was): plays ${R.world.hash.slice(0, 12)} (was ${FROM.slice(0, 12)}, kept) in store draft ${d.id}; ${bodies.length} private bodies changed (${changed || 'none'})`;
+}
 
 /**
  * Jensen Heist's retitle (2026-11-21-jensen-heist-title): the words it carries now (JH_TITLE), the ones
