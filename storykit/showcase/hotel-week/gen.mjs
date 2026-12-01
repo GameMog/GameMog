@@ -510,7 +510,7 @@ const mission = (id, o) => {
       dayCard(u), countdown(u),
       { type: 'explore', interior: 'hotel-room', objective: '**Read** the note', items: [{ id: 'note', label: 'the note', say: N[0], need: true }, { id: 'phone', label: 'the phone', say: N[1], need: true }] },
       { type: 'favor', newsReplay: true, title: 'BREAKING', line: 'Viral hotel guest linked to string of incidents',
-        extra: [{ label: 'Swinging at an off-duty officer at a private reception, then falling into a car', where: 'El Camino del Mar', filmedBy: 'a guest at the reception' }] },
+        extra: [{ label: 'Swinging at an off-duty officer at a private reception, then falling into a car', where: 'Broadway', filmedBy: 'a guest at the reception' }] },
       ...setScene('news', 'M09.news', { interior: 'hotel-room', people: [HERO] }),
       { type: 'feed', title: 'Thirteen years. Do not disturb.', views: '9.8M', comments: FEED_TURNED, every: 1.2 },
       callStep('M09.doug', 'doug', { pickup: true }),
