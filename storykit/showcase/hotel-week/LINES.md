@@ -222,7 +222,7 @@
 | 216 | `M06.s6.c8` | Dana | Because you lose things. Send it. |
 | 217 | `M06.s6.c9` | Jake | I've seen him. City Hall. Today. He was standing behind Doug. |
 | 218 | `M06.s6.c10` | Dana | You call the inspector. Not him. Her. |
-| 219 | `M06.s7.vm` | Det. Doug | Jake. It's Doug. Call me back. |
+| 219 | `M06.s7.vm` | Det. Doug | Jake. It's me. Call me back. |
 | 220 | `M07.s3.c1` | Park | That's a good identification. It isn't a case. |
 | 221 | `M07.s3.c2` | Jake | I watched him shoot a man. |
 | 222 | `M07.s3.c3` | Park | And his lawyer will say you watched for four seconds, over a produce bin. I need it to stand next to something that can't be cross-examined. |

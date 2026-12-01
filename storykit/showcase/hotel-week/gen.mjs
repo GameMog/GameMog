@@ -417,7 +417,7 @@ const mission = (id, o) => {
       ...setScene('dinner', 'M06.dinner', { interior: 'kitchen', people: [HERO, 'dana'] }),
       clock('19:50', 'dusk', 0),
       ...setScene('video', 'M06.video', { interior: 'kitchen', people: [HERO, 'dana'] }),
-      { type: 'call', who: 'doug', ring: 12, decline: { meters: { doug: { add: -2 } } }, voicemail: { text: "Jake. It's Doug. Call me back.", secs: 3 } },
+      { type: 'call', who: 'doug', ring: 12, decline: { meters: { doug: { add: -2 } } }, voicemail: { text: "Jake. It's me. Call me back.", secs: 3 } },
       rel({ dana: 2, park: 1 }),
     ] });
 }
