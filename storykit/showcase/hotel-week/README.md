@@ -31,7 +31,15 @@ node storykit/showcase/hotel-week/narrative.mjs --canon <canon.json> --out <NARR
   the pack, Reddit included (the build says "the internet"). No GTA VI gameplay, footage or artwork and no real logo is shown.
 - **One clock.** The countdown is the hours to midnight at the end of Day Seven; every mission and night starts with its
   countdown, and `time` steps move the clock on (the sky follows it: Mog City's campaign clock, HotelWeek/CONTRACT.md).
-- **The passenger seat.** Jake rides all week (`robotaxi`, `ridealong`) and drives only when Doug tells him to (Missions 03
-  and 04), and his own car only in Mission 14. Every favor is filmed and logged; Mission 09 plays the log back.
+- **No passenger seat: every ride is driven** (the owner, 30 Nov: "no cutscenes with driving ... main character like GTA
+  moving around the city as Jake or taking control as Det. Doug"). A `robotaxi` step is the Waymo with Jake at the wheel,
+  a `ridealong` the player taking control as its driver (Det. Doug, Ruiz) with Jake in the passenger seat; Mog City plays
+  both on its classic car controller, chase camera and boost, the route on the top-left map, the ride's talk as he drives
+  (MogCity `wagmi/storyrun/hw-drive.js`). Doug drives the marked Interceptor (`doug-car`) in Missions 02-09 and his own
+  coupe (`doug-coupe`, a stand-in model) from Mission 10. Jake's own car is Mission 14's. Every favor is filmed and logged;
+  Mission 09 plays the log back. No cutscene shows a car being driven (STATUS-driving.md lists each one checked). No view
+  of Jake riding is left either: Night Five's night bus is now the walk from its stop on Geary St to the hotel's door at
+  2 a.m., the anchor's line over a phone's radio (the words as they were). A chase's car is the step's `chaserCar`
+  (Mercer's sedan in Mission 08, the task force's unmarked sedan in Mission 12), never the grey kidnap van.
 - **The nights.** Each night is a mission of its own whose `ritual` step holds the night's scenes in its beats.
 - **Jake's body** is a private premium asset made with his real-life counterpart's consent; it is never in this repo.

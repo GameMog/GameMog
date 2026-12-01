@@ -343,7 +343,7 @@
 | 337 | `M10.s19.c11` | Det. Doug | Good man. Now go find our friend. He's behind something. |
 | 338 | `M10.s20.c0` | Ruiz | Nothing here. |
 | 339 | `M10.s20.c1` | Det. Doug | What are you looking at? |
-| 340 | `N5.s1.c1` | News anchor | Police are asking the public's help in locating this man, known online as Hotel Guy, in connection with tonight's shooting of an officer. |
+| 340 | `N5.s2` | News anchor | Police are asking the public's help in locating this man, known online as Hotel Guy, in connection with tonight's shooting of an officer. |
 | 341 | `M11.s2.l0` | Det. Doug | Here's the arrangement. Ray Mercer shot your grocer, acting alone. Last night he drew on me and I put him down. |
 | 342 | `M11.s2.l1` | Det. Doug | You were there. You saw him draw, and with his last breath he said he was sorry about the old man. |
 | 343 | `M11.s2.l2` | Det. Doug | You sign that and you're my hero witness again. The photos go away. The blood test gets lost. |
