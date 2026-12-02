@@ -2940,6 +2940,17 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R54_FROM, { story: true, bodies: [] }),
   },
+  {
+    // 2 Dec, the owner stuck in Mission 10 (put down in the Marina, the lot under the Golden Gate 4.1 km off: Mog City r55
+    // opens the lot's ground), and his follow-up notes: every call a live face, the cast's hands relaxed, Mercer's and
+    // Kessler's puffers a light down jacket (no gorilla barrel), Ocampo's and Price's shirt fronts made whole, Price's
+    // crown. A story change with eight bodies new to the draft (each desktop body and its phone copy): Price, Ocampo,
+    // Mercer and Kessler's (masked-b). The migration waits until all eight are in the server's private store, checked by
+    // their SHA-256. HW_R55_FROM is the world r54 sealed. LINK ONLY as it was: hidden, unlisted and new_release untouched.
+    id: '2026-12-02-hotel-week-r55',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R55_FROM, { story: true, bodies: ['glb:price', 'phone:price', 'glb:ocampo', 'phone:ocampo', 'glb:mercer', 'phone:mercer', 'glb:masked-b', 'phone:masked-b'] }),
+  },
 ];
 
 /**
@@ -3151,6 +3162,10 @@ export const HW_R53_FROM = '70efe6cfd033950dae131c35b65789cb08c5b5a31705b352a32b
  * Hotel Week release r54 (2026-12-02-hotel-week-r54): the world it replaces, what 2026-12-01-hotel-week-r53 sealed.
  */
 export const HW_R54_FROM = 'bfcc28637ae690fbaa4302655be669f8740e6cd82680282c6e2932d92a9cd91d';
+/**
+ * Hotel Week release r55 (2026-12-02-hotel-week-r55): the world it replaces, what 2026-12-02-hotel-week-r54 sealed.
+ */
+export const HW_R55_FROM = '8f4965a916ada91d0b2f3d38e8430872ba901f6c1a8800427e35c3b55e64fb13';
 
 /**
  * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
