@@ -2964,6 +2964,21 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R56_FROM, { story: true, bodies: ['glb:rosa', 'phone:rosa'] }),
   },
+  {
+    // 2 Dec, the owner's r57 list as classes (Mog City r57 carries the engine's half: Jake upright, Park's lids, the lens
+    // rule on a phone's tall frame, painted views out of focus, night windows as rooms, the bought room's mirror and prints,
+    // the chase frame by the car's width). The world's half: the hair class (Ocampo's painted cap and spike replaced by a
+    // real card groom on his own head, his old cap paint a close-cropped hairline; Price's loose shard cards out and his
+    // under-layer sunk under the cap; Park's hair and bun less glossy), Park's face (her jaw cap, no smile, her lids no longer
+    // following her look down), the worst foreground blockers re-lensed (M13 avocado man, M12 the stock, M13 partners, M08
+    // the door) and the title's key art without the stale MOG CITY door line, graded as a trailer frame. Nine private files
+    // new to the draft (three bodies with their phone copies, the three key-art frames); the migration waits until every one
+    // is in the server's private store, checked by its SHA-256. HW_R57_FROM is the world r56 sealed.
+    // LINK ONLY as it was: hidden, unlisted and new_release untouched.
+    id: '2026-12-02-hotel-week-r57',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R57_FROM, { story: true, bodies: ['glb:ocampo', 'phone:ocampo', 'glb:price', 'phone:price', 'glb:park', 'phone:park', 'art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
+  },
 ];
 
 /**
@@ -3183,6 +3198,10 @@ export const HW_R55_FROM = '8f4965a916ada91d0b2f3d38e8430872ba901f6c1a8800427e35
  * Hotel Week release r56 (2026-12-02-hotel-week-r56): the world it replaces, what 2026-12-02-hotel-week-r55 sealed.
  */
 export const HW_R56_FROM = '50892a8e236423286d87dfd31b374aedc0212d64f9b0cd06a0d8d328658e72bb';
+/**
+ * Hotel Week release r57 (2026-12-02-hotel-week-r57): the world it replaces, what 2026-12-02-hotel-week-r56 sealed.
+ */
+export const HW_R57_FROM = '1c29a09b03584f5608e04f0ae29c9b26f0e5e0b0df4ecb3912c5ba802f47dff1';
 
 /**
  * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
@@ -3222,12 +3241,14 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
   for (const f of R.files) {
     if (has.get(d.id, f.kind, f.name, f.hash)) continue;
     const k = `${f.kind}:${f.name}`;
-    if (!['glb', 'phone'].includes(f.kind) || !want.includes(k)) { other.push(k); continue; }
-    if (f.ext !== 'glb' || !/^[0-9a-f]{64}$/.test(f.hash) || String(f.src) !== `private:${f.hash}.glb`) throw new Error(`hotel-week-story.json: a bad body (${k})`);
-    const at = join(PRIV, `${f.hash}.glb`);
+    // (r57: the title's key art too, kind 'art' (title-*.webp, private as the bodies are))
+    if (!['glb', 'phone', 'art'].includes(f.kind) || !want.includes(k)) { other.push(k); continue; }
+    const ext = f.kind === 'art' ? 'webp' : 'glb';
+    if (f.ext !== ext || !/^[0-9a-f]{64}$/.test(f.hash) || String(f.src) !== `private:${f.hash}.${ext}`) throw new Error(`hotel-week-story.json: a bad body (${k})`);
+    const at = join(PRIV, `${f.hash}.${ext}`);
     if (!existsSync(at)) throw new Error(`waiting: the private body ${k} (${f.hash.slice(0, 12)}) is not in ${PRIV} yet`);
     const b = readFileSync(at);
-    if (sha(b) !== f.hash || b.length !== f.bytes || b.readUInt32LE(0) !== 0x46546c67) throw new Error(`the private body ${k} is not the body the record names`);
+    if (sha(b) !== f.hash || b.length !== f.bytes || (ext === 'glb' ? b.readUInt32LE(0) !== 0x46546c67 : b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP')) throw new Error(`the private body ${k} is not the body the record names`);
     bodies.push({ f, bytes: b });
   }
   if (story && other.length) throw new Error(`the record is not a story change: ${other.join(', ')} new to the store draft`);
@@ -3236,7 +3257,7 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
   const named = new Set(R.files.map((f) => f.hash));
   for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
   if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
-  const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, 'glb', c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+  const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, c.f.ext, c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
   if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for this Hotel Week release');
   for (const [h, ext, b] of fresh) {
     const p = s.blobPath(h, ext);
@@ -3257,8 +3278,8 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
     row.run(d.id, `was-${FROM}.json`, FROM, oldBytes, t);
     row.run(d.id, 'world.json', R.world.hash, worldBytes.length, t);
     // (a changed body replaces the draft's row of its kind and name: the old blob stays, still served to the old world)
-    const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, 'glb', ?, ?, 0, ?)");
-    for (const c of bodies) body.run(d.id, c.f.kind, c.f.name, c.f.hash, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
+    const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
+    for (const c of bodies) body.run(d.id, c.f.kind, c.f.name, c.f.hash, c.f.ext, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
     s.db.prepare('UPDATE drafts SET pack = ?, world = ?, touched_at = ? WHERE id = ?').run(JSON.stringify(R.pack), R.world.hash, t, d.id);
     s.db.exec('COMMIT');
   } catch (e) { s.db.exec('ROLLBACK'); throw e; }
