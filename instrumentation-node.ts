@@ -12,3 +12,5 @@ export function bootTownBuilder() {
 export function bootBackups() {
   try { startNightlyBackups(); } catch (e) { console.error('backups: boot', String((e as Error)?.message ?? e).slice(0, 300)); }
 }
+
+export { bootKeepAlive } from './lib/keep-alive';
