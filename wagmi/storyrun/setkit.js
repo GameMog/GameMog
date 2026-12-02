@@ -271,13 +271,18 @@ export function cityLayer(kind, { night = false, golden = false, seed = 31, w = 
     for (let b = 0; b < bays; b++) for (let yy = top + 46; yy < h - 20; yy += fh) {
       const wx = b * bw + bw * 0.24, ww = bw * 0.52, wh = fh * 0.62;
       x.fillStyle = night ? '#0B0C10' : shade(wall, 1.25); x.fillRect(wx - 6, yy - 10, ww + 12, 10); x.fillRect(wx - 8, yy + wh, ww + 16, 8);
-      const lit = night && r() < 0.45, gl = x.createLinearGradient(0, yy, 0, yy + wh);
-      if (lit) { gl.addColorStop(0, '#FFD9A0'); gl.addColorStop(1, '#C08A50'); }
+      // (r57, the owner's 37/38.webp and the bar at 23:00: a lit window across the street was one smooth amber gradient, top
+      // to bottom, and read as a sunset sky in the glass. A room lit at night: dim warm walls, a lamp's pool low in it, a
+      // blind or curtain part-way down; fewer of them lit)
+      const lit = night && r() < 0.32, gl = x.createLinearGradient(0, yy, 0, yy + wh);
+      if (lit) { gl.addColorStop(0, '#5A3E24'); gl.addColorStop(0.55, '#8A6034'); gl.addColorStop(1, '#3A2616'); }
       else if (night) { gl.addColorStop(0, '#10141E'); gl.addColorStop(1, '#0A0C12'); }
       else { gl.addColorStop(0, '#9FB8D2'); gl.addColorStop(0.45, '#5E7690'); gl.addColorStop(1, '#2E3A48'); }
       x.fillStyle = gl; x.fillRect(wx, yy, ww, wh);
       // (a blind or a curtain down in some)
       if (!night && r() < 0.4) { x.fillStyle = r() < 0.5 ? 'rgba(236,228,210,0.85)' : 'rgba(200,170,140,0.8)'; x.fillRect(wx, yy, ww, wh * (0.2 + r() * 0.5)); }
+      if (lit) { const lx = wx + ww * (0.2 + r() * 0.6), ly = yy + wh * (0.55 + r() * 0.3), lg = x.createRadialGradient(lx, ly, 0, lx, ly, ww * 0.45); lg.addColorStop(0, 'rgba(255,214,150,0.85)'); lg.addColorStop(1, 'rgba(255,190,120,0)'); x.fillStyle = lg; x.fillRect(wx, yy, ww, wh);
+        if (r() < 0.6) { x.fillStyle = r() < 0.5 ? 'rgba(40,30,22,0.85)' : 'rgba(120,96,70,0.8)'; x.fillRect(wx, yy, ww, wh * (0.15 + r() * 0.45)); } }
       x.fillStyle = night ? '#191A1E' : '#ECE8E0'; x.fillRect(wx + ww / 2 - 2, yy, 4, wh); x.fillRect(wx, yy + wh * 0.5 - 2, ww, 4);
     }
     // the fire escape down one bay: landings and the zig-zag of its stairs, black iron
@@ -301,7 +306,7 @@ export function facade(style = 'brick', { night = false, seed = 5, tone = null }
   if (style === 'brick') for (let j = 0; j < 36; j++) for (let i = -1; i < 9; i++) { x.fillStyle = shade(night ? shade(wall, 0.22) : wall, 0.8 + r() * 0.35); x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 8 + 1, 30, 6); }
   else if (style === 'stone') for (let j = 0; j < 288; j += 24) { x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(0, j, 256, 2); }
   noise(x, 0, 12, r);
-  const glassG = (y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); if (night) { const lit = r() < 0.45; g.addColorStop(0, lit ? '#FFD49A' : '#10131B'); g.addColorStop(1, lit ? '#B98048' : '#07080C'); } else { g.addColorStop(0, '#B4C9DE'); g.addColorStop(0.4, '#6A829C'); g.addColorStop(1, '#2C3846'); } return g; };
+  const glassG = (y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); if (night) { const lit = r() < 0.32; g.addColorStop(0, lit ? '#6A4A2C' : '#10131B'); g.addColorStop(0.6, lit ? '#9A6C3C' : '#0C0E15'); g.addColorStop(1, lit ? '#40291A' : '#07080C'); } else { g.addColorStop(0, '#B4C9DE'); g.addColorStop(0.4, '#6A829C'); g.addColorStop(1, '#2C3846'); } return g; };
   if (style === 'glass') { x.fillStyle = glassG(0, 288); x.fillRect(6, 10, 244, 250); x.fillStyle = night ? '#111' : '#3A4652'; x.fillRect(0, 260, 256, 28); x.fillRect(126, 0, 4, 288); }
   else {
     const wx = 62, ww = 132, wy = 60, wh = 170;

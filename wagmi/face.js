@@ -484,14 +484,16 @@ function bakedEyesMid(baked, skinM) {
   }
   return n > 8 ? c.multiplyScalar(1 / n) : null;
 }
-export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false } = {}) {
+export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false, lids = null } = {}) {
   // (a body with its face's morphs baked in (eyeBlinkLeft, jawOpen, the visemes...: docs/FACE-CONTRACT.md) keeps them
   // and is driven by them; any other has its own made from the geometry, as before)
   const baked = bakedMeshes(inner), BK = baked ? createBakedFace(baked, { smile, open, stern, mh: baked.some((m) => m.material?.userData?.metahuman === true) }) : null;
   // (a MetaHuman face (its materials flagged extras.metahuman: Hotel Week's Jake and Doug) has its upper lids in its own
   // eyeLookDown shapes (the rig's), so the lids' follow below is not added on top: with it, Doug looking at someone on
   // the floor had his eyes all but shut)
-  const lidFollow = baked && baked.some((m) => m.material?.userData?.metahuman === true) ? 0 : 0.3;
+  // (r57, the owner's 40.webp: Park's eyes all but shut through the bakery talk, her lids following her look down to the
+  // table: a cast's face knob `lids` (0-0.3) sets how far the lids follow for that person)
+  const lidFollow = Number.isFinite(lids) ? Math.max(0, Math.min(0.3, lids)) : baked && baked.some((m) => m.material?.userData?.metahuman === true) ? 0 : 0.3;
   const { body, fm, morphed } = baked ? { body: baked, fm: null, morphed: [] } : morphMeshes(inner, { fix, hair });
   const setM = (k, x) => { for (const m of morphed) { const i = m.morphTargetDictionary[k]; if (i != null) m.morphTargetInfluences[i] = x; } };
   const skinM = baked ? (baked.find((m) => m.isSkinnedMesh && m.material?.name === 'skin') || baked.find((m) => m.isSkinnedMesh) || null) : body.find((m) => m.material.name === 'skin');

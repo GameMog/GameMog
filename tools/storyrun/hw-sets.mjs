@@ -213,6 +213,41 @@ export const FIX_SETS = {
       { n: '20', name: 'call-park-m09', m: 'M09', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 10:00', span: 120 },
     ],
   },
+  // (hwfix5 / r57, 2 Dec: the owner's r57 list as classes: the hair (Ocampo at the Clift's desk on all seven nights, the
+  // N3/N5/N6 lobby never shot before; Price; Park; Jake), Park's face, Jake's profile, the lens rule (phone portrait and
+  // the leftovers), the backdrops, the light for the clock, the calls)
+  fix5: {
+    name: 'Hotel Week fix 5 (r57): the owner\'s classes, swept',
+    missions: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'M03', 'M04', 'M05', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13'],
+    beats: [
+      { n: '01', name: 'ocampo-n1', m: 'N1', jump: 's4-ritual', when: SUB('/Fourteen[-\\u2011]twelve/'), wait: 0.8 },
+      { n: '02', name: 'ocampo-n2', m: 'N2', jump: 's1-ritual', when: SUB('/How long now/i'), wait: 0.8 },
+      { n: '03', name: 'ocampo-n3', m: 'N3', jump: 's1-ritual', when: SUB('/been here since nine/i'), wait: 0.8 },
+      { n: '04', name: 'ocampo-n4', m: 'N4', jump: 'lobby4', step: 'lobby4', si: 1, secs: 1.4, clock: 'D5 01:00', span: 20 },
+      { n: '05', name: 'ocampo-n5', m: 'N5', jump: 's4-ritual', when: SUB('/didn.t see you/i'), wait: 0.8 },
+      { n: '06', name: 'ocampo-n6', m: 'N6', jump: 's2-ritual', when: `WAGMI.hwInSet?.() && JSON.stringify(WAGMI.shotNow?.names || '').includes('Ocampo') && WAGMI.shotNow?.si >= 1`, wait: 1.2 },
+      { n: '07', name: 'ocampo-n7', m: 'N7', jump: 's1-ritual', when: SUB('/what are you doing talking/i'), wait: 0.8 },
+      { n: '08', name: 'price-lunch', m: 'M04', jump: 'lunch', step: 'lunch', si: 2, secs: 1.8, clock: 'D2 13:00' },
+      { n: '09', name: 'glass-house', m: 'M08', jump: 'party', step: 'party', si: 0, secs: 2.0, clock: 'D4 20:00' },
+      { n: '10', name: 'park-bakery', m: 'M07', jump: 'bakery', step: 'bakery', si: 1, secs: 1.6, clock: 'D4 10:00' },
+      { n: '11', name: 'park-rotunda', m: 'M05', jump: 'park', step: 'park', si: 1, secs: 1.6, clock: 'D3 11:40' },
+      { n: '12', name: 'jake-1412-d6', m: 'M11', jump: 's2-call', when: `${TYPE('call')} && WAGMI.hwInSet?.()`, wait: 1.2, clock: 'D6 08:00' },
+      { n: '13', name: 'doug-bar-n3', m: 'N3', jump: 's1-ritual', when: SUB("/You didn.t pick up/i"), wait: 0.8 },
+      { n: '14', name: 'ruiz-step-away', m: 'M11', jump: 's21-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
+      { n: '15', name: 'avocado-man', m: 'M13', jump: 'victor13', step: 'victor13', si: 1, secs: 1.6, clock: 'D7 19:34' },
+      { n: '16', name: 'the-stock', m: 'M12', jump: 's3-npc', step: 'stock', si: 1, secs: 1.6, clock: 'D6 22:10', span: 20 },
+      { n: '17', name: 'price-and-doug', m: 'M13', jump: 'partners', step: 'partners', si: 1, secs: 1.6, clock: 'D7 08:30' },
+      { n: '18', name: 'scheme-1', m: 'M10', jump: 'scheme-1', step: 'scheme-1', si: 0, secs: 1.4, clock: 'D5 19:10', span: 20 },
+      { n: '19', name: 'shot-1', m: 'M10', jump: 'shot-1', step: 'shot-1', si: 0, secs: 1.4, clock: 'D5 23:10', span: 30 },
+      { n: '20', name: 'coffee-kerb', m: 'M03', jump: 's2-npc', step: 'coffee', si: 1, secs: 1.6, clock: 'D2 08:00' },
+      { n: '21', name: 'station-lineup', m: 'M03', jump: 's28-npc', step: 'lineup', si: 1, secs: 1.6, clock: 'D2 11:45' },
+      { n: '22', name: 'hearing-wide', m: 'M05', jump: 'hearing', step: 'hearing', si: 0, secs: 2.2, clock: 'D3 10:00' },
+      { n: '23', name: 'mercer-door', m: 'M08', jump: 'door', step: 'door', si: 2, secs: 1.6, clock: 'D4 20:44', span: 20 },
+      { n: '24', name: 'm08-escape-street', m: 'M08', jump: 'escape', drive: 40, when: DRIVING, wait: 5, clock: 'D4 21:05', span: 30 },
+      { n: '25', name: 'call-park-m09', m: 'M09', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 8, clock: 'D5 10:00', span: 120 },
+      { n: '26', name: 'call-dana-m10-foot', m: 'M10', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 8, clock: 'D5 19:20', span: 30 },
+    ],
+  },
 };
 
 /** The set's beats, numbered as they are filed. */

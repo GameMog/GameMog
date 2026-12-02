@@ -30,6 +30,18 @@ import { goodsMesh, facings, avocadoGeo, avocadoMaterial, basket, register, cool
 const PI = Math.PI;
 // (a canvas the CPU draws into and reads back: willReadFrequently, as setkit's own)
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; }
+// (r57, the owner's placeholder class: "cardboard palms" through the bakery's glass, the painted Golden Gate at the glass
+// house, 56/40.webp: a painted view read as a stage flat because every edge in it was sharp at a distance the lens is not
+// focused at. Each painted view is now seen as a camera sees the street beyond a window: out of focus (blur, by the view's
+// own depth), the air between (a haze toward the horizon, the hour's tint), a fine grain; drawn once per set)
+function soften(c, { blur = 3, haze = 0.1, tint = '205,214,222', grain = 5 } = {}) {
+  const [o, x] = cv(c.width, c.height);
+  try { x.filter = `blur(${blur}px)`; } catch {}
+  x.drawImage(c, 0, 0); try { x.filter = 'none'; } catch {}
+  if (haze > 0) { const g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, `rgba(${tint},${haze * 0.4})`); g.addColorStop(0.55, `rgba(${tint},${haze})`); g.addColorStop(1, `rgba(${tint},0)`); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+  if (grain > 0) { const im = x.getImageData(0, 0, c.width, c.height), d = im.data; let s = 977; for (let i = 0; i < d.length; i += 4) { s = (s * 1664525 + 1013904223) >>> 0; const n = ((s >>> 24) / 255 - 0.5) * grain; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(im, 0, 0); }
+  return o;
+}
 // (one material for each look a room asks for: a room's K.std calls memoised on this kit, so the bake (K.bake: one mesh
 // per material) folds the room's boxes into a few dozen draws instead of hundreds. A material with a map is its own)
 function share(K) {
@@ -772,6 +784,12 @@ function room1412Bought(K, def, { ph, n, chain, water, note, usb, ultra, tvOn, o
         // (the ceiling's downlights dimmer than the lamps: at night a downlight's disc bloomed into a white blot over the
         // window shot)
         if (/glow|Glowing/i.test(nm)) { m.emissive?.set?.('#FFD9A8'); m.emissiveIntensity = /Point_lamp|Ceiling/i.test(nm) ? (nt ? 0.08 : 0.06) : (nt ? 0.75 : 0.12); } // (round 2: at night the ceiling's cove and downlights near off (a pale ceiling over the night sky, 14), the bedside lamp's shade under clipping; by day all of them down, the window keys the room)
+        // (r57, the owner's 63.webp and s5-02: the bought room's prints showed as blank white cards in their frames: each
+        // print given a painting of its own (the set's painting(): an abstract in the room's palette), matte under glass)
+        if (/^M_Picture(_2)?$/.test(nm)) { const t = new THREE.CanvasTexture(painting(nm === 'M_Picture' ? 14121 : 14122, nm === 'M_Picture' ? ['#2E3A4A', '#C9A45A', '#E8E2D4', '#6E5A4A'] : ['#3A5A6E', '#C9B48A', '#E8E2D4', '#8C3B2E'])); t.colorSpace = THREE.SRGBColorSpace; t.userData.keep = true; m.map = t; m.color?.set?.('#FFFFFF'); m.roughness = 0.7; m.metalness = 0; }
+        // (and the mirror over the desk: chrome-white at roughness 0.1, it gave back only the room's bright surroundings and
+        // read as a blank white card in its frame (63.webp): silvered glass, darker, a little soft, so the room shows in it)
+        if (nm === 'M_Mirror') { m.color?.set?.('#6A7078'); m.metalness = 1; m.roughness = 0.16; m.envMapIntensity = 0.55; }
         // (the bedding cloth, not satin: the export's shine read as a quilted silver duvet)
         if (/^M_(Bed|Pillows)/.test(nm) && !/drawer|Lamp/i.test(nm)) { m.roughness = Math.max(m.roughness ?? 0.8, 0.88); m.metalness = 0; }
         // (the screen dark, or lit on the last night)
@@ -1389,7 +1407,8 @@ function cityHallRotunda(K, def) {
       const cl = CLOTH[Math.floor(r() * CLOTH.length)]; bodies.setColorAt(k, col.set(cl).multiplyScalar(0.7 + r() * 0.3)); heads.setColorAt(k, col.set(SKIN[Math.floor(r() * SKIN.length)])); hair.setColorAt(k, col.set(HAIR[Math.floor(r() * HAIR.length)])); legs.setColorAt(k, col.set(['#2A2C30', '#3A3A3E', '#4A4A52', '#2E3A4A'][k % 4])); });
     for (const o of [bodies, heads, hair, legs]) { o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; } void hide; }
   return out(ph, {
-    light: { sun: { from: [-14, 18, 4], to: [0, 0, -2], ext: 14, kScale: 0.9 }, hemiScale: 1.2, windowK: 0.6, rects: 2,
+    light: { sun: { from: [-14, 18, 4], to: [0, 0, -2], ext: 14, kScale: 0.72 }, hemiScale: 0.85, windowK: 0.5, rects: 2,   // (r57, the owner's 35/36.webp and s3-06/08: the rotunda read white on white at 10:00 and 11:40: the fill and sun down a quarter, the stone keeps its tone)
+   
       points: [{ at: [0, h - 1.5, 0], k: 4.0, color: '#FFF4E0', dist: 22 }, { at: [0, 3.2, -4.2], k: 1.6, color: '#FFE8C8', dist: 7 }, { at: [0, 2.5, 4], k: 1.2, color: '#FFE8C8', dist: 9 }] },
     key: 1.5, env: 0.6,
     marks: { lectern: [0, 1.2, -1.6], dais: [0, 1.1, -4.6], back: [-1.0, 0, 7.2], officers: [6.6, 0, -2.0], stairs: [0, 2.4, -10.5], aisle: [-0.1, 0, 3.0] },
@@ -1404,6 +1423,11 @@ function bayView(ph, seed = 411) {
   const sky = ph.sky || (ph.mood === 'night' ? ['#04060E', '#0E1630', '#2A2440'] : ph.phase === 'golden' ? ['#5F8FC9', '#E3C29A', '#F6D8AE'] : ['#4E8CD8', '#8DBCEB', '#DCE9F5']);
   const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, sky[0]); g.addColorStop(0.6, sky[1]); g.addColorStop(1, sky[2]); x.fillStyle = g; x.fillRect(0, 0, 2048, 560);
   const lit = ph.lit, dark = ph.mood === 'night';
+  // (r57, the owner's 56.webp: Day Four's party at 20:3x had a flat violet card behind the terrace. Within the hour after
+  // the June sunset (20:35) the west keeps its afterglow: a band of amber and rose low over the hills, fading up into the
+  // blue; past 21:40 the sky is night)
+  if (dark && ph.hour != null && ph.hour > 19.8 && ph.hour < 21.7) { const k = Math.max(0, Math.min(1, (21.7 - ph.hour) / 1.2)), ag = x.createLinearGradient(0, 240, 0, 560);
+    ag.addColorStop(0, 'rgba(60,70,140,0)'); ag.addColorStop(0.55, `rgba(150,90,120,${0.35 * k})`); ag.addColorStop(1, `rgba(255,150,90,${0.6 * k})`); x.fillStyle = ag; x.fillRect(0, 240, 2048, 320); }
   // (the far hills, a darker range, the water)
   x.fillStyle = dark ? '#0C1018' : ph.phase === 'golden' || ph.phase === 'dawn' ? '#7A6A74' : '#8A9AA6'; x.beginPath(); x.moveTo(0, 560); for (let i = 0; i <= 32; i++) x.lineTo(i * 64, 470 - Math.sin(i * 0.5 + 1) * 30 - r() * 22); x.lineTo(2048, 560); x.fill();
   x.fillStyle = dark ? '#080A10' : '#5A6A62'; x.beginPath(); x.moveTo(1100, 560); for (let i = 0; i <= 15; i++) x.lineTo(1100 + i * 64, 500 - Math.sin(i * 0.7) * 26 - r() * 10); x.lineTo(2048, 560); x.fill();
@@ -1428,7 +1452,8 @@ function glassHouseReception(K, def) {
   K.room({ w, d, h, floor: conc, wall: K.std({ color: '#F2F0EA', roughness: 0.85 }), ceiling: K.std({ color: '#F4F2EE', roughness: 0.9 }), skirting: null, crown: null, panels: false, ao: 0.3,
     holes: [{ wall: 'back', x: 0, y: 0, w: 14.9, h: 3.75 }, { wall: 'left', x: 1.5, y: 0, w: 3.2, h: 2.9 }] });
   // the glass wall: the Bay (one view, a few metres out), slim black mullions, the glass faintly catching the room
-  const view = K.std({ map: K.tex(bayView(ph)), emissive: '#FFFFFF', emissiveMap: K.tex(bayView(ph)), emissiveIntensity: ph.mood === 'night' ? 0.9 : 0.85, roughness: 1 });
+  const bay = soften(bayView(ph), { blur: 2.5, haze: ph.mood === 'night' ? 0.04 : 0.1, tint: ph.mood === 'night' ? '40,44,70' : '205,214,222' });
+  const view = K.std({ map: K.tex(bay), emissive: '#FFFFFF', emissiveMap: K.tex(bay), emissiveIntensity: ph.mood === 'night' ? 0.9 : 0.85, roughness: 1 });
   K.plane(64, 32, view, 0, 4.5, -d / 2 - 22, {}); K.window({ x: 0, z: -d / 2, y: 0, w: 14.9, h: 3.75, city: false, frameM: K.std({ color: '#111214', roughness: 0.3, metalness: 0.7 }), mullions: 5, sill: false, light: 1 });
   // the terrace beyond the glass and through the door: its deck, the glass rail, a heater, two figures' marks
   const deck = K.std({ color: '#6E5A48', roughness: 0.7 }); K.box(16, 0.1, 5, deck, 0, -0.1, -d / 2 - 2.5); K.box(6, 0.1, 9, deck, -w / 2 - 3, -0.1, 0.5);
@@ -1496,7 +1521,7 @@ function hospitalRoom(K, def) {
       for (let i = 0; i < 9; i++) if (r() < 0.7) { x.fillStyle = ['#8A2A2A', '#3A4A5A', '#C8C8C4', '#1A1A1A', '#5A6A4A'][Math.floor(r() * 5)]; const cx = 30 + i * 112 + r() * 30; x.fillRect(cx, y + 30, 70, 24); x.fillStyle = '#1A1A1A'; x.fillRect(cx + 8, y + 50, 12, 8); x.fillRect(cx + 50, y + 50, 12, 8); } }
     x.fillStyle = '#C8C4BA'; x.fillRect(0, 86, 1024, 10); x.fillStyle = 'rgba(255,236,200,0.25)'; x.fillRect(0, 90, 1024, 30);
     x.fillStyle = '#F4F4F0'; x.beginPath(); x.ellipse(612, 78, 14, 8, 0, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(624, 70, 6, 5, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#8A9098'; x.beginPath(); x.ellipse(606, 76, 10, 4, -0.2, 0, Math.PI * 2); x.fill(); x.fillStyle = '#E8A020'; x.fillRect(629, 69, 6, 2); x.fillStyle = '#D8A040'; x.fillRect(610, 84, 1, 5); x.fillRect(615, 84, 1, 5);
-    K.window({ x: 0.5, z: -d / 2, y: 0.8, w: 2.2, h: 1.6, city: false, view: c, out: 9, blinds: 0.25, frameM: K.std({ color: '#C8CCC8', roughness: 0.4, metalness: 0.4 }), mullions: 1 }); }
+    K.window({ x: 0.5, z: -d / 2, y: 0.8, w: 2.2, h: 1.6, city: false, view: soften(c), out: 9, blinds: 0.25, frameM: K.std({ color: '#C8CCC8', roughness: 0.4, metalness: 0.4 }), mullions: 1 }); }
   const bed = K.grp(-0.6, 0, -0.2, 0), frame = K.std({ color: '#D8DCDC', roughness: 0.35, metalness: 0.4 }), sheet = K.std({ color: '#F6F6F2', roughness: 0.95 });
   K.box(1.0, 0.55, 2.1, frame, 0, 0.1, 0, { parent: bed }); K.box(0.95, 0.16, 2.0, sheet, 0, 0.65, 0, { parent: bed, r: 0.05 });
   // (hwfix2, the owner: Victor lies flat on it, so the head end is raised only a little, the pillow on it under his head)
@@ -1556,10 +1581,28 @@ function bakery(K, def) {
     x.fillStyle = '#F4F0E4'; x.beginPath(); x.arc(1025, 200, 40, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#2A2A2A'; x.lineWidth = 4; x.stroke(); x.beginPath(); x.moveTo(1025, 200); x.lineTo(1025, 168); x.moveTo(1025, 200); x.lineTo(1050, 200); x.stroke();
     // (the roadway, its median of palms, cars and the streetcar's rails; the near pavement)
     x.fillStyle = '#5A5C5E'; x.fillRect(0, 620, 2048, 260); x.fillStyle = '#E8E4D8'; for (let i = 0; i < 2048; i += 90) x.fillRect(i, 740, 50, 6); x.fillStyle = '#8A8A86'; x.fillRect(0, 690, 2048, 4); x.fillRect(0, 710, 2048, 4);
-    for (let i = 0; i < 9; i++) { const px = 120 + i * 230; x.fillStyle = '#6A5A44'; x.fillRect(px, 470, 10, 200); x.fillStyle = '#3E6A36'; for (let k = 0; k < 8; k++) { x.save(); x.translate(px + 5, 470); x.rotate((k / 8) * Math.PI * 2); x.beginPath(); x.ellipse(36, 0, 40, 8, 0, 0, Math.PI * 2); x.fill(); x.restore(); } }
-    for (let i = 0; i < 7; i++) { x.fillStyle = ['#C8C8C4', '#2A2A2A', '#8A2A2A', '#3A4A6A'][i % 4]; const px = 80 + i * 290 + r() * 60, py = i % 2 ? 760 : 800; x.fillRect(px, py, 130, 40); x.fillStyle = '#1A1A1A'; x.fillRect(px + 15, py + 34, 22, 12); x.fillRect(px + 95, py + 34, 22, 12); }
+    // (r57: the Embarcadero's Canary palms as palms, not cut-out stars: a tapered trunk with a slight lean and its rings, a
+    // crown of long arching fronds (each a rib drawn down and out with its leaflets), lit from the morning sun at the left,
+    // the dead fronds hanging under it; no two alike)
+    const palm = (px, base, H, lean) => { const top = [px + lean, base - H];
+      for (let k = 0; k < 18; k++) { const t = k / 18, w0 = 13 - 6 * t; x.fillStyle = k % 2 ? '#6E5E48' : '#7C6A50'; x.fillRect(px + lean * t - w0 / 2, base - H * t - H / 18, w0, H / 18 + 1); }
+      x.fillStyle = '#5A4A34'; for (let k = 0; k < 6; k++) { x.save(); x.translate(top[0], top[1] + 6); x.rotate(Math.PI / 2 + (k - 2.5) * 0.18); x.fillRect(0, -2, 30 + r() * 10, 4); x.restore(); }
+      for (let k = 0; k < 16; k++) { const a = -Math.PI + (k / 15) * Math.PI + (r() - 0.5) * 0.25, L = 58 + r() * 26, droop = 0.55 + r() * 0.35;
+        const ex = top[0] + Math.cos(a) * L, ey = top[1] + Math.sin(a) * L * 0.55 + L * droop * 0.5, cx = top[0] + Math.cos(a) * L * 0.5, cy = top[1] + Math.sin(a) * L * 0.5 - 6;
+        const lit = Math.cos(a + 0.6) * 0.5 + 0.5, col = `rgb(${Math.round(46 + 36 * lit)},${Math.round(78 + 44 * lit)},${Math.round(40 + 22 * lit)})`;
+        x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(top[0], top[1]); x.quadraticCurveTo(cx, cy, ex, ey); x.stroke();
+        x.lineWidth = 1.2; for (let j = 2; j < 14; j++) { const u = j / 14, qx = (1 - u) * (1 - u) * top[0] + 2 * u * (1 - u) * cx + u * u * ex, qy = (1 - u) * (1 - u) * top[1] + 2 * u * (1 - u) * cy + u * u * ey, ll = 16 * (1 - u * 0.6);
+          x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + ll * 0.4, qy + ll); x.moveTo(qx, qy); x.lineTo(qx - ll * 0.4, qy + ll); x.stroke(); } } };
+    for (let i = 0; i < 9; i++) palm(120 + i * 230 + (r() - 0.5) * 40, 672, 175 + r() * 50, (r() - 0.5) * 24);
+    // (the cars as cars: a body with its shoulder line and a lighter roof, the glass, wheels under the arches, a shadow)
+    for (let i = 0; i < 7; i++) { const body = ['#C8C8C4', '#2A2A2A', '#8A2A2A', '#3A4A6A'][i % 4], px = 80 + i * 290 + r() * 60, py = i % 2 ? 760 : 800, L = 140, Hc = 34;
+      x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(px + L / 2, py + Hc + 6, L * 0.55, 6, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = body; x.beginPath(); x.moveTo(px, py + Hc); x.lineTo(px + 2, py + 14); x.quadraticCurveTo(px + 6, py + 10, px + 22, py + 9); x.lineTo(px + 40, py - 6); x.quadraticCurveTo(px + 70, py - 12, px + 98, py - 6); x.lineTo(px + 116, py + 9); x.quadraticCurveTo(px + L, py + 11, px + L, py + 20); x.lineTo(px + L, py + Hc); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(30,40,52,0.85)'; x.beginPath(); x.moveTo(px + 44, py - 3); x.quadraticCurveTo(px + 70, py - 8, px + 95, py - 3); x.lineTo(px + 108, py + 8); x.lineTo(px + 32, py + 8); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(px + 4, py + 15, L - 8, 2);
+      x.fillStyle = '#141414'; for (const wx of [px + 28, px + L - 28]) { x.beginPath(); x.arc(wx, py + Hc, 11, 0, Math.PI * 2); x.fill(); x.fillStyle = '#7A7A7A'; x.beginPath(); x.arc(wx, py + Hc, 5, 0, Math.PI * 2); x.fill(); x.fillStyle = '#141414'; } }
     x.fillStyle = '#B8B2A6'; x.fillRect(0, 880, 2048, 144);
-    K.window({ x: -0.6, z: -d / 2, y: 0.4, w: 5.6, h: 2.6, city: false, view: c, out: 10, frameM: navy, mullions: 3 }); }
+    K.window({ x: -0.6, z: -d / 2, y: 0.4, w: 5.6, h: 2.6, city: false, view: soften(c, { blur: 3.5 }), out: 10, frameM: navy, mullions: 3 }); }
   timeWindow(K, ph, { x: 3.0, z: -d / 2, y: 0, w: 1.2, h: 2.5, seed: 445, out: 10, frameM: navy, mullions: 0, sill: false, light: 0.4 });
   { const t = sign(K, 'FOG LINE BAKERY', { w: 1024, h: 160, bg: 'rgba(0,0,0,0)', fg: '#F2F0EA', font: '700 96px Georgia, serif' }); t.repeat.x = -1; t.offset.x = 1; K.plane(3.4, 0.5, new THREE.MeshBasicMaterial({ map: t, transparent: true }), -0.6, 2.75, -d / 2 + 0.06); }
   // the counter and its glass cases along the back (+z), the pastries in them; racks of loaves on the wall behind
@@ -1626,7 +1669,7 @@ function jakeKitchen(K, def) {
     x.fillStyle = sh('#5A4030'); x.fillRect(700, 300, 18, 140); x.fillStyle = sh('#3E6A2E'); x.beginPath(); x.ellipse(709, 280, 110, 90, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = sh('#4E7E36'); x.beginPath(); x.ellipse(680, 260, 70, 55, 0, 0, Math.PI * 2); x.fill();
     x.fillStyle = sh('#F2D23A'); for (let i = 0; i < 18; i++) { x.beginPath(); x.ellipse(620 + r() * 180, 210 + r() * 130, 7, 9, 0, 0, Math.PI * 2); x.fill(); }
     if (!nightV) { x.strokeStyle = 'rgba(220,235,255,0.55)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(300, 470); x.quadraticCurveTo(300 + (i - 4) * 30, 400 - i * 2, 300 + (i - 4) * 60, 470); x.stroke(); } x.fillStyle = sh('#2A2A2A'); x.fillRect(296, 466, 8, 8); }
-    K.window({ x: -0.6, z: -d / 2, y: 1.05, w: 1.6, h: 1.2, frameM: M.white, mullions: 1, city: false, view: c, out: 6 }); }
+    K.window({ x: -0.6, z: -d / 2, y: 1.05, w: 1.6, h: 1.2, frameM: M.white, mullions: 1, city: false, view: soften(c), out: 6 }); }
   // the counter run along the back: lower cabinets (sage), a butcher-block top, the sink under the window, the stove,
   // uppers either side of the window
   const sage = K.std({ color: '#7F9A7A', roughness: 0.5 }), block = K.std({ color: '#B8865A', roughness: 0.45 });

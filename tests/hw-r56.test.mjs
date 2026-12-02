@@ -26,7 +26,8 @@ test('the lens rule: a back over the speaker is moved off the face, the move the
   assert.equal(faceLens({ pos: [2, 1.65, 0], look: [0, 1.6, 4], fov: 40, aspect: 16 / 9, speaker, others: [person(3.5, 1)] }), null);
   assert.equal(COVER, 0.2);
   const rn = src('wagmi/storyrun/runner.js');
-  assert.match(rn, /if \(!pl && !opening && LENS_RULE && s\.clear !== false\) \{ const c = clearStep\(/);
+  // (r57: on a phone's tall frame too, after its aim, unless the shot's port says clear: false)
+  assert.match(rn, /if \(!opening && LENS_RULE && s\.clear !== false && !\(pl && s\.port\?\.clear === false\)\) \{ const c = clearStep\(clearSt, p, l, pl \? pl\.fov : fov,/);
 });
 
 test('the title card is a trailer\'s: name, one short tagline at most, START with the load in it; nothing else', () => {

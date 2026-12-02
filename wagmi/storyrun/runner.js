@@ -2019,7 +2019,9 @@ export function createRunner(ctx) {
             // covered and a listener's shoulder takes at most a fifth of the picture; where the written lens breaks it, the
             // least move in toward the speaker and round them that keeps it, worked out as the speaker changes and every
             // half second, eased in. ?lensrule=0 or a shot's clear: false keeps the lens as written)
-            if (!pl && !opening && LENS_RULE && s.clear !== false) { const c = clearStep(clearSt, p, l, fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
+            // (r57: on a phone's tall frame too, after the aim: the owner's M11 Ruiz and M13 avocado shots had Jake's back over
+            // 66-76% of the portrait picture, the speaker a sliver beside it. A shot's port.clear: false keeps its tall lens)
+            if (!opening && LENS_RULE && s.clear !== false && !(pl && s.port?.clear === false)) { const c = clearStep(clearSt, p, l, pl ? pl.fov : fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
             D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
             if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
             { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)

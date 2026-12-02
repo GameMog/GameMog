@@ -175,22 +175,26 @@ export function faceLens({ pos, look, fov, aspect, speaker, others = [], room = 
   let best = null;
   // (in a set's room the walls are near and not known here: only in along the line to the face, which stays inside the
   // room the lens and the speaker are both in; on the street, round them as well)
-  for (const t of [0, 0.12, 0.24, 0.36, 0.5, 0.62]) for (const deg of room ? [0] : [0, 8, -8, 16, -16, 24, -24, 32, -32]) {
-    if (!t && !deg) continue;
+  // (r57: in a set's room also a step to the side, across the line to the face, at most SIDE m: a back that fills the
+  // picture from straight behind (the M12 stock, the M13 avocado man, 66-94%) is cleared by a half step, which no wall
+  // of a room the lens already stands in is nearer than)
+  const ux = H[2] - pos[2], uz = -(H[0] - pos[0]), ul = Math.hypot(ux, uz) || 1;
+  for (const t of [0, 0.12, 0.24, 0.36, 0.5, 0.62]) for (const deg of room ? [0] : [0, 8, -8, 16, -16, 24, -24, 32, -32]) for (const side of room ? [0, 0.25, -0.25, 0.45, -0.45] : [0]) {
+    if (!t && !deg && !side) continue;
     const a = (deg * Math.PI) / 180;
     // (in along the line to the face, then round it)
     const k = Math.min(t, Math.max(0, 1 - MIN_FACE / Math.max(d0, 1e-3)));
-    const p1 = [pos[0] + (H[0] - pos[0]) * k, pos[1] + (H[1] - pos[1]) * k * 0.3, pos[2] + (H[2] - pos[2]) * k];
-    const l1 = [look[0] + (H[0] - pos[0]) * k, look[1] + (H[1] - pos[1]) * k * 0.3, look[2] + (H[2] - pos[2]) * k];
+    const p1 = [pos[0] + (H[0] - pos[0]) * k + (ux / ul) * side, pos[1] + (H[1] - pos[1]) * k * 0.3, pos[2] + (H[2] - pos[2]) * k + (uz / ul) * side];
+    const l1 = [look[0] + (H[0] - pos[0]) * k + (ux / ul) * side * 0.6, look[1] + (H[1] - pos[1]) * k * 0.3, look[2] + (H[2] - pos[2]) * k + (uz / ul) * side * 0.6];
     const P = deg ? rotY(p1, H, a) : p1, Lk = deg ? rotY(l1, H, a) : l1;
     if (others.some((o) => nearest({ pos: P }, o) < 0.45) || nearest({ pos: P }, speaker) < Math.min(MIN_FACE, d0) - 0.05) continue;
     const lens = lensOf(P, Lk, fov, aspect), b = blockers(lens, speaker, others), sp = bodyOf(lens, speaker);
     if (!sp || !(sp.head.z > 0)) continue;
     const frame = outBy(sp.head.x, 0.12, 0.88) + outBy(sp.head.y, 0.1, 0.62);
-    const score = Math.max(0, b.worst - COVER) * 20 + Math.max(0, b.over - 0.15) * 12 + frame * 30 + t * 1.2 + Math.abs(deg) / 32;
-    if (!best || score < best.score) best = { pos: P, look: Lk, score, worst: b.worst, over: b.over, t, deg };
+    const score = Math.max(0, b.worst - COVER) * 20 + Math.max(0, b.over - 0.15) * 12 + frame * 30 + t * 1.2 + Math.abs(deg) / 32 + Math.abs(side) * 1.5;
+    if (!best || score < best.score) best = { pos: P, look: Lk, score, worst: b.worst, over: b.over, t, deg, side };
   }
   if (!best) return null;
   const s0 = Math.max(0, b0.worst - COVER) * 20 + Math.max(0, b0.over - 0.15) * 12;
-  return best.score < s0 ? { pos: best.pos, look: best.look, why: `cover ${b0.worst.toFixed(2)}->${best.worst.toFixed(2)}, face ${b0.over.toFixed(2)}->${best.over.toFixed(2)}, in ${best.t}, round ${best.deg}` } : null;
+  return best.score < s0 ? { pos: best.pos, look: best.look, why: `cover ${b0.worst.toFixed(2)}->${best.worst.toFixed(2)}, face ${b0.over.toFixed(2)}->${best.over.toFixed(2)}, in ${best.t}, round ${best.deg}, side ${best.side}` } : null;
 }

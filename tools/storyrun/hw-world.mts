@@ -95,7 +95,10 @@ const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // suit pack's ragged patch. s2q2's body with a made shirt front over the V (cast/standard/tools/shirtfront.mjs: a smooth
 // sheet 3 mm over the chest from the collar to the buttoning, held under the jacket, one dress-shirt blue) and the collar's
 // points taken out -> out/price-s2q3*.glb. --s2q2-price: s2q2's)
-const STD_OF: Record<string, string> = a.includes('--q3-price') ? {} : a.includes('--s2q1-price') ? { 'price.glb': 'price-s2q1.glb', 'price-phone.glb': 'price-s2q1-phone.glb' } : a.includes('--s2q2-price') ? { 'price.glb': 'price-s2q2.glb', 'price-phone.glb': 'price-s2q2-phone.glb' } : { 'price.glb': 'price-s2q3.glb', 'price-phone.glb': 'price-s2q3-phone.glb' };
+// (r57, the owner's hair class: Price's silver kept, its loose shard cards out, the blocky flecks in its paint evened, the
+// under-layer sunk under the cap (it poked through as bright diamonds): cast/standard/tools/hairclean.mjs -> out/price-r57*.glb.
+// --s2q3-price: r56's)
+const STD_OF: Record<string, string> = a.includes('--q3-price') ? {} : a.includes('--s2q1-price') ? { 'price.glb': 'price-s2q1.glb', 'price-phone.glb': 'price-s2q1-phone.glb' } : a.includes('--s2q2-price') ? { 'price.glb': 'price-s2q2.glb', 'price-phone.glb': 'price-s2q2-phone.glb' } : a.includes('--s2q3-price') ? { 'price.glb': 'price-s2q3.glb', 'price-phone.glb': 'price-s2q3-phone.glb' } : { 'price.glb': 'price-r57.glb', 'price-phone.glb': 'price-r57-phone.glb' };
 const STD = path.join(BODIES, '..', 'standard', 'out');
 const link = (file: string) => {
   const src = [JAKE_FORGED[file] ? path.join(JAKE, JAKE_FORGED[file]) : '', DOUG_OF[file] ? path.join(DOUG_Q3, DOUG_OF[file]) : '', STD_OF[file] ? path.join(STD, STD_OF[file]) : '', path.join(file.startsWith('jake') ? JAKE : BODIES, file)].filter(Boolean).find((f) => existsSync(f));
@@ -1475,6 +1478,26 @@ if (world.cast.Jake) world.cast.Jake.brows = '#3C3430';
 // barrel at the hearing, 36.webp, Jake's sway in 41/42) stood down for every story person: the plain idle)
 for (const C of Object.values(world.cast) as any[]) if (C && C.idle === 'shift') C.idle = 'idle';
 if (!a.includes('--splay')) { const story = new Set(Object.values(BODY_OF).map((f) => `bodies/${f}.glb`)); for (const C of Object.values(world.cast) as any[]) if (C && story.has(C.glb)) C.poseFix = { '*': 'hands' }; }
+// (r57, the owner's 63.webp: Jake's profile by the Room 1412 window at Day Six's start, a hunch with the head out in front and
+// the back rounded to a pear. His standing takes upright too ('tall': pose-fix.js upright's trunk, head and shoulders, then
+// the relaxed hands), never heavier: the body is untouched. --hunch: 'hands' only, as r56)
+if (!a.includes('--splay') && !a.includes('--hunch') && world.cast.Jake) world.cast.Jake.poseFix = { '*': 'tall' };
+// (r57, the owner's foreground-blocker class, the worst left after the lens rule (shots written so a listener's back stood
+// on the line to the speaker): M13's "Avocado man." (Victor seated, Jake standing between him and the lens: 41% desktop,
+// 76% phone) from the far side of Jake's knee, Victor three-quarter front; M12's stock (Jake's back over Park, 54-94%) an
+// over-the-shoulder that keeps his shoulder at the edge; M08's door, Jake's line (Mercer's back over him) from beside
+// Mercer. Words and timing untouched)
+{ const shotOf = (mid: string, sid: string, i: number) => world.missions.find((m: any) => m.id === mid)?.steps.find((x: any) => x.id === sid)?.shots?.[i];
+  const v = shotOf('M13', 'victor13', 1); if (v) { v.cam = [-0.75, 1.15, 2.4]; v.look = [-1.8, 1.05, 1.58]; v.fov = 38; v.port = { cam: [-0.75, 1.15, 2.4], look: [-1.8, 1.02, 1.6], fov: 50, open: 1 }; }
+  for (const i of [1, 3]) { const k = shotOf('M12', 'stock', i); if (k) { k.cam = { rel: 'player', right: -0.8, up: 0.1, fwd: -0.6 }; k.fov = 34; if (k.port) k.port = { ...k.port, cam: { rel: 'player', right: -0.7, up: 0.1, fwd: -0.45 }, fov: 46 }; } }
+  // (M13's partners in Doug's coupe, Price's lines on the phone: the lens 0.55 m off Doug's jaw, his chin and chest the whole
+  // picture (s6-02); Price heard over Doug listening, his single a little wider)
+  for (const i of [1, 3, 5]) { const k = shotOf('M13', 'partners', i); if (k) { k.cam = { rel: 'Det. Doug', right: 0.62, fwd: 0.78, up: 0.05 }; k.look = { rel: 'Det. Doug', up: -0.1 }; k.fov = 42; k.port = { cam: { rel: 'Det. Doug', right: 0.62, fwd: 0.78, up: 0.05 }, look: { rel: 'Det. Doug', up: -0.12 }, fov: 52 }; } }
+  const d = shotOf('M08', 'door', 2); if (d) { d.cam = [-1.6, 1.62, 4.2]; d.look = [0.6, 1.52, 3.4]; d.port = { cam: [-1.6, 1.64, 4.2], look: [0.6, 1.45, 3.4], fov: 50, aim: false }; } }
+// (r57, the owner's 40.webp: Park's face at the bakery, the mouth hung open crooked at each word: her jaw's cap lower, no
+// smile (a smile's raised cheeks narrowed her eyes), her lids no longer following her look down to the table (they shut her
+// eyes at every line: face.js lids))
+if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), open: 0.3, smile: 0, lids: 0.06 };
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)
 for (const m of world.missions) for (const st of m.steps) if (st.type === 'vcall' && Array.isArray(st.people)) for (const p of st.people) if (/room 1412/i.test(p.sub || '')) p.office = 'room1412';

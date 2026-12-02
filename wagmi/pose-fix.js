@@ -30,7 +30,12 @@ export const POSE_FIX = Object.freeze({
 // little more), the thumb with them by less, and the fingers drawn in toward the middle one (no fan). The arms, wrists and
 // the take's gestures are left as they are. Off where a hand holds or does something (phone, point, wave, fists, a gun).
 // Opt-in per body: a world's cast field poseFix: { '*': 'hands' } (cast.js / pack.js put it on the GLTF's userData))
-const FIXES = new Set(['lady', 'ear', 'upright', 'hands']);
+// (hwfix5, Hotel Week, the owner's 63.webp: Jake by the Room 1412 window at Day Six's start in a hunch, the head out
+// in front of the shoulders, the back rounded to a pear: Dan's idle on Jake's MetaHuman-headed body. 'tall': upright's
+// trunk, head and shoulders on the standing takes, then the relaxed hands of 'hands' (the clip's own gestures kept); the
+// hand-only fix where a take holds or does something. Opt-in per body: a world's cast field poseFix: { '*': 'tall' })
+const FIXES = new Set(['lady', 'ear', 'upright', 'hands', 'tall']);
+const TALL_CLIPS = /^(idle|shift|talk|stand|arms|listen|nod|shrug|explain|gesture|think|wait|walk)/i;
 const HANDS_CLIPS = /^(idle|shift|talk|stand|arms|sit|walk|listen|nod|shrug|explain|gesture|lean|think|wait)/i, HANDS_NOT = /phone|point|wave|fist|punch|gun|aim|hold|carry|grab|clap|cheer|salute|drink|eat|type|write/i;
 export const poseFixOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('posefix') !== '0'; } catch { return true; } };
 export function poseFixOf(gltf) {
@@ -273,7 +278,7 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     times.forEach((t, k) => {
       pose(t);
       if (mean) { ctx.sway = {}; for (const s of ['L', 'R']) { const d = wp(B['wrist_' + s]).sub(mean[s]).multiplyScalar(s === 'R' ? 0.3 : 0.15); d.y = Math.max(-0.02, Math.min(0.06, d.y)); d.clampLength(0, 0.07); ctx.sway[s] = d; } }
-      try { (kind === 'lady' ? lady : kind === 'upright' ? upright : kind === 'hands' ? hands : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
+      try { if (kind === 'tall') { upright(ctx); hands(ctx); } else (kind === 'lady' ? lady : kind === 'upright' ? upright : kind === 'hands' ? hands : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
       for (const { o, v } of keep.values()) o.quaternion.toArray(v, k * 4);
       B.root.position.toArray(rootP, k * 3);
     });
@@ -284,5 +289,6 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     return k;
   }
   void restH;
-  return clips.map((c) => { const kind = fix[c.name] || (fix['*'] === 'hands' ? (HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : fix['*'] && !/sit|lie|crouch|kneel/i.test(c.name) ? fix['*'] : null); if (!kind) return c; try { return bake(c, kind); } catch (err) { console.warn('[pose-fix]', c.name, err); return c; } });
+  const star = (c) => (fix['*'] === 'tall' ? (TALL_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) && !/sit|lie|crouch|kneel|arms/i.test(c.name) ? 'tall' : HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : null);
+  return clips.map((c) => { const kind = fix[c.name] || star(c) || (fix['*'] === 'tall' ? null : fix['*'] === 'hands' ? (HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : fix['*'] && !/sit|lie|crouch|kneel/i.test(c.name) ? fix['*'] : null); if (!kind) return c; try { return bake(c, kind); } catch (err) { console.warn('[pose-fix]', c.name, err); return c; } });
 }
