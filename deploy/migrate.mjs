@@ -2951,6 +2951,19 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R55_FROM, { story: true, bodies: ['glb:price', 'phone:price', 'glb:ocampo', 'phone:ocampo', 'glb:mercer', 'phone:mercer', 'glb:masked-b', 'phone:masked-b'] }),
   },
+  {
+    // 2 Dec, the owner's r56 list (Mog City r56 carries the engine's half: the lens rule over every dialogue shot, story cars
+    // solid on foot, a video call's phone in front of the face, the trailer title card, the test drive's no-route fallback).
+    // The world's half: Rosa rebuilt on the standard human (a whole tee, a cloth apron that follows her, her own arm hang;
+    // cast/tools/anatomy-check.mjs PASS), Jake's watch worn from Mission 01 and a wordless second on the console's red drive
+    // in Dana's call (no words changed), Det. Doug upright on his bar stool at Night Three, the line-up kept clear of the
+    // cruiser. A story change with two bodies new to the draft (Rosa's desktop body and its phone copy); the migration waits
+    // until both are in the server's private store, checked by their SHA-256. HW_R56_FROM is the world r55 sealed.
+    // LINK ONLY as it was: hidden, unlisted and new_release untouched.
+    id: '2026-12-02-hotel-week-r56',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R56_FROM, { story: true, bodies: ['glb:rosa', 'phone:rosa'] }),
+  },
 ];
 
 /**
@@ -3166,6 +3179,10 @@ export const HW_R54_FROM = 'bfcc28637ae690fbaa4302655be669f8740e6cd82680282c6e29
  * Hotel Week release r55 (2026-12-02-hotel-week-r55): the world it replaces, what 2026-12-02-hotel-week-r54 sealed.
  */
 export const HW_R55_FROM = '8f4965a916ada91d0b2f3d38e8430872ba901f6c1a8800427e35c3b55e64fb13';
+/**
+ * Hotel Week release r56 (2026-12-02-hotel-week-r56): the world it replaces, what 2026-12-02-hotel-week-r55 sealed.
+ */
+export const HW_R56_FROM = '50892a8e236423286d87dfd31b374aedc0212d64f9b0cd06a0d8d328658e72bb';
 
 /**
  * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
