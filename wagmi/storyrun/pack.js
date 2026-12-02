@@ -548,6 +548,7 @@ export async function load() {
       const g = await loadGLB(W.heroGlb);
       // (s2q2: the hero's own arm hang, his cast entry's `hang`, read by retarget.js danOn off the GLTF)
       if (hero.hang && typeof hero.hang === 'object') g.userData.hwHang = hero.hang;
+      if (hero.poseFix && typeof hero.poseFix === 'object') g.userData.hwPoseFix = hero.poseFix;
       g.animations = heroClips(onBody ? onBody(dan, g) : dan.animations, g.animations, heroOwnOf(g));
       // (the skin under the clothes not drawn, as the cast's: wardrobe.js coverSkin)
       try { g.scene.updateMatrixWorld(true); const Wd = await importRetry(() => import('./wardrobe.js')); Wd.coverSkin(g.scene); Wd.coverCloth?.(g.scene); if (hero.brows) Wd.tintBrows(g.scene, hero.brows); if (hero.hair) Wd.tintHair?.(g.scene, hero.hair); } catch (err) { console.warn('[storyrun] hero cover', err); }

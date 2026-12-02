@@ -31,8 +31,9 @@ test('every car the player drives is framed as Dan\'s car (5.58 m back, 2.05 m u
   const mod = await import('data:text/javascript,' + encodeURIComponent(body));
   const { mogFraming, MOG_FRAMING } = mod;
   assert.deepEqual({ ...MOG_FRAMING }, { distance: 5.58, height: 2.05, fov: 58, pull: 0.002 });
-  // (game.js's own numbers for Dan's car: the same)
-  assert.match(src('wagmi/game.js'), /chaseDistance: 5\.58, chaseHeight: 2\.05, chase: \{ fov: 58, pull: 0\.002,/);
+  // (hwfix3, the owner 2 Dec: Dan's car and every car with a body box are framed by wagmi/carframe.js, tests/carframe.test.mjs;
+  // a car with no box keeps Mog City's framing here)
+  assert.match(src('wagmi/game.js'), /\.\.\.carFrame\(\{ hx: 1\.08, top: 1\.28 \}\), chase: \{ fov: CAR_FRAME\.fov, pull: CAR_FRAME\.pull,/);
   const tune = { chaseDistance: 5.85, chaseHeight: 1.75, chase: { fov: 60, pull: 0.002, kick: 1.3, vmax: 30, vtop: 40, shake: 0.02, boostKick: 1.8 } };
   const f = mogFraming(tune, null, 1.35);
   assert.equal(f.chaseDistance, 5.58); assert.equal(f.chaseHeight, 2.05); assert.equal(f.chase.fov, 58); assert.equal(f.chase.pull, 0.002);

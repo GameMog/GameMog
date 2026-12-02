@@ -102,6 +102,8 @@ html:not(.mc-phone) body:not(.wg-cine) #hw-phone .feed { left: auto; right: 18px
 #hw-phone .news .low { padding: 8px 12px; font-size: 13px; background: #161a22; }
 #hw-phone .news .low small { display: block; opacity: .6; font-size: 11px; margin-top: 2px; }
 #hw-phone.impaired .chip .cd span { transition: transform .9s ease-in-out; }
+#hw-phone.impaired .chip { animation: hw-swim 3.2s ease-in-out infinite; }
+@keyframes hw-swim { 0%, 100% { filter: blur(0); opacity: 1; } 50% { filter: blur(1.4px); opacity: .72; } }
 #hw-phone.slowed .chip::after { content: 'slowed'; font-size: 10px; opacity: .6; letter-spacing: 1px; margin-left: 6px; }
 /* (a phone: the countdown only while asked for; the apps a row of icons along the bottom, opened with a tap) */
 /* (30 Nov, round 1: on a phone the pill lost its LAUNCH IN and its day and time, sat over the toolbar's map button and
@@ -156,7 +158,10 @@ export function createPhoneHud(W, { clock = null } = {}) {
   function digits(text) {
     // (the impairment: each digit drifts by its own little offset; reduced motion keeps them still. sr ui-driving-2, S4-U7:
     // 2 px / 4 px / 7 deg at most, so the digits never run into each other or the clock beside them)
-    if (!level || reducedMotion()) { if (cdEl.textContent !== text || cdEl.children.length) cdEl.textContent = text; return; }
+    // (hwfix3, the owner's 42-47.webp: the bouncing digits read as a broken clock, "a UI bug". The digits now stay on their
+    // line, tabular, impaired or not; the impairment is the whole pill swimming out of focus instead (.impaired .chip,
+    // a slow blur and fade, CSS), never a digit off its place. W.hwDigitDrift = true: the old per-digit drift)
+    if (!level || reducedMotion() || W.hwDigitDrift !== true) { if (cdEl.textContent !== text || cdEl.children.length) cdEl.textContent = text; return; }
     const t = performance.now() / 1000;
     cdEl.innerHTML = [...text].map((c, i) => `<span style="transform:translate(${(Math.sin(t * 0.9 + i * 1.7) * 2 * level).toFixed(1)}px,${(Math.cos(t * 0.7 + i * 2.3) * 4 * level).toFixed(1)}px) rotate(${(Math.sin(t * 0.5 + i) * 7 * level).toFixed(0)}deg)">${esc(c)}</span>`).join('');
   }

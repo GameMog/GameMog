@@ -130,6 +130,34 @@ const done = new WeakMap(), shaped = new WeakSet();
 const MODE = typeof location === 'undefined' ? '' : (/[?&]polish=([a-z0-9]+)/.exec(location.search) || [])[1] || '';
 const OFF = MODE === '0';
 
+// a head of hair's strays: each card point's distance from the head's middle against the hair's own in its direction (24
+// x 12 cells round the middle, the 80th percentile of the points there); a point more than 1.2 cm out past it (a card
+// standing up off the cut, a horn) is brought back to 4 mm over it, along its own line from the middle. A ponytail's or a
+// bun's points stand together in their cells and are their own percentile; a stray is a few. In the mesh's own units
+// (a quantized mesh: its size against a head's 22 cm). Once per geometry
+export function despike(o, { over = 0.018, keep = 0.004 } = {}) {
+  const g = o.geometry; if (!g || g.userData.hwDespiked) return 0; g.userData.hwDespiked = true;
+  const P = g.attributes.position; if (!P || P.count < 60) return 0;
+  g.computeBoundingBox(); const bb = g.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz); const u = Math.max(sz.x, sz.z) / 0.22 || 1;
+  const c = new THREE.Vector3(); bb.getCenter(c); c.y -= sz.y * 0.25;
+  const AZ = 24, EL = 12, n = P.count, cell = new Int32Array(n), R = new Float32Array(n), lists = Array.from({ length: AZ * EL }, () => []);
+  for (let v = 0; v < n; v++) { const dx = P.getX(v) - c.x, dy = P.getY(v) - c.y, dz = P.getZ(v) - c.z, r = Math.hypot(dx, dy, dz); R[v] = r; if (r < 1e-6) { cell[v] = -1; continue; }
+    const a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * AZ) % AZ, e = Math.min(EL - 1, Math.max(0, Math.floor(((Math.asin(Math.max(-1, Math.min(1, dy / r))) + Math.PI / 2) / Math.PI) * EL)));
+    cell[v] = e * AZ + a; lists[cell[v]].push(r); }
+  const lim = new Float32Array(AZ * EL).fill(Infinity);
+  for (let k = 0; k < lists.length; k++) { const L = lists[k]; if (L.length < 12) continue; L.sort((p, q) => p - q); lim[k] = L[Math.floor(L.length * 0.8)]; }
+  // (a cell with too few points of its own (a lone card standing out where there is little hair: Ocampo's horn) takes the
+  // highest of its neighbours' limits)
+  const lim0 = Float32Array.from(lim);
+  for (let e = 0; e < EL; e++) for (let a = 0; a < AZ; a++) { const k = e * AZ + a; if (Number.isFinite(lim0[k]) || !lists[k].length) continue; let m = -Infinity;
+    for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= EL) continue; const v = lim0[ee * AZ + ((a + da + AZ) % AZ)]; if (Number.isFinite(v)) m = Math.max(m, v); }
+    if (Number.isFinite(m)) lim[k] = m; }
+  let moved = 0;
+  for (let v = 0; v < n; v++) { const k = cell[v]; if (k < 0 || !Number.isFinite(lim[k]) || R[v] <= lim[k] + over * u) continue;
+    const f = (lim[k] + keep * u) / R[v]; P.setXYZ(v, c.x + (P.getX(v) - c.x) * f, c.y + (P.getY(v) - c.y) * f, c.z + (P.getZ(v) - c.z) * f); moved++; }
+  if (moved) { P.needsUpdate = true; g.computeBoundingSphere(); }
+  return moved;
+}
 export function polishBody(inner, { msaa = typeof window === 'undefined' || window.NYC?.quality?.antialias !== false, hair = true, skin = true, eyes = true, cloth = true } = {}) {
   const out = { cards: 0, skin: 0, hair: 0, eyes: 0, cloth: 0, mended: 0, weave: 0 };
   // (a body whose GLB carries shoulder correctives (extras.psd on its skin): driven each frame by its arms, psd.js; any
@@ -138,6 +166,12 @@ export function polishBody(inner, { msaa = typeof window === 'undefined' || wind
   if (OFF) return out;
   const r8 = MODE === 'r8';
   const head = r8 ? null : headFrame(inner);
+  // (hwfix3, the owner's 14/15/32/33/41/46.webp: a card standing out of a forged head of hair (Ocampo's horn at the back
+  // right, Price's white flecks at the back): every forged head's cards brought back into the hair before it is shaped)
+  // (not over a head that has its own under-layer (hairUnder, Price's slicked cut): its cards are its outer layer, pulled
+  // in they showed the cap under them)
+  { let under = false; inner.traverse((o) => { if (o.isMesh && o.material?.name === 'hairUnder') under = true; });
+    if (hair && !under) inner.traverse((o) => { if (o.isMesh && /^hair$/.test(o.material?.name || '') && !isMH(o.material) && !o.material.userData?.metahumanCards) { const k = despike(o); if (k) out.despiked = (out.despiked || 0) + k; } }); }
   if (head && hair) inner.traverse((o) => { if (o.isMesh && isHairMat(o.material) && !isMH(o.material) && !o.material.userData?.metahumanCards && shapeHair(o, head)) out.hair++; });
   if (head && cloth && !r8) { out.cloth = collarWeights(inner); out.mended = mendCoat(inner); }
   // (the skin's band on every primitive its material draws, and the line's two colours once a material)

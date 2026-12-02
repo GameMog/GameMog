@@ -457,6 +457,22 @@ export function kit(scene, { night = false, golden = false } = {}) {
   };
   // the set's scans, loading (K.ready waits for them all); its windows' daylight (sets.js makes each an area light)
   K.pending = []; K.rects = [];
+  // (hwfix3, the owner's 40.webp: through the bakery's front glass the brick across the street broke into flickering
+  // hatched blocks. The big window's painted view and the door's own street (timeWindow's near layer, 37 m wide) stood
+  // at the same 10 m behind the one wall: two planes in one place, fighting in the depth buffer and in the transparent
+  // sort as the lens moved. Every window's backdrop is registered here, and one that would lie in another's plane
+  // (parallel, within 20 cm, overlapping) is taken back 45 cm at a time until it is clear: the later window's view
+  // behind the earlier one's, never in it)
+  const BACKDROPS = [];
+  K.backdrop = (p) => {
+    const n = new THREE.Vector3(), c = new THREE.Vector3(), w = p.geometry?.parameters?.width || 1;
+    for (let k = 0; k < 40; k++) {
+      p.updateWorldMatrix(true, false); const e = p.matrixWorld.elements; n.set(e[8], e[9], e[10]).normalize(); c.setFromMatrixPosition(p.matrixWorld);
+      const hit = BACKDROPS.some((b) => Math.abs(b.n.dot(n)) > 0.995 && Math.abs(b.n.dot(c) - b.n.dot(b.c)) < 0.2 && b.c.distanceTo(c) < (b.w + w) / 2);
+      if (!hit) break; p.position.z -= 0.45;
+    }
+    BACKDROPS.push({ n: n.clone(), c: c.clone(), w }); return p;
+  };
   K.ready = () => Promise.allSettled(K.pending);
   // (once it is all there: the set's own still pieces drawn as one mesh per material, the draw calls of a room a few
   // dozen instead of hundreds; the library's scans, the see-through and the ordered ones stay as they are)
@@ -609,7 +625,7 @@ export function kit(scene, { night = false, golden = false } = {}) {
     // (the reveal: the wall's thickness round the opening, and a sill board inside)
     const rv = reveal || frameM; for (const s of [-1, 1]) K.box(0.03, h, 0.24, rv, s * (w / 2 + ft + 0.015), y, -0.1, { parent: G, shadow: false }); K.box(w + 2 * ft + 0.06, 0.03, 0.24, rv, 0, y + h + ft, -0.1, { parent: G, shadow: false });
     if (sill) K.box(w + 0.3, 0.035, 0.2, frameM, 0, y - ft - 0.035, 0.06, { parent: G });
-    if (v && !city) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 4.2, (w * 4.2) / 2), new THREE.MeshBasicMaterial({ map: tex(v) })); p.position.set(0, y + h * 0.45, -out); G.add(p); }
+    if (v && !city) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 4.2, (w * 4.2) / 2), new THREE.MeshBasicMaterial({ map: tex(v) })); p.position.set(0, y + h * 0.45, -out); G.add(p); K.backdrop(p); }
     if (city) {
       const o = city === true ? {} : city, seed = o.seed || 31, mood = { night, golden }, cy = y + h / 2;
       // (each layer wide enough to fill the opening from wherever the lens is: a 120-degree fan through it)
@@ -617,7 +633,7 @@ export function kit(scene, { night = false, golden = false } = {}) {
         const W = w + 3.6 * D, H = W / 2, t = cityLayer(kind, { ...mood, seed: seed + D, tone: kind === 'near' ? o.tone : null });
         const col = night ? new THREE.Color(1, 1, 1) : new THREE.Color(k, k, k * 1.02);
         const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, color: col, transparent: kind !== 'sky', depthWrite: kind === 'sky', fog: false }));
-        p.position.set(0, cy + (opts.dy || 0) * H, -D); p.renderOrder = -10 - D * 0.001; G.add(p); return p;
+        p.position.set(0, cy + (opts.dy || 0) * H, -D); p.renderOrder = -10 - D * 0.001; G.add(p); K.backdrop(p); return p;
       };
       layer('sky', out * 18, 1.7, { dy: o.high ? -0.05 : 0.18 });
       layer('far', out * 9, 1.3, { dy: o.high ? 0.0 : 0.12 });
@@ -900,7 +916,7 @@ export function timeWindow(K, ph, { x = 0, z, y = 0.9, w = 1.6, h = 1.6, ry = 0,
   const layer = (map, D, k, dy, opaque = false) => {
     const W = w + 3.6 * D, H = W / 2;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map, color: tint(k), transparent: !opaque, depthWrite: opaque, fog: false }));
-    p.position.set(0, cy + dy * H, -D); p.renderOrder = -10 - D * 0.001; V.add(p); return p;
+    p.position.set(0, cy + dy * H, -D); p.renderOrder = -10 - D * 0.001; V.add(p); K.backdrop(p); return p;
   };
   const skyMap = ph.sky ? phaseSky(ph, { seed }) : cityLayer('sky', { night: lit, golden, seed: seed + out * 18 });
   // (by day the layers a little under K.window's: a window that is the shot's subject keeps its sky's colour)
@@ -909,9 +925,9 @@ export function timeWindow(K, ph, { x = 0, z, y = 0.9, w = 1.6, h = 1.6, ry = 0,
   if (high && lit) layer(nightSkyline({ phase: ph.phase, weather: ph.weather, seed }), out * 9, ph.phase === 'late' ? 1.1 : 1.15, 0.1);
   else layer(cityLayer('far', { night: lit, golden, warm, seed: seed + out * 9 }), out * 9, lit ? 1 : golden ? 1.0 : 1.15, high ? 0.0 : 0.12);
   // (the fog's veil in front of the far towers; thinner again in front of the near ones)
-  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil, depthWrite: false, fog: false }); const W = w + 3.6 * out * 6; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 6); p.renderOrder = -10 - out * 6 * 0.001; V.add(p); }
+  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil, depthWrite: false, fog: false }); const W = w + 3.6 * out * 6; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 6); p.renderOrder = -10 - out * 6 * 0.001; V.add(p); K.backdrop(p); }
   if (!(high && lit)) layer(cityLayer('mid', { night: lit, golden, warm, seed: seed + out * 3.6 }), out * 3.6, lit ? 1 : golden ? 0.92 : 1.02, high ? -0.08 : 0.16);
-  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil * 0.45, depthWrite: false, fog: false }); const W = w + 3.6 * out * 2; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 2); p.renderOrder = -10 - out * 2 * 0.001; V.add(p); }
+  if (ph.veil) { const vm = new THREE.MeshBasicMaterial({ color: ph.veilColor || '#CDD3D7', transparent: true, opacity: ph.veil * 0.45, depthWrite: false, fog: false }); const W = w + 3.6 * out * 2; const p = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 2), vm); p.position.set(0, cy, -out * 2); p.renderOrder = -10 - out * 2 * 0.001; V.add(p); K.backdrop(p); }
   if (!high) layer(cityLayer('near', { night: lit, golden, seed: seed + out, tone }), out, 1.0, 0.12);
   if (ph.rain) { const rm = new THREE.MeshBasicMaterial({ map: rainTexture(), transparent: true, depthWrite: false, opacity: 0.85, fog: false }); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), rm); p.position.set(0, cy, -0.04); V.add(p); }
   return G;

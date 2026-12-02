@@ -146,8 +146,48 @@ export const SETS = {
   },
 };
 
+// (a fix round's own beat sets: shot with --set like the slices, but not slices of the campaign (no unit list, any length))
+export const FIX_SETS = {
+  // (hwfix3, 2 Dec: the owner's dec1-play2 follow-up, each item's moment, before and after: Ocampo's hair and hands at the
+  // Clift's desk (14/15/32/33.webp), Price's hair, shirt and hands (31/35), Mercer at the hearing (36), the bakery's window
+  // and Park (40), every set with a window, Det. Doug on the bar stool (37/38), the kerb cars on the way to the bakery (39),
+  // the Waymo's end lens (24), the ward and the hearing on a phone)
+  fix3: {
+    name: 'Hotel Week fix 3: the owner\'s play of 1-2 Dec, the follow-up',
+    missions: ['M01', 'M02', 'M04', 'M05', 'N1', 'N2', 'N3', 'M07', 'M11'],
+    beats: [
+      { n: '01', name: 'ocampo-n1', m: 'N1', jump: 's4-ritual', when: SUB('/Fourteen[-\\u2011]twelve/'), wait: 0.8 },
+      { n: '02', name: 'ocampo-n2', m: 'N2', jump: null, when: SUB('/How long now/i'), wait: 0.8 },
+      { n: '03', name: 'price-lunch', m: 'M04', jump: 'lunch', step: 'lunch', si: 2, secs: 1.8, clock: 'D2 13:00' },
+      { n: '04', name: 'tidewater-wide', m: 'M04', jump: 'lunch', step: 'lunch', si: 0, secs: 2.2, clock: 'D2 13:00' },
+      { n: '05', name: 'hearing-wide', m: 'M05', jump: 'hearing', step: 'hearing', si: 0, secs: 2.2, clock: 'D3 10:00' },
+      { n: '06', name: 'price-lectern', m: 'M05', jump: 'hearing', step: 'hearing', si: 5, secs: 2.0, clock: 'D3 10:00', span: 12 },
+      { n: '07', name: 'doug-and-mercer', m: 'M05', jump: 'hearing', step: 'hearing', si: 6, secs: 1.0, clock: 'D3 10:00', span: 12 },
+      { n: '08', name: 'mercer-close', m: 'M05', jump: 'hearing', step: 'hearing', si: 7, secs: 0.8, clock: 'D3 10:00', span: 12 },
+      { n: '09', name: 'ward', m: 'M05', jump: 'victor', step: 'victor', si: 1, secs: 1.6, clock: 'D3 08:30' },
+      { n: '10', name: 'doug-bar-stool', m: 'N3', jump: null, when: SUB('/A man should/i'), wait: 0.8 },
+      { n: '11', name: 'doug-bar', m: 'N3', jump: null, when: SUB('/You didn.t pick up/i'), wait: 0.8 },
+      { n: '12', name: 'kerb-cars', m: 'M07', jump: 'to-bakery', drive: 60, when: DRIVING, wait: 6, clock: 'D4 10:00', span: 30 },
+      { n: '13', name: 'bakery-park', m: 'M07', jump: 'bakery', step: 'bakery', si: 1, secs: 1.6, clock: 'D4 10:00' },
+      { n: '14', name: 'bakery-wide', m: 'M07', jump: 'bakery', step: 'bakery', si: 0, secs: 2.2, clock: 'D4 10:00' },
+      { n: '15', name: 'bakery-park-close', m: 'M07', jump: 'bakery', step: 'bakery', si: 11, secs: 1.2, clock: 'D4 10:00', span: 12 },
+      { n: '16', name: 'room-1412', m: 'M01', jump: 's3-call', when: `${TYPE('call')} && WAGMI.hwInSet?.()`, wait: 1.2, clock: 'D1 16:40' },
+      { n: '17', name: 'waymo-end', m: 'M02', jump: 'ridein', step: 'ridein', si: 5, secs: 1.2, clock: 'D1 19:01', span: 12 },
+      { n: '18', name: 'park-office', m: 'M11', jump: 'watch', step: 'watch', si: 1, secs: 1.6, clock: 'D6 11:00' },
+      { n: '19', name: 'masked-a', m: 'M02', jump: 'robbery', step: 'robbery', si: 1, secs: 1.6, clock: 'D1 18:08' },
+      // (the calls class: the caller's face live and talking on every call, the phone in his hand)
+      { n: '20', name: 'call-doug-m05', m: 'M05', jump: 's8-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D3 08:52' },
+      { n: '21', name: 'call-park-m09', m: 'M09', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 10:00', span: 120 },
+      { n: '22', name: 'call-doug-room-m11', m: 'M11', jump: 's2-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D6 08:00' },
+      { n: '23', name: 'call-mercer-m10', m: 'M10', jump: 's9-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 22:00', span: 30 },
+      { n: '24', name: 'news-tv-m09', m: 'M09', jump: 'news', step: 'news', si: 1, secs: 2, clock: 'D5 09:08' },
+      { n: '25', name: 'm08-terrace-mercer', m: 'M08', jump: 's3-impair', step: 'terrace', si: 3, secs: 1.4, clock: 'D4 20:30', span: 30 },
+    ],
+  },
+};
+
 /** The set's beats, numbered as they are filed. */
-export const setOf = (tag) => { const s = SETS[tag]; if (!s) throw new Error(`no beat set ${tag} (${Object.keys(SETS).join(', ')})`); return s; };
+export const setOf = (tag) => { const s = SETS[tag] || FIX_SETS[tag]; if (!s) throw new Error(`no beat set ${tag} (${Object.keys(SETS).join(', ')})`); return s; };
 
 // (hw-beats.mjs --learn: a set's clocks from a full run's log. hw-slice.mjs prints { mission, start } then
 // { step: 'i:type:id', clock } at each step it sees start. A beat's clock is the run's at its jump step, or at the first

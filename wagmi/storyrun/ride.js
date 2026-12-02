@@ -9,6 +9,7 @@
 //   buildSheetCar(THREE, sheet) -> rs (or throws: the roadster then)
 //   fitSheet(car, rs)           the city's car entity's numbers from the sheet (tune.js: body box, axle, mass, pace,
 //                               brakes, handling), in place of the roadster's; its chase framing Mog City's (mogFraming)
+import { carFrame, CAR_FRAME } from '../carframe.js';
 import { buildVehicle } from './vehicles/build-vehicle.js';
 import { buildFleetCar, fleetModelReady } from '../fleet-car.js';
 import { rideFleetOf } from '../fleet-picks.js';
@@ -98,6 +99,8 @@ export function weigh(car, sheet, springs, vclass) {
 // Kit's schema; a build that wants its own car camera says so with cine.carCam, action.js)
 export const MOG_FRAMING = Object.freeze({ distance: 5.58, height: 2.05, fov: 58, pull: 0.002 });
 export function mogFraming(T = {}, sheet = null, h = 0) {
+  // (hwfix3, the owner 2 Dec: one framing for every car, by its own size: wagmi/carframe.js)
+  if (T && T.body && T.body.hx > 0 && T.body.top > 0) return { ...carFrame(T.body), chase: { ...(T.chase || {}), fov: CAR_FRAME.fov, pull: CAR_FRAME.pull } };
   const tall = Math.max(0, (h || 0) - 1.6);
   const distance = +(MOG_FRAMING.distance + Math.min(1.2 * tall, 0.9)).toFixed(2);
   const height = +(MOG_FRAMING.height + Math.min(0.86 * tall, 1.2)).toFixed(2);

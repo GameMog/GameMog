@@ -23,12 +23,20 @@ export const POSE_FIX = Object.freeze({
   // the feet, the head out in front, the shoulders rolled forward, the arms hanging dead straight. Every standing clip)
   jay: Object.freeze({ '*': 'upright' }),
 });
-const FIXES = new Set(['lady', 'ear', 'upright']);
+// (hwfix3, Hotel Week, the owner's 14/15/31/32/33/35/40.webp: in every talk the cast's hands read oversized, the fingers
+// splayed wide like a starfish (Dan's talk take opens his hands flat at each beat; on a forged hand, longer and wider
+// than his, that is a fan of five straight fingers at the lens). 'hands': nothing but the fingers, on the standing and
+// seated takes: each finger back to the hand's rest and curled at each joint as a relaxed hand's are (the talk's a
+// little more), the thumb with them by less, and the fingers drawn in toward the middle one (no fan). The arms, wrists and
+// the take's gestures are left as they are. Off where a hand holds or does something (phone, point, wave, fists, a gun).
+// Opt-in per body: a world's cast field poseFix: { '*': 'hands' } (cast.js / pack.js put it on the GLTF's userData))
+const FIXES = new Set(['lady', 'ear', 'upright', 'hands']);
+const HANDS_CLIPS = /^(idle|shift|talk|stand|arms|sit|walk|listen|nod|shrug|explain|gesture|lean|think|wait)/i, HANDS_NOT = /phone|point|wave|fist|punch|gun|aim|hold|carry|grab|clap|cheer|salute|drink|eat|type|write/i;
 export const poseFixOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('posefix') !== '0'; } catch { return true; } };
 export function poseFixOf(gltf) {
   if (!poseFixOn()) return null;
   const x = gltf?.parser?.json?.asset?.extras || gltf?.asset?.extras || {};
-  const own = x.poseFix && typeof x.poseFix === 'object' ? x.poseFix : null;
+  const own = gltf?.userData?.hwPoseFix && typeof gltf.userData.hwPoseFix === 'object' ? gltf.userData.hwPoseFix : x.poseFix && typeof x.poseFix === 'object' ? x.poseFix : null;
   const sheet = x.forge?.landmarks?.sheet || x.forge?.sheet || null;
   const m = own || (typeof sheet === 'string' && POSE_FIX[sheet]) || null;
   if (!m) return null;
@@ -144,6 +152,24 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     }
   }
 
+  // the hands relaxed: each finger curled from the rest (a talk's a little more), the four drawn in toward the middle one
+  function hands(ctx) {
+    for (const s of ['L', 'R']) {
+      curl(s, ctx.talk ? [20, 26, 16] : [16, 22, 14], 0.45);
+      const N = hand[s].n.clone().applyQuaternion(wq(B['wrist_' + s])), m1 = B['finger3-1_' + s], m2 = B['finger3-2_' + s];
+      if (!m1 || !m2) continue;
+      const mid = wp(m2).sub(wp(m1)).normalize();
+      for (const f of [2, 4, 5]) {
+        const b1 = B[`finger${f}-1_${s}`], b2 = B[`finger${f}-2_${s}`]; if (!b1 || !b2) continue;
+        const d = wp(b2).sub(wp(b1)); d.addScaledVector(N, -d.dot(N)); const m = mid.clone().addScaledVector(N, -mid.dot(N));
+        if (d.lengthSq() < 1e-10 || m.lengthSq() < 1e-10) continue; d.normalize(); m.normalize();
+        let g = Math.acos(Math.max(-1, Math.min(1, d.dot(m)))); if (g < 0.02) continue;
+        if (V().crossVectors(d, m).dot(N) < 0) g = -g;
+        turn(b1, _q.setFromAxisAngle(N, g * 0.55));
+      }
+    }
+  }
+
   // sitting like a lady: the back up, the knees together, the hands on the thighs
   function lady(ctx) {
     const root = wp(B.root);
@@ -234,7 +260,7 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     const set = (x, t) => { const v = x.i.evaluate(t); if (x.path === 'quaternion') x.b.quaternion.fromArray(v); else x.b.position.fromArray(v); };
     const pose = (t) => { reset(); for (const x of tr) if (!(base && LOWER.test(x.b.name))) set(x, t); for (const x of bt) set(x, t % x.d); arm.updateMatrixWorld(true); };
     // (which hand holds the phone: the one the take has highest; the hips' height for the lap)
-    const ctx = { thigh: {}, lap: 0.085, earUp: 0.02, earOut: 0.08, earFwd: 0.01, relax: kind === 'upright' && /^(idle|walk|talk|stand)/i.test(clip.name), elbow: kind !== 'upright' || !/wave|cheer|point|phone|run/i.test(clip.name) };
+    const ctx = { thigh: {}, lap: 0.085, earUp: 0.02, earOut: 0.08, earFwd: 0.01, relax: kind === 'upright' && /^(idle|walk|talk|stand)/i.test(clip.name), talk: /talk|explain|gesture|shrug/i.test(clip.name), elbow: kind !== 'upright' || !/wave|cheer|point|phone|run/i.test(clip.name) };
     if (kind === 'ear') { let l = 0, r = 0; for (const t of times) { pose(t); l += wp(B.wrist_L).y; r += wp(B.wrist_R).y; } ctx.hand = l > r ? 'L' : 'R'; }
     // (a talk on the lap: a third of the take's own wrist movement about its middle, the right hand freer)
     let mean = null;
@@ -247,7 +273,7 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     times.forEach((t, k) => {
       pose(t);
       if (mean) { ctx.sway = {}; for (const s of ['L', 'R']) { const d = wp(B['wrist_' + s]).sub(mean[s]).multiplyScalar(s === 'R' ? 0.3 : 0.15); d.y = Math.max(-0.02, Math.min(0.06, d.y)); d.clampLength(0, 0.07); ctx.sway[s] = d; } }
-      try { (kind === 'lady' ? lady : kind === 'upright' ? upright : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
+      try { (kind === 'lady' ? lady : kind === 'upright' ? upright : kind === 'hands' ? hands : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
       for (const { o, v } of keep.values()) o.quaternion.toArray(v, k * 4);
       B.root.position.toArray(rootP, k * 3);
     });
@@ -258,5 +284,5 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
     return k;
   }
   void restH;
-  return clips.map((c) => { const kind = fix[c.name] || (fix['*'] && !/sit|lie|crouch|kneel/i.test(c.name) ? fix['*'] : null); if (!kind) return c; try { return bake(c, kind); } catch (err) { console.warn('[pose-fix]', c.name, err); return c; } });
+  return clips.map((c) => { const kind = fix[c.name] || (fix['*'] === 'hands' ? (HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : fix['*'] && !/sit|lie|crouch|kneel/i.test(c.name) ? fix['*'] : null); if (!kind) return c; try { return bake(c, kind); } catch (err) { console.warn('[pose-fix]', c.name, err); return c; } });
 }

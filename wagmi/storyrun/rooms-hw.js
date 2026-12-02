@@ -532,7 +532,7 @@ function hotelLobby(K, def) {
   // on Ocampo's line. Act I's lobby (def.tv unset) unchanged)
   if (def.tv) { const T = K.grp(w / 2 - 0.06, 2.62, 0.7, -PI / 2); T.name = 'hw-lobby-tv';
     K.box(1.16, 0.68, 0.05, K.std({ color: '#0C0C0E', roughness: 0.4, metalness: 0.3 }), 0, 0, 0, { parent: T }); K.box(0.2, 0.2, 0.06, K.std({ color: '#1A1A1C', roughness: 0.5, metalness: 0.4 }), 0, 0.24, -0.04, { parent: T });
-    const nt = K.tex(newsTex('OFFICER KILLED · PERSON OF INTEREST SOUGHT', { sub: 'LIVE', inset: 'POLICE PHOTO', ticker: 'CITY POLICE DEPARTMENT PRESS BRIEFING  ·  ANYONE WITH INFORMATION IS ASKED TO CALL  ·  ' }));
+    const nt = newsT(K, newsTex('OFFICER KILLED · PERSON OF INTEREST SOUGHT', { sub: 'BREAKING NEWS', inset: 'STORE CAMERA', line: 'POLICE PRESS BRIEFING  ·  A PERSON OF INTEREST SOUGHT', clock: '23:40', ticker: 'CITY POLICE DEPARTMENT PRESS BRIEFING  ·  ANYONE WITH INFORMATION IS ASKED TO CALL  ·  ' }));
     const onM = K.std({ map: nt, emissive: '#FFFFFF', emissiveMap: nt, emissiveIntensity: 1.2, roughness: 0.3 }), offM = K.std({ color: '#050608', roughness: 0.06, metalness: 0.4 });
     const scr = K.plane(1.1, 0.62, def.tv === 'news' ? onM : offM, 0, 0.34, 0.028, { parent: T }); scr.userData.keep = true;
     const tl = new THREE.PointLight('#8AB0FF', def.tv === 'news' ? 1.2 : 0, 4.5, 2); tl.position.set(-0.4, 0.3, 0.6); T.add(tl);
@@ -672,7 +672,7 @@ function room1412(K, def) {
   { const T = K.grp(-0.1, 0.69, -0.05, 0, cred); K.box(0.3, 0.02, 0.18, M.black, 0, 0, 0, { parent: T }); K.box(0.05, 0.12, 0.04, M.black, 0, 0, -0.02, { parent: T });
     K.box(1.24, 0.72, 0.05, M.black, 0, 0.1, 0, { parent: T });
     // (integrate: places-2's Mission 09 headline when the set names one (def.newsHead), else places-3's morning news picture)
-    const scr = def.tv === 'news' && def.newsHead ? (() => { const nt = K.tex(newsTex(def.newsHead)); return K.std({ map: nt, emissive: '#FFFFFF', emissiveMap: nt, emissiveIntensity: 1.2, roughness: 0.3 }); })() : def.tv === 'news' ? (() => { const t = K.tex(newsScreen()); return K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: 1.1, roughness: 0.3 }); })() : tvOn ? K.std({ color: '#0A1020', emissive: '#3A5A9A', emissiveIntensity: 0.9, roughness: 0.2 }) : K.std({ color: '#06080A', roughness: 0.08, metalness: 0.3 });
+    const scr = def.tv === 'news' && def.newsHead ? (() => { const nt = newsT(K, newsTex(def.newsHead)); return K.std({ map: nt, emissive: '#FFFFFF', emissiveMap: nt, emissiveIntensity: 1.2, roughness: 0.3 }); })() : def.tv === 'news' ? (() => { const t = newsT(K, newsScreen()); return K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: 1.1, roughness: 0.3 }); })() : tvOn ? K.std({ color: '#0A1020', emissive: '#3A5A9A', emissiveIntensity: 0.9, roughness: 0.2 }) : K.std({ color: '#06080A', roughness: 0.08, metalness: 0.3 });
     K.plane(1.18, 0.66, scr, 0, 0.46, 0.027, { parent: T });
     if (ultra === 'tv') { const p = K.plane(0.1, 0.075, K.std({ map: K.tex(ultrasound()), roughness: 0.6 }), 0.7, 0.02, 0.08, { parent: T }); p.rotation.x = -0.25; } }
   { const C = K.grp(0.75, 0.69, 0.02, 2.2, cred); // (turned so its back, and the drive in it, faces the room)
@@ -808,12 +808,12 @@ function room1412Bought(K, def, { ph, n, chain, water, note, usb, ultra, tvOn, o
   if (n === 7 || def.controller === 'bed') pad(1.25, 0.6, 1.1, 0.4); else pad(-0.785, 0.756, -0.32, PI / 2 + 0.2);
   // (the television: its home menu's glow, dim (a dark field, a row of plain tiles, the clock): the launch's game never on
   // it; brighter on the last night)
-  if (def.tv === 'news' && !def.newsHead) { const t = K.tex(newsScreen()); K.plane(1.1, 0.62, K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: 1.1, roughness: 0.4 }), -0.82, 1.25, 0.63, { ry: PI / 2 }); }
+  if (def.tv === 'news' && !def.newsHead) { const t = newsT(K, newsScreen()); K.plane(1.1, 0.62, K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: 1.1, roughness: 0.4 }), -0.82, 1.25, 0.63, { ry: PI / 2 }); }
   else { const [c, x] = cv(512, 288), g = x.createLinearGradient(0, 0, 512, 288); g.addColorStop(0, '#0A1228'); g.addColorStop(0.6, '#142A52'); g.addColorStop(1, '#0A1430'); x.fillStyle = g; x.fillRect(0, 0, 512, 288);
     for (let i = 0; i < 6; i++) { x.fillStyle = i === 0 ? 'rgba(200,220,255,0.55)' : 'rgba(120,150,210,0.28)'; x.fillRect(32 + i * 76, 150, i === 0 ? 92 : 64, i === 0 ? 92 : 64); }
     x.fillStyle = 'rgba(230,238,255,0.8)'; x.font = '600 18px Arial'; x.textAlign = 'right'; x.fillText(def.time || '', 488, 34);
     // (hwsr places-2, S4-P6: def.tv 'news': Mission 09's breaking news on the screen, bright enough to light his face)
-    const news = def.tv === 'news', t = K.tex(news ? newsTex(def.newsHead || 'HOTEL GUY LINKED TO ROBBERIES') : c); K.plane(1.1, 0.62, K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: news ? 1.2 : tvOn ? 1.0 : 0.45, roughness: 0.4 }), -0.82, 1.25, 0.63, { ry: PI / 2 }); }
+    const news = def.tv === 'news', t = news ? newsT(K, newsTex(def.newsHead || 'HOTEL GUY LINKED TO ROBBERIES')) : K.tex(c); K.plane(1.1, 0.62, K.std({ map: t, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: news ? 1.2 : tvOn ? 1.0 : 0.45, roughness: 0.4 }), -0.82, 1.25, 0.63, { ry: PI / 2 }); }
   // the desk by the window: the hotel's reservation card, the laptop (the room's own, open; shut on nights 5 and 6), the
   // photograph some nights
   K.box(0.24, 0.012, 0.31, K.std({ map: sign(K, ['THE CLIFT', { t: 'Room 1412 · seven nights', font: 'italic 40px Georgia' }], { w: 512, h: 640, bg: '#2E4A3E', fg: '#E8D8A8', font: '600 56px Georgia, serif' }), roughness: 0.7 }), -0.5, 0.702, -0.78, { ry: 0.25 });
@@ -892,15 +892,10 @@ function room1412Bought(K, def, { ph, n, chain, water, note, usb, ultra, tvOn, o
 // hall). Its lights, marks, the window's daylight and the inside box turned with it
 // (hwsr places-3: M13.morning, Day 7 08:00, the anchor on the television (def.tv 'news'): an invented morning news picture, a
 // studio anchor's silhouette at the desk, a lower third, an invented channel bug; no real station, never the game)
+// (the morning's news (Mission 13, the room's other mornings): the same broadcast as the night's, its own headline
+// (hwfix3: the dark field with a silhouette and blank tiles replaced))
 function newsScreen() {
-  const [c, x] = cv(512, 288), g = x.createLinearGradient(0, 0, 512, 288); g.addColorStop(0, '#0E2A5A'); g.addColorStop(1, '#06142E'); x.fillStyle = g; x.fillRect(0, 0, 512, 288);
-  x.fillStyle = 'rgba(120,170,255,0.18)'; for (let i = 0; i < 8; i++) x.fillRect(300 + i * 26, 20, 14, 150); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(290, 30, 200, 120);
-  x.fillStyle = '#1A2230'; x.beginPath(); x.ellipse(170, 108, 38, 46, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(90, 220); x.quadraticCurveTo(170, 140, 250, 220); x.fill(); x.fillStyle = '#2E3A4E'; x.fillRect(40, 205, 270, 30);
-  x.fillStyle = '#B81E1E'; x.fillRect(0, 222, 150, 22); x.fillStyle = '#FFFFFF'; x.font = '800 15px Arial'; x.fillText('BREAKING', 14, 238);
-  x.fillStyle = 'rgba(245,246,248,0.95)'; x.fillRect(0, 244, 512, 30); x.fillStyle = '#0E1A2E'; x.font = '800 14px Arial'; x.fillText('SECURITY CONTRACTOR, TASK FORCE UNDER INVESTIGATION', 12, 264);
-  x.fillStyle = '#0E1A2E'; x.fillRect(0, 274, 512, 14); x.fillStyle = '#C8D2E0'; x.font = '600 10px Arial'; x.fillText('08:00   BAY AREA MORNING   CITY HALL HEARING TODAY   RAIN CLEARING', 12, 284);
-  x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '800 16px Arial'; x.fillText('CH 9', 462, 30); x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 2; x.strokeRect(454, 12, 50, 26);
-  return c;
+  return newsTex('SECURITY CONTRACTOR, TASK FORCE UNDER INVESTIGATION', { line: 'CITY HALL HEARING TODAY  ·  RAIN CLEARING BY NOON', clock: '8:00', inset: 'STORE CAMERA', ticker: 'BAY AREA MORNING  ·  CITY HALL HEARING TODAY  ·  RAIN CLEARING  ·  ' });
 }
 const SEAT1412 = [0.95, -0.85];
 // (q3, 02: the room turned a little off the straight-back view (PI less YAW1412), so his webcam takes in the teal headboard
@@ -1468,7 +1463,10 @@ function glassHouseReception(K, def) {
   const white = K.std({ color: '#EEEAE2', roughness: 0.95 });
   K.sofa(-2.0, 1.6, PI, 3.0, white); K.sofa(1.8, 0.2, -PI / 2, 2.4, white); K.box(1.6, 0.35, 0.9, K.std({ color: '#2A2A2C', roughness: 0.2 }), -1.2, 0, 0.2, { r: 0.02 }); K.blob(-1.0, 0.8, 4.6, 3.6, 0.35);
   K.rug(5, 3.6, -1.0, 0.8, '#D8D2C4', '#B8AE9A', 425);
-  { K.box(4.0, 0.5, 0.25, K.std({ color: '#1A1A1C', roughness: 0.4 }), 0, 0.5, d / 2 - 0.15); K.box(3.6, 0.22, 0.04, K.std({ color: '#2A0A04', emissive: '#FF7A2A', emissiveIntensity: 3 }), 0, 0.64, d / 2 - 0.29, { shadow: false }); }
+  { K.box(4.0, 0.5, 0.25, K.std({ color: '#1A1A1C', roughness: 0.4 }), 0, 0.5, d / 2 - 0.15); K.box(3.6, 0.22, 0.04, K.std({ color: '#2A0A04', emissive: '#FF7A2A', emissiveIntensity: 1.1 }), 0, 0.64, d / 2 - 0.29, { shadow: false }); }
+  // (hwfix3, the owner's 45.webp: "a hot orange glow, fire-like, at Mercer's crotch": the linear fire at hip height behind
+  // whoever stands at the lounge's far side, at 3x emissive and its own 1.4 orange lamp a metre off their legs, bloomed
+  // round their jeans. The flame a glow, not a lamp (1.1), its light a third and up at the shelf, off the people's legs)
   K.frame(painting(427, ['#1E2A44', '#E8E2D4', '#C9A45A', '#8C3B2E']), 2.6, 1.6, 4.2, 2.6, d / 2 - 0.03, PI, M.black);
   for (const [x, z] of [[4.8, -2.8], [-5.8, 3.4]]) { K.box(0.5, 1.0, 0.5, white, x, 0, z); K.cyl(0.15, 0.22, 0.5, K.std({ color: '#2A2A2C', roughness: 0.15, metalness: 0.6 }), x, 1.0, z, { seg: 16 }); }
   // the cocktail tables standing, the caterers' marks; the downlights' row
@@ -1476,7 +1474,7 @@ function glassHouseReception(K, def) {
   for (let i = -3; i <= 3; i++) K.cyl(0.08, 0.08, 0.02, K.std({ color: '#FFFFFF', emissive: '#FFE8C8', emissiveIntensity: 2 }), i * 2, h - 0.02, -1.0, { seg: 14, shadow: false });
   return out(ph, {
     light: { sun: { from: [-10, 4, -16], to: [0, 0, 0], ext: 10, kScale: 1.1 }, windowK: 1.0, rects: 1,
-      points: [-4, 0, 4].map((x) => ({ at: [x, h - 0.4, -1], k: ph.mood === 'night' ? 1.6 : 0.6, color: '#FFE8C8', dist: 7 })).concat([{ at: [0, 0.9, d / 2 - 0.6], k: 1.4, color: '#FF8A3A', dist: 4 }, { at: [w / 2 - 1.4, 2.4, 0.6], k: 1.0, color: '#FFE2B8', dist: 5 }, { at: [-w / 2 - 3.0, 2.3, -1.0], k: 1.3, color: '#FFD090', dist: 6 }]) },
+      points: [-4, 0, 4].map((x) => ({ at: [x, h - 0.4, -1], k: ph.mood === 'night' ? 1.6 : 0.6, color: '#FFE8C8', dist: 7 })).concat([{ at: [0, 1.3, d / 2 - 0.3], k: 0.45, color: '#FF8A3A', dist: 3 }, { at: [w / 2 - 1.4, 2.4, 0.6], k: 1.0, color: '#FFE2B8', dist: 5 }, { at: [-w / 2 - 3.0, 2.3, -1.0], k: 1.3, color: '#FFD090', dist: 6 }]) },
     key: 1.4, env: 0.55,
     marks: { curtain: [-w / 2 + 0.55, 0, -0.5], terraceMercer: [-9.8, 0, -2.4], terraceDoug: [-10.6, 0, -0.8], terracePrice: [-9.2, 0, 0.2], terrace: [-w / 2 - 1.5, 1.2, -1.5], door: [-w / 2 + 0.2, 1.2, -1.5], bar: [w / 2 - 1.4, 1.1, 0.6], tray: [-3.45, 1.0, 3.32], lounge: [-1.0, 0.9, 0.8], glass: [0, 1.6, -d / 2], exit: [0, 1.2, d / 2] },
     shots: { wide: { pos: [5.6, 1.7, 3.6], look: [-3.0, 1.3, -3.2], fov: 56 }, phone: { pos: [2.4, 1.6, 3.8], look: [-4.6, 1.2, -1.8], fov: 66 }, terrace: { pos: [-3.4, 1.55, 0.4], look: [-w / 2 - 1.8, 1.4, -1.6], fov: 48 } },
@@ -1580,7 +1578,9 @@ function bakery(K, def) {
   { const E = K.grp(2.0, 1.04, 1.5); K.box(0.7, 0.45, 0.45, M.chrome, 0, 0, 0, { parent: E, r: 0.04 }); for (const s of [-1, 1]) K.cyl(0.03, 0.03, 0.1, M.black, s * 0.18, 0.12, -0.25, { parent: E, rx: PI / 2 }); K.box(0.2, 0.08, 0.2, K.std({ color: '#3A2A1E' }), 0, 0.45, 0, { parent: E }); }
   K.box(2.0, 1.2, 0.04, K.std({ map: sign(K, [{ t: 'TODAY', font: '700 110px Georgia', fg: '#F2F0EA' }, { t: 'sourdough · morning bun', font: '56px Georgia' }, { t: 'croissant · coffee', font: '56px Georgia' }], { w: 1024, h: 620, bg: '#1E2422', fg: '#E8D8A8' }) }), 2.6, 2.1, d / 2 - 0.03, { ry: PI, shadow: false });
   // the small tables by the glass, chairs; on the middle one Park's photographs when she lays them out
-  const tops = K.std({ color: '#EDE8DE', roughness: 0.3 });
+  // (hwfix3, the owner's 40.webp: the table between Park and Jake glowed white, its near-white top a polished mirror of
+  // the pendant over it and the morning sun at the glass: a warm stone grey, honed, so it reads as a table top)
+  const tops = K.std({ color: '#C9C0B2', roughness: 0.62 });
   for (const [x, z] of [[-2.8, -2.2], [-0.6, -2.3], [1.6, -2.2]]) { K.cyl(0.36, 0.36, 0.03, tops, x, 0.74, z, { seg: 24 }); K.cyl(0.035, 0.035, 0.74, M.black, x, 0, z); K.cyl(0.22, 0.22, 0.02, M.black, x, 0, z, { seg: 18 }); K.blob(x, z, 1.2, 1.2, 0.35); for (const s of [-1, 1]) { if (x === -0.6) K.chair(x, z + s * 0.62, s < 0 ? 0 : PI, M.black, K.std({ color: '#2E3A44', roughness: 0.6 })); else K.chair(x + s * 0.55, z, -s * PI / 2, M.black, K.std({ color: '#2E3A44', roughness: 0.6 })); } // (hwsr places-2: the photos table's chairs across it, where the cast sits (z -1.7 / -2.9))
     K.cyl(0.04, 0.035, 0.09, M.white, x + 0.12, 0.77, z - 0.08, { seg: 14 }); }
   // (hwsr places-2: a croissant on a plate at the corner table; the photographs on a manila folder, one of them distinct
@@ -2205,32 +2205,52 @@ function fidiRestaurant(K, def) {
     shots: { wide: { pos: [3.4, 1.65, 1.6], look: [0.2, 1.2, -3.4], fov: 52 }, phone: { pos: [2.6, 1.6, 0.6], look: [0.4, 1.1, -3.0], fov: 66 }, price: { pos: [1.7, 1.22, -1.75], look: [1.31, 1.15, -2.98], fov: 36 } },
   });
 }
-// (hwsr places-2, S4-P6/P7: a plain news broadcast for a television: a newsroom's blue backdrop with its desk and screens,
-// the lower-third bar in plain type, an inset grainy phone still of the man (a silhouette card: dark hair, glasses, the tee),
-// the ticker along the foot. No channel, no logo; the department's words invented, no insignia)
-function newsTex(head, { sub = 'BREAKING', ticker = 'POLICE ASK PUBLIC FOR INFORMATION  ·  CALL THE TIP LINE  ·  ', inset = 'PHONE VIDEO', w = 1024, h = 576 } = {}) {
-  const [c, x] = cv(w, h), r = (() => { let s = 77; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
-  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0C1E3C'); g.addColorStop(0.55, '#1A3A6A'); g.addColorStop(1, '#0A1830'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  // (the newsroom behind: a wall of screens, out of focus; the desk's edge)
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { x.fillStyle = `rgba(${90 + r() * 80},${130 + r() * 60},${190 + r() * 50},0.35)`; x.fillRect(60 + i * 150, 50 + j * 110, 130, 90); }
-  x.fillStyle = 'rgba(200,220,255,0.15)'; x.fillRect(0, 300, w, 4);
-  // (the inset: a grainy still of a man in glasses filmed on a phone, its label)
-  const ix = w - 380, iy = 40, iw = 330, ih = 230; x.fillStyle = '#5A5450'; x.fillRect(ix, iy, iw, ih);
-  const bg = x.createLinearGradient(ix, iy, ix, iy + ih); bg.addColorStop(0, '#8A7A68'); bg.addColorStop(1, '#3A3430'); x.fillStyle = bg; x.fillRect(ix, iy, iw, ih);
-  x.fillStyle = '#C8A488'; x.beginPath(); x.ellipse(ix + iw / 2, iy + 100, 46, 58, 0, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#1A1614'; x.beginPath(); x.ellipse(ix + iw / 2, iy + 62, 52, 30, 0, Math.PI, 0); x.fill(); x.fillRect(ix + iw / 2 - 52, iy + 58, 104, 12);
-  x.strokeStyle = '#141414'; x.lineWidth = 5; for (const s of [-1, 1]) { x.beginPath(); x.arc(ix + iw / 2 + s * 21, iy + 98, 15, 0, Math.PI * 2); x.stroke(); } x.beginPath(); x.moveTo(ix + iw / 2 - 6, iy + 98); x.lineTo(ix + iw / 2 + 6, iy + 98); x.stroke();
-  x.fillStyle = '#2A2C30'; x.beginPath(); x.moveTo(ix + iw / 2 - 110, iy + ih); x.quadraticCurveTo(ix + iw / 2, iy + 140, ix + iw / 2 + 110, iy + ih); x.fill();
-  const d = x.getImageData(ix, iy, iw, ih), D = d.data; for (let i = 0; i < D.length; i += 4) { const v = (r() - 0.5) * 70; D[i] += v; D[i + 1] += v; D[i + 2] += v; } x.putImageData(d, ix, iy);
-  x.strokeStyle = '#F2F2F2'; x.lineWidth = 4; x.strokeRect(ix, iy, iw, ih); x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(ix, iy + ih - 30, 150, 30); x.fillStyle = '#FFFFFF'; x.font = '700 20px Arial'; x.textAlign = 'left'; x.fillText(inset, ix + 10, iy + ih - 9);
-  // (the lower third: a red tag, the headline bar in white, plain type)
-  x.fillStyle = '#C81E1E'; x.fillRect(40, 370, 230, 52); x.fillStyle = '#FFFFFF'; x.font = '900 34px Arial'; x.textAlign = 'center'; x.fillText(sub, 155, 408);
-  x.fillStyle = '#F4F4F0'; x.fillRect(40, 422, w - 80, 78); x.fillStyle = '#101418'; x.textAlign = 'left'; let fs = 50; x.font = `900 ${fs}px Arial`; while (x.measureText(head).width > w - 120 && fs > 26) { fs -= 2; x.font = `900 ${fs}px Arial`; } x.fillText(head, 60, 477);
-  // (the ticker)
-  x.fillStyle = '#0A0E14'; x.fillRect(0, 516, w, 60); x.fillStyle = '#E8C83A'; x.fillRect(0, 516, 110, 60); x.fillStyle = '#0A0E14'; x.font = '900 26px Arial'; x.fillText('LIVE', 22, 556);
-  x.fillStyle = '#FFFFFF'; x.font = '700 28px Arial'; x.fillText((ticker + ticker).slice(0, 90), 128, 556);
+// (hwfix3, the owner's 48.webp: "the TV needing an asset from the internet to look real, that doesn't cut it": the news
+// was a blue field of blank tiles with a cartoon face in its inset. Every television's news is now a broadcast: real
+// footage over the full frame (the game's own renders, our own pictures, no stock and no outside image: media/
+// hw-news-street.jpg, the Tenderloin's Ellis St with a police car, from shots/car-doug-interceptor-street.png; media/
+// hw-news-cctv.jpg, Reyes Market's counter as a store camera's black-and-white still, from fix1-play-4-market-after-
+// robbery.png), a broadcast's grade over it, the station's bug and LIVE tag (an invented station,
+// 'CITYDESK': no real channel, no logo), the two-tier lower third (the tag, the headline, the line under it),
+// the clock and the crawl. The footage is drawn as soon as its picture is loaded; until then the frame without it)
+const NEWS_IMG = (() => { const o = {}; if (typeof Image === 'undefined') return o; for (const k of ['street', 'cctv']) { const im = new Image(); im.decoding = 'async'; im.src = new URL(`./media/hw-news-${k}.jpg`, import.meta.url).href; o[k] = im; } return o; })();
+const newsReady = (k) => { const im = NEWS_IMG[k]; return !!(im && im.complete && im.naturalWidth); };
+function newsTex(head, { sub = 'BREAKING NEWS', ticker = 'POLICE ASK PUBLIC FOR INFORMATION  ·  CALL THE TIP LINE  ·  ', inset = 'STORE CAMERA', line = 'TENDERLOIN  ·  POLICE ASK THE PUBLIC FOR INFORMATION', clock = '9:11', w = 1024, h = 576 } = {}) {
+  const [c, x] = cv(w, h);
+  const paint = () => {
+    x.save(); x.textAlign = 'left';
+    // (the footage: full frame, a broadcast's grade (a touch of contrast and warmth, the corners down))
+    if (newsReady('street')) x.drawImage(NEWS_IMG.street, 0, 0, w, h);
+    else { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5A6470'); g.addColorStop(1, '#2A2E34'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    const vg = x.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, h * 0.95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.42)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+    // (the inset: the store camera's still, its frame, its timestamp)
+    const ix = w - 330, iy = 34, iw = 300, ih = 225;
+    if (newsReady('cctv')) x.drawImage(NEWS_IMG.cctv, ix, iy, iw, ih); else { x.fillStyle = '#4A4A4A'; x.fillRect(ix, iy, iw, ih); }
+    x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '600 14px "Courier New", monospace'; x.fillText('CAM 2   06-01 18:07:43', ix + 10, iy + 22);
+    x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 3; x.strokeRect(ix, iy, iw, ih);
+    x.fillStyle = 'rgba(10,16,28,0.82)'; x.fillRect(ix, iy + ih, iw, 28); x.fillStyle = '#FFFFFF'; x.font = '700 16px Arial'; x.fillText(inset, ix + 10, iy + ih + 20);
+    // (the bug: LIVE and the place, top left)
+    x.fillStyle = '#C8141E'; x.fillRect(30, 30, 78, 34); x.fillStyle = '#FFFFFF'; x.font = '900 22px Arial'; x.fillText('LIVE', 42, 56);
+    x.fillStyle = 'rgba(10,16,28,0.78)'; x.fillRect(108, 30, 170, 34); x.fillStyle = '#FFFFFF'; x.font = '700 18px Arial'; x.fillText('SAN FRANCISCO', 120, 54);
+    // (the lower third: the tag over the headline's bar, the line under it in the station's navy, the clock and the bug)
+    const y0 = 382;
+    x.fillStyle = '#C8141E'; x.fillRect(40, y0, 250, 40); x.fillStyle = '#FFFFFF'; x.font = '900 24px Arial'; x.fillText(sub, 56, y0 + 29);
+    x.fillStyle = '#F6F6F2'; x.fillRect(40, y0 + 40, w - 80, 70); x.fillStyle = '#C8141E'; x.fillRect(40, y0 + 40, 8, 70);
+    x.fillStyle = '#0C1420'; let fs = 46; x.font = `900 ${fs}px Arial`; while (x.measureText(head).width > w - 140 && fs > 24) { fs -= 2; x.font = `900 ${fs}px Arial`; } x.fillText(head, 64, y0 + 92);
+    x.fillStyle = '#12284A'; x.fillRect(40, y0 + 110, w - 80, 34); x.fillStyle = '#E6ECF4'; x.font = '700 19px Arial'; x.fillText(line, 64, y0 + 134);
+    x.fillStyle = '#12284A'; x.fillRect(w - 190, y0, 150, 40); x.fillStyle = '#FFFFFF'; x.font = '800 20px Arial'; x.fillText('CITYDESK', w - 178, y0 + 27); x.fillStyle = '#C8141E'; x.fillRect(w - 190, y0 + 36, 150, 4);
+    // (the crawl)
+    x.fillStyle = '#0A0E14'; x.fillRect(0, h - 46, w, 46); x.fillStyle = '#F2C230'; x.fillRect(0, h - 46, 96, 46); x.fillStyle = '#0A0E14'; x.font = '900 22px Arial'; x.fillText(clock, 16, h - 15);
+    x.fillStyle = '#FFFFFF'; x.font = '700 22px Arial'; x.fillText((ticker + ticker).slice(0, 96), 112, h - 15);
+    x.restore();
+  };
+  paint();
+  // (a picture still loading: drawn again when it lands, every texture made from this canvas told)
+  for (const k of ['street', 'cctv']) { const im = NEWS_IMG[k]; if (im && !newsReady(k)) im.addEventListener('load', () => { paint(); for (const t of c.__texs || []) t.needsUpdate = true; }, { once: true }); }
   return c;
 }
+// a news canvas made into a texture that hears when its footage lands
+function newsT(K, c) { const t = K.tex(c); (c.__texs ||= []).push(t); return t; }
 
 /* ====================================================== the hospital's corridor (hwsr places-2, s3 05) -- */
 // Bay Mercy's fourth-floor corridor outside the ward: 2.4 m wide, 10 m long (along z), vinyl floor, the handrail along both

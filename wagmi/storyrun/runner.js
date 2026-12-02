@@ -410,8 +410,13 @@ export function createRunner(ctx) {
   // (a ride's rule: a car's spot is one a car stops on by a lane; a horse goes where a man on foot goes, off the
   // asphalt too, a plaza, a park's lawn: SF 2040's M3 rides to Civic Center Plaza, a car's rule failed it at once)
   const rideRule = () => (car.kind === 'horse' ? 'person' : 'car');
+  const inPocket = (x, z) => { try { return (window.NYC?.groundPockets || []).some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ); } catch { return false; } };
+  const pocketMark = (who) => String(castName(who) || who || '').replace(/^(det|officer|mr|mrs|ms|dr)\.?\s+/i, '').split(/\s+/)[0].toLowerCase();
   function mustReach(x, z, mode, d, p = null, more = {}) {
     if (!M?.auto || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+    // (hwfix3: a spot in a story place's own pocket of ground past the core (M10's lot at Fort Point) is reached from the
+    // place itself, not from a street: there is none there)
+    try { if ((window.NYC?.groundPockets || []).some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ)) { M.reachPath = null; M.reachSpot = { x, z }; return { ok: true, path: null, len: 0 }; } } catch {}
     const info = { mission: M.def.id, step: M.i, type: d?.type || null, ...refInfo(p?.ref, p), x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, mode, ...more };
     const r = reach.fromRoad(x, z, mode);
     reach.note({ check: info, ok: r.ok, why: r.why, len: Math.round(r.len), cells: r.cells });
@@ -613,6 +618,14 @@ export function createRunner(ctx) {
   STEPS.robotaxi = (d, t) => { hw(); return hwTaxi.robotaxi(d, t); };
   // (Hotel Week: the story crew's name for a police passenger ride, a ride with a driver: GameMog's gate refuses a `ride`
   // with no horse. Played as one)
+  function callFace(d, who) {
+    const F = world?.def?.calls?.faces; if (!F || typeof F !== 'object' || d.video !== undefined || !who || who === heroName) return d;
+    if (d.bell === true || /room phone/i.test(String(d.role || ''))) return d;
+    const c = world?.castOf?.(who) || W.castOf?.(who); if (!c || !(c.glb || c.glbPhone)) return d;
+    const office = typeof F[who] === 'string' ? F[who] : typeof F['*'] === 'string' ? F['*'] : null; if (!office) return d;
+    let light = 'day'; try { const h = W.hwClock?.dayHour?.().hour; if (Number.isFinite(h)) light = h >= 20.6 || h < 6 ? 'night' : h >= 17 ? 'golden' : 'day'; } catch {}
+    return { ...d, video: { office, light } };
+  }
   STEPS.ridealong = (d, t) => STEPS.ride({ ...d, driver: d.driver || 'doug' }, t);
   // explore: a room's things looked at one by one (Hotel Week: Mission 01's Room 1412, M09's note and phone, Night Five's
   // chain and the console). { interior: 'hotel-room' | a set room, items: [{ id, label, say: { who, text, how }, need,
@@ -1152,11 +1165,14 @@ export function createRunner(ctx) {
     if (d.at && d.at.rel === 'player') ({ x, z } = footing(x, z, null, 'npc'));
     // (never stood up inside a building or a wall: moved out to the nearest ground he can stand on, within 6 m; none
     // there, in the test drive, the mission fails as unreachable: reach.js)
+    // (hwfix3: in a story lot's pocket of ground past the core (M10 at Fort Point), a person put where the ground is
+    // water or a wall (a lens-relative spot past the seawall) stands on the lot's own mark for them, when it has one)
+    if (!reach.clear(x, z) && inPocket(x, z)) { const L = Object.values(W.hwLots || {}).find((l) => l && Array.isArray(l[pocketMark(who)])); const m = L && L[pocketMark(who)]; if (m && reach.clear(m[0], m[2])) { x = m[0]; z = m[2]; } }
     if (!reach.clear(x, z)) {
-      const q = reach.nearestClear(x, z, 6);
+      const q = reach.nearestClear(x, z, inPocket(x, z) ? 14 : 6);
       reach.note({ npc: who, x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, moved: q && [Math.round(q.x * 10) / 10, Math.round(q.z * 10) / 10] });
       if (q) { x = q.x; z = q.z; }
-      else if (M.auto) { const info = { mission: M.def.id, step: M.i, type: 'npc', who, ...(d.at && !d.at.rel ? refInfo(d.at) : {}), x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, mode: 'person', why: 'spawn' }; throw new Fail(reachReason(info), 'reach', { reach: info }); }
+      else if (M.auto && !inPocket(x, z)) { const info = { mission: M.def.id, step: M.i, type: 'npc', who, ...(d.at && !d.at.rel ? refInfo(d.at) : {}), x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, mode: 'person', why: 'spawn' }; throw new Fail(reachReason(info), 'reach', { reach: info }); }
     }
     // (never stood in another of the mission's people: several stood at one place (Mandi's Revenge WW-6: Jay and both
     // deckhands at the stadium lot, the reunion's close-up had a deckhand inside Jay) are spread round it, the first where
@@ -2601,6 +2617,10 @@ export function createRunner(ctx) {
       else { if (!js.includes(`"@${key}"`) && !(spec.start && def.start?.['@'] === key)) continue; try { P = placeOf(spec.ref); } catch {} }
       if (!P) continue;
       if (spec.only && def.id !== spec.only) continue;
+      // (hwfix3: a fixed lot past the core opens its pocket of ground at once, before anything is built or anyone is put
+      // there (a ?step= jump into M10's lot stood him at the shore's edge 4.4 km east of it: the pocket came with the lot))
+      if (spec.fixed) try { const N = window.NYC; if (N && !(N.groundPockets || []).some((r) => r.key === key)) { const r = { minX: P.x - 95, maxX: P.x + 95, minZ: P.z - 95, maxZ: P.z + 95, key, early: true }; (N.groundPockets ||= []).push(r);
+        const un = new THREE.Object3D(); un.removeFromParent = () => { try { N.groundPockets = (N.groundPockets || []).filter((q) => q !== r); } catch {} return un; }; (M.props ||= []).push(un); } } catch {}
       const L = await importRetry(() => import('./lots-hw.js'));
       const night = (() => { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') return false; hr = ((hr % 24) + 24) % 24; return hr >= 19.5 || hr < 6.5; })();
       if (key === 'cold-storage') {
@@ -2757,6 +2777,12 @@ export function createRunner(ctx) {
       // (the region's ground under the lot flattened to the lot's: its asphalt, verge and path laid flat at the frame's floor;
       // only the pieces past the seawall (none) would follow the DEM)
       B.group.updateMatrixWorld(true); try { app.warm?.(B.group, { hold: false }); } catch {}
+      // (hwfix3, the owner stuck in the Marina, 2 Dec: the lot stands 3.8 km past the detailed core's west edge, where the
+      // controllers put every ground step back to the core's edge: the Waymo's arrival put him down at Fort Point and the
+      // next frame stood him on Chestnut St, the search 4.1 km off. A pocket of ground round the lot, 95 m every way (the
+      // seawall path is 55 m on), is walkable while the lot stands: cities/sf/js/controllers.js groundPockets)
+      try { const N = window.NYC; if (N) { const r = { minX: F.O.x - 95, maxX: F.O.x + 95, minZ: F.O.z - 95, maxZ: F.O.z + 95, key }; (N.groundPockets ||= []).push(r);
+        const un = new THREE.Object3D(); un.removeFromParent = () => { try { N.groundPockets = (N.groundPockets || []).filter((q) => q !== r); } catch {} return un; }; (M.props ||= []).push(un); } } catch {}
     }
     const mk = {}; for (const [k, v] of Object.entries(B.marks)) { const q = lotW(F, v[0], v[2]); mk[k] = [q.x, gy + (v[1] || 0), q.z]; }
     const out = { ...mk, heading: F.h, along: Math.atan2(F.xdir.x, F.xdir.z), key };
@@ -3269,6 +3295,12 @@ export function createRunner(ctx) {
     // speaker; the hero never shows on a call card of his own)
     const lines0 = (d.lines || []).map(tuple), far = castName(d.who) === heroName ? lines0.map((l) => castName(l.who)).find((w) => w && w !== heroName) : null;
     const who = far || castName(d.who), color = colorOf(who);
+    // (hwfix3, the owner, 2 Dec: "especially with the cell phone or facetime calls, i don't see any faces or talking when
+    // they happen across entire game". In a world that asks for it (calls.faces: { <cast name>: office look, '*': look }),
+    // every call from someone with a body is a video call by default: the caller on their own webcam in their own place,
+    // talking, where the call had only their initial on the card; the light by the clock's hour when it rings. A call's own
+    // `video` (or video: false), a landline (bell, 'the room phone') and a call from the hero are as they were)
+    d = callFace(d, who);
     // (a car-phone line with its beat: calls.js times a world's lines by turns.js, as a scene's: talk.js callTup)
     const lines = lines0, toTup = (l) => callTup(l, castName, colorOf, tokens);
     // one of Mog City's own car-phone calls by its id (calls.js CALLS: its lines, recordings and rules), wrapped and

@@ -17,6 +17,9 @@ export function markOf(R, key, name) {
   const ofArr = (v) => (Array.isArray(v) ? { x: v[0], y: v[1], z: v[2], yaw: v[3] } : v && typeof v === 'object' && Number.isFinite(v.x) ? v : null);
   try { const w = R.W?.hwMarks?.[key]?.[name]; if (w) return ofArr(w); } catch {}
   try { const L = M.lots?.[key]; if (L?.marks?.[name]) return ofArr(L.marks[name]); } catch {}
+  // (hwfix3: Act II's lots (runner.js stageActIILot) keep their marks flat on W.hwLots[key]: the bridge lot's 'waymo' had
+  // been missed, the Waymo left 14 m off the place instead of on its bay)
+  try { const L = R.W?.hwLots?.[key]; if (L && Array.isArray(L[name])) return ofArr(L[name]); } catch {}
   const lot = M.lot;
   if (lot && lot.key === key && lot.B?.marks?.[name] && lot.F) {
     const v = lot.B.marks[name], F = lot.F;

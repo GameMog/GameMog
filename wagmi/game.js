@@ -4,6 +4,7 @@
 //  - puts Dan's car (wagmi/roadster.js) in place of the taxi, faster, its rocket package firing on the boost;
 //  - lets him get in and out of it, GTA style: F beside the car walks him to its door, which swings up, and in; F in it
 //    stops it and gets him out at its door (fast: he dives out). See 'in and out of it'.
+import { carFrame, CAR_FRAME } from './carframe.js';
 import * as THREE from 'three/webgpu';
 import { loadGLB } from './glb.js';
 import { buildRoadster, createDriver } from './roadster.js';
@@ -159,7 +160,9 @@ installDriveMode(WAGMI);
     // as before. On a 16:9-ish screen the car is 0.30 of the width across its tail light, the light 0.85 down, the roof
     // 0.60 down and the horizon 0.42 down; it was 0.35, 0.80, 0.58 and 0.46: a little further back, higher, and the car
     // lower in the frame. The zoom still scales both, out to 2.4x)
-    chaseDistance: 5.58, chaseHeight: 2.05, chase: { fov: 58, pull: 0.002, kick: 7, overKick: 3, boostKick: 3.0, vmax: 34, shake: 0.03, vtop: 56 } });
+    // (hwfix3, the owner 2 Dec, on Hotel Week's Waymo: "make this the default car positioning for driving, no matter what
+    // car, across all games": the framing by the car's own size, wagmi/carframe.js; was 5.58 m back and 2.05 m up)
+    ...carFrame({ hx: 1.08, top: 1.28 }), chase: { fov: CAR_FRAME.fov, pull: CAR_FRAME.pull, kick: 7, overKick: 3, boostKick: 3.0, vmax: 34, shake: 0.03, vtop: 56 } });
   // (dial: the HUD's speed, js/main.js carDial: Dan's roadster's own scale (the owner, 24 Oct: it peaks at 176); any other
   // body here, a sheet's, a fleet model's, a picked car, the horse, a world's model car (PACK.modelCar: the Vantor GT,
   // the Tensore), its real mph: ride.js's fitSheet / wearRide clear it, and speedo.js dialFor never gives it one)
@@ -191,7 +194,7 @@ installDriveMode(WAGMI);
   car.noHandbrake = () => !!WAGMI.thrusters?.unlocked?.hop;
   if (sheetRs) RIDE.fitSheet(car, rs);
   // (a model keeps every number of the roadster's but its own box, axles and name)
-  if (modelRs) { const B = modelRs.body; Object.assign(car, { body: { hx: B.hx * S, z0: B.z0 * S, z1: B.z1 * S, top: B.top * S }, axle: modelRs.axle * S, label: PACK.modelCar.label || modelRs.label || (WEDGE ? 'Tensore' : 'Vantor GT') }); }
+  if (modelRs) { const B = modelRs.body; Object.assign(car, { body: { hx: B.hx * S, z0: B.z0 * S, z1: B.z1 * S, top: B.top * S }, axle: modelRs.axle * S, label: PACK.modelCar.label || modelRs.label || (WEDGE ? 'Tensore' : 'Vantor GT') }); Object.assign(car, carFrame(car.body)); }
   // (and a model with numbers of its own, the Kastell's SUV handling, gwagon.js fit: its weight, pace, turn, springs, brakes,
   // camera, class (no boost) and engine voice in place of the roadster's)
   if (modelRs?.fit) modelRs.fit(car);

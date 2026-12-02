@@ -251,8 +251,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (hwfix2, 1 Dec, the owner: "he should be holding the phone with his hand". As on a video call: the phone up in front
     // of him between the chest and the face, about a forearm out, the hand under and behind it, the elbow down at his
     // side; the height from his own head (a tall man's hand higher), not one height for every body)
-    if (P.pose === 'phone') { if (!P.hand) { const hy = headY(P); P.hand = { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.43, 0.34], pole: [0.3, 0.9, -0.12], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
-    else if (P.autoHand) { P.hand = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
+    // (hwfix3, the owner's 66.webp: on Det. Doug's call in Room 1412 (M11) Jake held the phone at full stretch toward the
+    // window: the set had his right hand on the glass (a `hand` of its own) and the call's phone pose kept it. On the phone
+    // the phone's hand always wins, 25 cm under his eyes and a forearm out, the elbow down; the set's own hand comes back
+    // when the call is over)
+    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.43, 0.34], pole: [0.3, 0.9, -0.12], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    else if (P.autoHand) { P.hand = P.handBefore || null; P.handBefore = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
   // person's idle while someone else talks and their talk while they do (talkPoses); sitting puts the hips on the seat

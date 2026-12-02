@@ -175,6 +175,12 @@ export function createPlaces(W, world) {
       const dx = Math.sin(h) * f - Math.cos(h) * r, dz = Math.cos(h) * f + Math.sin(h) * r;
       p.x += dx; p.z += dz; if (p.cx != null) { p.cx += dx; p.cz += dz; } if (p.ax != null) { p.ax += dx; p.az += dz; }
     }
+    // (hwfix3: an alias on a built lot's own mark (lotMark, a W.hwLots[<its @>] mark, and `along` m on along the lot's x):
+    // M10's seawall path. Its offset { fwd: 55 } from the lot's place ran 55 m north, into the seawall and the water; the
+    // lot's 'path' mark is where the path starts on the wall's land side, and the path runs on along it)
+    const al = key != null && Object.prototype.hasOwnProperty.call(aliases, key) ? aliases[key] : null;
+    if (al && typeof al.lotMark === 'string') { try { const L = globalThis.window?.WAGMI?.hwLots?.[al['@']], m = L && L[al.lotMark];
+      if (Array.isArray(m)) { const h = Number.isFinite(L.along) ? L.along : 0, a = Math.max(-60, Math.min(60, +al.along || 0)); p.x = m[0] + Math.sin(h) * a; p.z = m[2] + Math.cos(h) * a; p.heading = h; delete p.cx; delete p.cz; delete p.ax; delete p.az; } } catch {} }
     return p;
   }
   // (a mission's site by its id: its name here, for a line or an objective's {site.<id>})

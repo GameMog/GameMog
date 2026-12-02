@@ -195,6 +195,8 @@ export function createCast(W, world) {
       // (Dan's clips put on this body's own rest, a forged or hand-built body's: wagmi/retarget.js. Mr. Big as he shipped)
       // (s2q2: the body's own arm hang, a world's cast field `hang` (hw-hangs.json), read by danOn off the GLTF)
       if (!nat && c.hang && typeof c.hang === 'object') g.userData.hwHang = c.hang;
+      // (hwfix3: the body's own pose fixes, a world's cast field `poseFix` ({ '*': 'hands' }: relaxed fingers), read by danOn)
+      if (!nat && c.poseFix && typeof c.poseFix === 'object') g.userData.hwPoseFix = c.poseFix;
       const dan = await clipsOfDan(), rt = dan && !nat ? danOn(THREE, dan, g) : null;
       if (rt) legRatio = rt.legRatio;
       // (their walk style, when their entry's walk names one: retarget.js WALK_STYLES)
@@ -203,7 +205,7 @@ export function createCast(W, world) {
     }
     const find = (n) => (n ? THREE.AnimationClip.findByName(own, n) : null);
     const clip = suit ? (n) => find(n) || find(SUIT_CLIP[n]) : find;
-    const idle = clip(c.idle) || (suit && find('suitIdle')) || clip('idle') || clip('thugIdle');
+    const idle = clip(!nat && c.idle === 'shift' ? 'idle' : c.idle) || (suit && find('suitIdle')) || clip('idle') || clip('thugIdle');
     if (idle) {
       const a = mixer.clipAction(idle); a.play();
       // (a forged person's idle from their own moment in it and at their own pace, by their name: two people on one set
@@ -235,7 +237,10 @@ export function createCast(W, world) {
       // only in a set (sets.js): Det. Doug's standard human, 30 Nov)
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
-      const fa = clip('arms'), fr = clip('shift') || clip('idle');
+      // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,
+      // the shoulders up round the ears and the arms hung forward off them: Mercer's "gorilla barrel", Jake's sway, every
+      // folded-arms person's release. A forged body lets go into the plain idle; a Suit or Dan himself keeps 'shift')
+      const fa = clip('arms'), fr = (nat ? clip('shift') : null) || clip('idle');
       if (fa && fr && fr !== fa) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h);
       // (and while they are folded, the forearms laid on this body's own front, armfold.js)
       if (fa && !nat) try { f.fold = createArmFold(inner, root, bones, mixer, fa); } catch (e) { console.warn('[storyrun] arm fold', name, e); } }

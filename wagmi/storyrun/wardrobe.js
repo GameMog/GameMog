@@ -735,7 +735,11 @@ export function orientHand(B, s, fwd, up, k = 1) {
 // parent's frame). Each frame, after the clip (a figure's post, the hero's carrying.post)
 const _ha = V(), _hb = V(), _hf = V(), _ho = V(), _hu = V(0, 1, 0), _hq = new THREE.Quaternion();
 const HOLD = {
-  cup: { at: [0.36, 0.25, -0.05], pole: [0.3, -0.12, 0.14], fingers: [0.75, 0, -0.55, 0.12], grip: [0.55, 0.9, 0.7] },
+  // (hwfix3, the owner's 43/44/47.webp: Det. Doug's iced coffee held at his crotch, the straw by his fingers and the cup
+  // through them: the hand 36 cm under the shoulder and only 25 cm out (a tall man's belt), the fingers closed 55% on a
+  // 6.5 cm cup. Now as a man holds a drink he is talking over: the forearm up, the hand 29 cm under the shoulder (the
+  // lower chest, above the belt) and 30 cm out in front, the fingers closed round the cup's side, never through it)
+  cup: { at: [0.29, 0.3, -0.07], pole: [0.3, -0.14, 0.12], fingers: [0.75, 0, -0.55, 0.12], grip: [0.4, 0.8, 0.5] },
   // (s2 round 2: the envelope held by its top edge, the hand closed on it, 'flat' a little forward of his thigh)
   flat: { at: [0.53, 0.1, 0.11], pole: [0.3, -0.2, 0.1], fingers: [0.25, 1, 0.08, 0], grip: [0.78, 1, 0.9] },
   hang: { at: [0.57, 0.03, 0.07], pole: [0.3, -0.22, 0.06], fingers: [0.1, 1, 0.05, 0], grip: [0.85, 0.8, 1] },
@@ -776,7 +780,7 @@ export function placeHeld(obj, B, s) {
     if (held === 'hang') { const x = z.clone(); z = V().crossVectors(x, _hu).normalize(); obj.matrix.makeBasis(x, _hu, z); }
     else { const x = V().crossVectors(_hu, z).normalize(); obj.matrix.makeBasis(x, _hu, z); }
     obj.quaternion.setFromRotationMatrix(obj.matrix);
-    if (held === 'cup') obj.position.copy(F.at).addScaledVector(palm, 0.038).addScaledVector(F.fwd, -0.005);
+    if (held === 'cup') obj.position.copy(F.at).addScaledVector(palm, 0.046).addScaledVector(F.fwd, 0.004);
     else obj.position.copy(F.at).addScaledVector(F.fwd, 0.035).addScaledVector(palm, 0.01).addScaledVector(_hu, 0.03);
   } else {
     // (pinched between the thumb and the fingers at his side: its face toward the thumb (forward, so it reads from behind
@@ -1037,14 +1041,16 @@ export function tintHair(inner, color) {
   const C = new THREE.Color(color), F = faceFit(inner), q = V();
   let n = 0;
   inner.traverse((o) => {
-    if (!o.isMesh || !/^(hair|hairShell|hairCards)$/.test(o.material?.name || '')) return;
-    const g = o.geometry, P = g.attributes.position, had = g.attributes.color, col = new Float32Array(P.count * 3);
+    // (hwfix3, the owner's 31/35.webp: a white blob at Price's crown: his hair's under-layer (hairUnder, the cap that closes
+    // the crown under the cards, s2q2) was left out of the tint and stood a quarter brighter than his greyed cards)
+    if (!o.isMesh || !/^(hair|hairShell|hairCards|hairUnder)$/.test(o.material?.name || '')) return;
+    const g = o.geometry, P = g.attributes.position, had = g.attributes.color, col = new Float32Array(P.count * 3), under = o.material.name === 'hairUnder';
     for (let v = 0; v < P.count; v++) {
       let t = 0;
       if (F && o.isSkinnedMesh) { q.fromBufferAttribute(P, v).applyMatrix4(o.bindMatrix).applyMatrix4(F.inv);
         t = sstep(0.048, 0.064, Math.abs(q.x)) * sstep(-0.035, -0.005, q.y) * (1 - sstep(0.05, 0.085, q.y)) * sstep(F.zE - 0.15, F.zE - 0.11, q.z) * (1 - sstep(F.zE - 0.03, F.zE + 0.0, q.z)); }
       const k = 0.6 * t;
-      for (let c = 0; c < 3; c++) col[v * 3 + c] = (had ? had.getComponent(v, c) : 1) * (C.toArray()[c] + (1 - C.toArray()[c]) * k);
+      for (let c = 0; c < 3; c++) col[v * 3 + c] = (had ? had.getComponent(v, c) : 1) * (C.toArray()[c] + (1 - C.toArray()[c]) * k) * (under ? 0.9 : 1);
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material.vertexColors = true; o.material.needsUpdate = true; n++;
   });

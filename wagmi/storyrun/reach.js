@@ -102,7 +102,10 @@ export function createReach(W, world) {
     }
     return false;
   }
-  const clear = (x, z, mode = 'person') => !water(x, z) && !blocked(x, z, mode === 'car' ? 1.1 : 0.3, mode);
+  // (hwfix3: a story lot's own pocket of ground past the core (M10's at Fort Point, controllers.js groundPockets) is
+  // ground, whatever the shore table says of it there)
+  const pocket = (x, z) => { try { return (globalThis.window?.NYC?.groundPockets || []).some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ); } catch { return false; } };
+  const clear = (x, z, mode = 'person') => (pocket(x, z) || !water(x, z)) && !blocked(x, z, mode === 'car' ? 1.1 : 0.3, mode);
   const inside = (x, z) => blocked(x, z, 0.05);
   const lane = (x, z, R) => { try { return world.nearestLane?.(x, z, 'car', R) || null; } catch { return null; } };
   const onRoad = (x, z) => { const L = lane(x, z, 3.5); return !!L && L.d <= 3.5; };

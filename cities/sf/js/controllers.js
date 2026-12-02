@@ -157,6 +157,14 @@ function createCALicensePlateTexture() {
   return tex;
 }
 
+// (hwfix3: a story place's pocket of ground past the detailed core, see resolveHorizontalCollision)
+function inGroundPocket(x, z) {
+  const P = window.NYC && window.NYC.groundPockets;
+  if (!P || !P.length) return false;
+  for (const r of P) if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+  return false;
+}
+
 class ThirdPersonControllerManager {
   constructor(scene, colliders = []) {
     this.scene = scene;
@@ -382,6 +390,7 @@ class ThirdPersonControllerManager {
     const cameraBack = Math.cos(0.09) * entity.chaseDistance;
     const cameraUp = entity.chaseHeight + Math.sin(0.09) * entity.chaseDistance * 0.85;
     const clampPoint = (px, pz) => {
+      if (!heli && inGroundPocket(px, pz)) return { x: px, z: pz };
       pz = Math.max(bounds.minZ + (heli ? -margin : 30), Math.min(bounds.maxZ + margin, pz));
       px = Math.max(bounds.minX - margin, Math.min(bounds.maxX + margin, px));
       if (!heli && getIslandBoundsAtZ) {
@@ -1045,15 +1054,23 @@ class ThirdPersonControllerManager {
   resolveHorizontalCollision(pos, radius, yHeight = 1.0, carEntity = null) {
     // Ground modes stay in the detailed core; helicopters can explore the measured region.
     const heli = this.activeMode === 'helicopter';
+    // (Mog City, hwfix3: a story's place built out in the measured region past the core (Hotel Week M10's lot under the
+    // Golden Gate at Fort Point, 3.8 km west of the core's edge) opens a pocket of ground there while it stands,
+    // window.NYC.groundPockets [{ minX, maxX, minZ, maxZ }]: inside one, a person or a car is not put back to the core's
+    // edge, nor to the shore table's, nor to a "last dry spot" (the owner, 2 Dec: Jake put down in the Marina, 4.1 km
+    // from the spot he had to reach, every step after it unplayable). The walls (WorldCollision) still hold)
+    const pocket = !heli && inGroundPocket(pos.x, pos.z);
     const bounds = heli && window.NYC.FLIGHT_BOUNDS || ISLAND_BOUNDS;
     const m = heli && !window.NYC.FLIGHT_BOUNDS ? 6000 : 0;
-    pos.x = Math.max(bounds.minX - m, Math.min(bounds.maxX + m, pos.x));
-    pos.z = Math.max(bounds.minZ + (heli ? -m : 30), Math.min(bounds.maxZ + m, pos.z));
+    if (!pocket) {
+      pos.x = Math.max(bounds.minX - m, Math.min(bounds.maxX + m, pos.x));
+      pos.z = Math.max(bounds.minZ + (heli ? -m : 30), Math.min(bounds.maxZ + m, pos.z));
+    }
     // never into the bay: back to the last dry spot. (Mog City: the player's own models only; the game's probes and the
     // other things it moves pass their own scratch vectors in, one shared by many, whose last dry spot would be another
     // thing's. They are kept off the water as New York's are, by the shore bounds below)
     const own = this.entities && (pos === this.entities.person.position || pos === this.entities.car.position || pos === this.entities.cyclist.position);
-    if (!heli && own) {
+    if (!heli && own && !pocket) {
       if (!this._dry) this._dry = new WeakMap();
       const dry = this._dry.get(pos);
       // (a car in a leap off a bascule's leaf is over the river, not in it, till it comes down: bascule.js)
@@ -1076,7 +1093,7 @@ class ThirdPersonControllerManager {
     // mouth (eastX 1034-1042 for z 1290-1312), so the 3rd St bridge's deck counted as off the island and the car was
     // held at its first metre, on an open road. A road's deck over the water (grade-separation.js floorAt) is never past
     // the shore: the clamp is for the ground only)
-    if (this.activeMode !== 'helicopter' && getIslandBoundsAtZ && deckY(pos.x, pos.z) === null) {
+    if (this.activeMode !== 'helicopter' && !pocket && getIslandBoundsAtZ && deckY(pos.x, pos.z) === null) {
       const shore = getIslandBoundsAtZ(pos.z);
       const minShoreX = shore.westX + 8.0;
       const maxShoreX = shore.eastX - 8.0;

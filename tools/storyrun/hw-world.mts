@@ -91,7 +91,11 @@ const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // (s2 round 2: his shirt one dress-shirt blue with a made, open collar round the neck (the "torn tuxedo bib" and the black
 // band at the throat gone), the under-layer textured with his hair and closed over the crown, the hairline faded:
 // cast/standard/tools/pricefix.mjs -> out/price-s2q2*.glb. --s2q1-price: round 1's)
-const STD_OF: Record<string, string> = a.includes('--q3-price') ? {} : a.includes('--s2q1-price') ? { 'price.glb': 'price-s2q1.glb', 'price-phone.glb': 'price-s2q1-phone.glb' } : { 'price.glb': 'price-s2q2.glb', 'price-phone.glb': 'price-s2q2-phone.glb' };
+// (hwfix3, the owner's 31/35.webp: "shredded shirt-front shards" still: the made collar's turned-down points and the
+// suit pack's ragged patch. s2q2's body with a made shirt front over the V (cast/standard/tools/shirtfront.mjs: a smooth
+// sheet 3 mm over the chest from the collar to the buttoning, held under the jacket, one dress-shirt blue) and the collar's
+// points taken out -> out/price-s2q3*.glb. --s2q2-price: s2q2's)
+const STD_OF: Record<string, string> = a.includes('--q3-price') ? {} : a.includes('--s2q1-price') ? { 'price.glb': 'price-s2q1.glb', 'price-phone.glb': 'price-s2q1-phone.glb' } : a.includes('--s2q2-price') ? { 'price.glb': 'price-s2q2.glb', 'price-phone.glb': 'price-s2q2-phone.glb' } : { 'price.glb': 'price-s2q3.glb', 'price-phone.glb': 'price-s2q3-phone.glb' };
 const STD = path.join(BODIES, '..', 'standard', 'out');
 const link = (file: string) => {
   const src = [JAKE_FORGED[file] ? path.join(JAKE, JAKE_FORGED[file]) : '', DOUG_OF[file] ? path.join(DOUG_Q3, DOUG_OF[file]) : '', STD_OF[file] ? path.join(STD, STD_OF[file]) : '', path.join(file.startsWith('jake') ? JAKE : BODIES, file)].filter(Boolean).find((f) => existsSync(f));
@@ -1407,6 +1411,9 @@ for (const m of world.missions) for (const st of m.steps.flatMap((x: any) => (x.
   // (integrate: M09's room shows places-2's headline; places-3's morning picture (M13) stays the default for tv 'news')
   if (m.id === 'M09' && st.id === 'news') st.set.newsHead = 'HOTEL GUY LINKED TO ROBBERIES';
 }
+// (hwfix3, the owner stuck at M10's lot: the seawall path is the lot's own 'path' mark, 28 m on along the seawall
+// (places.js lotMark), not 55 m north of the lot's place, which ran into the wall and the water)
+if (world.places?.['bridge-path']) world.places['bridge-path'] = { ...world.places['bridge-path'], lotMark: 'path', along: 28 };
 if (world.places?.['hyde-st']) world.places['hyde-st'] = { at: [-1196, 735, 9], name: world.places['hyde-st'].name || 'Hyde St at Golden Gate Ave' };
 for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast[nm] = c;
 // (hwsr characters: Park in her grey raincoat on every day she is seen, M05, M07, M11, M12 (wardrobe.js raincoat over her top))
@@ -1456,6 +1463,14 @@ if (world.cast.Jake) world.cast.Jake.brows = '#3C3430';
 { const J = world.cast[nameOf('jake')]; if (J) { J.shoulders = [-4, 4]; J.heroShoulders = null; } }
 // (Price on the standard body: the hold the check gives him, 22.5 degrees; with none his collarbones fall to 45)
 { const P = world.cast[nameOf('price')]; if (P && !a.includes('--q3-price')) P.shoulders = [4, 12]; }
+// (hwfix3, the owner's 14/15/31/32/33/35/40.webp: "hands read oversized with fingers splayed wide in talking gestures"
+// (Price, Ocampo, Park). Every story person's fingers relaxed and a little curled, drawn in toward the middle finger, in
+// the standing, seated and talking takes (pose-fix.js 'hands'): Dan's talk opens a flat, fanned hand at each beat, and on
+// the forged hands (0.100-0.105 of stature, adult) the fan read as a big hand. --splay: Dan's fingers as they were)
+// (and the 'shift' idle (Dan's hunch: head bowed into the collar, shoulders up, the arms hung forward; Mercer's gorilla
+// barrel at the hearing, 36.webp, Jake's sway in 41/42) stood down for every story person: the plain idle)
+for (const C of Object.values(world.cast) as any[]) if (C && C.idle === 'shift') C.idle = 'idle';
+if (!a.includes('--splay')) { const story = new Set(Object.values(BODY_OF).map((f) => `bodies/${f}.glb`)); for (const C of Object.values(world.cast) as any[]) if (C && story.has(C.glb)) C.poseFix = { '*': 'hands' }; }
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)
 for (const m of world.missions) for (const st of m.steps) if (st.type === 'vcall' && Array.isArray(st.people)) for (const p of st.people) if (/room 1412/i.test(p.sub || '')) p.office = 'room1412';
@@ -1535,6 +1550,15 @@ for (const m of world.missions) m.steps.forEach((s: any, i: number) => { if (!s.
       set: { room: 'room-1412', time: '16:52', day: 1, people: [{ who: 'Jake', at: [0.15, 0.35], face: 20, pose: 'idle' }] },
       shots: [{ cam: [0.1, 1.66, 2.4], look: [1.15, 0.95, -1.35], fov: 66, dur: 1.6, port: { cam: [0.1, 1.66, 2.4], look: [0.5, 0.98, -1.35], fov: 70, aim: false } }] };
   } }
+// (hwfix3, 2 Dec, the owner: "especially with the cell phone or facetime calls, i don't see any faces or talking when they
+// happen across entire game". Every call in the campaign from someone with a body (missions and the nights' rituals) is
+// now a video call by default as Dana's Mission 01 call is (runner.js callFace, world.calls.faces): the caller on their
+// own webcam in their own place, live, talking with their line's voice (the fold's inner screen on foot, the car's screen
+// at the wheel, over the room when it is taken in a set). Their place by who they are: Dana at home in the kitchen, Det.
+// Doug in his car, Park at a desk, Mercer in his car, anyone else at home; the light by the clock's hour as it rings.
+// Left as they are: the hotel's room phone (a landline: N6's Doug, its bell and the desk's handset) and the voicemails.
+// --no-video-calls: the calls as they were)
+if (!a.includes('--no-video-calls')) world.calls = { ...(world.calls || {}), faces: { [nameOf('dana')]: 'kitchen', [nameOf('doug')]: 'car', [nameOf('park')]: 'study', [nameOf('mercer')]: 'car', '*': 'house' } };
 // (1 Dec, the owner's Act I play (owner-notes/dec1-play1/9.webp): "the last one i got stuck, couldn't get in car to go to
 // next stop". Mission 02 ends on Det. Doug's "Ten minutes at the station, then I'll run you back to your hotel" and the
 // statement at the station; Night One opens with Doug dropping Jake at Geary St at Taylor St. Between them the game left
