@@ -262,10 +262,6 @@ const mission = (id, o) => {
 // ── M01 · Out of Office ──
 {
   const u = unit('M01'); CUR = u;
-  const room = byId('M01.room'), roomLines = lines('M01.room');
-  const LABELS = ['the laptop', 'the television', words('the {PS}'), 'the controller', 'the watch', 'the USB stick', 'the reservation', 'the door sign', 'the window', 'the suitcase', 'the countdown'];
-  const ITEM_IDS = ['laptop', 'television', 'console', 'controller', 'watch', 'usb-stick', 'reservation', 'door-sign', 'window', 'suitcase', 'countdown'];
-  if (roomLines.length !== LABELS.length) throw new Error(`M01.room has ${roomLines.length} lines, ${LABELS.length} things`);
   mission('M01', { start: '@halcyon', stakes: 'Seven nights, one game, thirteen years of waiting. And an errand.', passLine: 'The robotaxi waits at the kerb with its hazards on.',
     steps: [
       countdown(u),
@@ -276,7 +272,8 @@ const mission = (id, o) => {
         lines: lines('M01.call').map((l) => ({ who: l.who === HERO ? P : l.who, line: l.text, ...(l.how && l.how !== 'muted' ? { how: l.how } : {}), ...(l.muted ? { muted: true } : {}), ...(l.pre ? { pre: l.pre } : {}) }))
           .flatMap((l, i) => (i === 2 ? [l, { do: 'unmute', who: 'priya' }] : [l])) },
       clock('16:40', 'afternoon', 0),
-      { type: 'explore', interior: 'hotel-room', objective: '**Look round** the room', items: roomLines.map((l, i) => ({ id: ITEM_IDS[i], label: LABELS[i], say: { who: l.who, text: l.text, ...(l.how ? { how: l.how } : {}) }, need: ['the countdown', 'the window'].includes(LABELS[i]) })) },
+      // (owner, 1 Dec: the look round Room 1412 is cut, the time straight to Dana's call. The call is a video call in the
+      // played world (Dana on her webcam: Mog City tools/storyrun/hw-world.mts, the gate keeps 'video' for car phones))
       callStep('M01.dana', 'dana', { pickup: true }),
       { type: 'choice', prompt: "Dana's list", options: [{ text: words('Book a {WAYMO} to Reyes Market') }, { text: 'Text her a thumbs-up, then book it' }], default: 0, timeout: 12 },
       { type: 'robotaxi', id: 'ride1', from: '@halcyon', to: '@reyes-market', via: ['@unionsquare', '@chinatown', '@civiccenter'], closure: '@powell', voice: words('{WAYMO}'), 

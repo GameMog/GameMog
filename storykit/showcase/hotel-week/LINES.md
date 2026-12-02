@@ -19,23 +19,23 @@
 | 13 | `M01.s1.q13` | Jake | She's the one who made it. |
 | 14 | `M01.s1.q14` | Marcus | Go. Get out of here. If the building catches fire we'll email. |
 | 15 | `M01.s1.q15` | Jake | If the building catches fire, put it on mute. |
-| 16 | `M01.s4.l0` | Jake | Room fourteen-twelve. Gaming suite. |
-| 17 | `M01.s4.l1` | Dana | Did you unpack the PlayStation before your clothes? |
-| 18 | `M01.s4.l2` | Jake | The PlayStation doesn't wrinkle. |
-| 19 | `M01.s4.l3` | Dana | My mother sent me your post. Half the comments say you're a legend. The other half say you're cheating on me. |
-| 20 | `M01.s4.l4` | Jake | Thirteen years, Dana. |
-| 21 | `M01.s4.l5` | Dana | I know. I was there for nine of them. You get your week. But I sat through every launch, every board meeting and every "five more minutes." |
-| 22 | `M01.s4.l6` | Dana | The least you can do is buy vegetables before you disappear. |
-| 23 | `M01.s4.l7` | Jake | Name them. |
-| 24 | `M01.s4.l8` | Dana | Broccoli, tomatoes, peppers and avocados. Reyes Market, in the Tenderloin. It's six blocks from your fancy hotel. |
-| 25 | `M01.s4.l9` | Jake | And then? |
-| 26 | `M01.s4.l10` | Dana | Just leave them on the doorstep. You don't even have to come inside. |
-| 27 | `M01.s4.l11` | Jake | Okay. That's a strange thing to say to your husband. |
-| 28 | `M01.s4.l12` | Dana | It's a strange week. |
-| 29 | `M01.s4.l13` | Jake | Is everything... |
-| 30 | `M01.s4.l14` | Dana | Avocados, Jake. Ripe, not soft. Squeeze them the way you'd check on a sleeping baby. |
-| 31 | `M01.s4.l15` | Jake | I've never checked on a sleeping baby. |
-| 32 | `M01.s4.l16` | Dana | Gently. That's the whole trick. |
+| 16 | `M01.s3.l0` | Jake | Room fourteen-twelve. Gaming suite. |
+| 17 | `M01.s3.l1` | Dana | Did you unpack the PlayStation before your clothes? |
+| 18 | `M01.s3.l2` | Jake | The PlayStation doesn't wrinkle. |
+| 19 | `M01.s3.l3` | Dana | My mother sent me your post. Half the comments say you're a legend. The other half say you're cheating on me. |
+| 20 | `M01.s3.l4` | Jake | Thirteen years, Dana. |
+| 21 | `M01.s3.l5` | Dana | I know. I was there for nine of them. You get your week. But I sat through every launch, every board meeting and every "five more minutes." |
+| 22 | `M01.s3.l6` | Dana | The least you can do is buy vegetables before you disappear. |
+| 23 | `M01.s3.l7` | Jake | Name them. |
+| 24 | `M01.s3.l8` | Dana | Broccoli, tomatoes, peppers and avocados. Reyes Market, in the Tenderloin. It's six blocks from your fancy hotel. |
+| 25 | `M01.s3.l9` | Jake | And then? |
+| 26 | `M01.s3.l10` | Dana | Just leave them on the doorstep. You don't even have to come inside. |
+| 27 | `M01.s3.l11` | Jake | Okay. That's a strange thing to say to your husband. |
+| 28 | `M01.s3.l12` | Dana | It's a strange week. |
+| 29 | `M01.s3.l13` | Jake | Is everything... |
+| 30 | `M01.s3.l14` | Dana | Avocados, Jake. Ripe, not soft. Squeeze them the way you'd check on a sleeping baby. |
+| 31 | `M01.s3.l15` | Jake | I've never checked on a sleeping baby. |
+| 32 | `M01.s3.l16` | Dana | Gently. That's the whole trick. |
 | 33 | `M02.s1.c1` | Jake | Hi. Sorry. Avocados. How do I know if they're ripe? |
 | 34 | `M02.s1.c2` | Victor | You don't. You trust me. |
 | 35 | `M02.s1.c3` | Jake | Okay. Which ones would you trust? |

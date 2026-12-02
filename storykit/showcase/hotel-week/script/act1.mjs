@@ -44,23 +44,6 @@ JAKE: If the building catches fire, put it on mute.
 > He ends the call. The tiles go dark one by one. On the door handle, the sign from the photograph: DO NOT DISTURB.
 `);
 
-scene('M01.room', { title: 'Room 1412', clock: '16:40', light: 'afternoon', where: 'room-1412', kind: 'explore' }, `
-@ 16:40 The day is gone in emails. The light has moved across the carpet and climbed the wall.
-> Late afternoon. The player takes control in the room. The window throws a long gold rectangle over the bed. The countdown on the phone reads 151:20:00.
-// Every object is a plant. Let the player touch all of them; nothing here is a threat yet.
-JAKE/deadpan: Out of office: on. Auto-reply: "I'm in a hotel. You've seen the post."
-JAKE: Hotel TV. A man in a good suit wants a safer San Francisco. He's on every channel this thing gets.
-JAKE/warm: Hi. Don't be nervous. Neither of us has done this before.
-JAKE: Charged. Paired. Thumbsticks calibrated. I'm not proud of the calibrating.
-JAKE/deadpan: The watch says I've stood up twice today. The watch can mind its own business.
-JAKE: The spare drive in the back. Saves, screenshots, every bad decision since college. Backup of the backup.
-JAKE: Seven nights, Room 1412. Checkout: eleven a.m., the morning after launch. Do Not Disturb: indefinitely.
-JAKE: The famous sign. Four million people have seen this doorknob. My mother has seen this doorknob.
-JAKE/hushed: Union Square. The cable cars. And three blocks that way... people sleeping in doorways. Nobody puts that in the post.
-JAKE: Clothes still folded. Dana's going to ask about this.
-JAKE: A hundred and fifty-one hours. Okay. Okay.
-`);
-
 scene('M01.dana', { title: 'The errand', clock: '16:52', light: 'afternoon', where: 'room-1412', kind: 'call' }, `
 > The phone rings over the countdown. DANA. A photo of her laughing at something off camera, a spoon in her hand.
 JAKE: Room fourteen-twelve. Gaming suite.

@@ -380,14 +380,6 @@
      "kind": "vcall"
     },
     {
-     "id": "M01.room",
-     "title": "Room 1412",
-     "clock": "16:40",
-     "light": "afternoon",
-     "where": "room-1412",
-     "kind": "explore"
-    },
-    {
      "id": "M01.dana",
      "title": "The errand",
      "clock": "16:52",
@@ -416,14 +408,6 @@
     {
      "id": "call",
      "text": "Finish the conference call"
-    },
-    {
-     "id": "room",
-     "text": "Explore the room"
-    },
-    {
-     "id": "countdown",
-     "text": "Check the countdown"
     },
     {
      "id": "errand",

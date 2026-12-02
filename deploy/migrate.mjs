@@ -2929,6 +2929,17 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R53_FROM, { story: true, bodies: ['glb:jake', 'phone:jake'] }),
   },
+  {
+    // 1-2 Dec, the owner played Mission 01 again and on through Mission 03 (Room 1412's call, the market, the station's
+    // line-up, the drive to the waterfront) and sent his notes: Jake holds the phone in his hand as on a video call, Dana is
+    // seen on it (her webcam, her kitchen), the look round Room 1412 is cut (the time straight to her call), and Mog City
+    // r54's fixes (the 3rd St bridge's invisible wall, the heads' turn limit, feet planted when a body is put on a mark).
+    // A story change: no clip, art or model new to the draft, and no body changes. HW_R54_FROM is the world r53 sealed.
+    // LINK ONLY as it was: the row's hidden, unlisted and new_release are not touched.
+    id: '2026-12-02-hotel-week-r54',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R54_FROM, { story: true, bodies: [] }),
+  },
 ];
 
 /**
@@ -3136,6 +3147,10 @@ export const MR_JAY56_FROM = '6db68589edfb16e84acb8c1c4cc753207164e6abe1f60cd42f
  * Hotel Week release r53 (2026-12-01-hotel-week-r53): the world it replaces, what 2026-12-01-hotel-week sealed.
  */
 export const HW_R53_FROM = '70efe6cfd033950dae131c35b65789cb08c5b5a31705b352a32b3183134cafca';
+/**
+ * Hotel Week release r54 (2026-12-02-hotel-week-r54): the world it replaces, what 2026-12-01-hotel-week-r53 sealed.
+ */
+export const HW_R54_FROM = 'bfcc28637ae690fbaa4302655be669f8740e6cd82680282c6e2932d92a9cd91d';
 
 /**
  * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
@@ -3190,7 +3205,7 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
   for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
   if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
   const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, 'glb', c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
-  if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for Hotel Week r53');
+  if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for this Hotel Week release');
   for (const [h, ext, b] of fresh) {
     const p = s.blobPath(h, ext);
     if (!(existsSync(p) && sha(readFileSync(p)) === h)) {
