@@ -69,7 +69,8 @@ test('displayText: a hyphen between letters does not break; a dash between words
 const WORLD = new URL('../tools/storyrun/test-packs/hotel-week/world.json', import.meta.url);
 test('every spoken line of the Hotel Week world: no lowercase page start, no name-and-one-word first line, no break at a hyphen', { skip: existsSync(WORLD) ? false : 'no local Hotel Week world (tools/storyrun/hw-world.mts)' }, () => {
   const w = JSON.parse(readFileSync(WORLD, 'utf8'));
-  // (every line the world says: the voiced ones (640 less the one with no clip yet) and every other [who, text] or
+  // (every line the world says: the voiced ones (629 since the owner cut Mission 01's look round Room 1412 and its 11
+  // lines, 1 Dec) and every other [who, text] or
   // { who, text } in its missions and its opening: call lines, ride talk, the voicemail)
   const seen = new Set(), lines = [];
   const add = (id, who, text) => { if (typeof who !== 'string' || typeof text !== 'string' || !text.trim()) return; const k = who + '|' + text; if (seen.has(k)) return; seen.add(k); lines.push({ id, who, text }); };
@@ -77,7 +78,7 @@ test('every spoken line of the Hotel Week world: no lowercase page start, no nam
   const walk = (o, id) => { if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'string' && typeof o[1] === 'string' && w.cast[o[0]]) add(id, o[0], o[1]); else o.forEach((x) => walk(x, id)); return; }
     if (!o || typeof o !== 'object') return; if (typeof o.who === 'string' && typeof o.text === 'string' && w.cast[o.who]) add(id, o.who, o.text); for (const v of Object.values(o)) walk(v, id); };
   walk(w.opening, 'opening'); for (const m of w.missions) walk(m.steps, m.id);
-  assert.ok(lines.length >= 640, `lines: ${lines.length}`);
+  assert.ok(lines.length >= 629, `lines: ${lines.length}`);
   const masked = new Map((w.labelAs || []).map((r) => [r.who, r.as]));
   const bad = [];
   let paged = 0, over = 0, inClause = 0;

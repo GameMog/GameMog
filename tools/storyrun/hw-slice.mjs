@@ -166,7 +166,7 @@ const ASSIST = +opt('assist', 8);
 const STEP = opt('step', '');
 // (--extra '&portaim=0': url params for every page of the run, round 3)
 const url = (m, extra = '') => `${BASE}/?city=sf&pack=${WORLD}&nogate${m ? `&mission=${m}` : ''}${STEP && m ? `&step=${STEP}` : ''}${ASSIST ? `&driveassist=${ASSIST}` : ''}${extra}${opt('extra', '')}`;
-const EXPLORE_ORDER = ['laptop', 'television', 'console', 'controller', 'usb-stick', 'reservation', 'watch', 'door-sign', 'suitcase', 'window', 'note', 'phone', 'chain', 'countdown'];
+const EXPLORE_ORDER = ['note', 'phone', 'chain', 'console', 'countdown'];
 const seenBeats = new Set();
 const beat = async (name) => { if (seenBeats.has(name)) return; seenBeats.add(name); await shot(name); };
 // (a look round a room outside M01 (M09's note, Night Five's chain): every thing not looked at yet, needed ones first, then
@@ -249,7 +249,9 @@ for (const mid of ORDER) {
     // ---- the beats
     const id = r.id || '', type = r.type;
     if (mid === 'M01' && type === 'vcall') { if (!vcallT) vcallT = Date.now(); if (Date.now() - vcallT > 16000) await beat('video-call'); }
-    if (mid === 'M01' && type === 'explore') {
+    // (M01's look round was cut, 1 Dec (owner): Room 1412 is pictured as Dana's call comes in there)
+    if (mid === 'M01' && type === 'call' && !seenBeats.has('room-1412') && await ev('!!WAGMI.hwInSet?.()') === true) { await beat('room-1412'); continue; }
+    if (OPEN && type === 'explore') {
       const rings = await ev(`(() => { const R = document.querySelector('.hw-explore'); if (!R || R.dataset.busy === '1') return 'busy'; const all = [...R.querySelectorAll('.hw-ring')]; return all.filter((b) => b.dataset.mode !== 'hidden' || b.dataset.lead).map((b) => { const L = b.dataset.lead ? all.find((x) => x.dataset.id === b.dataset.lead) : null; const q = (L || b).getBoundingClientRect(); return [b.dataset.id, Math.round(q.x + q.width / 2), Math.round(q.y + q.height / 2), b.dataset.seen === '1']; }); })()`);
       if (Array.isArray(rings) && rings.length) {
         await beat('room-1412');

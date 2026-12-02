@@ -83,6 +83,8 @@ export function carSight(boxes) {
 // the lens moved to have room: away from what is within ROOM m of it, sideways and back (8 ways round it, level),
 // keeping its line to L open; and under a deck its subject is under (roofY(x, z): the deck's underside over the
 // subject's level there, or Infinity). -> [x, y, z] (the same point when it has room already)
+// (m: no lens on the street is moved nearer a face than this, hwfix2)
+export const FACE_MIN = 1.0;
 export function clearRoom(A, L, sight, roofY = null) {
   let P = A.slice();
   if (roofY) { const r = roofY(P[0], P[2]); if (Number.isFinite(r) && P[1] > r - 0.35) P[1] = Math.max(L[1] - 0.2, r - 0.5); }
@@ -97,6 +99,10 @@ export function clearRoom(A, L, sight, roofY = null) {
     const n = Math.hypot(px, pz); if (n < 1e-3) break;
     const step = Math.min(ROOM, 0.6 + 0.3 * hit), Q = [P[0] + (px / n) * step, P[1], P[2] + (pz / n) * step];
     // (only where the face is still in sight from there)
+    // (hwfix2, the owner's 24.webp: moved off a wall, the lens came to rest against Jake's cheek: never nearer the face
+    // than it was, past FACE_MIN)
+    const dQ = Math.hypot(Q[0] - L[0], Q[1] - L[1], Q[2] - L[2]), dP = Math.hypot(P[0] - L[0], P[1] - L[1], P[2] - L[2]);
+    if (dQ < Math.min(FACE_MIN, dP)) break;
     if (sight(L, Q) >= 0.999) P = Q; else break;
   }
   return P;

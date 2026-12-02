@@ -64,7 +64,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       // (a video call: every participant's office drawn through their own webcam into their tile, vcall-draw.js)
       if (grid.on) { const f0 = fogOff(); try { grid.draw(sets, { direct, render0, args: a }); } finally { fogBack(f0); } return; }
       // (a call on the car's screen: its office drawn into its picture, then the city's frame as ever)
-      if (grid.feedOn) grid.drawFeed(sets);
+      if (grid.feedOn) grid.drawFeed(sets, active && frameCam ? active.scene : null);
       if (active && frameCam) {
         const S = active, c = frameCam;
         S.cam.position.set(c.pos[0], c.pos[1], c.pos[2]); S.cam.up.set(0, 1, 0); S.cam.lookAt(c.look[0], c.look[1], c.look[2]); if (c.roll) S.cam.rotateZ(c.roll);
@@ -248,11 +248,17 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // the side as idle has it. Dan's 'phone' clip is a call held to the ear with the free hand talking, which in a set's
   // close shot read as a hand thrown up and the other one waving)
   function phoneOf(P) {
-    if (P.pose === 'phone') { if (!P.hand) { P.hand = { side: 'R', at: [0.05, 1.38, 0.27], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    // (hwfix2, 1 Dec, the owner: "he should be holding the phone with his hand". As on a video call: the phone up in front
+    // of him between the chest and the face, about a forearm out, the hand under and behind it, the elbow down at his
+    // side; the height from his own head (a tall man's hand higher), not one height for every body)
+    if (P.pose === 'phone') { if (!P.hand) { const hy = headY(P); P.hand = { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.43, 0.34], pole: [0.3, 0.9, -0.12], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
   // person's idle while someone else talks and their talk while they do (talkPoses); sitting puts the hips on the seat
+  // (the head bone's height over the feet, in the clip's pose now: for a hand held up to the face)
+  function headY(P) { const hd = P.fig?.bones?.head; if (!hd) return null; P.fig.root.updateMatrixWorld(true); hd.getWorldPosition(_hy); const y = _hy.y - P.fig.root.position.y; return y > 1.1 && y < 2.1 ? y : null; }
+  const _hy = new THREE.Vector3();
   const clipOf = (P) => (P.kneel || P.pose === 'phone' || P.pose === 'lie' ? 'idle' : !P.pose || P.pose === 'idle' || P.pose === 'talk' ? (P.talking ? 'talk' : P.idle || 'idle') : SIT.has(P.pose) ? (P.talking ? 'sitTalk' : 'sit') : P.pose);
   function pose(S, P, fade = 0) {
     const f = P.fig; if (!f) return;
@@ -599,6 +605,14 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     } else { const t = thing(kind); if (!t) return null; t.traverse((o) => { if (o.isMesh) o.castShadow = true; }); S.scene.add(t); if (!t.userData.len) t.userData.len = 0.06; return t; }
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); S.scene.add(g); return g;
   }
+  // (a thing put in the world where it is held, then made a child of the hand's bone there, its world place kept)
+  const _hm = new THREE.Matrix4();
+  function boneHeld(obj, bone) {
+    obj.scale.set(1, 1, 1); obj.updateMatrix(); bone.updateMatrixWorld(true);
+    _hm.copy(bone.matrixWorld).invert().multiply(obj.matrix);
+    if (obj.parent !== bone) bone.add(obj);
+    _hm.decompose(obj.position, obj.quaternion, obj.scale); obj.updateMatrixWorld(true);
+  }
   // (the prop in the right hand: along the fingers, its face turned up to the eyes)
   function holdProp(P) {
     const B = P.fig.bones, w = B?.wrist_R, f = B?.['finger3-1_R'], hd = B?.head; if (!w || !f || !hd) return;
@@ -620,24 +634,38 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // phone's back in the palm and its screen to the face, the fingers closed round its edges. It had lain across an
     // open palm like a tray, through the fingers)
     if (P.prop.userData.phone) {
-      const s = 'R', h = P.h || 0, left = V(Math.cos(h), 0, -Math.sin(h));
-      w.getWorldPosition(_a); hd.getWorldPosition(_f);
-      const back = V().subVectors(_a, _f); back.y *= 0.6; back.normalize();
-      // (round 3, the critics: held up, palm to the face and the fingers pointing up, it read as a hand sign with the
-      // phone balanced on the backs of the fingers. Now as a phone is read on speaker: the hand under it at the chest, the
-      // fingers forward and across, the palm up toward the face, the phone lying in it screen up, the fingers and the
-      // thumb closed round its long edges)
-      const ahead = V(Math.sin(h), 0, Math.cos(h));
-      // (hwfix 1 Dec, the owner's 2.webp: on the call in Room 1412 the phone read as held flat at his hip, the fingers
-      // splayed under it. The hand now at the chest (P.hand above, 8 cm higher and in closer), the fingers more up than
-      // across so the screen tips toward his face, and the fingers and thumb closed round the phone's edges)
-      const fw = V().addScaledVector(ahead, 0.5).addScaledVector(left, 0.5).addScaledVector(V(0, 1, 0), 0.75); fw.addScaledVector(back, -fw.dot(back)).normalize();
-      try { orientHand(B, s, fw, back, 0.95); } catch {}
-      grip(B, s, 0.85, { thumb: 0.95, index: 0.8 });
+      // (hwfix2, 1 Dec, the owner's 13.webp: the phone still sat between his bent fingers at his chest: the grip closed
+      // the fingers 85% to a fist, through a phone 8 mm thick, and it lay 1.6 cm off a palm turned up. Now held as on a
+      // video call: the palm turned to his eyes, the phone's back in the palm and along the fingers, its screen to his
+      // face, its long side up; the fingers up its back and a little across toward his other hand, only their tips
+      // closed round its far edge, the thumb on its near edge. The phone is put on the hand as the hand is posed each
+      // frame (its palm, its fingers' line), so it moves with it and never floats)
+      const s = 'R', h = P.h || 0, left = V(Math.cos(h), 0, -Math.sin(h)), upW = V(0, 1, 0);
+      const eyes = P.fig.face?.eyes ? P.fig.face.eyes(V()) : hd.getWorldPosition(V()).add(V(0, 0.09, 0)).addScaledVector(V(Math.sin(h), 0, Math.cos(h)), 0.08);
+      w.getWorldPosition(_a);
+      const toEyes = V().subVectors(eyes, _a).normalize();
+      // (the long side: up, tipped back to his eyes)
+      const long = V().copy(upW).addScaledVector(toEyes, -upW.dot(toEyes)).normalize();
+      const fw = V().copy(long).multiplyScalar(0.9).addScaledVector(left, 0.38); fw.addScaledVector(toEyes, -fw.dot(toEyes)).normalize();
+      try { orientHand(B, s, fw, toEyes.clone().negate(), 1); } catch {}
+      grip(B, s, 0.1, { thumb: 1.8, index: 0.6 });
+      // (the fingers together along its back, not spread: the clip's relaxed hand fans them 20-30 degrees apart, which
+      // with the phone behind them read as a wave. Each finger's root turned in toward the middle finger's line)
+      { const F0 = handFrame(B, s); if (F0) { const fr = thisFrame(), pn = F0.up;
+        for (const f of [2, 4, 5]) { const b1 = B[`finger${f}-1_${s}`], b2 = B[`finger${f}-2_${s}`]; if (!b1 || !b2) continue;
+          b1.getWorldPosition(_a); b2.getWorldPosition(_b); const d = V().subVectors(_b, _a); d.addScaledVector(pn, -d.dot(pn)).normalize();
+          const m = F0.fwd.clone().addScaledVector(pn, -F0.fwd.dot(pn)).normalize(); const ang = Math.acos(Math.min(1, Math.max(-1, d.dot(m)))); if (ang < 0.03) continue;
+          const sg = Math.sign(V().crossVectors(d, m).dot(pn)) || 1;
+          turnOnce(b1, new THREE.Quaternion().setFromAxisAngle(pn, sg * ang * (f === 2 ? 0.75 : 0.6)), fr); } } }
       const F = handFrame(B, s); if (!F) return;
-      const scrN = F.up.clone().negate(), z = F.fwd.clone(); z.addScaledVector(scrN, -z.dot(scrN)).normalize(); const x = V().crossVectors(scrN, z).normalize();
+      const scrN = F.up.clone().negate(), z = V().copy(long); z.addScaledVector(scrN, -z.dot(scrN)).normalize(); const x = V().crossVectors(scrN, z).normalize();
       P.prop.matrix.makeBasis(x, scrN, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix);
-      P.prop.position.copy(F.at).addScaledVector(scrN, 0.016).addScaledVector(F.fwd, -0.005);
+      // (its back on the palm's skin (the palm 1.4 cm under the bones' line, the phone 8.5 mm thick), its middle a little up
+      // the fingers and toward the thumb, so its top stands over the fingertips)
+      P.prop.position.copy(F.at).addScaledVector(scrN, 0.019).addScaledVector(z, 0.03).addScaledVector(x, 0.02);
+      // (on the hand's bone: the body is still moved after this in the frame (cast.js: the feet planted, the shoulders),
+      // and a phone left in the room's space stood 3 cm off the hand it was put in. A child of the wrist, it goes with it)
+      boneHeld(P.prop, w);
       return;
     }
     w.getWorldPosition(_a); f.getWorldPosition(_b); hd.getWorldPosition(_f);
@@ -693,7 +721,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (S.inGrid && active !== S) reclaim(S);
     // (the set's own clock: it stops while a name card holds someone's frame, and the whole frame holds with them)
     const t1 = now(), dt = Math.min(0.1, t1 - (S.last || t1)); S.last = t1;
-    const held = [...S.people.values()].some((P) => P.fig.hold && !P.heldBySet);
+    // (hwfix2, the owner's 19.webp: Det. Doug's name card came up as he walked in to Victor, and the held frame froze him
+    // mid-stride, one knee high, for the card's seconds: "legs in awkward places". Nobody walking is frozen: while someone
+    // in the set is mid-walk the set is not held (the card shows over the walk) and the walker's own hold is let go)
+    const walking = [...S.people.values()].filter((P) => P.walk?.going);
+    for (const P of walking) if (P.fig.hold) { P.fig.hold = false; P.heldBySet = false; }
+    const held = !walking.length && [...S.people.values()].some((P) => P.fig.hold && !P.heldBySet);
     for (const P of S.people.values()) { if (held && !P.fig.hold) { P.fig.hold = true; P.heldBySet = true; } else if (!held && P.heldBySet) { P.fig.hold = false; P.heldBySet = false; } }
     if (!held) S.clock = (S.clock || 0) + dt;
     const t = S.clock || 0;
@@ -1052,7 +1085,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     },
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
-      for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
+      for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
       for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) fig.face.look = null; m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();

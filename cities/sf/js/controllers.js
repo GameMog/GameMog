@@ -1072,7 +1072,11 @@ class ThirdPersonControllerManager {
         this._dry.set(pos, { x: pos.x, z: pos.z });
       }
     }
-    if (this.activeMode !== 'helicopter' && getIslandBoundsAtZ) {
+    // (Hotel Week r54, the owner stuck on 3rd St at Mission Creek, 1 Dec: the shore table's east edge runs up the creek's
+    // mouth (eastX 1034-1042 for z 1290-1312), so the 3rd St bridge's deck counted as off the island and the car was
+    // held at its first metre, on an open road. A road's deck over the water (grade-separation.js floorAt) is never past
+    // the shore: the clamp is for the ground only)
+    if (this.activeMode !== 'helicopter' && getIslandBoundsAtZ && deckY(pos.x, pos.z) === null) {
       const shore = getIslandBoundsAtZ(pos.z);
       const minShoreX = shore.westX + 8.0;
       const maxShoreX = shore.eastX - 8.0;

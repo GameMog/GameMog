@@ -24,7 +24,7 @@ const log = (o) => console.log(JSON.stringify(o));
 
 // (hw-beats.mjs's beats with Jake or Doug in them, and whose faces to take close, by the story's names: Doug is 'Det. Doug')
 const BEATS = [
-  { n: '03', name: 'room-1412', m: 'M01', jump: 's3-explore', when: `!!document.querySelector('.hw-explore .hw-ring')`, wait: 2, faces: ['Jake'] },
+  { n: '03', name: 'room-1412', m: 'M01', jump: 's3-call', when: `WAGMI.mission?.run?.()?.type === 'call' && WAGMI.hwInSet?.()`, wait: 1.2, faces: ['Jake'] },
   { n: '08', name: 'victor', m: 'M02', jump: 'towel', step: 'towel', si: 1, secs: 1.6, faces: ['Jake'] },
   { n: '09', name: 'doug-arrives', m: 'M02', jump: 'doug', step: 'doug', si: -1, secs: 2.2, faces: ['Det. Doug', 'Jake'] },
   { n: '11', name: 'doug-interceptor', m: 'M02', jump: 'circle', when: `/You see that guy/.test(document.querySelector('#wg .wg-line')?.textContent || '')`, wait: 1.2, faces: ['Det. Doug'] },

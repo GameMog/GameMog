@@ -141,7 +141,8 @@ export function createFold(W, { heads = {} } = {}) {
   // (the cover's answer and decline: the keys the call listens for, as if pressed)
   for (const b of root.querySelectorAll('.cover .btn')) b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); dispatchEvent(new KeyboardEvent('keydown', { code: b.dataset.k, key: b.dataset.k.slice(3).toLowerCase(), bubbles: true })); });
   const now = () => performance.now() / 1000;
-  let state = 'off', who = null, t0 = 0, raf = 0, openT = 0, closing = 0, scene = null, big = false, pip = false, shownS = null, sway0 = Math.random() * 9;
+  // (keep: a video call held open in a scene (vcall.js feed overSet): its picture stays up, never the pill, hwfix2)
+  let keep = false, state = 'off', who = null, t0 = 0, raf = 0, openT = 0, closing = 0, scene = null, big = false, pip = false, shownS = null, sway0 = Math.random() * 9;
   const face = (el, name, color) => {
     const u = name && Object.prototype.hasOwnProperty.call(heads, name) ? heads[name] : null;
     if (u) { el.textContent = ''; el.style.background = `${color || '#6CB8FF'} url("${u}") center / cover no-repeat`; }
@@ -178,7 +179,7 @@ export function createFold(W, { heads = {} } = {}) {
     if (state === 'open' && !root.classList.contains('done') && t - openT > 0.6) root.classList.add('done');
     if (state === 'open' || state === 'hold') { const tm = root.querySelector('.ss b'); if (tm) tm.textContent = mmss(Math.max(0, t - t0)); $('.pt').textContent = mmss(Math.max(0, t - t0)); }
     // (a phone, a call open in a cutscene: the pill in the top bar in place of the open phone)
-    { const pm = !scene && (state === 'open' || state === 'hold') && document.documentElement.classList.contains('mc-phone') && document.body.classList.contains('wg-cine'); if (pm !== root.classList.contains('pill')) root.classList.toggle('pill', pm); }
+    { const pm = !scene && !keep && (state === 'open' || state === 'hold') && document.documentElement.classList.contains('mc-phone') && document.body.classList.contains('wg-cine'); if (pm !== root.classList.contains('pill')) root.classList.toggle('pill', pm); }
     $('.ct').textContent = clock();
     if (closing && t > closing) { closing = 0; cancelAnimationFrame(raf); raf = 0; }
   };
@@ -231,6 +232,7 @@ export function createFold(W, { heads = {} } = {}) {
     },
     radius() { return Math.max(4, parseFloat(getComputedStyle(vid).borderTopLeftRadius) || 8); },
     live(on) { root.classList.toggle('live', !!on); },
+    keepOpen(on) { keep = !!on; },
     // a video call (vcall.js play) on the phone: open, big, in the middle (title, its people's count) or put away (null)
     scene(title, sub = '', color = '#6CB8FF') {
       // (folded and slid away where it is, then back to the corner's size)

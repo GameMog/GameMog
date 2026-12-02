@@ -1501,8 +1501,9 @@ function hospitalRoom(K, def) {
     K.window({ x: 0.5, z: -d / 2, y: 0.8, w: 2.2, h: 1.6, city: false, view: c, out: 9, blinds: 0.25, frameM: K.std({ color: '#C8CCC8', roughness: 0.4, metalness: 0.4 }), mullions: 1 }); }
   const bed = K.grp(-0.6, 0, -0.2, 0), frame = K.std({ color: '#D8DCDC', roughness: 0.35, metalness: 0.4 }), sheet = K.std({ color: '#F6F6F2', roughness: 0.95 });
   K.box(1.0, 0.55, 2.1, frame, 0, 0.1, 0, { parent: bed }); K.box(0.95, 0.16, 2.0, sheet, 0, 0.65, 0, { parent: bed, r: 0.05 });
-  const back = K.box(0.95, 0.12, 0.8, sheet, 0, 0.75, -0.62, { parent: bed, r: 0.05 }); back.rotation.x = 0.95; back.position.y = 1.05; // (raised: a propped pose)
-  K.box(0.6, 0.14, 0.35, sheet, 0, 1.22, -0.82, { parent: bed, r: 0.06 }).rotation.x = 0.95;
+  // (hwfix2, the owner: Victor lies flat on it, so the head end is raised only a little, the pillow on it under his head)
+  const back = K.box(0.95, 0.12, 0.7, sheet, 0, 0.75, -0.7, { parent: bed, r: 0.05 }); back.rotation.x = 0.12; back.position.y = 0.74;
+  K.box(0.6, 0.12, 0.34, sheet, 0, 0.81, -0.92, { parent: bed, r: 0.06 }).rotation.x = 0.12;
   K.box(0.98, 0.06, 1.2, K.std({ color: '#E8ECEE', roughness: 1 }), 0, 0.82, 0.35, { parent: bed, r: 0.02 });
   for (const s of [-1, 1]) { K.box(0.03, 0.22, 1.0, frame, s * 0.52, 0.75, 0.1, { parent: bed }); } K.box(1.05, 0.5, 0.05, frame, 0, 0.4, 1.06, { parent: bed });
   for (const [x, z] of [[-0.4, -0.95], [0.4, -0.95], [-0.4, 0.95], [0.4, 0.95]]) K.cyl(0.05, 0.05, 0.05, M.black, x, 0, z, { parent: bed, rx: PI / 2 });
@@ -1513,7 +1514,7 @@ function hospitalRoom(K, def) {
   // the curtain's track and the curtain gathered at the wall; the chair; the tray table, its cup and a card; the board
   { K.box(0.03, 0.03, 3.4, M.steel, 0.25, h - 0.1, 0.4); const cm = K.std({ color: '#8AB0B8', roughness: 0.95, side: THREE.DoubleSide }); for (let i = 0; i < 7; i++) { const f = K.cyl(0.05, 0.06, 2.1, cm, 0.25 + (i % 2) * 0.04, 0.55, 1.6 + i * 0.07, { seg: 10 }); f.scale.x = 0.6; } }
   K.chair(0.95, 0.4, -PI / 2 - 0.4, K.std({ color: '#5A6A6E', roughness: 0.4, metalness: 0.4 }), K.std({ color: '#3E6A6E', roughness: 0.8 })); K.blob(0.95, 0.4, 0.7, 0.7, 0.4);
-  { const G = K.grp(0.25, 0, 0.4); K.box(0.6, 0.03, 0.4, K.std({ color: '#C8B898', roughness: 0.4 }), 0, 0.95, 0, { parent: G }); K.box(0.05, 0.95, 0.05, M.steel, 0.26, 0, -0.15, { parent: G }); K.box(0.4, 0.03, 0.4, M.steel, 0.26, 0, 0, { parent: G }); K.cyl(0.035, 0.03, 0.1, M.white, -0.1, 0.98, 0.05, { parent: G, seg: 14 }); K.box(0.1, 0.12, 0.002, K.std({ color: '#F4E8C8' }), 0.12, 0.98, 0.0, { parent: G }).rotation.z = 0.3; }
+  { const G = K.grp(0.3, 0, 1.45); K.box(0.6, 0.03, 0.4, K.std({ color: '#C8B898', roughness: 0.4 }), 0, 0.95, 0, { parent: G }); K.box(0.05, 0.95, 0.05, M.steel, 0.26, 0, -0.15, { parent: G }); K.box(0.4, 0.03, 0.4, M.steel, 0.26, 0, 0, { parent: G }); K.cyl(0.035, 0.03, 0.1, M.white, -0.1, 0.98, 0.05, { parent: G, seg: 14 }); K.box(0.1, 0.12, 0.002, K.std({ color: '#F4E8C8' }), 0.12, 0.98, 0.0, { parent: G }).rotation.z = 0.3; }
   K.box(0.9, 0.6, 0.02, K.std({ map: sign(K, [{ t: 'BAY MERCY', font: '700 64px Arial', fg: '#2E6A7A' }, { t: 'Your nurse today: Imani', font: '40px Arial', fg: '#1A1A1A' }, { t: 'Ward 4B · Beds 1-6', font: '40px Arial', fg: '#1A1A1A' }], { w: 768, h: 512, bg: '#F8F8F4', fg: '#1A1A1A' }) }), 1.4, 1.4, d / 2 - 0.02, { ry: PI, shadow: false });
   K.door(-1.3, d / 2 - 0.03, PI, K.std({ color: '#B8A888', roughness: 0.5 }), { w: 1.1, glass: true });
   K.box(0.5, 0.6, 0.02, K.std({ color: '#E8E8E4', roughness: 0.5 }), -w / 2 + 0.01, 1.4, -0.3, { ry: PI / 2 }); K.plate(-w / 2 + 0.01, 1.2, 1.0, PI / 2);

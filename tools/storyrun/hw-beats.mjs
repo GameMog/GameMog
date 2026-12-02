@@ -40,9 +40,10 @@ export const BEATS = [
   // (Det. Doug's name card at the noodle counter: the Fold's fold-03 moment, round 2)
   { n: '01b', name: 'doug-card', opening: true, step: 'opening', si: 4, secs: 2.2 },
   { n: '02', name: 'video-call', m: 'M01', jump: 'leadership', when: `WAGMI.mission?.run?.()?.type === 'vcall'`, wait: 16 },
-  { n: '03', name: 'room-1412', m: 'M01', jump: 's3-explore', when: `!!document.querySelector('.hw-explore .hw-ring')`, wait: 2 },
-  // (the call after the room's look round: the look round played by the test drive's autopilot, so the call comes in the room)
-  { n: '04', name: 'dana-call', m: 'M01', jump: 's3-explore', extra: '&autopilot', when: `WAGMI.mission?.run?.()?.type === 'call' && /DANA/i.test(document.querySelector('#wg .wg-line')?.textContent || '')`, wait: 1.5, answer: true },
+  // (hwfix2, 1 Dec: the look round Room 1412 is cut (owner); the room is the call's own, built as Dana's call rings)
+  { n: '03', name: 'room-1412', m: 'M01', jump: 's3-call', when: `WAGMI.mission?.run?.()?.type === 'call' && WAGMI.hwInSet?.()`, wait: 1.2 },
+  // (Dana's video call in the room: answered by the test drive's autopilot)
+  { n: '04', name: 'dana-call', m: 'M01', jump: 's3-call', extra: '&autopilot', when: `WAGMI.mission?.run?.()?.type === 'call' && /DANA/i.test(document.querySelector('#wg .wg-line')?.textContent || '')`, wait: 1.5, answer: true },
   { n: '05', name: 'waymo-ride', m: 'M01', jump: 'ride1', span: 20, when: `/Marcus/i.test(document.querySelector('#wg .wg-dm.on')?.textContent || '')`, wait: 1.2 },
   { n: '06', name: 'reyes-market', m: 'M02', jump: 'aisle', step: 'aisle', si: 1, secs: 1.6 },
   { n: '07', name: 'robbery', m: 'M02', jump: 'robbery', step: 'robbery', si: 1, secs: 1.6 },

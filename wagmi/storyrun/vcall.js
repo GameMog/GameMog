@@ -496,7 +496,9 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   // goes on and the picture comes up once it is ready, not a 180-400 ms frozen frame at 9 m/s, the RC review)
   const poolKey = (video, who) => feedKey(feedDef(video, who));
   async function prefetch(video, who, id = 'vfeed2') { try { const S = setsOf(); S.adopt?.(poolKey(video, who), id); await S.prepare({ [id]: feedDef(video, who) }, { tile: true, hold: false }); } catch (err) { console.warn('[storyrun] vcall prefetch', err); } }
-  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false } = {}) {
+  // (overSet: drawn while a room is held on screen as the call's own scene (runner.js STEPS.call in a set, a linger): its
+  // W.cutscene is on, which otherwise hides the picture for a cutscene over the street)
+  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false, overSet = false } = {}) {
     const S = setsOf(), o = video && typeof video === 'object' ? video : {};
     if (!styled) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); styled = true; }
     const el = document.createElement('div'); el.className = 'wg-vfeed';
@@ -507,6 +509,9 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     (document.getElementById('wg') || document.body).appendChild(el);
     let raf = 0, fig = null, was = false;
     feeds++;
+    // (overSet on a phone: the call's phone kept open in the corner over the scene, its picture Dana's face, not folded to
+    // the top bar's pill as a call in a cutscene is (fold.js keepOpen))
+    if (FOLD && overSet) FOLD.keepOpen?.(true);
     // (cardOff: the feed is the call's one card from the start: the caller card goes now, not once the picture is up)
     if (cardOff) feedShown(id, true);
     try {
@@ -524,7 +529,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
         const touch = document.body.classList.contains('touch-enabled'), w = Math.round(Math.min(touch ? 200 : 320, innerWidth * 0.3)), h = Math.round((w * 9) / 16);
         // (on a world's foldable phone (fold.js): drawn into its inner screen's picture, once it has opened)
         const fr = FOLD ? FOLD.rect() : null;
-        const r = FOLD ? fr : [innerWidth - w - (touch ? 10 : 18), touch ? 70 : 86, w, h], on = !W.cutscene && live() && shown() && !!S.set(id) && !!r;
+        const r = FOLD ? fr : [innerWidth - w - (touch ? 10 : 18), touch ? 70 : 86, w, h], on = (!W.cutscene || (overSet && !!S.active)) && live() && shown() && !!S.set(id) && !!r;
         if (!FOLD) Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: w + 'px', height: h + 'px' });
         el.classList.toggle('on', on);
         el.classList.toggle('live', on && document.querySelector('#wg .wg-sub:not(.hide)')?.dataset.who === who);
@@ -540,7 +545,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       raf = requestAnimationFrame(frame);
       await wait(() => !live(), t).catch(() => {});
     } finally {
-      feeds--; feedShown(id, false); if (FOLD && was) FOLD.live(false);
+      feeds--; feedShown(id, false); if (FOLD && was) FOLD.live(false); if (FOLD && overSet) FOLD.keepOpen?.(false);
       cancelAnimationFrame(raf); if (feedOwner === id || !feeds) { S.feed(null); feedOwner = null; } el.remove();
       if (fig) fig.gaze = null;
       // (its office let go, unless a scene has the sets now or another feed still runs: the held call's)

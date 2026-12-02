@@ -37,6 +37,14 @@ export function pickCars(n, seed = 1) {
   return out;
 }
 // a parked car: nose along local +z turned ry, its tyres on y; resolves to the car's group (or null: no fleet here)
+// a parked car's group stood on the road under it (the city's car ground there), its parent's frame kept
+const _gc = new THREE.Vector3();
+export function groundCar(G) {
+  try { const cm = globalThis.window?.WAGMI?.app?.controllerManager; if (!cm?.getGroundHeight || !G.parent) return;
+    G.parent.updateWorldMatrix(true, false); G.updateWorldMatrix(false, false); G.getWorldPosition(_gc);
+    const gy = cm.getGroundHeight(_gc.x, _gc.z, 'car'); if (!Number.isFinite(gy)) return;
+    _gc.y = gy; G.position.copy(G.parent.worldToLocal(_gc)); G.updateMatrixWorld(true); } catch {}
+}
 export function parkedCar(parent, { x = 0, y = 0, z = 0, ry = 0, id = 'sedan10', paint = '#5A6470' } = {}) {
   const F = N()?.Fleet; if (!F || !F.data?.models?.[id]) return Promise.resolve(null);
   const G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = ry; G.name = 'hw-parked-' + id; parent.add(G);
@@ -45,6 +53,9 @@ export function parkedCar(parent, { x = 0, y = 0, z = 0, ry = 0, id = 'sedan10',
     // (parked: its lamps dark, no flashing; livery 2 is the fleet's 'parked')
     c.setState?.(0, 0, 0, 2);
     G.add(c.group); keep(G);
+    // (hwfix2, the owner's 39.webp, "cars are sunk": a kerb car was set at its lot's one floor height, read once at the
+    // lot's middle; on Geary's slope the cars along it sat in the asphalt. Each is stood on the road under it now)
+    groundCar(G);
     const D = F.data.models[id]; kerbApi();
     KERB_SOLIDS.add({ G, x: 0, z: 0, ry: 0, hw: (D.width || 1.9) / 2, hl: (D.length || 4.5) / 2, hide: (h) => { c.group.visible = !h; } });
     return G;

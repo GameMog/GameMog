@@ -28,7 +28,7 @@ import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses } from './eyewear.js';
 const _head = new THREE.Vector3();
-import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn } from './wardrobe.js';
+import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn, turnOnce, thisFrame } from './wardrobe.js';
 
 // (8: a set's cutscene stands up to seven at once, the hero's double besides: sets.js)
 const MAX = 8;
@@ -173,6 +173,10 @@ export function createCast(W, world) {
     // (a world's extra stood as someone else: a garment or a thing of the body's left off, by its material: `strip`)
     if (Array.isArray(c.strip)) inner.traverse((o) => { if (o.isMesh && c.strip.includes(o.material?.name)) o.visible = false; });
     if (!nat) try { polishBody(inner); } catch (err) { console.warn('[storyrun] polish', name, err); }
+    // (hwfix2, the owner's 20/31/33.webp: the shirt fronts under Det. Doug's, Price's and Ocampo's jackets read torn, white
+    // and grey shards through the jacket's front: the shirt's shell lies within millimetres of the jacket's and the two
+    // fight in the depth buffer at a distance. A body's outer garment is drawn a hair nearer than what is under it)
+    try { inner.traverse((o) => { if (!o.isMesh || !/^(suit|jacket|coat|blazer|vest|lapel)/i.test(o.name || '')) return; for (const m of [].concat(o.material || [])) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } }); } catch {}
     // (their glasses, when the world gives them: eyewear.js, on the head bone)
     { const e = !nat && eyewearOf(c); if (e) try { wearGlasses(inner, e); } catch (err) { console.warn('[storyrun] glasses', name, err); } }
     if (nat && nat[2]) try { W.combat?.dressSuit?.(inner, 'a'); } catch {}
@@ -249,7 +253,11 @@ export function createCast(W, world) {
   function figureOf(name, root, mixer, bones, clips, face, dispose, nativeP = null) {
     const f = {
       name, root, mixer, bones, face, heading: 0, native: nativeP,
-      at(x, z, h = f.heading) { f.heading = h; root.position.set(x, cm.getGroundHeight(x, z, 'person'), z); root.rotation.y = h; root.visible = true; },
+      // (hwfix2, the owner's 26/27/29/30.webp: Det. Doug stood on his line-up mark leaning 30 degrees back, and frozen
+      // mid-stride: put on a mark a few metres off, or turned on it, the feet stayed planted where they had been (the foot
+      // lock counts only a move over its JUMP as a new place) and the legs pulled the hips over. Put somewhere, the feet
+      // are let go and planted again where he now stands)
+      at(x, z, h = f.heading) { f.heading = h; root.position.set(x, cm.getGroundHeight(x, z, 'person'), z); root.rotation.y = h; root.visible = true; try { f.feet?.release?.(); } catch {} },
       head(v = new THREE.Vector3()) { const b = bones.head; if (b) { b.getWorldPosition(v); return v; } return v.copy(root.position).setY(root.position.y + 1.6); },
       lookAt(p) { if (!p) return; f.heading = Math.atan2(p.x - root.position.x, p.z - root.position.z); root.rotation.y = f.heading; },
       update(dt) { if (root.visible && mixer && !nativeP?.rig?.active) mixer.update(dt); },
@@ -273,7 +281,7 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -335,6 +343,32 @@ function slipOf(f, dt, top) {
 // neck takes GAZE.neck of the turn, the head the rest. Every forged body is on Dan's rig, whose head bone faces +Z; a rig
 // whose head's +Z is not ahead of its body (a native body of another make) is left as its clip has it.
 export const GAZE = { yaw: 1.15, pitch: 0.32, weight: 0.88, neck: 0.45, ease: 3.5 };
+// (hwfix2, 1 Dec, the owner: "det doug neck turns like an owl ... necks always connected". However the head got there (a
+// clip's look over the shoulder, the gaze above, a set's look), it is never turned more than NECK.yaw from the way the
+// chest faces: past that the upper back takes NECK.spine of the rest, as a person turns, and the head is brought back
+// to the limit. Every body, every frame, after everything else that turns the head. A rig whose head's +Z is not ahead
+// (gazeStep's test) is left alone)
+export const NECK = { yaw: 0.9, spine: 0.5, spineMax: 0.4 };
+const _nv = [0, 1, 2].map(() => new THREE.Vector3()), _nq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+function neckLimit(f) {
+  const B = f.bones, hb = B?.head, ch = B?.spine05 || B?.spine04 || B?.spine03; if (!hb || !ch || f._nOff) return;
+  const h = f.heading ?? f.root.rotation.y, fx = Math.sin(h), fz = Math.cos(h);
+  f.root.updateMatrixWorld(true);
+  const hq = hb.getWorldQuaternion(_gq[0]), cq = ch.getWorldQuaternion(_gq[1]);
+  // (the chest's own forward axis, once: of its local axes the one nearest the body's way in the pose it has now)
+  if (!f._nAx) { let best = null, bd = 0.5; for (const a of [[0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0]]) { const v = _nv[0].set(...a).applyQuaternion(cq); const d = (v.x * fx + v.z * fz) / (Math.hypot(v.x, v.z) || 1); if (d > bd) { bd = d; best = a; } }
+    const hz = _nv[1].set(0, 0, 1).applyQuaternion(hq); if (!best || (hz.x * fx + hz.z * fz) / (Math.hypot(hz.x, hz.z) || 1) < 0.2) { f._nOff = true; return; } f._nAx = best; }
+  const hz = _nv[1].set(0, 0, 1).applyQuaternion(hq), cz = _nv[2].set(...f._nAx).applyQuaternion(cq);
+  if (Math.hypot(hz.x, hz.z) < 0.3 || Math.hypot(cz.x, cz.z) < 0.3) return;
+  const a = wrapA(Math.atan2(hz.x, hz.z) - Math.atan2(cz.x, cz.z)), over = Math.abs(a) - NECK.yaw; if (over <= 0) return;
+  const sg = Math.sign(a), fr = thisFrame(), sp = Math.min(over * NECK.spine, NECK.spineMax);
+  // (the upper back turns toward the look, over three bones; the head, carried with it, then brought back to the limit)
+  const spine = [B.spine03, B.spine04, B.spine05].filter(Boolean);
+  for (const b of spine) turnOnce(b, _nq.setFromAxisAngle(_up, sg * sp / spine.length), fr);
+  const nb = B.neck01 || B.neck;
+  if (nb) turnOnce(nb, _nq.setFromAxisAngle(_up, -sg * over * 0.45), fr);
+  turnOnce(hb, _nq.setFromAxisAngle(_up, -sg * over * (nb ? 0.55 : 1)), fr);
+}
 const _gq = [0, 1, 2, 3, 4].map(() => new THREE.Quaternion()), _gv = [0, 1, 2, 3].map(() => new THREE.Vector3()), _gm = new THREE.Matrix4();
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // the head's way for a body at heading h looking from its head (hp) to P: [yaw, pitch], held within GAZE's reach

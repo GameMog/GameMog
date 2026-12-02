@@ -654,6 +654,23 @@ export function createRunner(ctx) {
     }
   }
   const EXPLORE_STAY = new Set(['call', 'dm', 'choice', 'say', 'feed']);
+  // (a call in a set: the lens cut in to him, chest up, on the left third and the call's card in the open side (on a phone
+  // held upright, his face over the card's), where a room's wide held him small in the middle for the whole call, the
+  // quality loop's 04)
+  // (round 2, the critics' 04: on a phone he was jammed against the right edge, his glasses cut, the card on his hair, 60%
+  // of the frame wall and mirror; on a computer his phone sat on the subtitle line and his look went off the frame. The
+  // lens nearer his own line (his look comes back toward it), the look a little low (his face on the upper third, the
+  // phone in his hand above the subtitle), and on a phone the look set toward his far side so his face sits about 40% from
+  // the left with room on the side he looks)
+  // (round 3, 04 on a phone: his phone hand came in from the left edge with no arm: the look onto his middle and wider,
+  // the hand, its forearm and his face all in the tall frame)
+  // (hwfix2, 1 Dec: the phone now held up in front of him as on a video call (sets.js phoneOf): the look a little higher,
+  // his face and the phone in his hand both in the frame)
+  function heroCallLens() {
+    if (!setRun?.active) return null;
+    try { const up = innerHeight > innerWidth, L0 = setRun.point({ rel: heroName, fwd: up ? 1.5 : 1.45, right: up ? -0.05 : 0.16, up: up ? 0.04 : 0.0 }), H = setRun.point({ rel: heroName, right: up ? 0.02 : -0.3, up: up ? -0.2 : -0.16 });
+      const L1 = setRun.clampLens ? setRun.clampLens(L0, H) : L0; return { pos: L1, look: H, fov: up ? 54 : 38 }; } catch (e) { console.warn('[storyrun] call lens', e); return null; }
+  }
   // (a room's own look round: a lens that takes in the whole room, where he stands out of its middle, and the things the
   // room's marks share (the desk's laptop and folder) set apart; rooms-hw.js room1412's layout)
   const EXPLORE_VIEWS = {
@@ -789,17 +806,7 @@ export function createRunner(ctx) {
     // (on a phone held upright, his face over the card's), where the room's wide held him small in the middle for the
     // whole call, the quality loop's 04)
     let hold = wide;
-    if (stay && (n.type === 'call' || n.type === 'dm') && setRun?.active) {
-      // (round 2, the critics' 04: on a phone he was jammed against the right edge, his glasses cut, the card on his
-      // hair, 60% of the frame wall and mirror; on a computer his phone sat on the subtitle line and his look went off
-      // the frame. The lens nearer his own line (his look comes back toward it), the look a little low (his face on the
-      // upper third, the phone in his hand above the subtitle), and on a phone the look set toward his far side so his
-      // face sits about 40% from the left with room on the side he looks)
-      try { const up = innerHeight > innerWidth, L0 = setRun.point({ rel: heroName, fwd: up ? 1.5 : 1.45, right: up ? -0.05 : 0.16, up: up ? 0.04 : 0.0 }), H = setRun.point({ rel: heroName, right: up ? 0.02 : -0.3, up: up ? -0.26 : -0.22 });
-        // (round 3, 04 on a phone: his phone hand came in from the left edge with no arm: the look onto his middle and wider,
-        // the hand, its forearm and his face all in the tall frame)
-        const L1 = setRun.clampLens ? setRun.clampLens(L0, H) : L0; hold = { pos: L1, look: H, fov: up ? 54 : 38 }; } catch (e) { console.warn('[storyrun] call lens', e); }
-    }
+    if (stay && (n.type === 'call' || n.type === 'dm') && setRun?.active) hold = heroCallLens() || wide;
     if (stay) { setRun?.frame({ pos: hold.pos, look: hold.look, fov: hold.fov || 55 }); startLinger(); linger.also = EXPLORE_STAY; }
     else { await ui.fade(1, 0.25); try { await setRun.release(); } catch {} ui.cine(false); ui.fade(0, 0.4); }
   };
@@ -1866,10 +1873,15 @@ export function createRunner(ctx) {
         // (and on the street a pole or a tree's trunk in the line is a wall too: lensguard.js, the 05:15 review's lens
         // behind a pole)
         const sight2 = street ? (a, b) => { const k = sight1(a, b); return k < 0.999 ? k : Math.min(k, streetPoles().poleClear(a, b)); } : sight1;
+        // (hwfix2, the owner's 24.webp: a grey bollard filled the foreground beside a close-up's lens, its line to the face
+        // open. On the street the line to a lens is tested as a lens sees: two more lines from the face to either side of
+        // it, 0.3 m out, so a thing just beside the lens counts as in the way)
+        const sightL = street ? (a, b) => { const k = sight2(a, b); if (k < 0.999) return k; const dx = b[0] - a[0], dz = b[2] - a[2], n = Math.hypot(dx, dz); if (n < 0.5) return k;
+          const ox = (-dz / n) * 0.3, oz = (dx / n) * 0.3; return Math.min(k, sight2(a, [b[0] + ox, b[1], b[2] + oz]), sight2(a, [b[0] - ox, b[1] - 0.15, b[2] - oz])); } : sight2;
         // (in a set: its own room's walls, ceiling and furniture, sets.js sight: a lens written outside the room (the
         // witness's from 3.6 m off in a car's front seat) is pulled in or swung round inside it)
         const setSight = setRun?.active && setRun.sight ? (a, b) => setRun.sight(a, b) : null;
-        const cl = (setRun?.active && !setSight) || path || !(lensOnPerson(s, scL) || sprops.has(scL)) ? { lens: { A: A0, B: B0 }, how: 'clear' } : clearLens({ A: A0, B: B0, LA, LB }, setSight || sight2);
+        const cl = (setRun?.active && !setSight) || path || !(lensOnPerson(s, scL) || sprops.has(scL)) ? { lens: { A: A0, B: B0 }, how: 'clear' } : clearLens({ A: A0, B: B0, LA, LB }, setSight || sightL);
         let A = cl.lens.A, B = cl.lens.B;
         if (setSight && setRun.clampLens && !path) { A = setRun.clampLens(A, LA); B = B === cl.lens.A ? A : setRun.clampLens(B, LB); }
         // (its room, on the street: out of a car's body it is not meant to be in (inside: true), under a deck its subject
@@ -3366,7 +3378,13 @@ export function createRunner(ctx) {
     const roomCall = !!(setRun?.active && setRun.people?.get(heroName)) && who !== heroName;
     const bedPhone = roomCall ? setRun.active.scene?.getObjectByName('hw-bed-phone') : null;
     if (roomCall) { try { setRun.act([{ who: heroName, pose: 'phone', prop: 'phone' }]); } catch {} if (bedPhone) bedPhone.visible = false; }
-    if (ui.fold && d.video && who !== heroName) vcallOf().feed(d.video, who, () => talking, tokOf(M.tok), 'vfeed', () => true).catch((err) => console.warn('[storyrun] vcall feed', err));
+    // (hwfix2, 1 Dec, the owner: "I can't see Dana on the video call". A call taken in a room it built (`room`, its `lens`
+    // 'hero'): the lens cut in to him on his phone, as after a look round)
+    if (roomCall && d.room?.lens === 'hero' && linger) { const L = heroCallLens(); if (L) setRun.frame({ pos: L.pos, look: L.look, fov: L.fov }); }
+    // (a video call on foot (`video`): the caller on their webcam in their own place, on the phone (a world's foldable
+    // phone: its inner screen) or the top-right picture; over a room held on screen too (overSet: the call in Room 1412 is
+    // played in its set, held as a linger, where a cutscene hides the street's call picture)
+    if (d.video && who !== heroName && (ui.fold || roomCall)) vcallOf().feed(d.video, who, () => talking, tokOf(M.tok), 'vfeed', () => true, { overSet: roomCall }).catch((err) => console.warn('[storyrun] vcall feed', err));
     try {
       for (const l of lines) await say(castName(l.who), l.text, t, { secs: l.secs, phone: castName(l.who) !== heroName, ...beatIn(l) });
       if (d.choice) return await choose(d.choice, t);

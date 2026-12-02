@@ -105,7 +105,8 @@ if (ONLY.includes('favor')) {
   await shot('favor-later', { strip: await ev(`(() => { ${vis} const st = document.querySelector('#wg .wg-ostrip'); return st && vis(st) ? st.textContent : null; })()`) });
 }
 if (ONLY.includes('explore')) {
-  await go('&mission=M01&step=s3-explore');
+  // (M01's look round was cut, 1 Dec: the look round checked on M09's, the note and the phone)
+  await go('&mission=M09&step=s2-explore');
   await until(`!!document.querySelector('.hw-explore .hw-ring[data-mode="focus"]')`, 120);
   await sleep(2500);
   const s = await ev(`(() => { ${vis} const R = [...document.querySelectorAll('.hw-explore .hw-ring')].filter(vis); return { marks: R.map((b) => [b.dataset.id, b.dataset.mode, b.dataset.mode === 'more' ? b.textContent.trim() : '']), hint: (document.querySelector('.hw-explore .hint') || {}).textContent || null }; })()`);

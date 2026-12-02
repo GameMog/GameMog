@@ -64,6 +64,7 @@ export function createFootLock(THREE, root, bones, { seed = 0 } = {}) {
   }
   // a foot's turn on the ground (its forward, flattened), from its world turn
   const yawOfQ = (s, q) => { const f = _t.copy(fwd[s]).applyQuaternion(q); return Math.atan2(f.x, f.z); };
+  let lastRy = 0;
   function reset() { for (const s of SIDES) { F[s].mode = 'free'; F[s].floor = null; } seen = false; swayW = 0; }
 
   const api = {
@@ -80,7 +81,9 @@ export function createFootLock(THREE, root, bones, { seed = 0 } = {}) {
       if (!FOOTLOCK.on || !root.visible || !(dt > 0) || seated || (root.parent && !root.parent.isScene)) { reset(); return; }
       root.updateMatrixWorld(true);
       const rp = _a.setFromMatrixPosition(root.matrixWorld), gy = rp.y;
-      const jumped = seen && (Math.hypot(rp.x - last.x, rp.z - last.z) > JUMP || Math.abs(rp.y - last.y) > JUMP || dt > 0.25);
+      // (a body turned on the spot by more than a walk turns in a frame (put on a mark facing someone): a new stance too)
+      const ry = root.rotation.y, turned = seen && Math.abs(Math.atan2(Math.sin(ry - lastRy), Math.cos(ry - lastRy))) > 0.35; lastRy = ry;
+      const jumped = seen && (turned || Math.hypot(rp.x - last.x, rp.z - last.z) > JUMP || Math.abs(rp.y - last.y) > JUMP || dt > 0.25);
       const speed = seen ? Math.hypot(rp.x - last.x, rp.z - last.z) / dt : 0;
       // (carried: in a car's seat, on a boat, faster than anyone runs: the feet go with the body, nothing to plant)
       const carried = speed > CARRIED;

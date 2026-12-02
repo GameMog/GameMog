@@ -3,7 +3,7 @@
 // (hw-probe.mjs launch), with a report of what the HUD shows then (the words over the picture, the locomotion controls,
 // the skip prompt, the countdown pill, the explore rings): the UI crew's before/after shots without a whole playthrough.
 //   node tools/storyrun/hw-uishots.mjs --base http://127.0.0.1:6434 [--phone] --out <dir> --prefix q1-ui-audio-before
-//        --at 'M01:leadership:14:02-video-call,M01:s3-explore:9:03-room-1412' [--port 9474] [--world <path>]
+//        --at 'M01:leadership:14:02-video-call,M01:s3-call:9:03-room-1412' [--port 9474] [--world <path>]
 // Each --at item is mission:step:seconds after the step starts:name[:extra url params]. Prints a JSON line per shot.
 import { launch } from './hw-probe.mjs';
 import { mkdirSync } from 'node:fs';

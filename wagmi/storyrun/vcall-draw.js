@@ -158,7 +158,9 @@ export function createGrid(W) {
       if (!f) { const r = R.get('feed'); if (r) r.mesh.removeFromParent(); }
     },
     get feedOn() { return !!feedOn; },
-    drawFeed(sets) {
+    // (into: the scene this frame draws, when it is not the city's: a set held on screen (a call taken in Room 1412,
+    // sets.js), whose frame would otherwise go over the picture and leave the phone's screen showing the room through it)
+    drawFeed(sets, into = null) {
       const f = feedOn, S = sets.get(f.id); if (!S) return;
       const r = rtOf('feed', { alpha: true }), [, , w, h] = f.rect;
       r.mesh.visible = true; size(r, w, h, true); r.U.size.value.set(w, h); r.U.rad.value = f.radius ?? 10; r.U.blur.value = f.blur ? 1 : 0; r.U.dim.value = 0;
@@ -168,7 +170,8 @@ export function createGrid(W) {
       const cv = renderer.domElement, W0 = cv.clientWidth || innerWidth, H0 = cv.clientHeight || innerHeight;
       const c = feedClip(f.rect, W0, H0);
       r.cc.set(c.cx, c.cy); r.U.cc.value.copy(r.cc); r.U.cs.value.set(c.sx, c.sy);
-      if (r.mesh.parent !== app.scene) app.scene.add(r.mesh);
+      const host = into || app.scene; r.mesh.userData.keep = true;
+      if (r.mesh.parent !== host) host.add(r.mesh);
     },
     // (targets like a tile's, its picture and its blurred office, for a set's pipelines compiled ahead: sets.js prepare
     // { tile }; the format and samples are what a pipeline is built for, not the size)

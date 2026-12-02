@@ -188,7 +188,7 @@ test("a car-screen feed is where its rect is from every camera: placed in clip s
   assert.equal(feedClip([0, 0, 10, 10], 0, 0).sx, 20);
   // (the draw: the quad's vertex is its clip position; no camera matrix, no quad held a distance out in front of the lens)
   const src = fs.readFileSync(new URL('../wagmi/storyrun/vcall-draw.js', import.meta.url), 'utf8');
-  const feed = src.slice(src.indexOf('drawFeed(sets) {'), src.indexOf('texture(id) {'));
+  const feed = src.slice(src.indexOf('drawFeed(sets, into = null) {'), src.indexOf('texture(id) {'));
   assert.match(src, /if \(alpha\) mat\.vertexNode = vec4\(positionGeometry\.xy\.mul\(U\.cs\)\.add\(U\.cc\), float\(0\), float\(1\)\);/);
   assert.match(feed, /const c = feedClip\(f\.rect, W0, H0\);/);
   assert.doesNotMatch(feed, /matrixWorld|cameraSystem|\.fov|applyMatrix4|quaternion/);

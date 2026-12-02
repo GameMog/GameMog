@@ -389,7 +389,15 @@ const bySpeaker = (n: number, who: (i: number) => string | null, table: Record<s
 const S3D = 'Det. Doug';
 // the hospital room (rooms-hw.js hospitalRoom, 4.6 x 5.2): Jake in the visitor's chair, Victor in the bed; Victor's lines over
 // Jake's left shoulder (his right is the wall), Jake's over Victor's right from the bed's far side; the room's own wide
-const WARD = { Victor: OTS3('Victor', 'Jake', -1, { pback: 1.5 }), Jake: OTS3('Jake', 'Victor', 1, { side: 0.9, pback: 1.3 }) };
+// (hwfix2, the owner's 34.webp: "he should be laying flat on hospital bed". Victor sat upright through the mattress, an arm
+// through the pillow, Jake hidden behind the tray table. Now Victor lies on his back on the bed, his head on the pillow
+// at the bed's head (z -1.1), the blanket over him; the tray table moved to the bed's foot (rooms-hw.js). The lenses are
+// written in the room for a man lying down: Victor's lines from behind Jake's right shoulder, high, down onto his face
+// on the pillow; Jake's from beside the pillow, over Victor's head, onto Jake in the chair)
+const WARD = {
+  Victor: { cam: [1.5, 1.62, 1.0], look: [-0.6, 0.97, -1.05], fov: 22, on: 'Victor', at: 'Jake', port: { cam: [1.55, 1.75, 1.2], look: [-0.5, 0.95, -0.85], fov: 46, open: 1, aim: false } },
+  Jake: { cam: [-0.3, 1.42, -1.45], look: [0.95, 1.12, 0.4], fov: 36, on: 'Jake', at: 'Victor', port: { cam: [-0.35, 1.5, -1.6], look: [0.8, 1.05, 0.3], fov: 52, open: 1, aim: false } } };
+const WARD_VICTOR = { who: 'Victor', at: [-0.6, 0.55], y: 0.74, face: 0, pose: 'lie', look: 'Jake' };
 const WARD_WIDE = { cam: [1.55, 1.65, 2.2], look: [-0.7, 0.95, -1.2], fov: 56, dur: 2.8, port: { cam: [1.3, 1.55, 1.8], look: [-0.55, 1.0, -1.0], fov: 70, open: 1, aim: false } };
 const WARD_SUBS = ['Victor', 'Jake'];
 // the kitchen (jakeKitchen 5.8 x 5.2): Dana's lines over Jake's right shoulder, Jake's over Dana's left (one side of the
@@ -402,8 +410,10 @@ const ULTRA_INSERT = { cam: [1.05, 1.3, 0.1], look: [0.35, 0.77, 0.35], fov: 28,
 const LECTERN = (who: string) => ({ cam: [1.2, 1.62, -3.0], look: { rel: who, up: -0.12 }, fov: 30, on: who,
   port: { cam: [0.8, 1.62, -3.2], look: { rel: who, up: -0.25 }, fov: 40, open: 1, aim: false } });
 const CHAIR_LENS = { cam: [0.75, 1.7, -1.4], look: [0, 1.45, -5.4], fov: 30, port: { cam: [0.4, 1.65, -1.5], look: [0, 1.4, -5.4], fov: 38, open: 1, aim: false } };
-const HEARING_WIDE = { cam: [-0.2, 2.2, 9.4], look: [0, 1.5, -3.5], fov: 44, dur: 2.8, port: { cam: [-0.8, 2.1, 9.0], look: [-0.2, 1.3, -3.5], fov: 52, open: 1, aim: false } };
+const HEARING_WIDE = { cam: [-0.2, 2.6, 6.2], look: [0, 1.4, -3.5], fov: 50, dur: 2.8, port: { cam: [-0.8, 2.1, 9.0], look: [-0.2, 1.3, -3.5], fov: 52, open: 1, aim: false } };
 const SEAT_ROW = (x: number) => ({ at: [x, 0.6], face: 180, pose: 'sit', seat: 0.45 });
+const HEARING_PUBLIC = ([['Tidewater diner', -4.35, 1.6], ['Noodle regular', -2.65, 1.6], ['Party guest 2', 1.85, 1.6], ['Tidewater diner 3', 3.55, 1.6],
+  ['Noodle regular 2', -3.5, 2.6], ['Tidewater diner 2', 2.7, 2.6]] as [string, number, number][]).map(([who, x, z]) => ({ who, at: [x, z], face: 180, pose: 'sit', seat: 0.45, look: 'Price' }));
 const AT_LECTERN = { at: [0, -0.95], face: 180, pose: 'talk' };
 // the park scene by the colonnade west of the dais (the pair at the foot of the west columns, Doug across the floor by the
 // officers' wall): Park's lines over Jake's left shoulder, Jake's over Park's right; the wide and the last two-shot from
@@ -434,9 +444,9 @@ const CURB_JAKE = { cam: K(0.4, 0.5, 1.75), look: { rel: 'player', up: -0.12 }, 
 const CURB_TWO = { cam: K(8.0, -2.6, 1.6), look: K(2.0, 0.2, 1.3), fov: 42, dur: 2.6, on: 'player', at: S3D, port: { cam: K(9.5, -1.2, 1.65), look: K(2.6, 0.3, 1.3), fov: 56, open: 1, aim: false } };
 const S3_CINEMA: Record<string, any> = {
   // 04: Jake in the visitor's chair, Victor up against the bed back, his face to Jake; a lens per speaker
-  'M05/victor': { people: { Jake: { at: [0.95, 0.4], pose: 'sit', seat: 0.45, face: 'Victor', look: 'Victor' }, Victor: { face: 'Jake', look: 'Jake' } },
+  'M05/victor': { people: { Jake: { at: [0.95, 0.4], pose: 'sit', seat: 0.45, face: 'Victor', look: 'Victor' }, Victor: WARD_VICTOR },
     reshoot: bySpeaker(12, (i) => WARD_SUBS[(i + 1) % 2], WARD, WARD_WIDE) },
-  'M05/victor-1': { people: { Jake: { at: [0.95, 0.4], pose: 'sit', seat: 0.45, face: 'Victor', look: 'Victor' }, Victor: { face: 'Jake', look: 'Jake' } },
+  'M05/victor-1': { people: { Jake: { at: [0.95, 0.4], pose: 'sit', seat: 0.45, face: 'Victor', look: 'Victor' }, Victor: WARD_VICTOR },
     reshoot: [WARD.Jake, WARD.Victor, WARD.Jake] },
   // 06: the hearing. The Chair at the dais's middle seat; Rosa, Brandt and Price seated in the front row, each up at the
   // lectern for their own lines; Det. Doug seated at the front row's wall end, Mercer standing behind him among the two
@@ -447,7 +457,11 @@ const S3_CINEMA: Record<string, any> = {
       { who: 'Rosa', ...SEAT_ROW(-1.8) }, { who: 'Brandt', ...SEAT_ROW(1.0) }, { who: 'Price', ...SEAT_ROW(1.85) },
       { who: S3D, ...SEAT_ROW(4.4), look: 'Price' },
       { who: 'Mercer', at: [5.2, -0.6], face: 'Price', pose: 'idle', look: 'Price' },
-      { who: 'Officer A', at: [6.5, -1.7], face: 'Price', pose: 'idle' }, { who: 'Officer B', at: [6.9, -0.4], face: 'Price', pose: 'idle' }] },
+      { who: 'Officer A', at: [6.5, -1.7], face: 'Price', pose: 'idle' }, { who: 'Officer B', at: [6.9, -0.4], face: 'Price', pose: 'idle' },
+      // (hwfix2, the owner's 35.webp: the seated public were the room's instanced busts, faceless dress-form torsos with egg
+      // heads ("never show mannequins"): the busts are off (crowd false) and the near rows hold real people, the cast's
+      // own extras (their lite bodies), seated facing the dais; the far rows' chairs stand empty)
+      ...HEARING_PUBLIC] , crowd: false },
     acts: { 2: [{ who: 'Rosa', ...AT_LECTERN }], 3: [{ who: 'Rosa', ...SEAT_ROW(-1.8) }, { who: 'Brandt', ...AT_LECTERN }], 4: [{ who: 'Brandt', ...SEAT_ROW(1.0) }],
       5: [{ who: 'Price', ...AT_LECTERN }] },
     reshoot: [HEARING_WIDE, CHAIR_LENS, LECTERN('Rosa'), LECTERN('Brandt'), CHAIR_LENS, LECTERN('Price'),
@@ -1330,9 +1344,9 @@ for (const m of world.missions) {
 // a street cutscene, runner.js streetAct: wear, hold { R, L }; the hero's carry). Worn: wardrobe.js MAKERS (watch,
 // cord-glasses, blanket, sling, hivis); held: wardrobe.js thing (HWSR_THINGS: book, tablet, controller, avocado, ...))
 const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<number, any[]> }> = {
-  // (M05: Victor propped in the bed, his shot shoulder strapped)
-  'M05/victor': { people: { Victor: { wear: ['sling'] } } },
-  'M05/victor-1': { people: { Victor: { wear: ['sling'] } } },
+  // (M05: Victor on his back in the bed, his shot shoulder strapped, the blanket over him (hwfix2))
+  'M05/victor': { people: { Victor: { wear: ['sling', 'blanket'] } } },
+  'M05/victor-1': { people: { Victor: { wear: ['sling', 'blanket'] } } },
   // (M11: the watch fitted to Jake's left wrist from shot 2 on, Park's lines over it)
   'M11/watch': { acts: { 2: [{ who: 'Jake', wear: ['watch'] }] } },
   // (M13: Victor in the moving blanket, his reading glasses on their cord, sat on the plastic chair; at shot 3 the book
@@ -1500,8 +1514,27 @@ if (world.opening && world.clock) world.opening.time = 'D1 08:00';
   const dp = cs?.people?.find((p: any) => p.who === D); if (dp) dp.look = 'Hoang';
   const sh = op?.shots?.find((x: any) => x.set === 'coffee' && x.card?.who === D);
   if (sh) Object.assign(sh, { cam: { rel: D, right: 0.55, up: -0.02, fwd: 1.45 }, look: { rel: D, up: -0.06 }, fov: 30 }); }
-// (every top step named, so a playtest can start on it: ?step=s3-explore. A step's own id is kept)
+// (hwfix2, the owner's 37/38.webp, "Det Doug in awkward position": at the lobby bar his 'leanBar' clip, stood on a
+// stool's mark, bent him 40-60 degrees over the stool, half sitting, his face in Jake's chest. Wherever a set stands
+// someone on a bar stool's mark leaning, he sits on the stool: hips on its seat (0.75 m), his back upright)
+{ const fix = (p: any) => { if (p && p.pose === 'leanBar') { p.pose = 'sit'; p.seat = 0.75; } };
+  const walk = (o: any) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (o.who && o.pose) fix(o); for (const v of Object.values(o)) walk(v); } };
+  for (const m of world.missions) walk(m.steps); }
+
 for (const m of world.missions) m.steps.forEach((s: any, i: number) => { if (!s.id) s.id = `s${i}-${s.type}`; });
+// (hwfix2, 1 Dec, the owner's Mission 01 play: "delete the look around the hotel room" (the story cut it: the time step
+// goes straight to Dana's call) and "I can't see Dana on the video call". Her call is now a video call: Dana at home in
+// her kitchen on her webcam, on Jake's phone (vcall.js feed, the fold's inner screen), her words as written. With no
+// look round before it, the call builds Room 1412 itself (runner.js STEPS.call `room`): Jake by the bed, a breath of the
+// room, then the lens in to him holding his phone up in front of him (lens 'hero'); the room held through the call)
+{ const m1 = world.missions.find((m: any) => m.id === 'M01');
+  const dc = m1?.steps.find((s: any) => s.type === 'call' && s.who === nameOf('dana'));
+  if (dc) {
+    dc.video = { office: 'kitchen', light: 'day' };
+    dc.room = { lens: 'hero',
+      set: { room: 'room-1412', time: '16:52', day: 1, people: [{ who: 'Jake', at: [0.15, 0.35], face: 20, pose: 'idle' }] },
+      shots: [{ cam: [0.1, 1.66, 2.4], look: [1.15, 0.95, -1.35], fov: 66, dur: 1.6, port: { cam: [0.1, 1.66, 2.4], look: [0.5, 0.98, -1.35], fov: 70, aim: false } }] };
+  } }
 // (1 Dec, the owner's Act I play (owner-notes/dec1-play1/9.webp): "the last one i got stuck, couldn't get in car to go to
 // next stop". Mission 02 ends on Det. Doug's "Ten minutes at the station, then I'll run you back to your hotel" and the
 // statement at the station; Night One opens with Doug dropping Jake at Geary St at Taylor St. Between them the game left
