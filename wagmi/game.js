@@ -896,14 +896,29 @@ installDriveMode(WAGMI);
   // (the clip's spine is left out: it is a seated take, and in game its spine bent Jensen over his feet, 25 Nov)
   const PHONE = { ease: 4, bones: /^(neck|head|clavicle|shoulder01|upperarm|lowerarm|wrist|finger)/ };
   let phoneW = 0, phoneWant = 0, phoneT = 0, phoneI = null;
+  // (r56, the owner's 66.webp: on a video call the phone is held 30-40 cm in front of his face, the elbow bent and down,
+  // never at the ear nor at arm's length; a voice call keeps the clip's phone at the ear. phoneMode 'video': the right
+  // hand reached (ik) to a point 34 cm ahead of his face and 13 cm under his eyes, the clip's arms left out)
+  let phoneMode = 'ear', phoneReach = false;
+  const _ph = new THREE.Vector3(), _pf = new THREE.Vector3(), _pr = new THREE.Vector3();
   function phoneLayer(dt) {
     phoneW += (phoneWant - phoneW) * Math.min(1, dt * PHONE.ease);
+    if (phoneMode === 'video') {
+      const hb = bones.head || bones.Head;
+      if (phoneWant > 0 && hb && person.mesh) {
+        hb.getWorldPosition(_ph); _pf.set(0, 0, 1).applyQuaternion(person.mesh.quaternion); _pf.y = 0; _pf.normalize(); _pr.set(_pf.z, 0, -_pf.x);
+        hands.R.to.copy(_ph).addScaledVector(_pf, 0.34).addScaledVector(_pr, 0.03); hands.R.to.y += 0.08 - 0.13;
+        hands.R.pole.set(-0.35, -1, -0.45); hands.R.want = 1; phoneReach = true;
+      } else if (phoneReach) { hands.R.want = 0; phoneReach = false; }
+      return;
+    }
+    if (phoneReach) { hands.R.want = 0; phoneReach = false; }
     if (phoneW < 0.01) return;
     if (!phoneI) { const c = clipOf('phoneCall'); if (!c) { phoneWant = phoneW = 0; return; } phoneI = c.tracks.filter((t) => t.name.endsWith('.quaternion') && PHONE.bones.test(t.name)).map((t) => ({ b: bones[t.name.slice(0, -11)], i: t.createInterpolant(), d: c.duration })).filter((x) => x.b); }
     phoneT += dt; const q = _q2;
     for (const x of phoneI) { q.fromArray(x.i.evaluate(phoneT % x.d)); x.b.quaternion.slerp(q, phoneW); }
   }
-  Q.phone = (on) => { phoneWant = on && clipOf('phoneCall') ? 1 : 0; if (on && phoneW < 0.01) phoneT = 0; };
+  Q.phone = (on, mode = 'ear') => { if (on) phoneMode = mode === 'video' ? 'video' : 'ear'; phoneWant = on && (phoneMode === 'video' || clipOf('phoneCall')) ? 1 : 0; if (on && phoneW < 0.01) phoneT = 0; };
   let directed = false;
   person.label = 'Dan';
   person.model = {

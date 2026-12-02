@@ -49,7 +49,7 @@ import { createLensGuard, headRoom } from './lensguard.js'; import { landmarkSig
 import { closeLock } from './headlock.js';
 import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-plan.js';
 import { gaitPace } from '../retarget.js';
-import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest } from './framing.js';
+import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest, faceLens } from './framing.js';
 import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit, EVENINGS } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
 import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
 import { beatOf, gapAfter, readingTime, playTurns, DECODE, cutInto } from '../radio/turns.js'; import { reactPools, callTup, OVERLAP_IN } from './talk.js'; import { importRetry } from '../net.js';
@@ -1635,7 +1635,7 @@ export function createRunner(ctx) {
       if (a.hold && typeof a.hold === 'object') wardrobe.holdOn(fig, a.hold);
       // (hwsr characters: what they wear for the scene, as a set's act has it: `wear` the whole list (a watch, a blanket,
       // glasses on a cord, a hi-vis vest: wardrobe.js MAKERS), the ones worn before taken off)
-      if ('wear' in a) { for (const k of fig.streetWear || []) wardrobe.wear(fig, k, false); fig.streetWear = [].concat(a.wear || []).filter((k) => typeof k === 'string'); for (const k of fig.streetWear) wardrobe.wear(fig, k, true); }
+      if ('wear' in a) { for (const k of fig.streetWear || []) if (!fig.alwaysWear?.includes(k)) wardrobe.wear(fig, k, false); fig.streetWear = [].concat(a.wear || []).filter((k) => typeof k === 'string'); for (const k of fig.streetWear) wardrobe.wear(fig, k, true); }
       const faceTo = (who) => { const q = rootOf(who); if (q) { fig.heading = Math.atan2(q.x - fig.root.position.x, q.z - fig.root.position.z); fig.root.rotation.y = fig.heading; } };
       if (a.face) faceTo(a.face);
       let walking = null;
@@ -1785,6 +1785,25 @@ export function createRunner(ctx) {
     const ty = st.to ? st.to.yaw : 0, tp = st.to ? st.to.pitch : 0; st.yaw += (ty - st.yaw) * k; st.pitch += (tp - st.pitch) * k;
     if (Math.abs(st.yaw) < 1e-4 && Math.abs(st.pitch) < 1e-4) return null;
     return lensOf(p, l, fov, cs0.camera.aspect || 0.46, st.yaw, st.pitch).look();
+  }
+  const LENS_RULE = !/[?&]lensrule=0\b/.test(String(globalThis.location?.search || ''));
+  function clearStep(st, p, l, fov, talking, s) {
+    const t = now(), who0 = talking ? castName(talking) : subjectOf(s), who = who0 && isHeroRef(who0) ? heroName : who0;
+    if (!who) return null;
+    if (t - st.t > 500 || who !== st.who) {
+      st.t = t; const ppl = shotPeople(), sp = ppl.find((q) => q.name === who);
+      const aspect = (setRun?.active && setRun.cam?.aspect) || cs0.camera.aspect || 16 / 9;
+      const c = sp ? faceLens({ pos: p, look: l, fov, aspect, speaker: sp.pts, others: ppl.filter((q) => q !== sp).map((q) => q.pts), room: !!setRun?.active }) : null;
+      if (c && (!st.to || who !== st.who)) console.info('[storyrun] lens rule', M?.def?.id || '-', who, c.why);
+      // (the move kept as an offset from the written lens, so a moving shot keeps moving)
+      st.to = c ? { dp: c.pos.map((v, i) => v - p[i]), dl: c.look.map((v, i) => v - l[i]) } : (who !== st.who ? null : st.to);
+      if (st.who === undefined && st.to) st.w = 1;
+      st.who = who;
+    }
+    const k = 1 - Math.exp(-Math.min(0.1, (t - (st.last || t)) / 1000) * 6); st.last = t;
+    st.w += ((st.to ? 1 : 0) - st.w) * k;
+    if (!st.to || st.w < 1e-3) return null;
+    return { pos: p.map((v, i) => v + st.to.dp[i] * st.w), look: l.map((v, i) => v + st.to.dl[i] * st.w) };
   }
   // (the playtest's framing assert, hw-beats.mjs / hw-slice.mjs: the speaker (else the shot's subject) on the picture as
   // drawn, the lens as it is this frame)
@@ -1942,6 +1961,7 @@ export function createRunner(ctx) {
         const est = s.frame === 'wide' || s.caption || s.where ? 1.2 : 0;
         let spkWho, spk = null;
         const aimSt = { t: -1e9, yaw: 0, pitch: 0, to: null, who: undefined };
+        const clearSt = { t: -1e9, who: undefined, to: null, w: 0, last: 0 };
         const canCut = !!fr && !opening && !beat && !setRun?.active && !s.card && !s.title;
         // the shot's lines (one, or several in one shot: lines [...]), said in turn (radio/turns.js) while the lens moves.
         // A voiced line holds the shot for its voice and the beat after it, no longer: the shot's dur is the most a
@@ -1995,6 +2015,11 @@ export function createRunner(ctx) {
             // (hws2q2 cinema: a portrait lens composed for two people (port.aim false: both in the middle band, written with
             // W.hwLensTry) is held as written; the aim's turn onto the speaker alone had pushed the other out of the frame)
             if (pl && !opening && PORT_AIM && s.port?.aim !== false) { const a = portAimStep(aimSt, p, l, fov, talking || null, s); if (a) l = a; }
+            // (r56, THE LENS RULE, framing.js faceLens: in a line's shot on a wide screen the speaker's face is never
+            // covered and a listener's shoulder takes at most a fifth of the picture; where the written lens breaks it, the
+            // least move in toward the speaker and round them that keeps it, worked out as the speaker changes and every
+            // half second, eased in. ?lensrule=0 or a shot's clear: false keeps the lens as written)
+            if (!pl && !opening && LENS_RULE && s.clear !== false) { const c = clearStep(clearSt, p, l, fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
             D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
             if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
             { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
@@ -3404,7 +3429,8 @@ export function createRunner(ctx) {
     // (on a world's foldable phone (calls.style 'fold', fold.js) a video call on foot shows its caller on the phone too)
     let talking = true;
     // (on foot, the phone to the hero's ear while it lasts: game.js W.dan.phone)
-    const onFoot = !inCar() && W.dan?.phone; if (onFoot) W.dan.phone(true);
+    // (r56: a video call (the caller's face on his phone) held in front of his face, a voice call at the ear: game.js)
+    const onFoot = !inCar() && W.dan?.phone; if (onFoot) W.dan.phone(true, d.video ? 'video' : 'ear');
     // (in a set (Room 1412: the explore lingers through Dana's call), the hero's double holds his phone out on speaker,
     // and the phone that lay lit on the bed is the one in his hand)
     const roomCall = !!(setRun?.active && setRun.people?.get(heroName)) && who !== heroName;
@@ -4684,7 +4710,13 @@ export function createRunner(ctx) {
   // the lift lets it down and it stays there, parked. M.tow says where it is for the test drive (autopilot.js).
   const parked = [];
   const _tv = new THREE.Vector3(), _tq = new THREE.Quaternion(), _te = new THREE.Euler(0, 0, 0, 'YXZ');
+  // (every story car solid to him on foot, streetkit.js storySolid: the owner walked through the Waymo, 49.webp)
   async function towCar(d) {
+    const T = await towCar0(d);
+    try { if (T?.obj) { const { storySolid } = await importRetry(() => import('./streetkit.js')); storySolid(T.obj, (T.half || 0.9) + 0.05, Math.max(T.nose || 2.25, -(T.zR || 0) + 0.9, 2.0)); } } catch {}
+    return T;
+  }
+  async function towCar0(d) {
     const N = cityWorld.assets, ride = d.car && def0.rides?.[d.car];
     // (Hotel Week: a car on the cast crew's ready-made model, wagmi/storyrun/vehicles/hotel-cars.js: a world's ride with
     // model 'hotel/<id>', its carModels by the car's name, or 'hotel/<id>' named outright)

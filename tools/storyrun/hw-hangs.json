@@ -17,7 +17,7 @@
 "patrol":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,25],"walkF":[3,2,0],"walkHeavy":[3,2,25]},
 "price":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,30]},
 "priya":{"idle":[10,6,30],"shift":[10,8,10],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,15]},
-"rosa":{"idle":[10,6,25],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,30]},
+"rosa":{"idle":[6,2,25],"shift":[6,4,30],"walk":[1,0,30],"walkF":[1,0,0],"walkHeavy":[1,0,30]},
 "ruiz":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,30]},
 "sal":{"idle":[10,6,30],"shift":[10,8,15],"walk":[3,2,5],"walkF":[3,2,0],"walkHeavy":[3,2,15]},
 "teo":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,25],"walkF":[3,2,0],"walkHeavy":[3,2,30]},

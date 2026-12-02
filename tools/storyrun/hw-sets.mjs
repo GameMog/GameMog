@@ -184,6 +184,35 @@ export const FIX_SETS = {
       { n: '25', name: 'm08-terrace-mercer', m: 'M08', jump: 's3-impair', step: 'terrace', si: 3, secs: 1.4, clock: 'D4 20:30', span: 30 },
     ],
   },
+  // (hwfix4 / r56, 2 Dec: the owner's r56 list, each issue class at several of its instances, before and after: Rosa,
+  // the hair, Park's face, Jake's profile and phone, Doug at the bar, the backdrops and stage sets, a story car on foot,
+  // the foreground blockers, the clock's light, the calls, the M01 plants)
+  fix4: {
+    name: 'Hotel Week fix 4 (r56): the owner\'s classes, swept',
+    missions: ['M01', 'M03', 'M04', 'M05', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M13', 'N3', 'N4'],
+    beats: [
+      { n: '01', name: 'rosa-scheme', m: 'M10', jump: 'scheme', step: 'scheme', si: 1, secs: 1.6, clock: 'D5 19:00', span: 20 },
+      { n: '02', name: 'rosa-florist', m: 'M09', jump: 's13-npc', step: 'florist', si: 2, secs: 1.6, clock: 'D5 11:30', span: 20 },
+      { n: '03', name: 'ocampo-n4-lobby', m: 'N4', jump: 'lobby4', step: 'lobby4', si: 1, secs: 1.4, clock: 'D5 01:00', span: 20 },
+      { n: '04', name: 'price-lunch', m: 'M04', jump: 'lunch', step: 'lunch', si: 2, secs: 1.8, clock: 'D2 13:00' },
+      { n: '05', name: 'park-bakery', m: 'M07', jump: 'bakery', step: 'bakery', si: 1, secs: 1.6, clock: 'D4 10:00' },
+      { n: '06', name: 'jake-call-m11', m: 'M11', jump: 's2-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D6 08:00' },
+      { n: '07', name: 'dana-call-m01', m: 'M01', jump: 's3-call', answer: true, when: `${TYPE('call')} && WAGMI.hwInSet?.() && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D1 16:40' },
+      { n: '08', name: 'doug-bar-n3', m: 'N3', jump: null, when: SUB("/You didn.t pick up/i"), wait: 0.8 },
+      { n: '09', name: 'glass-house', m: 'M08', jump: 'party', step: 'party', si: 0, secs: 2.0, clock: 'D4 20:00' },
+      { n: '10', name: 'coffee-kerb', m: 'M03', jump: 's2-npc', step: 'coffee', si: 1, secs: 1.6, clock: 'D2 08:00' },
+      { n: '11', name: 'station-lineup', m: 'M03', jump: 's28-npc', step: 'lineup', si: 1, secs: 1.6, clock: 'D2 11:45' },
+      { n: '12', name: 'dana-call-m10-foot', m: 'M10', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 19:20', span: 30 },
+      { n: '13', name: 'ruiz-step-away', m: 'M11', jump: 's21-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
+      { n: '14', name: 'avocado-man', m: 'M13', jump: 'victor13', step: 'victor13', si: 1, secs: 1.6, clock: 'D7 19:34' },
+      { n: '15', name: 'the-stock', m: 'M12', jump: 's3-npc', step: 'stock', si: 1, secs: 1.6, clock: 'D6 22:10', span: 20 },
+      { n: '16', name: 'hearing-wide', m: 'M05', jump: 'hearing', step: 'hearing', si: 0, secs: 2.2, clock: 'D3 10:00' },
+      { n: '17', name: 'park-rotunda', m: 'M05', jump: 'park', step: 'park', si: 1, secs: 1.6, clock: 'D3 11:40' },
+      { n: '18', name: 'mercer-door', m: 'M08', jump: 'door', step: 'door', si: 2, secs: 1.6, clock: 'D4 20:44', span: 20 },
+      { n: '19', name: 'price-and-doug', m: 'M13', jump: 'partners', step: 'partners', si: 1, secs: 1.6, clock: 'D7 08:30' },
+      { n: '20', name: 'call-park-m09', m: 'M09', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 10:00', span: 120 },
+    ],
+  },
 };
 
 /** The set's beats, numbered as they are filed. */

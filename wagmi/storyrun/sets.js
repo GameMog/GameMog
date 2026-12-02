@@ -255,7 +255,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // window: the set had his right hand on the glass (a `hand` of its own) and the call's phone pose kept it. On the phone
     // the phone's hand always wins, 25 cm under his eyes and a forearm out, the elbow down; the set's own hand comes back
     // when the call is over)
-    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.43, 0.34], pole: [0.3, 0.9, -0.12], k: 1 }; P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = P.handBefore || null; P.handBefore = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
@@ -355,7 +355,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       if ('prop' in a) { if (P.prop) { P.prop.removeFromParent(); P.prop = null; } if (a.prop) P.prop = propOf(S, a.prop); }
       if ('hidden' in a) P.hidden = !!a.hidden; if ('look' in a) { P.look = a.look; P.autoLook = false; }
       if ('press' in a) P.press = a.press || null;
-      if ('wear' in a) { for (const k of P.wear || []) wear(P.fig, k, false); P.wear = [].concat(a.wear || []); for (const k of P.wear) wear(P.fig, k, true); }
+      if ('wear' in a) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.wear = [].concat(a.wear || []); for (const k of P.wear) wear(P.fig, k, true); }
       if (a.pose === 'phone' && !('look' in a)) { P.look = 'prop'; P.autoLook = true; }
       if ('hug' in a && a.hug) P.hugT0 = null;
       if (a.walk) { P.walk = { ...a.walk }; P.walk.t0 = null; }
@@ -1089,7 +1089,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     },
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
-      for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
+      for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
       for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) fig.face.look = null; m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();

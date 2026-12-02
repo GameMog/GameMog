@@ -129,10 +129,11 @@ test("a walk style: a cast entry's walk naming one (swagger) is their walk; any 
   assert.match(src('wagmi/storyrun/cast.js'), /walkStyled\(THREE, rt\.clips, c\.walk\)/);
 });
 
-test('on the phone on foot: the call puts the phone to the hero\'s ear and takes it down after (game.js phoneLayer)', () => {
-  assert.match(src('wagmi/game.js'), /Q\.phone = \(on\) =>/);
+test('on the phone on foot: the call puts the phone to the hero\'s ear (a video call: in front of his face, r56) and takes it down after (game.js phoneLayer)', () => {
+  assert.match(src('wagmi/game.js'), /Q\.phone = \(on, mode = 'ear'\) =>/);
+  assert.match(src('wagmi/game.js'), /hands\.R\.to\.copy\(_ph\)\.addScaledVector\(_pf, 0\.34\)/);
   assert.match(src('wagmi/game.js'), /phoneLayer\(dt\);\n\s*Q\.post\?\.\(d, p, air\);/);
-  assert.match(src('wagmi/storyrun/runner.js'), /const onFoot = !inCar\(\) && W\.dan\?\.phone; if \(onFoot\) W\.dan\.phone\(true\);/);
+  assert.match(src('wagmi/storyrun/runner.js'), /const onFoot = !inCar\(\) && W\.dan\?\.phone; if \(onFoot\) W\.dan\.phone\(true, d\.video \? 'video' : 'ear'\);/);
   assert.match(src('wagmi/storyrun/runner.js'), /finally \{ talking = false; if \(onFoot\) W\.dan\.phone\(false\);/);
 });
 

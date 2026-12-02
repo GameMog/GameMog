@@ -235,7 +235,7 @@ export function buildStationLot({ night = false, seed = 4101, walk = 3.0 } = {})
     K.box(0.11, 0.02, 0.09, K.std({ color: '#4A3020', roughness: 0.6 }), 0.32, 0.0, 0.2, { parent: bagG, shadow: false });
     K.box(0.21, 0.003, 0.28, M.paper, 0.05, 0.0, -0.3, { parent: bagG, shadow: false }); }
   const marks = {
-    jake: [0.0, 0, 7.0], doug: [1.6, 0, 8.3], teo: [car.x + 1.55, 0, car.z - 1.3], boyd: [car.x + 2.6, 0, car.z - 1.35],
+    jake: [0.0, 0, 7.0], doug: [1.6, 0, 8.3], teo: [car.x + 1.55, 0, car.z - 1.62], boyd: [car.x + 2.6, 0, car.z - 1.95],
     hood: [car.x + 1.45, 1.05, car.z], bag: [car.x + 1.45, 1.05, car.z - 0.15], door: [-dX, 1.2, D - 0.6], gate: [1.4, 1.2, walk], cruiser: [car.x, 0, car.z],
   };
   bagG.traverse((o) => { o.userData.keep = true; });

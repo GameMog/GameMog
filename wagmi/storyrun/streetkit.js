@@ -74,6 +74,14 @@ function kerbWorld(c) {
   G.getWorldQuaternion(_kq); _ke.setFromQuaternion(_kq, 'YXZ');
   return { x: _kv.x, y: _kv.y, z: _kv.z, yaw: _ke.y + (c.ry || 0) };
 }
+// (2 Dec, the owner (49.webp): Jake walked through the Waymo left at the kerb on Ellis St. Every story car (the runner's
+// towCar: a ride left at the kerb (W.hwTaxi), a scene's police car, the coupe, a towed car) is solid to him on foot the
+// same way: registered here with its own box, `story` so a ride's stop zone (kerbClear) never hides it. Never a person
+// staged inside one either: sets.js reads WAGMI.kerbBodies for its marks.)
+export function storySolid(G, hw, hl) {
+  if (!G || !(hw > 0.3) || !(hl > 0.5)) return;
+  kerbApi(); KERB_SOLIDS.add({ G, x: 0, z: 0, ry: 0, hw, hl, story: true, hide: () => {} });
+}
 function kerbApi() {
   const W = typeof window !== 'undefined' ? window.WAGMI : null; if (!W || W.kerbBodies) return;
   // [x, z, yaw, half width, half length] as wagmi/crash bodies() gives them; y: only those within 2.6 m of it
@@ -93,7 +101,7 @@ function kerbApi() {
   W.kerbClear = (rects) => {
     const gone = [];
     for (const c of KERB_SOLIDS) {
-      if (c.off || !c.G.parent) continue;
+      if (c.off || c.story || !c.G.parent) continue;
       const q = kerbWorld(c); if (!q) continue;
       if (!rects.some((r) => q.x > r.minX - c.hl && q.x < r.maxX + c.hl && q.z > r.minZ - c.hl && q.z < r.maxZ + c.hl)) continue;
       c.off = true; gone.push(c); c.hide(true);

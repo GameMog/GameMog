@@ -68,7 +68,8 @@ function fill(logo, tag, def, kick) {
     else { tag.textContent = ''; tag.style.display = 'none'; }
   }
   // (the line over the name: the world's tagline, a sentence a line where it has two)
-  if (kick) { const k = kickOf(def); kick.innerHTML = esc(k).replace(/([.!?])\s+(?=\S)/g, '$1<br>'); kick.style.display = k ? '' : 'none'; }
+  // (the title card is a trailer's (index.html, 2 Dec): one short line at most; a longer one (two sentences) is left off)
+  if (kick) { const k = kickOf(def); kick.innerHTML = esc(k).replace(/([.!?])\s+(?=\S)/g, '$1<br>'); kick.style.display = k ? '' : 'none'; kick.classList.toggle('long', k.length > 40); }
 }
 
 export const isOwn = (world) => {

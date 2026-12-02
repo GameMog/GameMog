@@ -138,7 +138,7 @@ const _hv = new THREE.Vector3();
 export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
   if (!who || !R.cast?.spawn) return null;
   // (the hero as the cast's double of him: the cast's spawn refuses the hero's own name)
-  let f = null; try { f = who === R.heroName ? await R.cast.double?.(who) : await R.cast.spawn(who, { x: obj.position.x, z: obj.position.z, heading }); } catch (e) { console.warn('[robotaxi] seat', who, e); }
+  let f = null; try { f = who === R.heroName ? await R.cast.double?.(who) : await R.cast.spawn(who, { x: obj.position.x, z: obj.position.z, heading, seat: true }); } catch (e) { console.warn('[robotaxi] seat', who, e); }
   if (!f?.root) return null;
   obj.add(f.root); f.root.rotation.set(0, 0, 0); f.root.position.set(0, 0, 0); f.heading = 0;
   if (!(f.play?.('sit'))) try { const nat = f.native; if (nat?.rig && (nat.clips || []).includes('sit')) nat.rig.set([[0, 'sit']]); } catch {}

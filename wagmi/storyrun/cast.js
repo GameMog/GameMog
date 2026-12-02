@@ -18,6 +18,7 @@ import * as THREE from 'three/webgpu';
 import { loadGLB, releaseGLB } from '../glb.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { createFace, dropFace } from '../face.js';
+import { clearOfCars } from './carclear.js';
 import { relaxArms } from '../combat/suitarms.js';
 import { unhang, DAN_CLIPS } from './pack.js';
 import { danOn, loadLoco, walkStyled, walkSpeedOf } from '../retarget.js';
@@ -88,6 +89,9 @@ export function createCast(W, world) {
       return n;
     },
     async spawn(name, at = null) {
+      // (never stood inside a car: a mark inside a story or kerb car's box (49.webp's class, the line-up's suspect in the
+      // cruiser's tyre) is moved out to its nearest side, 0.35 m clear; a seat (robotaxi.js seatIn) is meant to be in one)
+      if (at && !at.seat) at = clearOfCars(at);
       // (asked for again: the last to be let go now, jh-polish2 A4)
       // (hwsr: a body built for another mission's dress (byMission) let go, so this mission's is built)
       if (live.has(name) && (live.get(name).variant || '') !== (entry(name)?.variant || '') && !building.has(name)) cast.remove(name);
@@ -111,7 +115,7 @@ export function createCast(W, world) {
       if (!f) return null;
       // (hwsr characters: a world's cast entry may wear something on every appearance, `wearing: [kind]` (`wear` is the hero's own, pack.js WEARS) (wardrobe.js MAKERS:
       // Park's grey raincoat), shown before the first frame; a set's or a scene's own `wear` is kept apart from it)
-      if (Array.isArray(c.wearing)) for (const k of c.wearing) if (typeof k === 'string') try { wearOn(f, k, true); } catch {}
+      if (Array.isArray(c.wearing)) { f.alwaysWear = c.wearing.filter((k) => typeof k === 'string'); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
       f.variant = c.variant || '';
       live.set(name, f); order.push(name);
       // (past MAX the one used longest ago goes, one a call's pooled office holds (pin) only when every other is held)
@@ -128,6 +132,9 @@ export function createCast(W, world) {
       if (doubles.has(name)) { const f = doubles.get(name); f.root.visible = true; return f; }
       const c = entry(name); if (!c || !(c.glb || c.model)) return null;
       let f = null; try { f = await build(name, c); } catch (err) { console.warn('[storyrun] double', name, err); return null; }
+      // (the hero's own `wearing` on his double in every set too: Hotel Week's Jake wears his watch from Mission 01 (the
+      // owner's approved plant, 2 Dec), seen in Dana's call; a set taking its own wear off leaves it on: f.alwaysWear)
+      if (f && Array.isArray(c.wearing)) { f.alwaysWear = c.wearing.filter((k) => typeof k === 'string'); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
       if (f) doubles.set(name, f); return f;
     },
     // a body a call's pooled office stands (sets.js pool()): kept past the cast's MAX while it is pinned, so the office

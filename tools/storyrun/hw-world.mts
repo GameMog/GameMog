@@ -495,12 +495,13 @@ const S3_CINEMA: Record<string, any> = {
   // "Sit."; Doug's tumbler, then his phone with the posted photo
   'N3/bar': { people: { Jake: { face: S3D, look: S3D } },
     acts: { 0: [{ who: S3D, hold: { R: 'tumbler' } }, { who: 'Jake', hold: { L: 'ultrasound' } }],
-      2: [{ who: 'Jake', at: [-2.75, -0.3], face: S3D, look: S3D }],
+      // (r56, the owner's 37/38.webp: Doug upright on his stool, his head up to Jake from "You didn't pick up", not bowed into him)
+      2: [{ who: 'Jake', at: [-2.75, -0.3], face: S3D, look: S3D }, { who: S3D, look: 'Jake', stance: 'tall' }],
       5: [{ who: 'Jake', at: [-3.6, 0.65], pose: 'sit', seat: 0.75, face: S3D, look: S3D }, { who: S3D, look: 'Jake' }],
       7: [{ who: 'Jake', hold: { L: null } }], 10: [{ who: S3D, hold: { R: 'phone-photo' } }], 11: [{ who: S3D, hold: { R: 'tumbler' } }] },
     reshoot: [BAR_WIDE, null, BAR_STAND[S3D], BAR_STAND.Jake, BAR_STAND[S3D], BAR[S3D], BAR.Jake, BAR[S3D], BAR.Jake, BAR[S3D], BAR[S3D], BAR.Jake] },
   'N3/bar-1': { people: { Jake: { at: [-3.6, 0.65], pose: 'sit', seat: 0.75, face: S3D, look: S3D } },
-    acts: { 0: [{ who: S3D, hold: { R: 'tumbler' } }], 2: [{ who: S3D, pose: 'idle' }] },
+    acts: { 0: [{ who: S3D, hold: { R: 'tumbler' } }, { who: S3D, stance: 'tall', look: 'Jake' }], 2: [{ who: S3D, pose: 'idle' }] },
     reshoot: [BAR[S3D], BAR[S3D], BAR[S3D]] },
   // 14: the bakery's corner table, Park's photographs out on it, Jake's finger on Mercer's
   'M07/bakery': { set: { photos: true },
@@ -1418,6 +1419,9 @@ if (world.places?.['hyde-st']) world.places['hyde-st'] = { at: [-1196, 735, 9], 
 for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast[nm] = c;
 // (hwsr characters: Park in her grey raincoat on every day she is seen, M05, M07, M11, M12 (wardrobe.js raincoat over her top))
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
+// (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
+// Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
+{ const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
 // (hwsr characters, s4 K3/K4: dressed for one mission (pack.js castOf byMission): Ruiz out of uniform in M10 (his own
 // plain-clothes body, cast/bodies/ruiz-plain: windbreaker over a gym shirt), Mercer off duty at the reception in M08 (his
 // puffer dyed a dark wool jacket over a dark shirt: the same face, hair and build), and worn out in M10 (his stubble
@@ -1548,7 +1552,11 @@ for (const m of world.missions) m.steps.forEach((s: any, i: number) => { if (!s.
     dc.video = { office: 'kitchen', light: 'day' };
     dc.room = { lens: 'hero',
       set: { room: 'room-1412', time: '16:52', day: 1, people: [{ who: 'Jake', at: [0.15, 0.35], face: 20, pose: 'idle' }] },
-      shots: [{ cam: [0.1, 1.66, 2.4], look: [1.15, 0.95, -1.35], fov: 66, dur: 1.6, port: { cam: [0.1, 1.66, 2.4], look: [0.5, 0.98, -1.35], fov: 70, aim: false } }] };
+      shots: [
+        // (2 Dec, the owner's approved plant, no words: a wordless second on the console, the red drive in its back port
+        // (rooms-hw.js room1412Bought: the console at -0.79, 0.752, -0.04 turned round, the drive 0.155 m behind it))
+        ...(a.includes('--no-usb-insert') ? [] : [{ cam: [-0.36, 1.02, 0.62], look: [-0.8, 0.84, 0.1], fov: 34, dur: 1.2, port: { cam: [-0.4, 1.0, 0.58], look: [-0.8, 0.84, 0.1], fov: 46, aim: false } }]),
+        { cam: [0.1, 1.66, 2.4], look: [1.15, 0.95, -1.35], fov: 66, dur: 1.6, port: { cam: [0.1, 1.66, 2.4], look: [0.5, 0.98, -1.35], fov: 70, aim: false } }] };
   } }
 // (hwfix3, 2 Dec, the owner: "especially with the cell phone or facetime calls, i don't see any faces or talking when they
 // happen across entire game". Every call in the campaign from someone with a body (missions and the nights' rituals) is

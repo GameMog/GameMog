@@ -152,3 +152,45 @@ export function frameProblems(lens, people, speaker, { X = [0.1, 0.9], Y = [0.12
   }
   return P;
 }
+// THE LENS RULE (r56, the owner's foreground-blocker class, ~55 shots: "Jake's back fills 70%, Ruiz the speaker a sliver"):
+// in a dialogue shot the speaker's face is never blocked, and a listener's over-the-shoulder takes at most COVER of the
+// picture. blockers(lens, speaker, others) -> { worst, over } (the nearer people's cover past COVER and over the face);
+// faceLens({ pos, look, fov, aspect, speaker, others }) -> null (the shot keeps it) | { pos, look, why }: the least move
+// that keeps it, from where the lens stands: in toward the speaker along its line (never nearer than MIN_FACE m to the
+// face, never into a body) and round them (an orbit about the speaker's head, at most 32 degrees: the room's walls are
+// not known here, so never far from where it was written), the look turned with it so the composition is kept.
+export const COVER = 0.2, MIN_FACE = 1.0;
+export function blockers(lens, speaker, others) {
+  const s = bodyOf(lens, speaker); if (!s || !(s.head.z > 0)) return { worst: 1, over: 1, bad: true };
+  let worst = 0, over = 0;
+  for (const o of others) { const b = bodyOf(lens, o); if (b && b.inside) { const hz = project(lens, o.head).z; if (hz < s.head.z) { worst = 1; over = 1; } continue; } if (!b || !(b.z > 0) || b.z > s.head.z - 0.25) continue;
+    worst = Math.max(worst, b.cover); over = Math.max(over, overHead(b, s.head, s.z, lens)); }
+  return { worst, over, bad: worst > COVER || over > 0.15 };
+}
+const rotY = (P, C, a) => { const c = Math.cos(a), s = Math.sin(a), dx = P[0] - C[0], dz = P[2] - C[2]; return [C[0] + dx * c + dz * s, P[1], C[2] - dx * s + dz * c]; };
+export function faceLens({ pos, look, fov, aspect, speaker, others = [], room = false }) {
+  const L0 = lensOf(pos, look, fov, aspect), b0 = blockers(L0, speaker, others);
+  if (!b0.bad) return null;
+  const H = speaker.head, d0 = dist(pos, H);
+  let best = null;
+  // (in a set's room the walls are near and not known here: only in along the line to the face, which stays inside the
+  // room the lens and the speaker are both in; on the street, round them as well)
+  for (const t of [0, 0.12, 0.24, 0.36, 0.5, 0.62]) for (const deg of room ? [0] : [0, 8, -8, 16, -16, 24, -24, 32, -32]) {
+    if (!t && !deg) continue;
+    const a = (deg * Math.PI) / 180;
+    // (in along the line to the face, then round it)
+    const k = Math.min(t, Math.max(0, 1 - MIN_FACE / Math.max(d0, 1e-3)));
+    const p1 = [pos[0] + (H[0] - pos[0]) * k, pos[1] + (H[1] - pos[1]) * k * 0.3, pos[2] + (H[2] - pos[2]) * k];
+    const l1 = [look[0] + (H[0] - pos[0]) * k, look[1] + (H[1] - pos[1]) * k * 0.3, look[2] + (H[2] - pos[2]) * k];
+    const P = deg ? rotY(p1, H, a) : p1, Lk = deg ? rotY(l1, H, a) : l1;
+    if (others.some((o) => nearest({ pos: P }, o) < 0.45) || nearest({ pos: P }, speaker) < Math.min(MIN_FACE, d0) - 0.05) continue;
+    const lens = lensOf(P, Lk, fov, aspect), b = blockers(lens, speaker, others), sp = bodyOf(lens, speaker);
+    if (!sp || !(sp.head.z > 0)) continue;
+    const frame = outBy(sp.head.x, 0.12, 0.88) + outBy(sp.head.y, 0.1, 0.62);
+    const score = Math.max(0, b.worst - COVER) * 20 + Math.max(0, b.over - 0.15) * 12 + frame * 30 + t * 1.2 + Math.abs(deg) / 32;
+    if (!best || score < best.score) best = { pos: P, look: Lk, score, worst: b.worst, over: b.over, t, deg };
+  }
+  if (!best) return null;
+  const s0 = Math.max(0, b0.worst - COVER) * 20 + Math.max(0, b0.over - 0.15) * 12;
+  return best.score < s0 ? { pos: best.pos, look: best.look, why: `cover ${b0.worst.toFixed(2)}->${best.worst.toFixed(2)}, face ${b0.over.toFixed(2)}->${best.over.toFixed(2)}, in ${best.t}, round ${best.deg}` } : null;
+}

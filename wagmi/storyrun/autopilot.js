@@ -29,6 +29,7 @@
 //   startAutopilot(W, runner, { missionSecs, onTimeout, onUnreachable, reach, realPace }) -> { stop(), log, cheats }
 import * as THREE from 'three/webgpu';
 import { world } from '../world/index.js';
+import { noRoute } from './noroute.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -132,6 +133,7 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
   let held = null;
   const hold = (code) => { if (held === code) return; if (held) key(held, 'keyup'); held = code; if (code) key(code); };
   let cineT = 0, chaseJumpT = 0, seenT = 0, slowT = 0, tailS = null, tailJumpT = 0, tailJumped = false, lastKey = 0, tPhase = null, tPhaseT = 0;
+  const noRouteOf = noRoute();
   let frameDt = 0.016, lastF = performance.now(), footSp = 3.6, sneakWait = 0, raceKey = null, horseMv = null, parkedFor = null;
   function tick() {
     if (!on) return;
@@ -254,8 +256,21 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
         else if (sd < lastProg.d - 0.5) lastProg = { t, d: sd, x: 0, z: 0 };
         return; }
     }
-    const r = wayRound(t) || gps?.route;
-    if (!r || r.length < 2) { release(); return; }
+    let r = wayRound(t) || gps?.route;
+    // (no route for 5 s with a target to go to (a hometown's drive, the Create test drive stalled 90 s at 971 m): the
+    // straight line to the step's own target, and after 7 s more without headway, put on the mark: noroute.js)
+    if (!r || r.length < 2) {
+      const e0 = cm.getActiveEntity(), tg = gps?.dest && !gps.dest.follow ? gps.dest : M.dest;
+      const nr = noRouteOf.step({ t, key, route: r, target: tg, pos: e0.position });
+      if (nr.note) note(nr.note);
+      if (nr.place) {
+        if (inCar()) { let ok = false; for (let rr = 0; rr <= 30 && !ok; rr += 3) for (let k = 0; k < (rr ? 8 : 1) && !ok; k++) { const a = k / 8 * Math.PI * 2; if (carOk(nr.place.x + Math.cos(a) * rr, nr.place.z + Math.sin(a) * rr)) ok = putCar(nr.place.x + Math.cos(a) * rr, nr.place.z + Math.sin(a) * rr, nr.place.h); } if (!ok) refuse('no route: the mark has no road beside it', nr.place.x, nr.place.z, false); }
+        else hop(nr.place.x, nr.place.z, 'no route: on to the mark', nr.place.h);
+        release(); return;
+      }
+      if (!nr.route) { release(); return; }
+      r = nr.route;
+    } else noRouteOf.step({ t, key, route: r, target: null, pos: P.position });
     const e = cm.getActiveEntity(), x = e.position.x, z = e.position.z, L = lenOf(r);
     footSp = 3.6;
     // (&realpace: a stealth on foot is sneaked as a player sneaks it, not jogged and jumped: at a walk (1.7 m/s), and
