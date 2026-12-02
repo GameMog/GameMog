@@ -140,7 +140,7 @@ function open() {
   // served to anyone.
   add('games', 'hidden', 'hidden INTEGER NOT NULL DEFAULT 0');
   add('scores', 'hidden', 'hidden INTEGER NOT NULL DEFAULT 0');
-  // New Releases is the owner's pick (29 Nov): a world is on it only while new_release is 1, ticked on /sirsheed's
+  // New Releases is the owner's pick (29 Nov): a world is on it only while new_release is 1, ticked on the admin's
   // Worlds tab. When the column first arrives every world already there is ticked, so the list stays as it was on the
   // day this shipped; a world published after that waits off the list until the owner ticks it.
   if (!cols('games').includes('new_release')) {
@@ -313,7 +313,7 @@ export type GameRow = {
   mog_prompt: string | null;
   /** the name its creator gave it at publish (10 Oct), shown as "Created by"; null for older games and unnamed ones */
   creator: string | null;
-  /** 1: on New Releases, the owner's tick on /sirsheed (29 Nov) */
+  /** 1: on New Releases, the owner's tick on the admin Worlds tab (29 Nov) */
   new_release: number;
 };
 

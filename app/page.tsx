@@ -260,7 +260,7 @@ export default async function Home() {
   const worlds = games.filter((g) => g.format !== 'race');
   const hero = worlds.find((g) => g.slug === HERO) ?? worlds.find((g) => g.format === 'world') ?? worlds[0] ?? games[0];
   const charts: { sort: ChartSort; all: GameRow[] }[] = [
-    // (the homepage's New Releases row: only the worlds the owner ticked on /sirsheed's Worlds tab, 29 Nov; the chart
+    // (the homepage's New Releases row: only the worlds the owner ticked on the admin Worlds tab, 29 Nov; the chart
     // page /charts/up-and-coming lists every new world, 2 Dec)
     { sort: 'up-and-coming', all: sortGames(worlds.filter((g) => g.new_release), 'up-and-coming', stats) },
     { sort: 'trending', all: sortGames(worlds, 'trending', stats) },
