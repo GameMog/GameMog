@@ -4,7 +4,7 @@ import { playSrc } from '@/lib/play-page';
 import { SiteHeader, SiteFooter } from '../../header';
 import { Tile } from '../../tile';
 import { Cover } from '../../cover';
-import { getGameBySlug, getUnlistedGameBySlug, getGameBySlugForOwner, topScores, listGames, bestTimes, voteCounts } from '@/lib/db';
+import { getGameBySlug, getUnlistedGameBySlug, getGameBySlugForOwner, topScores, listOpenGames, bestTimes, voteCounts } from '@/lib/db';
 import { isAdmin } from '../../admin/session';
 import { LADDERS } from '@/lib/worldspec';
 import type { WorldSpec } from '@/lib/worldspec';
@@ -26,10 +26,11 @@ export const dynamic = 'force-dynamic';
 /** A shared game link unfurls with the game's own cover, name and pitch. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const owned = getGameBySlug(slug) ? undefined : getUnlistedGameBySlug(slug) ?? ((await isAdmin()) ? getGameBySlugForOwner(slug) : undefined);
-  // (an unlisted game, or a hidden one opened by the owner: never indexed)
+  // (a Live or Link only game unfurls and is indexed: both are on the charts and in the sitemap since 2 Dec, lib/db.ts
+  // listOpenGames. An Only me game, opened by the owner: never indexed)
+  const game = getGameBySlug(slug) ?? getUnlistedGameBySlug(slug);
+  const owned = game ? undefined : (await isAdmin()) ? getGameBySlugForOwner(slug) : undefined;
   if (owned) return { title: `${owned.title} | GameMog`, robots: { index: false, follow: false } };
-  const game = getGameBySlug(slug);
   if (!game) return { title: 'Not found | GameMog' };
   const parent = game.parent_id ? getGameById(game.parent_id) : null;
   // whole sentences from the pitch, as many as fit an unfurl, then the offer
@@ -73,7 +74,7 @@ export default async function GamePage({ params, searchParams }: { params: Promi
   const scores = topScores(game.id);
   const best = bestTimes();
   // a Classic race recommends other Classic races
-  const others = listGames(120).filter((g) => g.id !== game.id && g.format === 'race').slice(0, 16);
+  const others = listOpenGames(120).filter((g) => g.id !== game.id && g.format === 'race').slice(0, 16);
   const ladder = LADDERS[spec.difficulty];
   const difficulty = spec.difficulty[0].toUpperCase() + spec.difficulty.slice(1);
   const mogs = mogsOf(game.id);

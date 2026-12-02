@@ -7,7 +7,7 @@ import { Tile } from './tile';
 import { HeroFilm, type Film } from './hero-film';
 import { HeroReel, type ReelClip } from './hero-reel';
 import { Rail as Shelf } from './rail';
-import { listGames, bestTimes, topScores, tileStats, type GameRow, type TileStats } from '@/lib/db';
+import { listHomepageGames, bestTimes, topScores, tileStats, type GameRow, type TileStats } from '@/lib/db';
 import { CHARTS, sortGames, type ChartSort } from '@/lib/catalog';
 import { worldMode, MOGGABLE } from '@/lib/custom-game';
 import { DEFAULT_DESCRIPTION, pageMeta } from './seo';
@@ -232,7 +232,9 @@ function Billboard({ game, film, stats }: { game: GameRow; film: Film | null; st
 }
 
 export default async function Home() {
-  const games = listGames(120);
+  // (the homepage is the owner's curated list, and the only one: Live games, featured first; every other list is
+  // the raw catalog, lib/db.ts listOpenGames)
+  const games = listHomepageGames(120);
   const best = bestTimes();
 
   if (!games.length) {
@@ -251,14 +253,16 @@ export default async function Home() {
     );
   }
 
-  const stats = tileStats();
+  const stats = tileStats({ homepage: true });
   // the race format from before the GameMog Runtime lives on /classic, in
   // the nav, and not on the homepage (the owner's call): it does not play by
   // the platform's rules, so it is not ranked with worlds that do
   const worlds = games.filter((g) => g.format !== 'race');
   const hero = worlds.find((g) => g.slug === HERO) ?? worlds.find((g) => g.format === 'world') ?? worlds[0] ?? games[0];
   const charts: { sort: ChartSort; all: GameRow[] }[] = [
-    { sort: 'up-and-coming', all: sortGames(worlds, 'up-and-coming', stats) },
+    // (the homepage's New Releases row: only the worlds the owner ticked on /sirsheed's Worlds tab, 29 Nov; the chart
+    // page /charts/up-and-coming lists every new world, 2 Dec)
+    { sort: 'up-and-coming', all: sortGames(worlds.filter((g) => g.new_release), 'up-and-coming', stats) },
     { sort: 'trending', all: sortGames(worlds, 'trending', stats) },
     { sort: 'top-rated', all: sortGames(worlds.filter((g) => (stats[g.id]?.up ?? 0) + (stats[g.id]?.down ?? 0) > 0), 'top-rated', stats) },
     { sort: 'most-mogged', all: sortGames(worlds.filter((g) => (stats[g.id]?.mogs ?? 0) > 0), 'most-mogged', stats) },

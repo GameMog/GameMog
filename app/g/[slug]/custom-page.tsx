@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { SiteHeader, SiteFooter } from '../../header';
 import { Tile } from '../../tile';
-import { topScores, listGames, bestTimes, voteCounts, type GameRow } from '@/lib/db';
+import { topScores, listOpenGames, bestTimes, voteCounts, type GameRow } from '@/lib/db';
 import { worldControls, worldMode, MODE_PAGE, NO_GM_HOW, kartHow, canMog, type GameMeta } from '@/lib/custom-game';
 import { optionsOf } from '@/lib/world-options';
 import { PlayFrame } from './play-frame';
@@ -82,7 +82,7 @@ export function CustomGamePage({ game, kdiag = null, storyOpen, mogOpen = canMog
   const kartC = mode === 'kart' ? kartConstants(game.meta, game.code, kartDna) : null;
   const best = bestTimes();
   // worlds recommend worlds; Classic races live on /classic
-  const others = listGames(120).filter((g) => g.id !== game.id && g.format !== 'race').slice(0, 16);
+  const others = listOpenGames(120).filter((g) => g.id !== game.id && g.format !== 'race').slice(0, 16);
   const mogs = mogsOf(game.id);
   const filmBase = `/media/${game.slug}-wide`;
   const hasFilm = existsSync(join(process.cwd(), 'public', 'media', `${game.slug}-wide.mp4`));

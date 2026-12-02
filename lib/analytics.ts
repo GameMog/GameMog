@@ -352,7 +352,7 @@ export const setWorldHidden = (id: string, hidden: boolean) =>
 /**
  * Who can open a world (the owner, 14 Nov: "I need to have control over that"):
  *   live   listed: home, lists, search, Mogs (hidden 0)
- *   link   unlisted: in no list, but anyone with its link can play it (hidden 1, meta.unlisted 1)
+ *   link   unlisted: every list but the homepage (2 Dec), and anyone with its link can play it (hidden 1, meta.unlisted 1)
  *   owner  only the owner's session can open it; its link is "not found" for everyone else (hidden 1, no unlisted)
  */
 export type WorldVisibility = 'live' | 'link' | 'owner';

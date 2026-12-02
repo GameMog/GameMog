@@ -15,7 +15,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { db, insertDraft, publishDraft, slugify, listGames } from '../lib/db.ts';
+import { db, insertDraft, publishDraft, slugify, listOpenGames } from '../lib/db.ts';
 import { StoryStore } from '../lib/storykit-store.ts';
 import { voicePlanOf } from '../storykit/pack/runner.ts';
 import { tinyGlb } from './storykit-store-check.ts';
@@ -67,7 +67,7 @@ export async function runPublishGapChecks(ok: Ok) {
     };
     const row = (id: string) => store.db.prepare('SELECT state, game_id, world FROM drafts WHERE id = ?').get(id) as { state: string; game_id: string | null; world: string | null } | undefined;
     const gameOf = (draftId: string) => db.prepare('SELECT g.id, g.slug, g.meta FROM drafts d JOIN games g ON g.id = d.published_id WHERE d.id = ?').get(draftId) as { id: string; slug: string; meta: string } | undefined;
-    const listed = (id: string) => listGames().some((g: { id: string }) => g.id === id);
+    const listed = (id: string) => listOpenGames().some((g: { id: string }) => g.id === id);
     const served = (w: string | null | undefined) => !!w && !!store.stat(`${w}.json`);
     const publish = async (draftId: string) => {
       try {

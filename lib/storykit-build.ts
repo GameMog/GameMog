@@ -54,8 +54,19 @@ import { withDriveReach } from './drive-reach';
  */
 
 export const STORYKIT_MAX_ATTEMPTS = 3;
-/** A story pass's reply: a Create's or a Mog's (64,000 tokens), and a Mog of a showcase's, whose pack is about 150 KB. */
-export const STORYKIT_MAX_TOKENS = 64_000, STORYKIT_SHOWCASE_MAX_TOKENS = 128_000;
+/**
+ * A story pass's reply, thinking included: 128,000 tokens for every story (2 Dec: Home Court, a Fayetteville Create of 8
+ * missions, was cut off at 64,000, its thinking and its pack together), as a Mog of a showcase has had since 7 Nov.
+ */
+export const STORYKIT_MAX_TOKENS = 128_000, STORYKIT_SHOWCASE_MAX_TOKENS = 128_000;
+/**
+ * A reply cut off at the length limit is not one of the build's attempts (2 Dec): it is asked for again, once, with the
+ * cut text left out of the conversation (it is no pack, and sending it back only makes the next reply longer), the pack
+ * asked for as compact JSON and the thinking kept short (effort medium on that pass).
+ */
+export const STORYKIT_CUT_RETRIES = 1;
+/** The words a cut-off pass adds to the turn it answers. */
+export const STORYKIT_CUT_NOTE = 'Your reply to this was cut off at the length limit before the pack was complete. Write it again, whole: both json blocks, the pack as compact JSON on one line (no indentation, no spaces after commas or colons), keep your thinking short, and keep every text as short as the rules allow.';
 /** The cities a story can be set in: the ones Mog City's engine plays (New York so far; a city map added there joins). */
 export const STORYKIT_CITIES = Object.keys(MOGCITY_BUILDS) as CityId[];
 /** The server switch (lib/storykit-switch.ts): the build worker runs a story build when it is on or owner-only; who may
@@ -802,7 +813,8 @@ export async function generateStorykit(
   const draftId = randomUUID(), packId = `sk-${draftId.slice(0, 8)}`;
   let lastProblems: string[] = [];
   const passes: { attempt: number; stop: string | null; replyChars: number; sentBack: string[]; pacing?: string[]; dialogue?: string[] }[] = [];
-  for (let attempt = 1; attempt <= STORYKIT_MAX_ATTEMPTS; attempt++) {
+  let limit = STORYKIT_MAX_ATTEMPTS, cuts = 0;
+  for (let attempt = 1; attempt <= limit; attempt++) {
     if (stopped()) return;
     emit({ type: 'stage', stage: attempt === 1 ? 'thinking' : 'repairing', attempt });
     let final: Anthropic.Beta.BetaMessage;
@@ -813,7 +825,7 @@ export async function generateStorykit(
     } else try {
       const stream = live = client.beta.messages.stream({
         model: input.model, max_tokens: showcaseLine ? STORYKIT_SHOWCASE_MAX_TOKENS : STORYKIT_MAX_TOKENS, system, messages,
-        thinking: { type: 'adaptive' }, output_config: { effort: STORY_EFFORT }, cache_control: { type: 'ephemeral' },
+        thinking: { type: 'adaptive' }, output_config: { effort: cuts ? 'medium' : STORY_EFFORT }, cache_control: { type: 'ephemeral' },
         betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       }, { signal: input.signal });
       let chars = 0, last = 0, writing = false;
@@ -839,7 +851,19 @@ export async function generateStorykit(
     const { meta, pack: raw, problems } = parseStorykitReply(text);
     const account = { attempt, stop: final.stop_reason ?? null, replyChars: text.length, sentBack: [] as string[], pacing: [] as string[], dialogue: [] as string[] };
     passes.push(account);
-    if (final.stop_reason === 'max_tokens') problems.push('The reply was cut off at the length limit. Reply again with both blocks, the pack as compact JSON (no indentation), and shorter texts where you can.');
+    if (final.stop_reason === 'max_tokens') {
+      // (cut off: asked again, once, not counted as an attempt; the cut text is not sent back, STORYKIT_CUT_RETRIES)
+      if (cuts < STORYKIT_CUT_RETRIES) {
+        cuts++; limit++;
+        account.sentBack = ['(cut off at the length limit: asked again, compact)'];
+        emit({ type: 'problems', attempt, problems: ['The story ran long and was cut off; writing it again, more compactly.'] });
+        const lastTurn = messages[messages.length - 1];
+        if (lastTurn.role === 'user' && typeof lastTurn.content === 'string') lastTurn.content = `${lastTurn.content}\n\n${STORYKIT_CUT_NOTE}`;
+        else messages.push({ role: 'assistant', content: 'The reply was cut off.' }, { role: 'user', content: STORYKIT_CUT_NOTE });
+        continue;
+      }
+      problems.push(`The reply was cut off at the length limit. ${STORYKIT_CUT_NOTE.replace(/^Your reply to this was cut off at the length limit before the pack was complete\. /, '')}`);
+    }
     let gated: ReturnType<typeof gatePack> | null = null;
     if (town && raw && typeof raw === 'object' && !Array.isArray(raw)) {
       // (a hometown pass: the town's base (a Mog: its parent's, locked), its gate (rule 16 with the town's table) and the

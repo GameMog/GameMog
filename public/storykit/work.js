@@ -147,7 +147,8 @@ async function forging(src, status, world) {
         await put('art', 'avatar.jpg', new Blob([dataBytes(av)], { type: 'image/jpeg' }), 'image/jpeg');
       } catch (e) { log({ avatarFailed: c.id, error: String(e && e.message || e) }); }
     }
-    // the phone copy (phone-ready story worlds): a lighter copy of the stored body (textures at most 1,024 px, clothes and
+    // the phone copy (phone-ready story worlds): a lighter copy of the stored body (textures at most 1,024 px and, 2 Dec,
+    // halved until they fit the phone gate's 32 MB on the GPU, so a Create never fails for its textures; clothes and
     // shoes simplified, the face as it is: scripts/forge/phone.mjs), stored as the person's 'phone' file; the sealed
     // world names it glbPhone and Mog City draws it on a phone. A failure leaves the body on phones too, as before.
     if (stored.has(c.id) && !phones.has(c.id)) {
@@ -156,7 +157,7 @@ async function forging(src, status, world) {
         const body = new Uint8Array(await fetch(glbOf[c.id]).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }));
         const p = await within((await phoneOf)(body), 120_000, `the phone copy of ${c.id} took over 2 minutes`);
         const f = await put('phone', c.id, new Blob([p.glb], { type: 'model/gltf-binary' }), 'model/gltf-binary');
-        phones.add(c.id); log({ phone: c.id, bytes: f.bytes, tris: p.tris });
+        phones.add(c.id); log({ phone: c.id, bytes: f.bytes, tris: p.tris, gpuMB: p.gpuMB });
       } catch (e) { log({ phoneFailed: c.id, error: String(e && e.message || e) }); }
     }
     W.cast[i] = card(c, 'done', { ...(portrait ? { portrait } : {}), ...(ms ? { ms } : {}) });

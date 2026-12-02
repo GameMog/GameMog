@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { insertGame, slugify, listGames, getDraft, publishDraft, publishedGame, nameCreator, db } from '@/lib/db';
+import { insertGame, slugify, listOpenGames, getDraft, publishDraft, publishedGame, nameCreator, db } from '@/lib/db';
 import { cleanName, isBlocked } from '@/lib/names';
 import { validPlayer } from '@/lib/dare';
 import { playtest } from '@/lib/playtest';
@@ -29,7 +29,7 @@ function healStoryKeep(meta: string, gameId: string) {
 
 export async function GET() {
   // (a consent record is served as its names only: lib/episode.ts publicMeta)
-  return NextResponse.json({ games: listGames().map(({ spec, ...g }) => ({ ...g, meta: publicMeta(g.meta), spec: JSON.parse(spec) })) });
+  return NextResponse.json({ games: listOpenGames().map(({ spec, ...g }) => ({ ...g, meta: publicMeta(g.meta), spec: JSON.parse(spec) })) });
 }
 
 export async function POST(req: Request) {

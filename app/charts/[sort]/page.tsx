@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { SiteFooter, SiteHeader } from '../../header';
 import { GenreFilter } from '../../genre-filter';
 import { Tile } from '../../tile';
-import { bestTimes, listGames, tileStats } from '@/lib/db';
+import { bestTimes, listOpenGames, tileStats } from '@/lib/db';
 import { CHARTS, genreOf, sortGames, type ChartSort } from '@/lib/catalog';
 import { pageMeta } from '../../seo';
 
@@ -23,7 +23,8 @@ export default async function ChartPage({ params, searchParams }: {
   const { sort: raw } = await params;
   if (!(raw in CHARTS)) notFound();
   const sort = raw as ChartSort, chart = CHARTS[sort];
-  const all = listGames(500), stats = tileStats(), best = bestTimes();
+  // (every game a visitor can open, Live and Link only, newest first: only the homepage is curated, lib/db.ts)
+  const all = listOpenGames(1000), stats = tileStats(), best = bestTimes();
   const base = sortGames(all, sort, stats);
   const genres = [...new Set(base.map(genreOf))].sort();
   const query = await searchParams;

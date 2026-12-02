@@ -226,17 +226,40 @@ const OWN: Record<CityId, string> = { ny: 'New York', sf: 'San Francisco' };
 const LOCAL: Record<CityId, string[]> = { ny: ['Houston'], sf: [] };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The other cities a text names, for a story set in `city`: [{ city, word }] (empty when it names none). */
-export function foreignIn(text: string, city: CityId | string, own?: string[]): { city: string; word: string }[] {
+/**
+ * In a hometown, a word of another city's that names a street, trail or other place of the town's own (2 Dec: Home
+ * Court's "the Frisco Trail lot" is Fayetteville's Frisco Trail, the old Frisco railroad's, not San Francisco): followed
+ * by one of these, it is the town's street, not that city.
+ */
+const STREETISH = ['Trail', 'Street', 'St', 'Avenue', 'Ave', 'Road', 'Rd', 'Boulevard', 'Blvd', 'Drive', 'Dr', 'Lane', 'Ln', 'Way', 'Highway', 'Hwy', 'Parkway', 'Pkwy', 'Place', 'Pl', 'Court', 'Ct', 'Circle', 'Pike', 'Park', 'Station', 'Depot', 'Line', 'Railroad', 'Bridge', 'Creek', 'Square', 'Plaza', 'Lot', 'School', 'Elementary', 'Middle', 'High', 'Mall', 'Center', 'Centre', 'Building', 'Hall', 'Field', 'Stadium'];
+const STREETISH_RE = new RegExp(`^\\s+(?:${STREETISH.join('|')})(?=$|[^\\p{L}\\p{N}])`, 'u');
+
+/**
+ * The other cities a text names, for a story set in `city`: [{ city, word }] (empty when it names none).
+ *   own    a hometown's own names: a story set in a town that shares a name with one of these is not foreign
+ *   local  a hometown's real place names (its city table's, from the town's open map data): a word that is part of one
+ *          of them is the town's own ("Frisco Trail"), and in a hometown so is a word followed by a street or place noun
+ *          (STREETISH: "Dallas St", "Frisco Trail lot"); New York and San Francisco keep their own lists as they were
+ */
+export function foreignIn(text: string, city: CityId | string, own?: string[], local?: string[]): { city: string; word: string }[] {
   const out: { city: string; word: string }[] = [];
-  // (a hometown names itself: `own` is its own names, so a story set in a town that shares a name with one of these is not foreign)
   const mine = own ? own.map((w) => w.toLowerCase()) : [];
+  const hometown = !!own;
+  const wordIn = (w: string, name: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`, 'iu').test(name);
+  const places = (local ?? []).filter((n) => typeof n === 'string' && n.trim());
   for (const [other, words] of Object.entries(SIGNATURE)) {
     if (other === OWN[city as CityId] || mine.includes(other.toLowerCase())) continue;
     for (const w of words) {
       if ((LOCAL[city as CityId] ?? []).includes(w) || mine.includes(w.toLowerCase())) continue;
-      const re = new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`, 'iu');
-      if (re.test(text)) { out.push({ city: other, word: w }); break; }
+      if (places.some((n) => wordIn(w, n))) continue;
+      const re = new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`, 'giu');
+      let hit = false;
+      for (const m of text.matchAll(re)) {
+        const after = text.slice((m.index ?? 0) + m[0].length);
+        if (hometown && STREETISH_RE.test(after)) continue;
+        hit = true; break;
+      }
+      if (hit) { out.push({ city: other, word: w }); break; }
     }
   }
   return out;

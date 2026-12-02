@@ -470,7 +470,9 @@ The story happens in New York, and every on-screen word says so. **On-screen lab
 names, captions, cards, the HUD, the kicker) **never name another city** or another city's streets and landmarks:
 Chicago's Wrigley, Michigan Ave or the Loop in New York is refused. In dialogue a character may mention another city
 ("my sister's in Chicago"); that is allowed and noted. If the creator asks for another city, set the story in New York
-and carry the idea there (a Chicago Christmas becomes a New York Christmas).
+and carry the idea there (a Chicago Christmas becomes a New York Christmas). In a hometown, the town's own streets and
+places keep their real names even when another city shares a word with them (Fayetteville's Frisco Trail, a Dallas
+St): those are the town's, and such a label is noted, never refused.
 
 ## Never rename one kind of thing into another
 

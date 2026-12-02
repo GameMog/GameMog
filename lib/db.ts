@@ -394,9 +394,29 @@ export const getUnlistedGameBySlug = (slug: string) =>
 export const getGameBySlugForOwner = (slug: string) =>
   db.prepare(`SELECT ${ROW} FROM games WHERE slug = ?`).get(slug) as GameRow | undefined;
 
-export const listGames = (limit = 40) =>
+/*
+ * The two kinds of list (the owner, 2 Dec 2026: "only the homepage is curated, everything else should show raw data/all
+ * games"; docs/RULES.md "Lists"). A game's three states (lib/analytics.ts setWorldVisibility):
+ *   Live       hidden 0                          the homepage and every list
+ *   Link only  hidden 1, meta.unlisted 1         every list but the homepage; anyone with its link plays it
+ *   Only me    hidden 1, no unlisted             no list at all: its link is "not found" for everyone but the owner
+ */
+/** A game any visitor can open from its link: Live or Link only. Every list but the homepage shows exactly these. */
+export const OPEN_TO_VISITORS = "(hidden = 0 OR json_extract(meta, '$.unlisted') = 1)";
+
+/** The homepage's games, and only the homepage's: the owner's curated list (Live only, featured first). */
+export const listHomepageGames = (limit = 40) =>
   db
     .prepare(`SELECT ${ROW} FROM games WHERE hidden = 0 ORDER BY featured DESC, created_at DESC LIMIT ?`)
+    .all(limit) as GameRow[];
+
+/**
+ * Every other list (the charts and their search and genres, New Mogs, Open World, a game page's "more like this", the
+ * sitemap, GET /api/games): the raw catalog, newest first, every game a visitor can open (OPEN_TO_VISITORS).
+ */
+export const listOpenGames = (limit = 40) =>
+  db
+    .prepare(`SELECT ${ROW} FROM games WHERE ${OPEN_TO_VISITORS} ORDER BY created_at DESC LIMIT ?`)
     .all(limit) as GameRow[];
 
 export function gameCover(slug: string, owner = false): Uint8Array | undefined {
@@ -510,8 +530,9 @@ export const getGameById = (id: string) =>
 /** A game anyone can play: listed, or unlisted (hidden, but open to anyone with its link). */
 export const getPlayableGameById = (id: string) =>
   db.prepare(`SELECT ${ROW} FROM games WHERE id = ? AND (hidden = 0 OR json_extract(meta, '$.unlisted') = 1)`).get(id) as GameRow | undefined;
+/** A game's Mogs, as every list but the homepage shows games (OPEN_TO_VISITORS). */
 export const mogsOf = (id: string) =>
-  db.prepare(`SELECT ${ROW} FROM games WHERE parent_id = ? AND hidden = 0 ORDER BY created_at DESC`).all(id) as GameRow[];
+  db.prepare(`SELECT ${ROW} FROM games WHERE parent_id = ? AND ${OPEN_TO_VISITORS} ORDER BY created_at DESC`).all(id) as GameRow[];
 
 export function recordRun(gameId: string, player: string, best: number | null) {
   const now = Date.now();
@@ -529,7 +550,7 @@ const hasPlayed = (gameId: string, player: string) =>
 
 export type MogOff = { childId: string; parentId: string; child: number; parent: number; uncounted: number; pick: string | null; played: { child: boolean; parent: boolean } };
 export function mogOff(childId: string, voter?: string): MogOff | null {
-  const g = getGameById(childId);
+  const g = getPlayableGameById(childId);
   if (!g?.parent_id) return null;
   const picks = db.prepare('SELECT voter, winner_id FROM mog_picks WHERE child_id = ?').all(childId) as { voter: string; winner_id: string }[];
   let child = 0, parent = 0, uncounted = 0;
@@ -541,7 +562,7 @@ export function mogOff(childId: string, voter?: string): MogOff | null {
   return { childId, parentId: g.parent_id, child, parent, uncounted, pick: mine, played: { child: !!voter && hasPlayed(childId, voter), parent: !!voter && hasPlayed(g.parent_id, voter) } };
 }
 export function castPick(childId: string, voter: string, winnerId: string | null) {
-  const g = getGameById(childId);
+  const g = getPlayableGameById(childId);
   if (!g?.parent_id) return null;
   if (winnerId === null) db.prepare('DELETE FROM mog_picks WHERE child_id = ? AND voter = ?').run(childId, voter);
   else {
@@ -557,16 +578,17 @@ export function castPick(childId: string, voter: string, winnerId: string | null
 export type FamilyMember = GameRow & { elo: number; wins: number; losses: number; players: number; runs: number; rank: number };
 /** The original and every Mog descended from it, ranked. */
 export function family(gameId: string): FamilyMember[] {
-  const g = getGameById(gameId);
+  const g = getPlayableGameById(gameId);
   if (!g) return [];
   return familyByRoot(g.root_id ?? g.id);
 }
 /**
  * A family by its root's id (10 Oct): the same ranking, and it works when the root itself is hidden (an unlisted
- * original such as Meme Kart: The Original), where its listed Mogs are the family. Hidden games never appear in it.
+ * original such as Meme Kart: The Original). Its members are the games a visitor can open (OPEN_TO_VISITORS, 2 Dec):
+ * Live and Link only; an Only me game never appears in it.
  */
 export function familyByRoot(root: string): FamilyMember[] {
-  const members = db.prepare(`SELECT ${ROW} FROM games WHERE (id = ? OR root_id = ?) AND hidden = 0 ORDER BY generation, created_at`).all(root, root) as GameRow[];
+  const members = db.prepare(`SELECT ${ROW} FROM games WHERE (id = ? OR root_id = ?) AND ${OPEN_TO_VISITORS} ORDER BY generation, created_at`).all(root, root) as GameRow[];
   const elo = new Map(members.map((m) => [m.id, 1000])), wins = new Map(members.map((m) => [m.id, 0])), losses = new Map(members.map((m) => [m.id, 0]));
   const ids = members.map((m) => m.id);
   const picks = ids.length > 1 ? db.prepare(`SELECT child_id, parent_id, voter, winner_id FROM mog_picks WHERE child_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at`).all(...ids) as { child_id: string; parent_id: string; voter: string; winner_id: string }[] : [];
@@ -584,15 +606,18 @@ export function familyByRoot(root: string): FamilyMember[] {
   return out;
 }
 
-/** What a catalogue tile shows beside its plays: likes, and how many Mogs challenge it. */
+/**
+ * What a catalogue tile shows beside its plays: likes, and how many Mogs challenge it. The Mogs counted are the ones
+ * the page's own list can show: the homepage's (`homepage`: Live only), else every list's (OPEN_TO_VISITORS).
+ */
 export type TileStats = { up: number; down: number; mogs: number };
-export function tileStats(): Record<string, TileStats> {
+export function tileStats(opts: { homepage?: boolean } = {}): Record<string, TileStats> {
   const out: Record<string, TileStats> = {};
   const at = (id: string) => (out[id] ??= { up: 0, down: 0, mogs: 0 });
   for (const r of db.prepare('SELECT game_id, SUM(value = 1) AS up, SUM(value = -1) AS down FROM votes GROUP BY game_id').all() as { game_id: string; up: number; down: number }[]) {
     Object.assign(at(r.game_id), { up: r.up ?? 0, down: r.down ?? 0 });
   }
-  for (const r of db.prepare('SELECT parent_id, COUNT(*) AS n FROM games WHERE parent_id IS NOT NULL AND hidden = 0 GROUP BY parent_id').all() as { parent_id: string; n: number }[]) at(r.parent_id).mogs = r.n;
+  for (const r of db.prepare(`SELECT parent_id, COUNT(*) AS n FROM games WHERE parent_id IS NOT NULL AND ${opts.homepage ? 'hidden = 0' : OPEN_TO_VISITORS} GROUP BY parent_id`).all() as { parent_id: string; n: number }[]) at(r.parent_id).mogs = r.n;
   return out;
 }
 

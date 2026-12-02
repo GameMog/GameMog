@@ -8,7 +8,8 @@
  *
  *   1. reads the world the game page plays (/g/<slug>/play names it: /storykit/f/<sha256>.json on --site)
  *   2. downloads every body it draws (cast and hero glb), makes each one's phone copy (scripts/forge/phone.mjs
- *      phoneDiet: textures at most 1,024 px, clothes and shoes simplified, the face untouched, diet() at 1.5 MB)
+ *      phoneDiet: textures at most 1,024 px and within the phone gate's GPU budget, clothes and shoes simplified, the
+ *      face untouched, diet() at 1.5 MB)
  *   3. --dry: writes them to --out (default scripts/.scratch/phone-bodies/<slug>/) and stops; else posts them to
  *      --site's POST /api/storykit/admin/phones (owner only: the owner's session, signed here from ADMIN_PASSWORD in the
  *      environment or .env.local, never printed), which stores them and seals the world again with glbPhone.
@@ -68,7 +69,7 @@ for (const h of bodies) {
   const t = Date.now(), r = await phoneDiet(b, env);
   writeFileSync(path.join(out, `${h}.phone.glb`), r.glb);
   before += b.length; after += r.glb.length;
-  console.log(`  ${h.slice(0, 12)}… ${MB(b.length)} -> ${MB(r.glb.length)} MB, ${r.tris.before} -> ${r.tris.after} triangles, ${Date.now() - t} ms`);
+  console.log(`  ${h.slice(0, 12)}… ${MB(b.length)} -> ${MB(r.glb.length)} MB, ${r.tris.before} -> ${r.tris.after} triangles, ${r.gpuMB} MB of textures on the GPU, ${Date.now() - t} ms`);
   files.push({ of: h, base64: Buffer.from(r.glb).toString('base64') });
 }
 console.log(`bodies ${MB(before)} MB -> phone copies ${MB(after)} MB (in ${out})`);

@@ -251,9 +251,12 @@ keep their subtitles; the Brief button shows the objective. Desktop keeps everyt
 them on a phone: the cutscenes and the voice carry it.
 
 - **On every publish** the phone gate (`storykit/pack/phone.ts`) measures what a phone loads: each person's phone copy
-  (`glbPhone`, `scripts/forge/phone.mjs`: textures at most 1,024 px) or else their body, the people in each mission, and
-  each mission's voice decoded. Over a budget (`PHONE_STATIC`) is a warning; over twice one refuses the publish. Keep a
-  mission to 8 people (hero included) and about 5 1/2 minutes of voice; let the work page make every phone copy.
+  (`glbPhone`, `scripts/forge/phone.mjs`: textures at most 1,024 px, halved until they fit 32 MB on the GPU) or else
+  their body, the people in each mission, and each mission's voice decoded. Over a budget (`PHONE_STATIC`) is a warning;
+  over twice one refuses the publish only for the story's own figures (people or voice in one mission): a body over any
+  budget is a warning, the pipeline's to fit (2 Dec). Keep a mission to 8 people (hero included) and about 5 1/2 minutes
+  of voice; let the work page make every phone copy. The download before play is held to 40 MB on every world
+  (`npm run check:phone`, `PHONE_BUDGET.readyMB`).
 - **Before a showcase ships** (the release checklist):
   1. `npm run check` (the phone gate on the showcase's record: `scripts/storykit-phone-check.ts`, its warnings listed).
   2. Phone copies made and sealed: `scripts/storykit-phone-bodies.ts --slug <slug>` (owner route `admin/phones`); the

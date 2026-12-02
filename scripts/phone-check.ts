@@ -31,8 +31,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromePath } from '../lib/browser.ts';
 
-/** The phone budgets (the plan's targets, mid-range phone at 4x CPU). */
-export const PHONE_BUDGET = { heapPeakMB: 350, readyMB: 20, readyS: 20, p95FrameMs: 33, drawsPeak: 600, pixelRatioMin: 0.85 };
+/**
+ * The phone budgets (the plan's targets, mid-range phone at 4x CPU). readyMB, the download before play: 40 MB for every
+ * world (the owner's number, first set for Hotel Week on 30 Nov; every world on 2 Dec, "i thought we raised budget to
+ * 40MB"). The static budgets inside it are storykit/pack/phone.ts PHONE_STATIC.
+ */
+export const PHONE_BUDGET = { heapPeakMB: 350, readyMB: 40, readyS: 20, p95FrameMs: 33, drawsPeak: 600, pixelRatioMin: 0.85 };
 /**
  * The budgets that only advise (30 Nov): time to ready and frame times are measured in a CPU-throttled headless Chrome
  * drawing on this Mac's GPU, so they swing with whatever else the machine runs (the same build read 52 s, then 86 s).

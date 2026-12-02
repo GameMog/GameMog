@@ -612,7 +612,7 @@ function Worlds({ worlds, hidden, visibility, newRelease }: { worlds: AdminWorld
               <p className="row-s">{w.parent_title ? `Mog of ${w.parent_title}: ${w.mog_prompt ?? ''}` : !w.prompt || w.prompt.startsWith('first-party world') ? 'First-party world, published by GameMog' : w.prompt}</p>
               <p className="row-n">{w.plays.toLocaleString('en-US')} loads · {w.players} finished · {w.up} up, {w.down} down · {w.mogs} Mogs · {ago(w.created_at)}</p>
             </div>
-            <div className="row-live" title="Live: on GameMog's lists. Link only: off every list, but anyone with its link can play it. Only me: its link is 'not found' for everyone but you.">
+            <div className="row-live" title="Live: on the homepage and every list. Link only: off the homepage, still on the charts, search, Mogs and sitemap, and anyone with its link can play it. Only me: on no list, and its link is 'not found' for everyone but you.">
               <Segmented label={`Who can open ${w.title}`} pill value={(w.hidden ? (w.unlisted ? 'link' : 'owner') : 'live') as WorldVisibility} onChange={(v) => visibility(w, v)}
                 items={[{ id: 'live', label: 'Live' }, { id: 'link', label: 'Link only' }, { id: 'owner', label: 'Only me' }] as const} />
             </div>

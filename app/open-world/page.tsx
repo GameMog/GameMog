@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '../header';
 import { Tile } from '../tile';
-import { bestTimes, listGames, tileStats } from '@/lib/db';
+import { bestTimes, listOpenGames, tileStats } from '@/lib/db';
 import { isOpenWorld } from '@/lib/custom-game';
 import { sortGames } from '@/lib/catalog';
 import { pageMeta } from '../seo';
@@ -18,7 +18,7 @@ export const metadata = pageMeta({
  * race, their own rules (lib/runtime/open.js), ranked by the time survived.
  */
 export default function OpenWorldPage() {
-  const all = listGames(500), stats = tileStats(), best = bestTimes();
+  const all = listOpenGames(1000), stats = tileStats(), best = bestTimes();
   const games = sortGames(all.filter((g) => g.format === 'world' && isOpenWorld(g.code ?? undefined)), 'trending', stats);
   return (
     <>

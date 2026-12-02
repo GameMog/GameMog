@@ -502,8 +502,10 @@ export function sealStoryDraft(d: { meta: string }, open = storykitPublic()): { 
   if (!row) return { ok: false, status: 410, error: 'This story world\'s files are gone (a draft is kept for a day). Build it again.' };
   const sealed = s.seal(row);
   if (!sealed.ok) return { ok: false, status: sealed.status, error: sealed.error };
-  // the phone gate (mobile-first, docs/RULES.md; storykit/pack/phone.ts): a world over twice a phone budget is refused,
-  // one over a budget publishes with its warnings. (Its town's lite bundle is made right after publishing, so not asked.)
+  // the phone gate (mobile-first, docs/RULES.md; storykit/pack/phone.ts): a world over twice a STORY budget (people or
+  // voice in one mission) is refused; a body over any budget (its download, its phone copy's textures) publishes with a
+  // warning, as does one over a story budget (2 Dec: the pipeline fits bodies, never the creator). (Its town's lite
+  // bundle is made right after publishing, so not asked.)
   const phone = storyPhoneVerdict(sealed.hash, null);
   if (phone && !phone.ok) return { ok: false, status: 422, error: `This story world is too heavy for phones. ${phone.problems.map((p) => p.replace(/^phone: /, '')).join('; ')}.`, problems: phone.problems };
   if (phone?.warnings.length) console.log(`storykit: publish ${storeId} phone warnings: ${phone.warnings.join(' | ').slice(0, 1200)}`);

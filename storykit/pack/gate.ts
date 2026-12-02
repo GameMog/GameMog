@@ -783,10 +783,14 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
     if (isBlocked(t.text)) refuse(`${t.at}: has a word GameMog doesn't allow.`);
     if (neverMentioned(t.text)) refuse(`${t.at}: names something GameMog never mentions.`);
     for (const tok of t.text.matchAll(/\{([^{}]{0,24})\}/g)) if (!TOKENS.has(tok[1])) refuse(`${t.at}: {${tok[1]}} is not a token (${[...TOKENS].map((x) => `{${x}}`).join(' ')}).`);
-    const foreign = foreignIn(t.text, city, T ? T.self : undefined);
+    // (a hometown's real place names are its own, "Frisco Trail" in Fayetteville; and a hometown's label naming another
+    // city is a warning, never a refusal: the owner, 2 Dec, a build never fails on it. New York and San Francisco, whose
+    // place lists are the platform's own, refuse such a label as before: the Dognapped lesson)
+    const foreign = foreignIn(t.text, city, T ? T.self : undefined, T ? Object.values(T.places).map((p) => p.name) : undefined);
     if (foreign.length) {
       const say = `${t.at}: "${clip(t.text)}" names ${foreign.map((f) => `${f.city} ("${f.word}")`).join(', ')}, but the story is set in ${cityName}.`;
       if (t.speech) warnings.push(`${say} (dialogue, so allowed)`);
+      else if (T) warnings.push(`${say} (a hometown label: published; rename it if it is not ${cityName}'s own)`);
       else refuse(`${say} On-screen labels name the city the story is in.`);
     }
     if (/^cast /.test(t.at) || /\.voice$/.test(t.at)) { const lk = LIKENESS_TEXT.exec(t.text); if (lk) refuse(`${t.at}: "${clip(t.text)}" (${lk[0]}) points at a real person's likeness; people and voices are invented.`); }

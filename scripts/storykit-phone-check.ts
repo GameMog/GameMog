@@ -1,7 +1,8 @@
 /**
  * The phone gate (storykit/pack/phone.ts; docs/RULES.md 1m, mobile-first). Part of `npm run check`; alone:
  *   node --import ./scripts/ts-resolve.mjs scripts/storykit-phone-check.ts
- * Offline and deterministic: the budgets refuse (over twice) and warn (over once) as written, on small made-up worlds
+ * Offline and deterministic: the budgets refuse (a story figure over twice) and warn (over once, or a body figure over
+ * twice) as written, on small made-up worlds
  * and GLBs; the image readers read every format a body may carry; publishing is wired to refuse; and the two hometown
  * showcases, Mandi's Revenge and Jensen Heist, pass from their release records (deploy/migrations/<slug>-story.json and
  * world.json, their bodies' bytes where the repo has them; a private body is known by size only, its textures NOT
@@ -9,7 +10,7 @@
  * showcase or a budget is seen.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { phoneGate, glbTextures, imageSize, textureBytes, PHONE_STATIC, PHONE_REFUSE, type BlobInfo } from '../storykit/pack/phone.ts';
+import { phoneGate, glbTextures, imageSize, textureBytes, PHONE_STATIC, PHONE_REFUSE, STORY_FIGURES, type BlobInfo } from '../storykit/pack/phone.ts';
 
 type Ok = (name: string, cond: boolean, detail?: string) => void;
 
@@ -102,7 +103,7 @@ export function runStoryPhoneChecks(ok: Ok) {
   ok('the phone gate\'s GPU figure is RGBA with a third more for mipmaps', Math.round(textureBytes([{ w: 1024, h: 1024, mime: 'image/webp' }])) === Math.round(1024 * 1024 * 4 * 4 / 3));
   ok('a file that is not a GLB has no textures to read', glbTextures(Buffer.from('not a glb at all, not at all')) === null);
 
-  // the budgets: within, over once (a warning), over twice (a problem)
+  // the budgets: within, over once (a warning), over twice (a problem for the story's figures, a warning for a body's)
   const fine = world({ people: 4, phone: true });
   const v0 = phoneGate(fine.w, fine.blob);
   ok('a light world with phone copies passes the phone gate with no warning', v0.ok && !v0.warnings.length, JSON.stringify(v0));
@@ -119,10 +120,10 @@ export function runStoryPhoneChecks(ok: Ok) {
   ok('a mission\'s voice decoded over twice the budget: refused', !v4.ok && has(v4.problems, 'phone: most voice decoded in one mission'), JSON.stringify(v4.problems));
   const big = world({ people: 2, phone: true, phoneTex: 4096 });
   const v5 = phoneGate(big.w, big.blob);
-  ok('a phone copy with a 4096 px texture: refused (its side and its GPU bytes over twice)', !v5.ok && has(v5.problems, 'phone: largest texture side in a phone copy 4096 px') && has(v5.problems, 'phone: largest phone copy\'s textures on the GPU'), JSON.stringify(v5.problems));
+  ok('a phone copy with a 4096 px texture: published, warned (its side and its GPU bytes over twice; the pipeline fits bodies, 2 Dec)', v5.ok && has(v5.warnings, 'phone: largest texture side in a phone copy 4096 px') && has(v5.warnings, 'phone: largest phone copy\'s textures on the GPU'), JSON.stringify(v5));
   const heavy = world({ people: 2, bodyBytes: 9 * MiB });
   const v6 = phoneGate(heavy.w, heavy.blob);
-  ok('a 9 MB body with no phone copy: refused (over twice the 4 MB budget)', !v6.ok && has(v6.problems, 'phone: largest body 9 MB'), JSON.stringify(v6.problems));
+  ok('a 9 MB body with no phone copy: published, warned (over twice the 4 MB budget)', v6.ok && has(v6.warnings, 'phone: largest body 9 MB'), JSON.stringify(v6));
   const bare = world({ people: 3 });
   const v7 = phoneGate(bare.w, bare.blob);
   ok('bodies with no phone copy: published, warned, their desktop textures reported from their images\' sizes (not held to the phone copy\'s budget)',
@@ -142,6 +143,8 @@ export function runStoryPhoneChecks(ok: Ok) {
   ok('docs/RULES.md carries the mobile-first rule (1m) and storykit/README.md its release checklist',
     readFileSync('docs/RULES.md', 'utf8').includes('## 1m. Mobile-first') && readFileSync('storykit/README.md', 'utf8').includes('## Phones (mobile-first'));
 
+  ok('the phone gate refuses only the story\'s own figures (people and voice in one mission)', [...STORY_FIGURES].sort().join() === 'most people in one mission,most voice decoded in one mission');
+
   // the showcases pass, with exactly their known warnings
   for (const [slug, expected] of Object.entries(EXPECTED)) {
     const v = showcaseVerdict(slug);
@@ -152,8 +155,34 @@ export function runStoryPhoneChecks(ok: Ok) {
   }
 }
 
+/**
+ * The forge's phone copy fits the gate's texture budget by itself (scripts/forge/phone.mjs fitTextures; 2 Dec, Home
+ * Court's Lyle: some twelve 1,024 px maps, 67.6 MB on the GPU, refused): the sizes it picks, on Lyle's maps and on a few
+ * others, are within PHONE_STATIC.textureMBPerBody by the gate's own sum, the face's maps halved last, never under 256 px.
+ */
+export async function runPhoneFitChecks(ok: Ok) {
+  const forge = await import(new URL('./forge/phone.mjs', import.meta.url).href) as { PHONE: { gpuMB: number; tex: number; minTex: number }; fitTextures: (l: { w: number; h: number; face?: boolean }[], o: { tex: number; minTex: number; cap: number }) => { w: number; h: number }[] };
+  const { PHONE, fitTextures } = forge, cap = PHONE.gpuMB * 1048576;
+  ok('the forge\'s phone copy aims at the phone gate\'s texture budget (PHONE.gpuMB = PHONE_STATIC.textureMBPerBody)', PHONE.gpuMB === PHONE_STATIC.textureMBPerBody, `${PHONE.gpuMB} / ${PHONE_STATIC.textureMBPerBody}`);
+  const gpu = (l: { w: number; h: number }[]) => textureBytes(l.map((x) => ({ ...x, mime: 'image/png' })));
+  const lyle = Array.from({ length: 13 }, (_, i) => ({ w: 2048, h: 2048, face: i < 3 }));
+  const fit = fitTextures(lyle, { tex: PHONE.tex, minTex: PHONE.minTex, cap });
+  const asIs = gpu(lyle.map(() => ({ w: 1024, h: 1024 })));
+  ok('thirteen 2,048 px maps (as Home Court\'s Lyle): 1,024 px alone is over the budget, the fitted copy is within it',
+    asIs / 1048576 > PHONE_STATIC.textureMBPerBody * 2 && gpu(fit) <= cap && fit.every((x) => Math.max(x.w, x.h) >= PHONE.minTex && Math.max(x.w, x.h) <= PHONE.tex),
+    `${(asIs / 1048576).toFixed(1)} MB at 1,024 px -> ${(gpu(fit) / 1048576).toFixed(1)} MB: ${fit.map((x) => x.w).join(',')}`);
+  ok('the face\'s maps are halved last', Math.min(...fit.slice(0, 3).map((x) => x.w)) >= Math.max(...fit.slice(3).map((x) => x.w)));
+  const light = [{ w: 1024, h: 1024 }, { w: 512, h: 512 }];
+  ok('a copy already within the budget keeps its sizes', JSON.stringify(fitTextures(light, { tex: PHONE.tex, minTex: PHONE.minTex, cap })) === JSON.stringify(light));
+  const wide = [{ w: 4096, h: 1024 }];
+  ok('a map keeps its shape (4,096 x 1,024 -> 1,024 x 256)', JSON.stringify(fitTextures(wide, { tex: PHONE.tex, minTex: PHONE.minTex, cap })) === JSON.stringify([{ w: 1024, h: 256 }]));
+  const many = Array.from({ length: 200 }, () => ({ w: 1024, h: 1024 }));
+  ok('with too many maps to fit, each stops at 256 px (no loop without end)', fitTextures(many, { tex: PHONE.tex, minTex: PHONE.minTex, cap }).every((x) => x.w === 256));
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   let failed = 0;
+  await runPhoneFitChecks((name, cond, detail = '') => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${name}${!cond && detail ? `\n         ${detail}` : ''}`); if (!cond) failed++; });
   runStoryPhoneChecks((name, cond, detail = '') => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${name}${!cond && detail ? `\n         ${detail}` : ''}`); if (!cond) failed++; });
   for (const slug of Object.keys(EXPECTED)) { const v = showcaseVerdict(slug); console.log(`\n${slug}:\n  ${v.warnings.join('\n  ')}`); }
   process.exit(failed ? 1 : 0);

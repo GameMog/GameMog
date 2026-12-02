@@ -102,6 +102,15 @@ export function runHometownChecks(ok: Ok) {
   ok('a New York pack never pins a town', gatePack({ ...clone(ny), base: { ...ny.base, hometown: cityLock(OK) } }).problems.some((p) => /only a hometown world/.test(p)));
   ok('a hometown pack pinning another town than its package is refused', gateHometown({ ...clone(okPack), base: { ...okPack.base, hometown: { ...okPack.base.hometown, place: 'us-ok-boley' } } }, OK).problems.some((p) => /base\.hometown\.place/.test(p)));
   ok('New York\'s own foreign-city rule is as before', foreignIn('Meet me in Chicago', 'ny').length === 1 && foreignIn('Back to Manhattan', 'ny').length === 0);
+  // (2 Dec, Home Court in Fayetteville: "the Frisco Trail lot" is the town's own trail, never San Francisco)
+  const fay = ['Fayetteville'];
+  ok('a hometown\'s own street or place named like another city is not foreign ("the Frisco Trail lot", "Dallas St")',
+    !foreignIn('the Frisco Trail lot', 'hometown', fay).length && !foreignIn('Dallas St at Boston Ave', 'hometown', fay).length && !foreignIn('Frisco', 'hometown', fay, ['Frisco Trail']).length);
+  ok('a hometown story that names another city outright still names it ("back to Frisco", "a run to Chicago")', foreignIn('back to Frisco tonight', 'hometown', fay)[0]?.city === 'San Francisco' && foreignIn('a run to Chicago', 'hometown', fay)[0]?.city === 'Chicago');
+  ok('New York keeps Chicago\'s streets foreign ("Wacker Drive")', foreignIn('Wacker Drive', 'ny')[0]?.city === 'Chicago');
+  const labelled = clone(okPack); (labelled.acts[0].missions[0] as { title: string }).title = 'Back to Chicago';
+  const lv = gateHometown(labelled, OK);
+  ok('a hometown label naming another city is a warning, never a refusal (a build never fails on it)', !lv.problems.some((p) => /names Chicago/.test(p)) && lv.warnings.some((w) => /names Chicago .*a hometown label/.test(w)), show(lv.problems));
 
   // ── ranches (Mog City wagmi/storyrun/ranch.js): a hometown's, at one of the pack's places, its marks by alias ──
   const ranched = (f: (p: PackV2) => void = () => {}) => { const p = clone(okPack); p.places = { ...p.places, 'hollis-ranch': { '@': 'feed-store', name: 'the Hollis Ranch' }, 'hollis-barn': { '@': 'feed-store', ranch: 'barn', name: 'the barn' } }; p.ranches = [{ place: 'hollis-ranch', sign: 'Hollis Ranch', brand: 'H', cattle: 8, horses: 2 }]; f(p); return p; };

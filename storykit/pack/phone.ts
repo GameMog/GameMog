@@ -9,8 +9,15 @@
  *             with each person's `glb` and, when made, `glbPhone`, and the voice plan with each clip's `secs`)
  *   blob      what the store knows of a file by its URL (/storykit/f/<sha256>.<ext>): its size, and its bytes when they
  *             can be read (a showcase's private bodies are known by size only: their textures are NOT ASSESSED)
- *   problems  refusals: a figure over TWICE its budget. Publishing refuses the world (lib/storykit-publish.ts).
+ *   problems  refusals: a STORY figure (people or voice in one mission) over TWICE its budget. Publishing refuses the
+ *             world (lib/storykit-publish.ts): only the story's writer can change those.
  *   warnings  a figure over its budget, a body with no phone copy, a whole town with no lite bundle: published, worth a look.
+ *             The BODY figures (a body's or all bodies' download, a phone copy's textures and their side) are warnings
+ *             at any size, never refusals (the owner, 2 Dec, after Home Court was refused for Lyle's 67.6 MB of phone
+ *             textures: a Create never fails for something the pipeline can fix). The pipeline fits them itself: the
+ *             work page's phone copy (scripts/forge/phone.mjs, textures halved until they fit PHONE.gpuMB, which is
+ *             textureMBPerBody here), and for a world already published the owner's backfill
+ *             (scripts/storykit-phone-bodies.ts).
  *
  * What a phone loads is measured: a person's phone copy (glbPhone) where there is one, else their desktop body (Mog City
  * wagmi/storyrun/pack.js phoneBodies). The figures (PHONE_STATIC):
@@ -31,7 +38,13 @@
  * phone over adb. This gate is the part that can run on every publish.
  */
 
-/** The static phone budgets. Over one: a warning. Over twice one: a problem (refused). */
+/**
+ * The static phone budgets. Over one: a warning. Over twice one: a problem (refused), for the story figures only
+ * (STORY_FIGURES); a body figure over twice is a warning. They sit inside the phone's download before play, 40 MB
+ * (the owner's number, scripts/phone-check.ts PHONE_BUDGET.readyMB): all bodies 24 MB of it, the town, code and the
+ * first mission's voices the rest. textureMBPerBody is GPU memory, not download (a 1,024 px map is about 0.3 MB as
+ * WebP and 5.3 MB on the GPU), and is the forge's own target (scripts/forge/phone.mjs PHONE.gpuMB).
+ */
 export const PHONE_STATIC = {
   bodyMB: 4,
   bodiesMB: 24,
@@ -42,6 +55,8 @@ export const PHONE_STATIC = {
 } as const;
 /** The refusal line: twice the budget. */
 export const PHONE_REFUSE = 2;
+/** The figures that can refuse a world: the story's own. Every other figure is the pipeline's to fit (a warning). */
+export const STORY_FIGURES = new Set(['most people in one mission', 'most voice decoded in one mission']);
 
 export type BlobInfo = { bytes: number; data?: Uint8Array | null } | null;
 export type PhoneMeasured = {
@@ -129,7 +144,7 @@ export function phoneGate(world: any, blob: (url: string) => BlobInfo, opts: { l
     textureMBPerBody: null, textureSide: null, desktopTextureMB: null, notAssessed: [], liteTown: opts.liteTown ?? null,
   };
   const hold = (what: string, value: number, budget: number, unit: string, where: string) => {
-    if (value > budget * PHONE_REFUSE) problems.push(`phone: ${what} ${value}${unit} (${where}), over twice the phone budget of ${budget}${unit}`);
+    if (value > budget * PHONE_REFUSE) (STORY_FIGURES.has(what) ? problems : warnings).push(`phone: ${what} ${value}${unit} (${where}), over twice the phone budget of ${budget}${unit}${STORY_FIGURES.has(what) ? '' : '; published (the phone copies fit it: scripts/storykit-phone-bodies.ts)'}`);
     else if (value > budget) warnings.push(`phone: ${what} ${value}${unit} (${where}), over the phone budget of ${budget}${unit}`);
   };
 

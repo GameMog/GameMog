@@ -20,7 +20,7 @@ import { runDesignChecks } from './design-check.ts';
 import { runDifficultyChecks } from './difficulty-check.ts';
 import { runEpisodeChecks } from './episode-check.ts';
 import { runStoryPackChecks } from './storykit-pack-check.ts';
-import { runStoryPhoneChecks } from './storykit-phone-check.ts';
+import { runStoryPhoneChecks, runPhoneFitChecks } from './storykit-phone-check.ts';
 import { runCastRegistryChecks } from './storykit-cast-check.ts';
 import { runAnchorChecks } from './storykit-anchors-check.ts';
 import { runStoryStoreChecks } from './storykit-store-check.ts';
@@ -55,6 +55,7 @@ import { runSpendDoorChecks } from './spend-door-check.ts';
 import { runPublishGapChecks } from './storykit-publish-gap-check.ts';
 import { runClientKeyChecks } from './client-key-check.ts';
 import { runSameOriginChecks } from './same-origin-check.ts';
+import { runListsChecks } from './lists-check.ts';
 
 let failures = 0;
 const ok = (name: string, cond: boolean, detail = '') => {
@@ -605,6 +606,7 @@ runEpisodeChecks(ok);
 // Story Kit (4 Nov): story pack v2 and its static gate (storykit/pack)
 runStoryPackChecks(ok);
 runStoryPhoneChecks(ok);
+await runPhoneFitChecks(ok);
 runCastRegistryChecks(ok);
 runAnchorChecks(ok);
 // Story Kit (4 Nov): the world store on GameMog's disk, and the GPL phonemizer's licence and source offer
@@ -663,6 +665,9 @@ await runPublishGapChecks(ok);
 await runClientKeyChecks(ok);
 // Owner writes (16 Nov): never from another origin, and the site's own headers
 await runSameOriginChecks(ok);
+// Lists (2 Dec): only the homepage is curated; every other list is every game a visitor can open
+console.log('\nLists (scripts/lists-check.ts)');
+runListsChecks(ok);
 // Public analytics (the owner, 23 Nov): plays and likes are off the homepage, its cards and the game pages; they live on
 // the admin dashboard's Games tab, from the same functions the public pages read
 {
