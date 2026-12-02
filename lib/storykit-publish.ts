@@ -168,16 +168,17 @@ export function storyPhonePlay(meta: string | null | undefined, game: string, si
 }
 /**
  * Make the lite bundle of the whole town a published hometown story plays (publish, app/api/games/route.ts: after the
- * answer, once per town and build; lib/hometown-tiles/lite.ts ensureLite, a few seconds of CPU the first time). Never
+ * answer, once per town and build; lib/hometown-tiles/lite.ts ensureLite, a few seconds of CPU the first time, made
+ * without holding the event loop). Never
  * throws; 'made' | 'had' | null (not a hometown story on a whole town of the production builder).
  */
-export function ensureStoryLite(meta: string | null | undefined): 'made' | 'had' | null {
+export async function ensureStoryLite(meta: string | null | undefined): Promise<'made' | 'had' | null> {
   try {
     if (storyCityOf(meta) !== 'hometown') return null;
     const p = storyPlay(meta, 'lite'); if (!p) return null;
     const u = new URL(p.src), place = u.searchParams.get('town'), build = u.searchParams.get('tc'), tiles = u.searchParams.get('ts');
     if (u.searchParams.get('tv') !== 'full' || !place || !build || !tiles) return null;
-    return ensureLite(builderDeps().store, build, place, tiles);
+    return await ensureLite(builderDeps().store, build, place, tiles);
   } catch (e) { console.error('storykit: the lite town', String((e as Error)?.message ?? e).slice(0, 200)); return null; }
 }
 /** The variant alone (townPlay), as before. */
@@ -566,7 +567,7 @@ export function patchStoryWorld(slug: unknown, input: { world: unknown; files?: 
  * A published story world's phone copies (StoryStore.phones: the backfill for worlds sealed before the work page made
  * them): the game, and every GameMog draft that played the world it replaces, play the new sealed world.
  */
-export function phoneStoryWorld(slug: unknown, files: { of: string; bytes: Uint8Array }[]) {
+export async function phoneStoryWorld(slug: unknown, files: { of: string; bytes: Uint8Array }[]) {
   if (typeof slug !== 'string' || !/^[a-z0-9-]{1,80}$/.test(slug)) return { ok: false as const, status: 400, error: 'slug: a game\'s slug.' };
   const game = db.prepare('SELECT id, meta FROM games WHERE slug = ?').get(slug) as { id: string; meta: string | null } | undefined;
   const storeId = game ? storeDraftOf(game.meta) : null, was = game ? sealedWorldOf(game.meta) : null;
@@ -582,7 +583,7 @@ export function phoneStoryWorld(slug: unknown, files: { of: string; bytes: Uint8
     db.exec('COMMIT');
     // (and its town's lite bundle for phones, the other half of making a published story phone-ready)
     const now = JSON.stringify({ ...m, storykit: { ...m.storykit, world: r.hash } });
-    const lite = ensureStoryLite(now);
+    const lite = await ensureStoryLite(now);
     // (the phone verdict of the world with its phone copies, reported to the owner: storykit/pack/phone.ts)
     const phone = storyPhoneVerdict(r.hash, now);
     return { ...r, game: game.id, drafts: drafts.length, lite, phone: phone && { problems: phone.problems, warnings: phone.warnings } };

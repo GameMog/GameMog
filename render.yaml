@@ -14,7 +14,7 @@ services:
     # next.config.ts builds with one worker, so the build's fresh database is safe
     buildCommand: npm ci && npm run build
     # the first boot on an empty disk copies in deploy/seed.db.gz
-    startCommand: node deploy/boot.mjs && node_modules/.bin/next start -p $PORT
+    startCommand: node deploy/boot.mjs && node_modules/.bin/next start -p $PORT --keepAliveTimeout 120000
     healthCheckPath: /robots.txt
     autoDeployTrigger: commit
     # www.gamemog.com is added and redirected here automatically. DNS is at

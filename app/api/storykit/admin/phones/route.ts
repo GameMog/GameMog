@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     if (!f || typeof f.of !== 'string' || typeof f.base64 !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(f.base64)) return json({ error: 'files: each { of, base64 }.' }, 400);
     files.push({ of: f.of, bytes: new Uint8Array(Buffer.from(f.base64, 'base64')) });
   }
-  const r = phoneStoryWorld(body?.slug, files);
+  const r = await phoneStoryWorld(body?.slug, files);
   if (!r.ok) return json({ error: r.error, ...('problems' in r && r.problems ? { problems: r.problems } : {}) }, r.status);
   return json(r);
 }

@@ -14,10 +14,13 @@
  *   bundle.json             written last, as every bundle's (a lite bundle with a bundle.json is whole)
  * The data files decompress to lite.py's bytes and geodata.json parses to its JSON (scripts/hometown-lite-check.ts holds
  * the two to it); gzip and JSON number spelling may differ.
- *   ensureLite(store, build, place, tilesId)   -> 'made' | 'had' | null (no whole-town bundle stored to make it from)
+ *   ensureLite(store, build, place, tilesId)   -> Promise<'made' | 'had' | null> (null: no whole-town bundle stored to make
+ *   it from). Async (2 Dec): the gzip runs on libuv's pool and the mask loop yields, so the server keeps answering (a
+ *   synchronous build held the event loop past Render's 5 s health check, and the instance was restarted).
  */
 import { createHash } from 'node:crypto';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync, gunzip, gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import type { TileStore } from './store.ts';
 import { bundleKey } from './keys.ts';
 import { farPack, PACK_FILE } from './farpack.ts';
@@ -68,13 +71,44 @@ export function liteMask(header: Record<string, any>, payload: Uint8Array) {
   return { header: { ...header, cell: header.cell * 2, w: W, h: H }, payload: out };
 }
 
+const gunzipA = promisify(gunzip), gzipA = promisify(gzip);
+const tick = () => new Promise<void>((r) => setImmediate(r));
+type Sfb = { header: Record<string, any>; payload: Uint8Array };
+type Lite = { files: Map<string, Uint8Array>; stats: { terrain: number[]; mask: number[] } };
+
+/** liteMask a band of rows at a time, yielding between bands (the server's copy, liteFilesAsync); the same bytes. */
+async function liteMaskYielding(header: Record<string, any>, payload: Uint8Array): Promise<Sfb> {
+  const w = header.w as number, h = header.h as number, BAND = 256;
+  if (w % 2 || h % 2) throw new Error(`mask ${w} x ${h} cells: odd`);
+  const out = new Uint8Array((w / 2) * (h / 2));
+  for (let j0 = 0; j0 < h; j0 += BAND) {
+    const rows = Math.min(BAND, h - j0);
+    out.set(liteMask({ ...header, h: rows }, payload.subarray(j0 * w, (j0 + rows) * w)).payload, (j0 / 2) * (w / 2));
+    await tick();
+  }
+  return { header: { ...header, cell: header.cell * 2, w: w / 2, h: h / 2 }, payload: out };
+}
+
 /** The lite bundle's files from the full bundle's (file -> bytes); bundle.json and citypackage.json are the caller's. */
-export function liteFiles(full: Map<string, Uint8Array>): { files: Map<string, Uint8Array>; stats: { terrain: number[]; mask: number[] } } {
-  const files = new Map(full);
+export function liteFiles(full: Map<string, Uint8Array>): Lite {
   const t = readSfb1(gunzipSync(full.get('data/terrain.bin.gz')!)), m = readSfb1(gunzipSync(full.get('data/groundmask.bin.gz')!));
   const t2 = liteTerrain(t.header, t.payload), m2 = liteMask(m.header, m.payload);
-  files.set('data/terrain.bin.gz', gzipSync(writeSfb1(t2.header, t2.payload), { level: 9 }));
-  files.set('data/groundmask.bin.gz', gzipSync(writeSfb1(m2.header, m2.payload), { level: 9 }));
+  return liteRest(full, t, t2, m, m2, gzipSync(writeSfb1(t2.header, t2.payload), { level: 9 }), gzipSync(writeSfb1(m2.header, m2.payload), { level: 9 }));
+}
+/** liteFiles without holding the event loop (gzip on libuv's pool, the mask in yielding bands): the server's. */
+export async function liteFilesAsync(full: Map<string, Uint8Array>): Promise<Lite> {
+  const [tb, mb] = await Promise.all([gunzipA(full.get('data/terrain.bin.gz')!), gunzipA(full.get('data/groundmask.bin.gz')!)]);
+  const t = readSfb1(tb), m = readSfb1(mb);
+  const t2 = liteTerrain(t.header, t.payload); await tick();
+  const m2 = await liteMaskYielding(m.header, m.payload);
+  const [tz, mz] = await Promise.all([gzipA(writeSfb1(t2.header, t2.payload), { level: 9 }), gzipA(writeSfb1(m2.header, m2.payload), { level: 9 })]);
+  return liteRest(full, t, t2, m, m2, tz, mz);
+}
+
+function liteRest(full: Map<string, Uint8Array>, t: Sfb, t2: Sfb, m: Sfb, m2: Sfb, tz: Uint8Array, mz: Uint8Array): Lite {
+  const files = new Map(full);
+  files.set('data/terrain.bin.gz', tz);
+  files.set('data/groundmask.bin.gz', mz);
   const g = JSON.parse(new TextDecoder().decode(full.get('geodata.json')!));
   g.PKG.variant = LITE;
   g.PKG.window = { ...g.PKG.window, variant: LITE, full: true };
@@ -88,7 +122,14 @@ export function liteFiles(full: Map<string, Uint8Array>): { files: Map<string, U
  * Make (once) the lite bundle of a whole town stored here: bundles/{build}/{place}/{tilesId}/lite/, from .../full/.
  * 'had' when it is stored already, null when there is no whole-town bundle to make it from.
  */
-export function ensureLite(store: TileStore, build: string, place: string, tilesId: string): 'made' | 'had' | null {
+const making = new Map<string, Promise<'made' | 'had' | null>>();
+export function ensureLite(store: TileStore, build: string, place: string, tilesId: string): Promise<'made' | 'had' | null> {
+  const id = bundleKey(build, place, tilesId, LITE, 'bundle.json');
+  let p = making.get(id);
+  if (!p) { p = makeLite(store, build, place, tilesId).finally(() => making.delete(id)); making.set(id, p); }
+  return p;
+}
+async function makeLite(store: TileStore, build: string, place: string, tilesId: string): Promise<'made' | 'had' | null> {
   const key = (v: string, f: string) => bundleKey(build, place, tilesId, v, f);
   if (store.has(key(LITE, 'bundle.json'))) return 'had';
   const bj = store.get(key('full', 'bundle.json'));
@@ -100,7 +141,7 @@ export function ensureLite(store: TileStore, build: string, place: string, tiles
     if (!g) return null;
     full.set(name, new Uint8Array(g.body.buffer, g.body.byteOffset, g.body.byteLength));
   }
-  const { files } = liteFiles(full);
+  const { files } = await liteFilesAsync(full);
   // (its far tiles in one file, farpack.ts, when the full bundle has none: from this store's far tiles, by the keys the
   // bundle lists; a tile not stored here leaves the pack out, and the engine asks for the tiles one by one as before)
   if (!files.has(PACK_FILE)) {

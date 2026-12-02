@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     // opens it at /g/<slug>, lib/storykit-switch.ts. Set it live from /admin only once the switch is on for everyone)
     if (story && storykitMode() === 'owner') setWorldHidden(id, true);
     // (a hometown story on a whole town: its phones' lite town made once, after this answer: lib/storykit-publish.ts)
-    if (story) { const meta = JSON.stringify({ ...JSON.parse(d.meta), ...story.meta }); setTimeout(() => ensureStoryLite(meta), 0); }
+    if (story) { const meta = JSON.stringify({ ...JSON.parse(d.meta), ...story.meta }); setTimeout(() => void ensureStoryLite(meta), 0); }
     return NextResponse.json({ id, slug, creator });
   }
 
