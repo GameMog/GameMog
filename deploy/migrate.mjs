@@ -3006,6 +3006,18 @@ export const MIGRATIONS = [
     id: '2026-12-02-goonstown-cards-2k',
     run: (db, path) => goonCards2k(db, path),
   },
+  {
+    // 3 Dec, the owner on live r58: the title screen was still Hotel Week's (Jake by the Waymo in daylight, a red START).
+    // r58.1's world: the title's key art in the Goonstown look (the card's garage, the purple supercar, Mandi and the Goon
+    // Squad, mirrored for the lockup on the left; land, port and fold), GOONSTOWN in violet chrome over YAY AREA, CA, the
+    // start pill violet (titleArt accent, look 'chrome', kick). Three private files new to the draft (the three frames,
+    // webp); it waits until all three are in the server's private store, checked by their SHA-256. HW_R581_FROM is the
+    // world 2026-12-02-goonstown-r58 sealed. LINK ONLY as it was. (Mog City r58.1 carries the engine's half: the calls'
+    // faces and their connect time, Jake steady on a call, the chrome lettering)
+    id: '2026-12-03-goonstown-r58-1',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R581_FROM, { story: true, bodies: ['art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
+  },
 ];
 
 /**
@@ -3284,6 +3296,8 @@ function hwGoonstown(db, path) {
  * Goonstown's card v4 at 2K (2026-12-02-goonstown-cards-2k): each column, the card r58 wrote (from) and its 2K copy (to),
  * by SHA-256.
  */
+/** Goonstown r58.1 (2026-12-03-goonstown-r58-1): the world it replaces, what 2026-12-02-goonstown-r58 sealed. */
+export const HW_R581_FROM = '1839309a808d725421bdf73c30ceed4671f44f2573bbe3046d9d4dfdfb91df90';
 export const GOON_CARDS_2K = {
   cover: { from: '80c91e1209b644277660052ceab266757e6a51bdc101160ee3dedd5478cafd55', to: 'e44726b633e188e9cb40724eedc3f6d54eca0e7b59bb26d89b23313c1dc1e96e' },
   art_wide: { from: 'dde3ff30f03dbd5e4e706832196e0a2a1295ff552ca24249cc09fda9c85aaf8c', to: '703a553e911cc4ec754d5401415acb2d294e1a7aa5a204207771188762fe8088' },
