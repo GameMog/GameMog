@@ -10746,6 +10746,10 @@
             ]
            }
           }
+         },
+         "shoot": {
+          "type": "boolean",
+          "description": "Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)"
          }
         }
        },
@@ -10966,6 +10970,10 @@
             ]
            }
           }
+         },
+         "shoot": {
+          "type": "boolean",
+          "description": "Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)"
          }
         }
        },
@@ -11015,6 +11023,61 @@
        "maxLength": 48,
        "pattern": "^[a-z0-9-]{1,48}$",
        "description": "the chaser's car: a vehicle of the pack's (its id) or an engine story model by its id (mercer-sedan, doug-sedan); none, the engine's chase car"
+      },
+      "passenger": {
+       "$ref": "#/$defs/castRef"
+      },
+      "screen": {
+       "type": "string",
+       "maxLength": 40
+      },
+      "electric": {
+       "type": "boolean"
+      },
+      "chaserCars": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 48,
+        "pattern": "^[a-z0-9-]{1,48}$"
+       },
+       "minItems": 0,
+       "maxItems": 4
+      },
+      "chaserCount": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 4
+      },
+      "heat": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 5
+      },
+      "gunner": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "auto": {
+         "type": "boolean"
+        },
+        "max": {
+         "type": "number",
+         "minimum": 1,
+         "maximum": 30
+        },
+        "every": {
+         "type": "number",
+         "minimum": 1,
+         "maximum": 10
+        },
+        "hp": {
+         "type": "number",
+         "minimum": 10,
+         "maximum": 100
+        }
+       }
       },
       "why": {
        "$ref": "#/$defs/line"

@@ -42,14 +42,17 @@ const SPEECH = {
   ocampo: { rhythm: 'wry and slow', habit: '"How long now?"', jokes: 'his grandson', never: 'asks the wrong question', motifs: ['Mr. Fourteen-twelve', 'the crossword'] },
   chair: { rhythm: 'official', habit: 'two minutes each', jokes: 'none', never: 'takes a side', motifs: ['the clock'] },
   anchor: { rhythm: 'bright, even', habit: 'turns everything into a headline', jokes: 'none', never: 'pauses', motifs: ['Hotel Guy'] },
+  // (Goonstown Phase C)
+  mandi: { rhythm: 'low, unbothered, Chicago-blunt: few words, all final', habit: 'calls Jake "Hotel"; "Cute."', jokes: 'funnier, never louder, when she is scared', never: 'says please', motifs: ['the coat', 'tyres', 'the car', 'her abuelo'] },
+  duke: { rhythm: 'a big friendly bass, laughing mid-line', habit: 'calls everyone "champ"', jokes: 'delighted to be hit', never: 'stops smiling', motifs: ['sunflower seeds', 'round two', 'Goonstown'] },
   driftline: { rhythm: 'calm, synthetic', habit: 'announces what it is doing', jokes: 'none, which is the joke', never: 'breaks the law', motifs: ['red lights', 'I will wait'] },
 };
 const COLOR = { jake: '#3E7CB1', dana: '#D98E04', doug: '#B23A48', victor: '#6B8F3C', mercer: '#8C6A5D', kessler: '#4A4E54', boyd: '#556B4F', price: '#1E2A44',
   park: '#7A7F8C', ruiz: '#2F4A7A', priya: '#2F4858', marcus: '#7D8B99', hoang: '#C8A97E', teo: '#C23B22', auntie: '#3D4A57', sal: '#5B5F63', junie: '#4C6A92',
-  rosa: '#7E9C6B', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
+  rosa: '#7E9C6B', mandi: '#F2EFE8', duke: '#2E2A26', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
 const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victor: 'grandfather', mercer: 'cop', kessler: 'cop', boyd: 'cop', price: 'old-boss',
   park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
-  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss' };
+  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss', mandi: 'young-hero', duke: 'cop' };
 const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
   driftline: [words('{WAYMO}'), "the robotaxi's voice"] };
 const cast = [
@@ -107,6 +110,13 @@ const vehicles = [
   car({ id: 'jakes-car', ...BLACKOUT, label: "Jake's car", story: { owner: 'jake', nickname: 'the Blackout', oneLine: 'A matte black 1970 fastback coupe, a scoop on the hood and a ducktail; no badges.' }, plate: '8JKE 013' }),
   // (the supercar Jensen Wong hands Jake in Act III: Jensen Return's lime supercar in purple. Its sheet is the fallback an
   // engine without the model draws; Mog City wears the model, hotel-cars.js 'jensen-wedge')
+  // (Goonstown Phase C: Lucy Navarro's company sedan, the Mega Corp fleet's white electric fastback, Mandi's car all of Act
+  // II. Its sheet is the fallback an engine without the model draws; Mog City builds it from its own sheet, hotel-cars.js
+  // 'lucy-sedan'; no maker's name or badge)
+  car({ id: 'lucy-sedan', label: 'The white sedan', noun: 'sedan', class: 'sedan', condition: 'showroom', era: 2025, paint: { base: '#E9EAE7', finish: 'pearl' },
+    body: { ...BASE.body, rear: 'fastback', doors: 4, roof: 'fixed', trim: 'black' }, wheels: { style: 'turbine', finish: 'gunmetal', tyre: 'low-profile' }, interior: { ...BASE.interior, seat: '#E6E2DA', material: 'leather' },
+    handling: { ...BASE.handling, pace: 0.6, pull: 0.9, grip: 0.45, weight: 0.4, turnIn: 0.3, brakes: 0.5, character: 'planted' },
+    story: { owner: 'mandi', nickname: 'the sedan', oneLine: "Lucy's company car: a white electric fastback, silent, a screen that wakes up and says good morning to her." }, plate: 'MEGA 7' }),
   car({ id: 'jensen-car', label: 'The purple supercar', noun: 'coupe', class: 'supercar', condition: 'showroom', era: 2025, paint: { base: '#5E1FA6', finish: 'gloss' },
     body: { ...BASE.body, rear: 'fastback', doors: 2, roof: 'fixed', trim: 'black' }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' }, interior: { ...BASE.interior, seat: '#141414', material: 'leather' },
     handling: { ...BASE.handling, pace: 0.9, pull: 0.85, grip: 0.7, weight: 0.3, turnIn: 0.4, brakes: 0.7, character: 'planted' },
@@ -413,11 +423,21 @@ const mission = (id, o) => {
     steps: [
       dayCard(u), countdown(u),
       { type: 'voicemail', who: 'doug', text: W[0].text, secs: 5, time: '07:50' }, sayStep(W[1]),
-      { type: 'robotaxi', id: 'to-hospital', from: '@halcyon', to: '@hospital', talk: [], objective: '**Take** the Waymo to the hospital: visit Victor' },
+      // (Goonstown Phase C, "Fur Coat, June": Mandi at the Clift's desk, the Goon Squad at the kerb, the first sedan chase)
+      clock('08:00', 'morning', 0),
+      ...setScene('fur', 'M05.lobby', { interior: 'hotel-lobby', people: [HERO, 'ocampo', 'mandi'] }),
+      clock('08:04', 'fog-morning', 0),
+      ...streetScene('curb', 'M05.curb', { people: [HERO, 'mandi', 'kessler', 'duke'], at: 'halcyon', sting: 'hit' }),
+      { type: 'ridealong', id: 'sedan1', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', from: '@halcyon', screen: 'Good morning, Lucy', electric: true, route: ['@hospital'], driveOff: false,
+        chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car'], chaserCount: 2, heat: 2, gunner: { max: 10, every: 2.6 },
+        why: 'The Goon Squad boxed you in.', checkpoint: true, sting: 'screech',
+        talk: TALK(lines('M05.chase')).map((l) => (/personality/.test(l.text) ? { ...l, shoot: true } : l)),
+        objective: '**Lose** the Goon Squad: Mandi shoots their tyres. Get to the hospital' },
       clock('08:30', 'morning', 0),
       ...setScene('victor', 'M05.victor', { interior: 'hospital-room', people: [HERO, 'victor'] }),
       callStep('M05.corridor', 'doug', { pickup: true }),
-      { type: 'robotaxi', id: 'to-hall', from: '@hospital', to: '@city-hall', talk: [], objective: '**Take** the Waymo to City Hall' },
+      { type: 'ridealong', id: 'to-hall', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@hospital', route: ['@city-hall'], driveOff: false,
+        talk: TALK(lines('M05.car')), objective: '**Head** to City Hall with Mandi' },
       clock('10:00', 'marble', 0),
       ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer'], stand: { chair: HERO } }),
       { type: 'search', at: '@city-hall', label: 'look at the officer by the wall', secs: 2, prop: false, objective: '**Notice** the officer by the wall', checkpoint: true },
@@ -433,13 +453,16 @@ const mission = (id, o) => {
   mission('M06', { start: '@halcyon', stakes: 'Dana needs to talk. He assumes he is in trouble.', passLine: 'This is the emotional midpoint of the week.',
     steps: [
       countdown(u),
-      { type: 'robotaxi', id: 'home', from: '@halcyon', to: '@jake-house', talk: [], objective: '**Take** the Waymo home',
+      // (Goonstown Phase C: Mandi drives him home in Lucy's sedan, Dana on the phone; the player takes the wheel as Mandi)
+      { type: 'ridealong', id: 'home', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@jake-house'], talk: [], objective: '**Take** Jake home: you are Mandi at the wheel',
         during: [{ ...callStep('M06.ask', 'dana'), at: 5, pickup: true }] },
       clock('19:10', 'golden', 0),
       ...setScene('dinner', 'M06.dinner', { interior: 'kitchen', people: [HERO, 'dana'] }),
       clock('19:50', 'dusk', 0),
       ...setScene('video', 'M06.video', { interior: 'kitchen', people: [HERO, 'dana'] }),
       { type: 'call', who: 'doug', ring: 12, decline: { meters: { doug: { add: -2 } } }, voicemail: { text: "Jake. It's me. Call me back.", secs: 3 } },
+      clock('20:05', 'dusk', 0),
+      ...streetScene('door', 'M06.door', { people: [HERO, 'dana'] }),
       rel({ dana: 2, park: 1 }),
     ] });
 }
@@ -465,11 +488,11 @@ const mission = (id, o) => {
   mission('M07', { start: '@halcyon', stakes: "Don't get in his car again.", passLine: 'Drink your coffee.',
     steps: [
       dayCard(u), countdown(u),
-      { type: 'robotaxi', id: 'to-bakery', from: '@halcyon', to: '@bakery-embarcadero', talk: [], objective: '**Take** the Waymo to the bakery: meet Park' },
+      { type: 'ridealong', id: 'to-bakery', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@halcyon', route: ['@bakery-embarcadero'], driveOff: false, talk: [], objective: '**Head** to the bakery: meet Park' },
       ...setScene('bakery', 'M07.bakery', { interior: 'bakery', people: [HERO, 'park'] }),
       rel({ park: 1 }),
       clock('17:00', 'golden', 0),
-      { type: 'robotaxi', id: 'back', from: '@bakery-embarcadero', to: '@halcyon', talk: [], objective: '**Take** the Waymo back to 495 Geary' },
+      { type: 'ridealong', id: 'back', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@bakery-embarcadero', route: ['@halcyon'], driveOff: false, talk: [], objective: '**Head** back to 495 Geary' },
       ...streetScene('curb', 'M07.curb', { people: [HERO, 'doug'] }),
       { type: 'ridealong', id: 'mask', driver: 'doug', car: 'doug-car', route: ['@vanness', '@broadway', '@glass-house'], talk: TALK(lines('M07.mask')),
         drink: { prompt: 'Drink the coffee', dosed: true, flag: 'coffee day four' }, objective: '**Head** to the party', checkpoint: true },
@@ -526,11 +549,11 @@ const mission = (id, o) => {
       { type: 'feed', title: 'Thirteen years. Do not disturb.', views: '9.8M', comments: FEED_TURNED, every: 1.2 },
       callStep('M09.doug', 'doug', { pickup: true }),
       callStep('M09.park', 'park', { pickup: true }),
-      { type: 'robotaxi', id: 'clinic', from: '@halcyon', to: '@post-clinic', talk: [], objective: '**Take** the Waymo to the clinic on Post Street within the hour' },
+      { type: 'ridealong', id: 'clinic', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@post-clinic'], talk: TALK(lines('M09.post')), objective: '**Take** Jake to the clinic on Post Street: you are Mandi' },
       { type: 'search', at: '@post-clinic', label: 'give blood', secs: 3, prop: false, objective: '**Give blood** at the clinic', checkpoint: true },
       callStep('M09.dana', 'dana', { pickup: true }),
       rel({ dana: 1, park: 1 }),
-      { type: 'robotaxi', id: 'market', from: '@post-clinic', to: '@reyes-market', talk: [], objective: '**Take** the Waymo back to Reyes Market' },
+      { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: [], objective: '**Take** Jake back to Reyes Market: you are Mandi' },
       ...streetScene('florist', 'M09.market', { people: [HERO, 'rosa'] }),
     ] });
 }

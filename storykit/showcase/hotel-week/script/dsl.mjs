@@ -43,6 +43,8 @@ export const SPEAKERS = {
   PARK: 'park', RUIZ: 'ruiz', PRIYA: 'priya', MARCUS: 'marcus', HOANG: 'hoang', TEO: 'teo', AUNTIE: 'auntie', SAL: 'sal',
   JUNIE: 'junie', ROSA: 'rosa', ADVOCATE: 'advocate', CHAIR: 'chair', ANCHOR: 'anchor', ROBOTAXI: 'driftline', OCAMPO: 'ocampo',
   KESSLER: 'kessler', BOYD: 'boyd', JENSEN: 'jensen',
+  // (Goonstown Phase C: Mandi Reyes, the Goon Squad's Duke, Lucy Navarro, Chief Che, and the sedan's own voice)
+  MANDI: 'mandi', DUKE: 'duke', LUCY: 'lucy', CHE: 'che', SEDAN: 'sedan',
 };
 
 export const SCENES = [];

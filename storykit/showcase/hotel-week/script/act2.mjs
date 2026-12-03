@@ -13,6 +13,73 @@ DOUG*: Rise and shine, Hotel Guy. Big day at City Hall. Wear a jacket.
 JAKE/deadpan: I don't own a jacket. I own a hoodie that's been to a board meeting.
 `);
 
+// (Goonstown Phase C, the story bible's scene 4, "Fur Coat, June": Mandi's entrance, the Goon Squad at the Clift's kerb,
+// the first chase in Lucy's sedan. The robotaxi is ditched for the rest of Act II from here)
+scene('M05.lobby', { title: 'Fur Coat, June', clock: '08:00', light: 'morning', where: 'halcyon', kind: 'cut', room: 'hotel-lobby' }, `
+> The Clift lobby, morning, the end of the night shift. Ocampo is folding his crossword. At the desk stands a woman in an open white fur coat, sunglasses on, gold at her throat. It's June, and she's indoors.
+MANDI/deadpan: Fourteen-twelve.
+OCAMPO: I'm afraid I can't give out room numbers, miss.
+MANDI: The whole internet knows your room numbers. I'm being polite.
+OCAMPO: Then I'll be polite back. No. (beat) Would you like a newspaper while you don't wait?
+> The elevator chimes. Jake: hoodie, the room's terrible coffee, hair losing the war.
+MANDI: Hotel.
+JAKE/hesitant: ...Hi?
+MANDI: You're the guy who walked out of Reyes Market with the cameras under his arm.
+JAKE/deadpan: That is a very specific way to say good morning.
+MANDI: It's the only way I've got. Walk with me.
+// She is already walking. He follows, because people do.
+`);
+
+scene('M05.curb', { title: 'Three. Two.', clock: '08:04', light: 'fog-morning', where: 'halcyon', kind: 'street' }, `
+> Outside, the Geary kerb. Jake's {WAYMO} glides in, dome turning, and a grey panel van slews across its nose. The {WAYMO} stops perfectly.
+ROBOTAXI: An obstruction is blocking the vehicle. Please wait inside the hotel.
+> Two men get out of the van in black puffers and painted-grin masks: the flat line, and an enormous cartoon grin with drawn-on teeth, cracking seeds.
+KESSLER: Phone, Hotel Guy. Three. Two.
+MANDI/deadpan: Cute.
+> She moves before "one". Fifteen seconds: Mandi against Duke. Duke laughs the whole time, delighted to be hit.
+DUKE/shout: CHAMP!
+DUKE: Ohh, she's fast!
+DUKE: Hah... okay, okay, ow.
+DUKE: (staggering, thrilled) Ohhh, I like her! Champ! You got a bodyguard!
+JAKE/urgent: She's not my... I met her forty seconds ago!
+MANDI: (tossing him keys from the coat pocket without looking) You drive. I don't drive when I'm busy.
+> A white car at the kerb: low, sleek, silent, all electric.
+JAKE: Whose car is this?
+MANDI: My best friend's. Don't scratch it, she'll invoice you.
+`);
+
+scene('M05.chase', { title: 'Left', clock: '08:06', light: 'fog-morning', where: 'halcyon', kind: 'chase' }, `
+> In the car. Its screen wakes as the doors close: GOOD MORNING, LUCY. The glow on both their faces.
+JAKE: It thinks you're Lucy.
+MANDI: Everybody wants to be Lucy. Drive.
+> In motion. The first chase: the van and the Goon car behind them up Geary. Jake drives; Mandi leans out of the passenger window, coat flaring.
+JAKE/urgent: Okay. Okay. Who are you?
+MANDI: Left.
+JAKE: That is not a name.
+MANDI: It's an instruction. Left. The van's on us.
+JAKE: Why are you helping me?
+MANDI: I'm not helping you. I'm keeping you. Those men want your phone, and so do I, and I asked nicer.
+JAKE: You did not ask nicer.
+MANDI/deadpan: I didn't hit you.
+JAKE: Chat, I've been carjacked by a woman in a fur coat. In June.
+MANDI: It's not a fur coat. It's a personality.
+> She fires twice at the van's front tyre.
+JAKE/shout: You have a gun?
+MANDI: I have a permit. From out of state.
+JAKE: Is that valid here?
+MANDI/deadpan: It's valid on tires.
+JAKE: (checking the mirror) Okay. Okay. Where am I taking you?
+MANDI: Where were you going?
+JAKE: The hospital, Pine and Franklin. To see the man who got shot.
+~ 1.0
+MANDI: Fourth floor.
+// The sunglasses stay on; she holds a beat too long. She knows his floor without asking (Twist 1).
+JAKE: How do you know it's the fourth floor?
+MANDI: They put the shot people on four. Everybody knows that.
+JAKE: Nobody knows that.
+MANDI: Drive, Hotel.
+`);
+
 scene('M05.victor', { title: 'The avocado man', clock: '08:30', light: 'morning', where: 'hospital', kind: 'cut', room: 'hospital-room' }, `
 > He visits Victor in the hospital first. A ward on the fourth floor, six beds, one window with a view of a parking structure. Victor is propped up with his shoulder strapped, a crossword on the blanket he hasn't touched.
 VICTOR*: You're the avocado man.
@@ -24,6 +91,11 @@ JAKE*: People keep telling me that. What records, Mr. Reyes?
 VICTOR: Every month a man comes. A security company. A "safety subscription". Four hundred. Then six. Then nine.
 JAKE: And you paid.
 VICTOR: I paid. And I wrote it down. Every payment, every name, every plate. Mine, and eleven other stores.
+VICTOR: And a letter, every month, for the man the money went up to.
+JAKE: What letter?
+~ 1.0
+VICTOR/hushed: C.
+// The first plant of "upstairs": Victor's book marks a letter, C, for the man the envelopes end up with (Twist 3).
 // "I wrote it down" is how Victor fights. Jake will hear it again, from a blanket, in the cold.
 JAKE: Where's the book now?
 VICTOR: Where it was. Under the counter. With the package they took.
@@ -33,6 +105,13 @@ JAKE*: Do you trust the police?
 VICTOR*: Some of them.
 JAKE*: The officer who came after. Doug. He seemed...
 > Victor turns his face to the window and says nothing more. The parking structure. A gull on its roof. The silence is the answer.
+~ 1.2
+VICTOR: There's a girl down there in a white coat. In June.
+JAKE: She drove me here. I don't actually know who she is.
+VICTOR: Tell her to eat something.
+JAKE: You know her?
+VICTOR/hushed: (closing his eyes) Everybody knows that coat.
+// Twist 1's plant: his granddaughter. Jake takes it for the morphine.
 `);
 
 scene('M05.corridor', { title: 'Our grocer', clock: '08:52', light: 'morning', where: 'hospital', kind: 'call' }, `
@@ -43,6 +122,15 @@ DOUG*: It's my job to know where my witness is. Come to City Hall. I want you to
 JAKE: Is that an invitation?
 DOUG/warm: It's a jacket occasion, Jake. Did you find a jacket?
 `);
+
+scene('M05.car', { title: 'Morphine', clock: '08:56', light: 'morning', where: 'hospital', kind: 'ride' }, `
+> Back at the car. Mandi has not moved: sunglasses on, eating nothing.
+MANDI: How was he?
+JAKE: He said to tell the girl in the white coat to eat something.
+MANDI/deadpan: Morphine.
+JAKE: That's what I said.
+`);
+
 
 scene('M05.hearing', { title: 'A better San Francisco', clock: '10:00', light: 'marble', where: 'city-hall', kind: 'cut', room: 'rotunda' }, `
 > City Hall. The rotunda's grand staircase, the light coming down through the dome in a column you could lean on. A hearing room off the gallery: wood panelling, a curved dais, a crowd of two hundred on folding chairs and more standing at the back.
@@ -71,13 +159,20 @@ PARK: No. Everybody tells you that. It doesn't work.
 `);
 
 // ── Mission 06 ──
-scene('M06.ask', { title: 'Come home', clock: '18:20', light: 'golden', where: 'robotaxi', kind: 'call' }, `
+scene('M06.ask', { title: 'Come home', clock: '18:20', light: 'golden', where: 'halcyon', kind: 'call' }, `
+// (Goonstown Phase C: Mandi drives him home in Lucy's sedan, the robotaxi ditched; the same call, Dana on the phone)
 DANA: Come home tonight. We need to talk.
 JAKE: Am I in trouble?
 DANA/warm: Bring an appetite.
 JAKE: That's what people say right before you're in trouble.
 DANA: Then bring an appetite and a lawyer.
 // He assumes he is in trouble. She lets him. It is easier to be teased than to be told.
+DANA: Whose engine is that? That's not a robot.
+JAKE: A friend is driving me.
+DANA: You don't have friends who drive. You have friends who send links.
+MANDI/deadpan: (not taking her eyes off the road) He has one now.
+~ 0.8
+DANA/warm: Bring her an appetite too.
 `);
 
 scene('M06.dinner', { title: 'Thirteen more years', clock: '19:10', light: 'golden', where: 'jake-house', kind: 'cut', room: 'kitchen' }, `
@@ -126,6 +221,16 @@ DANA*: You call the inspector. Not him. Her.
 > Jake uploads the clip to Park through her evidence channel: a plain grey upload page, a progress bar, "Received 19:58". His phone lights up: DOUG. For the first time he lets it ring.
 ~ 1.2
 > Fade on the ultrasound photograph, on the table between the plates. This is the emotional midpoint of Hotel Week.
+`);
+
+scene('M06.door', { title: 'A getaway driver', clock: '20:05', light: 'dusk', where: 'jake-house', kind: 'street' }, `
+> The doorstep after dinner. The white sedan at the kerb, its window down, the coat a pale shape in it.
+DANA: Who's in the coat?
+JAKE: My driver.
+DANA/deadpan: You have a driver.
+MANDI: (from the car) He has a getaway driver, ma'am.
+DANA/hushed: (to Jake, quietly) I like her. I don't like that you need her.
+// The game's most dangerous alliance, planted: the one who reads filings and the one who shoots tyres.
 `);
 
 scene('N3.ritual', { title: 'Night Three', clock: '23:00', light: 'lobby-bar', where: 'halcyon', kind: 'ritual' }, `
@@ -305,6 +410,13 @@ JAKE*: He wiped my phone too.
 PARK*: Then we have my notes and your memory. Don't run, don't delete anything, and don't talk to his people.
 `);
 
+scene('M09.post', { title: 'Where the exits are', clock: '09:40', light: 'overcast', where: 'post-clinic', kind: 'ride' }, `
+> Mandi drives him to the clinic in Lucy's sedan.
+MANDI: Post Street. Two minutes. I'll wait in the car.
+JAKE: You always wait in the car.
+MANDI/deadpan: The car's where the exits are.
+`);
+
 scene('M09.clinic', { title: 'Post Street', clock: '09:48', light: 'overcast', where: 'post-clinic', kind: 'street' }, `
 > A clinic on Post Street, the waiting room full of Sunday: a kid with a sprained wrist, a man with a cough. Everyone has seen the news. A nurse looks at Jake, then at the television, then back. She draws his blood anyway and writes the time on the label in big careful numbers: 09:51.
 `);
@@ -317,6 +429,11 @@ DANA*: He didn't wipe mine.
 ~ 1.0
 JAKE*: I love you.
 DANA*: I know. I have it in writing, with timestamps. Every text since the market. I'm keeping all of it.
+DANA: Is that the driver?
+MANDI: Hi.
+DANA: Keep him alive.
+MANDI/deadpan: Keep him off camera.
+DANA/tease: You're going to be bad at that.
 `);
 
 scene('M09.market', { title: 'Shuttered', clock: '11:30', light: 'overcast', where: 'reyes-market', kind: 'street' }, `

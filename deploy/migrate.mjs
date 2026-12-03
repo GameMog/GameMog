@@ -3035,6 +3035,18 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R59_FROM, { story: true, bodies: ['art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
   },
+  {
+    // 3 Dec, Goonstown Phase C1 (HW_C1_FROM: what 2026-12-03-goonstown-r59 sealed): Act II's "Fur Coat, June": Mandi Reyes
+    // at the Clift's desk (Mandi's Revenge's Mandi, her own private body), the Goon Squad at the kerb (Kessler and Duke,
+    // Duke a new forged body; the four Goons' trousers smoothed at the front), the first chase in Lucy's car with Mandi
+    // shooting the Goon cars' tyres, Victor's plants, Mandi driving Jake home and to the clinic, the doorstep, Dana and
+    // Mandi's three-way; the robotaxi ditched for Act II's rides but M08's escape and M10's bridge. New lines' clips from
+    // this build's voice folder. LINK ONLY as it was. (Mog City C1 carries the engine's half: the passenger gunner, Lucy's
+    // car, the Goon Squad's puffers and grins)
+    id: '2026-12-03-goonstown-c1',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C1_FROM, { story: true, bodies: HW_C1_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3322,6 +3334,10 @@ export const GOON_CARDS_2K = {
 };
 /** Goonstown r59 (2026-12-03-goonstown-r59): the world it replaces, what 2026-12-03-goonstown-r58-1 sealed. */
 export const HW_R59_FROM = 'c96bd4d09d52150002fb99159a8a8cb4109b002b1a85261fcf32f5af86fc383d';
+/** Goonstown Phase C1 (2026-12-03-goonstown-c1): the world it replaces, what 2026-12-03-goonstown-r59 sealed. */
+export const HW_C1_FROM = '2667da04cfb110b2b61c2a77e348a6f7b0e7ff6845bcfd938062345c746a5233';
+/** The private bodies C1's record adds or changes (Mandi's and Duke's, and the Goons' trousers smoothed). */
+export const HW_C1_BODIES = ['glb:duke', 'phone:duke', 'glb:mandi', 'phone:mandi', 'glb:masked-b', 'phone:masked-b', 'glb:mercer', 'phone:mercer', 'glb:patrol', 'phone:patrol'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

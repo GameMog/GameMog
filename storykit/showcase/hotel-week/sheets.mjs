@@ -202,6 +202,20 @@ export const SHEETS = [
 { const J = JSON.parse(readFileSync(new URL('../jensen-heist/sheets/jensen.json', import.meta.url), 'utf8'));
   SHEETS.push({ ...J, id: 'jensen', name: 'Jensen Wong', role: 'CEO of Mega Corp, Jake\'s company', logline: 'The black leather jacket, the grin, a garage under his own tower; gives without asking, which is its own kind of leash.' }); }
 
+// (Goonstown Phase C, the story bible: Mandi Reyes is Mandi's Revenge's Mandi, her sheet and look as that world has them
+// (storykit/showcase/mandis-revenge/sheets/mandi.json: the open white fox coat, the sunglasses, the heels; the owner's
+// look, 2 Dec "keep mandi's coat open"); her body is that world's private one)
+{ const Md = JSON.parse(readFileSync(new URL('../mandis-revenge/sheets/mandi.json', import.meta.url), 'utf8'));
+  SHEETS.push({ ...Md, id: 'mandi', name: 'Mandi', role: "a getaway driver from out of town; Victor Reyes's granddaughter", logline: 'An open white fur coat in June, sunglasses at night. Calls Jake "Hotel". Shoots tyres, never people.' }); }
+// (the Goon Squad's muscle: Duke Duquette, forged on HotelWeek's standard human, a former college lineman, huge through the
+// chest and gut; worn in the story under a black quilted puffer and a balaclava with a cartoon grin)
+SHEETS.push(person({ id: 'duke', name: 'Duke', role: "the Goon Squad's muscle", logline: 'The happiest man in any fight. Calls everyone champ. Leaves a trail of sunflower-seed shells.',
+  age: 33, body: 'male', height: 196, build: M('medium', 'heavy', 'average'), blend: { african: 0.35, asian: 0, european: 0.65 }, skin: { tone: 'medium', undertone: 'warm', makeup: 'none', lipTint: 'natural' },
+  face: { jaw: 'heavy', cheeks: 'full', browRidge: 'strong', mouth: { width: 'wide', corners: 'up' } }, hair: { style: 'shaved', color: 'black' }, beard: 'stubble',
+  wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'track-pants', color: '#17181B' }, shoes: { item: 'work-boots', color: '#1A1510' } },
+  posture: { stance: 'upright', pace: 'steady', gestures: 'big open hands, a grin', idle: 'arms', walk: 'walkHeavy' }, personality: { traits: ['jovial', 'enormous', 'loyal'], speech: 'a big friendly bass, laughs mid-line' },
+  voiceSheet: { description: 'a big happy bass that laughs mid-line', pitch: 'low', rate: 'steady' } }));
+
 // every voice (seen people's, and the four heard and never seen). Kokoro blends, standard American, no real person.
 export const VOICES = {
   jake: { id: 'jake-v1', blend: { am_eric: 0.6, am_liam: 0.4 }, speed: 1.06, pitch: -0.2, description: 'a man near fifty, quick and dry, reasonable, a laugh under it; standard American' },
@@ -229,6 +243,13 @@ export const VOICES = {
   anchor: { id: 'anchor-v1', blend: { af_bella: 0.6, af_sky: 0.4 }, speed: 1.04, pitch: 0.0, description: 'a television news anchor, bright and even' },
   // (Jensen Return's own voice block, renamed nothing: his clips there were rendered from it)
   jensen: { id: 'jensen-v1', blend: { am_adam: 0.6, am_eric: 0.4 }, speed: 1.06, pitch: -0.3, description: "an older man, a warm bright baritone, quick and delighted, a showman's lift at the ends of sentences; standard American delivery" },
+  // (Goonstown Phase C: the new voices, rendered by HotelWeek's own pipeline (Qwen3-TTS, invented, no real person); these
+  // blocks are the fallback the platform's TTS reads. Mandi's is Mandi's Revenge's)
+  mandi: { id: 'mandi-v1', blend: { af_heart: 0.6, af_nova: 0.4 }, speed: 1.0, pitch: 0.0, description: 'a woman in her late twenties, a warm low mezzo, blunt, dead calm when she means it; standard American delivery' },
+  duke: { id: 'duke-v1', blend: { am_onyx: 0.5, am_santa: 0.5 }, speed: 1.02, pitch: -1.0, description: 'a huge friendly bass, laughing mid-line, the happiest man in any fight' },
+  lucy: { id: 'lucy-v1', blend: { af_river: 0.5, af_nicole: 0.5 }, speed: 1.08, pitch: -0.5, description: 'a woman in her mid-thirties, a crisp quick polished alto; standard American delivery, no accent played for colour' },
+  che: { id: 'che-v1', blend: { am_onyx: 0.7, am_santa: 0.3 }, speed: 0.86, pitch: -1.6, description: 'a man of sixty, the lowest voice in the room, soft and slow, paternal' },
+  sedan: { id: 'sedan-v1', blend: { af_sky: 0.5, af_alloy: 0.5 }, speed: 1.0, pitch: 0.6, description: "a car's own pleasant chime voice, distinct from the robotaxi's" },
   driftline: { id: 'driftline-v1', blend: { af_sky: 0.7, af_nova: 0.3 }, speed: 0.96, pitch: 0.4, description: 'a calm synthetic car voice, polite and unhurried' },
 };
 // for each seen person: their sheet's voice id is their voice block's

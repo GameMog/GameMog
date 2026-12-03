@@ -1,0 +1,113 @@
+{
+ "id": "duke",
+ "name": "Duke",
+ "role": "the Goon Squad's muscle",
+ "logline": "The happiest man in any fight. Calls everyone champ. Leaves a trail of sunflower-seed shells.",
+ "identity": {
+  "age": 33,
+  "body": "male",
+  "presentation": "man",
+  "heightCm": 196,
+  "build": {
+   "frame": "medium",
+   "weight": "heavy",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.35,
+   "asian": 0,
+   "european": 0.65
+  },
+  "skin": {
+   "tone": "medium",
+   "undertone": "warm",
+   "makeup": "none",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "heavy",
+  "cheeks": "full",
+  "cheekbones": "average",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "strong",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "average",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "wide",
+   "cupidsBow": "average",
+   "corners": "up"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "shaved",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "stubble"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "puffer-coat",
+   "color": "#121416"
+  },
+  "bottom": {
+   "item": "track-pants",
+   "color": "#17181B"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#1A1510"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "big open hands, a grin",
+  "idle": "arms",
+  "walk": "walkHeavy"
+ },
+ "personality": {
+  "traits": [
+   "jovial",
+   "enormous",
+   "loyal"
+  ],
+  "speech": "a big friendly bass, laughs mid-line"
+ },
+ "voice": {
+  "id": "duke-v1",
+  "description": "a big happy bass that laughs mid-line",
+  "pitch": "low",
+  "rate": "steady"
+ }
+}
