@@ -851,7 +851,7 @@ export function install(W) {
       if (T.onFoot && ch.kind !== 'police' && W.combat) { held = false; ch.caughtT = 0; }
       else if (T.onFoot) { held = live.some((P) => Math.hypot(P.x - T.x, P.z - T.z) < 10 && Math.abs(P.speed) < 2.5); ch.caughtT = held ? ch.caughtT + dt : 0; }
       else {
-        held = cm.activeMode === 'car' && Math.abs(car.speed) < 2.5 && live.some((P) => !P.script && Math.hypot(P.x - T.x, P.z - T.z) < 11); // (a scripted car never holds him: C2)
+        held = cm.activeMode === 'car' && Math.abs(car.speed) < 2.5 && live.some((P) => !P.script && !P.spare && Math.hypot(P.x - T.x, P.z - T.z) < 11); // (a scripted or spared car never holds him: C2, a set piece's crew is there for the set piece)
         ch.caughtT = held ? ch.caughtT + dt : Math.abs(car.speed) > 8 ? 0 : Math.max(0, ch.caughtT - dt);
       }
       if (ch.caughtT > (T.onFoot ? 2.5 : 4.5) && !ch.caughtSent) { ch.caughtSent = true; ch.emit('caught', { x: T.x, z: T.z, onFoot: T.onFoot }); }

@@ -83,7 +83,8 @@ export function installCineGrade(W, name0) {
     if (W.cineGrade !== name) return;
     const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000); last = t;
     // (in over a quarter second, out a little slower; a set's first frame comes up graded: it is built behind a dip to black)
-    const want = on() ? 1 : (G.play ?? 0);
+    // (C2: W.cinePlay, a set piece's own share of the grade over play itself (the Hyde Street Jump: 0.75); else the grade's)
+    const want = on() ? 1 : (Number.isFinite(W.cinePlay) ? W.cinePlay : (G.play ?? 0));
     k += (want - k) * Math.min(1, dt * (want > k ? 6 : 3.5));
     if (Math.abs(want - k) < 0.002) k = want;
     const C = W.app?.postFX?.colorGrade;

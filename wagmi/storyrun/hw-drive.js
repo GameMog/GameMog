@@ -391,7 +391,7 @@ export function createHwDrive(R) {
     let gunner = null, jump = null, talkBusy = false, barkT = 0;
     if (d.setpiece) W.storyEvents = {};
     // (the car's screen words: on a sheet car's screens, on Mog City's own car's one, the card, and the close insert)
-    const showScreen = (text) => { const g = hcRef?.group || car.mesh || car.roadster?.anchor; if (g) sedanScreen({ group: g }, text); carCard(text); dashInsert(app, car, 2.4); R.M()?.log.push(['hw-screen', text]); };
+    const showScreen = (text) => { const g = hcRef?.group || car.mesh || car.roadster?.anchor; if (g) sedanScreen({ group: g }, text); carCard(text); dashInsert(app, car, 2.4); R.M()?.log.push(['hw-screen', text]); if (W.storyEvents) W.storyEvents.screen = true; };
     let hcRef = null;
     // (C1 leftover: her barks on a hit and a wreck, the ride's own lines (gunner.barks), never over the talk, 4 s apart)
     const barkUsed = new Set();
@@ -575,7 +575,10 @@ export function createHwDrive(R) {
       // ---- there: stopped at the kerb; the talk finishes (45 s at most), his foot on the brake
       S.state = 'arrived';
       const t1 = R.now();
-      await R.wait(() => { car.speed *= 0.9; return talkOver || R.now() - t1 > 45000; }, t);
+      // (C2: a set piece's call on the car phone after the screen wakes (a side step `on: 'screen'`): the ride holds, him at
+      // the wheel, until it is over (90 s at most), so the call is taken in the car and never on foot)
+      const callPending = () => !!(d.setpiece && W.storyEvents?.screen && (d.during || []).some((x) => x && x.on === 'screen') && !W.storyEvents['screen:done']);
+      await R.wait(() => { car.speed *= 0.9; return (talkOver && !callPending()) || R.now() - t1 > (callPending() ? 90000 : 45000); }, t);
     } finally {
       gone = true; S.state = null; document.body.classList.remove('hw-driving'); if (dot) dot.remove();
       if (kerbTick) clearInterval(kerbTick);

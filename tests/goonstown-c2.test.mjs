@@ -41,16 +41,19 @@ test('C2: cars, never people: the set piece wrecks and burns chase cars only; th
   const p = src('wagmi/pursuit/index.js');
   assert.match(p, /if \(P\.spare\) \{ P\.flat = Math\.min\(1, \(P\.flat \|\| 0\) \+ 1\); P\.speed \*= 0\.95; return \{ x: P\.x, z: P\.z, wrecked: false, spared: true \}; \}/);
   assert.match(p, /if \(P\.script\) \{ try \{ P\.script\(P, dt\); \}/);
-  assert.match(p, /live\.some\(\(P\) => !P\.script && Math\.hypot/);
+  assert.match(p, /live\.some\(\(P\) => !P\.script && !P\.spare && Math\.hypot/);
   const dr = src('wagmi/crash/director.js');
   assert.match(dr, /Dr\.cue = \(o = \{\}\) => \{/);
   assert.match(dr, /const NEVER = new Set\(\['waymo', 'driftline-robotaxi'/);
 });
 
 test("C2: opt-in only: a car flies only with c.air (the set piece's), a ride only stages the set piece it names", () => {
-  const c = src('js/controllers.js');
-  assert.match(c, /if \(c\.air\) \{\n      c\.air\.vy -= 9\.8 \* dt;/);
-  assert.match(c, /\} else if \(gy >= c\.position\.y \|\| !\(c\.position\.y - gy < 1\.5\)\) \{/);
+  // (both cities' controllers: New York's js/ and San Francisco's cities/sf/js/, where Goonstown drives)
+  for (const f of ['js/controllers.js', 'cities/sf/js/controllers.js']) {
+    const c = src(f);
+    assert.match(c, /if \(c\.air\) \{\n      c\.air\.vy -= 9\.8 \* dt;/, f);
+    assert.match(c, /\} else if \(gy >= c\.position\.y \|\| !\(c\.position\.y - gy < 1\.5\)\) \{/, f);
+  }
   const d = src('wagmi/storyrun/hw-drive.js');
   assert.match(d, /if \(d\.setpiece && !jump\) \{ try \{ jump = createHydeJump\(R, \{ kind: d\.setpiece,/);
   assert.match(d, /if \(o\.after\) \{ await R\.wait\(\(\) => gone \|\| !!W\.storyEvents\?\.\[o\.after\], t\)/);

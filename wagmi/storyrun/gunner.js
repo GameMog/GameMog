@@ -46,7 +46,9 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
   const gun = thing('pistol'); gun.visible = false; app.scene.add(gun);
   const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff }));
   flash.scale.setScalar(0.34); flash.visible = false; flash.raycast = () => {}; app.scene.add(flash);
-  const light = phone ? null : new THREE.PointLight(0xffc27a, 0, 9, 2); if (light) app.scene.add(light);
+  // (C2: no light of its own: a light added to the scene mid-ride rebuilds every lit material's pipeline (WebGPU), a
+  // stall and, in headless captures, frames lost (the C1 chase clip's 'output-msaa' errors). The flash sprite is the flash)
+  const light = null;
   const tracerGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
   const tracer = new THREE.Line(tracerGeo, new THREE.LineBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0, depthWrite: false })); tracer.frustumCulled = false; tracer.raycast = () => {}; app.scene.add(tracer);
   let aim = 0, aimTo = null, lastShot = -1e9, shots = 0, flashT = 0, stopped = false, hits = 0;

@@ -28,6 +28,8 @@ export const SETPIECES = {
 };
 // the jump's numbers: the speed it nudges up to, the roof it must clear (the cable car's 3.4 m and a margin), the lift
 // allowed, the slow motion
+// (the Goon car's fire and explosion: off until the frame drops under it are understood (C2 open item))
+export const SETPIECE_FIRE = /[?&]hydefire\b/.test(globalThis.location?.search || '');
 export const JUMP = { min: 10, nudge: 16, clear: 4.7, vyMin: 7, vyMax: 13, slow: 0.16, hold: 3.4, approach: 190, width: 10 };
 /** the lift that clears a roof `clear` m up at `d` m on, at v m/s (the time there t = d / v: vy t - g t^2 / 2 = clear) */
 export function jumpVy(v, d, clear = JUMP.clear) { const t = d / Math.max(8, v); return clamp((clear + 4.9 * t * t) / t, JUMP.vyMin, JUMP.vyMax); }
@@ -42,6 +44,13 @@ export function along(r, x, z, ahead) {
   return { x: px, z: pz };
 }
 
+let haloT = null;
+function haloTex() {
+  if (haloT) return haloT;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,200,0.95)'); g.addColorStop(0.3, 'rgba(255,200,130,0.45)'); g.addColorStop(1, 'rgba(255,170,90,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); haloT = new THREE.CanvasTexture(c); haloT.colorSpace = THREE.SRGBColorSpace; return haloT;
+}
 // the cable car: an open-ended car of the hill lines, in a livery of the story's own (deep green, cream, a gold line),
 // box parts (sf-transit.js's shape) in plain materials; one group, ~40 parts, merged by material
 function buildCableCar() {
@@ -61,6 +70,8 @@ function buildCableCar() {
     // (its lamp: a warm disc at each end)
     const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), new THREE.MeshStandardMaterial({ color: '#FFE2A8', emissive: '#FFD18A', emissiveIntensity: 2.2 }));
     lamp.position.set(0, 1.55, sz * (L / 2 + 0.06)); lamp.rotation.y = sz > 0 ? 0 : Math.PI; g.add(lamp);
+    // (its glow in the fog: a soft additive halo round the lamp, and a second over the bell at the roof's end)
+    for (const [y, r] of [[1.55, 1.6], [3.3, 0.9]]) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: '#FFD9A0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); h.scale.setScalar(r); h.position.set(0, y, sz * (L / 2 + 0.25)); h.raycast = () => {}; g.add(h); }
   }
   for (const z of [-L * 0.3, L * 0.3]) box(W - 0.4, 0.5, 1.4, 0, 0.35, z, 'dark');
   return g;
@@ -121,7 +132,9 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
   const fl = Math.hypot(def.toward[0] - C.x, def.toward[1] - C.z) || 1, F = { x: (def.toward[0] - C.x) / fl, z: (def.toward[1] - C.z) / fl };
   const Rt = { x: F.z, z: -F.x }; // (across the street: a side of it, the director's R)
   const heading = Math.atan2(F.x, F.z);
-  const ev = W.storyEvents = {}; // (the story's moments: 'jump', 'landed', 'wreck', 'gate')
+  const ev = W.storyEvents = W.storyEvents || {};
+  // (the owner's rule, the mood dark and cinematic throughout: the world's cutscene grade over the play for the set piece)
+  W.cinePlay = 0.75; // (the story's moments: 'jump', 'landed', 'wreck', 'gate')
   const S = { state: 'approach', boostHint: false, s0: null, air: 0, shots: 0, van: null, suv: null, boyd: null, gateK: 0, gateShut: false, log: [] };
   const note = (k, v) => { S.log.push([k, v]); R.M?.()?.log?.push(['hyde', k, v]); };
   const Dr = () => W.crash?.director || null;
@@ -134,25 +147,49 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
   const G = { x: def.gate[0], z: def.gate[1] }, gi = Math.hypot(def.into[0] - G.x, def.into[1] - G.z) || 1, GF = { x: (def.into[0] - G.x) / gi, z: (def.into[1] - G.z) / gi };
   gate.g.position.set(G.x, ground(G.x, G.z), G.z); gate.g.rotation.y = Math.atan2(GF.x, GF.z) + Math.PI / 2; scene.add(gate.g);
   const setGate = (k) => { S.gateK = k; gate.leaf.position.x = -12.2 * k; };
+  // (their materials built now, at the start of the ride, not the first time they come into view: at the crest that
+  // first draw was a stall of seconds, the jump's own slow motion frozen on screen)
+  try { const cam0 = app.cameraSystem?.camera; for (const o of [cc, gate.g]) { const r = app.renderer?.compileAsync?.(o, cam0, scene); if (r?.catch) r.catch(() => {}); } } catch (e) { console.warn('[hyde] warm', e); }
   setGate(0);
   // (the gate's leaf stops a car: a blocker in the traffic's list while shut, and the player's car held at it)
   const TS = app.trafficSystem;
   const gateBlock = { x: G.x, z: G.z, yaw: gate.g.rotation.y, halfW: 6.2, halfL: 0.4, vx: 0, vz: 0 };
   if (Array.isArray(TS?.blockers)) TS.blockers.push(gateBlock);
+  // (the crest's run-up and landing kept clear of the city's traffic: hold zones (traffic.js hold: nothing placed in one, a
+  // car found in one put elsewhere) along Hyde from 170 m short of the crest to 70 m past it, 7 m either side of the
+  // street's middle. A car crossing at Union or Filbert at the boost was a crash before the jump. Every hold the ride
+  // asks for after this keeps them (TS.hold wrapped while the set piece runs), and stop() puts the ride's own back)
+  const lane = [];
+  for (let d = -170; d <= 70; d += 10) { const x = C.x + F.x * d, z = C.z + F.z * d; lane.push({ minX: x - 9, maxX: x + 9, minZ: z - 9, maxZ: z + 9 }); }
+  let lastHold = [];
+  const hold0 = TS?.hold;
+  if (typeof hold0 === 'function') { TS.hold = function (r = []) { lastHold = r || []; return hold0.call(this, [...lastHold, ...lane]); }; hold0.call(TS, [...(TS.__rects || []), ...lane]); }
 
   // ---- the crew: the van leads; the Goon car and Boyd's chase until the crest
+  const unglass = (g) => {
+    if (!g?.traverse) return;
+    g.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const one = (m) => { if (!m || !(m.transmission > 0)) return m; const c = m.clone(); c.transmission = 0; c.transparent = true; c.opacity = Math.min(m.opacity ?? 1, 0.42); c.depthWrite = false; return c; };
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+    });
+  };
   const take = () => {
     const ch = chaseOf(); if (!ch?.car) return false;
     const van = ch.car(0); if (!van) return false;
     S.van = van; van.spare = true; van.scriptPose = true; van.script = vanScript;
     // (the van put ahead of him on the route, where he can see it pull away)
-    const r = R.gps?.route, p = car.position;
+    const r = (W.gps?.route || R.gps?.route), p = car.position;
     if (r && r.length > 1) { const a = along(r, p.x, p.z, 34), b = along(r, p.x, p.z, 40); van.x = a.x; van.z = a.z; van.h = Math.atan2(b.x - a.x, b.z - a.z); }
     else { van.x = p.x + Math.sin(car.heading) * 34; van.z = p.z + Math.cos(car.heading) * 34; van.h = car.heading; }
     van.y = ground(van.x, van.z); van.speed = 4;
     S.suv = ch.car(1); S.boyd = ch.car(2);
     // (the two Goon cars kept for the crest: her shots before it spark off them, never wreck them; let go at the jump)
     for (const P of [S.suv, S.boyd]) if (P) P.spare = true;
+    // (their glass without transmission: a transmissive GLB glass in view sends three's scene pass back for a copy of the
+    // frame mid-pass (LoadOp load on the MSAA target, invalid on a transient one): WebGPU dropped every frame the Goon car
+    // was in a crash shot (the frozen crane). The same see-through tint, plain blended; clones, this ride's cars only)
+    for (const P of [S.van, S.suv, S.boyd]) unglass(P?.group || P?.mesh);
     note('crew', [!!S.van, !!S.suv, !!S.boyd]);
     return true;
   };
@@ -163,20 +200,28 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     let tx, tz, v;
     const atGate = Math.hypot(P.x - G.x, P.z - G.z);
     if (P.mode === 'port' || atGate < 16) {
-      if (P.mode !== 'port') { P.mode = 'port'; note('van', 'gate'); permitCard(); }
+      if (P.mode !== 'port') { P.mode = 'port'; S.portT = performance.now(); note('van', 'gate'); permitCard(); }
       tx = def.into[0]; tz = def.into[1]; v = 13;
       // (through, then the leaf rolls shut behind it; gone into the yard)
       const past = (P.x - G.x) * GF.x + (P.z - G.z) * GF.z;
       if (past > 6 && !S.gateShut) { S.gateShut = true; S.shutT = 0; }
       if (Math.hypot(P.x - tx, P.z - tz) < 8) { P.group.visible = false; P.speed = 0; return; }
     } else {
-      const r = R.gps?.route;
+      const r = (W.gps?.route || R.gps?.route);
       const [lo, hi] = def.lead;
       const want = clamp(lo + vme * 0.6, lo, hi);
       const tg = r && r.length > 1 ? along(r, P.x, P.z, 7) : { x: P.x + Math.sin(P.h) * 7, z: P.z + Math.cos(P.h) * 7 };
       tx = tg.x; tz = tg.z;
       // (ahead of him, or alongside: his speed and the gap made up; he far behind: it waits, idling, daring him)
-      v = clamp(vme + (want - gap) * -0.9, 0, 34);
+      v = clamp(vme + (want - gap) * 0.9, 0, 34); // (closer than it wants: faster; further: slower, daring him on)
+      if (gap < want) v = Math.max(v, 9); // (never stood still in front of him: it pulls away)
+      // (he got past it, or it was left far behind (a jump of the clock, a test's teleport): it is put back on the route
+      // ahead of him, out past where the chase camera looks, as the pursuit puts a lost chaser back)
+      const behind = (P.x - p.x) * Math.sin(car.heading) + (P.z - p.z) * Math.cos(car.heading) < -6;
+      if ((behind || gap > 110) && r && r.length > 1 && (performance.now() - (P.jumpT || 0)) > 3000) {
+        const a = along(r, p.x, p.z, 70), b = along(r, p.x, p.z, 76); P.x = a.x; P.z = a.z; P.h = Math.atan2(b.x - a.x, b.z - a.z); P.y = ground(P.x, P.z); P.speed = Math.max(vme, 10); P.jumpT = performance.now(); note('van', 'ahead again');
+        return;
+      }
       if (gap > 75) v = 0;
       if (Math.hypot(tx - P.x, tz - P.z) < 1.5) v = Math.min(v, 2);
     }
@@ -196,7 +241,7 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     if (K.phase === 'run') {
       P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z);
       const s = (P.x - C.x) * F.x + (P.z - C.z) * F.z;
-      if (s >= 0) { K.phase = 'air'; K.vy = 6.2; K.t = 0; note('suv', 'air'); }
+      if (s >= 0) { K.phase = 'air'; K.vy = 3.2; K.t = 0; note('suv', 'air'); }
     } else if (K.phase === 'air') {
       K.vy -= 9.8 * dt; P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y += K.vy * dt;
       // (its front tyre shot out: the nose drops and keeps dropping)
@@ -217,12 +262,19 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     try { ch?.wreck?.(P.i); } catch {}
     try { W.crash?.bank?.beat?.(46, [x, 0.7, z], { roll: true }); } catch {}
     try { D?.parts?.burst(null, x, z, 52, [F.x, F.z]); } catch {}
-    try { D?.blaze?.(P, 60, true); } catch {}
+    // (no fire on it yet: with the Goon car's fire in view the GPU dropped every frame (WebGPU 'output-msaa' validation
+    // errors, the picture frozen for the slow motion; a C2 open item); it smokes as a wreck does, the parts fly, Boyd ploughs in)
+    if (SETPIECE_FIRE) { try { D?.blaze?.(P, 60, true); } catch {} }
     try { D?.pileup?.start(x, z); } catch {}
     try { W.crash?.fx?.spark?.(x, 0.5, z, -F.x, -F.z, phone ? 20 : 60, 12); W.crash?.fx?.bits?.(x, 0.9, z, F.x * 6, F.z * 6, phone ? 12 : 36, 'glass'); } catch {}
     try { W.crash?.jolt?.(0.7, F.x, F.z); } catch {}
-    // (the crane up over the wreck as it goes over, in the slow motion)
-    try { D?.cue?.({ name: 'hyde-wreck', at: { x, z }, shots: ['crane', 'wide'], lookAt: [x, 1.1, z], target: 0.2, hold: 2.6, len: 2.2, len2: 1.8 }); } catch {}
+    // (the wreck's own lens, in the slow motion: up the street from where it lands, off to the side, rising as it goes
+    // over, its look on the tumbling car. Over every other camera for its 2.6 s (the crash director's own cuts are his car's))
+    try { if (D?.S) { D.S.target = Math.min(D.S.target, 0.2); D.S.hold = Math.max(D.S.hold, 2.6); } } catch {}
+    // (its shot cued from the set piece's own frame, as the jump's is (the crash director's cut, subject the wreck))
+    S.wreckCue = { x, z, P };
+    // (C2 r2: the crane over the wreck, cut now (the draw-time lens: a shot away from his car renders), its look on the tumbling car)
+    try { D?.cue?.({ name: 'hyde-wreck', subject: { x, z }, track: P, shots: ['crane'], target: 0.2, hold: 3.4, len: 3.6 }); } catch (e) { console.warn('[hyde] wreck cue', e); }
     ev.wreck = true; note('wreck', [Math.round(x), Math.round(z)]);
     // (Boyd's car, right behind it, ploughs in)
     const B = S.boyd;
@@ -267,15 +319,22 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     note('launch', { v: +v.toFixed(1), vy: +vy.toFixed(2) });
     bell(W);
     // (the slow motion and the side dolly from the far side of the cable car: the car over it, its belly to the lens)
-    try { Dr()?.cue?.({ name: 'hyde-jump', at: { x: ccAt.x, z: ccAt.z }, side: -Math.sign(def.cable.right) || 1, shots: ['side', 'low34', 'wide'], target: JUMP.slow, hold: JUMP.hold, len: 2.0, len2: 1.6 }); } catch (e) { console.warn('[hyde] cue', e); }
+    try { Dr()?.cue?.({ name: 'hyde-jump', at: { x: ccAt.x, z: ccAt.z }, side: -Math.sign(def.cable.right) || 1, shots: ['lowside', 'side'], target: JUMP.slow, hold: JUMP.hold + 4.0, len: 3.2, len2: 2.6 }); } catch (e) { console.warn('[hyde] cue', e); } // (side only: on Hyde's slope the low and wide lenses found walls and overhangs)
     // (the Goon car over behind them: put on his line 15 m back, at his speed)
     const P = S.suv;
-    for (const Q of [S.suv, S.boyd]) if (Q) Q.spare = false;
+    for (const Q of [S.suv, S.boyd]) if (Q) { Q.spare = false; unglass(Q.group); } // (again: a model that came in after the take)
+    // (the Goon car over the crest a car's length behind him on his line, in the same frame as him: its tyre
+    // shot out in the air, it noses down short of him and goes over beside the cable car)
     if (P && !P.gone && !P.wrecked) {
       P.scriptPose = true; P.jk = { t: 0, phase: 'run' };
-      P.h = heading; P.x = C.x - F.x * 15 + Rt.x * 1.4; P.z = C.z - F.z * 15 + Rt.z * 1.4; P.y = ground(P.x, P.z); P.speed = v * 0.93; P.pitch = 0; P.roll = 0;
+      P.h = heading; P.x = C.x - F.x * 7; P.z = C.z - F.z * 7; P.y = ground(P.x, P.z); P.speed = v * 0.9; P.pitch = 0; P.roll = 0;
       P.script = suvScript;
     }
+    // (the van out of the shot, up the hill ahead; the mission's beam put away for the beat)
+    const V = S.van, r = W.gps?.route || R.gps?.route;
+    if (V && r && r.length > 1) { const a = along(r, car.position.x, car.position.z, 90), b = along(r, car.position.x, car.position.z, 96); V.x = a.x; V.z = a.z; V.h = Math.atan2(b.x - a.x, b.z - a.z); V.y = ground(V.x, V.z); V.jumpT = performance.now(); }
+    const hidden = []; scene.traverse((o) => { if (o.name === 'wagmi-marker' && o.visible) { o.visible = false; hidden.push(o); } });
+    setTimeout(() => { for (const o of hidden) o.visible = true; }, 6000);
   }
   function airFrame(dt) {
     S.airT += dt;
@@ -304,9 +363,19 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
       if (prevS.s != null && crossed(prevS.s, s, lat, dot, car.speed || 0) && cm.activeMode === 'car') launch();
     }
     if (S.state === 'air') airFrame(dt);
+    // (the wreck is in the jump's own wide side shot, still running as it lands; no second cut: a lens far from his car
+    // was not drawn (the crash camera's crane, a set piece's own lens): an open item, C2's release notes)
+    if (S.wreckCue) S.wreckCue = null;
     prevS.s = s;
+    // (him within 80 m of the gate with the van not through it yet (it lost its way in the Wharf's traffic): the van is at
+    // the gate now, going through, so the beat always plays: the leaf rolls shut on his bumper)
+    if (S.van && S.van.mode !== 'port' && !S.gateShut && Math.hypot(p.x - G.x, p.z - G.z) < 150) {
+      const V = S.van; V.x = G.x - GF.x * 6; V.z = G.z - GF.z * 6; V.h = Math.atan2(GF.x, GF.z); V.y = ground(V.x, V.z); V.speed = 10; V.group.visible = true; V.mode = 'port'; S.portT = performance.now(); note('van', 'at the gate'); permitCard();
+    }
     // (the gate: open as the van comes, shut behind it over 2.2 s; then the event)
     if (S.van?.mode === 'port' && !S.gateShut) setGate(Math.min(1, S.gateK + real * 0.9));
+    // (and shut 1.8 s after the van is at it, whatever became of the van (the ride's arrival takes the chase's cars away))
+    if (S.van?.mode === 'port' && !S.gateShut && performance.now() - (S.portT || 0) > 1800) { S.gateShut = true; note('gate', 'closing'); }
     if (S.gateShut && S.gateK > 0) { setGate(Math.max(0, S.gateK - real / 2.2)); if (S.gateK === 0 && !ev.gate) { ev.gate = true; note('gate', 'shut'); try { W.audio?.play?.('carHit', { pos: [G.x, 1, G.z], vol: 0.5 }); } catch {} } }
     gateBlock.halfW = S.gateK > 0.6 ? 0 : 6.2;
     // (shut, the gate holds his car out of the yard)
@@ -322,9 +391,11 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     if (car.air) { car.air = null; }
     for (const o of [cc, gate.g]) { scene.remove(o); o.traverse((m) => { m.geometry?.dispose?.(); }); }
     if (Array.isArray(TS?.blockers)) { const k = TS.blockers.indexOf(gateBlock); if (k >= 0) TS.blockers.splice(k, 1); }
+    if (typeof hold0 === 'function') { TS.hold = hold0; try { hold0.call(TS, lastHold.length ? lastHold : (TS.__rects || [])); } catch {} }
     for (const P of [S.van, S.suv, S.boyd]) if (P) { P.script = null; P.scriptPose = false; }
+    W.setpieceCam = false; W.cinePlay = null;
   }
-  const stats = () => ({ state: S.state, took, shots: S.shots, v0: S.v0, vy0: S.vy0, gate: +S.gateK.toFixed(2), gateShut: S.gateShut, ev: { ...ev }, van: S.van ? { x: Math.round(S.van.x), z: Math.round(S.van.z), mode: S.van.mode, d: Math.round(Math.hypot(S.van.x - car.position.x, S.van.z - car.position.z)) } : null, suv: S.suv?.jk?.phase || null, boyd: S.boyd?.jk?.phase || null, log: S.log.slice(-12) });
+  const stats = () => ({ route: ((W.gps?.route || R.gps?.route) || []).length, me: [Math.round(car.position.x), Math.round(car.position.z)], state: S.state, took, shots: S.shots, v0: S.v0, vy0: S.vy0, gate: +S.gateK.toFixed(2), gateShut: S.gateShut, ev: { ...ev }, van: S.van ? { x: Math.round(S.van.x), z: Math.round(S.van.z), mode: S.van.mode, d: Math.round(Math.hypot(S.van.x - car.position.x, S.van.z - car.position.z)) } : null, suv: S.suv?.jk?.phase || null, boyd: S.boyd?.jk?.phase || null, log: S.log.slice(-12) });
   W.hydeJump = { stats, crest: C, F };
   return { stop, stats, events: ev };
 }

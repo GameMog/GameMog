@@ -1593,6 +1593,8 @@ if (!a.includes('--splay') && !a.includes('--hunch') && world.cast.Jake) world.c
 // (r57, the owner's 40.webp: Park's face at the bakery, the mouth hung open crooked at each word: her jaw's cap lower, no
 // smile (a smile's raised cheeks narrowed her eyes), her lids no longer following her look down to the table (they shut her
 // eyes at every line: face.js lids))
+// (Goonstown C2: Lucy takes her calls standing in her talk idle: seated, her hands came up at her chest with no desk under them)
+if (world.cast['Lucy Navarro']) world.cast['Lucy Navarro'].callPose = 'idle';
 if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), open: 0.3, smile: 0, lids: 0.06 };
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)

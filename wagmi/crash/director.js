@@ -87,6 +87,8 @@ export function installDirector(W, api) {
     // (the frame of the blast: its site the middle, the way from the car to it forward; the lens looks up into it)
     const B = frameOf({ x, z, kind: 'car' }), dx = x - car.position.x, dz = z - car.position.z, dl = Math.hypot(dx, dz) || 1;
     Object.assign(B, { C: { x, z }, M: { x, z }, F: { x: dx / dl, z: dz / dl }, R: { x: dz / dl, z: -dx / dl }, lookAt: [x, 2.6, z] });
+    // (C2: the blast's own ground (a hill's: his car's was metres off), and the shot held on the blast, not on him)
+    B.gy = ground(x, z); B.fixed = true;
     const low = place('boomlow', B), high = place('crane', { ...B, lookAt: [x, 1.2, z] }) || place('wide', { ...B, hi: 12, lookAt: [x, 1.2, z] });
     const sh = low || high;
     if (sh) { sh.len = Math.max(sh.len, 2.0); Dr.queue = low && high ? [() => ({ ...high, len: 1.8 })] : []; cutTo(sh); Dr.last?.shots.push(sh.name + '(boom)'); S.hold = Math.max(S.hold, 3.0); }
@@ -125,6 +127,12 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
   // car's way at the hit), R (its right), side, gy (the ground), k (a size: 1, less for a tight street) }
   const SHOTS = {
     // a side dolly: level with the hit, the camera gliding on along the way the car was going
+    // (C2, the Hyde Street Jump: the side dolly opened out, 20 m off the street and a little up, wide enough for his car
+    // over the cable car and the Goon car's fall behind it in one frame)
+    // (C2, the jump from below: a lens at the road, 8 m off the car's line beside the cable car, looking up at the car
+    // as it flies over it; it dollies a little with the car, the car a third of the frame or more)
+    lowside: { len: 3.2, fov: 38, pose(B, u, o) { const d = 8 * B.k; o.pos.set(B.M.x + B.R.x * B.side * d - B.F.x * 4 + B.F.x * u * 3, B.gy + 0.45, B.M.z + B.R.z * B.side * d - B.F.z * 4 + B.F.z * u * 3); } },
+    sidewide: { len: 3.4, fov: 50, pose(B, u, o) { const d = 20 * B.k; o.pos.set(B.M.x + B.R.x * B.side * d - B.F.x * 6 + B.F.x * u * 2.2, B.gy + 2.4, B.M.z + B.R.z * B.side * d - B.F.z * 6 + B.F.z * u * 2.2); } },
     side: { len: 1.6, fov: 36, pose(B, u, o) { const d = 9 * B.k; o.pos.set(B.M.x + B.R.x * B.side * d - B.F.x * 2 + B.F.x * u * 1.6, B.gy + 1.1, B.M.z + B.R.z * B.side * d - B.F.z * 2 + B.F.z * u * 1.6); } },
     // (B2: at 0.62 m, not 0.45: lower, the lens saw under a car to a seated driver's feet through its floor)
     // low three-quarter front: down at the bumper, ahead of the car and off to one side, it comes at the lens
@@ -175,12 +183,33 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
   const NEVER = new Set(['waymo', 'driftline-robotaxi', ...(Array.isArray(chaosDef.never) ? chaosDef.never : [])]);
   const worn = () => { const id = String(car.roadster?.__worn?.id || ''); return id.includes('@') ? id.split('@').pop() : null; };
   Dr.spared = () => { const w = worn(); return !!(w && NEVER.has(w)) || /robotaxi/.test(String(W.mission?.run?.()?.type || '')); };
-  function quiet() { return !!(Dr.spared() || W.cutscene || W.directed || W.paused || W.storyrun?.director?.active || cm.activeMode !== 'car' || car.mesh?.visible === false); }
+  // (C2: W.setpieceCam, a set piece holding the lens itself (the Hyde Street wreck): no cut of ours over it)
+  function quiet() { return !!(W.setpieceCam || Dr.spared() || W.cutscene || W.directed || W.paused || W.storyrun?.director?.active || cm.activeMode !== 'car' || car.mesh?.visible === false); }
+  // (C2, Goonstown: flat glass. A transmissive GLB glass (the cars' 0.92) in view sends three's scene pass back for a copy
+  // of the frame mid-pass (LoadOp load on its transient MSAA target): WebGPU dropped every frame of a crash shot with
+  // such a car in it (the frozen crane at Hyde St, C1's frozen chase crash). In this world every transmissive material
+  // is swapped, once, for a clone: no transmission, the same tint blended, its reflections kept. At every cut and every
+  // 3 s (cars that came in since). Opt-in: the pack's cine.flatGlass, or the Goonstown world)
+  const flatOn = !/[?&]noflatglass/.test(location.search) && !!(W.pack?.ok && (W.pack.def?.cine?.flatGlass === true || (W.pack.def?.id === 'hotel-week' && W.pack.def?.cine?.flatGlass !== false)));
+  const flatOf = new WeakMap(), seenMesh = new WeakSet();
+  const flat = (m) => { if (!m || !(m.transmission > 0)) return m; let c = flatOf.get(m); if (!c) { c = m.clone(); c.transmission = 0; c.transparent = true; c.opacity = Math.min(m.opacity ?? 1, 0.42); c.depthWrite = false; flatOf.set(m, c); flatOf.set(c, c); } return c; };
+  let flatN = 0;
+  function flatGlass() {
+    if (!flatOn) return;
+    app.scene.traverse((o) => {
+      if (!o.isMesh || seenMesh.has(o) || !o.material) return;
+      seenMesh.add(o);
+      const was = o.material; o.material = Array.isArray(was) ? was.map(flat) : flat(was);
+      if (o.material !== was) flatN++;
+    });
+  }
+  Dr.flatGlass = () => { flatGlass(); return { on: flatOn, swapped: flatN }; };
   function cutTo(sh) {
+    try { flatGlass(); } catch (e) { console.warn('[crash] flat glass', e); }
     Dr.shot = { ...sh, t: 0, dt: 1 / 60, n: (Dr.shot ? Dr.shot.n : 0) + 1, check: 0 };
     Dr.cuts++;
     document.body.classList.add('wg-crashcam');
-    V.lookS.set(car.position.x, sh.B.gy + 0.7, car.position.z);
+    { const c0 = sh.B.fixed ? sh.B.C : car.position; V.lookS.set(c0.x, sh.B.gy + 0.7, c0.z); }
     V.shake = Dr.shot.n === 1 ? 1 : 0.3;
     Dr.log.push({ t: +realT.toFixed(2), cut: sh.name, side: sh.B.side, k: sh.B.k });
   }
@@ -240,9 +269,15 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     if (Number.isFinite(o.side)) { B.side0 = B.side = o.side; }
     if (o.hi) B.hi = o.hi;
     if (o.lookAt) B.lookAt = o.lookAt;
+    // (a subject of its own (the Goon car's wreck), not his car: the frame's middle, its ground and its look there)
+    if (o.subject) { const q = { x: o.subject.x, z: o.subject.z }; B.C = { ...q }; B.I = { ...q }; B.M = { ...q }; B.gy = ground(q.x, q.z); B.fixed = true; }
+    // (and one that moves (the tumbling car): the look follows it, B.track { x, y, z })
+    if (o.track) B.track = o.track;
     const names = (o.shots || ['side', 'wide']).filter((n) => SHOTS[n]);
-    const first = names.map((n) => place(n, B)).find(Boolean);
-    Dr.log.push({ t: +realT.toFixed(2), cue: o.name || 'cue', shot: first?.name || null });
+    let first = names.map((n) => place(n, B)).find(Boolean);
+    // (a subject of its own with no clear lens round it on a steep street: the crane anyway, up over it, unchecked)
+    if (!first && o.subject) first = { name: 'crane', B: { ...B, k: 1.2, side: B.side0 }, len: 2.0, fov: 44, forced: true };
+    Dr.log.push({ t: +realT.toFixed(2), cue: o.name || 'cue', shot: first?.name || null, forced: !!first?.forced });
     if (!first) return null;
     if (o.len) first.len = o.len;
     Dr.queue = names.filter((n) => n !== first.name).map((n) => () => { const s = place(n, { ...B }); if (s && o.len2) s.len = o.len2; return s; });
@@ -277,7 +312,7 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
   const keyAt = (k) => {
     if (!key) return;
     const want = Dr.shot ? 26 * k : 0; key.intensity += (want - key.intensity) * 0.25;
-    if (Dr.shot) { const C = car.position; key.position.set(lerp(C.x, cam.position.x, 0.35), C.y + 3.2, lerp(C.z, cam.position.z, 0.35)); }
+    if (Dr.shot) { const T = Dr.shot.B.track, C = (T && Number.isFinite(T.x)) ? { x: T.x, y: Number.isFinite(T.y) ? T.y : car.position.y, z: T.z } : car.position; key.position.set(lerp(C.x, cam.position.x, 0.35), C.y + 3.2, lerp(C.z, cam.position.z, 0.35)); }
   };
   /* ------------------------------------------------- the camera override -- */
   // over the city's camera, after it has run (so the chase view behind is fresh when the shots end), before the traffic
@@ -294,14 +329,19 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     mine.__crashCam = true; cs.update = mine;
   };
   hook();
+  // (C2: and once more right before the frame is drawn (the render pipeline's own render), so a shot holds whatever
+  // re-wrapped the camera's update in between (a call's insert, the impairment's sway restoring an older update): a crash
+  // shot was found drawn on the chase view while its lens stood placed)
+  { const rp = app.renderPipeline; if (rp && typeof rp.render === 'function' && !rp.render.__crashCam) { const r0 = rp.render.bind(rp); const wrapped = function (...a) { try { if (Dr.shot) apply(Dr.shot.dt || 1 / 60); } catch (e) { console.error('[crash] cam (draw)', e); endShots(); } return r0(...a); }; wrapped.__crashCam = true; rp.render = wrapped; } }
   function apply(dt) {
     const sh = Dr.shot, B = sh.B; sh.dt = dt;
     // (the clock's real seconds: the shots keep their own pace while the world crawls)
     // (the low front and the orbit keep with the car as it is thrown, eased: the side dolly and the wide hold the street)
-    if (/^(low34|orbit|wheel|pursuit)$/.test(sh.name)) { const k = 1 - Math.exp(-dt * 3); B.C = { x: lerp(B.C.x, car.position.x, k), z: lerp(B.C.z, car.position.z, k) }; }
+    if (!B.fixed && /^(low34|orbit|wheel|pursuit)$/.test(sh.name)) { const k = 1 - Math.exp(-dt * 3); B.C = { x: lerp(B.C.x, car.position.x, k), z: lerp(B.C.z, car.position.z, k) }; }
     SHOTS[sh.name].pose(B, sh.t, V);
     const C = car.position;
-    if (B.lookAt) V.look.set(B.lookAt[0], B.gy + B.lookAt[1], B.lookAt[2]);
+    if (B.track && Number.isFinite(B.track.x)) { V.look.set(B.track.x, (Number.isFinite(B.track.y) ? B.track.y : B.gy) + 0.8, B.track.z); }
+    else if (B.lookAt) V.look.set(B.lookAt[0], B.gy + B.lookAt[1], B.lookAt[2]);
     else V.look.set(lerp(C.x, B.M.x, 0.35), car.air ? C.y + 0.6 : B.gy + 0.75, lerp(C.z, B.M.z, 0.35)); // (C2: a car in the air looked at where it flies)
     V.lookS.lerp(V.look, 1 - Math.exp(-sh.dt * 7));
     if (V.shake > 0.002) { const a = V.shake * V.shake * 0.12, t = realT * 61; V.pos.x += Math.sin(t * 1.3) * a; V.pos.y += Math.sin(t * 1.9 + 1) * a; }
@@ -314,12 +354,13 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
   }
 
   /* ----------------------------------------------------- every frame ----- */
-  let lastNow = performance.now();
+  let lastNow = performance.now(), flatT = 0;
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
     if (W.paused) return;
     realT += dt;
+    if (flatOn && (flatT -= dt) <= 0) { flatT = 3; try { flatGlass(); } catch {} }
     if (car.boosting && cm.activeMode === 'car') boostT = realT;
     if (quiet()) { if (Dr.shot) endShots(); if (S.hold > 0 && (W.cutscene || cm.activeMode !== 'car')) { S.hold = 0; S.ts = 1; } }
     stepSlow(S, dt);
@@ -334,7 +375,7 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     if (sh) {
       sh.t += dt; sh.dt = dt; V.shake = Math.max(0, V.shake - dt * 3);
       // (the subject lost behind something mid-shot: on to the next shot, or back to the chase)
-      if ((sh.check -= dt) <= 0) { sh.check = 0.1; _look.set(car.position.x, sh.B.gy + 0.7, car.position.z); if (sh.t > 0.15 && clear(_look, cam.position) < 0.85) sh.t = sh.len; }
+      if ((sh.check -= dt) <= 0) { sh.check = 0.1; const sc = sh.B.fixed ? sh.B.C : car.position; _look.set(sc.x, sh.B.gy + 0.7, sc.z); if (!sh.forced && sh.name !== 'crane' && sh.t > 0.15 && clear(_look, cam.position) < 0.85) sh.t = sh.len; }
       if (sh.t >= sh.len) {
         let next = null;
         while (Dr.queue && Dr.queue.length && !next) next = Dr.queue.shift()();

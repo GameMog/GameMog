@@ -5295,6 +5295,8 @@ export function createRunner(ctx) {
         if (typeof d.on === 'string') await wait(() => !!W.storyEvents?.[d.on], st);
         const r = await (d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st, true));
         if (d.after) applySet(d.after);
+        // (C2: a side step held for a set piece's moment says when it is done: W.storyEvents['<on>:done'])
+        if (typeof d.on === 'string' && W.storyEvents) W.storyEvents[d.on + ':done'] = true;
         if (r?.end) M.endNow = true;
         if (r?.goto) M.gotoNow = r.goto;
       } catch (e) {

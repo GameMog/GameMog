@@ -508,7 +508,10 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   // with their lines; up while live() is true and no cutscene is on, then let go. A call waiting's caller (id 'vfeed2')
   // takes the screen while the live call holds (its shown() false meanwhile), and gives it back when it hangs up
   // (the office a feed is drawn from: its set, by the feed's id)
-  const feedDef = (video, who) => { const o = video && typeof video === 'object' ? video : {}; const office = OFFICE_LOOKS.includes(o.office) ? o.office : 'exec'; return { room: 'office-' + office, light: o.light || null, people: [{ who, at: [0, 0], face: 0, pose: 'sit', seat: SEAT.y, look: 'lens' }] }; };
+  // (Goonstown C2: a body whose seated clip sits its hands up at its chest with no desk under them takes the call standing,
+  // its own talk idle: the world's cast `callPose` (Lucy: 'idle'); every other body sits as before)
+  const poseOf = (who) => { const c = W.castOf?.(who) || W.storyrun?.world?.castOf?.(who) || W.pack?.def?.cast?.[who]; const p = c && typeof c.callPose === 'string' ? c.callPose : null; return p ? { pose: p } : { pose: 'sit', seat: SEAT.y }; };
+  const feedDef = (video, who) => { const o = video && typeof video === 'object' ? video : {}; const office = OFFICE_LOOKS.includes(o.office) ? o.office : 'exec'; return { room: 'office-' + office, light: o.light || null, people: [{ who, at: [0, 0], face: 0, ...poseOf(who), look: 'lens' }] }; };
   // a feed's office built and compiled ahead (a call waiting's, while it rings): the switch to it is then a cut, with no
   // frames held for its pipelines while the caller card fades (W1's two seconds of card and feed both up, 18 Nov)
   // (the mission's calls' offices pooled under its opening card (runner.js prewarm(), sets.js pool()), by their key; a
