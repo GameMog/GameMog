@@ -113,6 +113,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   }
   const grid = createGrid(W); let gridFails = 0;
   const pooling = new Set(); // (pool(): call offices being built now)
+  const poolWait = new Map(); // (pool(): each office being built now, its promise: a call that rings meanwhile waits for it, whenPooled())
   // (one frame of a set through the city's frame (the draw above), its lens at the room's middle; whoever was drawn is
   // put back)
   function primeFrame(S) {
@@ -259,6 +260,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // window: the set had his right hand on the glass (a `hand` of its own) and the call's phone pose kept it. On the phone
     // the phone's hand always wins, 25 cm under his eyes and a forearm out, the elbow down; the set's own hand comes back
     // when the call is over)
+    // (Goonstown, the owner 2 Dec: "Jake moves around too much" on a call: in a graded world a body on the phone holds still,
+    // its idle at a third of its pace (the phone steady at the face), and back to its own pace after)
+    if (W.cineGrade && P.fig?.mixer) P.fig.mixer.timeScale = P.pose === 'phone' ? 0.3 : 1;
     if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = P.handBefore || null; P.handBefore = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
@@ -914,6 +918,11 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (for a playtest's look: which set is drawn, the call grid, the lens)
     get debug() { return { active: active?.id || null, room: active?.def?.room || null, grid: !!grid.on, frameCam: !!frameCam }; },
     get scene() { return active?.scene || null; },
+    get ids() { return [...sets.entries()].map(([k, S]) => `${k}:${S.def?.room}:${[...S.people.keys()].join('+')}:${S.pooled ? 'pool' : ''}`); },
+    get feeding() { return !!grid.feedOn; },
+    // (a call's office the pool is building now: wait for it, then adopt() it, rather than build a second (vcall.js play))
+    whenPooled(key) { return poolWait.get(key)?.p || null; },
+    feedRT() { return grid.rt?.('feed') || null; },
     // (for a look at it: the call's tiles and the car screen's picture, vcall-draw.js)
     get draw() { return grid; },
     // (for a look at it: the drawn set's people)
@@ -980,8 +989,10 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
         if (fresh.length > room) { note('pool-skip', id, 'room'); continue; }
         room -= fresh.length;
         pooling.add(id);
-        let S = null;
+        let S = null; { let r = null; const p = new Promise((res) => { r = res; }); poolWait.set(id, { p, done: r }); }
+        const settle = () => { const w = poolWait.get(id); poolWait.delete(id); w?.done?.(); };
         try { S = await raise(id, def); } finally { pooling.delete(id); }
+        if (!S) { settle(); continue; }
         if (!S) continue;
         S.pooled = true; sets.set(id, S);
         feedShadows(S);
@@ -991,6 +1002,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
         S.scene.traverseVisible((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
         try { if (app.warm && !direct) { S.tileWarmed = true; await tileWarm(S, hold); } } catch (e) { console.warn('[storyrun] set pool', e); }
         finally { for (const o of culled) o.frustumCulled = true; }
+        settle();
         // (its people back where they were; stood in it again when a call takes it)
         // (one made for it hidden under the street where he is, as prewarm() leaves a body)
         const me = app.controllerManager?.getActiveEntity?.()?.position;

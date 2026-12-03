@@ -195,7 +195,8 @@ test('P12: a set is compiled for the target it is drawn into (the scene pass, a 
   assert.match(draw, /const opt = \{ type: THREE\.HalfFloatType, samples: 4 \};/);
   assert.match(draw, /warmRT = \[new THREE\.RenderTarget\(16, 16, \{ type: THREE\.HalfFloatType, samples: 4 \}\), new THREE\.RenderTarget\(8, 8, \{ type: THREE\.HalfFloatType \}\)\]/);
   const vc = src('wagmi/storyrun/vcall.js');
-  assert.equal((vc.match(/prepare\([^;]*\{ tile: true \}\)/g) || []).length, 1);
+  // (Goonstown r58.1: a graded world's call compiles its offices for their tiles only, hold: false)
+  assert.equal((vc.match(/prepare\([^;]*\{ tile: true(, \.\.\.\(W\.cineGrade \? \{ hold: false \} : \{\}\))? \}\)/g) || []).length, 1);
   // (the car screen's feed, a call waiting's prefetch, and a live call's offices (mandi-props H2): never holding the loop)
   assert.equal((vc.match(/prepare\([^;]*\{ tile: true, hold: false \}\)/g) || []).length, 3);
 });
@@ -299,11 +300,11 @@ test('P13: a call on the car screen mid-drive never holds the loop: its office p
   assert.match(sets, /if \(S\.pooled\) continue;/);
   assert.match(sets, /if \(tile && !hold && app\.warm && !direct\) \{\}/);
   const vc = src('wagmi/storyrun/vcall.js');
-  assert.equal((vc.match(/S\.adopt\?\.\(poolKey\(video, who\), id\); await S\.prepare\(\{ \[id\]: feedDef\(video, who\) \}, \{ tile: true, hold: false \}\);/g) || []).length, 2);
+  assert.equal((vc.match(/S\.adopt\?\.\((?:poolKey\(video, who\)|k), id\); await S\.prepare\(\{ \[id\]: feedDef\(video, who\) \}, \{ tile: true, hold: false \}\);/g) || []).length, 2);
   // (pooled under the mission's title as it starts and under each card, past the card never waited on)
   const run = src('wagmi/storyrun/runner.js');
   assert.match(run, /if \(M && !M\.tok\.dead\) n \+= await poolFeeds\(from\);/);
-  assert.match(run, /const feeds = feedList\(M\?\.def\?\.steps, from, \{ castName, heroName \}\);/);
+  assert.match(run, /const feeds = feedList\((?:M\?\.def\?\.steps|steps), from, \{ castName, heroName \}\);/);
   assert.match(run, /if \(!ctx\.flags\.flowFast\) poolFeeds\(M\.i\);\n/);
   assert.match(run, /const WARM_HOLD = 0\.4;/);
 });

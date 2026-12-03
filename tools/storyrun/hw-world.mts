@@ -1749,7 +1749,7 @@ if (!a.includes('--no-title') && ['land', 'port', 'fold'].every((k) => existsSyn
   try { if (lstatSync(dst)) unlinkSync(dst); } catch {}
   symlinkSync(TITLE, dst);
   world.titleArt = { land: 'title/keyart-land.webp', port: 'title/keyart-port.webp', fold: 'title/keyart-fold.webp' };
-  try { const fx = JSON.parse(readFileSync(path.join(TITLE, 'fx.json'), 'utf8')); if (fx.accent) world.titleArt.accent = fx.accent; if (fx.kick) world.titleArt.kick = fx.kick; if (fx.fx) world.titleArt.fx = fx.fx; } catch {}
+  try { const fx = JSON.parse(readFileSync(path.join(TITLE, 'fx.json'), 'utf8')); if (fx.accent) world.titleArt.accent = fx.accent; if (fx.look) world.titleArt.look = fx.look; if (fx.kick) world.titleArt.kick = fx.kick; if (fx.fx) world.titleArt.fx = fx.fx; } catch {}
   // (its title song, as Mog City's: the owner's Last Song, streamed from the game's own media/mog-music on the first tap
   // (index.html mcTitleMusic); named, never copied (media/mog-music/NOTICE.md))
   world.titleMusic = { song: 'last-song' };

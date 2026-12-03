@@ -171,7 +171,7 @@ test("a car-screen feed is the call's one card: its name tag carries the status,
   assert.match(src, /body\.wg-vfeed-on #wg \.wg-caller \{ opacity: 0 !important;/);
   assert.match(src, /if \(on !== was && !\(cardOff && !on\)\) feedShown\(id, on\);/);
   // (a call waiting's feed: its office built while it rings, the card gone from the answer: runner.js callWaiting)
-  assert.match(src, /if \(cardOff\) feedShown\(id, true\);/); assert.match(src, /return \{ play, feed, prefetch, feedDef, poolKey \};/);
+  assert.match(src, /if \(cardOff\) feedShown\(id, true\);/); assert.match(src, /return \{ play, feed, prefetch, feedDef, poolKey(?:, playPool)? \};/);
   assert.match(src, /feeds--; feedShown\(id, false\);/);
 });
 

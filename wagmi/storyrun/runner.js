@@ -1412,7 +1412,7 @@ export function createRunner(ctx) {
   // is driven through), and let go after
   let setRun = null;
   const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
-  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null;
+  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null; W.hwSetIds = () => ({ ids: setRun?.ids || null, feeding: setRun?.feeding }); W.hwFeedRT = () => setRun?.feedRT?.() || null;
   // (a point where a lens is worked out, for a playtest's probe: a head in the set or on the street, hw-beats.mjs --probe)
   W.hwPoint = (ref) => { try { return camPt(ref); } catch { return null; } };
   // (round 2: no street or ride lens within the near plane + HEAD_ROOM of a shown head, the cast's and the hero's own:
@@ -2095,6 +2095,8 @@ export function createRunner(ctx) {
   }
   async function opening(o, { time = null, covered = false } = {}) {
     const t = tokOf(null), staged = [];
+    // (the first mission's video call, pooled while the opening plays: Goonstown's Mega Corp call connects at once)
+    try { W.hwPoolFirstCalls?.(); } catch {}
     if (o.place) putPlayer(placeOf(o.place), 'walk');
     // (its own time, else Mission 1's: index.js firstTime)
     if (o.time || time) setTime(o.time || time);
@@ -3217,10 +3219,25 @@ export function createRunner(ctx) {
     if (M && !M.tok.dead) n += await poolFeeds(from);
     return n;
   }
+  // (a graded world's video calls (Goonstown r58.1): the offices of the next vcall up to the next card pooled too, so it
+  // connects at once (vcall.js playPool / play's adopt))
+  function callPool(steps, from) {
+    if (!W.cineGrade) return {};
+    for (let i = Math.max(0, from), n = 0; i < (steps || []).length && n < 6; i++, n++) {
+      const s = steps[i]; if (n > 0 && s && s.type === 'transition') break;
+      if (s && s.type === 'vcall' && !s.live) { try { return vcallOf().playPool(s); } catch (e) { console.warn('[storyrun] call pool', e); return {}; } }
+    }
+    return {};
+  }
+  W.hwPoolFirstCalls = () => { const m = (world.def.missions || [])[0]; const defs = callPool(m?.steps, 0); return Object.keys(defs).length ? setsOf().pool(defs).catch(() => 0) : Promise.resolve(0); };
   async function poolFeeds(from) {
-    const feeds = feedList(M?.def?.steps, from, { castName, heroName });
+    // (Goonstown r58.1: a call whose face the world gives it (calls.faces, callFace) is pooled as well, so its picture is up
+    // as it is answered, not a letter while its office builds)
+    const steps0 = M?.def?.steps || [], steps = W.cineGrade ? steps0.map((s) => (s && s.type === 'call' && !s.video ? callFace(s, castName(s.who) || s.who) : s)) : steps0;
+    const feeds = feedList(steps, from, { castName, heroName });
     if (!feeds.length && !setRun) return 0; // (a mission with no call on the car's screen: no sets made for it)
-    const vc = vcallOf(), defs = {};
+    const vc = vcallOf(), defs = { ...callPool(M?.def?.steps, from) };
+    if (!feeds.length && !Object.keys(defs).length) return 0;
     for (const f of feeds) defs[vc.poolKey(f.video, f.who)] = vc.feedDef(f.video, f.who);
     try { return await setsOf().pool(defs); } catch (e) { console.warn('[storyrun] prewarm feeds', e); return 0; }
   }

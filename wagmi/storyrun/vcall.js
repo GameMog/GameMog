@@ -169,6 +169,22 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     return root;
   }
 
+  // (a call's offices, as play() builds them, keyed for the pool (sets.js pool(), by feedKey): every person's but the hero's
+  // (his tile takes his double, stood in it as the call rings) and the backdrop. Goonstown r58.1, the owner: the Mega Corp
+  // call sat on CONNECTING; pooled under the opening or the beat before, play() adopts them and only stands them up)
+  function officeDefs(d) {
+    const plan = planCall(d, { name: (w) => castName(w) || w, hero: heroName });
+    if (plan.error) return null;
+    const defs = {}, ids = plan.people.map((p, i) => `vc${i}`);
+    plan.people.forEach((p, i) => { defs[ids[i]] = { room: 'office-' + p.office, light: p.light || plan.time || null, people: [{ who: p.isHero ? 'player' : p.who, at: [0, 0], face: 0, pose: 'sit', seat: SEAT.y, look: 'lens' }] }; });
+    const heroP = plan.people.find((p) => p.isHero);
+    if (heroP) defs.vcbg = { room: 'office-' + heroP.office, light: heroP.light || plan.time || null, people: [] };
+    return { defs, hero: plan.people.map((p, i) => (p.isHero ? ids[i] : null)).find(Boolean) || null };
+  }
+  function playPool(d) {
+    const o = d && !d.live ? officeDefs(d) : null; if (!o) return {};
+    const out = {}; for (const [id, def] of Object.entries(o.defs)) if (id !== o.hero) out[feedKey(def)] = def; return out;
+  }
   async function play(d, t) {
     if (d.live) return playLive(d, t);
     // (a world's foldable phone (calls.style 'fold') holds its vcalls, except one on the hero's laptop (device
@@ -268,7 +284,11 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     try { const e = subEl(); if (e) { const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 24) * 1.25; subH = 2 * lh + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0); } } catch {}
     try {
       root.querySelector('.ppl').textContent = `${people.length} in call`;
-      try { await S.prepare(defs, { tile: true }); } catch (err) { console.warn('[storyrun] vcall: offices', err); }
+      // (its offices pooled ahead (playPool): taken now, already built and compiled for their tiles)
+      for (const [id, def] of Object.entries(defs)) { const w = S.whenPooled?.(feedKey(def)); if (w) { try { await w; } catch {} } S.adopt?.(feedKey(def), id); }
+      // (Goonstown r58.1, the owner: the call sat on CONNECTING for 16-22 s: in a graded world (cinegrade.js) the offices are
+      // compiled for their tiles only, not for the city's scene pass too, which a call's offices are never drawn into)
+      try { await S.prepare(defs, { tile: true, ...(W.cineGrade ? { hold: false } : {}) }); } catch (err) { console.warn('[storyrun] vcall: offices', err); }
       // (each webcam framed on its person as they sit: their head after the first frames of their pose)
       const V = new THREE.Vector3();
       // (each one's webcam on their eyes, framed for their own face; then held on their head each frame: follow())
@@ -515,7 +535,8 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     // (cardOff: the feed is the call's one card from the start: the caller card goes now, not once the picture is up)
     if (cardOff) feedShown(id, true);
     try {
-      try { S.adopt?.(poolKey(video, who), id); await S.prepare({ [id]: feedDef(video, who) }, { tile: true, hold: false }); } catch (err) { console.warn('[storyrun] vcall feed', err); }
+      // (an office the pool is still building for this call: waited for and taken, not built a second time beside it)
+      try { const k = poolKey(video, who), w = S.whenPooled?.(k); if (w) { try { await w; } catch {} } S.adopt?.(k, id); await S.prepare({ [id]: feedDef(video, who) }, { tile: true, hold: false }); } catch (err) { console.warn('[storyrun] vcall feed', err); }
       const st = S.set(id), P = st && [...st.people.values()][0]; if (!P?.fig) return;
       fig = P.fig; let cam = null, wc = null;
       const V = new THREE.Vector3();
@@ -552,5 +573,5 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       if (!feeds && !W.cutscene && !S.active && !S.gridOn) { try { await S.release(); } catch {} }
     }
   }
-  return { play, feed, prefetch, feedDef, poolKey };
+  return { play, feed, prefetch, feedDef, poolKey, playPool };
 }

@@ -44,6 +44,9 @@ export function createGrid(W) {
     const U = { size: uniform(new THREE.Vector2(16, 16)), rad: uniform(10), blur: uniform(0), dim: uniform(0), px: uniform(new THREE.Vector2(1 / 8, 1 / 8)), back: uniform(new THREE.Color('#0E1014')),
       cc: uniform(new THREE.Vector2(9, 9)), cs: uniform(new THREE.Vector2(0, 0)) };
     const mat = new THREE.MeshBasicNodeMaterial();
+    // (never fogged: drawn into a set's scene (a call held over a room), a room's haze took the whole picture to its colour:
+    // Goonstown r58's black call panels, the owner 2 Dec)
+    mat.fog = false;
     mat.colorNode = Fn(() => {
       // (a render target is read top down here, on WebGPU and on WebGL 2 alike: read it the right way up)
       const u0 = uv(), u = flipY ? vec2(u0.x, float(1).sub(u0.y)) : u0;
@@ -181,6 +184,7 @@ export function createGrid(W) {
     },
     // (the picture a tile shows now, for a phone's or the car's screen: its texture)
     texture(id) { return R.get(id)?.fg.texture || null; },
+    rt(id) { return R.get(id) || null; },
     dispose() {
       for (const r of R.values()) { r.fg.dispose(); r.bg.dispose(); r.mesh.geometry.dispose(); r.mesh.material.dispose(); r.mesh.removeFromParent(); }
       if (warmRT) { for (const t of warmRT) t.dispose(); warmRT = null; }

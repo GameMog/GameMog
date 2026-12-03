@@ -80,6 +80,11 @@ export function installCineGrade(W, name0) {
 // a set's lights under the grade (sets.js build, after the room's own lights are in the scene)
 export function relightSet(THREE, scene, S, { night = false } = {}) {
   const G = CINE_GRADES[S?.grade]; if (!G || !scene) return;
+  // (a call's office, drawn into its tile or the phone's picture (offices.js, 'office-*'): left as it is. Its picture is
+  // small and is graded with the frame it sits in; dimmed here as well, a caller's face went to black on the phone (Dana,
+  // M01, r58), and a light or a fog added changes every pipeline in it, compiled as the call rings (the Mega Corp call sat
+  // on CONNECTING for 16 s). The owner, 2 Dec: every call connects at once with the caller's face lit)
+  if (/^office-/.test(String(S.def?.room || ''))) return;
   const dusk = new THREE.Color(G.dusk), warm = new THREE.Color(G.warm);
   const own = new Set([S.key, S.fill, S.rim].filter(Boolean));
   scene.traverse((o) => {

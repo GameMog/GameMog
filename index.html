@@ -112,8 +112,10 @@
       if (!art.land) return false;
       const ph = artPh(a), shape = window.mcArtShape();
       // (kept for the next visit, so its still is asked for at the first script, before the world itself is in)
-      if (keep) try { localStorage.setItem('mc.art:' + base.href, JSON.stringify({ land: a.land, port: a.port, fold: a.fold, accent: a.accent, fx: a.fx, ph })); } catch (e) {}
+      if (keep) try { localStorage.setItem('mc.art:' + base.href, JSON.stringify({ land: a.land, port: a.port, fold: a.fold, accent: a.accent, fx: a.fx, ph, look: a.look })); } catch (e) {}
       if (typeof a.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(a.accent)) H.style.setProperty('--wg-acc', a.accent);
+      // (a world's own lettering for its title: look 'chrome', Goonstown's violet chrome)
+      H.classList.toggle('wg-tl-chrome', a.look === 'chrome');
       window.__mcArtFx = fxOf(a); window.mcTitleFx();
       // (set again when the world's own file says otherwise than the last visit's note; the still asked for once a URL)
       H.dataset.wgArt = 'set';
@@ -423,12 +425,12 @@
       }, true);
     })();
   </script>
-  <script src="js/net-retry.js?v=20261202-r58" defer></script>
+  <script src="js/net-retry.js?v=20261203-r58-1" defer></script>
   <script src="wagmi/stats.js" async></script>
   <!-- (how this machine runs the game: the graphics tier it picks, js/gfx-auto.js, and the anonymous report of it, wagmi/perf.js;
        ?v= the engine scripts' own cache stamp, v and assetVersion below: a release changes all four together, tests/gfx-auto.test.mjs) -->
-  <script src="wagmi/perf.js?v=20261202-r58" defer></script>
-  <script src="js/gfx-auto.js?v=20261202-r58" defer></script>
+  <script src="wagmi/perf.js?v=20261203-r58-1" defer></script>
+  <script src="js/gfx-auto.js?v=20261203-r58-1" defer></script>
   <meta name="theme-color" content="#0b0b0c" />
   <meta name="description" content="MOG CITY: Unfinished Business, an open-world mission game in the browser. Dan, a first-year banker at JPBank, has been fired and charged with insider trading, and the bank's security just took the laptop that proves he was set up. Get it back. Built on Slop New York (three.js WebGPU + TSL)." />
   <link rel="canonical" href="https://mc.gamemog.com/" />
@@ -464,7 +466,7 @@
       // (San Francisco's own modules from cities/sf/js; the ones both cities share as they are (the people, the touch
       // and pad controls, the cameras with their hill clearance, the culling, the lamps) from js/. Not SF's settings
       // dialog or its robotaxi ride: Mog City's pause menu and Dan's car are the game's)
-      const v = '20261202-r58';
+      const v = '20261203-r58-1';
       const sf = (f) => `./cities/sf/js/${f}?v=${v}`, shared = (f) => `./js/${f}?v=${v}`;
       // (a Hometown package: its own geodata.js (window.NYC.GEO, PLACE_DATA and PKG, tools/hometown/compile.py) in
       // place of San Francisco's geodata and places, then the same engine)
@@ -533,7 +535,7 @@
         sf('main.js')
       ];
     })() : (() => {
-      const assetVersion = '20261202-r58';
+      const assetVersion = '20261203-r58-1';
       return [
         './js/nyc-geodata.js',
         // (New York's buildings as mapped: heights, facade and roof colours, pitched roofs; tools/geo-looks.py)
@@ -834,6 +836,9 @@
     html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) { --tn: 8; font: italic 800 min(21vh, calc(var(--tl-w) * 1.92 / var(--tn)))/.9 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .004em; color: #fff; }
     html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo)::before { -webkit-text-stroke: .045em rgba(5,7,13,.62); text-shadow: 0 .045em 0 rgba(5,7,13,.72), 0 .1em .32em rgba(0,0,0,.5), 0 0 .6em rgba(0,0,0,.22); }
     html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) b { color: var(--wg-acc); }
+    /* (a world's title in violet chrome: titleArt.look 'chrome', Goonstown) */
+    html.wg-tl.wg-tl-chrome :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > span, html.wg-tl.wg-tl-chrome :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > :not(b) span { background: linear-gradient(180deg, #FFFFFF 0%, #E6D9FF 48%, #9C6BFF 52%, #5B2FC0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 .18em rgba(158, 92, 255, .6)); }
+    html.wg-tl.wg-tl-chrome :is(#wg-boot .wg-boot-kick, .wg-gtitle .kick) { color: #E9DEFF; }
     /* (light on the name: a warm sheen down the white letters, the last word's own colour glowing a little into the sky) */
     html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > span, html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) > :not(b) span { background: linear-gradient(#fff 52%, #f1ece2); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     html.wg-tl :is(#wg-boot .wg-boot-logo, .wg-gtitle .logo) b { text-shadow: 0 0 .22em color-mix(in srgb, var(--wg-acc) 40%, transparent); }
