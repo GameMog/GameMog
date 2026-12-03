@@ -1040,6 +1040,8 @@ async function initApp() {
     quadtree: cityBlocks.quadtree,
     trafficSystem,
     highwayTraffic,
+    weather, // (Goonstown B2: the rain and the trams on a world's slowed clock, wagmi/crash/director.js)
+    transit,
     controllerManager,
     touchControls,
     cameraSystem,

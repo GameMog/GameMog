@@ -14,7 +14,7 @@ import { SOUNDS, META } from '../audio/sounds.js';
 
 const BASE = new URL('../../assets/lowsun/sounds/', import.meta.url).href;
 const CRASH = ['choc_fort_1', 'choc_fort_2', 'choc_fort_3', 'choc_moyen_1', 'choc_moyen_2', 'choc_leger_1', 'choc_leger_2',
-  'verre_1', 'verre_2', 'debris', 'tonneau_1', 'tonneau_2', 'raclement', 'crissement', 'frein', 'ralenti_entree', 'ralenti_sortie', 'explosion_1'];
+  'verre_1', 'verre_2', 'debris', 'tonneau_1', 'tonneau_2', 'raclement', 'crissement', 'frein', 'ralenti_entree', 'ralenti_sortie', 'explosion_1', 'explosion_2', 'feu'];
 export const ENGINES = ['moteur_ralenti', 'moteur_bas', 'moteur_moyen', 'moteur_haut', 'passage_1', 'passage_2'];
 // (each engine loop's measured fundamental, Hz: Low Sun's sons.json f0)
 export const ENGINE_F0 = { moteur_ralenti: 112.8, moteur_bas: 112.4, moteur_moyen: 84.0, moteur_haut: 243.2 };
@@ -103,6 +103,23 @@ export function createBank(W) {
       for (const a of active) try { a.s.playbackRate.setTargetAtTime(a.rate * k, t, 0.05); } catch {}
     }
     slVu = sl;
+  };
+  // (B2) a loop placed in the world, as the fire's: its level by the distance to the camera, its pan by the bearing,
+  // pitched with the clock like the rest; { set({ pos, vol }), stop(secs) }
+  B.loopAt = (name, pos) => {
+    const ctx = W.audio?.ctx, b = buf[name]; if (!ctx || !b || !W.audio.bus) return null;
+    const s0 = ctx.createBufferSource(); s0.buffer = b; s0.loop = true;
+    const g = ctx.createGain(); g.gain.value = 0; const pn = ctx.createStereoPanner();
+    s0.connect(g); g.connect(pn); pn.connect(W.audio.bus.sfx); s0.start(0, Math.random() * b.duration);
+    const a = { s: s0, rate: 1 }; active.add(a);
+    let P = pos, V = 1;
+    const place = () => {
+      const cam = W.app.cameraSystem.camera, t = ctx.currentTime, dx = P[0] - cam.position.x, dz = P[2] - cam.position.z, d = Math.hypot(dx, dz) || 1;
+      const e = cam.matrixWorld.elements, side = (dx * e[0] + dz * e[2]) / d;
+      g.gain.setTargetAtTime(V * Math.min(1, 8 / Math.max(8, d)), t, 0.15); pn.pan.setTargetAtTime(clamp(side, -0.9, 0.9), t, 0.1);
+    };
+    place();
+    return { set(o = {}) { if (o.pos) P = o.pos; if (o.vol != null) V = o.vol; place(); }, stop(secs = 1) { try { g.gain.setTargetAtTime(0, ctx.currentTime, secs / 3); setTimeout(() => { try { s0.stop(); } catch {} active.delete(a); }, secs * 1000 + 200); } catch {} } };
   };
   B.stats = () => ({ ready: B.ready, sounds: Object.keys(buf).length, kb: Math.round(B.bytes / 1024), loadMs: B.loadMs, played: { ...B.played }, active: active.size });
   return B;

@@ -4,6 +4,7 @@
 //  - puts Dan's car (wagmi/roadster.js) in place of the taxi, faster, its rocket package firing on the boost;
 //  - lets him get in and out of it, GTA style: F beside the car walks him to its door, which swings up, and in; F in it
 //    stops it and gets him out at its door (fast: he dives out). See 'in and out of it'.
+import { tuck as tuckFeet } from './storyrun/tuck.js';
 import { carFrame, CAR_FRAME } from './carframe.js';
 import * as THREE from 'three/webgpu';
 import { loadGLB } from './glb.js';
@@ -1645,6 +1646,9 @@ WAGMI.cardUp = cardUp;
 let last = performance.now();
 (function tick() {
   const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  // (the hero at the wheel: his feet tucked away while he sits, as every seated figure's are, storyrun/tuck.js; a low
+  // camera saw his shoes through the car's floor)
+  { const inCar = cm.activeMode === 'car' && WAGMI.car?.kind !== 'horse'; if (inCar !== tick.tucked && WAGMI.dan?.body) { tick.tucked = inCar; tuckFeet(WAGMI.dan.body, inCar); } }
   WAGMI.carIdle(dt);
   WAGMI.resetHold();
   // (held going nowhere a beat in the car, or stopped facing the wrong way: the reset offered first)

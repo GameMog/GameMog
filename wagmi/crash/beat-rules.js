@@ -34,7 +34,11 @@ export function stepSlow(S, dt) {
 // the shots to try for a hit, in order (crash_cam.js's choice by the kind of hit: a nose-on hit from the front low, a
 // side blow from the side, a wall from the side or high)
 export function shotsFor(kind, front, lastFirst) {
-  let list = kind === 'wall' ? ['side', 'wide', 'orbit', 'low34'] : front < -0.5 ? ['low34', 'side', 'orbit', 'wide'] : ['side', 'orbit', 'low34', 'wide'];
+  // (B2: eight shots, crash_cam.js's: the first two by the kind of hit, the rest to fall back on or follow with)
+  let list = kind === 'wall' ? ['side', 'crane', 'wide', 'corner', 'orbit', 'wheel', 'low34', 'pursuit']
+    : front < -0.5 ? ['low34', 'side', 'crane', 'orbit', 'corner', 'wheel', 'wide', 'pursuit']
+    : front > 0.5 ? ['pursuit', 'side', 'corner', 'orbit', 'crane', 'low34', 'wide', 'wheel']
+    : ['side', 'corner', 'orbit', 'crane', 'wheel', 'low34', 'wide', 'pursuit'];
   if (lastFirst && list[0] === lastFirst) list = [...list.slice(1, 3), list[0], ...list.slice(3)];
   return list;
 }

@@ -7,6 +7,7 @@
 // The car and its chimes were ported by hand from Slop San Francisco's ride (js/ride.js, js/ride-ui.js, js/ride-audio.js,
 // (c) Kamil @unable0_ and Mr.doob, MIT; cities/sf/NOTICE.md). No brand string was copied; none was there.
 // Plain parts (tests/hw-robotaxi.test.mjs): lawSpeed, turnAt, signalsAlong, mph (robotaxi-law.js).
+import { tuck } from './tuck.js';
 import * as THREE from 'three/webgpu';
 
 import { mph, BRAND, LINES, lawSpeed, turnAt, signalsAlong, simplifyPath } from './robotaxi-law.js';
@@ -158,6 +159,8 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
     }
   } catch {}
   f.root.visible = true; f.who = who;
+  // (its feet tucked away while it sits: tuck.js)
+  try { tuck(f.root, true); } catch {}
   // (at the wheel: both hands on it, ten and two, over the sitting clip)
   if (wheel) { const B = f.bones, L = new THREE.Vector3(), Rr = new THREE.Vector3(), pl = new THREE.Vector3(), pr = new THREE.Vector3();
     f.post = () => { if (!B?.upperarm01_L || !f.root.parent) return; const o = f.root.parent; o.updateMatrixWorld(true);
@@ -168,7 +171,7 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       try { armTo(B, 'L', L, pl, 1, ARMS); armTo(B, 'R', Rr, pr, 1, ARMS); orientHand(B, 'L', up, fw); orientHand(B, 'R', up, fw); } catch {} }; }
   return f;
 }
-export function unseatFrom(R, f) { if (!f) return; try { f.post = null; R.app.scene.attach(f.root); if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
+export function unseatFrom(R, f) { if (!f) return; try { tuck(f.root, false); } catch {} try { f.post = null; R.app.scene.attach(f.root); if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
 
 // ---------------------------------------------------------------------------------------- the empty car drives off --
 // the car left at the kerb by a ride (W.hwTaxi: { obj, lamps, half }) drives off empty (Mission 02: he ends the trip from

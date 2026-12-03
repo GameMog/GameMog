@@ -1,4 +1,4 @@
-// Mog City (Goonstown B1): Low Sun's coupe in the city's traffic, at a low share (cine.chaos.coupe, 0.08 by default; at
+// Mog City (Goonstown B1): Low Sun's coupe in the city's traffic, at a low share (cine.chaos.coupe, 0.12 by default: the coupe and the three baked styles; at
 // most MAX_COUPES). Vehicle model and sound effects from Low Sun by Lovis Odin (github.com/Nizm/low-sun), used with
 // permission of the author; not covered by Low Sun's MIT licence. The model is made into a traffic car by
 // tools/vehicles/lowsun-coupe.mjs (assets/lowsun/vehicles/coupe.glb, coupe-phone.glb on a phone: no badge, no texture):
@@ -12,7 +12,7 @@ import { attribute, vec3, float, mix, smoothstep, step } from 'three/tsl';
 import { loadGLB } from '../glb.js';
 import { ENGINE_F0 } from './bank.js';
 
-const MAX_COUPES = 8, PHONE_MAX = 4;
+const MAX_COUPES = 10, PHONE_MAX = 4;
 const ROOT = new URL('../../assets/lowsun/vehicles/', import.meta.url).href;
 // (its paint: cream, silver, oxblood, blue, teal, orange, grey and one black: read at night under the street lamps;
 // matte black is Jake's own car's)
@@ -21,14 +21,12 @@ const PAINTS = [0xb8b4aa, 0x8c1a1f, 0x2a4f8a, 0xd9d4c4, 0x1f6b5c, 0xc0571b, 0x6a
 export function installCoupes(W, api, bank) {
   const app = W.app, TS = app.trafficSystem, scene = app.scene;
   const def = W.pack?.ok ? W.pack.def?.cine?.chaos : null;
-  const share = def && typeof def === 'object' && Number.isFinite(def.coupe) ? def.coupe : 0.08;
+  const share = def && typeof def === 'object' && Number.isFinite(def.coupe) ? def.coupe : 0.12;
   if (!TS || !TS.cars || !(share > 0)) return null;
   const tier = window.NYC?.quality?.tier || 'high', phone = tier === 'phone' || tier === 'low';
   const want = Math.min(phone ? PHONE_MAX : MAX_COUPES, Math.max(1, Math.round(TS.cars.length * share)));
   const C = { n: 0, drawn: 0, ready: false, phone, bytes: 0, cars: [] };
-  let body = null, wheel = null, info = null;
-  // (each part's own node matrix: the file is quantized, its scale and offset kept on the node, KHR_mesh_quantization)
-  const MB = new THREE.Matrix4(), MW = new THREE.Matrix4();
+  // (each part's own node matrix: the files are quantized, the scale and offset kept on the node, KHR_mesh_quantization)
   const night = window.NYC?.cityUniforms?.uInteriorGlow ? smoothstep(0.6, 1.15, window.NYC.cityUniforms.uInteriorGlow) : float(0);
 
   function material(isBody) {
@@ -50,72 +48,81 @@ export function installCoupes(W, api, bank) {
     return m;
   }
   const _m = new THREE.Matrix4(), _w = new THREE.Matrix4(), _r = new THREE.Matrix4(), _s = new THREE.Matrix4();
-  // the skin each chosen car wears (traffic.js renderCar: draw, then lamps)
-  const skin = {
-    draw(c, matrix, near) {
-      if (!body || C.drawn >= want) return;
-      const i = C.drawn++;
-      body.setMatrixAt(i, _m.multiplyMatrices(matrix, MB));
-      const p = body.geometry.attributes.paintColor.array, cp = c.paint || [0.1, 0.1, 0.1];
-      if (p[i * 3] !== cp[0] || p[i * 3 + 1] !== cp[1] || p[i * 3 + 2] !== cp[2]) { p[i * 3] = cp[0]; p[i * 3 + 1] = cp[1]; p[i * 3 + 2] = cp[2]; body.geometry.attributes.paintColor.needsUpdate = true; }
-      c._skinSlot = i;
-      // the wheels: turned on their axles by the distance driven, the fronts steered by its yaw rate
-      const spin = (c._spin = ((c._spin || 0) + ((c.x - (c._sx ?? c.x)) * Math.sin(c.yaw) + (c.z - (c._sz ?? c.z)) * Math.cos(c.yaw)) / 0.345) % (Math.PI * 2));
-      c._sx = c.x; c._sz = c.z;
-      const steer = Math.max(-0.5, Math.min(0.5, (c.yawVel || 0) * 0.35));
-      for (let w = 0; w < 4; w++) {
-        const [, [x, y, z]] = info.wheels[w];
-        _r.makeRotationX(spin);
-        if (z > 0) _r.premultiply(_s.makeRotationY(steer));
-        if (x < 0) _r.multiply(_s.makeRotationY(Math.PI));
-        _w.makeTranslation(x, y, z).multiply(_r).multiply(MW);
-        _m.multiplyMatrices(matrix, _w);
-        wheel.setMatrixAt(i * 4 + w, _m);
-      }
-    },
-    lamps(c, brake, left, right) {
-      const i = c._skinSlot; if (i == null || !body) return;
-      const a = body.geometry.attributes.carState.array, o = i * 4;
-      if (a[o] !== brake || a[o + 1] !== left || a[o + 2] !== right) { a[o] = brake; a[o + 1] = left; a[o + 2] = right; body.geometry.attributes.carState.needsUpdate = true; }
-    },
-  };
-  // the cars that wear it: the everyday sedans (no cab, no police car, no bus), spread along the list
-  function choose() {
-    const pool = TS.cars.filter((v) => !v.bus && !v.isNYPD && !v.isTaxi && v.bodyType !== 'taxi' && v.bodyType !== 'van');
-    const every = Math.max(1, Math.floor(pool.length / want));
-    for (let i = 0; i < pool.length && C.cars.length < want; i += every) {
-      const v = pool[i]; v.skin = skin; v.bodyW = Math.max(v.bodyW || 0.86, 0.95); v.bodyL = Math.max(v.bodyL || 2.18, 2.36);
-      v.paint = new THREE.Color(PAINTS[C.cars.length % PAINTS.length]).toArray();
-      C.cars.push(v);
-    }
-    C.n = C.cars.length;
+  // (B2: more than one model: Low Sun's coupe, and its traffic cars baked from their distance field (tools/vehicles/
+  // lowsun-bake.mjs: the fastback first). Each a kit of its own: two instanced meshes and the skin its cars wear)
+  const MODELS = [{ id: 'coupe', file: 'coupe' }, { id: 'fastback', file: 'ls-fastback', baked: true }, { id: 'saloon', file: 'ls-saloon', baked: true }, { id: 'estate', file: 'ls-estate', baked: true }];
+  const kits = MODELS.map((M) => ({ ...M, body: null, wheel: null, info: null, MB: new THREE.Matrix4(), MW: new THREE.Matrix4(), drawn: 0, cap: 0, wr: 0.345 }));
+  function skinOf(K) {
+    return {
+      model: K.id,
+      draw(c, matrix, near) {
+        if (!K.body || K.drawn >= K.cap) return;
+        const i = K.drawn++; C.drawn++;
+        K.body.setMatrixAt(i, _m.multiplyMatrices(matrix, K.MB));
+        const p = K.body.geometry.attributes.paintColor.array, cp = c.paint || [0.1, 0.1, 0.1];
+        if (p[i * 3] !== cp[0] || p[i * 3 + 1] !== cp[1] || p[i * 3 + 2] !== cp[2]) { p[i * 3] = cp[0]; p[i * 3 + 1] = cp[1]; p[i * 3 + 2] = cp[2]; K.body.geometry.attributes.paintColor.needsUpdate = true; }
+        c._skinSlot = i;
+        // the wheels: turned on their axles by the distance driven, the fronts steered by its yaw rate
+        const spin = (c._spin = ((c._spin || 0) + ((c.x - (c._sx ?? c.x)) * Math.sin(c.yaw) + (c.z - (c._sz ?? c.z)) * Math.cos(c.yaw)) / K.wr) % (Math.PI * 2));
+        c._sx = c.x; c._sz = c.z;
+        const steer = Math.max(-0.5, Math.min(0.5, (c.yawVel || 0) * 0.35));
+        for (let w = 0; w < 4; w++) {
+          const [, [x, y, z]] = K.info.wheels[w];
+          _r.makeRotationX(spin);
+          if (z > 0) _r.premultiply(_s.makeRotationY(steer));
+          if (x < 0) _r.multiply(_s.makeRotationY(Math.PI));
+          _w.makeTranslation(x, y, z).multiply(_r).multiply(K.MW);
+          _m.multiplyMatrices(matrix, _w);
+          K.wheel.setMatrixAt(i * 4 + w, _m);
+        }
+      },
+      lamps(c, brake, left, right) {
+        const i = c._skinSlot; if (i == null || !K.body) return;
+        const a = K.body.geometry.attributes.carState.array, o = i * 4;
+        if (a[o] !== brake || a[o + 1] !== left || a[o + 2] !== right) { a[o] = brake; a[o + 1] = left; a[o + 2] = right; K.body.geometry.attributes.carState.needsUpdate = true; }
+      },
+    };
   }
+  // the cars that wear them: the everyday sedans (no cab, no police car, no bus), spread along the list, the models in turn
+  const pool = TS.cars.filter((v) => !v.bus && !v.isNYPD && !v.isTaxi && v.bodyType !== 'taxi' && v.bodyType !== 'van');
+  const picked = []; { const every = Math.max(1, Math.floor(pool.length / want)); for (let i = 0; i < pool.length && picked.length < want; i += every) picked.push(pool[i]); }
   const t0 = performance.now();
-  loadGLB(ROOT + (phone ? 'coupe-phone.glb' : 'coupe.glb')).then((g) => {
-    info = g.scene.userData || {};
-    let bg = null, wg = null;
-    g.scene.updateMatrixWorld(true);
-    g.scene.traverse((o) => { if (o.isMesh && o.name === 'body') { bg = o.geometry; MB.copy(o.matrixWorld); } else if (o.isMesh && o.name === 'wheel') { wg = o.geometry; MW.copy(o.matrixWorld); } });
-    if (!bg || !wg || !info.wheels) throw new Error('coupe: no body or wheel');
-    bg.setAttribute('paintColor', new THREE.InstancedBufferAttribute(new Float32Array(want * 3), 3));
-    bg.setAttribute('carState', new THREE.InstancedBufferAttribute(new Float32Array(want * 4), 4));
-    body = new THREE.InstancedMesh(bg, material(true), want); body.name = 'lowsun-coupes';
-    wheel = new THREE.InstancedMesh(wg, material(false), want * 4); wheel.name = 'lowsun-coupe-wheels';
-    for (const m of [body, wheel]) { m.frustumCulled = false; m.castShadow = !phone && m === body; m.receiveShadow = true; m.count = 0; scene.add(m); }
-    choose();
-    C.ready = true; C.loadMs = Math.round(performance.now() - t0);
-    console.log(`[crash] coupes: ${C.n} in traffic (${phone ? 'phone copy' : 'full'}), ${C.loadMs} ms`);
-  }).catch((e) => console.warn('[crash] coupes', e));
+  let loaded = 0;
+  for (const [ki, K] of kits.entries()) {
+    const mine = picked.filter((_, j) => j % kits.length === ki); K.cap = Math.max(1, mine.length);
+    loadGLB(ROOT + K.file + (phone ? '-phone' : '') + '.glb').then((g) => {
+      K.info = g.scene.userData || {};
+      let bg = null, wg = null;
+      g.scene.updateMatrixWorld(true);
+      g.scene.traverse((o) => { if (o.isMesh && o.name === 'body') { bg = o.geometry; K.MB.copy(o.matrixWorld); } else if (o.isMesh && o.name === 'wheel') { wg = o.geometry; K.MW.copy(o.matrixWorld); } });
+      if (!bg || !wg || !K.info.wheels) throw new Error(K.id + ': no body or wheel');
+      K.wr = Math.max(0.25, K.info.wheels[0][1][1]);
+      bg.setAttribute('paintColor', new THREE.InstancedBufferAttribute(new Float32Array(K.cap * 3), 3));
+      bg.setAttribute('carState', new THREE.InstancedBufferAttribute(new Float32Array(K.cap * 4), 4));
+      K.body = new THREE.InstancedMesh(bg, material(true), K.cap); K.body.name = 'lowsun-' + K.id;
+      K.wheel = new THREE.InstancedMesh(wg, material(false), K.cap * 4); K.wheel.name = 'lowsun-' + K.id + '-wheels';
+      for (const m of [K.body, K.wheel]) { m.frustumCulled = false; m.castShadow = !phone && m === K.body; m.receiveShadow = true; m.count = 0; scene.add(m); }
+      const skin = skinOf(K);
+      for (const v of mine) {
+        v.skin = skin; v.bodyW = Math.max(v.bodyW || 0.86, 0.95); v.bodyL = Math.max(v.bodyL || 2.18, 2.36);
+        v.paint = new THREE.Color(PAINTS[C.cars.length % PAINTS.length]).toArray();
+        C.cars.push(v);
+      }
+      C.n = C.cars.length; C.ready = true; C.loadMs = Math.round(performance.now() - t0); loaded++;
+      C.models = kits.filter((k) => k.body).map((k) => k.id);
+      console.log(`[crash] ${K.id}: ${mine.length} in traffic (${phone ? 'phone copy' : 'full'}), ${C.loadMs} ms`);
+    }).catch((e) => console.warn('[crash] traffic model', K.id, e));
+  }
 
   // each frame, around the traffic's own draw: the instances counted afresh (a car out of sight is not drawn)
   if (TS.update && !TS.update.__coupes) {
     const inner = TS.update;
     const wrapped = function (...a) {
-      C.drawn = 0;
+      C.drawn = 0; for (const K of kits) K.drawn = 0;
       const r = inner.apply(this, a);
-      if (body) {
-        body.count = C.drawn; wheel.count = C.drawn * 4;
-        body.instanceMatrix.needsUpdate = true; wheel.instanceMatrix.needsUpdate = true;
+      for (const K of kits) if (K.body) {
+        K.body.count = K.drawn; K.wheel.count = K.drawn * 4;
+        K.body.instanceMatrix.needsUpdate = true; K.wheel.instanceMatrix.needsUpdate = true;
       }
       return r;
     };
@@ -146,7 +153,7 @@ export function installCoupes(W, api, bank) {
     eng.pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, (dx * e[0] + dz * e[2]) / dl)), t, 0.1);
   }
   C.update = (dt) => engineFor(dt);
-  C.stats = () => ({ n: C.n, drawn: C.drawn, ready: C.ready, phone, loadMs: C.loadMs, engine: !!eng, near: C.cars.filter((v) => v.edge).length });
+  C.stats = () => ({ models: C.models || [], n: C.n, drawn: C.drawn, ready: C.ready, phone, loadMs: C.loadMs, engine: !!eng, near: C.cars.filter((v) => v.edge).length });
   W.coupes = C;
   return C;
 }

@@ -10,7 +10,7 @@
 // shadow pass), faded by the city's own night (cityUniforms.uInteriorGlow, as the traffic's headlamps) and by the brake.
 // A phone gets the pools and the glow, not the beams.
 import * as THREE from 'three/webgpu';
-import { uniform, uv, float, vec3, smoothstep, pow, abs, mix, max } from 'three/tsl';
+import { uniform, uv, float, vec3, smoothstep, pow, abs, mix, max, fract, positionLocal, materialEmissive } from 'three/tsl';
 
 const HEROES = ['blackout', 'jensen-wedge'];
 export function installHeroLight(W) {
@@ -48,6 +48,19 @@ export function installHeroLight(W) {
     const t = new THREE.Mesh(card, streak); t.renderOrder = 4; ground.add(t); parts.streaks.push([t, s]);
   }
   let parent = null, groundParent = null, wornWas = null, lensWas = null;
+  // (B2, the review's 'rear lamp glow shapes': the coupe's bar tail lamps lit as three flat red blocks, and round halos
+  // under them. On the coupe the lamps get a ribbed lens (bright ribs, darker gaps across each bar) and no halo card;
+  // the supercar's thin LED tails keep theirs)
+  const ribbed = new WeakSet();
+  function ribTails(root) {
+    root?.traverse((o) => {
+      const m = o.isMesh && o.material; if (!m || ribbed.has(m) || !m.emissive) return;
+      if (!(m.emissive.r > 0.8 && m.emissive.g < 0.12 && m.emissive.b < 0.12)) return;
+      ribbed.add(m);
+      const rib = smoothstep(0.08, 0.32, abs(fract(positionLocal.x.mul(16)).sub(0.5)));
+      m.emissiveNode = materialEmissive.mul(float(0.35).add(rib.mul(0.75))); m.needsUpdate = true;
+    });
+  }
   const worn = () => { const id = String(car.roadster?.__worn?.id || ''); return id.includes('@') ? id.split('@').pop() : null; };
   function fit(id) {
     const B = car.body || { hx: 0.9, z0: -2.2, z1: 2.2, top: 1.2 }, hx = B.hx || 0.9;
@@ -68,7 +81,7 @@ export function installHeroLight(W) {
   const H = { parts, U, phone, stats: () => ({ worn: worn(), on: U.on.value, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
   H.update = () => {
     const id = cm.activeMode === 'car' ? worn() : null, hero = !!id && heroes.has(id) && car.mesh?.visible !== false;
-    if (id !== wornWas) { wornWas = id; if (hero) fit(id); setLens(id); }
+    if (id !== wornWas) { wornWas = id; if (hero) fit(id); setLens(id); if (id === 'blackout') try { ribTails(car.chassisPivot || car.mesh); } catch (e) { console.warn('[hero light] tails', e); } for (const [h] of parts.halos) h.visible = id !== 'blackout'; }
     const body = car.chassisPivot || car.mesh, base = car.mesh;
     if (hero && body && parent !== body) { body.add(G); parent = body; }
     if (hero && base && groundParent !== base) { base.add(ground); groundParent = base; }
@@ -77,6 +90,7 @@ export function installHeroLight(W) {
     // something, they read as a solid cone, so they go)
     const beams = hero && !W.crash?.director?.shot && Math.abs(car.speed || 0) > 1.5;
     for (const [b] of parts.beams) b.visible = beams;
+    for (const [p] of parts.pools) p.visible = hero && !W.crash?.director?.shot;
     const n = glowNight ? Math.min(1, Math.max(0, (glowNight.value - 0.6) / 0.55)) : 0;
     U.night.value = n * n * (3 - 2 * n); U.on.value = hero ? 1 : 0;
     const k = cm.keys || {}; U.brake.value += ((k.backward || car.hb ? 1 : 0) - U.brake.value) * 0.25;

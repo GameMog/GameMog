@@ -2947,6 +2947,23 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
       else { v.edge = null; v.conn = null; v.commit = null; v.speed = 0; }
       return true;
     },
+    // (Goonstown B2, Low Sun's denseTraffic: after a crash, up to n of the city's cars far off and out of view are put on
+    // the streets that lead into it, 45-75 m short of it and out of view, so the pile-up has cars to catch; nothing
+    // calls it but the crash director, wagmi/crash/pileup.js)
+    feed(x, z, n = 3) {
+      let fed = 0;
+      const pool = cars.filter((v) => !v.wreck && !v.bus && !v.disabled && !v.skin && !v.parked && (!v.edge || (Math.hypot(v.x - x, v.z - z) > 130 && !visible(v.x, v.z, v.half + 4))));
+      for (const e of nearEdges) {
+        if (fed >= n || !pool.length) break;
+        const ex = e.sx + e.dx * e.len, ez = e.sz + e.dz * e.len;
+        if (Math.hypot(ex - x, ez - z) > 30 || e.len < 55) continue;
+        const v = pool.pop(), lane = Math.floor(Math.random() * e.lanes.length), s = Math.max(v.half + 5, e.len - 45 - Math.random() * 30);
+        const px = e.sx + e.dx * s + e.rx * e.lanes[lane], pz = e.sz + e.dz * s + e.rz * e.lanes[lane];
+        if (visible(px, pz, v.half + 4) || !laneClear(e.occ[lane], s, v.half + 8) || (player.active && Math.hypot(px - player.x, pz - player.z) < 20)) { pool.unshift(v); continue; }
+        place(v, e, lane, s); v.speed = v.v0; fed++;
+      }
+      return fed;
+    },
     setDensity(fraction) {
       const count = Math.round(vehicles.length * Math.max(0, Math.min(1, fraction)));
       vehicles.forEach((v,i) => { v.disabled = i >= count; if(v.disabled) { v.edge=null; v.conn=null; v.commit=null; } });

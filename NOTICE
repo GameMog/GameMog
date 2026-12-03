@@ -520,6 +520,11 @@ author; not covered by Low Sun's MIT licence.
   - assets/lowsun/vehicles/coupe.glb, coupe-phone.glb (the coupe in traffic) and assets/vehicles/hotel-week/goon-car.glb,
     goon-car-phone.glb (its dark Goon Squad variant): made from Low Sun's car/coupe.glb by tools/vehicles/lowsun-coupe.mjs
     and lowsun-goon.mjs (simplified, refinished, no texture, no badge).
+  - assets/lowsun/vehicles/ls-fastback.glb, ls-saloon.glb, ls-estate.glb (and their -phone copies): Low Sun's three
+    traffic cars, baked to meshes from their signed distance field (src/sh_car.js map(), MIT code) by
+    tools/vehicles/lowsun-bake.mjs.
 Code ported from Low Sun (Copyright (c) 2026 Lovis Odin, MIT License): wagmi/crash/beat-rules.js and director.js (the
 slow motion's ramps and holds, crash.js scaleDt and impact(); the crash camera's cutting rules, crash_cam.js) and
-wagmi/crash/bank.js (which sound by how hard, audio.js event()/update()), rewritten for this engine.
+wagmi/crash/bank.js (which sound by how hard, audio.js event()/update()), and in B2 wagmi/crash/fire.js (allume, feux,
+brule, explosion, souffle), parts.js (detach, piece, stepDebris), pileup.js (attention, surprise, denseTraffic) and the
+crash camera's other four shots, rewritten for this engine.
