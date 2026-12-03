@@ -48,6 +48,16 @@ export const BODY_OF: Record<string, string> = {
   // (Goonstown C2: Lucy Navarro forged on the standard human (HotelWeek/cast/standard/sheets/lucy.json))
   lucy: 'lucy',
 };
+// (Goonstown C3 faces, 3 Dec, opt-in --t2-faces: the t2 heads (HotelWeek/cast/t2: an invented Tripo portrait -> a head-only
+// scan wrapped onto the forge head, its photo baked on; the forge rig still talks and blinks) as cast/bodies/<file>-t2.glb
+// (+ -t2-phone.glb), only where that file exists; Chief Che on his own standard body (che-t2: the Mr. Big rig has no teeth
+// or forge landmarks); Jay (Jay/out/jay.glb as cast/bodies/jay.glb) in Boyd's place as THE WHEEL, unmasked; the crew w1-w3)
+const T2 = a.includes('--t2-faces');
+if (T2) {
+  for (const [k, v] of Object.entries(BODY_OF)) if (existsSync(path.join(BODIES, `${v}-t2.glb`))) BODY_OF[k] = `${v}-t2`;
+  for (const k of ['che', 'w1', 'w2', 'w3']) if (existsSync(path.join(BODIES, `${k}-t2.glb`))) BODY_OF[k] = `${k}-t2`;
+  if (existsSync(path.join(BODIES, 'jay.glb'))) BODY_OF.boyd = 'jay';
+}
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
 // patrol car, so the two read apart when both are on screen in Mission 12; the robotaxi is the Waymo, hotel-cars.js)
@@ -1520,6 +1530,9 @@ if (world.places?.['hyde-st']) world.places['hyde-st'] = { at: [-1196, 735, 9], 
 for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast[nm] = c;
 // (hwsr characters: Park in her grey raincoat on every day she is seen, M05, M07, M11, M12 (wardrobe.js raincoat over her top))
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
+// (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
+// cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
+if (T2 && world.cast.Boyd && BODY_OF.boyd === 'jay') { world.cast.Boyd.wearing = ['puffer', 'gloves']; world.cast.Boyd.cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
 // Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
 { const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
