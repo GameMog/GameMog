@@ -251,7 +251,7 @@ export function foreignIn(text: string, city: CityId | string, own?: string[], l
   const out: { city: string; word: string }[] = [];
   const mine = own ? own.map((w) => w.toLowerCase()) : [];
   const hometown = !!own;
-  const places = (local ?? []).filter((n) => typeof n === 'string' && n.trim());
+  let places: string[] | null = null; // (listed only once a text names a signature word: most texts never need them)
   for (const [other, words] of Object.entries(SIGNATURE)) {
     if (other === OWN[city as CityId] || mine.includes(other.toLowerCase())) continue;
     for (const w of words) {
@@ -261,6 +261,7 @@ export function foreignIn(text: string, city: CityId | string, own?: string[], l
       // seconds on every admin load and every hometown gate)
       const { test, all } = wordRe(w);
       if (!test.test(text)) continue;
+      places ??= (local ?? []).filter((n) => typeof n === 'string' && n.trim());
       if (places.some((n) => test.test(n))) continue;
       const re = all; re.lastIndex = 0;
       let hit = false;

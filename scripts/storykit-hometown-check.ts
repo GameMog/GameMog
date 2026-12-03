@@ -108,6 +108,14 @@ export function runHometownChecks(ok: Ok) {
     !foreignIn('the Frisco Trail lot', 'hometown', fay).length && !foreignIn('Dallas St at Boston Ave', 'hometown', fay).length && !foreignIn('Frisco', 'hometown', fay, ['Frisco Trail']).length);
   ok('a hometown story that names another city outright still names it ("back to Frisco", "a run to Chicago")', foreignIn('back to Frisco tonight', 'hometown', fay)[0]?.city === 'San Francisco' && foreignIn('a run to Chicago', 'hometown', fay)[0]?.city === 'Chicago');
   ok('New York keeps Chicago\'s streets foreign ("Wacker Drive")', foreignIn('Wacker Drive', 'ny')[0]?.city === 'Chicago');
+  // (2 Dec, the admin freeze: the town's place names are gone through only for a word the text itself names, never for
+  // every word of every text. Counted, not timed, so a busy machine cannot fail it)
+  let listed = 0;
+  const townNames = new Proxy(['Frisco Trail', 'College Ave'], { get: (t, k, r) => { if (k === 'some' || k === 'filter') listed++; return Reflect.get(t, k, r); } });
+  const clean = foreignIn('Meet me at the diner before the game.', 'hometown', fay, townNames), afterClean = listed;
+  const named = foreignIn('the lot by Frisco tonight', 'hometown', fay, townNames);
+  ok('a text that names no other city never goes through the town\'s place names; one that names a word goes through them once',
+    !clean.length && afterClean === 0 && !named.length && listed === 1, `gone through ${afterClean} then ${listed} times`);
   const labelled = clone(okPack); (labelled.acts[0].missions[0] as { title: string }).title = 'Back to Chicago';
   const lv = gateHometown(labelled, OK);
   ok('a hometown label naming another city is a warning, never a refusal (a build never fails on it)', !lv.problems.some((p) => /names Chicago/.test(p)) && lv.warnings.some((w) => /names Chicago .*a hometown label/.test(w)), show(lv.problems));
