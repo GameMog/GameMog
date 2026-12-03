@@ -25,6 +25,7 @@ import { danOn, loadLoco, walkStyled, walkSpeedOf } from '../retarget.js';
 import { polishBody } from './polish.js'; import { importRetry } from '../net.js';
 import { createFootLock } from '../footlock.js';
 import { createShoulders } from '../shoulders.js';
+import { createSeatHold } from './seathold.js';
 import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses } from './eyewear.js';
@@ -242,6 +243,7 @@ export function createCast(W, world) {
       // (its shoulders kept down where the clips shrug them: wagmi/shoulders.js; made now, while its bones are at rest)
       // (and a cast field `shoulders: [lo, hi]` keeps each collarbone that many degrees above level on the street too, not
       // only in a set (sets.js): Det. Doug's standard human, 30 Nov)
+      f.seat = createSeatHold(THREE, bones);
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,
@@ -293,7 +295,7 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];

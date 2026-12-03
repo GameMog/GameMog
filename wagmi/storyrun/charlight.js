@@ -41,6 +41,10 @@ export const RIG = {
   keyDir: uniform(KEY.clone()), keyCol: uniform(new THREE.Color(0, 0, 0)),
   fillDir: uniform(FILL.clone()), fillCol: uniform(new THREE.Color(0, 0, 0)),
   rimDir: uniform(RIM.clone()), rimCol: uniform(new THREE.Color(0, 0, 0)),
+  // (C2.1: a soft frontal key from the lens (a graded world's cineRig.front, per frame kind; 0 elsewhere): the owner's Act I,
+  // Jake's face near black in his room and on his phone (the side key behind his head's turn, the set's window behind him),
+  // against Dana's FaceTime tile, lit softly from the front. Diffuse only, no highlight: the face's exposure, not a look)
+  frontDir: uniform(new THREE.Vector3(0, Math.sin((10 * Math.PI) / 180), Math.cos((10 * Math.PI) / 180))), frontCol: uniform(new THREE.Color(0, 0, 0)),
   // (r59: hair's share of the rig: a groom or a buzz cut under a graded world's raised key and rim read as a pale cap)
   hairK: uniform(1),
   // levels (a directional light's intensity) per frame kind and the time of day: [key, fill, rim]
@@ -70,6 +74,7 @@ export function rigDirect(model, builder, { hair = false } = {}) {
   model.direct({ lightDirection: RIG.keyDir, lightColor: w(RIG.keyCol), reflectedLight }, builder);
   const half = normalView.dot(RIG.fillDir).mul(0.5).add(0.5);
   reflectedLight.directDiffuse.addAssign(half.mul(half).mul(w(RIG.fillCol)).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
+  reflectedLight.directDiffuse.addAssign(normalView.dot(RIG.frontDir).max(0).mul(w(RIG.frontCol)).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
   if (hiTier()) model.direct({ lightDirection: RIG.rimDir, lightColor: w(RIG.rimCol), reflectedLight }, builder);
   else reflectedLight.directDiffuse.addAssign(normalView.dot(RIG.rimDir).max(0).mul(w(RIG.rimCol)).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
 }
@@ -106,6 +111,7 @@ export function apply(scene, camera) {
   RIG.keyCol.value.set(tag.keyColor || C.key).multiplyScalar(k);
   RIG.fillCol.value.set(C.fill).multiplyScalar(f);
   RIG.rimCol.value.set(C.rim).multiplyScalar(r);
+  { const fr = GR?.front?.[kind] || 0; RIG.frontCol.value.set(tag.keyColor || C.key).multiplyScalar(fr); }
 }
 // a scene's weights applied before each of its draws (the city's frame, a set's, a call's tile: each is a render of its
 // own scene, and a uniform's value is read at its draw)

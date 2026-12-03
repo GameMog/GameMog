@@ -523,8 +523,15 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // `hands`: both, each its own { side, at, k, pole } (round 2: Doug's at his belt, thumbs hooked, elbows out))
     const reachOwn = (H) => {
       const side = H.side || 'R', [hr, hu, hf] = H.at || [0.12, 1.12, 0.32], h = P.h || 0, sx = side === 'R' ? -1 : 1;
-      const o = P.fig.root.position, t = V(o.x + Math.sin(h) * hf + Math.cos(h) * hr * -1, o.y + hu, o.z + Math.cos(h) * hf - Math.sin(h) * hr * -1);
-      const po = H.pole || [0.6 * -sx, 0.6, 0], pole = V(o.x + Math.sin(h) * po[2] + Math.cos(h) * po[0] * -1, o.y + po[1], o.z + Math.cos(h) * po[2] - Math.sin(h) * po[0] * -1);
+      const o = P.fig.root.position, po = H.pole || [0.6 * -sx, 0.6, 0];
+      let t, pole;
+      // (C2.1, the owner's Act I: on Dana's call Jake's phone arm went across his chest, the phone off at his left: the
+      // body had been turned to the call's lens (its root's own turn) and the hand's point was still taken from the
+      // set's mark heading P.h. In a graded world the point and the elbow's pole are in the body's own frame as it stands)
+      if (W.cineGrade && Math.abs(Math.atan2(Math.sin(P.fig.root.rotation.y - h), Math.cos(P.fig.root.rotation.y - h))) > 0.02) { const ry = P.fig.root.rotation.y, c = Math.cos(ry), sn = Math.sin(ry);
+        t = V(o.x + sn * hf - c * hr, o.y + hu, o.z + c * hf + sn * hr); pole = V(o.x + sn * po[2] - c * po[0], o.y + po[1], o.z + c * po[2] + sn * po[0]); }
+      else { t = V(o.x + Math.sin(h) * hf + Math.cos(h) * hr * -1, o.y + hu, o.z + Math.cos(h) * hf - Math.sin(h) * hr * -1);
+        pole = V(o.x + Math.sin(h) * po[2] + Math.cos(h) * po[0] * -1, o.y + po[1], o.z + Math.cos(h) * po[2] - Math.sin(h) * po[0] * -1); }
       try { armTo(B, side, t, pole, H.k ?? 1, MH_ARM); } catch {}
       if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), 0.85); } catch {}
     };

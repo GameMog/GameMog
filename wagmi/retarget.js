@@ -151,6 +151,10 @@ export function hangArms(THREE, clips, hang = HANG) {
       const sg = s === 'L' ? -1 : 1, R1 = new THREE.Quaternion().setFromAxisAngle(Z, (sg * h[0] * Math.PI) / 180), R2 = new THREE.Quaternion().setFromAxisAngle(Z, (sg * h[1] * Math.PI) / 180);
       const chain = [...ARM_CHAIN, 'clavicle_' + s, 'shoulder01_' + s];
       const world = (names, t) => { const w = new THREE.Quaternion(); for (const n of names) w.multiply(at(n, t, q)); return w; };
+      // (C2.1, a fourth number, opt-in per body: the elbow flexed forward (deg) about the body's side-to-side axis, the
+      // forearm brought forward of the hip so the hand hangs by the thigh with the upper arm in at the side (the
+      // owner's "arms bow out like a mannequin's": Lucy, Det. Doug). Not given, nothing changes)
+      const R4 = h[3] ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (-h[3] * Math.PI) / 180) : null;
       const uaV = Float32Array.from(ua.values), faV = Float32Array.from(fa.values);
       // (the upper arm: its world turn swung by R1; the forearm by R2 more, under the swung upper arm)
       for (let i = 0; i < ua.times.length; i++) { const t = ua.times[i], Wp = world(chain, t), L = new THREE.Quaternion().fromArray(ua.values, i * 4);
@@ -158,13 +162,14 @@ export function hangArms(THREE, clips, hang = HANG) {
       for (let i = 0; i < fa.times.length; i++) { const t = fa.times[i], Wsh = world(chain, t), Lua = at('upperarm01_' + s, t, new THREE.Quaternion()), Lu2 = at('upperarm02_' + s, t, new THREE.Quaternion());
         const Wfa = Wsh.clone().multiply(Lua).multiply(Lu2).multiply(new THREE.Quaternion().fromArray(fa.values, i * 4));
         const Wu2n = R1.clone().multiply(Wsh).multiply(Lua).multiply(Lu2); // (the swung upper arm's twist bone, the forearm's parent)
-        Wu2n.invert().multiply(R2).multiply(R1).multiply(Wfa).toArray(faV, i * 4); }
+        if (R4) Wu2n.invert().multiply(R4).multiply(R2).multiply(R1).multiply(Wfa).toArray(faV, i * 4);
+        else Wu2n.invert().multiply(R2).multiply(R1).multiply(Wfa).toArray(faV, i * 4); }
       // (s2q2: a third number, the hand tipped out at the wrist about the same forward axis (deg): the fingers, which hang
       // curled toward the thigh, kept off it while the wrist stays by it. Its parent's new world is the swung forearm's)
       const wr = tr.get('wrist_' + s);
       if (h[2] && wr) { const R3 = new THREE.Quaternion().setFromAxisAngle(Z, (-sg * h[2] * Math.PI) / 180), wrV = Float32Array.from(wr.values);
         for (let i = 0; i < wr.times.length; i++) { const t = wr.times[i], Wsh = world(chain, t);
-          const Wp = R2.clone().multiply(R1).multiply(Wsh).multiply(at('upperarm01_' + s, t, new THREE.Quaternion())).multiply(at('upperarm02_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm01_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm02_' + s, t, new THREE.Quaternion()));
+          const Wp = (R4 ? R4.clone().multiply(R2) : R2.clone()).multiply(R1).multiply(Wsh).multiply(at('upperarm01_' + s, t, new THREE.Quaternion())).multiply(at('upperarm02_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm01_' + s, t, new THREE.Quaternion())).multiply(at('lowerarm02_' + s, t, new THREE.Quaternion()));
           Wp.clone().invert().multiply(R3).multiply(Wp).multiply(new THREE.Quaternion().fromArray(wr.values, i * 4)).toArray(wrV, i * 4); }
         wr.values = wrV; }
       ua.values = uaV; fa.values = faV;

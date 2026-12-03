@@ -212,10 +212,20 @@ installDriveMode(WAGMI);
   }
   // (the speed panel's name for it, when the city started in the car before this ran)
   if (cm.activeMode === 'car') { const lab = document.getElementById('hud-active-mode'); if (lab) lab.textContent = car.label; }
+  let taxiId = null, taxiIs = false;
+  const taxiNow = () => {
+    const id = String(car.roadster?.__worn?.id || '');
+    if (id !== taxiId) { taxiId = id; taxiIs = /(^|@|\/)(waymo|driftline-robotaxi)\b|robotaxi/i.test(id); document.body.classList.toggle('wg-taxi', taxiIs); }
+    return taxiIs;
+  };
+  WAGMI.isTaxi = () => cm.activeMode === 'car' && taxiNow();
   const carOnUpdate = (dt, keys, throttle, steer) => {
     // (stopping for him to get out: car.halt m/s² of brakes, whatever is pressed)
     if (car.halt) { car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), car.halt * dt); throttle = 0; steer = 0; car.steerAngle *= 0.8; }
     // (a car with no boost, a world's van or truck (wagmi/storyrun/ride.js setClass): no push, no flame)
+    // (C2.1, the owner: no boost in a robotaxi, for realism (a Waymo drives itself, gently; the crash beat is never in one):
+    // the car worn as a robotaxi has no boost, no boost flame, no boost button or drive-mode badge, whatever set it)
+    if (taxiNow()) { if (!car.noBoost) Object.assign(car, { noBoost: true, boostSpeed: car.topSpeed, boostAccel: car.accel, boostBrake: car.brake }); keys.boost = false; }
     const boost = !!keys.boost && throttle > 0 && !car.noBoost;
     car.boosting = boost;
     rs.setThrust(boost ? 1 : 0, boost ? 0.85 : 0);
@@ -1532,6 +1542,7 @@ addEventListener('keydown', (e) => {
   if (document.body.classList.contains('wg-gating') || document.body.classList.contains('wg-cine')) return;
   // (on a horse Q is the walk: wagmi/horse/index.js)
   if (MOUNT) return;
+  if (WAGMI.isTaxi?.()) return; // (C2.1: a robotaxi has no drive mode to change)
   WAGMI.toggleDriveMode();
 });
 // ...and in the car's controls bar (js/main.js draws it per mode): Space, Handbrake (js/drive-model.js); X, Reset car; Q,
@@ -1564,6 +1575,7 @@ addEventListener('keydown', (e) => {
   color: var(--wgd); background: color-mix(in srgb, var(--wgd) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wgd) 50%, transparent);
   transition: color .25s, background-color .25s, box-shadow .25s; --wgd: #FFB547; }
 body[data-mode='car'] #wg-drive { display: inline-flex; }
+body.wg-taxi #wg-drive, body.wg-taxi .wg-drivemode { display: none !important; }
 #wg-drive.ev { --wgd: #45E3FF; }
 #wg-drive svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
 #wg-drive svg.ev, #wg-drive.ev svg.eng { display: none; }

@@ -60,6 +60,8 @@ export function createShoulders(THREE, root, bones, { ref = null, range = null }
   // (a move in the chest's frame: its height in the world)
   const downW = (m) => { chest.getWorldQuaternion(_w); return _n.copy(m).applyQuaternion(_w).y; };
   const liftOf = (s) => { const p = inChest(chain(s)[2], _p).sub(restAt[s]); return [p.dot(up), p.dot(fwd)]; };
+  const _U = V(), _uq = Q();
+  const seatUp = () => { root.parent.getWorldQuaternion(_uq); return _U.set(0, 1, 0).applyQuaternion(_uq); };
   const api = {
     lift() { root.updateMatrixWorld(true); return { L: liftOf('L'), R: liftOf('R') }; },
     restore() { own.forEach((b, i) => { if (b.quaternion.equals(wrote[i])) b.quaternion.copy(under[i]); wrote[i].set(NaN, NaN, NaN, NaN); }); },
@@ -74,11 +76,19 @@ export function createShoulders(THREE, root, bones, { ref = null, range = null }
       for (const s of SIDES) { mv[s].addScaledVector(up, -Math.max(0, L[s][0] - want[s][0])).addScaledVector(fwd, -Math.max(0, L[s][1] - want[s][1])); }
       // (and level across the room: the higher shoulder joint down to within LEVEL of the other's height in the world,
       // at most LEVEL_MAX: Jay's idle rolls his chest and carries his right shoulder 2.5 cm over his left)
-      { const yL = chain('L')[2].getWorldPosition(_a).y, yR = chain('R')[2].getWorldPosition(_b).y;
+      // (C2.1, the owner's Act I: Ray Mercer's shoulders shook in Doug's passenger seat. Seated in a car (the body parented
+      // to its anchor), "level" is the car's floor, not the world's: the car's roll on its springs had moved the world's
+      // level under him every frame, and the caps and the range chased it. On foot, as before, the world's)
+      const U = root.parent && !root.parent.isScene ? seatUp() : null;
+      if (U) { const yL = chain('L')[2].getWorldPosition(_a).dot(U), yR = chain('R')[2].getWorldPosition(_b).dot(U);
+        const dn = (m) => { chest.getWorldQuaternion(_w); return _n.copy(m).applyQuaternion(_w).dot(U); };
+        const dW = (yR + dn(mv.R)) - (yL + dn(mv.L)), hi = dW > 0 ? 'R' : 'L', over = Math.min(SHOULDERS.LEVEL_MAX, Math.abs(dW) - SHOULDERS.LEVEL);
+        if (over > 0) { chest.getWorldQuaternion(_w); mv[hi].add(_p.copy(U).multiplyScalar(-over).applyQuaternion(_q2.copy(_w).invert())); } }
+      else { const yL = chain('L')[2].getWorldPosition(_a).y, yR = chain('R')[2].getWorldPosition(_b).y;
         const dW = (yR + downW(mv.R)) - (yL + downW(mv.L)), hi = dW > 0 ? 'R' : 'L', over = Math.min(SHOULDERS.LEVEL_MAX, Math.abs(dW) - SHOULDERS.LEVEL);
         if (over > 0) { chest.getWorldQuaternion(_w); mv[hi].add(_p.set(0, -over, 0).applyQuaternion(_q2.copy(_w).invert())); } }
       for (const s of SIDES) if (mv[s].lengthSq() > 1e-6) any = true;
-      const elev = (s) => { const [cl, , ua] = chain(s); cl.getWorldPosition(_a); ua.getWorldPosition(_b); const d = _b.sub(_a), hz = Math.hypot(d.x, d.z); return hz < 1e-4 ? null : Math.atan2(d.y, hz) * 180 / Math.PI; };
+      const elev = (s) => { const [cl, , ua] = chain(s); cl.getWorldPosition(_a); ua.getWorldPosition(_b); const d = _b.sub(_a); if (U) { const y = d.dot(U), hz = Math.sqrt(Math.max(0, d.lengthSq() - y * y)); return hz < 1e-4 ? null : Math.atan2(y, hz) * 180 / Math.PI; } const hz = Math.hypot(d.x, d.z); return hz < 1e-4 ? null : Math.atan2(d.y, hz) * 180 / Math.PI; };
       const outOfRange = range && SIDES.some((s) => { const e = elev(s); return e != null && (e < range[0] - 0.05 || e > range[1] + 0.05); });
       if (!any && !outOfRange) return;
       own.forEach((b, i) => under[i].copy(b.quaternion));
@@ -96,7 +106,7 @@ export function createShoulders(THREE, root, bones, { ref = null, range = null }
       }
       if (range) for (const s of SIDES) { const e = elev(s); if (e == null) continue; const t = Math.min(range[1], Math.max(range[0], e)); if (Math.abs(t - e) < 0.05) continue;
         const [cl, , ua] = chain(s); cl.getWorldPosition(_a); ua.getWorldPosition(_b); const d = _b.sub(_a);
-        ua.getWorldQuaternion(keepQ); rq.setFromAxisAngle(_n.set(d.x, 0, d.z).normalize().cross(_p.set(0, 1, 0)).normalize(), ((t - e) * Math.PI) / 180);
+        ua.getWorldQuaternion(keepQ); if (U) rq.setFromAxisAngle(_n.copy(d).addScaledVector(U, -d.dot(U)).normalize().cross(U).normalize(), ((t - e) * Math.PI) / 180); else rq.setFromAxisAngle(_n.set(d.x, 0, d.z).normalize().cross(_p.set(0, 1, 0)).normalize(), ((t - e) * Math.PI) / 180);
         turnWorld(cl, rq); setWorld(ua, keepQ); }
       own.forEach((b, i) => wrote[i].copy(b.quaternion));
     },

@@ -525,7 +525,7 @@ ${T} #wg .m2-prompt kbd::after { content: 'TAKE DOWN'; }`;
       if (u.dash) for (const id of ['dashL', 'dashR']) { const k = Math.max(0, Math.min(1, +rd.dash || 0)); cls(id, 'ring', k < 1); cls(id, 'cool', k < 1); els[id].style.setProperty('--k', k.toFixed(3)); }
       // (Hotel Week: at the wheel as Det. Doug or Ruiz, Jake is the passenger, no door of his own: hw-drive.js W.hwNoExit)
       show('exit', ride !== 'bail' && ride !== 'out' && !W.hwNoExit);
-      const dl = driveLabel(); show('drive', !!dl && !ride);
+      const dl = driveLabel(); show('drive', !!dl && !ride && !W.isTaxi?.());
       if (dl) { label('drive', dl === 'ELECTRIC' ? '⚡ ELECTRIC' : 'ENGINE'); cls('drive', 'ev', dl === 'ELECTRIC'); cls('drive', 'eng', dl !== 'ELECTRIC'); }
       show('radio', !!W.radio && !ride); if (W.radio) cls('radio', 'off', !W.radio.on);
     } else if (c === 'heli') {

@@ -368,7 +368,9 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     bank.update(S.ts);
     W.audio?.slowmo?.(S.ts);
     if (!ran && Dr.shot) hook();
-    if (!Dr.shot && key && key.intensity > 0.01) keyAt(1);
+    if (!Dr.shot && key && key.intensity > 0.01 && !(Dr.hero?.chaseKey?.() > 0)) keyAt(1);
+    // (C2.1: at night, in the chase, a rim key from behind the lens on his car (Dr.hero.chaseKey: every car in Goonstown))
+    if (!Dr.shot && key) { const ck = Dr.hero?.chaseKey?.() || 0; if (ck > 0 || key.intensity > 0.01) { const C = car.position, P = cam.position; key.intensity += (9 * ck - key.intensity) * 0.2; key.position.set(lerp(C.x, P.x, 0.55), Math.max(C.y, P.y) + 1.6, lerp(C.z, P.z, 0.55)); } }
     try { Dr.flashFrame?.(dt); } catch {}
     ran = false;
     const sh = Dr.shot;

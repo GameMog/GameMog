@@ -354,14 +354,16 @@ const CURB_LENSES = [
   CQ(K(-12, -4.8, 2.4), K(-2.0, 0.3, 1.2), 46, { dur: 3.0 }),
   CQ(K(-3.0, -3.2, 1.4), K(6.0, -1.2, 0.9), 40),
   KSINGLE('Kessler', -5.3),
-  { cam: { rel: MANDI, right: 0.6, up: -0.28, fwd: 1.75 }, look: { rel: MANDI, up: -0.04 }, fov: 30, grade: { exposure: 0.62, contrast: 1.18, saturation: 0.95 },
+  { cam: { rel: MANDI, right: 0.5, up: -0.22, fwd: 0.95 }, look: { rel: MANDI, up: -0.06 }, fov: 34, grade: { exposure: 0.62, contrast: 1.18, saturation: 0.95 },
     port: { cam: { rel: MANDI, right: 0.45, up: -0.3, fwd: 2.1 }, look: { rel: MANDI, up: -0.12 }, fov: 42, open: 1 } },
   KFIGHT, KFIGHT, KFIGHT,
   KSINGLE(DUKE, -2.6),
-  KSINGLE('Jake', -3.7),
-  KSINGLE(MANDI, -3.7),
+  // (C2.1: Jake's and Mandi's singles from in front of them (the street side, three-quarter): KSINGLE's lens at -3.7 stood
+  // behind both, her coat's back and his shoulder to the lens, Duke's head across her)
+  CQ(K(-6.1, -2.6, 1.6), { rel: 'Jake', up: -0.06 }, 30),
+  CQ(K(-1.0, -2.6, 1.58), { rel: MANDI, up: -0.06 }, 30),
   CQ(K(-6.2, -3.0, 1.1), K(-9.0, -1.0, 0.7), 34),
-  KSINGLE(MANDI, -3.7),
+  CQ(K(-1.0, -2.6, 1.58), { rel: MANDI, up: -0.06 }, 30),
 ];
 const S2_DOUG = 'Det. Doug';
 // (hws2q2 cinema, 02: the coffee two-shot had looked square into the Clift's frontage (a flat dark wall over the right half,

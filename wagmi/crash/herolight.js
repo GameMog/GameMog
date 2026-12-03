@@ -17,6 +17,10 @@ export function installHeroLight(W) {
   const app = W.app, car = W.car, cm = app.controllerManager;
   const def = W.pack?.ok && typeof W.pack.def?.cine?.chaos === 'object' ? W.pack.def.cine.chaos : {};
   const heroes = new Set(Array.isArray(def.hero) ? def.hero : HEROES);
+  // (C2.1, the owner's Act I play: Doug's patrol car a black silhouette in the chase at night, only POLICE readable. In
+  // Goonstown every car he drives is lit as the heroes are: cine.chaos.hero '*' (or the hotel-week world), plus a beacon
+  // bar's steady night glow and its faint red and blue on the road, and the chase lens's rim key (crash/director.js))
+  const every = def.hero === '*' || (W.pack?.ok && W.pack.def?.id === 'hotel-week' && def.hero == null);
   const lens = Array.isArray(def.lens) ? def.lens : [0.93, -0.12];
   const tier = window.NYC?.quality?.tier || 'high', phone = tier === 'phone' || tier === 'low';
   const U = { night: uniform(0), brake: uniform(0), on: uniform(0) };
@@ -41,6 +45,10 @@ export function installHeroLight(W) {
   const card = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const parts = { beams: [], pools: [], halos: [], streaks: [] };
   const bm = beamMat(), pool = cardMat([1.0, 0.92, 0.78], 0.13), halo = cardMat([1.0, 0.05, 0.03], 0.5, 1.6), streak = cardMat([1.0, 0.04, 0.02], 0.22, 0.9);
+  // (a beacon bar's spill: a red pool and a blue one on the road either side of the car, faint, at night, while it has a lit bar)
+  const U2 = { bar: uniform(0) };
+  const spillMat = (col) => { const u = uv(), dx = u.x.sub(0.5).mul(2), dy = u.y.sub(0.5).mul(2), r = dx.mul(dx).add(dy.mul(dy)); return add(vec3(...col).mul(pow(max(float(0), float(1).sub(r)), 2.0).mul(0.035)).mul(U.night).mul(U2.bar)); };
+  const spills = [[spillMat([1.0, 0.05, 0.04]), -1], [spillMat([0.08, 0.2, 1.0]), 1]].map(([m, s]) => { const q = new THREE.Mesh(card, m); q.renderOrder = 4; q.visible = false; ground.add(q); return [q, s]; });
   for (const s of [1, -1]) {
     if (!phone) { const b = new THREE.Mesh(beamGeo, bm); b.renderOrder = 5; b.frustumCulled = false; G.add(b); parts.beams.push([b, s]); }
     const p = new THREE.Mesh(card, pool); p.renderOrder = 4; ground.add(p); parts.pools.push([p, s]);
@@ -69,6 +77,7 @@ export function installHeroLight(W) {
     for (const [p, s] of parts.pools) { p.position.set(s * lx * 0.7, 0.03, B.z1 + 6.5); p.scale.set(4.2, 1, 13); }
     for (const [h, s] of parts.halos) { h.position.set(s * (hx - 0.22), tailY, B.z0 - 0.06); h.scale.set(0.5, 1, 0.3); h.rotation.set(Math.PI / 2, 0, 0); }
     for (const [t, s] of parts.streaks) { t.position.set(s * (hx - 0.24), 0.025, B.z0 - 2.6); t.scale.set(0.42, 1, 4.6); }
+    for (const [q, s] of spills) { q.position.set(s * (hx + 1.2), 0.03, (B.z0 + B.z1) / 2); q.scale.set(2.4, 1, 4.6); }
   }
   // (the coupe's lens: its boom shorter and lower while it is worn, put back as soon as it is not)
   function setLens(id) {
@@ -78,9 +87,13 @@ export function installHeroLight(W) {
       car.chaseDistance = d1; car.chaseHeight = h1; lensWas = { d, h, d1, h1 };
     }
   }
-  const H = { parts, U, phone, stats: () => ({ worn: worn(), on: U.on.value, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
+  let bars = [];
+  const beaconsOf = (root) => { const out = []; root?.traverse((o) => { if (o.isMesh && /beacon_(red|blue)/i.test(o.name + ' ' + (o.material?.name || ''))) out.push(o); }); return out; };
+  // (the chase lens's rim key at night: how strong, 0..1, for crash/director.js's key light (not on a phone))
+  const H = { parts, U, phone, every, chaseKey: () => (every && !phone && G.visible ? U.night.value : 0), stats: () => ({ worn: worn(), on: U.on.value, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
   H.update = () => {
-    const id = cm.activeMode === 'car' ? worn() : null, hero = !!id && heroes.has(id) && car.mesh?.visible !== false;
+    const id = cm.activeMode === 'car' ? (worn() || (every ? 'car' : null)) : null, hero = !!id && (every || heroes.has(id)) && car.mesh?.visible !== false;
+    if (id !== wornWas) bars = beaconsOf(car.chassisPivot || car.mesh);
     if (id !== wornWas) { wornWas = id; if (hero) fit(id); setLens(id); if (id === 'blackout') try { ribTails(car.chassisPivot || car.mesh); } catch (e) { console.warn('[hero light] tails', e); } for (const [h] of parts.halos) h.visible = id !== 'blackout'; }
     const body = car.chassisPivot || car.mesh, base = car.mesh;
     if (hero && body && parent !== body) { body.add(G); parent = body; }
@@ -94,6 +107,9 @@ export function installHeroLight(W) {
     const n = glowNight ? Math.min(1, Math.max(0, (glowNight.value - 0.6) / 0.55)) : 0;
     U.night.value = n * n * (3 - 2 * n); U.on.value = hero ? 1 : 0;
     const k = cm.keys || {}; U.brake.value += ((k.backward || car.hb ? 1 : 0) - U.brake.value) * 0.25;
+    // (the beacon bar: a steady low glow at night while its siren is off (a strobing siren keeps its own); its spill)
+    let lit = 0; for (const b of bars) { if (!b.visible) continue; lit++; const m = b.material; if (!car.siren && m) { const want = hero ? 0.55 * U.night.value : 0; if (m.emissiveIntensity < want || m.__c21) { m.emissiveIntensity = want; m.__c21 = want > 0; } } }
+    U2.bar.value = hero && lit ? 1 : 0; for (const [q] of spills) q.visible = hero && lit > 0 && !car.siren;
     // (the road cards at the road: the car's body rides on its springs, the ground does not)
     if (hero && base) ground.position.y = (car.groundY ?? base.position.y) - base.position.y;
   };
