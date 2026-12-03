@@ -3058,6 +3058,15 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C2_FROM, { story: true, bodies: HW_C2_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown C2.1 (HW_C21_FROM: what 2026-12-03-goonstown-c2 sealed): the owner's Act I notes and the r6 sheet's.
+    // Mandi's fur collar folded down off her face (her two private bodies), Lucy's and Det. Doug's arms at their sides
+    // (their hang's elbow), the kerb's "Cute." and Jake's single from in front. LINK ONLY as it was. (Mog City C2.1 carries
+    // the engine's half: the face key, the phone grip, the robotaxi with no boost, the night car light, the seated hold)
+    id: '2026-12-03-goonstown-c21',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C21_FROM, { story: true, bodies: HW_C21_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3352,6 +3361,9 @@ export const HW_C1_BODIES = ['glb:duke', 'phone:duke', 'glb:mandi', 'phone:mandi
 // (Goonstown C2: from C1's world; Lucy Navarro's private body and its phone copy are new)
 export const HW_C2_FROM = '70ad1726c2c93ce42255576bab236a4d6bb48c91d62d130e903bbf8b499bdbe4';
 export const HW_C2_BODIES = ['glb:lucy', 'phone:lucy'];
+// (Goonstown C2.1: from C2's world; Mandi's bodies with the collar folded down)
+export const HW_C21_FROM = 'df31367e7cd0327ecf38279cec057b9215a51daeab8925602fc6c86f3fc8a396';
+export const HW_C21_BODIES = ['glb:mandi', 'phone:mandi'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
