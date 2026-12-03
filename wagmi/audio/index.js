@@ -118,6 +118,8 @@ export function install(W) {
       return E.play(name, o || {});
     },
     loop(name, o) { if (!ensure()) return NOOP; return E.loop(name, o || {}); },
+    // (Goonstown B1: the world's sound muffled with the game's slowed clock, core.js slowmo)
+    slowmo(sl) { if (M) M.slowmo(sl); },
     duck(bus, amount, secs) { pauseCheck(); if (!paused) M?.duck(bus, amount, secs); },
     // a city event now: 'siren' (one far off), 'subway', 'build', 'whistle', 'heli', 'honk', 'coo', 'flutter'
     force(name) { ensure(); if (air && /^(train|far|lap|glass)$/.test(name)) air.force(name); else city?.force(name); },
@@ -239,7 +241,8 @@ export function install(W) {
         active: !W.cutscene, x: pe.position.x, z: pe.position.z, inCar, speed: Math.abs(pe.speed || 0),
         onSidewalk: inCar && !!cm.isPointOnSidewalk?.(c.position.x, c.position.z), self: c, highway: still ? null : app.highwayTraffic,
       });
-      car.update(dt, carState(dt, cabin));
+      // (Goonstown B1, slow motion (W.chaos, wagmi/crash/director.js): the engine's note drops with the game's clock)
+      { const st = carState(dt, cabin), sl = W.chaos && W.time ? W.time.scale : 1; if (sl < 0.98) st.speed *= 0.42 + 0.58 * sl; car.update(dt, st); }
       // his feet (the bones' heights over where he stands)
       const B = W.dan?.bones, onFoot = cm.activeMode === 'person' && P.mesh.visible;
       const fy = (b) => (b ? b.matrixWorld.elements[13] - P.position.y : null);

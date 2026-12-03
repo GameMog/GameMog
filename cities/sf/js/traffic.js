@@ -2344,14 +2344,17 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
 
     // (a town's parked car: the stand-in sooner, it stands still)
     const near = Math.hypot(c.x - focusX, c.z - focusZ) < (c.parked ? PARKED_PROXY_DISTANCE : CAR_PROXY_DISTANCE);
-    const bodyInst = near ? bodies[c.bodyType].near : bodies[c.bodyType].far;
-    const slot = bodyInst.count++;
+    // (Goonstown B1: a car a world draws with its own model, c.skin (wagmi/crash/coupe-traffic.js): its body, lamps and
+    // wheels are the skin's; the contact shadow and the headlamps' spots stay the city's)
+    const skin = c.skin || null;
+    const bodyInst = skin ? null : near ? bodies[c.bodyType].near : bodies[c.bodyType].far;
+    const slot = skin ? -1 : bodyInst.count++;
 
     dummy.position.set(c.x, c.y, c.z);
     dummy.rotation.set(c.pitch - c.gradePitch, rotY, c.roll + c.gradeRoll, 'YXZ');
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
-    bodyInst.setMatrixAt(slot, dummy.matrix);
+    if (skin) skin.draw(c, dummy.matrix, near); else bodyInst.setMatrixAt(slot, dummy.matrix);
     if (c.isNYPD) nypdBarInst.setMatrixAt(nypdDrawn++, dummy.matrix);
     // (SF 2040: its doors left open)
     if (abandoned && near && c.doors) {
@@ -2366,23 +2369,24 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
       }
     }
 
-    const attrs = bodyInst.geometry.attributes;
-    const paint = attrs.paintColor.array;
+    const attrs = skin ? null : bodyInst.geometry.attributes;
+    const paint = skin ? null : attrs.paintColor.array;
     const o3 = slot * 3;
-    if (paint[o3] !== c.paint[0] || paint[o3 + 1] !== c.paint[1] || paint[o3 + 2] !== c.paint[2]) {
+    if (!skin && (paint[o3] !== c.paint[0] || paint[o3 + 1] !== c.paint[1] || paint[o3 + 2] !== c.paint[2])) {
       paint[o3] = c.paint[0];
       paint[o3 + 1] = c.paint[1];
       paint[o3 + 2] = c.paint[2];
       dirtyPaint.add(bodyInst);
     }
-    const state = attrs.carState.array;
+    const state = skin ? null : attrs.carState.array;
     const o4 = slot * 4;
     const blinkOn = c.blink !== 0 && (clock + c.blinkPhase) % 0.8 <= 0.4;
     const b0 = !abandoned && !c.parked && (c.acc < -0.8 || c.speed < 0.3) ? 1 : 0;
     const b1 = blinkOn && (c.blink < 0 || c.blink === 2) ? 1 : 0;
     const b2 = blinkOn && c.blink > 0 ? 1 : 0;
     const b3 = c.isNYPD ? 1 : c.parked ? 2 : 0;
-    if (state[o4] !== b0 || state[o4 + 1] !== b1 || state[o4 + 2] !== b2 || state[o4 + 3] !== b3) {
+    if (skin) skin.lamps(c, b0, b1, b2);
+    else if (state[o4] !== b0 || state[o4 + 1] !== b1 || state[o4 + 2] !== b2 || state[o4 + 3] !== b3) {
       state[o4] = b0;
       state[o4 + 1] = b1;
       state[o4 + 2] = b2;
@@ -2417,7 +2421,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
       }
     }
 
-    if (near) {
+    if (near && !skin) {
       placeWheels(c, wheelCars++, rotY, c.roll + c.gradeRoll, spec.wheelRadius, spec.wheelX, spec.wheelZ, carWheelLeftInst, carWheelRightInst);
     }
   }

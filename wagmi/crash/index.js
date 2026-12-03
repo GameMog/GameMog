@@ -19,6 +19,8 @@ import { createWrecks, boxes, dims, massOf } from './wrecks.js';
 import { createPhysics } from '../physics/index.js';
 import { createSkids } from './skids.js';
 import { createDamage } from './damage.js';
+import { chaosOn } from './beat-rules.js';
+export { chaosOn };
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -31,7 +33,11 @@ export function install(W) {
     on(ev, cb) { (listeners[ev] || (listeners[ev] = [])).push(cb); return () => { listeners[ev] = listeners[ev].filter((x) => x !== cb); }; },
   };
   const emit = (ev, d) => { api.hits++; physics.want(); for (const cb of listeners[ev] || []) { try { cb(d); } catch (e) { console.error('[crash]', ev, e); } } };
-  const play = (name, o) => { if (name === 'carHit') api.heard = performance.now(); try { return W.audio?.play?.(name, o); } catch { return null; } };
+  // (Goonstown B1: a world's crash bank (the Low Sun recordings, wagmi/crash/bank.js) plays the crunch once it has loaded)
+  const play = (name, o) => {
+    if (name === 'carHit') { api.heard = performance.now(); if (api.bank?.ready && api.director?.inBeat?.()) { try { if (api.bank.hit(o)) return null; } catch (e) { console.warn('[crash] bank', e); } } }
+    try { return W.audio?.play?.(name, o); } catch { return null; }
+  };
   // the rigid bodies (Jolt, wagmi/physics): loaded on the first hit, or the first fight
   const physics = api.physics = W.physics = createPhysics({ cm, car });
   const fx = api.fx = createFx(app.scene, (x, z) => cm.getGroundHeight(x, z, 'person'));
@@ -49,16 +55,20 @@ export function install(W) {
   const timeReq = [];
   api.slowmo = (secs, scale = 0.3) => timeReq.push({ until: performance.now() + secs * 1000, secs, scale, kind: 'slow' });
   api.hitStop = (secs, scale = 0.05) => timeReq.push({ until: performance.now() + secs * 1000, secs, scale, kind: 'stop' });
+  // (the game's clock, WAGMI.time.scale: 1, less in slow motion. A world with the crash director (W.chaos, director.js)
+  // adds its own ramped slow motion, api.slowScale)
+  const T = W.time = W.time || { scale: 1 };
   function timeScale() {
-    if (!timeReq.length) return 1;
-    const now = performance.now(); let sc = 1;
+    const ext = api.slowScale ? api.slowScale() : 1;
+    if (!timeReq.length) return (T.scale = ext);
+    const now = performance.now(); let sc = ext;
     for (let i = timeReq.length - 1; i >= 0; i--) {
       const r = timeReq[i]; if (now >= r.until) { timeReq.splice(i, 1); continue; }
       // (slow motion eases back up over its last half)
       const left = (r.until - now) / 1000, k = r.kind === 'slow' ? Math.min(1, left / (r.secs * 0.5)) : 1;
       sc = Math.min(sc, 1 - (1 - r.scale) * k);
     }
-    return sc;
+    return (T.scale = sc);
   }
   api.timeScale = timeScale; // (how fast the game's clock runs now: 1, less in slow motion)
   // the car on its springs (as js/controllers.js rocks it off a wall): nose down into what it hit, rolled off a side blow
@@ -81,7 +91,7 @@ export function install(W) {
     api.jolt(clamp(sp / 22, 0, 1) * heavy, -nx, -nz);
     // (the beat of slow motion only on the big ones, and not again for a couple of seconds: a pile-up is one beat)
     const now = performance.now();
-    if (heavy > 0.7 && sp > 22 && now - cool.slow > 2000) {
+    if (!api.director?.inBeat?.() && heavy > 0.7 && sp > 22 && now - cool.slow > 2000) {
       cool.slow = now;
       if (sp > 30) { api.hitStop(0.07, 0.05); api.slowmo(0.7, 0.28); } else api.slowmo(0.45, 0.4);
     }
@@ -164,7 +174,9 @@ export function install(W) {
     const b = blow(ovx, ovz, mv, v);
     if (!b) return;
     const { sp, Jx, Jz, front } = b;
-    wrecks.push(v, -Jx, -Jz, hit.x, hit.z, sp > 6);
+    // (a boost's blow lands harder on what it hits: the crash director's, W.chaos)
+    const pk = api.pushK ? api.pushK(sp) : 1;
+    wrecks.push(v, -Jx * pk, -Jz * pk, hit.x, hit.z, sp > 6);
     rock(nx, nz, sp);
     // the feel, once a blow (not every step of a grind): sparks and bits where they touched, a bus's horn and brakes
     const now = performance.now(), last = contactCool.get(v) || 0;
@@ -406,5 +418,13 @@ export function install(W) {
     }
     return r;
   };
+  // (Goonstown B1: a world that asks for its boost crashes (cine.chaos, or ?chaos=1; ?chaos=0 leaves them out) gets the crash
+  // director: the beat, slow motion, the crash camera, the Low Sun sounds and its coupe in traffic. Fetched once he first
+  // drives, never before play)
+  if (chaosOn(W)) {
+    W.chaos = true;
+    const go = () => import('./director.js').then((m) => m.installDirector(W, api)).catch((err) => console.error('[crash] director', err));
+    const wait = setInterval(() => { if (cm.activeMode === 'car' && !W.cutscene) { clearInterval(wait); go(); } }, 500);
+  }
   console.log(`[crash] in: ${props.list.length} things in the street, ${wrecks ? wrecks.vehicles.length : 0} vehicles`);
 }

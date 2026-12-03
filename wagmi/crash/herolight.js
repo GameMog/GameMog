@@ -1,0 +1,88 @@
+// Mog City (Goonstown B1): the hero cars lit as hero cars after dark (the lead's r58 review: "the matte coupe needs a hero
+// light: lower and closer on the chase lens, its tail lights glowing on the wet road; the purple supercar needs headlight
+// beams and tail glow at night"). For the player's car while it wears one of the world's hero models (cine.chaos.hero,
+// by default Jake's two: 'blackout' and 'jensen-wedge'):
+//   - headlamp beams: two long soft cones of light in the air (seen in the rain and the haze), and the pools they throw
+//     on the road ahead;
+//   - the tail lamps' glow: a red halo at each lamp and its long streak reflected down the wet road behind;
+//   - the coupe's chase lens lower and closer (cine.chaos.lens: [boom, lift], by default 0.93 and -0.12 m).
+// No light source is added: every piece is an additive, unlit, depth-tested card (no shader in the city changes, no
+// shadow pass), faded by the city's own night (cityUniforms.uInteriorGlow, as the traffic's headlamps) and by the brake.
+// A phone gets the pools and the glow, not the beams.
+import * as THREE from 'three/webgpu';
+import { uniform, uv, float, vec3, smoothstep, pow, abs, mix, max } from 'three/tsl';
+
+const HEROES = ['blackout', 'jensen-wedge'];
+export function installHeroLight(W) {
+  const app = W.app, car = W.car, cm = app.controllerManager;
+  const def = W.pack?.ok && typeof W.pack.def?.cine?.chaos === 'object' ? W.pack.def.cine.chaos : {};
+  const heroes = new Set(Array.isArray(def.hero) ? def.hero : HEROES);
+  const lens = Array.isArray(def.lens) ? def.lens : [0.93, -0.12];
+  const tier = window.NYC?.quality?.tier || 'high', phone = tier === 'phone' || tier === 'low';
+  const U = { night: uniform(0), brake: uniform(0), on: uniform(0) };
+  const glowNight = window.NYC?.cityUniforms?.uInteriorGlow;
+  const add = (node) => { const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); m.colorNode = node; m.fog = true; return m; };
+  // a beam: a cone along +z from its apex, brightest near the lamp and in its core, gone by its end
+  function beamMat() {
+    const u = uv(), along = u.y, across = abs(u.x.sub(0.5)).mul(2);
+    const k = pow(float(1).sub(along), 1.6).mul(smoothstep(0, 0.35, along)).mul(smoothstep(1, 0.2, across)).mul(0.014);
+    return add(vec3(1.0, 0.93, 0.8).mul(k).mul(U.night).mul(U.on));
+  }
+  // a pool or a streak on the road: an ellipse, soft all round (its uv 0..1 both ways)
+  function cardMat(col, peak, brakeK = 0) {
+    const u = uv(), dx = u.x.sub(0.5).mul(2), dy = u.y.sub(0.5).mul(2), r = dx.mul(dx).add(dy.mul(dy));
+    const k = pow(max(float(0), float(1).sub(r)), 2.2).mul(peak);
+    const lit = brakeK ? U.night.mul(0.75).add(U.brake.mul(brakeK)) : U.night;
+    return add(vec3(...col).mul(k).mul(lit).mul(U.on));
+  }
+  const G = new THREE.Group(); G.name = 'hero-light'; G.visible = false;
+  const ground = new THREE.Group(); ground.name = 'hero-light-road'; ground.visible = false;
+  const beamGeo = new THREE.ConeGeometry(2.2, 14, 24, 1, true).translate(0, -7, 0).rotateX(-Math.PI / 2 - 0.06); // (apex at 0, out along +z, dipped)
+  const card = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const parts = { beams: [], pools: [], halos: [], streaks: [] };
+  const bm = beamMat(), pool = cardMat([1.0, 0.92, 0.78], 0.13), halo = cardMat([1.0, 0.05, 0.03], 0.5, 1.6), streak = cardMat([1.0, 0.04, 0.02], 0.22, 0.9);
+  for (const s of [1, -1]) {
+    if (!phone) { const b = new THREE.Mesh(beamGeo, bm); b.renderOrder = 5; b.frustumCulled = false; G.add(b); parts.beams.push([b, s]); }
+    const p = new THREE.Mesh(card, pool); p.renderOrder = 4; ground.add(p); parts.pools.push([p, s]);
+    const h = new THREE.Mesh(card, halo); h.renderOrder = 6; h.rotation.x = Math.PI / 2; G.add(h); parts.halos.push([h, s]);
+    const t = new THREE.Mesh(card, streak); t.renderOrder = 4; ground.add(t); parts.streaks.push([t, s]);
+  }
+  let parent = null, groundParent = null, wornWas = null, lensWas = null;
+  const worn = () => { const id = String(car.roadster?.__worn?.id || ''); return id.includes('@') ? id.split('@').pop() : null; };
+  function fit(id) {
+    const B = car.body || { hx: 0.9, z0: -2.2, z1: 2.2, top: 1.2 }, hx = B.hx || 0.9;
+    const headY = id === 'jensen-wedge' ? 0.5 : 0.66, tailY = id === 'jensen-wedge' ? 0.62 : 0.74, lx = hx - 0.3;
+    for (const [b, s] of parts.beams) b.position.set(s * lx, headY, B.z1 - 0.1);
+    for (const [p, s] of parts.pools) { p.position.set(s * lx * 0.7, 0.03, B.z1 + 6.5); p.scale.set(4.2, 1, 13); }
+    for (const [h, s] of parts.halos) { h.position.set(s * (hx - 0.22), tailY, B.z0 - 0.06); h.scale.set(0.5, 1, 0.3); h.rotation.set(Math.PI / 2, 0, 0); }
+    for (const [t, s] of parts.streaks) { t.position.set(s * (hx - 0.24), 0.025, B.z0 - 2.6); t.scale.set(0.42, 1, 4.6); }
+  }
+  // (the coupe's lens: its boom shorter and lower while it is worn, put back as soon as it is not)
+  function setLens(id) {
+    if (lensWas && (id !== 'blackout')) { if (car.chaseDistance === lensWas.d1) car.chaseDistance = lensWas.d; if (car.chaseHeight === lensWas.h1) car.chaseHeight = lensWas.h; lensWas = null; }
+    if (id === 'blackout' && !lensWas && car.chaseDistance > 0) {
+      const d = car.chaseDistance, h = car.chaseHeight, d1 = +(d * lens[0]).toFixed(3), h1 = +Math.max(1.05, h + lens[1]).toFixed(3);
+      car.chaseDistance = d1; car.chaseHeight = h1; lensWas = { d, h, d1, h1 };
+    }
+  }
+  const H = { parts, U, phone, stats: () => ({ worn: worn(), on: U.on.value, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
+  H.update = () => {
+    const id = cm.activeMode === 'car' ? worn() : null, hero = !!id && heroes.has(id) && car.mesh?.visible !== false;
+    if (id !== wornWas) { wornWas = id; if (hero) fit(id); setLens(id); }
+    const body = car.chassisPivot || car.mesh, base = car.mesh;
+    if (hero && body && parent !== body) { body.add(G); parent = body; }
+    if (hero && base && groundParent !== base) { base.add(ground); groundParent = base; }
+    G.visible = ground.visible = hero;
+    // (the beams are for the chase view behind the car: seen from the side or the front, in a crash shot or nosed into
+    // something, they read as a solid cone, so they go)
+    const beams = hero && !W.crash?.director?.shot && Math.abs(car.speed || 0) > 1.5;
+    for (const [b] of parts.beams) b.visible = beams;
+    const n = glowNight ? Math.min(1, Math.max(0, (glowNight.value - 0.6) / 0.55)) : 0;
+    U.night.value = n * n * (3 - 2 * n); U.on.value = hero ? 1 : 0;
+    const k = cm.keys || {}; U.brake.value += ((k.backward || car.hb ? 1 : 0) - U.brake.value) * 0.25;
+    // (the road cards at the road: the car's body rides on its springs, the ground does not)
+    if (hero && base) ground.position.y = (car.groundY ?? base.position.y) - base.position.y;
+  };
+  W.heroLight = H;
+  return H;
+}

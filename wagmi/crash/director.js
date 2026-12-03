@@ -1,0 +1,258 @@
+// Mog City (Goonstown B1): the crash director. A significant hit while boosting becomes a beat: the game's clock drops
+// into slow motion, the camera cuts to a crash shot or two, the Low Sun crash bank plays, the blow lands harder on what
+// it hits (so the hit car is thrown into the rest: the existing wrecks' pile-up, wrecks.js), and the chase camera comes
+// back. Nothing is forced: it only answers a hit the player drove into, the controls stay live the whole time, and a
+// cutscene, a directed shot or getting out ends it at once. Installed by crash/index.js for a world that asks (cine.chaos).
+// Ported from Low Sun (github.com/Nizm/low-sun, MIT, Lovis Odin): the slow motion's ramps and holds (crash.js scaleDt
+// 166-180, impact 986-1000: a target of 0.13-0.24, a hold of 1.5-4.5 s by severity, 7.5 s at most in a row), the
+// thresholds (SERIEUX, RALENTI) and the cutting rules of crash_cam.js (a cut at the hit, one more for a big one, never
+// the same shot twice running), rewritten in Mog City's world coordinates with its own building clearance (cs.segClear).
+//   W.crash.director: { beats, last, shots, stats(), test }   (W.time.scale: the clock's rate, crash/index.js)
+import * as THREE from 'three/webgpu';
+import { createBank } from './bank.js';
+import { installCoupes } from './coupe-traffic.js';
+import { installHeroLight } from './herolight.js';
+import { CREDITS } from '../credits.js';
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+import { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor } from './beat-rules.js';
+export { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor };
+
+export function installDirector(W, api) {
+  if (api.director) return api.director;
+  const app = W.app, cm = app.controllerManager, cs = app.cameraSystem, cam = cs.camera, car = W.car, fx = api.fx;
+  const tier = window.NYC?.quality?.tier || 'high', phone = tier === 'phone' || tier === 'low';
+  const S = { ts: 1, hold: 0, target: 1, run: 0 };
+  const Dr = api.director = { beats: 0, cuts: 0, last: null, log: [], S, shot: null, phone };
+  let boostT = -1e9, realT = 0;
+  const sinceBoost = () => (car.boosting ? 0 : realT - boostT);
+  const boostRecent = () => sinceBoost() <= BOOST_MEMORY;
+  api.slowScale = () => S.ts;
+  api.pushK = (sp) => (boostRecent() && sp >= BEAT && !Dr.spared() ? PUSH_K : 1);
+  // (the Low Sun crunch only inside a beat: every other hit keeps the game's own)
+  Dr.inBeat = () => !!Dr.shot || S.hold > 0;
+  // (the credits, a world with the crash director only: Low Sun's car and sounds, NOTICE's line)
+  const LOWSUN = { what: 'Low Sun', who: 'Lovis Odin', note: 'Vehicle model and sound effects from Low Sun by Lovis Odin (github.com/Nizm/low-sun), used with permission of the author; not covered by Low Sun\'s MIT licence.', licence: null, licenceUrl: null, src: 'https://github.com/Nizm/low-sun' };
+  for (const h of ['Vehicles', 'Crash sounds']) { let sec = CREDITS.find((c) => c.heading === h); if (!sec) { sec = { heading: h, lines: [] }; CREDITS.splice(CREDITS.findIndex((c) => c.heading === 'Vehicles') + (h === 'Vehicles' ? 0 : 1), 0, sec); } if (!sec.lines.includes(LOWSUN)) sec.lines.push(LOWSUN); }
+  // (the shore highways' cars on the slowed clock as well: the city's own traffic already is, crash/index.js)
+  const HWT = app.highwayTraffic;
+  if (HWT && HWT.update && !HWT.update.__slow) { const inner = HWT.update; const f = function (dt, ...a) { return inner.call(this, dt * S.ts, ...a); }; f.__slow = true; HWT.update = f; }
+  const bank = api.bank = createBank(W);
+  bank.load();
+  try { Dr.coupes = installCoupes(W, api, bank); } catch (e) { console.warn('[crash] coupes', e); }
+  try { Dr.hero = installHeroLight(W); } catch (e) { console.warn('[crash] hero light', e); }
+
+  /* ------------------------------------------------------------- the bars -- */
+  const css = document.createElement('style');
+  css.textContent = `#wg-crashbars { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+#wg-crashbars i { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transform: scaleY(0); transition: transform .16s ease-out; }
+#wg-crashbars i:first-child { top: 0; transform-origin: top; } #wg-crashbars i:last-child { bottom: 0; transform-origin: bottom; }
+body.wg-crashcam #wg-crashbars i { transform: scaleY(1); }
+body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(script):not(style):not(#loading-overlay), body.wg-crashcam #wg > :not(.wg-cap):not(.wg-line):not(.wg-call):not(.wg-caller):not(.wg-phone):not(.wg-bar):not(.wg-fade) { opacity: 0 !important; transition: opacity .12s; }`;
+  document.head.appendChild(css);
+  const bars = document.createElement('div'); bars.id = 'wg-crashbars'; bars.innerHTML = '<i></i><i></i>'; document.body.appendChild(bars);
+
+  /* -------------------------------------------------------- the shots ---- */
+  const ground = (x, z) => { const y = cm.getGroundHeight ? cm.getGroundHeight(x, z, 'car') : 0; return Number.isFinite(y) ? y : car.position.y; };
+  const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _look = new THREE.Vector3();
+  // the line from the subject to the lens clear of the buildings and the street's things, and the lens over the ground
+  // (a lens never in or against another car: the city's cars, the parked ones, the mission's, within PAD m of its box)
+  function inBody(pos, pad = 0.9) {
+    if (!api.bodies) return false;
+    for (const [x, z, yaw, hw, hl] of api.bodies(pos.x, pos.z, 8)) {
+      if (Math.hypot(x - car.position.x, z - car.position.z) < 0.5) continue;
+      const dx = pos.x - x, dz = pos.z - z, c = Math.cos(yaw), s2 = Math.sin(yaw), lx = dx * c - dz * s2, lz = dx * s2 + dz * c;
+      if (Math.abs(lx) < hw + pad && Math.abs(lz) < hl + pad && pos.y < 2.6 + pad) return true;
+    }
+    return false;
+  }
+  function clear(look, pos) {
+    if (pos.y < ground(pos.x, pos.z) + 0.3 || inBody(pos)) return 0;
+    _p.set(look.x, look.y, look.z); _q.set(pos.x, pos.y, pos.z);
+    return cs.segClear ? cs.segClear(_p, _q, car) : 1;
+  }
+  // a shot's lens and look at real time u (s since the cut), from the frame of the hit B: { M (the middle of it), F (the
+  // car's way at the hit), R (its right), side, gy (the ground), k (a size: 1, less for a tight street) }
+  const SHOTS = {
+    // a side dolly: level with the hit, the camera gliding on along the way the car was going
+    side: { len: 1.6, fov: 36, pose(B, u, o) { const d = 9 * B.k; o.pos.set(B.M.x + B.R.x * B.side * d - B.F.x * 2 + B.F.x * u * 1.6, B.gy + 1.1, B.M.z + B.R.z * B.side * d - B.F.z * 2 + B.F.z * u * 1.6); } },
+    // low three-quarter front: down at the bumper, ahead of the car and off to one side, it comes at the lens
+    low34: { len: 1.5, fov: 42, pose(B, u, o) { const d = 7.5 * B.k; o.pos.set(B.C.x + B.F.x * d + B.R.x * B.side * 4 * B.k, B.gy + 0.45, B.C.z + B.F.z * d + B.R.z * B.side * 4 * B.k); } },
+    // high and wide: the whole of it from up over the street, pushing in
+    wide: { len: 1.7, fov: 48, pose(B, u, o) { const d = 1 - u * 0.05; o.pos.set(B.M.x - B.F.x * 9 * B.k * d + B.R.x * B.side * 10 * B.k * d, B.gy + B.hi * d, B.M.z - B.F.z * 9 * B.k * d + B.R.z * B.side * 10 * B.k * d); } },
+    // an orbit round the car at head height
+    orbit: { len: 1.8, fov: 40, pose(B, u, o) { const a = B.a0 + B.side * u * 0.5, r = 7 * B.k; o.pos.set(B.C.x + Math.sin(a) * r, B.gy + 1.8, B.C.z + Math.cos(a) * r); } },
+  };
+  // a shot placed: the first side and size that keeps the whole shot clear (its start, middle and end), else null
+  function place(name, B) {
+    const sh = SHOTS[name], o = { pos: new THREE.Vector3() };
+    for (const k of [1, 0.75, 0.55]) for (const side of [B.side0, -B.side0]) {
+      const T = { ...B, k, side }; let ok = true;
+      for (const u of [0, sh.len * 0.5, sh.len]) {
+        sh.pose(T, u, o);
+        _look.set(B.C.x, B.gy + 0.7, B.C.z);
+        if (clear(_look, o.pos) < 0.97) { ok = false; break; }
+      }
+      if (ok) return { name, B: T, len: sh.len, fov: sh.fov };
+    }
+    return null;
+  }
+  function frameOf(d) {
+    const h = car.heading, F = { x: Math.sin(h), z: Math.cos(h) }, R = { x: Math.cos(h), z: -Math.sin(h) };
+    const C = { x: car.position.x, z: car.position.z }, I = { x: Number.isFinite(d.x) ? d.x : C.x, z: Number.isFinite(d.z) ? d.z : C.z };
+    const M = { x: (C.x + I.x) / 2, z: (C.z + I.z) / 2 };
+    // (the side the hit is on, from the car: the camera opposite it, so the blow faces the lens)
+    const sd = (I.x - C.x) * R.x + (I.z - C.z) * R.z, side0 = Math.abs(sd) > 0.3 ? -Math.sign(sd) : Math.random() < 0.5 ? 1 : -1;
+    return { F, R, C, I, M, side0, side: side0, k: 1, gy: ground(C.x, C.z), hi: 9, a0: Math.atan2(R.x * side0, R.z * side0) };
+  }
+
+  /* -------------------------------------------------------- the beat ----- */
+  const V = { pos: new THREE.Vector3(), look: new THREE.Vector3(), lookS: new THREE.Vector3(), fov: 40, shake: 0 };
+  // (the story bible: the robotaxi (a real, licensed brand) is never harmed or blamed: no beat while the player drives it,
+  // nor any car the world names in cine.chaos.never; its ordinary contact stays)
+  const chaosDef = W.pack?.ok && typeof W.pack.def?.cine?.chaos === 'object' ? W.pack.def.cine.chaos : {};
+  const NEVER = new Set(['waymo', 'driftline-robotaxi', ...(Array.isArray(chaosDef.never) ? chaosDef.never : [])]);
+  const worn = () => { const id = String(car.roadster?.__worn?.id || ''); return id.includes('@') ? id.split('@').pop() : null; };
+  Dr.spared = () => { const w = worn(); return !!(w && NEVER.has(w)) || /robotaxi/.test(String(W.mission?.run?.()?.type || '')); };
+  function quiet() { return !!(Dr.spared() || W.cutscene || W.directed || W.paused || W.storyrun?.director?.active || cm.activeMode !== 'car' || car.mesh?.visible === false); }
+  function cutTo(sh) {
+    Dr.shot = { ...sh, t: 0, dt: 1 / 60, n: (Dr.shot ? Dr.shot.n : 0) + 1, check: 0 };
+    Dr.cuts++;
+    document.body.classList.add('wg-crashcam');
+    V.lookS.set(car.position.x, sh.B.gy + 0.7, car.position.z);
+    V.shake = Dr.shot.n === 1 ? 1 : 0.3;
+    Dr.log.push({ t: +realT.toFixed(2), cut: sh.name, side: sh.B.side, k: sh.B.k });
+  }
+  // (a police car's strobes close to the lens flood a crash shot red and blue: while the crash camera is on, every
+  // saturated coloured light within 30 m of the hit gives a third of what its own code asks of it)
+  const tamed = new WeakSet(), CAP = 0.32;
+  function tameLights(x, z) {
+    app.scene.traverse((o) => {
+      if (!o.isLight || o.isAmbientLight || o.isHemisphereLight || o.isDirectionalLight || tamed.has(o)) return;
+      const c = o.color, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b); if (mx <= 0 || (mx - mn) / mx < 0.55) return;
+      const p = o.getWorldPosition(_p); if (Math.hypot(p.x - x, p.z - z) > 30) return;
+      let raw = o.intensity; tamed.add(o);
+      Object.defineProperty(o, 'intensity', { configurable: true, get: () => raw * (Dr.shot ? CAP : 1), set: (v) => { raw = v; } });
+    });
+  }
+  function endShots() {
+    if (!Dr.shot) return;
+    Dr.shot = null; Dr.queue = null;
+    document.body.classList.remove('wg-crashcam');
+    // (the chase view has run behind the cut all along: back to it in one cut)
+    Dr.log.push({ t: +realT.toFixed(2), cut: 'chase' });
+  }
+  function beat(d, sev) {
+    Dr.beats++;
+    const sl = slowFor(sev);
+    S.target = Math.min(S.target < 1 && S.hold > 0 ? S.target : 1, sl.target); S.hold = Math.max(S.hold, sl.hold);
+    api.hitStop?.(0.05, 0.05);
+    const pos = [Number.isFinite(d.x) ? d.x : car.position.x, 0.7, Number.isFinite(d.z) ? d.z : car.position.z];
+    bank.beat(sev, pos, { roll: sev > 24 && d.kind === 'car' && Math.abs(d.front ?? 0) < 0.5 });
+    // (more of what flies: glass, plastic and sparks by the boost's weight)
+    if (fx && !phone) { fx.bits(pos[0], 0.9, pos[2], Math.sin(car.heading) * car.speed * 0.5, Math.cos(car.heading) * car.speed * 0.5, Math.round(clamp(sev * 0.9, 14, 40)), 'glass'); fx.spark(pos[0], 0.6, pos[2], -Math.cos(car.heading), Math.sin(car.heading), Math.round(clamp(sev * 1.6, 20, 64)), 8 + sev * 0.2); }
+    const B = frameOf(d), list = shotsFor(d.kind, d.front ?? 0, Dr.lastFirst);
+    const first = list.map((n) => place(n, B)).find(Boolean) || place('wide', { ...B, hi: 15 });
+    Dr.last = { kind: d.kind, speed: +d.speed.toFixed(1), sev: +sev.toFixed(1), at: [Math.round(pos[0]), Math.round(pos[2])], shots: [], target: S.target, hold: +S.hold.toFixed(2) };
+    if (!first) { Dr.log.push({ t: +realT.toFixed(2), cut: 'none (no clear shot)' }); return; }
+    Dr.lastFirst = first.name;
+    // (a big one gets a second shot: another angle, placed now from the same frame)
+    Dr.queue = sev >= 24 ? list.filter((n) => n !== first.name).map((n) => () => place(n, frameOf(d))) : [];
+    try { tameLights(pos[0], pos[2]); } catch (e) { console.warn('[crash] lights', e); }
+    cutTo(first); Dr.last.shots.push(first.name);
+  }
+  api.on('hit', (d) => {
+    if (quiet() || !(d.speed > 0)) return;
+    const beatHit = isBeat(d, sinceBoost());
+    if (!beatHit) return;
+    const sev = d.speed * 1.3;
+    Dr.log.push({ t: +realT.toFixed(2), beatHit: d.kind, speed: +d.speed.toFixed(1), threshold: BEAT });
+    {
+      if (Dr.shot || S.hold > 0) {
+        // (a pile-up: the hits that follow in the same beat hold the slow motion on, up to Low Sun's 7.5 s)
+        S.hold = Math.max(S.hold, Math.min(1.6, 0.6 + sev * 0.02)); bank.hit({ pos: [d.x, 0.7, d.z], vol: d.speed / 16 });
+        Dr.log.push({ t: +realT.toFixed(2), more: d.kind, speed: +d.speed.toFixed(1) });
+        return;
+      }
+      beat(d, sev);
+    }
+  });
+
+  /* ---------------------------------------------------- the crash key ---- */
+  // (a night crash shot is lit like one: a warm key on the car from the lens's side and above, only while a crash shot
+  // is on; made now, at nothing, so its shaders are built with the first drive and never at the hit. Not on a phone)
+  const key = phone ? null : new THREE.PointLight(0xffd6a8, 0, 13, 1.8);
+  if (key) { key.name = 'crash-key'; key.castShadow = false; app.scene.add(key); }
+  const keyAt = (k) => {
+    if (!key) return;
+    const want = Dr.shot ? 26 * k : 0; key.intensity += (want - key.intensity) * 0.25;
+    if (Dr.shot) { const C = car.position; key.position.set(lerp(C.x, cam.position.x, 0.35), C.y + 3.2, lerp(C.z, cam.position.z, 0.35)); }
+  };
+  /* ------------------------------------------------- the camera override -- */
+  // over the city's camera, after it has run (so the chase view behind is fresh when the shots end), before the traffic
+  // and the draw read it. Re-hooked should another camera hook have put back an older update over it
+  let ran = false;
+  const hook = () => {
+    const prev = cs.update;
+    const mine = function (dt, el) {
+      const r = prev.call(this, dt, el);
+      ran = true;
+      try { if (Dr.shot) apply(dt); } catch (e) { console.error('[crash] cam', e); endShots(); }
+      return r;
+    };
+    mine.__crashCam = true; cs.update = mine;
+  };
+  hook();
+  function apply(dt) {
+    const sh = Dr.shot, B = sh.B; sh.dt = dt;
+    // (the clock's real seconds: the shots keep their own pace while the world crawls)
+    // (the low front and the orbit keep with the car as it is thrown, eased: the side dolly and the wide hold the street)
+    if (sh.name === 'low34' || sh.name === 'orbit') { const k = 1 - Math.exp(-dt * 3); B.C = { x: lerp(B.C.x, car.position.x, k), z: lerp(B.C.z, car.position.z, k) }; }
+    SHOTS[sh.name].pose(B, sh.t, V);
+    const C = car.position;
+    V.look.set(lerp(C.x, B.M.x, 0.35), B.gy + 0.75, lerp(C.z, B.M.z, 0.35));
+    V.lookS.lerp(V.look, 1 - Math.exp(-sh.dt * 7));
+    if (V.shake > 0.002) { const a = V.shake * V.shake * 0.12, t = realT * 61; V.pos.x += Math.sin(t * 1.3) * a; V.pos.y += Math.sin(t * 1.9 + 1) * a; }
+    cam.position.copy(V.pos); cam.up.set(0, 1, 0); cam.lookAt(V.lookS);
+    // (an upright phone: the lens opened out so the crash keeps its width, as the cutscenes' portrait rule does)
+    const asp = cam.aspect || 16 / 9, fov = asp < 1 ? Math.min(78, sh.fov * (1 + 0.9 * (1 - asp))) : sh.fov;
+    if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    cs.currentPos.copy(cam.position);
+    keyAt(Dr.hero ? Dr.hero.U.night.value * 0.8 + 0.2 : 1);
+  }
+
+  /* ----------------------------------------------------- every frame ----- */
+  let lastNow = performance.now();
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
+    if (W.paused) return;
+    realT += dt;
+    if (car.boosting && cm.activeMode === 'car') boostT = realT;
+    if (quiet()) { if (Dr.shot) endShots(); if (S.hold > 0 && (W.cutscene || cm.activeMode !== 'car')) { S.hold = 0; S.ts = 1; } }
+    stepSlow(S, dt);
+    bank.update(S.ts);
+    W.audio?.slowmo?.(S.ts);
+    if (!ran && Dr.shot) hook();
+    if (!Dr.shot && key && key.intensity > 0.01) keyAt(1);
+    ran = false;
+    const sh = Dr.shot;
+    if (sh) {
+      sh.t += dt; sh.dt = dt; V.shake = Math.max(0, V.shake - dt * 3);
+      // (the subject lost behind something mid-shot: on to the next shot, or back to the chase)
+      if ((sh.check -= dt) <= 0) { sh.check = 0.1; _look.set(car.position.x, sh.B.gy + 0.7, car.position.z); if (sh.t > 0.15 && clear(_look, cam.position) < 0.85) sh.t = sh.len; }
+      if (sh.t >= sh.len) {
+        let next = null;
+        while (Dr.queue && Dr.queue.length && !next) next = Dr.queue.shift()();
+        if (next && S.hold > 0.3) { cutTo(next); Dr.last?.shots.push(next.name); } else endShots();
+      }
+    }
+    try { Dr.hero?.update(dt); } catch (e) { console.warn('[crash] hero light', e); Dr.hero = null; }
+    try { Dr.coupes?.update(dt); } catch (e) { console.warn('[crash] coupes', e); Dr.coupes = null; }
+  }
+  requestAnimationFrame(tick);
+  Dr.stats = () => ({ beats: Dr.beats, cuts: Dr.cuts, ts: +S.ts.toFixed(3), hold: +S.hold.toFixed(2), shot: Dr.shot?.name || null, last: Dr.last, bank: bank.stats(), coupes: Dr.coupes?.stats?.() || null, hero: Dr.hero?.stats?.() || null, log: Dr.log.slice(-12) });
+  console.log('[crash] director in' + (phone ? ' (phone caps)' : ''));
+  return Dr;
+}

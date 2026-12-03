@@ -67,6 +67,10 @@ export const HOTEL_CARS = Object.freeze({
     paint: { base: '#141414', finish: 'matte', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
     interior: { seat: '#3A2A1E', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
     handling: { pace: 0.3, pull: 0.5, grip: -0.2, weight: 0.3, turnIn: -0.1, brakes: -0.2, character: 'tail-happy' }, abilities: ['boost'], plate: 'BLKOUT' } },
+  // (Goonstown, the owner 2 Dec: the Goon Squad's chase car, a dark variant of Low Sun's coupe (Lovis Odin, used with the
+  // author's permission; not MIT): matte charcoal, blacked-out trim, near-black tinted glass, a steel push bar on the nose.
+  // tools/vehicles/lowsun-goon.mjs makes goon-car.glb and its -phone copy (no cabin); for Phase C's chases)
+  'goon-car': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.75, phone: true },
   'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1' } },
 });
 
@@ -182,6 +186,10 @@ function wedgeCar(THREE, id, meta, o) {
   rs.group.traverse((m) => { if (m.isSprite) { m.raycast = () => {}; m.visible = false; } if (m.userData?.len != null) m.visible = false; });
   // (the source model's round daylight discs, a white blob on each wing in the dark: off on the story car)
   rs.group.traverse((m) => { if (m.isMesh && /^Daylight/.test(m.name)) m.visible = false; });
+  // (Goonstown B1, traced: the two round discs on the nose are the source model's 'Sphere' pair (body_Sphere, two ~11 cm
+  // balls at the nose's lower corners, x +-0.82 m, z 2.0 m, under wedge.js's dark clearcoat 'sensor' finish, whose
+  // highlight read as a lit lamp disc at night): off on the story car)
+  rs.group.traverse((m) => { if (m.isMesh && /(^|_)Sphere$/.test(m.name)) m.visible = false; });
   // (the base GT's round headlamps, which showed through as a white disc on the wedge's nose: off)
   rs.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'TorusGeometry' && m.geometry.parameters; if (P && Math.abs(P.radius - 0.1) < 1e-3 && m.parent && m.parent !== rs.ext) Object.defineProperty(m.parent, 'visible', { get: () => false, set() {}, configurable: true }); });
   // (the driver's hip, a mark in the anchor's frame as gt.js keeps it)

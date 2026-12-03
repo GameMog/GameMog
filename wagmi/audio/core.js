@@ -96,6 +96,18 @@ master.connect(hold); hold.connect(glue); glue.connect(lim); lim.connect(trim); 
     // (3 Nov: the city a little further down inside the car, 0.42 -> 0.5, so the engine reads over it)
     muffleGain.gain.setTargetAtTime(1 - 0.5 * k, t, 0.12);
   };
+  // (Goonstown B1, slow motion: the world's buses (sfx, amb, music) through a low-pass that closes as the game's clock
+  // slows; the cast's voices stay clear. Put in on the first call only, so a world that never slows is wired as before.
+  // sl: the clock's rate, 1 full speed, ~0.15 the deepest slow motion)
+  let slowLp = null;
+  M.slowmo = (sl) => {
+    if (!slowLp) {
+      if (sl >= 0.98) return;
+      slowLp = ctx.createBiquadFilter(); slowLp.type = 'lowpass'; slowLp.frequency.value = 20000; slowLp.Q.value = 0.5; slowLp.connect(master);
+      for (const k of ['sfx', 'amb', 'music']) { try { duckNode[k].disconnect(master); } catch {} duckNode[k].connect(slowLp); }
+    }
+    slowLp.frequency.setTargetAtTime(sl < 0.98 ? 500 + 9000 * sl * sl : 20000, ctx.currentTime, 0.08);
+  };
   M.setLevel = (name, v) => { const g = bus[name]; if (g) g.gain.setTargetAtTime(v, ctx.currentTime, 0.05); };
   // a pause: hold(true) fades everything out in a few ms and then stops the context where it is (a line half said, a
   // loop, a fade: each goes on from that point after); hold(false) puts the ducks back as they were and fades it all in

@@ -510,3 +510,16 @@ Story props and set pieces (wagmi/storyrun/props.js, flotilla.js, shotcam.js)
   written here. The ideas of one instanced draw with a phase per instance for a crowd of small things, and of
   spline-timed story cameras, follow huangserva/manhattan-free-roam (MIT; src/people.js, src/director.js), read for
   reference only: none of its code or models is copied.
+
+Low Sun (Goonstown's crash director, its coupe and crash sounds)
+------------------------------------------------------------------
+Vehicle model and sound effects from Low Sun by Lovis Odin (github.com/Nizm/low-sun), used with permission of the
+author; not covered by Low Sun's MIT licence.
+  - assets/lowsun/sounds/*.mp3: impacts, glass, debris, rollover, scraping, tyre screech, brake, the slow motion's whoosh
+    in and out, an explosion, engine loops and pass-bys (copied unchanged from Low Sun's sons/).
+  - assets/lowsun/vehicles/coupe.glb, coupe-phone.glb (the coupe in traffic) and assets/vehicles/hotel-week/goon-car.glb,
+    goon-car-phone.glb (its dark Goon Squad variant): made from Low Sun's car/coupe.glb by tools/vehicles/lowsun-coupe.mjs
+    and lowsun-goon.mjs (simplified, refinished, no texture, no badge).
+Code ported from Low Sun (Copyright (c) 2026 Lovis Odin, MIT License): wagmi/crash/beat-rules.js and director.js (the
+slow motion's ramps and holds, crash.js scaleDt and impact(); the crash camera's cutting rules, crash_cam.js) and
+wagmi/crash/bank.js (which sound by how hard, audio.js event()/update()), rewritten for this engine.
