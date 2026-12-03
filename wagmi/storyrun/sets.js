@@ -267,7 +267,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (Goonstown, the owner 2 Dec: "Jake moves around too much" on a call: in a graded world a body on the phone holds still,
     // its idle at a third of its pace (the phone steady at the face), and back to its own pace after)
     if (W.cineGrade && P.fig?.mixer) P.fig.mixer.timeScale = P.pose === 'phone' ? 0.3 : 1;
-    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = W.cineGrade ? { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.41, 0.25], pole: [0.3, 0.95, -0.2], k: 1 } : { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = P.handBefore || null; P.handBefore = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
@@ -606,7 +606,11 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       const w = B['wrist_' + side], sh = B['upperarm01_' + side], el = B['lowerarm01_' + side]; if (!w || !sh || !el) continue;
       w.getWorldPosition(_a); sh.getWorldPosition(_b);
       const out = side === 'L' ? left : [-left[0], -left[1]];
-      const t = tileHand({ wrist: [_a.x, _a.y, _a.z], shoulder: [_b.x, _b.y, _b.z], eyesY, fwd, out });
+      // (C3, the owner's Act I: Dana's tile (and Lucy's) held both hands clutched at her chest: the talk clip's hands
+      // clamped inside the tile's bounds. In a graded world the one on the other end of a call rests them, low and a
+      // forearm ahead, on the table or the lap, a little out to each side, under the tile's bottom edge)
+      const t = W.cineGrade ? [_b.x + fwd[0] * 0.24 + out[0] * 0.07, _b.y - 0.43, _b.z + fwd[1] * 0.24 + out[1] * 0.07]
+        : tileHand({ wrist: [_a.x, _a.y, _a.z], shoulder: [_b.x, _b.y, _b.z], eyesY, fwd, out });
       if (!t) continue;
       el.getWorldPosition(_p); _p.x += out[0] * 0.08; _p.z += out[1] * 0.08; _p.y -= 0.06;
       try { armTo(B, side, _t.set(t[0], t[1], t[2]), _p.clone(), 1, MH_ARM); } catch {}

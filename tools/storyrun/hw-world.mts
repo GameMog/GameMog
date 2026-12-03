@@ -371,9 +371,9 @@ const CURB_LENSES = [
   // (C2.1: Jake's and Mandi's singles from in front of them (the street side, three-quarter): KSINGLE's lens at -3.7 stood
   // behind both, her coat's back and his shoulder to the lens, Duke's head across her)
   CQ(K(-6.1, -2.6, 1.6), { rel: 'Jake', up: -0.06 }, 30),
-  CQ(K(-1.0, -2.6, 1.58), { rel: MANDI, up: -0.06 }, 30),
+  { cam: { rel: MANDI, right: 0.85, up: -0.1, fwd: 1.2 }, look: { rel: MANDI, up: -0.06 }, fov: 32, port: { cam: { rel: MANDI, right: 0.6, up: -0.15, fwd: 1.6 }, look: { rel: MANDI, up: -0.1 }, fov: 46, open: 1 } },
   CQ(K(-6.2, -3.0, 1.1), K(-9.0, -1.0, 0.7), 34),
-  CQ(K(-1.0, -2.6, 1.58), { rel: MANDI, up: -0.06 }, 30),
+  { cam: { rel: MANDI, right: 0.85, up: -0.1, fwd: 1.2 }, look: { rel: MANDI, up: -0.06 }, fov: 32, port: { cam: { rel: MANDI, right: 0.6, up: -0.15, fwd: 1.6 }, look: { rel: MANDI, up: -0.1 }, fov: 46, open: 1 } },
 ];
 const S2_DOUG = 'Det. Doug';
 // (hws2q2 cinema, 02: the coffee two-shot had looked square into the Clift's frontage (a flat dark wall over the right half,
@@ -825,7 +825,7 @@ const S4_CINEMA: Record<string, Record<string, any>> = {
   'M09/s2-explore': { set: { night: 4, water: true, note: true, mussed: true }, heroAt: [1.55, -0.35], heroFace: 105 },
   // S4-C13: the 22:00 calls on Geary at the Clift's door (the bridge drive starts from @halcyon): the jump to the calls
   // is at the kerb under the canopy
-  'M10/s10-call': { from: { ...CLIFT_KERB, mode: 'walk' } }, 'M10/s11-call': { from: { ...CLIFT_KERB, mode: 'walk' } },
+  // (Goonstown C3: Mercer's call, Park's and the Lucy fight are now taken in the alley behind Rosa's, where Jake is: no kerb)
 };
 // ---- end S4_CINEMA
 // ---- hwsr cinema-s5 (1 Dec speed run): Act III part 1 (M11, M12, N6) staged and lensed. Words and timing untouched.
@@ -1124,6 +1124,17 @@ const STAGING: Record<string, Record<string, any>> = {
   // (hwsr cinema s6: slice s6's staging, spread first after s2's)
   ...S6_CINEMA,
   'M06/start': { ...PASS_HIDE },
+  // (Goonstown C3, M06: the Goon Squad's tow yard under the freeway. Duke in the puffer and the grin, round one against
+  // Mandi on the lines (the fight's own clips as puppets, as M05's kerb plays them); on "She took my mask!" his balaclava
+  // is gone (the puffer and the gloves kept): the man under it laughing, the first time anyone has seen his face (T5))
+  'M06/yard': {
+    acts: { 0: [{ who: DUKE, wear: GOON('grin') }, { who: MANDI, face: DUKE }, { who: DUKE, face: MANDI }],
+      1: [{ who: MANDI, play: 'ffKick' }, { who: DUKE, play: 'hitChest' }],
+      2: [{ who: MANDI, play: 'cross' }, { who: DUKE, play: 'hitHead', wear: ['puffer', 'gloves'] }],
+      3: [{ who: DUKE, face: 'Jake' }] } },
+  // (Goonstown C3, M08: THE DITCH, the moment after: Mercer's empty car spun across the crosswalk by Lucy's white car, its
+  // nose in Mercer's door, glass on the street; the robotaxi at the stop line where the ride left it (never touched))
+  'M08/ditch': { cars: [{ car: 'hotel/mercer-sedan', name: 'mercer wreck', right: 4.5, fwd: 9.0, yaw: 72 }, { car: 'hotel/mc-roadster', name: 'lucy car', right: 7.6, fwd: 5.2, yaw: -96 }] },
   // (Goonstown Phase C, "Fur Coat, June": the Clift's kerb at 8 a.m. The Waymo stopped at the kerb with its hazards on, the
   // Goon Squad's grey van slewed across its nose, Lucy's white sedan parked behind; Kessler (the Count, the flat line) and
   // Duke (the cartoon grin) in the Goon Squad's black puffers, masks and work gloves; Mandi against Duke, fifteen seconds
@@ -1389,6 +1400,8 @@ for (const m of world.missions) {
 }
 // (Goonstown Phase C: the Clift kerb ambush in the Goonstown grade, every shot that has no grade of its own)
 for (const m of world.missions) if (m.id === 'M05') for (const st of m.steps) if (st.id === 'curb' && Array.isArray(st.shots)) for (const sh of st.shots) if (!sh.grade) sh.grade = CURB_GRADE;
+// (Goonstown C3: the tow yard and the ditch in the same Goonstown grade, every shot that has no grade of its own)
+for (const m of world.missions) for (const st of m.steps) if (((m.id === 'M06' && st.id === 'yard') || (m.id === 'M08' && st.id === 'ditch')) && Array.isArray(st.shots)) for (const sh of st.shots) if (!sh.grade) sh.grade = CURB_GRADE;
 // ---- hwsr cinema-s5, structure only (no words): the booth's lenses by speaker, M11's call in Room 1412, Boyd at the
 // grab, Night Six's lobby and lift, and the body shop's bay and apron once places-3's places are in the world
 for (const m of world.missions) {
@@ -1466,7 +1479,7 @@ const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<numb
   // (r59, the lead's notes: M10's lot, Mercer waist-up on his lines (the same over-the-shoulder, a longer lens); shot-1's
   // "What are you looking at?" a low angle on Doug's face, the lens in front of him (he stands 11 m off: over Jake's shoulder
   // he was lost in the fog))
-  'M10/lot': { lens: { 1: { fov: 20 }, 3: { fov: 20 }, 4: { fov: 20 } } },
+  'M10/lot': { lens: { 2: { fov: 20 }, 4: { fov: 20 }, 5: { fov: 20 } } }, // (C3: one shot later: the car's 'Sentry mode on.' first)
   'M10/shot-1': { lens: { 1: { cam: { rel: 'Det. Doug', fwd: 1.7, right: 0.35, up: -0.75 }, look: { rel: 'Det. Doug', up: -0.05 }, fov: 36, on: 'Det. Doug' } } },
   // (r59, the climax's hero frame (the owner, 3 Dec: "make the M13 edge/knees climax striking"; the lead's v2 notes): a
   // low two-shot toward the water, Jake in the left third and Doug in the right third, the open Bay and the dusk behind
@@ -1532,7 +1545,7 @@ for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
 // (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
 // cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
-if (T2 && world.cast.Boyd && BODY_OF.boyd === 'jay') { world.cast.Boyd.wearing = ['puffer', 'gloves']; world.cast.Boyd.cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
+if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
 // Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
 { const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
@@ -1741,6 +1754,8 @@ for (const m of world.missions) if (m.id === 'M10') { const i = m.steps.findInde
 for (const m of world.missions) for (const st of m.steps) { const f = S6_CINEMA[`${m.id}/${st.id}`]; if (f && !f.reshoot && !f.set && !f.people && !f.kerb) Object.assign(st, f); }
 // (not on the ride's sheet: the vehicle builder refuses a field it does not know; towCar reads carModels)
 world.carModels = Object.fromEntries(Object.entries(CAR_OF).map(([k, v]) => [k, `hotel/${v}`]));
+// (Goonstown C3: M10's fog chase in Mercer's own car, the engine's story model by its id)
+world.carModels['mercer-sedan'] = 'hotel/mercer-sedan';
 
 // (the voices: Mandi's --voice <dir> shape, HotelWeek/voice/clips: each spoken line's clip by the runtime's own name
 // (voice-design.js clipBase: <line hash>-<voice key>) with its length from that folder's manifest.json, as world.voice

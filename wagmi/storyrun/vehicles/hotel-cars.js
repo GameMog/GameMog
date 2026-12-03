@@ -82,8 +82,12 @@ export const HOTEL_CARS = Object.freeze({
 const search = () => String(globalThis.location?.search || '');
 export function hotelCarId(id) {
   if (id === 'driftline-robotaxi' && !/[?&]hwtaxi=driftline\b/.test(search())) return 'waymo';
+  if (TINTED[id]) return TINTED[id][0];
   return id;
 }
+// (Goonstown C3: Jay's crew, the women in white, in the Goon car's body painted a pearl white: a tinted copy, its own
+// paint material, nothing else of the model changed)
+const TINTED = { 'crew-car': ['goon-car', '#E9E7E2'] };
 // (phones draw a car's phone copy where it has one: pack.js phoneBodies' rule, a coarse pointer and a short screen, on the
 // phone or low tier; ?cars=phone|full, or ?bodies=phone|full, forces either)
 export function phoneCars(g = globalThis) {
@@ -243,6 +247,11 @@ function wedgeCar(THREE, id, meta, o) {
 }
 
 export function buildHotelCar(THREE, id0, o = {}) {
+  const car = buildHotelCar0(THREE, id0, o), T = TINTED[id0];
+  if (car && T && car.group) car.group.traverse((m) => { if (!m.isMesh) return; const one = (x) => (x && /^paint/i.test(x.name || '') ? Object.assign(x.clone(), { name: x.name }) : x); m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); for (const x of [].concat(m.material)) if (x && /^paint/i.test(x.name || '') && x.color) { x.color.set(T[1]); if ('roughness' in x) x.roughness = Math.min(x.roughness ?? 0.4, 0.35); } });
+  return car;
+}
+function buildHotelCar0(THREE, id0, o = {}) {
   const id = hotelCarId(id0);
   const lod = o.lod | 0, gltf = loaded.get(key(id, lod));
   if (!gltf) return null;
