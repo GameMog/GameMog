@@ -166,7 +166,7 @@ const DLV = {
 const COMMON = {
   music: R('music'), id: R('stepId'), if: R('cond'), checkpoint: B, at: N(0, 600, { description: 'a side step only (during, do): seconds in' }), after: R('set'), goto: R('stepId'), end: B, persist: B, until: R('stepId'),
   // (Goonstown C2: a side step that waits for its ride's set-piece moment: the Hyde Street Jump's take-off, landing, wreck, the gate shut)
-  on: E(['crest', 'jump', 'landed', 'wreck', 'gate'], { description: "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)" }),
+  on: E(['crest', 'jump', 'landed', 'wreck', 'gate', 'screen'], { description: "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)" }),
   backdrop: O({ place: R('placeRef'), text: R('label'), sub: R('line'), color: R('colour') })
 };
 // (the action layer's moment as a step starts, on the steps a set piece is made of; cam on the car steps: $defs say what)

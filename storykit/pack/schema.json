@@ -3243,9 +3243,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3391,9 +3392,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3502,9 +3504,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3601,9 +3604,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3698,9 +3702,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3827,9 +3832,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -3919,9 +3925,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -4098,9 +4105,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -4228,9 +4236,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -4678,9 +4687,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -4783,9 +4793,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -4888,9 +4899,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -5051,9 +5063,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -6245,9 +6258,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -6451,9 +6465,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -6774,9 +6789,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -6871,9 +6887,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -6958,9 +6975,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7102,9 +7120,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7194,9 +7213,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7279,9 +7299,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7365,9 +7386,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7451,9 +7473,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7582,9 +7605,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7727,9 +7751,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -7846,9 +7871,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8050,9 +8076,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8224,9 +8251,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8380,9 +8408,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8625,9 +8654,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8756,9 +8786,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -8954,9 +8985,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9093,9 +9125,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9230,9 +9263,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9344,9 +9378,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9482,9 +9517,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9723,9 +9759,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9842,9 +9879,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -9979,9 +10017,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10219,9 +10258,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10363,9 +10403,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10488,9 +10529,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10618,9 +10660,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10713,9 +10756,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -10833,9 +10877,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -11289,9 +11334,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -11745,9 +11791,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -11911,9 +11958,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -12009,9 +12057,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -12196,9 +12245,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",
@@ -12337,9 +12387,10 @@
         "jump",
         "landed",
         "wreck",
-        "gate"
+        "gate",
+        "screen"
        ],
-       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
       },
       "backdrop": {
        "type": "object",

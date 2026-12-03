@@ -566,6 +566,9 @@ const mission = (id, o) => {
       { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: [], objective: '**Take** Jake back to Reyes Market: you are Mandi' },
       // (Goonstown C2: the grille, T1 (Mandi is Victor's granddaughter), the van at the corner of Ellis)
       ...streetScene('florist', 'M09.market', { people: [HERO, 'mandi', 'rosa'] }),
+      // (the owner's rule, the mood dark and cinematic throughout: the chase under a storm-grey sky, the marine layer rolling
+      // over Russian Hill, the streets wet; Mog City grades the play itself for the set piece)
+      { type: 'time', at: 'D5 11:40', blend: 0, sky: 'storm', fog: 'marine', light: 'fog-overcast' },
       // (THE HYDE STREET JUMP, Act II's set piece: Jake at the wheel of Lucy's car, Mandi in the window; the van leads up
       // Hyde St, the Goon car and Boyd's behind; the crest at Filbert over a cable car, the Goon car's crash and fire; the
       // van into Pier 45 on its blue permit; the car's screen: PARTNER ACCESS. Mog City stages it (setpiece 'hyde-jump'))
@@ -573,8 +576,10 @@ const mission = (id, o) => {
         route: ['@hyde-union', '@hyde-filbert', '@port-gate'], chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car', 'goon-car'], chaserCount: 3, heat: 2, lose: false,
         setpiece: 'hyde-jump', gunner: { max: 16, every: 2.4, barks: GUNNER_BARKS }, why: 'The Goon Squad boxed you in.', checkpoint: true, sting: 'screech',
         talk: TALK(lines('M09.jump')).map((l) => ({ ...l, ...(JUMP_AT[l.text] ? { after: JUMP_AT[l.text] } : {}), ...(/^Don't say "we"/.test(l.text) ? { screen: 'Partner access · Office of the Chief · Live' } : {}), ...(/^Ask him after/.test(l.text) ? { shoot: true } : {}) })),
+        // (Mandi's call to Lucy on the car's phone, the moment the screen says PARTNER ACCESS, taken at the wheel: the ride
+        // waits for it, so nobody is ever on foot for it)
+        during: [{ ...callStep('M09.navarro', 'lucy'), auto: true, on: 'screen' }],
         objective: '**Chase** the van up Hyde St: boost over the top at Filbert' },
-      callStep('M09.navarro', 'lucy', { outgoing: true }),
       ...streetScene('fuse', 'M09.fuse', { people: [HERO, 'mandi'], at: 'port-gate' }),
     ] });
 }
@@ -589,7 +594,7 @@ const mission = (id, o) => {
       countdown(u),
       ...setScene('scheme', 'M10.scheme', { interior: 'flower-shop', people: [HERO, 'park', 'rosa'] }),
       // (Goonstown C2: Mandi and Lucy's fight, on speaker through the back door: "You'd sell me for a quarter.")
-      callStep('M10.navarro', 'lucy', { outgoing: true }),
+      callStep('M10.navarro', 'lucy', { pickup: true }),
       ...streetScene('ruiz', 'M10.ruiz', { people: [HERO, 'ruiz'] }),
       rel({ ruiz: 2 }),
       callStep('M10.dana', 'dana', { pickup: true }),
