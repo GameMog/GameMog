@@ -3018,6 +3018,23 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R581_FROM, { story: true, bodies: ['art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
   },
+  {
+    // 3 Dec, r59 (the owner's notes on r58.1): the supercar's two round lamp pods were gone from the car but drawn back on
+    // its nose (in the game and so in the key art). The card at 2K and the title's three frames made again from card v4
+    // with only the car's nose replaced (the same frame rendered with the pods gone); each card column swapped only where
+    // the row still has r58.1's 2K card. Private JPEGs, by SHA-256, waited for
+    id: '2026-12-03-goonstown-cards-r59',
+    run: (db, path) => goonCardSwap(db, path, GOON_CARDS_R59, 'r59 card'),
+  },
+  {
+    // 3 Dec, r59's world (HW_R59_FROM: what 2026-12-03-goonstown-r58-1 sealed): the title's three frames with the clean
+    // nose (three private webps new to the draft), M13's footage scene opening on the laptop's two clips with Park beyond,
+    // and the climax at the water's edge opening on a low wide under the dock floodlight. LINK ONLY as it was. (Mog City
+    // r59 carries the engine's half: the exposure pass, dusk lit as dusk, the floodlight, the pods' fix, the sharp picture)
+    id: '2026-12-03-goonstown-r59',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_R59_FROM, { story: true, bodies: ['art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
+  },
 ];
 
 /**
@@ -3303,25 +3320,35 @@ export const GOON_CARDS_2K = {
   art_wide: { from: 'dde3ff30f03dbd5e4e706832196e0a2a1295ff552ca24249cc09fda9c85aaf8c', to: '703a553e911cc4ec754d5401415acb2d294e1a7aa5a204207771188762fe8088' },
   art_icon: { from: 'acc9e5ca831db9b3be09d06908503783583401116b6bb54d5be43569c615d35c', to: 'f58c1c94b3c604b2df69381633c56d42d6e0ce3eb67d2730c86a4aca5c3d5f0b' },
 };
-export function goonCards2k(db, path) {
+/** Goonstown r59 (2026-12-03-goonstown-r59): the world it replaces, what 2026-12-03-goonstown-r58-1 sealed. */
+export const HW_R59_FROM = 'c96bd4d09d52150002fb99159a8a8cb4109b002b1a85261fcf32f5af86fc383d';
+/** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
+export const GOON_CARDS_R59 = {
+  cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
+  art_wide: { from: GOON_CARDS_2K.art_wide.to, to: 'a82f963727f95aaf0b3c979505091a21a2fc75592ca04c4d14abdca0f5c34d09' },
+  art_icon: { from: GOON_CARDS_2K.art_icon.to, to: '6826b3b4dfe9cc22b30eb2b271abbcf77c651b0796a999e4a6f4b67dfa1a8d59' },
+};
+export function goonCards2k(db, path) { return goonCardSwap(db, path, GOON_CARDS_2K, '2K'); }
+/** Goonstown's card columns swapped from one set of card bytes (from) to the next (to), each only where the row still has the from bytes. */
+export function goonCardSwap(db, path, MAP, label) {
   const sha = (b) => createHash('sha256').update(b).digest('hex');
   const PRIV = join(dirname(resolve(path)), 'storykit-private');
   const g = db.prepare("SELECT id, slug, cover, art_wide, art_icon FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'hotel-week' AND json_extract(meta, '$.storykit.showcase') = 1").get();
   if (!g) throw new Error('waiting: Goonstown is not in this database yet');
   const now = {};
-  for (const [col, { to }] of Object.entries(GOON_CARDS_2K)) {
+  for (const [col, { to }] of Object.entries(MAP)) {
     const at = join(PRIV, `${to}.jpg`);
-    if (!existsSync(at)) throw new Error(`waiting: the 2K card ${col} (${to.slice(0, 12)}) is not in ${PRIV} yet`);
+    if (!existsSync(at)) throw new Error(`waiting: the ${label} ${col} (${to.slice(0, 12)}) is not in ${PRIV} yet`);
     const b = readFileSync(at);
-    if (sha(b) !== to || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`the 2K card ${col} is not the card this migration names`);
+    if (sha(b) !== to || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`the ${label} ${col} is not the card this migration names`);
     now[col] = b;
   }
   const has = (col) => (g[col] == null ? null : sha(Buffer.from(g[col])));
-  const swap = Object.keys(GOON_CARDS_2K).filter((col) => has(col) === GOON_CARDS_2K[col].from);
-  const already = Object.keys(GOON_CARDS_2K).filter((col) => has(col) === GOON_CARDS_2K[col].to);
+  const swap = Object.keys(MAP).filter((col) => has(col) === MAP[col].from);
+  const already = Object.keys(MAP).filter((col) => has(col) === MAP[col].to);
   if (swap.length) { const r = db.prepare(`UPDATE games SET ${swap.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...swap.map((c) => now[c]), g.id); if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`); }
-  const kept = Object.keys(GOON_CARDS_2K).filter((col) => !swap.includes(col) && !already.includes(col));
-  return `/g/${g.slug}: ${swap.length ? `2K ${swap.join(', ')}` : 'nothing to swap'}${already.length ? `; already 2K: ${already.join(', ')}` : ''}${kept.length ? `; left alone: ${kept.join(', ')} (not card v4)` : ''}`;
+  const kept = Object.keys(MAP).filter((col) => !swap.includes(col) && !already.includes(col));
+  return `/g/${g.slug}: ${swap.length ? `${label} ${swap.join(', ')}` : 'nothing to swap'}${already.length ? `; already ${label}: ${already.join(', ')}` : ''}${kept.length ? `; left alone: ${kept.join(', ')} (not the card it replaces)` : ''}`;
 }
 
 /**
