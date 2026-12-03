@@ -828,7 +828,7 @@ export function createUI() {
     root, COLORS,
     cine(on) { document.body.classList.toggle('wg-cine', !!on); },
     // (never quite black: a canvas the browser stops drawing under an opaque cover costs a long frame to bring back)
-    fade(to = 1, secs = 0.6) { fadeEl.style.transition = `opacity ${secs}s`; fadeEl.style.opacity = String(Math.min(to, 0.985)); return sleep(secs * 1000); },
+    fade(to = 1, secs = 0.6) { if (window.WAGMI?.pack?.def?.voice?.pace) secs = Math.min(secs, 0.4); /* (C3.1, the owner's pace: fades at most 0.4 s) */ fadeEl.style.transition = `opacity ${secs}s`; fadeEl.style.opacity = String(Math.min(to, 0.985)); return sleep(secs * 1000); },
     // (now: at once, no fade: a skip mustn't leave it over the game)
     // (the first take-down after a start on the gate: the letters blown out toward the lens, staggered from the edges in,
     // the rule snapped shut, a whoosh and a deep boom, done in 0.5 s, over the trailer's black (?trailer=1) or, with no

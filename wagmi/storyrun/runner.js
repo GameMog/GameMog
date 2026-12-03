@@ -42,6 +42,8 @@ import { ownsSub, lineBusy, PASS_HOLD } from './subs.js';
 import { createGuide, propOf, reword, PROP_RIDES } from './guide.js';
 import { createAction, clearLens, lensOnPerson, readable, speakerLens, bodyOn, FAR, SWUNG } from './action.js';
 import { gazeAim, gazeStep, neckLimit } from './cast.js';
+// (C3.1, the owner's pace: a world whose voice asks for it (voice.pace) holds a wordless shot at most PACE_HOLD s, a fade at most PACE_FADE s)
+const PACED = () => !!globalThis.WAGMI?.pack?.def?.voice?.pace, PACE_HOLD = 1.5, PACE_FADE = 0.4;
 import { armTo } from '../mission/m3-set.js';
 import { world as cityWorld } from '../world/index.js';
 import { createReach, reachReason } from './reach.js';
@@ -254,7 +256,7 @@ export function createRunner(ctx) {
   }
   // (a story line: [who, text, secs] or { who, text, secs, how, pre, post, pause, overlap })
   const tuple = (l) => (Array.isArray(l) ? { who: l[0], text: l[1], secs: l[2] } : l);
-  const beatIn = (l) => (l && typeof l === 'object' && !Array.isArray(l) ? { how: l.how, pre: l.pre, post: l.post, pause: l.pause, overlap: l.overlap, cut: l.cut } : {});
+  const beatIn = (l) => (l && typeof l === 'object' && !Array.isArray(l) ? { how: l.how, pre: l.pre, post: l.post, pause: l.pause, overlap: l.overlap, cut: l.cut, beat: l.beat } : {});
   // (a voice only ever heard over the air: its lines are radio lines on screen too)
   // (one heard only over the air, except in the missions where he is there in person: his cast entry's `present`,
   // mission ids: Deacon Vale in M6, the last wave's boss)
@@ -1944,7 +1946,7 @@ export function createRunner(ctx) {
         const said = shotLines(s), reactOnly = !said.length && (s.react === true || s.frame === 'react') && !s.text && !s.caption && !s.card && !s.title;
         // (the shot's props first: the duffel unzipped as the insert begins, a flotilla laid for the look at the water)
         if (!setRun?.active) { for (const x of [].concat(s.props || [])) if (x && typeof x === 'object') sprops.prop(x, M?.parked); for (const x of [].concat(s.flotilla || [])) if (x && typeof x === 'object') sprops.flotilla(x); }
-        const dur = reactOnly ? Math.max(0.6, Math.min(1.2, s.dur || 0.9)) : s.dur || 3, A0 = fr ? fr.A : camPt(sc), LA = fr ? fr.LA : camPt(scL, 1.4);
+        let dur = reactOnly ? Math.max(0.6, Math.min(1.2, s.dur || 0.9)) : s.dur || 3; const A0 = fr ? fr.A : camPt(sc), LA = fr ? fr.LA : camPt(scL, 1.4);
         let B0 = fr ? fr.B : s.to ? camPt(s.to) : A0, LB = fr ? fr.LB : s.lookTo ? camPt(s.lookTo, 1.4) : LA;
         // (follow: true, the lens and its look carried along with the hero as he moves through the shot: a walk)
         const follow0 = s.follow && !setRun?.active ? [P.position.x, P.position.z] : null;
@@ -2025,6 +2027,7 @@ export function createRunner(ctx) {
         // line, a name card, a title or a caption keep the shot's whole dur as before
         let linesDone = !said.length, linesEnd = 0, lastL = null, cut = false;
         if (said.length) playTurns(W, said, {
+          more: !!(shotLines(live[si + 1] || {})[0]), first: !anySaid,
           dead: () => skip || cut || local.dead, sleep: (ms) => delay(ms / 1000, local).catch(() => {}),
           show: (L, i, secs) => { ui.sub(L.who || null, L.text, colorOf(L.who), onAir(L.who)); subHow(L.how); if (L.who) mumble(L.who, L.text, secs); M?.log.push(['say', L.who, L.text]); lastL = L; talking = L.who || null; if (W.shotNow) W.shotNow.who = talking ? castName(talking) : null; },
           hide: () => {},
@@ -2033,6 +2036,9 @@ export function createRunner(ctx) {
         const voicedAll = said.length && said.every((L) => (W.voice?.dur?.(L.who, L.text) || 0) > 0);
         const nextL = shotLines(live[si + 1] || {})[0] || null;
         const keepDur = !said.length || !voicedAll || !!(s.card || s.title || s.caption || s.where || opening);
+        // (C3.1, the owner: a held shot with nothing happening is at most PACE_HOLD s in a paced world (voice.pace): a shot
+        // with no line, no action of its own, no card, title, caption or place, not the opening and not a set piece's beat)
+        if (PACED() && !said.length && !s.act && !s.card && !s.title && !s.caption && !s.where && !opening && !beat && !s.walk && !s.keep && dur > PACE_HOLD) dur = PACE_HOLD;
         const len = keepDur ? Math.max(dur, said.length && !voicedAll ? said.reduce((a, L) => a + readingTime(L.text), 0) : 0) : Math.min(dur, 0.6);
         // (a shot is never held for ever: past its own time, every line's voice or reading time with a decode's wait and
         // a breath each, and 4 s more, it cuts to the next, said once in the log. Colter Land's OF-2 was reported stuck

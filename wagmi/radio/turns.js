@@ -35,10 +35,10 @@ export const HOW = ['warm', 'tease', 'deadpan', 'urgent', 'angry', 'shout', 'sca
 export const GAP = { quick: 0.12, normal: 0.25, cut: 0.05, overlap: -0.15, trail: 0.3 };
 const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : undefined);
 export function beatOf(x) {
-  if (typeof x === 'number' && Number.isFinite(x)) return { pause: Math.max(0, Math.min(3, x)) };
+  if (typeof x === 'number' && Number.isFinite(x)) return { pause: Math.max(0, Math.min(3, x)), beat: true }; // (a tuple's pause is written: a story beat)
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
   const o = {}, p = num(x.pause, 0, 3), pre = num(x.pre, 0, 1.2), post = num(x.post, 0, 1.2);
-  if (p != null) o.pause = p; if (pre != null) o.pre = pre; if (post != null) o.post = post;
+  if (p != null) o.pause = p; if (x.beat === true) o.beat = true; if (pre != null) o.pre = pre; if (post != null) o.post = post;
   if (x.overlap === true) o.overlap = true;
   if (HOW.includes(x.how)) o.how = x.how;
   const cut = num(x.cut, 0.3, 0.95); if (cut != null) o.cut = cut;
@@ -54,12 +54,16 @@ export function preOf(b) { return (b.pre || 0) + (/^\s*\.\.\./.test(String(b.tex
 // (Goonstown C3, the owner's cadence B: a world's voice.cadence { quick, normal, jitter } in place of GAP's quick and normal
 // for lines with no authored or measured pause (0.15 s a quick reply, 0.30 s otherwise), each gap moved by up to
 // +-jitter s, the same for the same two lines every time (no metronome). No cadence, as before)
+// (C3.1, the owner: "no empty breaks from action or talking ... a HIGH-OCTANE experience". A world's voice.pace (Goonstown):
+// a gap a take measured (pause_after) at most PACE.pause s; an authored story beat (a written '~ n', o.beat) kept as written)
+export const PACE = { pause: 0.5, close: 0.15 };
+const paced = () => { try { return !!globalThis.WAGMI?.pack?.def?.voice?.pace; } catch { return false; } };
 const cadence = () => { try { const c = globalThis.WAGMI?.pack?.def?.voice?.cadence; return c && typeof c === 'object' ? c : null; } catch { return null; } };
 const jit = (a, b, j) => { let h = 2166136261; for (const ch of String(a.text || '') + '|' + String(b.text || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return ((h % 1000) / 1000 * 2 - 1) * j; };
 export function gapAfter(a, b) {
   if (!a || !b) return preOf(b || {});
   const tail = (a.post || 0) + preOf(b);
-  if (a.pause != null) return a.pause + tail;
+  if (a.pause != null) return (paced() && !a.beat ? Math.min(PACE.pause, a.pause) : a.pause) + tail;
   if (canOverlap(b)) return GAP.overlap + tail;
   if (cutInto(a)) return GAP.cut + tail;
   const C = cadence();
@@ -82,7 +86,7 @@ async function decoded(W, L) {
   try { await Promise.race([Promise.resolve(W.voice.decode(L.who, L.text)).catch(() => 0), new Promise((r) => { tm = setTimeout(r, DECODE * 1000); })]); }
   finally { clearTimeout(tm); }
 }
-export async function playTurns(W, lines, { show, hide, sleep, dead = () => false } = {}) {
+export async function playTurns(W, lines, { show, hide, sleep, dead = () => false, more = false, first = true } = {}) {
   let prev = null, done = null;
   // (every line's recording decoding from the start, so none waits when its turn comes)
   for (const L of lines) if (recorded(W, L) && !((W.voice.dur?.(L.who, L.text) || 0) > 0)) Promise.resolve(W.voice.decode?.(L.who, L.text)).catch(() => {});
@@ -97,7 +101,7 @@ export async function playTurns(W, lines, { show, hide, sleep, dead = () => fals
       await decoded(W, L);
       if (dead()) break;
       // (D5: the scene's first line in person, a breath before it; on a phone or with no recording, none)
-      if (!prev) { const b = W?.voice?.breath?.(L.who, L.text) || 0; if (b > 0) { await sleep(b * 1000); if (dead()) break; } }
+      if (!prev && (first || !paced())) { const b = W?.voice?.breath?.(L.who, L.text) || 0; if (b > 0) { await sleep(b * 1000); if (dead()) break; } }
       done?.(); done = null;
       W?.voice?.cue?.({ overlap: canOverlap(L) && !!prev, cut: !!prev && cutInto(prev), how: L.how || null, ...(L.muted ? { mute: true } : {}) });
       // (a line written with a cut is held for that share of it: the next speaker cuts in)
@@ -109,7 +113,8 @@ export async function playTurns(W, lines, { show, hide, sleep, dead = () => fals
     }
     // (the last line's own beat: its written pause and its post, the subtitle still up; CLOSE s at least, so a scene's
     // closing line is never cut the moment its voice ends: the review, round 3)
-    if (prev && !dead()) { const tail = Math.max(CLOSE, (prev.pause || 0) + (prev.post || 0)); await sleep(tail * 1000); }
+    // (C3.1, a paced world: when the next shot opens on a line (o.more), the close is PACE.close, not CLOSE)
+    if (prev && !dead()) { const tail = Math.max(more && paced() ? PACE.close : CLOSE, (prev.pause != null && paced() && !prev.beat ? Math.min(PACE.pause, prev.pause) : prev.pause || 0) + (prev.post || 0)); await sleep(tail * 1000); }
   } finally {
     done?.();
     hide?.();

@@ -1850,10 +1850,13 @@ if (!a.includes('--no-voice')) {
     // Dialogue's own timing) on its line where the script wrote none; the rest by the world's cadence, turns.js gapAfter)
     { const pauseOf = new Map<string, number>(); for (const l of lines) { const p = (man as any)[l.clip]?.pause; if (Number.isFinite(p)) pauseOf.set(`${l.who}\u0000${l.text}`, p); }
       let n = 0; const put = (v: any): void => { if (Array.isArray(v)) { v.forEach(put); return; } if (!v || typeof v !== 'object') return;
-        if (typeof v.text === 'string' && typeof v.who === 'string' && v.pause == null) { const p = pauseOf.get(`${v.who}\u0000${v.text}`); if (p != null) { v.pause = p; n++; } }
+        if (typeof v.text === 'string' && typeof v.who === 'string' && v.pause != null && v.beat == null) v.beat = true; // (C3.1: a pause the script wrote is a story beat, kept whole by the pace)
+        if (typeof v.text === 'string' && typeof v.who === 'string' && v.pause == null && v.beat == null) { const p = pauseOf.get(`${v.who}\u0000${v.text}`); if (p != null) { v.pause = p; n++; } }
         for (const x of Object.values(v)) if (x && typeof x === 'object') put(x); };
       put(world.missions); if (world.opening) put(world.opening);
       if (opt('cadence', 'B') === 'B') (world as any).voice.cadence = { quick: 0.15, normal: 0.30, jitter: 0.06 };
+      // (C3.1, the owner: "no empty breaks ... HIGH-OCTANE": the pace rules, turns.js PACE and runner.js PACE_HOLD / PACE_FADE)
+      if (!a.includes('--no-pace')) (world as any).voice.pace = true;
       // (C3, the owner's rule: a voice folder recorded dry (its manifest's context: true) is placed live, where each line is heard)
       try { if (JSON.parse(readFileSync(path.join(VOICE, 'manifest.json'), 'utf8')).context === true) (world as any).voice.context = true; } catch {}
       console.error(JSON.stringify({ cadence: { measuredPauses: n } })); }
