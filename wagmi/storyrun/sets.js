@@ -75,10 +75,11 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
         const sp = app.postFX?.scenePass;
         if (sp && !direct) {
           const ssr = app.postFX.ssrPass, s0 = sp.scene, c0 = sp.camera, i0 = ssr ? ssr.intensity.value : 0;
-          sp.scene = S.scene; sp.camera = S.cam; if (ssr) ssr.intensity.value = 0;
+          sp.scene = S.scene; sp.camera = S.cam; if (ssr) ssr.intensity.value = 0; drawn++;
           const g0 = gradeOn(S.room.grade), f0 = fogOff();
           try { return render0(...a); } finally { sp.scene = s0; sp.camera = c0; if (ssr) ssr.intensity.value = i0; gradeOff(g0); fogBack(f0); }
         }
+        drawn++;
         renderer.setRenderTarget(null); renderer.render(S.scene, S.cam);
         return;
       }
@@ -86,6 +87,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     return render0(...a);
   };
   let direct = false;
+  // (C2.2: the frames this wrapper has drawn the set in: a play's check that a set scene is really on the screen, not
+  // the city through its lens; hw-slice.mjs reads it at each beat)
+  let drawn = 0;
   // (the city's aerial fog is the street's: laid over a set's frame in the post pass it read the set's depth through the
   // city's own lens and position, and greyed the room out (Mission 02's robbery close-up washed grey, Night One's
   // window a flat navy where the skyline is). Off while a set or a call's tiles are drawn, given back after)
@@ -920,6 +924,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (the lens a set's frame is drawn through (its own camera, at the shot's lens as given, before the city camera's
     // near-plane guard moves that one): the playtest's framing assert reads it, runner.js W.hwFrame)
     get cam() { return active && frameCam ? active.cam : null; },
+    get drawn() { return drawn; },
     // (a set or a call's tiles on screen: Hotel Week's clock keeps the city's marine fog off them, clock.js)
     get drawing() { return !!active || !!grid.on; },
     // (for a playtest's look: which set is drawn, the call grid, the lens)

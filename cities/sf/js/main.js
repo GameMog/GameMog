@@ -509,9 +509,9 @@ async function initApp() {
   // (phone tier: bloom at a quarter of the resolution, as New York's phone tier)
   const phoneBloom = (b) => { if (window.NYC.quality.phone && b?.setResolutionScale) b.setResolutionScale(PHONE_PROFILE.bloomScale); return b; };
   phoneBloom(bloomPass);
-  let renderPipeline = new THREE.RenderPipeline(renderer, colorGrade.outputNode);
+  const renderPipeline = new THREE.RenderPipeline(renderer, colorGrade.outputNode);
 
-  const pipelineCache = new Map([[startReflections, { colorGrade, bloomPass, renderPipeline }]]);
+  const pipelineCache = new Map([[startReflections, { colorGrade, bloomPass }]]);
   let paused = false, pauseDirty = false;
   function setShadows(enabled) {
     if (lightingSystem.sunLight.castShadow === enabled) return;
@@ -533,15 +533,21 @@ async function initApp() {
       // reflections is never applied live on such a load)
       const grade = createPostProcessing(renderer, scenePassColor, vec4(0), scenePassDepth, cameraSystem.camera, lightingSystem);
       phoneBloom(grade.bloomPass);
-      pipelineCache.set(false, { colorGrade: grade, bloomPass: grade.bloomPass, renderPipeline: new THREE.RenderPipeline(renderer, grade.outputNode) });
+      pipelineCache.set(false, { colorGrade: grade, bloomPass: grade.bloomPass });
     }
     const fogEnabled = colorGrade.fogEnabled.value;
-    ({ colorGrade, bloomPass, renderPipeline } = pipelineCache.get(refl));
+    // (C2.2, an engine fix for every world: a tier change used to swap in another RenderPipeline object, and every
+    // override of the frame's render that lived on the old one (a story's set drawn over the city, its dressing, the crash
+    // camera's draw-time lens) was silently dropped: Goonstown's hearing room went out mid-scene on a slow frame rate and
+    // the city was drawn through the set's lens. One pipeline object for the life of the page now: the tier's grade is
+    // put on it as its output (three's RenderPipeline: outputNode + needsUpdate), so whatever wraps it stays wrapped)
+    ({ colorGrade, bloomPass } = pipelineCache.get(refl));
+    if (renderPipeline.outputNode !== colorGrade.outputNode) { renderPipeline.outputNode = colorGrade.outputNode; renderPipeline.needsUpdate = true; }
     colorGrade.fogEnabled.value = fogEnabled;
     colorGrade.applyPreset(lightingSystem.activePresetId);
     document.body.dataset.quality = id;
     if (window.__NYC_APP) {
-      window.__NYC_APP.renderPipeline = renderPipeline;
+      window.__NYC_APP.renderPipeline = renderPipeline; // (the same object as ever: see above)
       Object.assign(window.__NYC_APP.postFX, { colorGrade, bloomPass });
     }
     pauseDirty = true;
@@ -1019,6 +1025,11 @@ async function initApp() {
     }
   }) : null;
 
+  // (C2.2 debug: ?tierdrop=<s>[,<s2>] steps the tier down live, high to medium at s seconds and medium to low at s2 (or
+  // s + 8), as the governor does on a slow frame rate: a test that whatever wraps the frame survives a tier change)
+  { const td = (urlParams.get('tierdrop') || '').split(',').map(Number).filter((v) => v > 0);
+    if (td.length) { const at = (k, id) => setTimeout(() => { if (quality.tier !== id && QUALITY_PRESETS[id]) { applyQuality(id); quality.tier = id; console.log('[quality] tierdrop', id); } }, k * 1000);
+      at(td[0], 'medium'); at(td[1] || td[0] + 8, 'low'); } }
   // Debug & screenshot harness state (URL: ?cam=x,y,z,yawDeg,pitchDeg  ?freeze=1  ?bench=name):
   // `camera` pins the view to a fixed pose, `freeze` stops traffic, `bench` flies a scripted path (BENCH_PATHS) and logs
   // "[bench] name median_ms p95_ms fps" when done (also left in __NYC_APP.bench)

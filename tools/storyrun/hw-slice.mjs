@@ -122,7 +122,7 @@ async function harvest(all = false) {
   if (got.mem) VMEM.push(got.mem);
   for (const id of got.played || []) PLAYED.add(id);
 }
-const VMEM = [], PLAYED = new Set(), CALLOVER = [];
+const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [];
 // (the clock the run has reached, 'D1 18:20': logged at every step's start and beat (hw-beats.mjs takes the step starts)
 const CLOCK = `(() => { const C = window.WAGMI && WAGMI.hwClock; if (!C) return null; const { day, hour } = C.dayHour(); const h = Math.floor(hour), m = Math.floor((hour - h) * 60); return 'D' + day + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); })()`;
 async function shot(beat) {
@@ -133,6 +133,9 @@ async function shot(beat) {
   const problems = (await ev(CHECK)) || [];
   // (round 3: the framing assert, runner.js W.hwFrame: the speaker's head on the picture, no near shoulder over it)
   const fr = await ev(FRAME); if (Array.isArray(problems) && fr?.problems?.length) problems.push(...fr.problems);
+  // (C2.2: a set scene on the screen must be drawn by the set's own pass: its frame count rising over half a second.
+  // The M05 hearing room went out mid-scene for every player on a tier drop while the run's lines carried on and passed)
+  try { const d0 = await ev('WAGMI.hwInSet && WAGMI.hwInSet() && window.WAGMI.sets ? WAGMI.sets.drawn : null'); if (d0 != null) { await sleep(500); const d1 = await ev('window.WAGMI.sets ? WAGMI.sets.drawn : null'); if (d1 != null && d1 <= d0 && Array.isArray(problems)) { problems.push('set scene not drawn (the city through its lens)'); SETMISS.push(beat); } } } catch {}
   if (Array.isArray(problems) && problems.length) PROBLEMS.push({ beat, problems });
   try { await within(page.shot(f), 15000, 'shot'); shots.push(f); log({ shot: path.basename(f), beat, clock, problems, frame: fr && fr.speaker ? { speaker: fr.speaker, people: fr.people } : null }); } catch (e) { log({ shotErr: String(e) }); }
 }
@@ -357,7 +360,7 @@ await harvest(true);
   const L = [...uniq.values()], voiced = L.filter((l) => l.clip), short = VLINES.filter((l) => l.clip && l.held && l.held + 0.05 < l.dur);
   const st = [...VREQ.values()], bad = st.filter((r) => r.status !== 200 && r.status !== 206 && r.status !== 304);
   log({ voiceSummary: true, phone, linesShown: L.length, withClip: voiced.length, noClip: L.filter((l) => !l.clip).map((l) => `${l.mission} ${l.sp}: ${l.text}`),
-    clipsRequested: new Set(st.map((r) => r.url)).size, requests: st.length, notOk: bad.map((r) => `${r.url} ${r.status}`), failed: VFAIL,
+    setNotDrawn: SETMISS, clipsRequested: new Set(st.map((r) => r.url)).size, requests: st.length, notOk: bad.map((r) => `${r.url} ${r.status}`), failed: VFAIL,
     subShorterThanClip: short.map((l) => `${l.sp}: ${l.text} held ${l.held} < ${l.dur}`), phoneBand: L.filter((l) => l.fx).map((l) => `${l.sp} ${l.fx}`).length,
     ridingVoiced: L.filter((l) => l.riding && l.clip).length, ridingPlayed: L.filter((l) => l.riding && l.clip && PLAYED.has(l.id)).length, played: L.filter((l) => l.clip && PLAYED.has(l.id)).length, cutIntoPlaying: VLINES.filter((l) => l.before > 0.3).length, voiceMemMaxMB: VMEM.length ? +(Math.max(...VMEM.map((m) => m.bytes)) / 1048576).toFixed(1) : null, voiceBudgetMB: VMEM.length ? +(VMEM[0].budget / 1048576).toFixed(1) : null, voiceLinesHeldMax: VMEM.length ? Math.max(...VMEM.map((m) => m.lines)) : null });
 }
