@@ -63,7 +63,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   rp.render = function (...a) {
     try {
       // (a video call: every participant's office drawn through their own webcam into their tile, vcall-draw.js)
-      if (grid.on) { const f0 = fogOff(); try { grid.draw(sets, { direct, render0, args: a }); } finally { fogBack(f0); } return; }
+      if (grid.on) { const f0 = fogOff(); try { grid.draw(sets, { direct, render0, args: a }); drawn++; } finally { fogBack(f0); } return; }
       // (a call on the car's screen: its office drawn into its picture, then the city's frame as ever)
       if (grid.feedOn) grid.drawFeed(sets, active && frameCam ? active.scene : null);
       if (active && frameCam) {
