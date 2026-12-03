@@ -248,7 +248,7 @@ function wedgeCar(THREE, id, meta, o) {
 
 export function buildHotelCar(THREE, id0, o = {}) {
   const car = buildHotelCar0(THREE, id0, o), T = TINTED[id0];
-  if (car && T && car.group) car.group.traverse((m) => { if (!m.isMesh) return; const one = (x) => (x && /^paint/i.test(x.name || '') ? Object.assign(x.clone(), { name: x.name }) : x); m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); for (const x of [].concat(m.material)) if (x && /^paint/i.test(x.name || '') && x.color) { x.color.set(T[1]); if ('roughness' in x) x.roughness = Math.min(x.roughness ?? 0.4, 0.35); } });
+  if (car && T && car.group) car.group.traverse((m) => { if (!m.isMesh) return; const one = (x) => (x && /^(paint|black)$/i.test(x.name || '') ? Object.assign(x.clone(), { name: x.name }) : x); m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); for (const x of [].concat(m.material)) if (x && /^(paint|black)$/i.test(x.name || '') && x.color) { x.color.set(T[1]); if ('roughness' in x) x.roughness = Math.min(x.roughness ?? 0.4, 0.35); } });
   return car;
 }
 function buildHotelCar0(THREE, id0, o = {}) {
