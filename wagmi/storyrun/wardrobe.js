@@ -44,9 +44,10 @@ export function unmask(inner) {
 // a rib knit's stitches (columns of V-shaped loops): colour, and its relief turned into a normal map. One tile is 8
 // stitches across and 10 rows (KNIT.w x KNIT.h metres on the head)
 const KNIT = { w: 0.034, h: 0.036, cols: 8, rows: 10 };
-let knitTex = null;
-function knitMaps() {
-  if (knitTex) return knitTex;
+let knitTex = null, knitTexWhite = null;
+function knitMaps(white = false) {
+  if (!white && knitTex) return knitTex;
+  if (white && knitTexWhite) return knitTexWhite;
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
   const hgt = new Float32Array(S * S);
   const cw = S / KNIT.cols, rh = S / KNIT.rows;
@@ -68,7 +69,9 @@ function knitMaps() {
   for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
     const h = at(px, py), i = (py * S + px) * 4;
     // (the yarn: charcoal in the grooves to a soft dark grey on the loops' crowns: mid-tones under a room's light)
-    const k = 0.42 + 0.58 * h, r = Math.round(16 + k * 42), g = Math.round(16 + k * 42), b = Math.round(18 + k * 46);
+    const k = 0.42 + 0.58 * h;
+    // (C3, Jay's crew: 'balaclava-knit-white', a cream-white chunky rib: warm grey in the grooves to cream on the loops)
+    const r = white ? Math.round(150 + k * 92) : Math.round(16 + k * 42), g = white ? Math.round(144 + k * 90) : Math.round(16 + k * 42), b = white ? Math.round(130 + k * 86) : Math.round(18 + k * 46);
     img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
     const dx = (at(px + 1, py) - at(px - 1, py)) * 1.6, dy = (at(px, py + 1) - at(px, py - 1)) * 1.6, n = Math.hypot(dx, dy, 1);
     nimg.data[i] = Math.round((-dx / n * 0.5 + 0.5) * 255); nimg.data[i + 1] = Math.round((dy / n * 0.5 + 0.5) * 255); nimg.data[i + 2] = Math.round((1 / n * 0.5 + 0.5) * 255); nimg.data[i + 3] = 255;
@@ -78,6 +81,7 @@ function knitMaps() {
   const map = new THREE.CanvasTexture(c), nrm = new THREE.CanvasTexture(c2);
   map.colorSpace = THREE.SRGBColorSpace;
   for (const t of [map, nrm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.generateMipmaps = true; t.userData.keep = true; }
+  if (white) return (knitTexWhite = { map, nrm });
   return (knitTex = { map, nrm });
 }
 
@@ -195,7 +199,12 @@ function grinPaint(style, mx, my) {
   if (style === 'sweat') { let d = 0; for (const x0 of [-0.028, -0.006, 0.019, 0.035]) if (Math.abs(mx - x0) < 0.0028 && my < arc(x0) && my > arc(x0) - 0.012 - Math.abs(x0) * 0.4) d = 1 - Math.abs(mx - x0) / 0.0028; return Math.max(on, d * 0.9); }
   return on;
 }
+// (C3, the owner: Jay's crew wear a plain cream-white chunky rib-knit three-hole balaclava (two eyes, one mouth), its neck
+// a gaiter that flares onto the collar; generic, no brand. Worn as 'balaclava-knit-white': the plain mask's openings, the
+// white yarn, a chunkier rib (fewer stitches round the head) and the hem flared out instead of hugging the neck)
+const WHITE_KNIT = { NU: 10, flare: 0.009, hemMin: 0.55 };
 function balaclava(fig, style = null) {
+  const white = style === 'knit-white'; if (white) style = null;
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
   // (each point's ellipse distance to the nearest opening: under 1 cut away; front points only)
@@ -205,16 +214,17 @@ function balaclava(fig, style = null) {
     if (!style && p.z > F.mouth.z - 0.035) { const dx = p.x / MASK.mouth[0], dy = (p.y - F.mouth.y + 0.001) / MASK.mouth[1]; h = Math.min(h, Math.hypot(dx, dy)); }
     return h;
   };
-  const cx = F.mid.x, cz = F.mid.z, NU = 16;
+  const cx = F.mid.x, cz = F.mid.z, NU = white ? WHITE_KNIT.NU : 16;
   const parts = [];
   for (const grp of skinGroups(skins)) {
   const S = shellOf(grp, (n) => HEAD.test(n), {
     min: MASK.min,
     off: (v, p, q, w) => {
-      const h = hole(p), hem = sstep(MASK.hemW[0], MASK.hemW[1], w);
+      const h = hole(p), hem = white ? WHITE_KNIT.hemMin + (1 - WHITE_KNIT.hemMin) * sstep(MASK.hemW[0], MASK.hemW[1], w) : sstep(MASK.hemW[0], MASK.hemW[1], w);
       // (fuller over the crown and the back of the head, where the knit stands off the hair)
       const crown = MASK.crown * sstep(F.ey + 0.02, F.ey + 0.08, p.y) + MASK.crown * 0.6 * sstep(F.front - 0.08, F.front - 0.16, p.z);
-      return MASK.edge + (MASK.off + crown - MASK.edge) * sstep(1.0, 1.7, h) * hem;
+      const flare = white ? WHITE_KNIT.flare * (1 - sstep(MASK.hemW[0], MASK.hemW[1] + 0.15, w)) : 0;
+      return MASK.edge + (MASK.off + crown - MASK.edge) * sstep(1.0, 1.7, h) * hem + flare;
     },
     extra: { attrs: { hole: 1, hem: 1, paint: 1 }, fill: (i, v, p, q, ex) => { ex.hole[i] = hole(p); ex.hem[i] = 0; ex.paint[i] = style && p.z > F.mouth.z - 0.065 && p.y > F.mouth.y - 0.042 && p.y < F.mouth.y + 0.04 ? grinPaint(style, (p.x - cx) / GRIN.k, (p.y - F.mouth.y - GRIN.up) / GRIN.k) : 0; } },
   });
@@ -228,8 +238,8 @@ function balaclava(fig, style = null) {
   parts.push({ src: grp[0], g });
   }
   if (!parts.length) return null;
-  const { map, nrm } = knitMaps();
-  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: 1, sheenColor: new THREE.Color('#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
+  const { map, nrm } = knitMaps(white);
+  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -305,7 +315,7 @@ function earbuds(fig) {
   return m;
 }
 
-const MAKERS = { balaclava, ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
@@ -702,7 +712,7 @@ function raincoat(fig) { return clothShell(fig, (n) => /^(spine0\d|clavicle_[LR]
 // (never a pad), a stand collar from the neck's base, the stitch lines darker; each point's normal tilted with the loft's
 // slope so the light picks out every baffle. Matte black nylon with a little sheen. Worn as 'puffer')
 const PUFF = { pitch: 0.078, base: 0.011, loft: 0.012, collar: 0.006, drop: 0.042, waist: 0.022, gather: 0.008 };
-const TOPS = /^(puffer|western(?!-(buttons|buckle|belt))|hoodie|jacket|shirt|top|uniform|suit)/, UNDER = /^(insignia|belt-gear|western-buttons|western-buckle|western-belt|badge)/;
+const TOPS = /^(puffer|western(?!-(buttons|buckle|belt))|hoodie|jacket|shirt|top|tee|uniform|suit)/, UNDER = /^(insignia|belt-gear|western-buttons|western-buckle|western-belt|badge)/;
 function puffer(fig) {
   // (over the body's own top: a forged body keeps no skin under its clothes, so the top's own pieces are the form; the
   // top's shoulder is taken down to the body's line (the forged shell stands out square there), each piece's points
