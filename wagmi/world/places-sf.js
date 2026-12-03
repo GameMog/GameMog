@@ -62,4 +62,8 @@ export const SF_PLACES = {
   'post-clinic': { x: -1211, z: 152, name: 'Post St between Leavenworth and Hyde' },
   'bakery-embarcadero': { x: 466, z: -749, name: 'Clay St at Drumm St' },
   hospital: { x: -1913, z: -54, name: 'Pine St at Franklin St' },
+  // (Goonstown C2, the Hyde Street Jump: up Hyde from Union, the crest at Filbert, the chase's end at the Pier 45 gate)
+  'hyde-union': { x: -1496, z: -1163, name: 'Hyde St at Union St' },
+  'hyde-filbert': { x: -1512, z: -1267, name: 'Hyde St at Filbert St' },
+  'port-gate': { x: -1270, z: -2275, name: 'the Pier 45 gate on the Embarcadero' },
 };

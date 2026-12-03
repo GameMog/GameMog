@@ -31,6 +31,7 @@ import { world } from '../world/index.js';
 import { drive as driveMode, setDriveMode } from '../audio/drivemode.js';
 import { driverObjective, legsOf, viaDone } from './robotaxi-law.js';
 import { createGunner } from './gunner.js';
+import { createHydeJump } from './hyde-jump.js';
 import { markOf, nearestRoad, safetyOn, createSafety, createProximity, startFoghorn, noBoard, installCss, guardLabels, newsCard } from './hw-drive-s4.js';
 export { driverObjective, legsOf, viaDone };
 
@@ -52,13 +53,21 @@ export function sedanScreen(hc, text) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 184; const x = c.getContext('2d');
   x.fillStyle = '#07090D'; x.fillRect(0, 0, 512, 184);
   x.fillStyle = '#F4F6FA'; x.font = '600 46px system-ui, -apple-system, Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const words = String(text).toUpperCase(); x.fillText(words, 256, 84, 480);
+  const words = String(text).toUpperCase();
+  // (C2: a long banner in two lines at its middle ' · ', smaller, the last part in the alert's red: PARTNER ACCESS / ... LIVE)
+  const parts = words.split(' · ');
+  if (words.length > 18 && parts.length > 1) { const h = Math.ceil(parts.length / 2); x.font = '600 34px system-ui, -apple-system, Segoe UI, sans-serif'; x.fillText(parts.slice(0, h).join(' · '), 256, 56, 490); x.fillStyle = /LIVE$/.test(words) ? '#FF5A4E' : '#F4F6FA'; x.fillText(parts.slice(h).join(' · '), 256, 104, 490); x.fillStyle = '#F4F6FA'; }
+  else x.fillText(words, 256, 84, 480);
   x.fillStyle = 'rgba(120,170,255,0.85)'; x.fillRect(176, 128, 160, 3);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   let n = 0;
   hc.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!P || !((Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.13) < 1e-3) || (Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3))) return; // (a sheet car's two screens; Mog City's own car's one)
+    if (!m.userData.hwScreen0) m.userData.hwScreen0 = m.material; // (C2: the car's own screen kept, for restoreScreen)
     m.material = new THREE.MeshStandardMaterial({ color: '#000000', emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: 1.1, map: tex, roughness: 0.2 }); n++; });
   return n;
+}
+export function restoreScreen(g) {
+  g?.traverse?.((m) => { if (m.userData?.hwScreen0) { m.material = m.userData.hwScreen0; delete m.userData.hwScreen0; } });
 }
 function carCard(text) {
   if (typeof document === 'undefined') return;
@@ -67,6 +76,24 @@ function carCard(text) {
     color: '#F4F6FA', font: '600 15px system-ui, -apple-system, Segoe UI, sans-serif', letterSpacing: '.14em', boxShadow: '0 0 0 1px rgba(120,170,255,.35), 0 8px 30px rgba(0,0,0,.5)', zIndex: 61, opacity: '0', transition: 'opacity .35s', pointerEvents: 'none' });
   document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = '1'; });
   setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 500); }, 2800);
+}
+// (Goonstown C2, the C1 leftover: a close insert on the car's dash screen as its words wake, readable: the lens 0.5 m off
+// the screen along its face for `secs` real seconds over the chase camera, then back. Only a ride with a `screen`)
+export function dashInsert(app, car, secs = 2.4) {
+  let scr = null;
+  (car.mesh || car.roadster?.anchor)?.traverse?.((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!scr && P && ((Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3) || (Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.13) < 1e-3))) scr = m; });
+  const cs = app.cameraSystem, cam = cs?.camera; if (!scr || !cam) return false;
+  const prev = cs.update, t0 = performance.now(), pos = new THREE.Vector3(), n = new THREE.Vector3(), fov0 = cam.fov;
+  cs.update = function (dt, el) {
+    const r = prev.call(this, dt, el);
+    if (performance.now() - t0 > secs * 1000) { cs.update = prev; cam.fov = fov0; cam.updateProjectionMatrix(); return r; }
+    scr.updateMatrixWorld(true); scr.getWorldPosition(pos); scr.getWorldDirection(n);
+    cam.position.copy(pos).addScaledVector(n, 0.5); cam.position.y += 0.06; cam.up.set(0, 1, 0); cam.lookAt(pos);
+    if (Math.abs(cam.fov - 40) > 1e-3) { cam.fov = 40; cam.updateProjectionMatrix(); }
+    cs.currentPos?.copy?.(cam.position);
+    return r;
+  };
+  return true;
 }
 export function createHwDrive(R) {
   const { W, app, gps, ui } = R;
@@ -361,7 +388,20 @@ export function createHwDrive(R) {
     const chaserModel = d.chaser ? chaserModelOf(d) : null;
     // (a crew in more than one car: chaserCars, each a model as chaserCar is (Goonstown: the grey van and the Goon car))
     const chaserModels = d.chaser && Array.isArray(d.chaserCars) ? d.chaserCars.map((c) => chaserModelOf({ chaserCar: c })).filter(Boolean) : null;
-    let gunner = null;
+    let gunner = null, jump = null, talkBusy = false, barkT = 0;
+    if (d.setpiece) W.storyEvents = {};
+    // (the car's screen words: on a sheet car's screens, on Mog City's own car's one, the card, and the close insert)
+    const showScreen = (text) => { const g = hcRef?.group || car.mesh || car.roadster?.anchor; if (g) sedanScreen({ group: g }, text); carCard(text); dashInsert(app, car, 2.4); R.M()?.log.push(['hw-screen', text]); };
+    let hcRef = null;
+    // (C1 leftover: her barks on a hit and a wreck, the ride's own lines (gunner.barks), never over the talk, 4 s apart)
+    const barkUsed = new Set();
+    const barks = Array.isArray(d.gunner?.barks) && d.gunner.barks.length ? (k) => {
+      const now = performance.now(); if (talkBusy || now - barkT < 4000) return;
+      const pool = d.gunner.barks.filter((b) => (b.on || 'hit') === k); if (!pool.length) return;
+      const fresh = pool.filter((b) => !barkUsed.has(b.text)); const b = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+      barkUsed.add(b.text); barkT = now;
+      R.sayLine(R.castName(b.who || d.passenger) || b.who, b.text, t, { ...(b.how ? { how: b.how } : {}) }).catch(() => {});
+    } : null;
     // ---- in: a dip to black, him at the wheel of the car in the model, at the kerb
     S.state = 'boarding'; S.step = d;
     try { await ui.fade(1, 0.35); } catch {}
@@ -369,6 +409,7 @@ export function createHwDrive(R) {
     // Tesla-style car", Dan's white electric car, as Lucy's company car): no model worn, the hero car as it is)
     const ownCar = police && /(^|\/)own\/roadster$/.test(String(R.carModels?.[d.car] || ''));
     const { hc } = ownCar ? { hc: null } : await hotelCar(modelId).catch((e) => { console.warn('[hw-drive] model', modelId, e); return { hc: null }; });
+    hcRef = hc;
     if (chaserModel) await hotelCar(chaserModel.replace(/^hotel\//, '')).catch((e) => console.warn('[hw-drive] chaser model', chaserModel, e));
     for (const m of chaserModels || []) await hotelCar(m.replace(/^hotel\//, '')).catch((e) => console.warn('[hw-drive] chaser model', m, e));
     // (the story car left here by the last ride (a parked Doug's car, the waiting Waymo) is this car now)
@@ -416,7 +457,7 @@ export function createHwDrive(R) {
     if (taxi) R.phone?.toast(`${BRAND} · ${dest.name || 'your trip'}`, 3);
     // (Goonstown Phase C, the bible's E6: the sedan's own screen wakes with its words (GOOD MORNING, LUCY): drawn on the
     // dash's screens, and the car's own card on the HUD for a moment as the drive starts)
-    if (d.screen && (hc || ownCar)) { try { if (hc) sedanScreen(hc, d.screen); carCard(d.screen); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
+    if (d.screen && (hc || ownCar)) { try { if (!hc) sedanScreen({ group: car.mesh || car.roadster?.anchor }, d.screen); if (hc) sedanScreen(hc, d.screen); carCard(d.screen); if (d.insert !== false) dashInsert(app, car, 2.6); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
     say('start');
     // ---- the talk, as he drives: its lines in turn; a line that announces the arrival ('Arriving at ...', or arrive:
     // true) and the lines after it wait for the last 70 m
@@ -437,11 +478,17 @@ export function createHwDrive(R) {
     const dotOff = () => { if (dot && dot.isConnected) { dot.remove(); audio.cue('door'); } };
     const talking = hasTalk ? (async () => { let late = false, i = -1; for (const x of d.talk) { i++; if (gone) break; const o = typeof x === 'string' ? { who: police ? d.driver : voice, text: x } : x;
       if (o.leg != null && legK < o.leg) { await R.wait(() => gone || legK >= o.leg, t).catch(() => {}); if (gone) break; }
+      // (Goonstown C2: a line held for its set piece's moment: 'jump', 'landed', 'wreck', 'gate' (hyde-jump.js))
+      if (o.after) { await R.wait(() => gone || !!W.storyEvents?.[o.after], t).catch(() => {}); if (gone) break; }
       if (dot && d.dot.until === i) dotOff();
       if (!late && arriving(o)) { late = true; await R.wait(() => gone || nearEnd, t).catch(() => {}); if (gone) break; }
       if (o.pause) await R.delay(o.pause, t).catch(() => {});
       if (safety) safety.line(o.text);
+      talkBusy = true;
       await R.sayLine(R.castName(o.who || (police ? d.driver : voice)) || o.who, o.text, t, { ...(o.how ? { how: o.how } : {}), ...(o.pre != null ? { pre: o.pre } : {}) }).catch(() => {});
+      talkBusy = false;
+      // (Goonstown C2: the car's screen changes on a line (PARTNER ACCESS · OFFICE OF THE CHIEF · LIVE), with the insert)
+      if (o.screen) { try { showScreen(o.screen); } catch (e) { console.warn('[hw-drive] screen', e); } }
       if (o.favor) R.favor?.({ ...o.favor });
       if (o.shoot && gunner) gunner.fire();
       // (M07: Jake drinks right after 'Drink your coffee.', mid-drive, not on arrival)
@@ -461,7 +508,9 @@ export function createHwDrive(R) {
         // (Goonstown Phase C: every one of them wrecked (the gunner's tyres, his rams) is a chase shaken off)
         chase?.on?.('wrecked', ({ left }) => { if (left === 0 && chase) { R.juice?.alert?.('Shaken off', { tone: 'green', sting: 'down', secs: 2 }); R.M()?.log.push(['hw-chase', 'all-wrecked']); const c = chase; setTimeout(() => { try { c.stop?.(); } catch {} }, 1500); if (prox) { prox.stop(); prox = null; } } });
         // (the passenger gunner: her arm out of the window at them, on her own and on her lines' `shoot`)
-        if (d.gunner && S.passengerFig && !gunner) gunner = createGunner(R, { fig: S.passengerFig, car, chase: () => chase, side: 'R', auto: d.gunner.auto !== false, every: d.gunner.every || 2.4, max: d.gunner.max || 12, hp: d.gunner.hp || 34, phone: !!R.isPhone?.() });
+        if (d.gunner && S.passengerFig && !gunner) gunner = createGunner(R, { fig: S.passengerFig, car, chase: () => chase, side: 'R', auto: d.gunner.auto !== false, every: d.gunner.every || 2.4, max: d.gunner.max || 12, hp: d.gunner.hp || 34, phone: !!R.isPhone?.(), barks });
+        // (Goonstown C2: the ride's set piece (the Hyde Street Jump): its crew, the crest, the gate)
+        if (d.setpiece && !jump) { try { jump = createHydeJump(R, { kind: d.setpiece, car, chase: () => chase, gunner: () => gunner, phone: !!R.isPhone?.() }); } catch (e) { console.warn('[hw-drive] set piece', e); } }
         chaseRef = chase;
         // (one named chaser: his closeness only, a 'MERCER' bar, not the police's HEAT skulls, SEEN or the damage card)
         if ((d.chaserCount || 1) === 1 && d.chaserKind !== 'police') prox = createProximity(W, R.castName(d.chaser) || d.chaser, chaserDist);
@@ -534,7 +583,7 @@ export function createHwDrive(R) {
       if (police) { W.carF = carF0; W.hwNoExit = false; }
       if (taxi) { W.carF = carF0; W.hwNoExit = false; }
       if (HL && hl0) HL.intensity = hl0.i; for (const [sp, a, pn] of spots0) { sp.angle = a; sp.penumbra = pn; }
-      if (safety) safety.stop(); if (prox) prox.stop(); if (gunner) { gunner.stop(); gunner = null; }
+      if (safety) safety.stop(); if (prox) prox.stop(); if (gunner) { gunner.stop(); gunner = null; } if (jump) { try { jump.stop(); } catch {} jump = null; } if (ownCar) { try { restoreScreen(car.mesh || car.roadster?.anchor); } catch {} }
       setDriveMode(modeBefore, { cue: false, save: false });
       if (chase) { try { chase.stop?.(); } catch {} if (R.M()?.chase === chase) R.M().chase = null; }
       if (!end) { unseatAll(); }

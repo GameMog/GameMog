@@ -1452,7 +1452,17 @@ class ThirdPersonControllerManager {
     // through the springs, down one falling to it
     const fx = Math.sin(c.heading) * (c.axle || 1.45), fz = Math.cos(c.heading) * (c.axle || 1.45);
     const gy = (this.getGroundHeight(c.position.x + fx, c.position.z + fz, 'car') + this.getGroundHeight(c.position.x - fx, c.position.z - fz, 'car')) * 0.5;
-    if (gy >= c.position.y || !(c.position.y - gy < 1.5)) {
+    // (Mog City, Goonstown C2: a car in the air, c.air { vy } set by a story's set piece (wagmi/storyrun/hyde-jump.js):
+    // it flies on its own vertical speed under gravity, over any drop, until it meets the ground again. Without c.air the
+    // ground follow below is exactly as it was)
+    if (c.air) {
+      c.air.vy -= 9.8 * dt; c.air.t = (c.air.t || 0) + dt;
+      c.position.y += c.air.vy * dt;
+      if (c.position.y <= gy && c.air.vy < 0) {
+        const vy = c.air.vy; c.position.y = gy; c.fallVel = 0; c.heaveVel += Math.max(-6, vy * 0.35);
+        const done = c.air; c.air = null; try { done.onLand?.(vy); } catch (e) { console.warn('[car] land', e); }
+      }
+    } else if (gy >= c.position.y || !(c.position.y - gy < 1.5)) {
       if (gy - c.position.y > 0.03 && gy - c.position.y < 1.5) c.heaveVel -= (gy - c.position.y) * Math.min(10, 3 + Math.abs(c.speed) * 0.4);
       c.position.y = gy;
       c.fallVel = 0;
@@ -1476,6 +1486,8 @@ class ThirdPersonControllerManager {
     c.pitchVel += ((targetPitch - c.chassisPivot.rotation.x) * springK - c.pitchVel * dampC) * dt;
     c.rollVel += ((targetRoll - c.chassisPivot.rotation.z) * springK - c.rollVel * dampC) * dt;
     c.chassisPivot.rotation.x = Math.max(-0.22, Math.min(0.22, c.chassisPivot.rotation.x + c.pitchVel * dt));
+    // (Goonstown C2: in the air the set piece sets the body's pitch (+x: the nose down))
+    if (c.air && Number.isFinite(c.air.pitch)) { c.chassisPivot.rotation.x = c.air.pitch; c.pitchVel = 0; }
     c.chassisPivot.rotation.z = Math.max(-0.26, Math.min(0.26, c.chassisPivot.rotation.z + c.rollVel * dt));
 
     c.heaveVel += (-c.heaveY * 85.0 - c.heaveVel * 12.0) * dt;

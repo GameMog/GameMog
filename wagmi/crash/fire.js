@@ -59,12 +59,13 @@ export function createFire(W, api, bank, { phone = false } = {}) {
   function emit(l, o) { if (l.parts.length >= l.cap) l.parts.shift(); l.parts.push(o); }
   // where a burning car is now (a wreck slides and turns; a car back in its lane drives off: its fire goes with it)
   const posOf = (f) => { const v = f.v, R = v && v.wreck && v._wreck; if (R) return [R.x, (R.y ?? v.y ?? 0), R.z]; if (v && Number.isFinite(v.x)) return [v.x, v.y || 0, v.z]; return f.at; };
-  F.ignite = (v, sev, rnd = Math.random) => {
+  F.ignite = (v, sev, rnd = Math.random, o = null) => {
     if (!v || fires.some((f) => f.v === v) || fires.filter((f) => f.state !== 'out').length >= 3) return null;
     // (?chaosboom: every beat's car burns and explodes, for the review clips and the tests)
-    const force = /[?&]chaosboom\b/.test(globalThis.location?.search || '');
+    const force = !!o?.force || /[?&]chaosboom\b/.test(globalThis.location?.search || '');
+    // (Goonstown C2: a set piece's own blaze, o { force, boom }: it burns for certain, and blows if boom)
     if (!force && rnd() > P_FIRE) return null;
-    const f = { v, at: [v.x, v.y || 0, v.z], state: 'fuse', t: 0.35 + rnd() * 0.5, burn: 9 + rnd() * 6, k: 0, boom: force || (rnd() < P_BOOM / P_FIRE && sev > 20) ? 1.1 + rnd() * 0.9 : -1, smoke: 0, acc: 0, sacc: 0, loop: null };
+    const f = { v, at: [v.x, v.y || 0, v.z], state: 'fuse', t: 0.35 + rnd() * 0.5, burn: 9 + rnd() * 6, k: 0, boom: o?.boom ? 0.7 + rnd() * 0.4 : (o?.force && o.boom === false) ? -1 : force || (rnd() < P_BOOM / P_FIRE && sev > 20) ? 1.1 + rnd() * 0.9 : -1, smoke: 0, acc: 0, sacc: 0, loop: null };
     fires.push(f); F.lit++;
     return f;
   };

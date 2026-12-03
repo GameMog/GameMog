@@ -591,6 +591,13 @@ export function install(W) {
   // its pose: on the road (eased up a curb), pitched by its braking and rolled by its turning on springs; its rims
   // turning; its smoke when wrecked; its engine (and siren) heard near the camera; the Suits on the horn
   function pose(P, dt) {
+    // (a scripted car posed by its script: its y, pitch and roll as set, the rims turning, its smoke if wrecked)
+    if (P.script && P.scriptPose) {
+      P.group.position.set(P.x, P.y, P.z); P.group.rotation.y = P.h; P.tilt.rotation.x = P.pitch; P.tilt.rotation.z = P.roll;
+      P.spin += P.speed * dt / P.wheelR; for (const r of P.rims) r.rotation.x = P.spin;
+      Object.assign(P.blocker, { x: P.x, z: P.z, yaw: P.h, vx: 0, vz: 0 });
+      return;
+    }
     P.y += (cm.getGroundHeight(P.x, P.z, 'car', P.y) - P.y) * Math.min(1, dt * 14); // (its own level: on or under a deck)
     const vmax = vmaxOf(P.ch);
     const tp = clamp(-P.acc * 0.006, -0.05, 0.06), tr = clamp(-P.steer * (P.speed / vmax) * 0.11, -0.09, 0.09);
@@ -730,6 +737,8 @@ export function install(W) {
       // slowed for good and kicked off its line, `hp` of damage his own (so it can wreck it). -> { x, z, wrecked } or null)
       shoot(i, { hp = 34, kick = 0.9 } = {}) {
         const P = ch.cars.find((c) => c.i === i && !c.gone); if (!P || P.wrecked) return null;
+        // (Goonstown C2: a car the story keeps (the Goon van that escapes into the port, P.spare): sparks, never wrecked)
+        if (P.spare) { P.flat = Math.min(1, (P.flat || 0) + 1); P.speed *= 0.95; return { x: P.x, z: P.z, wrecked: false, spared: true }; }
         P.flat = (P.flat || 0) + 1; P.w += (Math.random() < 0.5 ? -1 : 1) * kick; P.speed *= 0.82;
         damage(P, hp / 5.5 + 4, 'hero');
         return { x: P.x, z: P.z, wrecked: P.wrecked };
@@ -738,6 +747,9 @@ export function install(W) {
       set heat(v) { ch._heat = clamp(v, 1, 5); ch.want = opts.count ?? RULE.count(ch._heat); },
       get radius() { return RULE.radius(ch._heat); },
       view: () => view(ch),
+      // (Goonstown C2: a set piece's hands on the crew: car i, and wrecking one now)
+      car: (i) => ch.cars.find((c) => c.i === i && !c.gone) || null,
+      wreck: (i) => { const P = ch.cars.find((c) => c.i === i && !c.gone); if (P && !P.wrecked) wreck(P); return P || null; },
     };
     ch.want = opts.count ?? RULE.count(ch._heat);
     chase = ch;
@@ -839,7 +851,7 @@ export function install(W) {
       if (T.onFoot && ch.kind !== 'police' && W.combat) { held = false; ch.caughtT = 0; }
       else if (T.onFoot) { held = live.some((P) => Math.hypot(P.x - T.x, P.z - T.z) < 10 && Math.abs(P.speed) < 2.5); ch.caughtT = held ? ch.caughtT + dt : 0; }
       else {
-        held = cm.activeMode === 'car' && Math.abs(car.speed) < 2.5 && live.some((P) => Math.hypot(P.x - T.x, P.z - T.z) < 11);
+        held = cm.activeMode === 'car' && Math.abs(car.speed) < 2.5 && live.some((P) => !P.script && Math.hypot(P.x - T.x, P.z - T.z) < 11); // (a scripted car never holds him: C2)
         ch.caughtT = held ? ch.caughtT + dt : Math.abs(car.speed) > 8 ? 0 : Math.max(0, ch.caughtT - dt);
       }
       if (ch.caughtT > (T.onFoot ? 2.5 : 4.5) && !ch.caughtSent) { ch.caughtSent = true; ch.emit('caught', { x: T.x, z: T.z, onFoot: T.onFoot }); }
@@ -855,7 +867,9 @@ export function install(W) {
       } else ch.refill = 0;
     }
     if (ch.state === 'on' && T.onFoot) afoot(ch, live, T);
-    for (const P of ch.cars) if (!P.gone) drive(P, ch, dt, T);
+    // (Goonstown C2: a car a story's set piece drives itself, P.script(P, dt): its own path, height and tilt, none of the
+    // chase's steering, the wall test or the rams; null again hands it back)
+    for (const P of ch.cars) if (!P.gone) { if (P.script) { try { P.script(P, dt); } catch (e) { console.warn('[pursuit] script', e); P.script = null; } } else drive(P, ch, dt, T); }
     // (jh-drive: the police cars' sirens, for the traffic ahead to pull over: js/traffic.js, cities/sf/js/traffic.js sirens)
     if (ch.kind === 'police' || ch.cars.some((P) => P.kind === 'police')) {
       const N = window.NYC || (window.NYC = {}), S = N.sirens || (N.sirens = { t: 0, list: [] });
@@ -870,7 +884,7 @@ export function install(W) {
       pose(P, dt);
       // gone once out of view: driven off after a lost chase, or a wreck left behind
       const away = !inView(P.x, P.z, 4) && camDist(P.x, P.z) > 60;
-      if ((P.mode === 'leave' && (away || P.t > 30)) || (P.wrecked && away && camDist(P.x, P.z) > 90)) removeCar(P);
+      if (!P.script && ((P.mode === 'leave' && (away || P.t > 30)) || (P.wrecked && away && camDist(P.x, P.z) > 90))) removeCar(P); // (C2: a set piece's scripted car stays its own)
     }
     if (ch.state !== 'on' && ch.cars.every((P) => P.gone) && chase === ch) chase = null;
   }

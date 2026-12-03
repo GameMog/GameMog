@@ -229,6 +229,29 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     try { tameLights(pos[0], pos[2]); } catch (e) { console.warn('[crash] lights', e); }
     cutTo(first); Dr.last.shots.push(first.name);
   }
+  // (Goonstown C2: a story's set piece asks for the beat itself (the Hyde Street Jump): slow motion to `target` held
+  // `hold` s, the bars and the crash shots placed round `at` (the first of `shots` that is clear, then the rest in turn),
+  // looking at `lookAt` [x, y over the ground, z] if given. Nothing else changes: only a set piece calls it)
+  Dr.cue = (o = {}) => {
+    if (W.cutscene || W.directed || cm.activeMode !== 'car') return null;
+    S.target = Math.min(S.target < 1 && S.hold > 0 ? S.target : 1, o.target ?? 0.2); S.hold = Math.max(S.hold, o.hold ?? 2.4);
+    const at = o.at || { x: car.position.x, z: car.position.z };
+    const B = frameOf({ x: at.x, z: at.z, kind: 'car' });
+    if (Number.isFinite(o.side)) { B.side0 = B.side = o.side; }
+    if (o.hi) B.hi = o.hi;
+    if (o.lookAt) B.lookAt = o.lookAt;
+    const names = (o.shots || ['side', 'wide']).filter((n) => SHOTS[n]);
+    const first = names.map((n) => place(n, B)).find(Boolean);
+    Dr.log.push({ t: +realT.toFixed(2), cue: o.name || 'cue', shot: first?.name || null });
+    if (!first) return null;
+    if (o.len) first.len = o.len;
+    Dr.queue = names.filter((n) => n !== first.name).map((n) => () => { const s = place(n, { ...B }); if (s && o.len2) s.len = o.len2; return s; });
+    cutTo(first);
+    Dr.last = { kind: 'cue', name: o.name || 'cue', shots: [first.name], target: S.target, hold: +S.hold.toFixed(2) };
+    return first.name;
+  };
+  // (and a set piece's own blaze: fire on a chase car of its own (struck: a { x, z } or a car), an explosion if boom)
+  Dr.blaze = (struck, sev = 40, boom = false) => { try { return Dr.fire?.ignite?.(struck, sev, Math.random, { force: true, boom: !!boom }); } catch (e) { console.warn('[crash] blaze', e); return null; } };
   api.on('hit', (d) => {
     if (quiet() || !(d.speed > 0)) return;
     const beatHit = isBeat(d, sinceBoost());
@@ -279,7 +302,7 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     SHOTS[sh.name].pose(B, sh.t, V);
     const C = car.position;
     if (B.lookAt) V.look.set(B.lookAt[0], B.gy + B.lookAt[1], B.lookAt[2]);
-    else V.look.set(lerp(C.x, B.M.x, 0.35), B.gy + 0.75, lerp(C.z, B.M.z, 0.35));
+    else V.look.set(lerp(C.x, B.M.x, 0.35), car.air ? C.y + 0.6 : B.gy + 0.75, lerp(C.z, B.M.z, 0.35)); // (C2: a car in the air looked at where it flies)
     V.lookS.lerp(V.look, 1 - Math.exp(-sh.dt * 7));
     if (V.shake > 0.002) { const a = V.shake * V.shake * 0.12, t = realT * 61; V.pos.x += Math.sin(t * 1.3) * a; V.pos.y += Math.sin(t * 1.9 + 1) * a; }
     cam.position.copy(V.pos); cam.up.set(0, 1, 0); cam.lookAt(V.lookS);

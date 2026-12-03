@@ -45,6 +45,8 @@ export const BODY_OF: Record<string, string> = {
   // (Goonstown Phase C: Mandi Reyes on Mandi's Revenge's own body, exactly as that world has her (the lead, 3 Dec: the owner's
   // look, the open coat); Duke Duquette forged on the standard human (HotelWeek/cast/standard/sheets/duke.json))
   mandi: 'mandi', duke: 'duke',
+  // (Goonstown C2: Lucy Navarro forged on the standard human (HotelWeek/cast/standard/sheets/lucy.json))
+  lucy: 'lucy',
 };
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
@@ -342,15 +344,24 @@ const CQ = (cam: any, look: any, fov: number, x: any = {}) => ({ cam, look, fov,
 // (the lead's notes on k7: Mandi's "Cute." a hero shot, low and waist-up, the fur taken down so its texture reads; the
 // white car framed on "Whose car is this?"; the whole scene inside the Goonstown grade, deep shadows, not flat bright)
 const CURB_GRADE = { exposure: 0.8, contrast: 1.12, saturation: 0.95 };
+// (C2, the C1 leftovers: "Cute." a real hero shot: from in front of her and a little low, three-quarter, her face clear
+// of the coat's collar (the lens had stood behind her shoulder, the fur over her face); and every single on the
+// pavement side looking out to Geary's fog, the speaker framed on her or his own (the grammar's over-the-shoulders
+// had swung round to the hotel's lit frontage behind them). The fight on a medium two-shot of the pair)
+const KSINGLE = (who: string, along: number) => CQ(K(along, -2.5, 1.62), { rel: who, up: -0.06 }, 30);
+const KFIGHT = CQ(K(-1.85, -3.4, 1.25), K(-1.85, 0.35, 1.05), 38);
 const CURB_LENSES = [
   CQ(K(-12, -4.8, 2.4), K(-2.0, 0.3, 1.2), 46, { dur: 3.0 }),
   CQ(K(-3.0, -3.2, 1.4), K(6.0, -1.2, 0.9), 40),
-  null,
-  { cam: { rel: MANDI, right: 0.55, up: -0.6, fwd: -1.45 }, look: { rel: MANDI, up: -0.1 }, fov: 32, grade: { exposure: 0.5, contrast: 1.18, saturation: 0.95 },
-    port: { cam: { rel: MANDI, right: 0.4, up: -0.55, fwd: -1.7 }, look: { rel: MANDI, up: -0.2 }, fov: 44, open: 1 } },
-  null, null, null, null, null, null,
+  KSINGLE('Kessler', -5.3),
+  { cam: { rel: MANDI, right: 0.6, up: -0.28, fwd: 1.75 }, look: { rel: MANDI, up: -0.04 }, fov: 30, grade: { exposure: 0.62, contrast: 1.18, saturation: 0.95 },
+    port: { cam: { rel: MANDI, right: 0.45, up: -0.3, fwd: 2.1 }, look: { rel: MANDI, up: -0.12 }, fov: 42, open: 1 } },
+  KFIGHT, KFIGHT, KFIGHT,
+  KSINGLE(DUKE, -2.6),
+  KSINGLE('Jake', -3.7),
+  KSINGLE(MANDI, -3.7),
   CQ(K(-6.2, -3.0, 1.1), K(-9.0, -1.0, 0.7), 34),
-  null,
+  KSINGLE(MANDI, -3.7),
 ];
 const S2_DOUG = 'Det. Doug';
 // (hws2q2 cinema, 02: the coffee two-shot had looked square into the Clift's frontage (a flat dark wall over the right half,
@@ -793,16 +804,16 @@ const S4_CINEMA: Record<string, Record<string, any>> = {
       s4ots(S4N.lOcampo, S4N.lJake)] },
   // S4-C20 (lesson 1): the lot's steps start AT the lot, the Waymo by him; a jump to them never plays the scene at the
   // mission's start (Reyes Market, 6 km off). The places crew's P2 marks replace these once built
-  'M10/s13-npc': { from: '@bridge-lot' }, 'M10/s15-search': { from: '@bridge-lot' },
-  'M10/s16-npc': { from: '@bridge-lot', at: { rel: 'player', right: 0.8, fwd: 9 } },
-  'M10/s24-walk': { from: '@bridge-lot' },
+  'M10/s14-npc': { from: '@bridge-lot' }, 'M10/s16-search': { from: '@bridge-lot' },
+  'M10/s17-npc': { from: '@bridge-lot', at: { rel: 'player', right: 0.8, fwd: 9 } },
+  'M10/s25-walk': { from: '@bridge-lot' },
   // (S4-C14, partly: Doug and Ruiz out of the hidden Jake's lap, across the lot from him; Mercer pacing ahead of him)
-  'M10/s17-npc': { at: { rel: 'player', right: -2.5, fwd: 11 } }, 'M10/s18-npc': { at: { rel: 'player', right: 3.5, fwd: 13 } },
+  'M10/s18-npc': { at: { rel: 'player', right: -2.5, fwd: 11 } }, 'M10/s19-npc': { at: { rel: 'player', right: 3.5, fwd: 13 } },
   // S4-C8: the morning after. The note and the glass on the nightstand, the bed slept in, Jake up beside it
   'M09/s2-explore': { set: { night: 4, water: true, note: true, mussed: true }, heroAt: [1.55, -0.35], heroFace: 105 },
   // S4-C13: the 22:00 calls on Geary at the Clift's door (the bridge drive starts from @halcyon): the jump to the calls
   // is at the kerb under the canopy
-  'M10/s9-call': { from: { ...CLIFT_KERB, mode: 'walk' } }, 'M10/s10-call': { from: { ...CLIFT_KERB, mode: 'walk' } },
+  'M10/s10-call': { from: { ...CLIFT_KERB, mode: 'walk' } }, 'M10/s11-call': { from: { ...CLIFT_KERB, mode: 'walk' } },
 };
 // ---- end S4_CINEMA
 // ---- hwsr cinema-s5 (1 Dec speed run): Act III part 1 (M11, M12, N6) staged and lensed. Words and timing untouched.

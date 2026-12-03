@@ -5291,6 +5291,8 @@ export function createRunner(ctx) {
         // (a side step's at is seconds in; a roadblock's or a car's at is its place, never a delay: a roadblock kept
         // beside the steps after it waited on delay('@toll') for ever and never stood up)
         if (typeof d.at === 'number' && d.at > 0) await delay(d.at, st);
+        // (Goonstown C2: a side step held for its ride's set-piece moment (hyde-jump.js W.storyEvents: 'jump', 'landed', 'wreck', 'gate'))
+        if (typeof d.on === 'string') await wait(() => !!W.storyEvents?.[d.on], st);
         const r = await (d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st, true));
         if (d.after) applySet(d.after);
         if (r?.end) M.endNow = true;
