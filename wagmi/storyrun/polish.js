@@ -277,10 +277,12 @@ function garmentSafe(n) {
 function rigged(n) {
   if (!n?.isNodeMaterial || n.userData?.rig || !charLook()) return n;
   const base = n.setupLightingModel, key0 = n.customProgramCacheKey;
+  // (r59: a groom's, a brow's or a lash's share of the rig apart, RIG.hairK)
+  const hair = /hair|brow|lash|beard|stubble|groom|buzz|fade/i.test(n.name || '');
   n.setupLightingModel = function (builder) {
     const lm = base.call(this, builder); if (!lm) return lm;
     const ind = lm.indirect;
-    lm.indirect = function (b) { ind.call(this, b); rigDirect(this, b); };
+    lm.indirect = function (b) { ind.call(this, b); rigDirect(this, b, { hair }); };
     return lm;
   };
   n.customProgramCacheKey = function () { return (key0 ? key0.call(this) : '') + '|charrig'; };

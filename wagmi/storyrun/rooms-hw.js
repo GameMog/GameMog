@@ -1459,7 +1459,8 @@ function glassHouseReception(K, def) {
   const deck = K.std({ color: '#6E5A48', roughness: 0.7 }); K.box(16, 0.1, 5, deck, 0, -0.1, -d / 2 - 2.5); K.box(6, 0.1, 9, deck, -w / 2 - 3, -0.1, 0.5);
   K.box(16, 1.05, 0.04, K.std({ color: '#CFE0EA', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }), 0, 0, -d / 2 - 4.9, { shadow: false }); K.box(16, 0.04, 0.08, M.steel, 0, 1.05, -d / 2 - 4.9);
   K.box(0.04, 1.05, 9, K.std({ color: '#CFE0EA', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }), -w / 2 - 5.9, 0, 0.5, { shadow: false });
-  { const H = K.grp(-w / 2 - 2.2, 0, -1.0); K.cyl(0.05, 0.2, 2.2, M.steel, 0, 0, 0, { parent: H }); K.cyl(0.45, 0.1, 0.22, M.steel, 0, 2.2, 0, { parent: H }); K.bulb(0, 2.0, 0, 0.08, '#FF8A3A', 4, H); }
+  { const H = K.grp(-w / 2 - 2.2, 0, -1.0); K.cyl(0.05, 0.2, 2.2, M.steel, 0, 0, 0, { parent: H }); K.cyl(0.45, 0.1, 0.22, M.steel, 0, 2.2, 0, { parent: H }); K.bulb(0, 2.0, 0, 0.08, '#FF8A3A', 4, H);
+ }
   // (the terrace door: a slider, half open, its frame black)
   { const G = K.grp(-w / 2 + 0.02, 0, -1.5, PI / 2); K.box(3.3, 0.06, 0.12, M.black, 0, 2.9, 0, { parent: G }); for (const s of [-1, 1]) K.box(0.06, 2.9, 0.12, M.black, s * 1.63, 0, 0, { parent: G });
     const pane = K.std({ color: '#CFE0EA', roughness: 0.05, transparent: true, opacity: 0.18, depthWrite: false }); K.box(1.6, 2.86, 0.03, pane, -0.78, 0, 0.04, { parent: G, shadow: false }); K.box(1.6, 2.86, 0.03, pane, -0.35, 0, -0.04, { parent: G, shadow: false });
@@ -1498,8 +1499,10 @@ function glassHouseReception(K, def) {
   for (const [x, z] of [[-4.6, -2.6], [-1.6, -3.2], [2.0, -2.8], [4.4, 2.6]]) { K.cyl(0.32, 0.32, 0.03, white, x, 1.08, z, { seg: 24 }); K.cyl(0.03, 0.03, 1.08, M.chrome, x, 0, z); K.cyl(0.24, 0.24, 0.02, M.chrome, x, 0, z, { seg: 20 }); K.blob(x, z, 0.8, 0.8, 0.3); }
   for (let i = -3; i <= 3; i++) K.cyl(0.08, 0.08, 0.02, K.std({ color: '#FFFFFF', emissive: '#FFE8C8', emissiveIntensity: 2 }), i * 2, h - 0.02, -1.0, { seg: 14, shadow: false });
   return out(ph, {
+    // (r59, the lead on the terrace at night: the men keyed by the heat lamp, its light the terrace's own point, warmer and
+    // stronger after dark (a light added here blacked the set: it is at the most its lights can be))
     light: { sun: { from: [-10, 4, -16], to: [0, 0, 0], ext: 10, kScale: 1.1 }, windowK: 1.0, rects: 1,
-      points: [-4, 0, 4].map((x) => ({ at: [x, h - 0.4, -1], k: ph.mood === 'night' ? 1.6 : 0.6, color: '#FFE8C8', dist: 7 })).concat([{ at: [0, 1.3, d / 2 - 0.3], k: 0.45, color: '#FF8A3A', dist: 3 }, { at: [w / 2 - 1.4, 2.4, 0.6], k: 1.0, color: '#FFE2B8', dist: 5 }, { at: [-w / 2 - 3.0, 2.3, -1.0], k: 1.3, color: '#FFD090', dist: 6 }]) },
+      points: [-4, 0, 4].map((x) => ({ at: [x, h - 0.4, -1], k: ph.mood === 'night' ? 1.6 : 0.6, color: '#FFE8C8', dist: 7 })).concat([{ at: [0, 1.3, d / 2 - 0.3], k: 0.45, color: '#FF8A3A', dist: 3 }, { at: [w / 2 - 1.4, 2.4, 0.6], k: 1.0, color: '#FFE2B8', dist: 5 }, { at: [-w / 2 - 3.0, 2.3, -1.0], k: ph.mood === 'night' ? 7 : 1.3, color: ph.mood === 'night' ? '#FF9A50' : '#FFD090', dist: ph.mood === 'night' ? 7 : 6 }]) },
     key: 1.4, env: 0.55,
     marks: { curtain: [-w / 2 + 0.55, 0, -0.5], terraceMercer: [-9.8, 0, -2.4], terraceDoug: [-10.6, 0, -0.8], terracePrice: [-9.2, 0, 0.2], terrace: [-w / 2 - 1.5, 1.2, -1.5], door: [-w / 2 + 0.2, 1.2, -1.5], bar: [w / 2 - 1.4, 1.1, 0.6], tray: [-3.45, 1.0, 3.32], lounge: [-1.0, 0.9, 0.8], glass: [0, 1.6, -d / 2], exit: [0, 1.2, d / 2] },
     shots: { wide: { pos: [5.6, 1.7, 3.6], look: [-3.0, 1.3, -3.2], fov: 56 }, phone: { pos: [2.4, 1.6, 3.8], look: [-4.6, 1.2, -1.8], fov: 66 }, terrace: { pos: [-3.4, 1.55, 0.4], look: [-w / 2 - 1.8, 1.4, -1.6], fov: 48 } },

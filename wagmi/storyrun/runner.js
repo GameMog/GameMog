@@ -1105,7 +1105,10 @@ export function createRunner(ctx) {
     const words = `${d.label || ''} ${d.noun || ''} ${d.objective || ''}`.replace(/\*\*|\{(yellow|red|blue|green)\}/g, '');
     const sheet = (def0.rides && M.def.vehicle && def0.rides[M.def.vehicle]) || def0.car?.sheet || null;
     const label = String(sheet?.label || car.label || ''), noun = String(sheet?.noun || '').toLowerCase();
-    const name = label.split(/\s+/).find((w) => w.length >= 3 && /^[A-Z]/.test(w));
+    // (r59: never an article or a possessive: Goonstown's ride is "The purple supercar", and "The" named every search whose
+    // words had a "the" in them as a search of its trunk (M13's "find the office, up by the stairs", held on the floor's
+    // set, out of the car's reach: the mission stopped there))
+    const name = label.split(/\s+/).find((w) => w.length >= 3 && /^[A-Z]/.test(w) && !/^(the|and|her|his|its|our|your|their)$/i.test(w));
     const named = !!name && new RegExp(`\\b${name.replace(/[^\w]/g, '')}\\b`, 'i').test(words);
     const other = (words.match(OTHER_RIDES) || []).some((w) => w.toLowerCase() !== noun && !label.toLowerCase().includes(w.toLowerCase()));
     if (other && !named) return null;
@@ -1387,6 +1390,7 @@ export function createRunner(ctx) {
   // the lens and the face, 0.5 m from a close-up's face and straight on: seven times the light, a flat pale mask.) In
   // the scene from the start at 0 (no material rebuilt when a cutscene starts), up only while a cutscene runs
   const keyL = new THREE.PointLight('#FFE6CC', 0, 4.5, 2); app.scene.add(keyL);
+  const keyOff = () => { keyL.intensity = 0; };
   // (a close-up, the lens within CLOSE m of what it looks at: the city's screen-space reflections off for the shot. The
   // glass behind a face, a bus's windows, a shop front, would 'reflect' the face itself from the screen, stretched
   // and striped: VR, 5 Nov, 'a ghost in the bus window'. The reflection's strength is a uniform: nothing is rebuilt)
@@ -1403,6 +1407,9 @@ export function createRunner(ctx) {
     keyL.color.set(nt > 0.5 ? '#FFD9AE' : '#FFE6CC'); keyL.distance = n < 6 ? 4.5 : 9;
     keyL.intensity = n < 6 ? 2.6 * (1 + 0.9 * nt) : 3.2 * nt;
     if (warm) { keyL.color.set('#FFB27A'); keyL.intensity = n < 6 ? 3.4 * (1 + 0.6 * nt) : 7; keyL.distance = n < 6 ? 5 : 11; }
+    // (a world's cutscene grade (cinegrade.js W.cineStreet): the face's key stronger, so it reads through the grade; the
+    // rim is the people's own (charlight.js, W.cineRig), never a light on the street behind them)
+    if (W.cineStreet) keyL.intensity *= W.cineStreet.key;
     return n;
   }
   // (opening: the world's opening (opening()), its shots' place card, title and name cards played as Mog City's opening
@@ -1767,7 +1774,7 @@ export function createRunner(ctx) {
   const PORT_AIM = !/[?&]portaim=0\b/.test(String(globalThis.location?.search || ''));
   // (round 3, framing.js: the people a shot's lens can see, by name: the set's, else the cast on the street and the hero)
   function shotPeople() {
-    const out = [], add = (name, fig) => { if (!fig) return; const P = pointsOf(fig); if (P) out.push({ name, pts: P }); };
+    const out = [], add = (name, fig) => { if (!fig) return; const P = pointsOf(fig); if (P) out.push({ name, pts: P, fig }); };
     if (setRun?.active && setRun.figures) { for (const [n, f] of setRun.figures()) add(n, f); return out; }
     for (const n of cast.names?.() || []) if (n !== heroName) add(n, cast.get(n));
     if (!inCar()) { heroHead(); if (heroBone) { let r = heroBone; while (r.parent && !r.parent.isScene) r = r.parent; add(heroName, { root: r, bones: { head: heroBone } }); } }
@@ -1822,6 +1829,9 @@ export function createRunner(ctx) {
   }
   // (the playtest's framing assert, hw-beats.mjs / hw-slice.mjs: the speaker (else the shot's subject) on the picture as
   // drawn, the lens as it is this frame)
+  // (r59, the exposure guard (hw-exposure.mjs): how far a person's body is turned to the lens, -1 (its back) .. 1 (square
+  // on): a face is judged only when it is turned to the lens)
+  const toLens = (q, c) => { try { const r = q.fig?.root; if (!r) return null; const f = r.getWorldDirection(new THREE.Vector3()), w = r.getWorldPosition(new THREE.Vector3()), d = c.getWorldPosition(new THREE.Vector3()).sub(w); f.y = 0; d.y = 0; return +(f.normalize().dot(d.normalize())).toFixed(2); } catch { return null; } };
   W.hwFrame = (opts = {}) => {
     try {
       // (in a set, the set's own camera: the picture is drawn through it, from the shot's lens before the city camera's
@@ -1831,7 +1841,7 @@ export function createRunner(ctx) {
       const S = W.shotNow, ppl = shotPeople(), talking = S?.who || null;
       let who = talking; if (who && !ppl.some((q) => q.name === who)) who = null;
       if (!who) who = S?.subject || null;
-      const people = ppl.map((q) => { const b = bodyOf(lens, q.pts); return { name: q.name, head: b && [+b.head.x.toFixed(3), +b.head.y.toFixed(3)], z: b && +b.z.toFixed(2), cover: b ? +b.cover.toFixed(3) : 0, m: +nearest(lens, q.pts).toFixed(2) }; });
+      const people = ppl.map((q) => { const b = bodyOf(lens, q.pts); return { name: q.name, head: b && [+b.head.x.toFixed(3), +b.head.y.toFixed(3)], z: b && +b.z.toFixed(2), cover: b ? +b.cover.toFixed(3) : 0, m: +nearest(lens, q.pts).toFixed(2), toLens: toLens(q, c) }; });
       // (hws2q1: the speaker within 15 m, the shot's people within 50, no lens in a person, the phone's middle 60%)
       const o2 = { phone: c.aspect < 1, pov: !!S?.pov, names: (S?.names || []).filter((n) => ppl.some((q) => q.name === n) || n === talking), talking, ...opts };
       return { speaker: who, talking, people, problems: who || talking ? frameProblems(lens, ppl, who, o2) : [] };
@@ -2058,7 +2068,7 @@ export function createRunner(ctx) {
       W.shotNow = null; document.body.classList.remove('wg-subtop');
       if (hwClock && fogWas !== undefined) { hwClock.fog = fogWas; hwClock.apply(true); }
       if (app.lightingSystem) { app.lightingSystem.layerTop = null; if (app.lightingSystem.uLayerK) app.lightingSystem.uLayerK.value = 1; if (app.lightingSystem.uHazeK) app.lightingSystem.uHazeK.value = 1; if (W.shotGrade) { W.shotGrade = null; try { hwClock?.apply(true); } catch {} } if (window.NYC) window.NYC.noRegionTrees = false; if (app.lightingSystem.uLayerSoft) app.lightingSystem.uLayerSoft.value = 80; if (app.lightingSystem.uDeckEdge) app.lightingSystem.uDeckEdge.value = 1e6; }
-      if (!beat || anySaid) ui.sub(null); ui.caption(null); ui.skip(null); keyL.intensity = 0; if (ssrOf()) ssrOf().intensity.value = ssr0;
+      if (!beat || anySaid) ui.sub(null); ui.caption(null); ui.skip(null); keyOff(); if (ssrOf()) ssrOf().intensity.value = ssr0;
       if (!beat) { heroHug(null); shotGaze(null); }
       // (hold: the set stays drawn on its last frame, the steps after it are in it: linger)
       if (!hold) setRun?.use(null);
@@ -2270,7 +2280,7 @@ export function createRunner(ctx) {
     let D = null, start = 0, landed = 0, p0 = null;
     const scale = clamp(o.scale ?? 0.32, 0.12, 0.9), side0 = o.side === 'left' ? -1 : 1;
     // (the HUD away for the shot, as a cutscene's, and back with the camera)
-    const release = () => { if (D) { const d0 = D; D = null; keyL.intensity = 0; d0.release(o.release ?? 0.45).catch?.(() => {}); if (!W.cutscene) ui.cine(false); } };
+    const release = () => { if (D) { const d0 = D; D = null; keyOff(); d0.release(o.release ?? 0.45).catch?.(() => {}); if (!W.cutscene) ui.cine(false); } };
     wait(() => {
       const L = car.leap;
       if (!D) {
@@ -2882,7 +2892,7 @@ export function createRunner(ctx) {
     // (the frame: the origin a step in from the edge, z out over the water)
     const nx = best.w.x - best.e.x, nz = best.w.z - best.e.z, nl = Math.hypot(nx, nz) || 1, n = { x: nx / nl, z: nz / nl }, h = Math.atan2(n.x, n.z);
     const F = { O: { x: best.e.x, z: best.e.z }, n, h, xdir: { x: Math.cos(h), z: -Math.sin(h) }, road: 0 };
-    const B = L.buildPierEnd({ night, seed: spec.seed });
+    const B = L.buildPierEnd({ night, seed: spec.seed, flood: !!W.cineGrade });
     try { await Promise.race([B.K.ready(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
     clearFootprint(F, -B.wid / 2 - 1, B.wid / 2 + 1, -B.len, 2, 'water-edge'); const gy = placeLot(B, F, 'water-edge', -3);
     const mk = exportLot('water-edge', F, B, gy, { car: h + PI / 2 });
@@ -5635,7 +5645,7 @@ export function createRunner(ctx) {
   // the key light lent to the key art's hero shot (index.js heroShot): placed where it says, at its strength and reach,
   // or back to off (null). Its position, strength and reach are uniforms: nothing is rebuilt
   const lamp = (at, intensity = 0, reach = 4.5) => {
-    if (!at) { keyL.intensity = 0; keyL.distance = 4.5; return; }
+    if (!at) { keyOff(); keyL.distance = 4.5; return; }
     keyL.position.set(at[0], at[1], at[2]); keyL.intensity = intensity; keyL.distance = reach;
   };
   // the test drive's autopilot could only finish this step by cheating (through a wall, from inside a building): the

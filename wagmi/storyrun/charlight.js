@@ -41,6 +41,8 @@ export const RIG = {
   keyDir: uniform(KEY.clone()), keyCol: uniform(new THREE.Color(0, 0, 0)),
   fillDir: uniform(FILL.clone()), fillCol: uniform(new THREE.Color(0, 0, 0)),
   rimDir: uniform(RIM.clone()), rimCol: uniform(new THREE.Color(0, 0, 0)),
+  // (r59: hair's share of the rig: a groom or a buzz cut under a graded world's raised key and rim read as a pale cap)
+  hairK: uniform(1),
   // levels (a directional light's intensity) per frame kind and the time of day: [key, fill, rim]
   LEVELS: {
     play: { day: [0.55, 0.6, 0.5], golden: [0.5, 0.6, 0.6], night: [0.5, 0.55, 0.45] },
@@ -62,19 +64,21 @@ export const RIG = {
 // through thin parts on the high tier), the fill as a half-Lambert's diffuse only (no second highlight, no edge: it
 // reaches into the sockets and under the brows), the rim through direct() again on the high tier, its diffuse only on
 // the others. None of it is shadowed or occluded: it is the floor under the face's own shadows
-export function rigDirect(model, builder) {
+export function rigDirect(model, builder, { hair = false } = {}) {
   const { reflectedLight } = builder.context;
-  model.direct({ lightDirection: RIG.keyDir, lightColor: RIG.keyCol, reflectedLight }, builder);
+  const k = hair ? RIG.hairK : null, w = (c) => (k ? c.mul(k) : c);
+  model.direct({ lightDirection: RIG.keyDir, lightColor: w(RIG.keyCol), reflectedLight }, builder);
   const half = normalView.dot(RIG.fillDir).mul(0.5).add(0.5);
-  reflectedLight.directDiffuse.addAssign(half.mul(half).mul(RIG.fillCol).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
-  if (hiTier()) model.direct({ lightDirection: RIG.rimDir, lightColor: RIG.rimCol, reflectedLight }, builder);
-  else reflectedLight.directDiffuse.addAssign(normalView.dot(RIG.rimDir).max(0).mul(RIG.rimCol).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
+  reflectedLight.directDiffuse.addAssign(half.mul(half).mul(w(RIG.fillCol)).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
+  if (hiTier()) model.direct({ lightDirection: RIG.rimDir, lightColor: w(RIG.rimCol), reflectedLight }, builder);
+  else reflectedLight.directDiffuse.addAssign(normalView.dot(RIG.rimDir).max(0).mul(w(RIG.rimCol)).mul(BRDF_Lambert({ diffuseColor: diffuseContribution })));
 }
 
 /* ------------------------------------------------------- the weights -- */
 const W = () => (typeof window === 'undefined' ? null : window.WAGMI);
 const _s = new THREE.Vector3(), _m = new THREE.Matrix4();
 let lastSide = 1;
+const keyAt = {};
 function moodOfPreset(id) { return /midnight|night|twilight|blackout/.test(id || '') ? 'night' : /golden|sunset|dusk/.test(id || '') ? 'golden' : 'day'; }
 // (a cutscene or a call: the street's camera is close on someone)
 const closeNow = () => !!W()?.cutscene;
@@ -83,7 +87,9 @@ export function apply(scene, camera) {
   const app = typeof window === 'undefined' ? null : window.__NYC_APP, ls = app?.lightingSystem;
   const mood = tag.kind === 'set' ? tag.mood || 'day' : moodOfPreset(ls?.activePresetId);
   const kind = tag.kind === 'set' ? 'set' : closeNow() ? 'close' : 'play';
-  const [k, f, r] = RIG.LEVELS[kind][mood] || RIG.LEVELS[kind].day, C = RIG.COLORS[mood] || RIG.COLORS.day;
+  let [k, f, r] = RIG.LEVELS[kind][mood] || RIG.LEVELS[kind].day; const C = RIG.COLORS[mood] || RIG.COLORS.day;
+  // (a world's cutscene grade (cinegrade.js, W.cineRig): its faces' key, fill and rim levels, per frame kind)
+  const G = W()?.cineRig?.[kind]; if (G) { k *= G[0]; f *= G[1]; r *= G[2]; }
   // (the key on the side of the lens the scene's own key is on: the sun's in the city, the set's daylight in a set; kept
   // while the sun is near the lens's axis, so a turning camera doesn't flip it every frame)
   const sun = tag.kind === 'set' ? tag.sunDir : ls?.sunLight ? _s.copy(ls.sunLight.position).normalize() : null;
@@ -91,7 +97,10 @@ export function apply(scene, camera) {
     _m.copy(camera.matrixWorldInverse); const sx = _s.copy(sun).transformDirection(_m).x;
     if (Math.abs(sx) > 0.15) lastSide = sx >= 0 ? 1 : -1;
   }
-  RIG.keyDir.value.set(KEY.x * lastSide, KEY.y, KEY.z);
+  // (a graded world's key swung further round (W.cineRig.keyYaw): from the side, the far cheek falling off into shadow)
+  const GR = W()?.cineRig, KY = GR?.keyYaw ? (keyAt[GR.keyYaw] ||= dirOf(GR.keyYaw, 20)) : KEY;
+  RIG.hairK.value = GR?.hair ?? 1;
+  RIG.keyDir.value.set(KY.x * lastSide, KY.y, KY.z);
   RIG.fillDir.value.set(FILL.x * lastSide, FILL.y, FILL.z);
   RIG.rimDir.value.set(RIM.x * lastSide, RIM.y, RIM.z);
   RIG.keyCol.value.set(tag.keyColor || C.key).multiplyScalar(k);

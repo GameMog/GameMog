@@ -287,10 +287,20 @@ Object.defineProperty(FIX_SETS, 'goon', { enumerable: true, get() {
   const w = JSON.parse(readFileSync(new URL('./test-packs/hotel-week/world.json', import.meta.url), 'utf8'));
   const beats = [{ n: '001', name: 'opening-counter', opening: true, step: 'opening', si: 4, secs: 2.2 }, { n: '002', name: 'opening-1412', opening: true, step: 'opening', si: 6, secs: 1.4 }];
   let i = 3;
-  for (const m of w.missions) for (const s of m.steps) {
-    if (s.type !== 'cutscene' || !s.id || !Array.isArray(s.shots) || !s.shots.length) continue;
-    beats.push({ n: String(i++).padStart(3, '0'), name: `${m.id}-${s.id}`, m: m.id, jump: s.id, step: s.id, si: s.shots.length > 1 ? 1 : 0, secs: 1.4, span: 600 });
-  }
+  for (const m of w.missions) m.steps.forEach((s, k) => {
+    if (s.type !== 'cutscene' || !s.id || !Array.isArray(s.shots) || !s.shots.length) return;
+    // (r59: started at the steps that stage it, the run of npc and time steps just before it (a street scene's other
+    // people stood beside the hero, its hour and light), so its listener is in the frame; jumped to the cutscene itself,
+    // M10's lot and M13's water's edge were shot with Jake alone, his back to an empty lens)
+    // (and past the scene's own earlier cutscenes, so a second cutscene at a place (M10's shot-1) has its people too: the
+    // jump the first npc or time step of that run)
+    let j = k; while (j > 0 && ['npc', 'time', 'cutscene'].includes(m.steps[j - 1]?.type) && m.steps[j - 1]?.id) j--;
+    while (j < k && !['npc', 'time'].includes(m.steps[j].type)) j++;
+    beats.push({ n: String(i++).padStart(3, '0'), name: `${m.id}-${s.id}`, m: m.id, jump: m.steps[j].id, step: s.id, si: s.shots.length > 1 ? 1 : 0, secs: 1.4, span: 600 });
+  });
   for (const b of FIX_SETS.fix5.beats.slice(0, 7)) beats.push({ ...b, n: String(i++).padStart(3, '0'), name: b.name.replace('ocampo', 'desk') });
+  // (r59: the shots that open two scenes on purpose, as beats of their own (at their first shot): M13's footage on the
+  // laptop's clips, the climax's hero wide at the water's edge)
+  for (const [nm, si] of [['M13-footage', 0], ['M13-edge', 0]]) { const b = beats.find((x) => x.name === nm); if (b) beats.push({ ...b, n: String(i++).padStart(3, '0'), name: `${nm}-open`, si }); }
   return { name: 'Goonstown: every cutscene, the grade', missions: [...new Set(w.missions.map((m) => m.id))], beats };
 } });

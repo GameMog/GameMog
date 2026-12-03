@@ -209,7 +209,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     const S = { id, def, scene, K, room, mood, people: new Map(), key, fill, rim, sunDir, cam, t0: 0, shown: false, update: () => update(S) };
     // (Goonstown: a world's cutscene grade relights every set for it, cinegrade.js: the fill low, the daylight a cool dusk,
     // the practicals warm)
-    if (W.cineGrade) try { relightSet(THREE, scene, { ...S, grade: W.cineGrade }, { night }); } catch (e) { console.warn('[storyrun] set relight', e); }
+    if (W.cineGrade) try { relightSet(THREE, scene, { ...S, grade: W.cineGrade }, { night, golden }); } catch (e) { console.warn('[storyrun] set relight', e); }
     return S;
   }
 

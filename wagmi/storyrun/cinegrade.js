@@ -22,14 +22,29 @@ export const ACCENTS = {
   'reyes-market': '#FF2A3C', 'noodle-counter': '#FF3D6A', 'body-shop-booth': '#FF3A2A', 'flower-shop-back': '#FF4F7A', bakery: '#FFA24A',
   'park-office': '#FFAA55', 'office-exec': '#FFAA55', 'bank-office': '#FFAA55', 'fidi-restaurant': '#FFB066', 'jake-kitchen': '#FFB070',
   'city-hall-rotunda': '#FFC170', 'hospital-room': '#4FE3E0', 'hospital-corridor': '#4FE3E0', 'cold-storage-office': '#FF9A30', 'cold-storage-floor': '#FF9A30',
-  'glass-house-reception': '#FF4FD0', 'mega-garage': '#9A5CFF', pizzeria: '#FF3D3D', garage: '#FF9A30', hideout: '#FF3D3D', apartment: '#FFAA55',
+  'glass-house-reception': '#FF9A40', 'mega-garage': '#9A5CFF', pizzeria: '#FF3D3D', garage: '#FF9A30', hideout: '#FF3D3D', apartment: '#FFAA55',
 };
 export const CINE_GRADES = {
   underworld: {
-    post: { exposure: 0.6, toe: 0.03, lift: 0.24, split: 1.35, vignette: 0.55, bloom: 0.9 },
+    // (r59, the exposure pass (the owner, 3 Dec: "every face readable", dusk as dusk): the toe eased, the vignette lighter,
+    // the mids lifted a little more, and the faintest print black under it (floor). The backgrounds keep their deep
+    // blacks (the lead, 3 Dec: "deep blacks with readable, separated subjects"): the work is on the people's own light)
+    post: { exposure: 0.66, toe: 0.008, lift: 0.34, split: 1.3, vignette: 0.36, bloom: 0.9, floor: 0.0036 },
+    // (every face's own light under the grade, charlight.js: the rig's [key, fill, rim] levels multiplied, per frame kind.
+    // A cutscene's close lens and a set's people get a stronger key and rim; play as it was)
+    // (the lead, 3 Dec: "lit, but flat and frontal": the close fill back a third, the key swung round to 55 degrees so it
+    // comes from the side, and hair's share of the rig a half (Kessler's buzz cut read as a pale cap))
+    rig: { close: [2.5, 0.98, 4.0], set: [3.0, 1.2, 2.0], play: [1, 1, 1], keyYaw: 55, hair: 0.45 },
+    // (a street cutscene's key on the face it looks at (runner.js keyLight) stronger: the face modelled by a lamp)
+    street: { key: 2.6 },
+    // (the picture at the screen's own density on a computer, up to 2x (main.js NYC.setSharp); ?sharp=0 | 1 | 2 for one load)
+    sharp: 2,
     // (the relight: factors on the set's own lights)
     sky: 0.35, ambient: 0.3, env: 0.45, daylight: 0.4, dusk: '#8FA6D6', practical: 1.6, warm: '#FFB46A', warmth: 0.45,
     fill: 0.18, rim: 2.2, background: 0.35, views: 0.42,
+    // (r59: a night set's painted view through the glass (M07's bakery, its palms in daylight) down to the city at night,
+    // and an evening set's (M08's terrace, the Golden Gate in a hot pink sky) to its dusk: the outside no longer outshines the room)
+    viewsNight: 0.16, viewsGolden: 0.24, viewsDusk: 0.6,
     // (one key and one rim for every face in every set: a warm neutral key (skin natural, never orange) against a cool rim
     // that separates them from the dark; a thin haze so the practicals and beams bloom)
     // (play: the same grade, toned down so a drive stays readable; 1 in a cutscene)
@@ -38,6 +53,11 @@ export const CINE_GRADES = {
   },
 };
 
+// (r58's grade as it was, for one load only (?cinegrade=underworld58): the key art's v4 frame was made in it, and a patch
+// rendered for it (the supercar's nose without its pods) has to match it to the pixel. No world asks for it)
+CINE_GRADES.underworld58 = { ...CINE_GRADES.underworld, post: { exposure: 0.6, toe: 0.03, lift: 0.24, split: 1.35, vignette: 0.55, bloom: 0.9, floor: 0 }, rig: null, street: null, sharp: 0,
+  viewsNight: 0.42, viewsGolden: 0.42, viewsDusk: 0.35 };
+
 const pick = () => { try { return new URLSearchParams(location.search).get('cinegrade'); } catch { return null; } };
 
 export function installCineGrade(W, name0) {
@@ -45,6 +65,8 @@ export function installCineGrade(W, name0) {
   const G = name && CINE_GRADES[name]; if (!G) return false;
   if (W.cineGrade === name) return true;
   W.cineGrade = name;
+  W.cineRig = G.rig || null; W.cineStreet = G.street || null;
+  try { const q = new URLSearchParams(location.search).get('sharp'), cap = q != null ? +q : G.sharp; if (cap > 0) window.NYC?.setSharp?.(cap); } catch {}
   // (the world's cards in its title treatment: violet chrome, as the key art's GOONSTOWN; a TO BE CONTINUED... card too)
   try {
     document.documentElement.classList.add('wg-cinegrade');
@@ -69,6 +91,7 @@ export function installCineGrade(W, name0) {
       C.cine.value = k;
       const P = G.post;
       C.cineExposure.value = P.exposure; C.cineToe.value = P.toe; C.cineLift.value = P.lift; C.cineSplit.value = P.split; C.cineVignette.value = P.vignette; C.cineBloom.value = P.bloom;
+      if (C.cineFloor) C.cineFloor.value = P.floor ?? 0;
     }
     W.cineK = k;
     requestAnimationFrame(tick);
@@ -78,7 +101,7 @@ export function installCineGrade(W, name0) {
 }
 
 // a set's lights under the grade (sets.js build, after the room's own lights are in the scene)
-export function relightSet(THREE, scene, S, { night = false } = {}) {
+export function relightSet(THREE, scene, S, { night = false, golden = false } = {}) {
   const G = CINE_GRADES[S?.grade]; if (!G || !scene) return;
   // (a call's office, drawn into its tile or the phone's picture (offices.js, 'office-*'): left as it is. Its picture is
   // small and is graded with the frame it sits in; dimmed here as well, a caller's face went to black on the phone (Dana,
@@ -109,10 +132,14 @@ export function relightSet(THREE, scene, S, { night = false } = {}) {
   scene.traverse((m) => {
     if (!m.isMesh || !m.material || !m.geometry) return;
     for (const mat of [].concat(m.material)) {
-      if (!mat || mat.userData.cineView || !(mat.isMeshBasicMaterial || mat.type === 'MeshBasicNodeMaterial') || !mat.map || !mat.color) continue;
+      // (r59: a view lit by its own picture (an emissive map: the glass house's Bay at dusk) taken down the same way)
+      const lit = !!(mat.emissiveMap && mat.map && mat.emissive && !(mat.isMeshBasicMaterial || mat.type === 'MeshBasicNodeMaterial'));
+      if (!mat || mat.userData.cineView || !(lit || mat.isMeshBasicMaterial || mat.type === 'MeshBasicNodeMaterial') || !mat.map || !mat.color) continue;
       m.geometry.computeBoundingBox?.(); box.copy(m.geometry.boundingBox || box.makeEmpty()).getSize(size); size.multiply(m.getWorldScale(new THREE.Vector3()));
       const dims = [size.x, size.y, size.z].sort((a, b) => b - a); if (dims[0] * dims[1] < 2.5) continue;
-      mat.color.multiplyScalar(G.views).lerp(dusk.clone().multiplyScalar(G.views), 0.35); mat.userData.cineView = true;
+      const vk = night ? G.viewsNight ?? G.views : golden ? G.viewsGolden ?? G.views : G.views, dl = night || golden ? G.viewsDusk ?? 0.35 : 0.35;
+      mat.color.multiplyScalar(vk).lerp(dusk.clone().multiplyScalar(vk), dl); mat.userData.cineView = true;
+      if (lit) { mat.emissiveIntensity *= vk; mat.emissive.lerp(dusk, dl * 0.5); }
     }
   });
   scene.environmentIntensity = (scene.environmentIntensity ?? 1) * G.env;

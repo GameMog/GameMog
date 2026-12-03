@@ -54,7 +54,10 @@ const pulse = Fn(([x, a, b, w]) => {
 });
 function linkMaterial() {
   if (LINK_MAT) return LINK_MAT;
-  const m = new THREE.MeshStandardNodeMaterial({ color: '#8E9498', roughness: 0.5, metalness: 0.55, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  // (r59, the lead on M13's dock2: under a graded world's stronger face key a fence near the lens blew out to white
+  // diamonds over the people: the wire there weathered and dull)
+  const dull = !!globalThis.window?.WAGMI?.cineGrade;
+  const m = new THREE.MeshStandardNodeMaterial({ color: dull ? '#4E5256' : '#8E9498', roughness: dull ? 0.85 : 0.5, metalness: dull ? 0.25 : 0.55, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   {
     const sp = LINK.side * Math.SQRT2, hw = (LINK.wire * Math.SQRT2) / sp;
     const bar = (c) => pulse(fract(c.add(0.5)), float(0.5 - hw), float(0.5 + hw), fwidth(c));
@@ -871,13 +874,14 @@ export function buildBodyShop({ night = true, seed = 4401, walk = 3.0, deck = fa
 // Bay), four mooring bollards, coiled rope, a lamp post lit at dusk, stacked pallets for cover; dock gantry crane
 // silhouettes far out to the east/south (flat black lattice cards, one material). marks: edge (the deck's end), doug (3 m
 // inland), jake (edge - 1 m), car (by the deck's root), parkDana (6 m behind jake)
-export function buildPierEnd({ night = false, seed = 4901, len = 14, wid = 10 } = {}) {
+export function buildPierEnd({ night = false, seed = 4901, len = 14, wid = 10, flood = false } = {}) {
   const G = new THREE.Group(); G.name = 'hw-pier-end'; const K = kit(G, { night }); shareStd(K);
   const M = K.mat, r = rng(seed), DY = 0.07, OV = 1.5;
   const [c, x] = canvas(1024, 256); x.fillStyle = '#6A5A48'; x.fillRect(0, 0, 1024, 256);
   for (let i = 0; i < 8; i++) { const y = i * 32; x.fillStyle = `rgb(${96 + r() * 30},${84 + r() * 24},${66 + r() * 20})`; x.fillRect(0, y + 2, 1024, 28); for (let g = 0; g < 30; g++) { x.strokeStyle = `rgba(40,30,20,${0.1 + r() * 0.15})`; x.beginPath(); const gx = r() * 1024; x.moveTo(gx, y + 4 + r() * 22); x.lineTo(gx + 60 + r() * 200, y + 4 + r() * 22); x.stroke(); } x.fillStyle = 'rgba(10,8,6,0.9)'; x.fillRect(0, y, 1024, 3); for (let k = 0; k < 6; k++) { x.fillStyle = '#2A2620'; x.fillRect(r() * 1024, y + 8 + r() * 14, 4, 4); } }
   const t = K.tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(wid / 4, len / 1.0);
-  const planks = K.std({ map: t, roughness: 0.38, metalness: 0.05 }), timber = K.std({ color: '#4A3E30', roughness: 0.8 }), pile = K.std({ color: '#2E2820', roughness: 0.9 });
+  // (r59, flood: the graded climax's deck weathered and dull, so it never reads as a wet brown sheet under the sunset)
+  const planks = K.std({ map: t, roughness: flood ? 0.82 : 0.38, metalness: 0.05, ...(flood ? { color: '#5A5A5A' } : {}) }), timber = K.std({ color: '#4A3E30', roughness: 0.8 }), pile = K.std({ color: '#2E2820', roughness: 0.9 });
   // (the frame's z: 0 at the last dry ground, the water from about +0.75; the deck laid on the land from -len to 0 (draped
   // on the city's ground) and run out OV m past it over the water on stringers and piles)
   drapePlane(K, wid, len, planks, 0, -len / 2, DY);
@@ -902,6 +906,24 @@ export function buildPierEnd({ night = false, seed = 4901, len = 14, wid = 10 } 
   lotBake(K, G);
   if (night) { const l = new THREE.PointLight('#FFC880', 30, 16, 2); l.position.set(-wid / 2 + 0.6, DY + 4.4, -len + 1.4); G.add(l); }
   const E = -0.3;
+  // (r59, Goonstown's climax (flood: a world in the cutscene grade): a dock floodlight on a second, taller pole at the
+  // land end, a cold metal-halide white thrown down the deck onto the two men at the edge, against the orange of the dusk
+  // and the dark of the Bay: their faces keyed from the land side, long shadows run out toward the water, the planks'
+  // wet sheen lit. Its head a bright white box, so the lamp the light comes from is in the frame without blowing it out)
+  if (flood) {
+    const fx = wid / 2 - 0.5, fz = -len + 2.2, fy = DY + 6.2;
+    K.cyl(0.08, 0.11, 6.2, K.std({ color: '#3A3E42', roughness: 0.5, metalness: 0.6 }), fx, DY, fz, { seg: 8 });
+    K.box(0.7, 0.32, 0.22, K.std({ color: '#1E2022', roughness: 0.5, metalness: 0.5 }), fx - 0.1, fy, fz + 0.12);
+    K.box(0.6, 0.24, 0.02, K.std({ color: '#F4F8FF', emissive: '#EEF4FF', emissiveIntensity: 2.2 }), fx - 0.1, fy - 0.02, fz + 0.24, { shadow: false });
+    const sp = new THREE.SpotLight('#E4ECFF', 900, 34, 0.42, 0.65, 2); sp.position.set(fx - 0.1, fy - 0.1, fz + 0.3); sp.target.position.set(0.6, DY + 1.0, E - 2); sp.castShadow = false;
+    G.add(sp, sp.target);
+    // (its beam in the haze: a faint additive cone from the head to the men, brightest at the lamp, gone at the deck; never
+    // a ray's target, no shadow, no fog of its own)
+    { const from = sp.position.clone(), to = sp.target.position.clone(), L = from.distanceTo(to), R = Math.tan(0.3) * L;
+      const [bc, bx] = canvas(8, 256); const bg = bx.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, 'rgba(255,255,255,1)'); bg.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = bg; bx.fillRect(0, 0, 8, 256);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(R, L, 32, 1, true).translate(0, -L / 2, 0), new THREE.MeshBasicMaterial({ color: '#BFD0FF', map: K.tex(bc), transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      beam.position.copy(from); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), to.clone().sub(from).normalize()); beam.raycast = () => {}; beam.castShadow = false; beam.userData.keep = true; beam.renderOrder = 4; G.add(beam); }
+  }
   return { group: G, K, marks: { edge: [0.6, DY, E], doug: [0.6, DY, E - 3], jake: [0.6, DY, E - 1], car: [-wid / 2 - 2.5, 0, -len + 1.0], parkDana: [0.6, DY, E - 7] }, len, wid, deckY: DY };
 }
 

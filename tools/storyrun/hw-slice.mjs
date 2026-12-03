@@ -326,7 +326,8 @@ for (const mid of ORDER) {
     const target = r.hold || r.dest;
     // (out of the car for a step on foot: F, or the gold button's GET OUT)
     if (target && r.inCar && ['search', 'walk', 'favor'].includes(type) && !def.enterCar && !s.cine) { await still(); await key('KeyF'); log({ act: 'out of the car' }); await sleep(2500); continue; }
-    if (target && !r.inCar && !s.cine) {
+    // (r59: a search held over a set's frame (`stay`, M13's office search) is played though the set is on screen)
+    if (target && !r.inCar && (!s.cine || (type === 'search' && r.hold))) {
       const dd = Math.hypot(target[0] - r.me[0], target[1] - r.me[1]);
       if (type === 'favor') await beat(OPEN ? 'recorder-favor' : nm(`favor-${id}`));
       const ringNear = r.hold ? await ev(`!!document.querySelector('#wg .wg-hold.on:not(.far)')`) : false;

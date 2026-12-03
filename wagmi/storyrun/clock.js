@@ -167,9 +167,11 @@ const EVE = {
     look: { sunColor: 0xffb877, sunIntensity: 5.4, hemiSky: 0x8ea8d4, hemiGround: 0xd0905e, hemiIntensity: 1.28, skyTop: 0x3a5f94, skyHorizon: 0xf3c592, fogColor: 0xe4bd96, fogDensity: 0.00034, canyonBounce: 0.48, envIntensity: 0.5, turbidity: 9.5, rayleigh: 2.6, mieCoefficient: 0.012, mieDirectionalG: 0.9 },
     grade: { exposure: 1.0, contrast: 1.14, saturation: 1.12, balance: [1.07, 1.0, 0.92], bloom: 0.26, threshold: 1.15 },
   },
+  // (r59, the lead on the climax: the shore's ground under the low sun read as "shiny brown sludge": the dusk dry, no
+  // road wetness, so the sky carries the frame)
   'violent-dusk': {
     elev: null, tint: 0xd8b4e6, glowColor: 0xff4a18, glow: 0.4, lamps: 1,
-    look: { sunColor: 0xff8a4a, sunIntensity: 4.8, hemiSky: 0x6a5cae, hemiGround: 0x5e4048, hemiIntensity: 1.15, skyTop: 0x3c2470, skyHorizon: 0xf07a40, fogColor: 0x7a4458, fogDensity: 0.0003, interiorGlow: 1.05, roadWetness: 0.35, envIntensity: 0.36, canyonBounce: 0.3, turbidity: 9, rayleigh: 3.2, mieCoefficient: 0.012, mieDirectionalG: 0.92, cloudCoverage: 0.46, cloudDensity: 0.48, skyExposure: 0.15, nightFactor: 0.06 },
+    look: { sunColor: 0xff8a4a, sunIntensity: 4.8, hemiSky: 0x6a5cae, hemiGround: 0x5e4048, hemiIntensity: 1.15, skyTop: 0x3c2470, skyHorizon: 0xf07a40, fogColor: 0x7a4458, fogDensity: 0.0003, interiorGlow: 1.05, roadWetness: 0, envIntensity: 0.36, canyonBounce: 0.3, turbidity: 9, rayleigh: 3.2, mieCoefficient: 0.012, mieDirectionalG: 0.92, cloudCoverage: 0.46, cloudDensity: 0.48, skyExposure: 0.15, nightFactor: 0.06 },
     grade: { exposure: 1.02, contrast: 1.16, saturation: 1.18, balance: [1.03, 0.98, 1.0], bloom: 0.3, threshold: 1.0 },
   },
 };
@@ -197,7 +199,7 @@ function evening(p, E) {
   return o;
 }
 const DUSK_K = 0.85;
-export function lookAt(hour, { sky = null, day = null, evenings = null } = {}) {
+export function lookAt(hour, { sky = null, day = null, evenings = null, evenHour = null } = {}) {
   const { a, b, k } = span(hour);
   const p = blend(a[1], b[1], k);
   const s = a[2].map((v, j) => v + (b[2][j] - v) * k), L = Math.hypot(...s) || 1;
@@ -221,17 +223,18 @@ export function lookAt(hour, { sky = null, day = null, evenings = null } = {}) {
   // are as they were)
   const dk = ((hour % 24) + 24) % 24 >= 12 && e < 1 ? smooth(Math.min(1, (1 - e) / 9)) : 0;
   if (dk > 0) { const dir = p.sunDir; Object.assign(p, blend(p, BASE.midnight, DUSK_K * dk)); p.sunDir = dir; }
-  const E = eveningAt(hour, day, evenings, sky);
+  // (evenHour: the story's own hour, for a world whose light runs at another (goonHour): its evening by the story's clock)
+  const E = eveningAt(evenHour ?? hour, day, evenings, sky);
   const q = skyOf(E ? evening(p, E) : p, sky);
   // (hwsr cinema-s5: under the storm the streetlights and windows come on from 17:50, not at the clear sky's dusk)
   if (sky === 'storm') { const hh = ((hour % 24) + 24) % 24; if (hh >= 17.8 && hh < 23.5) q.nightFactor = Math.max(q.nightFactor, Math.min(0.75, 0.45 + (hh - 17.8) * 0.3)); }
   return q;
 }
-export function gradeAt(hour, { sky = null, day = null, evenings = null } = {}) {
+export function gradeAt(hour, { sky = null, day = null, evenings = null, evenHour = null } = {}) {
   const { a, b, k } = span(hour), A = GRADE[a[3]], B = GRADE[b[3]];
   const g = {}; for (const n of ['exposure', 'contrast', 'saturation', 'bloom', 'threshold']) g[n] = A[n] + (B[n] - A[n]) * k;
   g.balance = A.balance.map((v, j) => v + (B.balance[j] - v) * k);
-  const E = eveningAt(hour, day, evenings, sky);
+  const E = eveningAt(evenHour ?? hour, day, evenings, sky);
   if (E) { for (const n of ['exposure', 'contrast', 'saturation', 'bloom', 'threshold']) g[n] += (E.grade[n] - g[n]) * E.w; g.balance = g.balance.map((v, j) => v + (E.grade.balance[j] - v) * E.w); }
   if (sky === 'overcast' || sky === 'storm') { g.saturation *= 0.88; g.contrast *= 0.96; g.balance = [g.balance[0] * 0.985, g.balance[1], g.balance[2] * 1.02]; }
   return g;
@@ -323,7 +326,12 @@ export function createClock(W, { unlock = UNLOCK, evenings = null } = {}) {
     const ls = L(), P = PRE();
     if (!ls || !P) return false;
     const { day, hour: hour0 } = dayHour(C.T), at = { sky: C.sky, day, evenings: C.evenings };
-    const hour = W.cineGrade ? goonHour(hour0) : hour0;
+    // (r59: a world's own evening (EVENINGS: M07's golden hour, Day Seven's violent dusk on the pier) is lit at its own
+    // hour, not moved on by goonHour: moved, D7 19:51 was lit as 21:15, after the dusk, and the pier's climax went to
+    // black. Eased by the evening's own weight, so the light does not jump as it comes in)
+    const eve0 = W.cineGrade ? eveningAt(hour0, day, C.evenings, C.sky) : null;
+    const hour = W.cineGrade ? goonHour(hour0) + (hour0 - goonHour(hour0)) * (eve0 ? eve0.w : 0) : hour0;
+    if (W.cineGrade) at.evenHour = hour0;
     const p = lookAt(hour, at), V = window.NYC?.THREE?.Vector3;
     const pre = P.clock || (P.clock = { id: 'clock', name: 'Clock' });
     // (the sky's tint and horizon glow white and none unless a world's evening is on: the preset's keys outlive a frame)
@@ -336,7 +344,7 @@ export function createClock(W, { unlock = UNLOCK, evenings = null } = {}) {
       if (sg) { if (Number.isFinite(sg.exposure)) g.exposure *= sg.exposure; for (const k of ['contrast', 'saturation', 'threshold']) if (Number.isFinite(sg[k])) g[k] = sg[k]; }
       G.clock = g; }
     // (the beams' gate, cities/sf/js/traffic.js and controllers.js: the clock's only while its look is the city's)
-    const eve = eveningAt(hour, day, C.evenings, C.sky);
+    const eve = eveningAt(W.cineGrade ? hour0 : hour, day, C.evenings, C.sky);
     if (window.NYC) window.NYC.beamGate = ls.activePresetId === 'clock' ? Math.max(lampsAt(hour), eve ? eve.lamps * eve.w : 0) : undefined;
     if (ls.activePresetId !== 'clock') return false;
     const t = performance.now();

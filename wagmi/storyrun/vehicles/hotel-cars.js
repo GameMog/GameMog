@@ -190,8 +190,13 @@ function wedgeCar(THREE, id, meta, o) {
   // balls at the nose's lower corners, x +-0.82 m, z 2.0 m, under wedge.js's dark clearcoat 'sensor' finish, whose
   // highlight read as a lit lamp disc at night): off on the story car)
   rs.group.traverse((m) => { if (m.isMesh && /(^|_)Sphere$/.test(m.name)) m.visible = false; });
+  // (r59, the lead on the climax: its headlamps' glow at a quarter (its own copy of the material): standing parked by the
+  // men in a cutscene they bloomed into a white wall; the beams a drive casts are lights of their own, hw-drive.js)
+  rs.group.traverse((m) => { if (m.isMesh && /^body_Headlight_light/.test(m.name) && m.material?.emissive) { m.material = m.material.clone(); m.material.emissiveIntensity *= 0.25; } });
   // (the base GT's round headlamps, which showed through as a white disc on the wedge's nose: off)
-  rs.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'TorusGeometry' && m.geometry.parameters; if (P && Math.abs(P.radius - 0.1) < 1e-3 && m.parent && m.parent !== rs.ext) Object.defineProperty(m.parent, 'visible', { get: () => false, set() {}, configurable: true }); });
+  // (r59: taken out of the car altogether, not only hidden: a set that bakes its still pieces drew them from its own root)
+  { const lamps = []; rs.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'TorusGeometry' && m.geometry.parameters; if (P && Math.abs(P.radius - 0.1) < 1e-3 && m.parent && m.parent !== rs.ext && !lamps.includes(m.parent)) lamps.push(m.parent); });
+    for (const L of lamps) L.removeFromParent(); }
   // (the driver's hip, a mark in the anchor's frame as gt.js keeps it)
   const driver = new THREE.Object3D(); driver.name = 'seat_driver'; if (rs.anchor && rs.seat?.hip) { driver.position.set(...rs.seat.hip); rs.anchor.add(driver); }
   const byCorner = {}; rs.wheels.forEach((w, i) => { byCorner[['FL', 'FR', 'BL', 'BR'][i]] = w.W; });

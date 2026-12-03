@@ -205,6 +205,22 @@ async function initApp() {
     trackTimestamp: new URLSearchParams(location.search).has('gpuTiming')
   });
   renderer.setPixelRatio(1.0);
+  // (r59, a world's sharp picture (Goonstown's cutscene grade asks, cinegrade.js): on a computer with a strong graphics
+  // card (gfx-auto's 'strong') the canvas at the screen's own density up to `cap` (a retina screen drew the city at half
+  // its pixels, upscaled), and the resolution steps never below the screen's 1:1. Any other machine, a phone, a
+  // benchmark and every other world: 1.0 and the steps as ever)
+  let dprBase = 1, dprFloor = 0, dprStep = 1;
+  const dprOf = (k) => Math.max(dprFloor, k * dprBase);
+  window.NYC.setSharp = (cap = 2) => {
+    if (benchmarkResolution || window.NYC.quality?.tier === 'phone') return 1;
+    // (r59's frame times: on a card gfx-auto does not know to be strong the 2x canvas halved a drive's frame rate (33 ms
+    // p50 against 17): only a strong card is given it; every other machine keeps the picture it had)
+    if (probe?.cls !== 'strong') return renderer.getPixelRatio();
+    dprBase = Math.max(1, Math.min(+cap || 1, window.devicePixelRatio || 1));
+    dprFloor = probe?.cls === 'strong' ? 1 : 0;
+    renderer.setPixelRatio(dprOf(dprStep)); renderer.setSize(...renderSize());
+    return renderer.getPixelRatio();
+  };
   const benchmarkResolution = ['bench', 'capture', 'showcase'].some(key => new URLSearchParams(location.search).has(key)) || new URLSearchParams(location.search).get('debug')==='collisions';
   const renderSize = () => benchmarkResolution ? [1280, 720] : [window.innerWidth, window.innerHeight];
   renderer.setSize(...renderSize());
@@ -993,7 +1009,7 @@ async function initApp() {
   // the tier steps down live, medium or high to low, and the next load builds lighter). Not on the fixed-size benchmarks
   const adaptive = window.mcGfx && !benchmarkResolution && !requestedQuality ? window.mcGfx.adapt({
     quality, probe,
-    setScale: (k) => { renderer.setPixelRatio(k); renderer.setSize(...renderSize()); },
+    setScale: (k) => { dprStep = k; renderer.setPixelRatio(dprOf(k)); renderer.setSize(...renderSize()); },
     tierDown(next) {
       if (next !== 'low' && next !== 'medium') return false;
       if (quality.tier === next || !QUALITY_PRESETS[next]) return false;

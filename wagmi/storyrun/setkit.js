@@ -496,8 +496,12 @@ export function kit(scene, { night = false, golden = false } = {}) {
     const canAtlas = (m) => atlas && m.type === 'MeshStandardMaterial' && !m.userData?.tile && !m.normalMap && !m.roughnessMap && !m.alphaMap && !m.aoMap && m.side === THREE.FrontSide &&
       (!m.map || (m.map.image && (m.map.image.width || 0) > 0 && m.map.repeat.x === 1 && m.map.repeat.y === 1 && !m.map.offset.x && !m.map.offset.y)) && (!m.emissiveMap || m.emissiveMap === m.map);
     const finish = (m) => `atlas|${m.roughness < 0.3 ? 'gloss' : 'matte'}|${m.metalness > 0.4 ? 'metal' : 'dielectric'}`;
+    // (r59: a piece hidden, itself or by a group it is in, stays hidden: baked, it was drawn from the set's own root and
+    // came back into view (the supercar's two round headlamp pods, hidden on its base car, on the nose in Jensen's garage))
+    const shown = (o) => { for (let p = o; p && p !== group; p = p.parent) if (p.visible === false) return false; return true; };
     group.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.keep || o.renderOrder || Array.isArray(o.material) || o.material.transparent) return;
+      if (!shown(o)) return;
       if (Object.keys(o.geometry.attributes).sort().join(',') !== 'normal,position,uv') return;
       const m = o.material, at = canAtlas(m);
       const mk = at ? finish(m) : look ? lookKey(m) + '|' + (m.map?.uuid || '') + '|' + (m.emissiveMap?.uuid || '') : m.uuid;

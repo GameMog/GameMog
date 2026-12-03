@@ -47,6 +47,8 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   // uniforms of their own so a world can tune them; at 0 nothing below changes)
   const cine = uniform(0);
   const cineExposure = uniform(0.6), cineToe = uniform(0.03), cineLift = uniform(0.24), cineSplit = uniform(1.35), cineVignette = uniform(0.55), cineBloom = uniform(0.9);
+  // (the grade's black point, a film print's: the deepest black lifted to it (linear), so a shadow keeps a shape; 0 none)
+  const cineFloor = uniform(0);
   const fogEnabled = uniform(1);
   const inverseProjection = uniform(camera.projectionMatrixInverse);
   const cameraWorld = uniform(camera.matrixWorld);
@@ -171,7 +173,8 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
     const aspect = screenSize.x.div(screenSize.y);
     const radius = length(screenUV.sub(0.5).mul(vec2(aspect, 1))).div(length(vec2(aspect, 1).mul(0.5)));
     const vignette = float(1).sub(smoothstep(mix(float(0.35), float(0.22), cine), 1.0, radius).mul(vignetteAmount.add(cineVignette.mul(cine))));
-    return vec4(color.mul(vignette), 1.0);
+    const vc = color.mul(vignette);
+    return vec4(mix(vc, vec3(cineFloor).add(vc.mul(float(1).sub(cineFloor))), cine), 1.0);
   })();
 
   function applyPreset(id) {
@@ -188,7 +191,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   }
 
   applyPreset('golden');
-  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split, cine, cineExposure, cineToe, cineLift, cineSplit, cineVignette, cineBloom };
+  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split, cine, cineExposure, cineToe, cineLift, cineSplit, cineVignette, cineBloom, cineFloor };
 }
 
 Object.assign(window.NYC, { createPostProcessing });

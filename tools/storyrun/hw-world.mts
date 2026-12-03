@@ -690,6 +690,10 @@ const S4_CINEMA: Record<string, Record<string, any>> = {
   // S4-C1 + C19 + C17: the party. Jake at the lounge edge, Doug the host introducing him, Price in from the bar side on
   // shot 3 and gone on 6; Doug takes two flutes on 5 and hands Jake one on 6 (wardrobe 'flute': characters K2). The light
   // is the evening's (20:00 is setkit's golden/amber hour; the story's 'night' had put a moon in the Bay's window)
+  // (r59, the lead on the terrace: "a bright pink and peach daylight painting of the Golden Gate". The terrace, the search
+  // and the door are 20:50-20:58, after the June sunset (20:35): lit as night at their own time, so the glass shows the
+  // Bay at night, the bridge and the city lit, the last of the afterglow low in the west (rooms-hw.js bayView); the party
+  // at 20:00 keeps the evening)
   'M08/party': {
     set: { light: 'golden', people: S4_PARTY_PEOPLE },
     reshoot: [
@@ -705,17 +709,17 @@ const S4_CINEMA: Record<string, Record<string, any>> = {
       6: [{ who: 'Price', walk: { to: S4G.priceOff, secs: 3.0 } }, { who: DOUG, hold: { R: 'flute', L: null } }, { who: 'player', hold: { R: 'flute' } }] } },
   // S4-C2: the terrace. The three face each other on the deck, not the door; Jake inside at the slider
   'M08/terrace': {
-    set: { light: 'golden', people: S4_TERRACE_PEOPLE() },
+    set: { light: 'night', people: S4_TERRACE_PEOPLE() },
     reshoot: [S4_T_WIDE, S4_T_MERCER, S4_T_DOUG, s4single(S4G.tMercer, S4G.tDoug, -40, 1.5, 26), S4_T_PRICE, S4_T_PRICE, S4_T_DOUG, S4_T_PRICE] },
   // S4-C3: the record beat inside the set: the terrace held, Jake at the slider with his phone up, then the door. A set
   // cutscene of 3.2 s in place of the street search (structure only: no words; the step's id and checkpoint kept)
   'M08/s5-search': {
     type: 'cutscene', id: 's5-search', at: undefined, label: undefined, secs: undefined, prop: undefined, objective: undefined,
-    set: { room: 'glass-house-reception', light: 'golden', time: '20:54', day: 4, people: S4_TERRACE_PEOPLE('phone', null) },
+    set: { room: 'glass-house-reception', light: 'night', time: '20:54', day: 4, people: S4_TERRACE_PEOPLE('phone', null) },
     shots: [{ cam: [-5.45, 1.62, -0.95], look: [-9.0, 1.4, -2.5], fov: 40, dur: 3.2, port: { cam: [-5.6, 1.64, -1.2], look: [-8.2, 1.35, -2.3], fov: 54, aim: false } }] },
   // S4-C4 + C19: the door. Jake leaving toward the way out (+z), Mercer cutting in between him and it
   'M08/door': {
-    set: { light: 'golden', people: [
+    set: { light: 'night', people: [
       { who: 'Jake', at: S4G.dJake, face: 'Mercer', pose: 'idle', look: 'Mercer' },
       { who: 'Mercer', at: S4G.dMercer, face: 'Jake', pose: 'talk', look: 'Jake' }] },
     reshoot: [
@@ -1008,7 +1012,10 @@ const S6_CINEMA: Record<string, any> = {
   // BEAT 03: Park's office (lenses by person; places-3's park-office and its filings take the marks)
   'M13/table': { reshoot: [{ cam: { rel: 'Jake', right: 1.5, fwd: -1.3, up: 1.3 }, look: { rel: 'Jake', fwd: 1.2, up: -0.55 }, fov: 50, dur: 2.8, port: { cam: { rel: 'Jake', right: 0.6, fwd: -1.9, up: 1.4 }, look: { rel: 'Jake', fwd: 1.2, up: -0.5 }, fov: 58 } },
     S6_OVER('Dana', 'Jake'), S6_OVER('Dana', 'Jake'), S6_OVER('Jake', 'Dana'), S6_OVER('Dana', 'Jake'), S6_OVER('Jake', 'Dana')] },
-  'M13/footage': { reshoot: [{ cam: { rel: 'Jake', right: 0.7, fwd: -1.2, up: 0.55 }, look: { rel: 'Park', up: -0.3 }, fov: 46, dur: 2.8, port: { cam: { rel: 'Jake', right: 0.5, fwd: -1.5, up: 0.6 }, look: { rel: 'Park', up: -0.3 }, fov: 54 } },
+  // (r59, the owner's "reframe M13-footage": it opens on what they are watching, the laptop's two clips in the foreground
+  // (rooms-hw.js parkOffice: the laptop at [-0.35, 0.76, -0.55], turned toward Jake's side) and Park beyond it, low on
+  // Jake's side of the table, in the room's own frame)
+  'M13/footage': { reshoot: [{ cam: [-0.02, 1.24, 0.3], look: [-0.45, 1.22, -1.0], fov: 46, dur: 3.0, port: { cam: [0.04, 1.28, 0.45], look: [-0.45, 1.2, -1.0], fov: 60 } },
     S6_OVER('Park', 'Jake'), S6_OVER('Park', 'Jake'), S6_OVER('Jake', 'Park'), S6_OVER('Park', 'Jake')] },
   // BEAT 12: the kitchen at 23:00, both standing at the fridge; the groceries at the counter
   'M14/home14': { people: { Dana: { at: [-1.75, -1.1], face: 90, pose: 'idle' }, Jake: { at: [-1.15, -1.1], face: 'Dana', pose: 'idle', look: 'Dana' } },
@@ -1374,7 +1381,7 @@ for (const m of world.missions) {
 // the set's person by name (wear, pose, seat, prop); `acts` appends to a shot's act (sets.js: wear, prop, hand, pose;
 // a street cutscene, runner.js streetAct: wear, hold { R, L }; the hero's carry). Worn: wardrobe.js MAKERS (watch,
 // cord-glasses, blanket, sling, hivis); held: wardrobe.js thing (HWSR_THINGS: book, tablet, controller, avocado, ...))
-const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<number, any[]> }> = {
+const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<number, any[]>, lens?: Record<number, any> }> = {
   // (M05: Victor on his back in the bed, his shot shoulder strapped, the blanket over him (hwfix2))
   'M05/victor': { people: { Victor: { wear: ['sling', 'blanket'] } } },
   'M05/victor-1': { people: { Victor: { wear: ['sling', 'blanket'] } } },
@@ -1392,6 +1399,17 @@ const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<numb
   'M13/partners': { people: { 'Det. Doug': { prop: 'phone' } } },
   // (knees: Park's tablet with the bridge clip)
   'M13/knees': { acts: { 0: [{ who: 'Park', hold: { R: 'tablet' } }] } },
+  // (r59, the lead's notes: M10's lot, Mercer waist-up on his lines (the same over-the-shoulder, a longer lens); shot-1's
+  // "What are you looking at?" a low angle on Doug's face, the lens in front of him (he stands 11 m off: over Jake's shoulder
+  // he was lost in the fog))
+  'M10/lot': { lens: { 1: { fov: 20 }, 3: { fov: 20 }, 4: { fov: 20 } } },
+  'M10/shot-1': { lens: { 1: { cam: { rel: 'Det. Doug', fwd: 1.7, right: 0.35, up: -0.75 }, look: { rel: 'Det. Doug', up: -0.05 }, fov: 36, on: 'Det. Doug' } } },
+  // (r59, the climax's hero frame (the owner, 3 Dec: "make the M13 edge/knees climax striking"; the lead's v2 notes): a
+  // low two-shot toward the water, Jake in the left third and Doug in the right third, the open Bay and the dusk behind
+  // them, the dock floodlight (lots-hw.js buildPierEnd flood) and its beam in the haze. The lens found by numbers
+  // (.scratch/lens.mjs over W.hwLensTry: both on the thirds, the lens within 45 degrees of the pier's way out to the water))
+  'M13/edge': { lens: { 0: { cam: { rel: 'player', right: -1.8, fwd: -2.8, up: -0.95 }, look: { rel: 'player', right: 1.35, fwd: 0.6, up: 0 }, fov: 40, dur: 3.6,
+    port: { cam: { rel: 'player', right: -1.4, fwd: -3.2, up: -0.9 }, look: { rel: 'player', right: 1.0, fwd: 0.6, up: 0 }, fov: 58 } } } },
   // (M14 counter: "And avocados. Perfect ones." with one held up)
   'M14/counter': { acts: { 2: [{ who: 'Jake', prop: 'avocado' }], 3: [{ who: 'Jake', prop: null }] } },
   // (N7 zero: sat at the bed's foot, the controller in his hands)
@@ -1403,6 +1421,9 @@ for (const m of world.missions) {
     const fix = S6_CHAR[`${m.id}/${st.id}`]; if (!fix) continue;
     if (fix.people && Array.isArray(st.set?.people)) st.set.people = st.set.people.map((p: any) => (fix.people![p.who] ? { ...p, ...fix.people![p.who] } : p));
     if (fix.acts && Array.isArray(st.shots)) for (const [i, list] of Object.entries(fix.acts)) { const sh = st.shots[+i]; if (sh) sh.act = [...(sh.act || []), ...list]; }
+    // (a shot's lens written out in place of its frame's grammar (cam), or the grammar's frame, fov or people changed; its
+    // lines kept)
+    if (fix.lens && Array.isArray(st.shots)) for (const [i, L] of Object.entries(fix.lens)) { const sh = st.shots[+i]; if (sh) { if (L.cam) delete sh.frame; Object.assign(sh, L); } }
   }
 }
 // (the carry: Victor put at Jake's left, facing as Jake faces, where the set has Jake)
@@ -1759,6 +1780,10 @@ if (!a.includes('--no-title') && ['land', 'port', 'fold'].every((k) => existsSyn
   for (const k of ['land', 'port', 'fold']) { const f = path.join(TITLE, `ph-${k}.webp`); if (existsSync(f)) { const b = readFileSync(f); if (b.length < 420) ph[k] = `data:image/webp;base64,${b.toString('base64')}`; } }
   if (Object.keys(ph).length) world.titleArt.ph = ph;
 }
+
+// (r59, the lead on M11's grab: Kessler's knit cap "a pale translucent shower cap" under the grade's raised key and rim.
+// Every masked body's cap (masked-a/b/...: the robbery crew's) dyed a dark charcoal wool, unless the cast dyes it already)
+for (const c of Object.values<any>(world.cast)) if (/\/masked-/.test(String(c?.glb || '')) && !(c.cloth || []).some((x: any) => /cap/.test(String(x.mat)))) (c.cloth ||= []).push({ mat: '^cap$', color: '#26282C', fabric: 'wool', rough: 0.95 });
 
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
