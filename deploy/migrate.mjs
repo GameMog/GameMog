@@ -3067,6 +3067,17 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C21_FROM, { story: true, bodies: HW_C21_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown C3 (HW_C3_FROM: what 2026-12-03-goonstown-c21 sealed): Act I's final draft and Act II's next
+    // pass. The owner-cast voices (ElevenLabs: Doug, Jake, Dana, Mandi, Lucy, Chief Che, Jay and the women in white; Act I
+    // in whole-scene dialogue with its measured pauses), every voice recorded dry and placed live where it is heard; the
+    // supporting cast's new faces (Dana, Victor, Park, Price, Ruiz, Jensen, Lucy; Che on his own body), Mandi's coat off
+    // her face in every pose; Chief Che at the hearing, Duke unmasked, Jay and his crew (Whiteout, Rocky, Stitch) through
+    // Acts II-III, Mandi's Act III on the dock. LINK ONLY as it was. (Mog City C3 carries the engine's half)
+    id: '2026-12-03-goonstown-c3',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C3_FROM, { story: true, bodies: HW_C3_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3364,6 +3375,9 @@ export const HW_C2_BODIES = ['glb:lucy', 'phone:lucy'];
 // (Goonstown C2.1: from C2's world; Mandi's bodies with the collar folded down)
 export const HW_C21_FROM = 'df31367e7cd0327ecf38279cec057b9215a51daeab8925602fc6c86f3fc8a396';
 export const HW_C21_BODIES = ['glb:mandi', 'phone:mandi'];
+// (Goonstown C3: from C2.1's world; the t2 faces, Jay, the women in white, Mandi's coat-fixed bodies)
+export const HW_C3_FROM = '71721103ddf4e516a1d0ce9bc244e10a3c6d849cfc370b27afc6c03488227058';
+export const HW_C3_BODIES = ['glb:che-t2',  'glb:dana-t2',  'glb:jay',  'glb:jensen-t2',  'glb:lucy-t2',  'glb:mandi-coatfix',  'glb:park-t2',  'glb:price-t2',  'glb:ruiz-t2',  'glb:victor-t2',  'glb:w1-t2',  'glb:w2-t2',  'glb:w3-t2',  'phone:che-t2',  'phone:dana-t2',  'phone:jay',  'phone:jensen-t2',  'phone:lucy-t2',  'phone:mandi-coatfix',  'phone:park-t2',  'phone:price-t2',  'phone:ruiz-t2',  'phone:victor-t2',  'phone:w1-t2',  'phone:w2-t2',  'phone:w3-t2'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
