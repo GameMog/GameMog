@@ -26,6 +26,7 @@ import { polishBody } from './polish.js'; import { importRetry } from '../net.js
 import { createFootLock } from '../footlock.js';
 import { createShoulders } from '../shoulders.js';
 import { createSeatHold } from './seathold.js';
+import { armTo } from '../mission/m3-set.js';
 import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses } from './eyewear.js';
@@ -295,7 +296,7 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -333,6 +334,24 @@ function fidget(mixer, base, rel, seed) {
 // standing, by the clip that has the most of the body: an idle, a talk, a phone held (a walk, a fight, a sit: not)
 const IDLES = /^(idle|idleLook|shift|arms|phone|phoneCall|talk|argue|shrug|suitIdle|thugIdle|drunkIdle|leanBar)$/;
 const SEATED = /^(sit|sitTalk|drive|ride|lie|sleep)/;
+// (C3, the lens rule "the speaker is never covered", by their own arms too: Mandi's talk at the kerb raised both fur
+// sleeves in front of her face for the whole line. In a graded world a talking body's hands stay under its chin: a wrist
+// the talk clip puts over the chest line (its shoulders' height less 12 cm) is reached down to that line, where it was
+// across and ahead, the elbow kept down and out. The talk's other gestures, under the line, are its own)
+const TALKISH = /^(talk|sitTalk|argue|explain|gesture|shrug|insist|plead)/i;
+const _tw = new THREE.Vector3(), _ts = new THREE.Vector3(), _te = new THREE.Vector3(), _tt = new THREE.Vector3();
+function talkLow(f) {
+  if (!globalThis.WAGMI?.cineGrade || !f.bones?.wrist_L || !f.mixer || f.held || f.hold) return;
+  if (!TALKISH.test(topClip(f))) return;
+  const B = f.bones;
+  for (const s of ['L', 'R']) {
+    const w = B['wrist_' + s], u = B['upperarm01_' + s], e = B['lowerarm01_' + s]; if (!w || !u || !e) continue;
+    w.getWorldPosition(_tw); u.getWorldPosition(_ts);
+    const line = _ts.y - 0.12; if (_tw.y <= line) continue;
+    e.getWorldPosition(_te); _te.y -= 0.12;
+    try { armTo(B, s, _tt.set(_tw.x, line, _tw.z), _te, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
+  }
+}
 function topClip(f) {
   let best = null, w = 0;
   for (const a of f.mixer?._actions || []) { if (!a.isRunning()) continue; const k = a.getEffectiveWeight(); if (k > w) { w = k; best = a; } }

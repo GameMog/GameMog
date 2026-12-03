@@ -58,6 +58,9 @@ if (T2) {
   for (const k of ['che', 'w1', 'w2', 'w3']) if (existsSync(path.join(BODIES, `${k}-t2.glb`))) BODY_OF[k] = `${k}-t2`;
   if (existsSync(path.join(BODIES, 'jay.glb'))) BODY_OF.boyd = 'jay';
 }
+// (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
+// her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
+if (BODY_OF.mandi === 'mandi' && existsSync(path.join(BODIES, 'mandi-coatfix.glb'))) BODY_OF.mandi = 'mandi-coatfix';
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
 // patrol car, so the two read apart when both are on screen in Mission 12; the robotaxi is the Waymo, hotel-cars.js)
@@ -517,14 +520,18 @@ const S3_CINEMA: Record<string, any> = {
       { who: 'Rosa', ...SEAT_ROW(-1.8) }, { who: 'Brandt', ...SEAT_ROW(1.0) }, { who: 'Price', ...SEAT_ROW(1.85) },
       { who: S3D, ...SEAT_ROW(4.4), look: 'Price' },
       { who: 'Mercer', at: [5.2, -0.6], face: 'Price', pose: 'idle', look: 'Price' },
+      // (C3: Chief Che in the front row, in uniform, until he takes the lectern (his speech, shots 5-7))
+      { who: 'Chief Che', ...SEAT_ROW(-2.8) },
       { who: 'Officer A', at: [6.5, -1.7], face: 'Price', pose: 'idle' }, { who: 'Officer B', at: [6.9, -0.4], face: 'Price', pose: 'idle' },
       // (hwfix2, the owner's 35.webp: the seated public were the room's instanced busts, faceless dress-form torsos with egg
       // heads ("never show mannequins"): the busts are off (crowd false) and the near rows hold real people, the cast's
       // own extras (their lite bodies), seated facing the dais; the far rows' chairs stand empty)
       ...HEARING_PUBLIC] , crowd: false },
     acts: { 2: [{ who: 'Rosa', ...AT_LECTERN }], 3: [{ who: 'Rosa', ...SEAT_ROW(-1.8) }, { who: 'Brandt', ...AT_LECTERN }], 4: [{ who: 'Brandt', ...SEAT_ROW(1.0) }],
-      5: [{ who: 'Price', ...AT_LECTERN }] },
-    reshoot: [HEARING_WIDE, CHAIR_LENS, LECTERN('Rosa'), LECTERN('Brandt'), CHAIR_LENS, LECTERN('Price'),
+      // (C3: Che's speech came in at shots 5-7 (The Chair's call to him, his three lines): he takes the lectern; the Chair's
+      // call to Price at 8 puts him back in his seat; Price at the lectern from 9)
+      5: [{ who: 'Chief Che', ...AT_LECTERN }], 8: [{ who: 'Chief Che', ...SEAT_ROW(-2.8) }], 9: [{ who: 'Price', ...AT_LECTERN }] },
+    reshoot: [HEARING_WIDE, CHAIR_LENS, LECTERN('Rosa'), LECTERN('Brandt'), CHAIR_LENS, LECTERN('Chief Che'), LECTERN('Chief Che'), LECTERN('Chief Che'), CHAIR_LENS, LECTERN('Price'), LECTERN('Price'),
       // (Price's last line, "...Detective Doug": on Doug seated and Mercer standing behind him, Price's voice over)
       { cam: [2.4, 1.55, -2.6], look: [5.0, 1.3, -0.2], fov: 36, on: S3D, port: { cam: [2.9, 1.5, -2.9], look: [4.8, 1.3, -0.1], fov: 64, open: 1, aim: false } }] },
   // 08: the park scene at the west colonnade, Doug across the rotunda with a supervisor; Park's tea in her left hand, her
@@ -1546,6 +1553,9 @@ if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
 // (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
 // cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
+// (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
+// body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
+if (T2 && BODY_OF.che === 'che-t2' && cast.che) { const C = world.cast[nameOf('che')]; if (C) { C.glb = cast.che; if (phone.che) C.glbPhone = phone.che; delete C.model; } }
 // (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
 // Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
 { const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
