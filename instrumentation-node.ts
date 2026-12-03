@@ -14,3 +14,4 @@ export function bootBackups() {
 }
 
 export { bootKeepAlive } from './lib/keep-alive';
+export { bootStallWatch } from './lib/stall-watch';

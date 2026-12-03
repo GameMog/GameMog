@@ -9,8 +9,9 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { bootTownBuilder, bootBackups, bootKeepAlive } = await import('./instrumentation-node');
+    const { bootTownBuilder, bootBackups, bootKeepAlive, bootStallWatch } = await import('./instrumentation-node');
     bootKeepAlive();
+    bootStallWatch();
     bootTownBuilder();
     bootBackups();
   }
