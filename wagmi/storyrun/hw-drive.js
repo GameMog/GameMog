@@ -471,7 +471,7 @@ export function createHwDrive(R) {
     if (taxi) R.phone?.toast(`${BRAND} · ${dest.name || 'your trip'}`, 3);
     // (Goonstown Phase C, the bible's E6: the sedan's own screen wakes with its words (GOOD MORNING, LUCY): drawn on the
     // dash's screens, and the car's own card on the HUD for a moment as the drive starts)
-    if (d.screen && (hc || ownCar)) { try { if (!hc) { dashScreenOf(car); sedanScreen({ group: car.mesh || car.roadster?.anchor }, d.screen); } if (hc) { if (ownCar || /roadster/.test(String(hc.id || ''))) dashScreenOf({ mesh: hc.group, body: car.body }); sedanScreen(hc, d.screen); } carCard(d.screen); if (d.insert !== false) dashInsert(app, car, 2.6, hc?.group || null); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
+    if (d.screen && (hc || ownCar)) { try { if (!hc) { dashScreenOf(car); sedanScreen({ group: car.mesh || car.roadster?.anchor }, d.screen); } if (hc && (ownCar || /roadster/.test(String(hc.id || '')))) dashScreenOf({ mesh: hc.group, body: car.body }); if (hc) sedanScreen(hc, d.screen); carCard(d.screen); if (d.insert !== false) dashInsert(app, car, 2.6, hc?.group || null); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
     say('start');
     // ---- the talk, as he drives: its lines in turn; a line that announces the arrival ('Arriving at ...', or arrive:
     // true) and the lines after it wait for the last 70 m

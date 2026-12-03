@@ -159,7 +159,7 @@ export async function createVoice(W, out) {
       const ctxd = l.pack && CONTEXTUAL() ? placeOf(l) : null;
       const kind = ctxd ? (ctxd.band || null) : (l.speaker in fxOf ? fxOf[l.speaker] : l.fx);
       // (a story world's line down a phone gets the story's call band; a band takes level with it, given back)
-      const fx = ctxd ? kind : l.pack && kind === 'phone' ? 'call' : kind;
+      const fx = l.pack && kind === 'phone' ? 'call' : kind; // (a context's band is 'tel' or 'laptop', never 'phone')
       // (a line said on mute, a video call's (storyrun/vcall.js): played to nobody, its level kept for the mouth)
       const muted = !!cue?.mute;
       const g = ctx.createGain(); g.gain.value = muted ? 0 : fx === 'call' || fx === 'tel' ? 1.3 : fx === 'laptop' ? 1.15 : 1;
