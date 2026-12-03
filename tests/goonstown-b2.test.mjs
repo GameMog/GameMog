@@ -22,16 +22,15 @@ test('b2: the pile-up: a driver too close to stop is too late, an alert one with
   assert.ok(CHAIN <= 8 && CHAIN_PHONE <= 4);
 });
 
-test('b2: fire and explosions keep the phone caps and never burn the player\'s car', () => {
-  const f = src('wagmi/crash/fire.js');
-  assert.match(f, /flame: phone \? 40 : 120, smoke: phone \? 60 : 90/);
-  assert.match(f, /P_FIRE = 0\.52, P_BOOM = 0\.30/);
+test('c3.1: no fire and no explosion after a crash (the owner): fire.js not installed, the set piece blaze gone', () => {
   const d = src('wagmi/crash/director.js');
-  assert.match(d, /if \(d\.kind === 'car' && struck && Dr\.fire\)/); // (a city car the player struck: d.v; his own car is never d.v)
+  assert.doesNotMatch(d, /createFire|\.ignite\(/);
+  assert.match(d, /Dr\.blaze = \(\) => null;/);
+  assert.match(src('wagmi/storyrun/hyde-jump.js'), /SETPIECE_FIRE = false;/);
 });
 
-test('b2: parts capped (12; 6 on a phone); slow motion over the rain, the trams and the story clock; Jolt at the first drive', () => {
-  assert.match(src('wagmi/crash/parts.js'), /LIVE = 12, LIVE_PHONE = 6/);
+test('b2: parts capped (C3.1: 22; 8 on a phone); slow motion over the rain, the trams and the story clock; Jolt at the first drive', () => {
+  assert.match(src('wagmi/crash/parts.js'), /LIVE = 22, LIVE_PHONE = 8/);
   const d = src('wagmi/crash/director.js');
   assert.match(d, /\[app\.highwayTraffic, app\.weather, app\.transit\]/);
   assert.match(d, /C\.now = \(\) => now0\(\) - lostMs/);

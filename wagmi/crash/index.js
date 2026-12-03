@@ -42,7 +42,7 @@ export function install(W) {
   const physics = api.physics = W.physics = createPhysics({ cm, car });
   const fx = api.fx = createFx(app.scene, (x, z) => cm.getGroundHeight(x, z, 'person'));
   const props = api.props = createProps({ cm, fx, play, car, scene: app.scene, physics });
-  const wrecks = api.wrecks = TS ? createWrecks({ TS, cm, fx, play, props, camera: cam, physics }) : null;
+  const wrecks = api.wrecks = TS ? createWrecks({ TS, cm, fx, play, props, camera: cam, physics, tumbleK: () => (api.director?.inBeat?.() ? 1.7 : 1) }) : null;
 
   /* ---------------------------------------------------------- the feel -- */
   // the camera jolted (a sprung push, a: 0..1, along dx dz) and shaken; time slowed (real seconds)

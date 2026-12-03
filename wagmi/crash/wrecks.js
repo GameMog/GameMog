@@ -57,7 +57,7 @@ function near(px, pz, bx, bz, by, bw, bl, out) {
 // off the road in a Hometown package (world.onRoadway: its lawns and lots, no buildings at the curb to stop it), a
 // wreck's slide and spin are damped this much more (1/s); New York and San Francisco as before
 const LAWN = { v: 2.5, w: 3 };
-export function createWrecks({ TS, cm, fx, play, props, camera, physics: PH = null }) {
+export function createWrecks({ TS, cm, fx, play, props, camera, physics: PH = null, tumbleK = () => 1 }) {
   const lawn = (x, z) => world.id === 'pkg' && !!world.onRoadway && !world.onRoadway(x, z);
   const vehicles = [...(TS.cars || []), ...(TS.buses || [])];
   const live = new Set();
@@ -136,8 +136,11 @@ export function createWrecks({ TS, cm, fx, play, props, camera, physics: PH = nu
     PH.impulse(B, jx * 1000, 0, jz * 1000, px, y + 0.55, pz);
     const yaw = R.yaw, rx = Math.cos(yaw), rz = -Math.sin(yaw), dl = Math.hypot(jx, jz) || 1;
     const lat = (jx * rx + jz * rz) / dl;
-    if (dv > 7 && Math.abs(lat) > 0.35) {
-      const k = Math.min(1, (dv - 7) / 14) * Math.abs(lat), sg = Math.sign(lat);
+    // (C3.1: inside a crash beat (tumbleK > 1) the struck car goes over longer and higher, the owner's Low Sun tumble: a
+    // glancing blow rolls it too, with more spin and more lift)
+    const tk = tumbleK() || 1;
+    if (dv > 7 && Math.abs(lat) > (tk > 1 ? 0.2 : 0.35)) {
+      const k = Math.min(1, (dv - 7) / 14) * Math.min(1, Math.abs(lat) * (tk > 1 ? 1.6 : 1)) * tk, sg = Math.sign(lat);
       PH.vel(B, _lv); PH.angVel(B, _av);
       // (the roll's axis: up crossed with the way it is shoved across; the lift that goes with it)
       const ux = rx * sg, uz = rz * sg, spin = k * (dv > 16 ? 5.5 : 2.6) * (0.8 + Math.random() * 0.4);

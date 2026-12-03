@@ -112,7 +112,7 @@ export function createAction(W, juice, def) {
         if (!h || (h.speed || 0) < 12 || t - lastCrash < 3500 || W.cutscene) return;
         lastCrash = t; juice.alert('Crash', { tone: 'red', secs: 1.0 }); play('crash'); if ((h.speed || 0) < 30) juice.slow(0.45, 0.35);
       });
-      const onWreck = (e) => { juice.alert('Taken out', { sub: e && e.left ? `${e.left} still on you` : 'That was the last of them', tone: 'green', secs: 1.6 }); juice.slow(0.7, 0.28); play('boom'); jolt(0.5); pop(0.2); };
+      const onWreck = (e) => { juice.alert('Taken out', { sub: e && e.left ? `${e.left} still on you` : 'That was the last of them', tone: 'green', secs: 1.6 }); juice.slow(0.7, 0.28); play('hit'); jolt(0.5); pop(0.2); };
       const onRam = () => { play('hit'); jolt(0.35); };
       ch?.on?.('wrecked', onWreck); ch?.on?.('hit', onRam);
       return () => {

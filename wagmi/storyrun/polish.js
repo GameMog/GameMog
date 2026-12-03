@@ -189,7 +189,7 @@ export function polishBody(inner, { msaa = typeof window === 'undefined' || wind
       n = r8 || m.name === 'hairShell' ? r8Card(m, msaa) : isMH(m) ? softCard(m, msaa, false, false, true) : softCard(m, msaa, isHairMat(m) && !!o.geometry.attributes.tangent, !!o.geometry.userData.hairDepth); out.cards++;
     } else if (skin && m.name === 'skin' && !m.normalMap && m.map) {
       n = r8 ? r8Skin(m) : skinOf(m, lines.get(m) || null, !!head, ageOf(inner, m)); out.skin++;
-    } else if (eyes && !r8 && m.name === 'eyes' && m.map && !m.isMeshPhysicalMaterial) {
+    } else if (eyes && !r8 && m.name === 'eyes' && m.map && !m.userData?.polished) { // (C3.1: an eye loaded as physical (KHR_materials_specular: Det. Doug's) is wetted too)
       n = wetEyes(m); out.eyes++;
     } else if (cloth && !r8 && !noDetail() && fabricOf(m) && sizeOf(o.geometry) > 0.06) {
       n = weave(m, o, fabricOf(m)); out.weave = (out.weave || 0) + 1;

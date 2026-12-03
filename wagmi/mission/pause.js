@@ -33,6 +33,11 @@ import { world } from '../world/index.js';
 import { S as Story } from '../story/index.js';
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.has('debug');
+// (C3.1, the owner: Subtitles, Pause > Settings, OFF by default: a line with its own recorded voice shows no words unless
+// they are turned on (mission/ui.js .wg-sub.voiced); kept on this device; ?subs=1 / ?subs=0 for a session)
+export function subsOn() { const m = /[?&]subs=(0|1)\b/.exec(location.search); if (m) return m[1] === '1'; try { return localStorage.getItem('wagmi.subs') === 'on'; } catch { return false; } }
+export function setSubs(on) { try { localStorage.setItem('wagmi.subs', on ? 'on' : 'off'); } catch {} document.body?.classList.toggle('wg-subs', !!on); return !!on; }
+try { document.body?.classList.toggle('wg-subs', subsOn()); } catch {}
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function missions(W = window.WAGMI) {
@@ -202,6 +207,7 @@ const padCol = (s) => (s ? s.split(' ').map((t) => (PAD_IDS.has(t) ? (window.WAG
 const VOLS = [['master', 'Master'], ['music', 'Music'], ['voice', 'Voices']];
 
 export function createPause(ui) {
+  try { document.body.classList.toggle('wg-subs', subsOn()); } catch {}
   const W = window.WAGMI; if (!W || !W.app) return null;
   const app = W.app, cm = app.controllerManager;
   missions(W);
@@ -288,7 +294,7 @@ export function createPause(ui) {
 
   /* ----------------------------------------------------------- the menu -- */
   const ALL = [
-    ['resume', 'Resume'], ['brief', 'Brief'], ['controls', 'Controls'], ['recover', 'Reset car to road'], ['restart', 'Restart checkpoint'], ['select', 'Mission select'], ['sound', 'Sound'], ['graphics', 'Graphics'], ['photo', 'Photo mode'], ['credits', 'Credits'], ['title', 'Return to title'],
+    ['resume', 'Resume'], ['brief', 'Brief'], ['controls', 'Controls'], ['recover', 'Reset car to road'], ['restart', 'Restart checkpoint'], ['select', 'Mission select'], ['sound', 'Sound'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['photo', 'Photo mode'], ['credits', 'Credits'], ['title', 'Return to title'],
   ];
   // (the car's reset only in the car, and only with the driving track's WAGMI.recoverCar: fixed while the menu is up;
   // Graphics only with the city's quality switch)
@@ -357,6 +363,10 @@ export function createPause(ui) {
     } else if (id === 'sound') {
       panel.innerHTML = `<div class="t">Sound</div>${W.audio?.bus ? VOLS.map(([k, label], i) => `<div class="sl${inPanel && i === sub ? ' sel' : ''}" data-v="${k}"><span>${label}</span><div class="bar"><i style="width:${Math.round(vol[k] * 100)}%"></i></div><span class="v">${Math.round(vol[k] * 100)}%</span></div>`).join('')
         : radioRows().length ? '' : '<div class="mu">No sound in this session.</div>'}${radioHTML()}<div class="mu" style="margin-top:12px;font-size:15px">${tapOnly() ? 'Tap a bar to set it' : inPanel ? '<kbd>←</kbd><kbd>→</kbd> change · <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> OK' : '<kbd>Enter</kbd> to change'}</div>`;
+    } else if (id === 'settings') {
+      const on = document.body.classList.contains('wg-subs');
+      panel.innerHTML = `<div class="t">Settings</div><button class="opt${inPanel && sub === 0 ? ' sel' : ''}" data-subs="1">Subtitles<small>${on ? 'On' : 'Off'}</small></button>
+        <div class="mu" style="margin-top:8px;font-size:15px">${on ? 'Every line said is shown in words.' : 'Off: voiced lines are heard, not shown. The objective and the HUD stay.'}</div>`;
     } else if (id === 'select') {
       panel.innerHTML = `<div class="t">Mission select</div>${story().map((m, i) => `<button class="opt${inPanel && i === sub ? ' sel' : ''}${m.passed ? '' : ' lock'}" data-ms="${i}">${esc(Story.t(m.title))}<small>${m.passed ? 'Replay' : 'Not passed yet'}</small></button>`).join('') || '<div class="mu">No missions yet.</div>'}
         <div class="mu" style="margin-top:8px;font-size:15px">A replay starts the mission from the top. Your story stays where it is.</div>`;
@@ -403,7 +413,7 @@ export function createPause(ui) {
     }).join('') + (!rows.length ? '' : `<div class="mu" style="font-size:15px">${R.on ? 'Plays in the car.' : 'Off: nothing plays in the car until you turn it on.'}</div>`);
   }
   function radioAct(i) { const r = radioRows()[i]; if (r === 'score') W.score.setOn(!W.score.on); else if (r === 'radio') W.radio.toggle(); else if (r === 'skip') W.radio.skip(); sub = Math.min(sub, nVol() + radioRows().length - 1); drawPanel(); }
-  const subCount = () => { const id = ITEMS[sel][0]; return id === 'restart' ? checkpoints().list.length : id === 'select' ? story().length : id === 'sound' ? nVol() + radioRows().length : id === 'graphics' ? GFX().length + gfxExtra().length : id === 'title' ? 2 : 0; };
+  const subCount = () => { const id = ITEMS[sel][0]; return id === 'restart' ? checkpoints().list.length : id === 'select' ? story().length : id === 'sound' ? nVol() + radioRows().length : id === 'graphics' ? GFX().length + gfxExtra().length : id === 'title' ? 2 : id === 'settings' ? 1 : 0; };
   // (from inside a cutscene: it is skipped first, as a held Space would, and has let go of the camera before the restart)
   async function leaveScene() {
     if (!W.cutscene || !W.cineSkip?.()) return;
@@ -485,6 +495,7 @@ export function createPause(ui) {
     else if (id === 'graphics') { const o = GFX(); if (sub < o.length) setGfx(o[sub][0]); else gfxDo(gfxExtra()[sub - o.length]); }
     else if (id === 'title') { if (sub === 0) toTitle(); else { inPanel = false; draw(); } }
     else if (id === 'sound' && sub >= nVol()) radioAct(sub - nVol());
+    else if (id === 'settings') { setSubs(!document.body.classList.contains('wg-subs')); drawPanel(); }
   }
 
   /* --------------------------------------------------------- the inputs -- */
@@ -542,6 +553,7 @@ export function createPause(ui) {
     if (t.dataset.reload) return location.reload();
     if (t.dataset.recover) return act('recover');
     if (t.dataset.radio || t.dataset.skip || t.dataset.score) { inPanel = true; const i = radioRows().indexOf(t.dataset.score ? 'score' : t.dataset.radio ? 'radio' : 'skip'); sub = nVol() + i; return radioAct(i); }
+    if (t.dataset.subs) { inPanel = true; sub = 0; setSubs(!document.body.classList.contains('wg-subs')); return drawPanel(); }
     if (t.dataset.yes) return toTitle();
     if (t.dataset.no) { inPanel = false; return draw(); }
     if (t.classList.contains('bar')) { const k = t.parentElement.dataset.v, r = t.getBoundingClientRect(); inPanel = true; sub = VOLS.findIndex(([v]) => v === k); setVol(k, (e.clientX - r.left) / r.width); }

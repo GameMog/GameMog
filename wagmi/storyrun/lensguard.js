@@ -41,6 +41,68 @@ export function headRoom(P, L, heads, near = 0.35) {
   return t;
 }
 
+// (C3.1, the owner's M06-M13 plays: M13 'knees' an empty grey frame, the lens standing in Det. Doug's body; M11 'rain1'
+// the back of a head filling the frame on Jay's line; M13 'door2' Jake's head off the top, the lens too close. Over every
+// street lens as the frame is drawn, after headRoom, for the shown heads (the cast's and the hero's):
+//   - INSIDE a body (within BODY.r across of a head and between its feet and its crown): out of it along the lens's own
+//     line, forward when what it looks at is further than the body, else back;
+//   - a head BLOCKING the frame's middle (in front within BODY.block m, within BODY.axis m of the line of sight, with
+//     something further on to look at): the lens slid sideways (and a little up) until it is clear, its look kept;
+//   - a face TOO CLOSE (its middle nearer than BODY.close m along the line of sight, near the middle of the frame): the
+//     lens backed off to BODY.close, and a crown above the frame's top tilted down into it.
+// bodyRoom(P, L, heads, { fov, aspect }) moves P (and L for the slide) in place; returns what it did ('' for nothing)
+export const BODY = { r: 0.34, block: 1.6, axis: 0.24, close: 0.95, top: 0.86 };
+export function bodyRoom(P, L, heads, { fov = 45 } = {}) {
+  let did = '';
+  let fx = L.x - P.x, fy = L.y - P.y, fz = L.z - P.z; const fl = Math.hypot(fx, fy, fz); if (fl < 1e-6) return did;
+  fx /= fl; fy /= fl; fz /= fl;
+  // inside a body
+  for (const h of heads) {
+    const dxz = Math.hypot(P.x - h[0], P.z - h[2]);
+    if (dxz < BODY.r && P.y < h[1] + 0.22 && P.y > h[1] - 1.65) {
+      const b = (h[0] - P.x) * fx + (h[2] - P.z) * fz, far = fl > dxz + 0.8;
+      const sg = far ? 1 : -1, hl = Math.hypot(fx, fz) || 1, ux = (fx / hl) * sg, uz = (fz / hl) * sg;
+      // (the distance along that way to the capsule's far side)
+      const ax = P.x - h[0], az = P.z - h[2], bb = ax * ux + az * uz, cc = ax * ax + az * az - (BODY.r + 0.12) ** 2, t = -bb + Math.sqrt(Math.max(0, bb * bb - cc));
+      P.x += ux * t; P.z += uz * t; did = far ? 'inside>fwd' : 'inside>back'; void b;
+      break;
+    }
+  }
+  // a head blocking the middle of the frame
+  fx = L.x - P.x; fy = L.y - P.y; fz = L.z - P.z; { const l2 = Math.hypot(fx, fy, fz) || 1; fx /= l2; fy /= l2; fz /= l2; }
+  for (let pass = 0; pass < 2; pass++) {
+    let worst = null, wb = 0;
+    for (const h of heads) {
+      const dx = h[0] - P.x, dy = h[1] - P.y, dz = h[2] - P.z, b = dx * fx + dy * fy + dz * fz;
+      if (b <= 0.15 || b > BODY.block) continue;
+      const ox = dx - fx * b, oy = dy - fy * b, oz = dz - fz * b, off = Math.hypot(ox, oy, oz);
+      // (something further on to look at: a head beyond it near the line, or a look point a body's depth past it)
+      const beyond = heads.some((g) => g !== h && ((g[0] - P.x) * fx + (g[1] - P.y) * fy + (g[2] - P.z) * fz) > b + 0.35) || Math.hypot(L.x - P.x, L.y - P.y, L.z - P.z) > b + 0.6;
+      if (off < BODY.axis && beyond && (!worst || b < wb)) { worst = { h, ox, oz, off }; wb = b; }
+    }
+    if (!worst) break;
+    // (sideways, across the line of sight, away from the head's side of it; a little up)
+    let sx = -fz, sz = fx; const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;
+    const side = (worst.ox * sx + worst.oz * sz) > 0 ? -1 : 1, need = BODY.axis + 0.08 - worst.off * Math.sign((worst.ox * sx + worst.oz * sz) * -side || 1);
+    const m = Math.max(0.12, Math.min(0.6, need)) * (1 + 0.6 * (1 - Math.min(1, wb / BODY.block)));
+    P.x += sx * side * m; P.z += sz * side * m; P.y += 0.06; did += (did ? '+' : '') + 'slide';
+  }
+  // a face too close, or its crown off the top
+  fx = L.x - P.x; fy = L.y - P.y; fz = L.z - P.z; { const l2 = Math.hypot(fx, fy, fz) || 1; fx /= l2; fy /= l2; fz /= l2; }
+  const half = (fov * Math.PI) / 360;
+  for (const h of heads) {
+    const dx = h[0] - P.x, dy = h[1] - P.y, dz = h[2] - P.z, b = dx * fx + dy * fy + dz * fz; if (b <= 0.2) continue;
+    const ox = dx - fx * b, oy = dy - fy * b, oz = dz - fz * b, off = Math.hypot(ox, oy, oz);
+    if (off > b * Math.tan(half) * 0.8) continue; // (well off the middle of the picture)
+    if (b < BODY.close) { const t = BODY.close - b; P.x -= fx * t; P.y -= fy * t; P.z -= fz * t; did += (did ? '+' : '') + 'back'; }
+    // (the crown, 0.13 m over the head's middle: where it is in the picture's height, after any back-off)
+    const bx = h[0] - P.x, by = h[1] + 0.13 - P.y, bz = h[2] - P.z, d = bx * fx + by * fy + bz * fz;
+    if (d > 0.2) { const upY = by - fy * d; const ny = upY / (d * Math.tan(half)); if (ny > BODY.top) { const k = (ny - BODY.top) * d * Math.tan(half); L.y += k * 1.0; did += (did ? '+' : '') + 'tilt'; } }
+    break;
+  }
+  return did;
+}
+
 const CELL = 64, TEST = 0.18, MIN_LENS = 1.4;
 const SWINGS = [22, -22, 45, -45, 70, -70, 100, -100, 140, -140, 180];
 

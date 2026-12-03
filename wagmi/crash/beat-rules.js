@@ -13,14 +13,17 @@ export function isBeat(d, sinceBoost) {
   return d.kind === 'car' || d.kind === 'wall' || d.kind === 'prop';
 }
 // the slow motion for a severity (Low Sun impact(): deeper and held longer the harder; the player's own hit)
+// (C3.1, the owner: EXAGGERATED and PROLONGED, as Low Sun's own feels: deeper and held about half as long again as
+// Low Sun's 1.5-4.5 s, 3.2-6.5 s by severity, inside a run of RUN_CAP s)
+export const RUN_CAP = 10;
 export function slowFor(sev) {
-  const target = sev > 45 ? 0.135 : sev > 26 ? 0.16 : 0.21;
-  const hold = clamp(1.2 + sev * 0.06, 1.5, 4.5);
+  const target = sev > 45 ? 0.1 : sev > 26 ? 0.12 : 0.16;
+  const hold = clamp(2.4 + sev * 0.075, 3.2, 6.5);
   return { target, hold };
 }
 // Low Sun's scaleDt: the rate eases toward the target while held (tau 85 ms), then back up, softly then firmly
 export function stepSlow(S, dt) {
-  if (S.hold > 0 && S.run < 7.5) {
+  if (S.hold > 0 && S.run < RUN_CAP) {
     S.ts += (S.target - S.ts) * (1 - Math.exp(-dt / 0.085));
     S.hold -= dt; S.run += dt;
   } else {

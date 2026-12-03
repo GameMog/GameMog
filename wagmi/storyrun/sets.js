@@ -234,6 +234,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (f.face) {
       const O = typeof P.look === 'string' && P.look !== 'lens' && P.look !== 'prop' ? S.people.get(P.look === 'player' ? heroName : castName(P.look) || P.look) : null;
       f.face.look = P.look === 'lens' ? S.cam : P.look === 'prop' ? (P.prop || null) : O ? () => O.fig.face?.eyes?.(V()) || O.fig.head(V()) : null;
+      // (C3.1, the owner's eye contact: in a set the head comes round too, not only the eyes: a good half of the turn to
+      // whom they talk to (face.tick: the one talking, the one they answer), the phone in their hand, or the lens)
+      f.face.headOn = true; f.face.headShare = 0.6;
     }
   }
   // a clip crossfaded in (fade s), the first one from a random point of its loop (people standing together are not in
@@ -640,6 +643,68 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (obj.parent !== bone) bone.add(obj);
     _hm.decompose(obj.position, obj.quaternion, obj.scale); obj.updateMatrixWorld(true);
   }
+  // (C3.1: a phone wrapped by the hand holding it. The phone's box (0.072 x 0.0085 x 0.152 m, its frame as placed) grown by
+  // a finger's half thickness; each finger (2-5) curled at its three joints (the grip's own shares, wardrobe.js CURL) by
+  // the most of 24 steps up to 1.5 that keeps its joints and the points between them out of that box, and a little more
+  // only where its tip is still off the box's edge; the thumb turned in across until its tip is at the near edge. Tried
+  // on the bones and put back between tries; the result kept with turnOnce (this frame's turn over the clip))
+  const WRAP = { hx: 0.036, hy: 0.00425, hz: 0.076, pad: 0.0075, steps: 24, max: 1.5 };
+  const WCURL = { 2: [1.05, 1.15, 0.7], 3: [1.1, 1.2, 0.75], 4: [1.12, 1.2, 0.75], 5: [1.1, 1.15, 0.7] };
+  const _wm = new THREE.Matrix4(), _wq = new THREE.Quaternion(), _wq2 = new THREE.Quaternion(), _wp = V(), _wl = V();
+  function phoneWrap(B, s, phone, F) {
+    // (the phone's place in the world as holdProp has just set it: its own matrix (it may still be the wrist's child from
+    // the frame before; boneHeld re-seats it after), not its matrixWorld)
+    phone.updateMatrix(); _wm.copy(phone.matrix).invert();
+    const inside = (p) => { _wl.copy(p).applyMatrix4(_wm); return Math.abs(_wl.x) < WRAP.hx + WRAP.pad && Math.abs(_wl.y) < WRAP.hy + WRAP.pad && Math.abs(_wl.z) < WRAP.hz + WRAP.pad; };
+    const ax = V().crossVectors(F.fwd, F.up.clone().negate()).normalize();
+    const turn = (b, a) => { b.parent.getWorldQuaternion(_wq2); _wq.setFromAxisAngle(ax, a); const loc = _wq2.clone().invert().multiply(_wq).multiply(_wq2); b.quaternion.premultiply(loc); };
+    const fr = thisFrame(), out = { fingers: {}, thumb: 0 };
+    for (const f of [2, 3, 4, 5]) {
+      const bs = [1, 2, 3].map((j) => B[`finger${f}-${j}_${s}`]); if (bs.some((b) => !b)) continue;
+      const q0 = bs.map((b) => b.quaternion.clone());
+      // (the tip: past the last joint by the last bone's own length again)
+      const pts = () => { bs[0].updateMatrixWorld(true); const P0 = bs.map((b) => b.getWorldPosition(V())), tip = V().subVectors(P0[2], P0[1]).multiplyScalar(0.85).add(P0[2]); const all = [...P0, tip]; const seg = []; for (let i = 0; i < 3; i++) for (const t of [0.33, 0.66]) seg.push(V().lerpVectors(all[i], all[i + 1], t)); return [...all, ...seg]; };
+      // (the knuckle and the two joints after it, together: the most curled pose (the knuckle first, then the rest) with
+      // every point clear of the phone, from a knuckle bent back (-1) to closed (0.5), the rest from straightened (-0.6)
+      // to closed (1.4). The clip's own relaxed hand already bends the fingers toward the palm, into the phone's slab, so
+      // straightening is part of the search. A coarse grid, worked out every 12th frame per finger and held between)
+      const set = (k1, k2) => { bs.forEach((b, i) => { b.quaternion.copy(q0[i]); }); turn(bs[0], k1); turn(bs[1], k2 * 1.2); turn(bs[2], k2 * 0.8); return !pts().some(inside); };
+      const memo = (phone.userData.wrap ||= {}), mk = memo[f];
+      let k1 = 0, k2 = 0, found = false;
+      if (mk && mk.n-- > 0) { k1 = mk.k1; k2 = mk.k2; found = true; }
+      else {
+        for (let a1 = 0.5; a1 >= -1.0 - 1e-6 && !found; a1 -= 0.1) for (let a2 = 1.4; a2 >= -0.6 - 1e-6; a2 -= 0.1) if (set(a1, a2)) { k1 = a1; k2 = a2; found = true; break; }
+        memo[f] = { k1, k2, n: found ? 12 : 0 };
+      }
+      bs.forEach((b, i) => { b.quaternion.copy(q0[i]); }); bs[0].updateMatrixWorld(true);
+      if (found) { turnOnce(bs[0], _wq.setFromAxisAngle(ax, k1), fr); turnOnce(bs[1], _wq.setFromAxisAngle(ax, k2 * 1.2), fr); turnOnce(bs[2], _wq.setFromAxisAngle(ax, k2 * 0.8), fr); }
+      const best = k2;
+      out.fingers[f] = found ? [+k1.toFixed(2), +best.toFixed(2)] : 'none';
+    }
+    // (the thumb: about the fingers' line, in across the palm, until its tip is at the near edge or the next step would be in)
+    const tb = [1, 2, 3].map((j) => B[`finger1-${j}_${s}`]);
+    if (tb.every(Boolean)) {
+      const q0 = tb.map((b) => b.quaternion.clone()), sg = s === 'R' ? 1 : -1;
+      const tturn = (b, a) => { b.parent.getWorldQuaternion(_wq2); _wq.setFromAxisAngle(F.fwd, a); const loc = _wq2.clone().invert().multiply(_wq).multiply(_wq2); b.quaternion.premultiply(loc); };
+      const tip = () => { tb[0].updateMatrixWorld(true); const a = tb[1].getWorldPosition(V()), b = tb[2].getWorldPosition(V()); return [a, b, V().subVectors(b, a).multiplyScalar(0.9).add(b)]; };
+      let best = 0;
+      // (from turned out (-1.4) to in across (1.2): the pose that keeps it off the phone and brings its tip nearest the
+      // near long edge (the wrist's side), the thumb lying along that edge, not across the glass)
+      const wl = B['wrist_' + s].getWorldPosition(V()).applyMatrix4(_wm), nearX = (Math.sign(wl.x) || -1) * WRAP.hx;
+      let bestD = 1e9; best = 0; let fewest = 1e9, bestK = 0, clear = false;
+      for (let k = 1.2; k >= -1.4 - 1e-6; k -= 0.1) { tb.forEach((b, j) => b.quaternion.copy(q0[j])); tb.forEach((b, j) => tturn(b, sg * k * [0.5, 0.3, 0.2][j])); const T = tip(), n = T.filter(inside).length;
+        if (!n) { _wl.copy(T[2]).applyMatrix4(_wm); const d = Math.hypot(_wl.x - nearX, Math.max(0, Math.abs(_wl.y) - WRAP.hy)); if (d < bestD) { bestD = d; best = k; clear = true; } }
+        else if (!clear && n < fewest) { fewest = n; bestK = k; } }
+      if (!clear) best = bestK;
+      tb.forEach((b, j) => b.quaternion.copy(q0[j])); tb[0].updateMatrixWorld(true);
+      if (best) tb.forEach((b, j) => turnOnce(b, _wq.setFromAxisAngle(F.fwd, sg * best * [0.5, 0.3, 0.2][j]), fr));
+      out.thumb = +best.toFixed(2);
+    }
+    // (for a look at it: what the last wrap did, and whether anything is still in the phone)
+    { let n = 0; for (let f = 1; f <= 5; f++) for (let j = 1; j <= 3; j++) { const b = B[`finger${f}-${j}_${s}`]; if (b && inside(b.getWorldPosition(_wp))) n++; } out.inside = n; }
+    W.phoneWrap = out;
+    return out;
+  }
   // (the prop in the right hand: along the fingers, its face turned up to the eyes)
   function holdProp(P) {
     const B = P.fig.bones, w = B?.wrist_R, f = B?.['finger3-1_R'], hd = B?.head; if (!w || !f || !hd) return;
@@ -667,17 +732,25 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       // face, its long side up; the fingers up its back and a little across toward his other hand, only their tips
       // closed round its far edge, the thumb on its near edge. The phone is put on the hand as the hand is posed each
       // frame (its palm, its fingers' line), so it moves with it and never floats)
+      // (C3.1, the owner's Act I play: "Jake's fingers go THROUGH the phone. They must WRAP it, with the thumb on the edge
+      // and the fingers curled around the back." The hand now runs ACROSS the phone's back, not up it: the palm and the
+      // fingers' first joints flat on its back, the fingers past its far long edge curled round it onto the glass's rim,
+      // the thumb on its near edge. Each finger's curl and the thumb's turn are searched for (phoneWrap): the most that
+      // keeps every joint and the segments between them outside the phone (a finger's thickness off it), the tips
+      // brought to its edge. The FaceTime arm is untouched (phoneOf: the elbow at the ribs, the phone in front))
       const s = 'R', h = P.h || 0, left = V(Math.cos(h), 0, -Math.sin(h)), upW = V(0, 1, 0);
       const eyes = P.fig.face?.eyes ? P.fig.face.eyes(V()) : hd.getWorldPosition(V()).add(V(0, 0.09, 0)).addScaledVector(V(Math.sin(h), 0, Math.cos(h)), 0.08);
       w.getWorldPosition(_a);
-      const toEyes = V().subVectors(eyes, _a).normalize();
+      // (the screen turned toward his eyes but held up, not lying flat on the palm like a tray: its face at most 32 degrees
+      // above level, toward him; he looks down into it)
+      const toEyes = (() => { const d = V().subVectors(eyes, _a); const hz = V(d.x, 0, d.z).normalize(); return hz.addScaledVector(upW, Math.min(0.62, Math.max(0.25, d.y / (Math.hypot(d.x, d.z) || 1)))).normalize(); })();
       // (the long side: up, tipped back to his eyes)
       const long = V().copy(upW).addScaledVector(toEyes, -upW.dot(toEyes)).normalize();
-      const fw = V().copy(long).multiplyScalar(0.9).addScaledVector(left, 0.38); fw.addScaledVector(toEyes, -fw.dot(toEyes)).normalize();
+      // (the fingers across its back toward his other hand, a little down: as a hand holds a phone up to a face)
+      const fw = V().copy(left).multiplyScalar(0.95).addScaledVector(long, -0.25); fw.addScaledVector(toEyes, -fw.dot(toEyes)).normalize();
       try { orientHand(B, s, fw, toEyes.clone().negate(), 1); } catch {}
-      grip(B, s, 0.1, { thumb: 1.8, index: 0.6 });
-      // (the fingers together along its back, not spread: the clip's relaxed hand fans them 20-30 degrees apart, which
-      // with the phone behind them read as a wave. Each finger's root turned in toward the middle finger's line)
+      // (the clip's fingers flat first: the wrap is searched from open)
+      grip(B, s, 0, { thumb: 0, index: 0 });
       { const F0 = handFrame(B, s); if (F0) { const fr = thisFrame(), pn = F0.up;
         for (const f of [2, 4, 5]) { const b1 = B[`finger${f}-1_${s}`], b2 = B[`finger${f}-2_${s}`]; if (!b1 || !b2) continue;
           b1.getWorldPosition(_a); b2.getWorldPosition(_b); const d = V().subVectors(_b, _a); d.addScaledVector(pn, -d.dot(pn)).normalize();
@@ -685,13 +758,23 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
           const sg = Math.sign(V().crossVectors(d, m).dot(pn)) || 1;
           turnOnce(b1, new THREE.Quaternion().setFromAxisAngle(pn, sg * ang * (f === 2 ? 0.75 : 0.6)), fr); } } }
       const F = handFrame(B, s); if (!F) return;
-      const scrN = F.up.clone().negate(), z = V().copy(long); z.addScaledVector(scrN, -z.dot(scrN)).normalize(); const x = V().crossVectors(scrN, z).normalize();
+      // (the phone's frame: its screen (+y) to his eyes off the palm, its length (+z) up, +x across)
+      // (the call screen's top is the phone's -z (wardrobe.js callScreen): -z up, so the caller's circle reads the right way up)
+      const scrN = F.up.clone().negate(), z = V().copy(long).negate(); z.addScaledVector(scrN, -z.dot(scrN)).normalize(); const x = V().crossVectors(scrN, z).normalize();
       P.prop.matrix.makeBasis(x, scrN, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix);
-      // (its back on the palm's skin (the palm 1.4 cm under the bones' line, the phone 8.5 mm thick), its middle a little up
-      // the fingers and toward the thumb, so its top stands over the fingertips)
-      P.prop.position.copy(F.at).addScaledVector(scrN, 0.019).addScaledVector(z, 0.03).addScaledVector(x, 0.02);
-      // (on the hand's bone: the body is still moved after this in the frame (cast.js: the feet planted, the shoulders),
-      // and a phone left in the room's space stood 3 cm off the hand it was put in. A child of the wrist, it goes with it)
+      // (its back on the palm's skin (1.4 cm under the bones' line) and the fingers' pads; across, its near edge at the
+      // palm's middle and its far edge just short of the fingers' middle joints, so they close round it; along, its middle
+      // a little above the hand)
+      const ax = F.fwd.clone().addScaledVector(scrN, -F.fwd.dot(scrN)); const acr = Math.sign(ax.dot(x)) || 1;
+      // (the far edge two thirds of the way down the middle finger's first bone, so its middle joint is past it and can
+      // close round it: the knuckle's place across, plus that bone's own length (the clip's bend does not change it))
+      const k3 = B[`finger3-1_${s}`], m3 = B[`finger3-2_${s}`]; let cx = 0.032; const W2 = 0.036;
+      if (k3 && m3) { k3.getWorldPosition(_a); m3.getWorldPosition(_b); const L1 = _a.distanceTo(_b), kx = V().subVectors(_a, F.at).dot(x) * acr; cx = Math.max(0.01, kx + L1 * 0.42 - W2); }
+      // (and its near edge just past the thumb's middle joint, so the thumb lies along that edge on the glass's rim and the
+      // ball of the thumb stays under the phone's back, not through it)
+      const t2 = B[`finger1-2_${s}`]; if (t2) { t2.getWorldPosition(_a); const tx = V().subVectors(_a, F.at).dot(x) * acr; cx = Math.max(cx, tx + W2 + 0.004); }
+      P.prop.position.copy(F.at).addScaledVector(scrN, 0.02 + 0.00425 + 0.0015).addScaledVector(x, acr * (cx + 0.008)).addScaledVector(z, -0.012);
+      try { phoneWrap(B, s, P.prop, F); } catch (e) { console.warn('[sets] phone wrap', e); }
       boneHeld(P.prop, w);
       return;
     }
@@ -892,7 +975,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // (a body back where it was before a set took it)
   function giveBack(fig) {
     const m = fig && moved.get(fig); if (!m) return;
-    fig.post = null; fig.hold = false; if (fig.face) fig.face.look = null;
+    fig.post = null; fig.hold = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; }
     m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {}
     moved.delete(fig);
   }
@@ -1123,7 +1206,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
-      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) fig.face.look = null; m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
+      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();
       // (the set's own geometry, materials and drawn textures let go; the library's scans and the shared city layers

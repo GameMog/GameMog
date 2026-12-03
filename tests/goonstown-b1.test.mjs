@@ -23,15 +23,15 @@ test('b1: the beat comes only with the boost AND a major impact (the owner\'s ru
   assert.equal(isBeat({ kind: 'prop', solid: true, speed: 40 }, 0), true);
 });
 
-test('b1: the slow motion ramps in, holds and comes back to full speed (Low Sun scaleDt, 7.5 s cap)', () => {
-  const s = slowFor(30); assert.ok(s.target >= 0.13 && s.target <= 0.24 && s.hold >= 1.5 && s.hold <= 4.5);
+test('b1: the slow motion ramps in, holds and comes back to full speed (Low Sun scaleDt; C3.1 longer: 3.2-6.5 s, 10 s cap)', () => {
+  const s = slowFor(30); assert.ok(s.target >= 0.1 && s.target <= 0.16 && s.hold >= 3.2 && s.hold <= 6.5);
   const S = { ts: 1, hold: s.hold, target: s.target, run: 0 };
   for (let i = 0; i < 30; i++) stepSlow(S, 1 / 60);
   assert.ok(S.ts < 0.3);
   for (let i = 0; i < 600; i++) stepSlow(S, 1 / 60);
   assert.equal(S.ts, 1);
-  const L = { ts: 1, hold: 99, target: 0.2, run: 0 }; for (let i = 0; i < 60 * 9; i++) stepSlow(L, 1 / 60);
-  assert.ok(L.ts > 0.9, 'never held past 7.5 s');
+  const L = { ts: 1, hold: 99, target: 0.2, run: 0 }; for (let i = 0; i < 60 * 12; i++) stepSlow(L, 1 / 60);
+  assert.ok(L.ts > 0.9, 'never held past 10 s');
   assert.deepEqual(shotsFor('car', -1, null).slice(0, 1), ['low34']);
   assert.notEqual(shotsFor('car', -1, 'low34')[0], 'low34');
 });

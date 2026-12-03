@@ -390,7 +390,7 @@ export const GAZE = { yaw: 1.15, pitch: 0.32, weight: 0.88, neck: 0.45, ease: 3.
 // (gazeStep's test) is left alone)
 export const NECK = { yaw: 0.9, spine: 0.5, spineMax: 0.4 };
 const _nv = [0, 1, 2].map(() => new THREE.Vector3()), _nq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
-function neckLimit(f) {
+export function neckLimit(f) {
   const B = f.bones, hb = B?.head, ch = B?.spine05 || B?.spine04 || B?.spine03; if (!hb || !ch || f._nOff) return;
   const h = f.heading ?? f.root.rotation.y, fx = Math.sin(h), fz = Math.cos(h);
   f.root.updateMatrixWorld(true);
@@ -418,7 +418,7 @@ export function gazeAim(hp, P, h) {
   const pitch = Math.max(-GAZE.pitch, Math.min(GAZE.pitch, Math.atan2(dy, Math.hypot(dx, dz) || 1e-6)));
   return [yaw, pitch];
 }
-function gazeStep(f, dt) {
+export function gazeStep(f, dt) {
   const want = f.gaze && !f.noGaze && f.root.visible && globalThis.window?.WAGMI?.cutscene ? GAZE.weight : 0;
   f._gw = (f._gw || 0) + (want - (f._gw || 0)) * Math.min(1, dt * GAZE.ease);
   if (f._gw < 0.01 || !f.gaze) return;

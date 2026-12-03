@@ -57,6 +57,11 @@ if (T2) {
   for (const [k, v] of Object.entries(BODY_OF)) if (existsSync(path.join(BODIES, `${v}-t2.glb`))) BODY_OF[k] = `${v}-t2`;
   for (const k of ['che', 'w1', 'w2', 'w3']) if (existsSync(path.join(BODIES, `${k}-t2.glb`))) BODY_OF[k] = `${k}-t2`;
   if (existsSync(path.join(BODIES, 'jay.glb'))) BODY_OF.boyd = 'jay';
+  // (C3.1, the owner's Act I notes: Dana's tee joined at the shoulder seams (dana-t2b: the forge tee's four panels welded,
+  // its weights shared, its texture refilled) and Victor's neck as one skin (victor-t2b: the skin's second primitive
+  // merged in). The other t2 bodies' neck patch is fixed in the engine (face.js: every primitive on the skin's material
+  // shaded alike). HotelWeek/cast/t2/build/t2b)
+  for (const k of ['dana', 'victor']) if (BODY_OF[k] === `${k}-t2` && existsSync(path.join(BODIES, `${k}-t2b.glb`))) BODY_OF[k] = `${k}-t2b`;
 }
 // (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
 // her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
@@ -104,7 +109,9 @@ const DOUG_Q3 = a.includes('--q3-doug') ? path.join(BODIES, '..', 'metahuman', '
 // (s2 round 2: the same body with the waistcoat flap under the button taken out, the trousers' front there laid back and
 // cleaned of its baked shadow (the "crotch blob"), the jacket's normal maps without their wrinkle bands and its cloth
 // wool, not rubber: cast/standard/tools/dougfix.mjs -> out/doug-s2q2*.glb. --s2q1-doug: round 1's)
-const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' };
+// (C3.1, the owner: "Doug needs to get to Jake's level": doug-c31, the s2q2 pack with its eyes, lashes, teeth and mouth
+// shapes brought to Jake's q3 recipe (HotelWeek/cast/standard/tools/dougc31.mjs); --s2q2-doug for the pack before it)
+const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' };
 const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // (s2 round 1: Price on the standard human too, as the story has him: "navy suit, no tie, the tan of a man who sails on
 // weekdays" (his sheet's accent had made a red striped tie, his skin light and cool). Re-forged from his standard sheet
@@ -252,7 +259,9 @@ for (const [id, f] of Object.entries(phone)) { const c = world.cast[nameOf(id)];
 if (!a.includes('--no-hangs')) { const hf = path.join(path.dirname(new URL(import.meta.url).pathname), 'hw-hangs.json');
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
-    if (f && H[f] && typeof H[f] === 'object') c.hang = H[f]; } }
+    // (C3.1: a t2/t2b/t3 face on the same body keeps that body's own fitted hang: dana-t2b is dana's clothes and arms)
+    const hk = f && (H[f] ? f : H[f.replace(/-t[23]b?$/, '')] ? f.replace(/-t[23]b?$/, '') : null);
+    if (hk && typeof H[hk] === 'object') c.hang = H[hk]; } }
 // (a ride's talk by the speaker's name, as the gate gives a cutscene's lines: toRunnerPack leaves a robotaxi's and a police
 // ride's talk on cast ids, so the Waymo's lines were captioned DRIFTLINE, its old id)
 { const ids = new Set(pack.cast.map((c: any) => c.id));

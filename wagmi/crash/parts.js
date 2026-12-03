@@ -9,7 +9,7 @@
 //   const D = createParts(W, api, { phone }); D.shed(v | null, x, z, sev, dir); D.update(dt); D.stats()
 import * as THREE from 'three/webgpu';
 
-export const LIVE = 12, LIVE_PHONE = 6;
+export const LIVE = 22, LIVE_PHONE = 8; // (C3.1: the owner's Low Sun crash, more flying parts)
 const G = 9.8;
 export function createParts(W, api, { phone = false } = {}) {
   const app = W.app, scene = app.scene, cm = app.controllerManager, fx = api.fx;
@@ -40,12 +40,12 @@ export function createParts(W, api, { phone = false } = {}) {
   }
   // a crash's pieces: how many by how hard, thrown along the blow (dir: the striking car's way, unit) and up
   D.burst = (v, x, z, sev, dir = [0, 1]) => {
-    const n = Math.min(cap, Math.round(Math.max(1, (sev - 14) / 7) * (phone ? 0.6 : 1)));
+    const n = Math.min(cap, Math.round(Math.max(2, (sev - 10) / 4.5) * (phone ? 0.6 : 1)));
     const col = paintOf(v), y = ground(x, z) + 0.6, order = ['bumper', 'mirror', 'bonnet', 'wheel', 'door', 'bumper', 'mirror', 'wheel'];
     for (let i = 0; i < n; i++) {
       const k = order[i % order.length], sp = 4 + sev * 0.25 * (0.5 + Math.random()), a = (Math.random() - 0.5) * 1.6;
       const dx = dir[0] * Math.cos(a) - dir[1] * Math.sin(a), dz = dir[0] * Math.sin(a) + dir[1] * Math.cos(a);
-      spawn(k, x + (Math.random() - 0.5), y + Math.random() * 0.4, z + (Math.random() - 0.5), dx * sp, 2.5 + Math.random() * (3 + sev * 0.08), dz * sp, col);
+      spawn(k, x + (Math.random() - 0.5), y + Math.random() * 0.4, z + (Math.random() - 0.5), dx * sp, 3.5 + Math.random() * (4 + sev * 0.12), dz * sp, col);
     }
   };
   D.update = (dt) => {

@@ -10,7 +10,7 @@
 // shadow pass), faded by the city's own night (cityUniforms.uInteriorGlow, as the traffic's headlamps) and by the brake.
 // A phone gets the pools and the glow, not the beams.
 import * as THREE from 'three/webgpu';
-import { uniform, uv, float, vec3, smoothstep, pow, abs, mix, max, fract, positionLocal, materialEmissive } from 'three/tsl';
+import { uniform, uv, float, vec3, smoothstep, pow, abs, mix, max, fract, positionLocal, materialEmissive, diffuseColor, normalView, positionViewDirection, dot, reflectView } from 'three/tsl';
 
 const HEROES = ['blackout', 'jensen-wedge'];
 export function installHeroLight(W) {
@@ -69,6 +69,29 @@ export function installHeroLight(W) {
       m.emissiveNode = materialEmissive.mul(float(0.35).add(rib.mul(0.75))); m.needsUpdate = true;
     });
   }
+  // (C3.1, the owner's Act I play again: the patrol car still black from the chase at night, only its bar read. The body
+  // of whatever car he drives at night is lifted from the lens's side: a key that follows the camera (its paint's own
+  // colour, strongest where the panel faces the lens: the white roof and doors read white, the black stays black), and a
+  // reflection of the lit street on the paint (a cool sheen toward the glancing edges, brighter where the panel looks up
+  // at the sky-glow). Night only (U.lift 0 by day); emissive, unlit and lamp materials, glass and the transparent are
+  // left as they are. One shader change per material when the car is first worn at night, never at a hit)
+  const L = { lift: uniform(0), sheen: uniform(0) };
+  const lifted = new WeakSet();
+  function liftPaint(root) {
+    root?.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material || [])) {
+        if (!m || lifted.has(m) || m.isMeshBasicMaterial || m.isMeshBasicNodeMaterial || m.transparent || m.transmission > 0) continue;
+        if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.05) continue;
+        if (/glass|window|lamp|light|beacon|screen/i.test(m.name || '')) continue;
+        lifted.add(m);
+        const nv = max(float(0), dot(normalView, positionViewDirection)), fr = pow(float(1).sub(nv), 3.0);
+        const key = diffuseColor.rgb.mul(float(0.3).add(nv.mul(0.7))).mul(L.lift);
+        const sky = smoothstep(-0.2, 0.7, reflectView.y), env = vec3(0.55, 0.62, 0.78).mul(fr.mul(0.6).add(sky.mul(0.25))).mul(L.sheen);
+        m.emissiveNode = (m.emissiveNode || materialEmissive).add(key).add(env); m.needsUpdate = true;
+      }
+    });
+  }
   const worn = () => { const id = String(car.roadster?.__worn?.id || ''); return id.includes('@') ? id.split('@').pop() : null; };
   function fit(id) {
     const B = car.body || { hx: 0.9, z0: -2.2, z1: 2.2, top: 1.2 }, hx = B.hx || 0.9;
@@ -87,13 +110,15 @@ export function installHeroLight(W) {
       car.chaseDistance = d1; car.chaseHeight = h1; lensWas = { d, h, d1, h1 };
     }
   }
-  let bars = [];
+  let bars = [], liftedRoot = null;
+  const body0 = () => car.chassisPivot || car.mesh;
   const beaconsOf = (root) => { const out = []; root?.traverse((o) => { if (o.isMesh && /beacon_(red|blue)/i.test(o.name + ' ' + (o.material?.name || ''))) out.push(o); }); return out; };
   // (the chase lens's rim key at night: how strong, 0..1, for crash/director.js's key light (not on a phone))
-  const H = { parts, U, phone, every, chaseKey: () => (every && !phone && G.visible ? U.night.value : 0), stats: () => ({ worn: worn(), on: U.on.value, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
+  const H = { parts, U, L, phone, every, chaseKey: () => (every && !phone && G.visible ? U.night.value : 0), stats: () => ({ worn: worn(), on: U.on.value, lift: +L.lift.value.toFixed(3), bars: bars.length, night: +U.night.value.toFixed(2), lens: lensWas, beams: parts.beams.length }) };
   H.update = () => {
     const id = cm.activeMode === 'car' ? (worn() || (every ? 'car' : null)) : null, hero = !!id && (every || heroes.has(id)) && car.mesh?.visible !== false;
     if (id !== wornWas) bars = beaconsOf(car.chassisPivot || car.mesh);
+    if (hero && U.night.value > 0.05 && liftedRoot !== id + '|' + body0()?.uuid + '|' + (body0()?.children.length || 0)) { liftedRoot = id + '|' + body0()?.uuid + '|' + (body0()?.children.length || 0); try { liftPaint(body0()); } catch (e) { console.warn('[hero light] lift', e); } }
     if (id !== wornWas) { wornWas = id; if (hero) fit(id); setLens(id); if (id === 'blackout') try { ribTails(car.chassisPivot || car.mesh); } catch (e) { console.warn('[hero light] tails', e); } for (const [h] of parts.halos) h.visible = id !== 'blackout'; }
     const body = car.chassisPivot || car.mesh, base = car.mesh;
     if (hero && body && parent !== body) { body.add(G); parent = body; }
@@ -109,6 +134,9 @@ export function installHeroLight(W) {
     const k = cm.keys || {}; U.brake.value += ((k.backward || car.hb ? 1 : 0) - U.brake.value) * 0.25;
     // (the beacon bar: a steady low glow at night while its siren is off (a strobing siren keeps its own); its spill)
     let lit = 0; for (const b of bars) { if (!b.visible) continue; lit++; const m = b.material; if (!car.siren && m) { const want = hero ? 0.55 * U.night.value : 0; if (m.emissiveIntensity < want || m.__c21) { m.emissiveIntensity = want; m.__c21 = want > 0; } } }
+    // (the lift: a police car's livery (it has a bar) half as much again: its white panels are the ones that went black)
+    const off = /[?&]herolift=0\b/.test(location.search);
+    L.lift.value = hero && !off ? U.night.value * (bars.length ? 0.2 : 0.1) : 0; L.sheen.value = hero && !off ? U.night.value * (bars.length ? 0.22 : 0.15) : 0;
     U2.bar.value = hero && lit ? 1 : 0; for (const [q] of spills) q.visible = hero && lit > 0 && !car.siren;
     // (the road cards at the road: the car's body rides on its springs, the ground does not)
     if (hero && base) ground.position.y = (car.groundY ?? base.position.y) - base.position.y;

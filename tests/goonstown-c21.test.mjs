@@ -24,10 +24,10 @@ test('a fourth number flexes the elbow forward: the hand ahead of the shoulder, 
   const down = new THREE.Vector3(0, -1, 0), za = down.clone().applyQuaternion(ua(a).multiply(fa(a))).z, zb = down.clone().applyQuaternion(ua(b).multiply(fa(b))).z;
   assert.ok(zb - za > Math.sin((10 * Math.PI) / 180), `forearm forward by ~14 deg (${za.toFixed(3)} -> ${zb.toFixed(3)})`);
 });
-test('the world gives it to Lucy and Det. Doug only', () => {
+test('C3.1 (the owner: Jake\'s stiff arms): every body\'s idle and walk have an elbow flex; Lucy\'s and Det. Doug\'s own kept', () => {
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/storyrun/hw-hangs.json'), 'utf8'));
-  const flexed = Object.entries(h).filter(([k, v]) => k !== '_' && Object.values(v).some((x) => Array.isArray(x) && x[3])).map(([k]) => k).sort();
-  assert.deepEqual(flexed, ['doug', 'lucy']);
+  for (const [k, v] of Object.entries(h)) if (k !== '_') for (const c of ['idle', 'walk']) if (Array.isArray(v[c])) assert.ok(v[c][3] > 0, `${k} ${c}`);
+  assert.equal(h.lucy.idle[3], 14); assert.equal(h.doug.idle[3], 8);
 });
 test('C2.1 class fixes are wired: robotaxi no boost, seated hold, frontal face key, night car light', () => {
   const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');

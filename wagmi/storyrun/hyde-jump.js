@@ -8,8 +8,7 @@
 //     Over the crest at 10 m/s or more (a nudge to 16) the car leaves the road (controllers.js c.air): the arc is set to
 //     clear the cable car's roof, the crash director's slow motion and a side dolly up at the car with the cable car under
 //     it (director.js Dr.cue), the bell, Mandi's two rounds into the Goon car's front tyre in the air.
-//   - THE GOON CAR comes over behind them, its tyre gone: it lands nose-first, cartwheels and burns (fire.js, a forced
-//     blaze and its explosion), parts fly (parts.js), the city's traffic piles up on it (pileup.js); Boyd's car ploughs
+//   - THE GOON CAR comes over behind them, its tyre gone: it lands nose-first, cartwheels (C3.1: no fire, no explosion), parts fly (parts.js), the city's traffic piles up on it (pileup.js); Boyd's car ploughs
 //     into the wreck. A crane shot over it (Dr.cue). Nobody is shown hurt: cars, not people.
 //   - Events for the story (W.storyEvents): 'crest' (the BOOST call, ~100 m short of it), 'jump' (airborne), 'landed', 'wreck' (the Goon car down), 'gate' (the gate
 //     shut behind the van). A ride's talk line or a side step can wait on one (hw-drive.js `after`, runner.js `on`).
@@ -28,8 +27,8 @@ export const SETPIECES = {
 };
 // the jump's numbers: the speed it nudges up to, the roof it must clear (the cable car's 3.4 m and a margin), the lift
 // allowed, the slow motion
-// (the Goon car's fire and explosion: off until the frame drops under it are understood (C2 open item))
-export const SETPIECE_FIRE = /[?&]hydefire\b/.test(globalThis.location?.search || '');
+// (C3.1, the owner: the Goon car's fire and explosion are deleted, not merely off)
+export const SETPIECE_FIRE = false;
 export const JUMP = { min: 10, nudge: 16, clear: 4.7, vyMin: 7, vyMax: 13, slow: 0.16, hold: 3.4, approach: 190, width: 10 };
 /** the lift that clears a roof `clear` m up at `d` m on, at v m/s (the time there t = d / v: vy t - g t^2 / 2 = clear) */
 export function jumpVy(v, d, clear = JUMP.clear) { const t = d / Math.max(8, v); return clamp((clear + 4.9 * t * t) / t, JUMP.vyMin, JUMP.vyMax); }
@@ -262,9 +261,9 @@ export function createHydeJump(R, { kind = 'hyde-jump', car, chase: chaseOf, gun
     try { ch?.wreck?.(P.i); } catch {}
     try { W.crash?.bank?.beat?.(46, [x, 0.7, z], { roll: true }); } catch {}
     try { D?.parts?.burst(null, x, z, 52, [F.x, F.z]); } catch {}
-    // (no fire on it yet: with the Goon car's fire in view the GPU dropped every frame (WebGPU 'output-msaa' validation
-    // errors, the picture frozen for the slow motion; a C2 open item); it smokes as a wreck does, the parts fly, Boyd ploughs in)
-    if (SETPIECE_FIRE) { try { D?.blaze?.(P, 60, true); } catch {} }
+    // (C3.1, the owner: no fire and no explosion after a crash, ever: the blaze is gone; it smokes as a wreck does, the
+    // parts fly (more of them, twice), Boyd ploughs in)
+    try { setTimeout(() => { try { D?.parts?.burst(null, P.x, P.z, 44, [-F.z, F.x]); } catch {} }, 420); } catch {}
     try { D?.pileup?.start(x, z); } catch {}
     try { W.crash?.fx?.spark?.(x, 0.5, z, -F.x, -F.z, phone ? 20 : 60, 12); W.crash?.fx?.bits?.(x, 0.9, z, F.x * 6, F.z * 6, phone ? 12 : 36, 'glass'); } catch {}
     try { W.crash?.jolt?.(0.7, F.x, F.z); } catch {}

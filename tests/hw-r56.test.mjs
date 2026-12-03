@@ -42,6 +42,6 @@ test('the M01 plants and Rosa: the watch worn from M01, a wordless second on the
   assert.match(w, /J\.wearing = \['watch'\]/);
   assert.match(w, /cam: \[-0\.36, 1\.02, 0\.62\], look: \[-0\.8, 0\.84, 0\.1\]/);
   const H = JSON.parse(src('tools/storyrun/hw-hangs.json'));
-  assert.deepEqual(H.rosa.idle, [6, 2, 25]);
+  assert.deepEqual(H.rosa.idle.slice(0, 3), [6, 2, 25]); // (C3.1: an elbow flex after it)
   assert.match(src('wagmi/storyrun/cast.js'), /f\.alwaysWear = c\.wearing\.filter/);
 });

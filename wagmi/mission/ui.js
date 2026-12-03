@@ -184,6 +184,9 @@ body.wg-story .wg-help { top: 20px; }
 .wg-obj { font-size: 26px; }
 .wg-sub b { font-weight: 700; letter-spacing: .5px; margin-right: 8px; }
 .wg-obj.hide, .wg-sub.hide { opacity: 0; }
+/* (C3.1, the owner: subtitles OFF by default in conversations: a line with its own recorded voice is heard, not read.
+   Pause > Settings > Subtitles turns them on (body.wg-subs, saved on the device). A line with no recording still shows) */
+body:not(.wg-subs) #wg .wg-sub.voiced { visibility: hidden !important; }
 /* (a cutscene's line on a plate of its own, so it reads over anything the shot puts behind it: a white certificate, the
    lit screen, a lamp; the glass theme has its own) */
 html:not(.ui-glass) body.wg-cine #wg .wg-sub { display: table; margin: 0 auto; padding: 6px 16px 8px; border-radius: 8px; background: rgba(8,10,14,0.78); font-size: clamp(24px, 1.75vw, 30px); }
@@ -876,6 +879,8 @@ export function createUI() {
     sub(speaker, text, color = '#FFFFFF', radio = false) {
       // (the line's recorded voice, if it has one: wagmi/radio/voices.js plays it once per showing)
       window.WAGMI?.voice?.sub?.(speaker, text);
+      // (C3.1: is it a recorded line? Then its words are only shown with Subtitles on: subsOn(), Pause > Settings)
+      try { subEl.classList.toggle('voiced', !!(text && window.WAGMI?.voice?.has?.(speaker, text))); } catch {}
       clearTimeout(chunkT); chunkT = 0;
       if (!text) { subOn = false; subEl.classList.add('hide'); delete subEl.dataset.full; if (objHtml) objEl.classList.remove('hide'); return; }
       // (the label the speaker's name as the story has it; the id kept on the line for whoever asks who speaks: face.js

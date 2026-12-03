@@ -41,11 +41,11 @@ import { lineUp } from './talkfirst.js';
 import { ownsSub, lineBusy, PASS_HOLD } from './subs.js';
 import { createGuide, propOf, reword, PROP_RIDES } from './guide.js';
 import { createAction, clearLens, lensOnPerson, readable, speakerLens, bodyOn, FAR, SWUNG } from './action.js';
-import { gazeAim } from './cast.js';
+import { gazeAim, gazeStep, neckLimit } from './cast.js';
 import { armTo } from '../mission/m3-set.js';
 import { world as cityWorld } from '../world/index.js';
 import { createReach, reachReason } from './reach.js';
-import { createLensGuard, headRoom } from './lensguard.js'; import { landmarkSight } from './landmark-sight.js';
+import { createLensGuard, headRoom, bodyRoom } from './lensguard.js'; import { landmarkSight } from './landmark-sight.js';
 import { closeLock } from './headlock.js';
 import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-plan.js';
 import { gaitPace } from '../retarget.js';
@@ -1443,9 +1443,16 @@ export function createRunner(ctx) {
       sc.onBeforeRender = function (r, s2, cam, rt) {
         if (prev) prev.call(this, r, s2, cam, rt);
         if (cam !== cam0 || performance.now() - lensT > 250 || !gather()) return;
-        cam.getWorldDirection(_fw); _lk.copy(cam.position).add(_fw);
-        if (headRoom(cam.position, _lk, heads, cam.near) > 0) cam.updateMatrixWorld(true);
+        cam.getWorldDirection(_fw); _lk.copy(cam.position).addScaledVector(_fw, lookD());
+        // (C3.1: out of a body, round a head in the way, back from a face too close, the crown in: lensguard.js bodyRoom;
+        // only in a cutscene's street shot (not the chase or the player's own camera))
+        let moved = false;
+        if (W.cutscene && !W.crash?.director?.shot) { const was = cam.position.clone(), L0 = _lk.clone(); const did = bodyRoom(cam.position, _lk, heads, { fov: cam.fov }); if (did) { moved = true; cam.lookAt(_lk); W.lensBody = { did, at: performance.now(), moved: +was.distanceTo(cam.position).toFixed(2), tilt: +(_lk.y - L0.y).toFixed(2) }; (W.lensBodyLog ||= []).push({ did, t: Math.round(performance.now()) }); if (W.lensBodyLog.length > 60) W.lensBodyLog.shift(); } }
+        if (headRoom(cam.position, _lk, heads, cam.near) > 0) moved = true;
+        if (moved) cam.updateMatrixWorld(true);
       };
+      // (how far ahead the lens looks: to the nearest head near its line, else 4 m)
+      const lookD = () => { const P = cam0.position; let best = 4; for (const h of heads) { const dx = h[0] - P.x, dy = h[1] - P.y, dz = h[2] - P.z, b = dx * _fw.x + dy * _fw.y + dz * _fw.z; if (b > 0.3 && b < best + 6) { const off = Math.hypot(dx - _fw.x * b, dy - _fw.y * b, dz - _fw.z * b); if (off < 0.5) best = Math.max(best, b); } } return best; };
     } }
   // the cars a shot's lens must not be inside or look through: his own (unless he is out of it and it is put away), and
   // the story's parked ones, each a box in its own frame (shotcam.js carSight)
@@ -1621,14 +1628,15 @@ export function createRunner(ctx) {
   let heroHugOn = null;
   function heroHug(hug, after = 0) {
     const Q = W.dan; if (!Q) return;
-    if (!hug) { heroHugOn = null; if (Q.post === heroPost) Q.post = null; return; }
+    if (!hug) { heroHugOn = null; if (Q.post === heroPost && !heroGazeOn) Q.post = null; return; }
     const at = now() + after * 1000, prev = heroHugOn, t0 = {};
     for (const side of ['L', 'R']) { const who = typeof hug === 'string' ? hug : hug[side]; const was = prev && (typeof prev.hug === 'string' ? prev.hug : prev.hug?.[side]); t0[side] = was && was === who ? prev.t0[side] : at; }
     heroHugOn = { hug, t0, at };
     Q.post = heroPost;
   }
   const heroFig = { get bones() { return W.dan?.bones; }, root: P };
-  function heroPost() {
+  function heroPost(d) {
+    if (heroLook.gaze && W.cutscene && P.mesh) { try { gazeStep(heroLook, typeof d === 'number' && d > 0 ? Math.min(0.05, d) : 1 / 60); neckLimit(heroLook); } catch (e) { heroLook.gaze = null; console.warn('[storyrun] hero gaze', e); } }
     const h = heroHugOn; if (!h || !W.cutscene) return;
     // (until its own moment, the hug before it is kept: a hand that was round her stays round her)
     if (now() < h.at && h.prev) { hugArms(heroFig, h.prev.hug, h.prev.t0); return; }
@@ -1712,7 +1720,23 @@ export function createRunner(ctx) {
     for (const name of cast.live || []) {
       const fig = cast.get(name); if (!fig) continue;
       fig.gaze = !s || setRun?.active ? null : () => { const who = aim(name); if (!who || who === name) return null; const p = headOf(isHero(who) ? 'player' : who); return p ? { x: p[0], y: p[1], z: p[2] } : null; };
+      // (C3.1, the owner's eye contact: the eyes on the same person the head turns to, not the nearest face)
+      if (fig.face) fig.face.look = fig.gaze ? (() => { const g = fig.gaze(); return g ? new THREE.Vector3(g.x, g.y, g.z) : null; }) : null;
     }
+    // (C3.1: and the hero too, who was left to his clip: his head and eyes to whoever talks to him, else to whom he talks
+    // (the shot's other person, else the nearest of the cast in the shot within 6 m), as cast.js gazeStep turns theirs)
+    const near = () => { const me = headOf('player'); if (!me) return null; let best = null, bd = 6; for (const n of cast.live || []) { const p = headOf(n); if (!p) continue; const d = Math.hypot(p[0] - me[0], p[2] - me[2]); if (d < bd && d > 0.3) { bd = d; best = n; } } return best; };
+    const heroAim = () => { const t = talking?.(); if (t && !isHero(t)) return t; if (onN && !isHero(onN)) return onN; if (atN && !isHero(atN)) return atN; return near(); };
+    heroGaze(!s || setRun?.active || inCar() ? null : () => { const who = heroAim(); const p = who ? headOf(who) : null; return p ? { x: p[0], y: p[1], z: p[2] } : null; });
+  }
+  // (C3.1: the hero's look in a street cutscene: a proxy of his body for cast.js gazeStep, run after his pose each frame)
+  const heroLook = { get bones() { return W.dan?.bones; }, get root() { return P.mesh; }, gaze: null };
+  let heroGazeOn = false;
+  function heroGaze(fn) {
+    heroLook.gaze = fn; const Q = W.dan; if (!Q) return;
+    if (Q.face) Q.face.look = fn ? (() => { const g = fn(); return g ? new THREE.Vector3(g.x, g.y, g.z) : null; }) : null;
+    if (fn && !heroGazeOn) { heroGazeOn = true; if (!Q.post) Q.post = heroPost; }
+    if (!fn && heroGazeOn) { heroGazeOn = false; if (Q.post === heroPost && !heroHugOn) Q.post = null; }
   }
   // the cut to whoever says a line (shotList): null when the shot's own lens at p looking at l shows their face
   // (action.js readable), they are a voice on the air, have no body here or stand FAR m and more from the shot's

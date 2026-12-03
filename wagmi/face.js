@@ -66,6 +66,8 @@ export const chatter = (t) => Math.max(0, Math.sin(t * 25.1) * 0.5 + 0.5) * (0.3
 export const subLine = () => { const s = typeof document !== 'undefined' && document.querySelector('#wg .wg-sub'); if (!s || s.classList.contains('hide')) return null; const b = s.querySelector('b'), label = b ? b.textContent.trim() : '', who = s.dataset.who ?? label; return { who, text: s.textContent.trim().slice(label.length).trim(), how: s.dataset.how || null }; };
 // (a line said under strain: the brows up and drawn in for it, and they ease back after; a baked face also drops its
 // resting smile for it (face-baked.js TENSE))
+// (C3.1: who spoke before the one speaking now, lower case: the one they answer, face.tick)
+const LAST = { now: '', who: '' };
 export const TENSE = { urgent: 0.95, scared: 1, shout: 0.8, angry: 0.55, hushed: 0.6 };
 
 /* ------------------------------------------------------------ landmarks -- */
@@ -337,7 +339,18 @@ function morphMeshes(inner, opt) {
   const body = [];
   if (skin) inner.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.position === skin.geometry.attributes.position) body.push(o); });
   const fm = faceMorphs(body, opt), morphed = [];
-  if (skin && skin.geometry.attributes.mouthShade) skin.material = shadeMouth(skin.material);
+  // (C3.1, Victor's pale neck patch: a forged body's skin is two primitives on one material (the neck under the ears and
+  // the nape in the second); only the first was given the shaded copy, so the second kept a material lit otherwise and
+  // read as two pale shapes under the ears. Every primitive on the skin's material takes the same one, a mouthShade of 1
+  // given to any that has none)
+  if (skin && skin.geometry.attributes.mouthShade) {
+    const was = skin.material, now = shadeMouth(was);
+    const all = []; inner.traverse((o) => { if (o.isMesh && o.material === was) all.push(o); });
+    for (const o of all) {
+      const g = o.geometry; if (!g.attributes.mouthShade) g.setAttribute('mouthShade', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      o.material = now;
+    }
+  }
   for (const m of body) {
     const list = (m.geometry.morphAttributes.position || []).map((a, i) => a.name || (i ? String(i) : 'jaw'));
     if (list.length) {
@@ -357,7 +370,7 @@ function shadeMouth(m) {
   // (a node material keeps its own kind and nodes, so its light comes with it: a forged body's finished skin,
   // storyrun/polish.js)
   const nm = m.isNodeMaterial ? new m.constructor() : m.isMeshPhysicalMaterial ? new THREE.MeshPhysicalNodeMaterial() : new THREE.MeshStandardNodeMaterial();
-  for (const k of ['name', 'color', 'map', 'normalMap', 'normalMapType', 'normalScale', 'roughness', 'roughnessMap', 'metalness', 'metalnessMap', 'emissive', 'emissiveMap', 'emissiveIntensity', 'bumpMap', 'bumpScale', 'aoMap', 'aoMapIntensity', 'alphaMap', 'alphaTest', 'transparent', 'opacity', 'side', 'envMapIntensity', 'vertexColors', 'flatShading', 'depthWrite', 'depthTest', 'sheen', 'sheenColor', 'sheenRoughness', 'clearcoat', 'clearcoatRoughness', 'specularIntensity', 'specularColor', 'ior',
+  for (const k of ['name', 'color', 'map', 'normalMap', 'normalMapType', 'normalScale', 'roughness', 'roughnessMap', 'metalness', 'metalnessMap', 'emissive', 'emissiveMap', 'emissiveIntensity', 'bumpMap', 'bumpScale', 'specularIntensity', 'specularColor', 'specularIntensityMap', 'specularColorMap', 'sheen', 'sheenColor', 'sheenRoughness', 'ior', 'clearcoat', 'clearcoatRoughness', 'envMapIntensity', 'side', 'aoMap', 'aoMapIntensity', 'alphaMap', 'alphaTest', 'transparent', 'opacity', 'side', 'envMapIntensity', 'vertexColors', 'flatShading', 'depthWrite', 'depthTest', 'sheen', 'sheenColor', 'sheenRoughness', 'clearcoat', 'clearcoatRoughness', 'specularIntensity', 'specularColor', 'ior',
     ...(m.isNodeMaterial ? ['normalNode', 'roughnessNode', 'metalnessNode', 'emissiveNode', 'opacityNode', 'maskNode', 'maskShadowNode', 'aoNode', 'alphaToCoverage'] : [])])
     if (m[k] !== undefined && k in nm) nm[k] = m[k];
   // (over the skin's own colour node when it has one: a forged body's graded skin, storyrun/polish.js)
@@ -542,7 +555,8 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
     // they talk to), alt (where they glance: Jane's laptop), head (turn the head too; the face's own setting else) }
     live(dt, o = {}) {
       if (!ok) return; if (!o.auto) L.manual = performance.now();
-      L.t += dt; const t = L.t, turns = o.head ?? head;
+      // (C3.1: face.headOn / face.headShare, a scene's own: a set turns its people's heads to whom they talk to as well)
+      L.t += dt; const t = L.t, turns = o.head ?? face.headOn ?? head, share = face.headShare || 0.35, reach = share > 0.35 ? 1.0 : 0.7;
       // the mouth: their voice when one of their lines is playing; with no voice to follow (none recorded, or no sound)
       // syllables while their line is up; else shut
       // (face.speaker: whose lines move it; a story world renames a stand-in's face to its own cast name, storyrun/cast.js)
@@ -566,7 +580,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       if (turns) {
         // (the head takes a part of the turn, slowly; it nods a little with the words and sways while they listen)
         const k1 = 1 - Math.exp(-dt / 0.35);
-        L.hy += (clamp(gy, -0.7, 0.7) * 0.35 - L.hy) * k1; L.hp += (clamp(gp, -0.5, 0.45) * 0.3 - L.hp) * k1;
+        L.hy += (clamp(gy, -reach, reach) * share - L.hy) * k1; L.hp += (clamp(gp, -0.5, 0.45) * Math.min(0.5, share * 0.85) - L.hp) * k1;
         turnHead(L.hy + 0.018 * Math.sin(t * 0.55), L.hp - 0.05 * L.slow + 0.012 * Math.sin(t * 0.8 + 1), 0.015 * Math.sin(t * 0.43 + 2));
       } else { L.hy = 0; L.hp = 0; }
       // (the eyes the rest, fast: a saccade is over in a few tens of ms; on their own, without the head, no further than
@@ -601,6 +615,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       if (face.hold || performance.now() - L.manual < 150 || W.paused) return;
       if (!face.shown()) { if (L.jaw) face.jaw(0); return; }
       const sub = subLine(), mine = !!sub && sub.who.toLowerCase() === String(face.speaker).toLowerCase();
+      if (sub && sub.who && sub.who.toLowerCase() !== LAST.now) { LAST.who = LAST.now; LAST.now = sub.who.toLowerCase(); }
       let look = pointOf(face.look);
       if (!look) {
         const me = face.eyes(V()), fwd = V(0, 0, 1).transformDirection(headM());
@@ -611,8 +626,10 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
           // (S1: the partner beside them counts, not only one in front: sat side by side on a bench, their eyes go to
           // each other, never to the lens; behind them, nobody)
           if (dist < 0.2 || dv.normalize().dot(fwd) < -0.1) continue;
-          // (whoever is talking first: a metre's grace)
-          const score = dist - (sub && sub.who.toLowerCase() === String(f.speaker).toLowerCase() ? 1 : 0);
+          // (whoever is talking first: C3.1, the owner's eye contact, three metres' grace, so a listener's eyes go to the one
+          // talking and not the nearer face; and the one talking looks at whom they answer, the last one who spoke)
+          const fw = String(f.speaker).toLowerCase();
+          const score = dist - (sub && sub.who.toLowerCase() === fw ? 3 : mine && LAST.who === fw ? 3 : 0);
           if (score < bd) { bd = score; best = p; }
         }
         look = best;

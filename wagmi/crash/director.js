@@ -13,10 +13,11 @@ import { createBank } from './bank.js';
 import { installCoupes } from './coupe-traffic.js';
 import { installHeroLight } from './herolight.js';
 import { CREDITS } from '../credits.js';
-import { createFire } from './fire.js';
 import { createPileup } from './pileup.js';
 import { createParts } from './parts.js';
 
+// (?herolift=0: C3's night key and no paint lift, for a before still)
+const NOLIFT = /[?&]herolift=0\b/.test(globalThis.location?.search || '');
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 import { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor } from './beat-rules.js';
@@ -56,43 +57,11 @@ export function installDirector(W, api) {
   bank.load();
   try { Dr.coupes = installCoupes(W, api, bank); } catch (e) { console.warn('[crash] coupes', e); }
   try { Dr.hero = installHeroLight(W); } catch (e) { console.warn('[crash] hero light', e); }
-  // (B2: fire and explosions, on the struck car of a beat)
-  try { Dr.fire = createFire(W, api, bank, { phone }); } catch (e) { console.warn('[crash] fire', e); }
+  // (C3.1, the owner: NO explosions and NO fire after a crash, anywhere: fire.js is no longer installed (no ignite, no
+  // boom, no flash); the sparks, the glass and the flying parts stay)
+  Dr.fire = null;
   try { Dr.pileup = createPileup(W, api, { phone }); } catch (e) { console.warn('[crash] pileup', e); }
   try { Dr.parts = createParts(W, api, { phone }); } catch (e) { console.warn('[crash] parts', e); }
-  // (an explosion inside a beat holds the slow motion on and cuts to it, wide: the wreck, the fireball and the street)
-  // (the explosion's flash: a burst of light over the street (a light made now, at nothing, so no shader is built at
-  // the blast; not on a phone), and a brief warm flash over the frame for every tier)
-  const boomLight = phone ? null : new THREE.PointLight(0xffc27a, 0, 70, 1.4);
-  if (boomLight) { boomLight.name = 'crash-boom-light'; app.scene.add(boomLight); }
-  const flashEl = document.createElement('div'); flashEl.id = 'wg-boomflash';
-  flashEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:29;background:radial-gradient(circle at 50% 45%, rgba(255,236,190,.85), rgba(255,140,40,.35) 45%, rgba(0,0,0,0) 80%);opacity:0;mix-blend-mode:screen';
-  document.body.appendChild(flashEl);
-  let flashT = -1;
-  const flashFrame = (dt) => {
-    if (flashT < 0) return; flashT += dt;
-    const k = flashT < 0.06 ? flashT / 0.06 : Math.exp(-(flashT - 0.06) * 3.2);
-    flashEl.style.opacity = String(Math.max(0, k * 0.45));
-    if (boomLight) boomLight.intensity = 600 * k;
-    if (k < 0.01 && flashT > 0.2) { flashT = -1; flashEl.style.opacity = '0'; if (boomLight) boomLight.intensity = 0; }
-  };
-  Dr.flashFrame = flashFrame;
-  if (Dr.fire) {
-    Dr.fire.onFlash = (x, y, z) => { flashT = 0; if (boomLight) boomLight.position.set(x, y + 4, z); };
-    Dr.fire.onParts = (v, x, z) => { const a = Math.random() * Math.PI * 2; Dr.parts?.burst(v || null, x, z, 46, [Math.cos(a), Math.sin(a)]); };
-  }
-  if (Dr.fire) Dr.fire.onBoom = (x, y, z) => {
-    if (quiet() || !(S.hold > 0 || Dr.shot)) return;
-    S.hold = Math.max(S.hold, 1.8); S.target = Math.min(S.target, 0.2);
-    // (the frame of the blast: its site the middle, the way from the car to it forward; the lens looks up into it)
-    const B = frameOf({ x, z, kind: 'car' }), dx = x - car.position.x, dz = z - car.position.z, dl = Math.hypot(dx, dz) || 1;
-    Object.assign(B, { C: { x, z }, M: { x, z }, F: { x: dx / dl, z: dz / dl }, R: { x: dz / dl, z: -dx / dl }, lookAt: [x, 2.6, z] });
-    // (C2: the blast's own ground (a hill's: his car's was metres off), and the shot held on the blast, not on him)
-    B.gy = ground(x, z); B.fixed = true;
-    const low = place('boomlow', B), high = place('crane', { ...B, lookAt: [x, 1.2, z] }) || place('wide', { ...B, hi: 12, lookAt: [x, 1.2, z] });
-    const sh = low || high;
-    if (sh) { sh.len = Math.max(sh.len, 2.0); Dr.queue = low && high ? [() => ({ ...high, len: 1.8 })] : []; cutTo(sh); Dr.last?.shots.push(sh.name + '(boom)'); S.hold = Math.max(S.hold, 3.0); }
-  };
 
   /* ------------------------------------------------------------- the bars -- */
   const css = document.createElement('style');
@@ -150,6 +119,10 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     // the crane: up and away over the wreck as it settles
     // (B2: the explosion from the street: low and close, the fireball towering over the lens)
     boomlow: { len: 2.2, fov: 58, pose(B, u, o) { const d = 9 * B.k - u * 0.6; o.pos.set(B.M.x - B.F.x * d + B.R.x * B.side * 2.5 * B.k, B.gy + 0.55, B.M.z - B.F.z * d + B.R.z * B.side * 2.5 * B.k); } },
+    // (C3.1, the owner's Low Sun crash: two more lenses. The smash: right at the blow, long lens, a beat of a second;
+    // the top: straight down over the car as it goes over, turning with it)
+    impact: { len: 0.75, fov: 26, pose(B, u, o) { const d = 4.2 * B.k; o.pos.set(B.I.x + B.R.x * B.side * d - B.F.x * 1.2 + B.F.x * u * 0.5, B.gy + 0.95, B.I.z + B.R.z * B.side * d - B.F.z * 1.2 + B.F.z * u * 0.5); } },
+    top: { len: 1.8, fov: 46, pose(B, u, o) { const a = B.a0 + u * 0.6 * B.side, r = 2.5 * B.k; o.pos.set(B.C.x + Math.sin(a) * r, B.gy + 11 * B.k + u * 1.5, B.C.z + Math.cos(a) * r); } },
     crane: { len: 2.0, fov: 44, pose(B, u, o) { const h = 4.5 + u * 4.5, k = B.k * (B.lookAt ? 1.6 : 1); o.pos.set(B.M.x - B.F.x * 7 * k + B.R.x * B.side * 3 * k, B.gy + h, B.M.z - B.F.z * 7 * k + B.R.z * B.side * 3 * k); } },
   };
   // a shot placed: the first side and size that keeps the whole shot clear (its start, middle and end), else null
@@ -232,29 +205,44 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     // (the chase view has run behind the cut all along: back to it in one cut)
     Dr.log.push({ t: +realT.toFixed(2), cut: 'chase' });
   }
+  // (C3.1: how many cuts a beat may make, and the pieces it throws: more of everything, a phone a little less)
+  const CUTS = phone ? 4 : 6;
   function beat(d, sev) {
     Dr.beats++;
     const sl = slowFor(sev);
     S.target = Math.min(S.target < 1 && S.hold > 0 ? S.target : 1, sl.target); S.hold = Math.max(S.hold, sl.hold);
-    api.hitStop?.(0.05, 0.05);
+    api.hitStop?.(0.08, 0.04);
     const pos = [Number.isFinite(d.x) ? d.x : car.position.x, 0.7, Number.isFinite(d.z) ? d.z : car.position.z];
-    bank.beat(sev, pos, { roll: sev > 24 && d.kind === 'car' && Math.abs(d.front ?? 0) < 0.5 });
-    // (the struck car may burn, and some fires end in an explosion: Low Sun's odds; never the player's own car)
-    const struck = d.v || (d.other === 'parked' && d.key && Number.isFinite(d.key.x) ? d.key : null);
-    if (d.kind === 'car' && struck && Dr.fire) try { Dr.fire.ignite(struck, sev); } catch (e) { console.warn('[crash] fire', e); }
-    // (the pieces it sheds: a bumper, the bonnet, a door, a mirror, a wheel, by how hard: parts.js)
-    try { Dr.parts?.burst(d.v || null, pos[0], pos[2], sev, [Math.sin(car.heading), Math.cos(car.heading)]); } catch (e) { console.warn('[crash] parts', e); }
+    bank.beat(sev, pos, { roll: sev > 20 && d.kind === 'car' });
+    const fw = [Math.sin(car.heading), Math.cos(car.heading)];
+    // (the pieces it sheds: a bumper, the bonnet, a door, a mirror, a wheel, by how hard: parts.js. C3.1: a second wave
+    // as the struck car goes over, and a third off his own car, the way the blow came back)
+    try { Dr.parts?.burst(d.v || null, pos[0], pos[2], sev * 1.25, fw); } catch (e) { console.warn('[crash] parts', e); }
+    Dr.later = [{ at: 0.35, f: () => Dr.parts?.burst(d.v || null, pos[0], pos[2], sev, [-fw[1], fw[0]]) }, { at: 0.7, f: () => Dr.parts?.burst(null, car.position.x, car.position.z, sev * 0.7, [-fw[0], -fw[1]]) }];
     // (the traffic coming up on it: the pile-up, pileup.js)
     try { Dr.pileup?.start(pos[0], pos[2]); } catch (e) { console.warn('[crash] pileup', e); }
-    // (more of what flies: glass, plastic and sparks by the boost's weight)
-    if (fx && !phone) { fx.bits(pos[0], 0.9, pos[2], Math.sin(car.heading) * car.speed * 0.5, Math.cos(car.heading) * car.speed * 0.5, Math.round(clamp(sev * 0.9, 14, 40)), 'glass'); fx.spark(pos[0], 0.6, pos[2], -Math.cos(car.heading), Math.sin(car.heading), Math.round(clamp(sev * 1.6, 20, 64)), 8 + sev * 0.2); }
+    // (more of what flies: glass, plastic and sparks by the boost's weight. C3.1: twice the glass, a shower of the struck
+    // car's windows high up, and the sparks off both cars)
+    if (fx) {
+      const g = phone ? 0.4 : 1, vx = fw[0] * car.speed * 0.5, vz = fw[1] * car.speed * 0.5;
+      fx.bits(pos[0], 0.9, pos[2], vx, vz, Math.round(clamp(sev * 1.8, 30, 90) * g), 'glass');
+      fx.bits(pos[0], 1.5, pos[2], vx * 0.4, vz * 0.4, Math.round(clamp(sev * 1.0, 20, 50) * g), 'glass');
+      fx.bits(pos[0], 0.7, pos[2], vx * 0.7, vz * 0.7, Math.round(clamp(sev * 0.6, 12, 36) * g), 'plastic');
+      fx.spark(pos[0], 0.6, pos[2], -fw[1], fw[0], Math.round(clamp(sev * 2.2, 30, 96) * g), 8 + sev * 0.25);
+      fx.spark(pos[0], 0.5, pos[2], fw[1], -fw[0], Math.round(clamp(sev * 1.2, 16, 60) * g), 6 + sev * 0.2);
+    }
     const B = frameOf(d), list = shotsFor(d.kind, d.front ?? 0, Dr.lastFirst);
-    const first = list.map((n) => place(n, B)).find(Boolean) || place('wide', { ...B, hi: 15 });
+    // (C3.1: the smash first, right at the blow, then the shot for the kind of hit, then the rest in a varied order, the
+    // top-down while it goes over among them: CUTS in all, as far as the hold lasts)
+    const head = list.slice(0, 2), tail = list.slice(2).sort(() => Math.random() - 0.5);
+    const order = ['impact', ...head, 'top', ...tail];
+    let first = null;
+    for (const n of order) { first = place(n, B); if (first) break; }
+    if (!first) first = place('wide', { ...B, hi: 15 });
     Dr.last = { kind: d.kind, speed: +d.speed.toFixed(1), sev: +sev.toFixed(1), at: [Math.round(pos[0]), Math.round(pos[2])], shots: [], target: S.target, hold: +S.hold.toFixed(2) };
     if (!first) { Dr.log.push({ t: +realT.toFixed(2), cut: 'none (no clear shot)' }); return; }
-    Dr.lastFirst = first.name;
-    // (a big one gets a second shot: another angle, placed now from the same frame)
-    Dr.queue = sev >= 24 ? list.filter((n) => n !== first.name).map((n) => () => place(n, frameOf(d))) : [];
+    if (first.name !== 'impact') Dr.lastFirst = first.name; else Dr.lastFirst = head[0];
+    Dr.queue = order.filter((n) => n !== first.name).slice(0, CUTS - 1).map((n) => () => place(n, frameOf(d)));
     try { tameLights(pos[0], pos[2]); } catch (e) { console.warn('[crash] lights', e); }
     cutTo(first); Dr.last.shots.push(first.name);
   }
@@ -285,8 +273,10 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     Dr.last = { kind: 'cue', name: o.name || 'cue', shots: [first.name], target: S.target, hold: +S.hold.toFixed(2) };
     return first.name;
   };
-  // (and a set piece's own blaze: fire on a chase car of its own (struck: a { x, z } or a car), an explosion if boom)
-  Dr.blaze = (struck, sev = 40, boom = false) => { try { return Dr.fire?.ignite?.(struck, sev, Math.random, { force: true, boom: !!boom }); } catch (e) { console.warn('[crash] blaze', e); return null; } };
+  // (C3.1: a set piece's blaze is gone with the fire: no fire, no explosion, anywhere)
+  Dr.blaze = () => null;
+  // (a probe's beat: a boost hit ahead of the car, as the hit event gives one (the test page and hw probes only))
+  Dr.test = (o = {}) => { const h = car.heading, d = { kind: 'car', speed: 40, x: car.position.x + Math.sin(h) * 2.6, z: car.position.z + Math.cos(h) * 2.6, front: -1, ...o }; beat(d, d.speed * 1.3); return Dr.last; };
   api.on('hit', (d) => {
     if (quiet() || !(d.speed > 0)) return;
     const beatHit = isBeat(d, sinceBoost());
@@ -337,11 +327,12 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     const sh = Dr.shot, B = sh.B; sh.dt = dt;
     // (the clock's real seconds: the shots keep their own pace while the world crawls)
     // (the low front and the orbit keep with the car as it is thrown, eased: the side dolly and the wide hold the street)
-    if (!B.fixed && /^(low34|orbit|wheel|pursuit)$/.test(sh.name)) { const k = 1 - Math.exp(-dt * 3); B.C = { x: lerp(B.C.x, car.position.x, k), z: lerp(B.C.z, car.position.z, k) }; }
+    if (!B.fixed && /^(low34|orbit|wheel|pursuit|top)$/.test(sh.name)) { const k = 1 - Math.exp(-dt * 3); B.C = { x: lerp(B.C.x, car.position.x, k), z: lerp(B.C.z, car.position.z, k) }; }
     SHOTS[sh.name].pose(B, sh.t, V);
     const C = car.position;
     if (B.track && Number.isFinite(B.track.x)) { V.look.set(B.track.x, (Number.isFinite(B.track.y) ? B.track.y : B.gy) + 0.8, B.track.z); }
     else if (B.lookAt) V.look.set(B.lookAt[0], B.gy + B.lookAt[1], B.lookAt[2]);
+    else if (sh.name === 'impact') V.look.set(B.I.x, B.gy + 0.7, B.I.z); // (C3.1: the smash looks at the blow itself)
     else V.look.set(lerp(C.x, B.M.x, 0.35), car.air ? C.y + 0.6 : B.gy + 0.75, lerp(C.z, B.M.z, 0.35)); // (C2: a car in the air looked at where it flies)
     V.lookS.lerp(V.look, 1 - Math.exp(-sh.dt * 7));
     if (V.shake > 0.002) { const a = V.shake * V.shake * 0.12, t = realT * 61; V.pos.x += Math.sin(t * 1.3) * a; V.pos.y += Math.sin(t * 1.9 + 1) * a; }
@@ -370,8 +361,10 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     if (!ran && Dr.shot) hook();
     if (!Dr.shot && key && key.intensity > 0.01 && !(Dr.hero?.chaseKey?.() > 0)) keyAt(1);
     // (C2.1: at night, in the chase, a rim key from behind the lens on his car (Dr.hero.chaseKey: every car in Goonstown))
-    if (!Dr.shot && key) { const ck = Dr.hero?.chaseKey?.() || 0; if (ck > 0 || key.intensity > 0.01) { const C = car.position, P = cam.position; key.intensity += (9 * ck - key.intensity) * 0.2; key.position.set(lerp(C.x, P.x, 0.55), Math.max(C.y, P.y) + 1.6, lerp(C.z, P.z, 0.55)); } }
-    try { Dr.flashFrame?.(dt); } catch {}
+    // (C3.1: stronger and from nearer the lens, a little to its side, so the near flank of the car (the patrol car's white
+    // doors) catches it as well as the roof)
+    if (!Dr.shot && key) { const ck = Dr.hero?.chaseKey?.() || 0; if (ck > 0 || key.intensity > 0.01) { const C = car.position, P = cam.position, sx = Math.cos(car.heading) * 1.4, sz = -Math.sin(car.heading) * 1.4; if (NOLIFT) { key.intensity += (9 * ck - key.intensity) * 0.2; key.position.set(lerp(C.x, P.x, 0.55), Math.max(C.y, P.y) + 1.6, lerp(C.z, P.z, 0.55)); } else { key.intensity += (18 * ck - key.intensity) * 0.2; key.position.set(lerp(C.x, P.x, 0.7) + sx, Math.max(C.y, P.y) + 1.1, lerp(C.z, P.z, 0.7) + sz); } } }
+    if (Dr.later && Dr.later.length) { Dr.laterT = (Dr.laterT || 0) + dt * S.ts; for (let i = Dr.later.length - 1; i >= 0; i--) if (Dr.laterT >= Dr.later[i].at) { try { Dr.later[i].f(); } catch (e) { console.warn('[crash] later', e); } Dr.later.splice(i, 1); } if (!Dr.later.length) Dr.laterT = 0; }
     ran = false;
     const sh = Dr.shot;
     if (sh) {
@@ -387,11 +380,10 @@ body.wg-crashcam > :not(#canvas-container):not(#wg):not(#wg-crashbars):not(scrip
     try { Dr.hero?.update(dt); } catch (e) { console.warn('[crash] hero light', e); Dr.hero = null; }
     try { Dr.parts?.update(dt * S.ts); } catch (e) { console.warn('[crash] parts', e); Dr.parts = null; }
     try { Dr.pileup?.update(dt * S.ts); } catch (e) { console.warn('[crash] pileup', e); Dr.pileup = null; }
-    try { Dr.fire?.update(dt * S.ts, dt); } catch (e) { console.warn('[crash] fire', e); Dr.fire = null; }
     try { Dr.coupes?.update(dt); } catch (e) { console.warn('[crash] coupes', e); Dr.coupes = null; }
   }
   requestAnimationFrame(tick);
-  Dr.stats = () => ({ beats: Dr.beats, cuts: Dr.cuts, ts: +S.ts.toFixed(3), hold: +S.hold.toFixed(2), shot: Dr.shot?.name || null, last: Dr.last, bank: bank.stats(), coupes: Dr.coupes?.stats?.() || null, hero: Dr.hero?.stats?.() || null, fire: Dr.fire?.stats?.() || null, pileup: Dr.pileup?.stats?.() || null, parts: Dr.parts?.stats?.() || null, log: Dr.log.slice(-12) });
+  Dr.stats = () => ({ beats: Dr.beats, cuts: Dr.cuts, ts: +S.ts.toFixed(3), hold: +S.hold.toFixed(2), shot: Dr.shot?.name || null, last: Dr.last, bank: bank.stats(), coupes: Dr.coupes?.stats?.() || null, hero: Dr.hero?.stats?.() || null, fire: null, pileup: Dr.pileup?.stats?.() || null, parts: Dr.parts?.stats?.() || null, log: Dr.log.slice(-12) });
   console.log('[crash] director in' + (phone ? ' (phone caps)' : ''));
   return Dr;
 }

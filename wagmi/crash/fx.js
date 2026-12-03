@@ -106,9 +106,9 @@ export function createFx(scene, ground) {
     return { m, list: [], n };
   }
   const sparkMat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(1, 0.62, 0.22).multiplyScalar(5) });
-  const sparks = pool(new THREE.BoxGeometry(0.045, 0.045, 1), sparkMat, 260);
+  const sparks = pool(new THREE.BoxGeometry(0.045, 0.045, 1), sparkMat, 420);
   const debrisMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.2 });
-  const debris = pool(new THREE.BoxGeometry(1, 1, 1), debrisMat, 260, true);
+  const debris = pool(new THREE.BoxGeometry(1, 1, 1), debrisMat, 420, true); // (C3.1: room for the owner's bigger crash)
   const water = waterPool(scene, 300);
 
   // sparks at (x, y, z): n of them, sprayed mostly along (dx, dz) (the way the metal scrapes) and back off the hit
