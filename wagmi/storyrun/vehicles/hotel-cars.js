@@ -71,6 +71,10 @@ export const HOTEL_CARS = Object.freeze({
   // author's permission; not MIT): matte charcoal, blacked-out trim, near-black tinted glass, a steel push bar on the nose.
   // tools/vehicles/lowsun-goon.mjs makes goon-car.glb and its -phone copy (no cabin); for Phase C's chases)
   'goon-car': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.75, phone: true },
+  // (Goonstown Phase C: Lucy Navarro's company car, Mandi's car all of Act II: the owner's "Mog City's Tesla-style car" (the
+  // plan, 2 Dec), Mog City's own white electric car (wagmi/roadster.js, Dan's), built fresh as a story car: its satin white
+  // and gloss black, its slim light line, its turbine wheels, the cyan burn of ALL ELECTRIC. No maker's name or badge)
+  'mc-roadster': { noun: 'electric car', label: 'Car', cls: 'coupe', group: 'everyday', mass: 1.6, electric: true, roadster: true },
   'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1' } },
 });
 
@@ -115,6 +119,7 @@ export function preloadHotelCars(ids = Object.keys(HOTEL_CARS), { lod = 0 } = {}
     if (!HOTEL_CARS[id]) return Promise.reject(new Error('no Hotel Week car ' + id0));
     const k = key(id, lod);
     if (loaded.has(k)) return loaded.get(k);
+    if (HOTEL_CARS[id].roadster) { const p = import('../../roadster.js').then((m) => { ROADSTER_BUILD.fn = m.buildRoadster; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].sheet) { const p = import('./build-vehicle.js').then((m) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].wedge) { const p = wedgeFill(id).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].proc) return cityParts().then((g) => { loaded.set(k, g); if (id0 !== id) loaded.set(key(id0, lod), g); return g; });
@@ -148,6 +153,30 @@ function wedgeFill(id, n = 2) {
     }
   })().finally(() => { W.filling = null; });
   return W.filling;
+}
+// (Mog City's own car as a story car (mc-roadster): its seats on its anchor, its wheels by corner, its own update)
+const ROADSTER_BUILD = { fn: null };
+function roadsterCar(THREE, id, meta) {
+  if (!ROADSTER_BUILD.fn) return null;
+  const r = ROADSTER_BUILD.fn(THREE, { plate: meta.plate || 'MEGA 7' });
+  try { r.setElectric?.(true); } catch {}
+  const group = new THREE.Group(); group.name = `hotel-car-${id}`;
+  const tilt = new THREE.Group(); group.add(tilt); tilt.add(r.group);
+  r.group.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material?.transparent; m.receiveShadow = true; } if (m.isSprite) m.raycast = () => {}; });
+  const mk = (n, at) => { const o = new THREE.Object3D(); o.name = n; o.position.set(...at); (r.anchor || r.group).add(o); return o; };
+  const hip = r.seat?.hip || [0.36, 0.35, -0.2], driver = mk('seat_driver', hip), passenger = mk('seat_passenger', [-hip[0], hip[1], hip[2]]);
+  const byCorner = {}; for (const w of r.wheels) byCorner[(w.front ? 'F' : 'B') + (w.W.position.x > 0 ? 'L' : 'R')] = w.W;
+  let steer = 0;
+  const car = {
+    id, meta, group, tilt, wheels: byCorner, steer: r.wheels.filter((w) => w.front).map((w) => w.W), beacons: { red: null, blue: null }, lidar: null,
+    seats: { driver, passenger, rear: null }, rims: r.wheels.map((w) => w.W),
+    hw: (r.width || 2) / 2, hl: (r.length || 4.6) / 2, roof: r.height || 1.16, wheelR: r.wheels[0]?.r || 0.36,
+    kind: 'plain', mass: meta.mass, model: `hotel/${id}`, phone: false, siren: false, rs: r,
+    setSiren() {}, setSteer(a) { steer = -a / 0.55; },
+    update(dt, speed = 0) { try { r.update(dt, speed, steer); } catch {} },
+  };
+  group.userData.hotel = { id, lod: 0, phone: false };
+  return car;
 }
 // (a car built from a vehicle sheet: the Blackout)
 const SHEET_BUILD = { fn: null };
@@ -219,6 +248,7 @@ export function buildHotelCar(THREE, id0, o = {}) {
   if (!gltf) return null;
   const meta = HOTEL_CARS[id];
   if (meta.wedge) return wedgeCar(THREE, id, meta, o);
+  if (meta.roadster) return roadsterCar(THREE, id, meta);
   if (meta.sheet) return sheetCar(THREE, id, meta);
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt);

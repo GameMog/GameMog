@@ -30,6 +30,7 @@ import { driveTune } from './vehicles/tune.js';
 import { world } from '../world/index.js';
 import { drive as driveMode, setDriveMode } from '../audio/drivemode.js';
 import { driverObjective, legsOf, viaDone } from './robotaxi-law.js';
+import { createGunner } from './gunner.js';
 import { markOf, nearestRoad, safetyOn, createSafety, createProximity, startFoghorn, noBoard, installCss, guardLabels, newsCard } from './hw-drive-s4.js';
 export { driverObjective, legsOf, viaDone };
 
@@ -44,6 +45,28 @@ export function boostFor(car) {
   car.boostLaunch = +(car.accel * 1.5).toFixed(2);
   car.boostBrake = +((car.brake || 16) * 1.6).toFixed(2);
   if (car.chase) car.chase = { ...car.chase, boostKick: 3, vtop: car.boostSpeed + 1 };
+}
+// (Goonstown Phase C, E6: words on a sheet car's dash screens (build-vehicle.js's screen planes): white on near-black, the
+// car's own type, a thin line under them; readable in a close shot through the windscreen)
+export function sedanScreen(hc, text) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 184; const x = c.getContext('2d');
+  x.fillStyle = '#07090D'; x.fillRect(0, 0, 512, 184);
+  x.fillStyle = '#F4F6FA'; x.font = '600 46px system-ui, -apple-system, Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const words = String(text).toUpperCase(); x.fillText(words, 256, 84, 480);
+  x.fillStyle = 'rgba(120,170,255,0.85)'; x.fillRect(176, 128, 160, 3);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  let n = 0;
+  hc.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!P || !((Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.13) < 1e-3) || (Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3))) return; // (a sheet car's two screens; Mog City's own car's one)
+    m.material = new THREE.MeshStandardMaterial({ color: '#000000', emissive: '#FFFFFF', emissiveMap: tex, emissiveIntensity: 1.1, map: tex, roughness: 0.2 }); n++; });
+  return n;
+}
+function carCard(text) {
+  if (typeof document === 'undefined') return;
+  const el = document.createElement('div'); el.className = 'hw-carcard'; el.textContent = String(text).toUpperCase();
+  Object.assign(el.style, { position: 'fixed', left: '50%', bottom: '18%', transform: 'translateX(-50%)', padding: '10px 22px', borderRadius: '10px', background: 'rgba(7,9,13,.88)',
+    color: '#F4F6FA', font: '600 15px system-ui, -apple-system, Segoe UI, sans-serif', letterSpacing: '.14em', boxShadow: '0 0 0 1px rgba(120,170,255,.35), 0 8px 30px rgba(0,0,0,.5)', zIndex: 61, opacity: '0', transition: 'opacity .35s', pointerEvents: 'none' });
+  document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = '1'; });
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 500); }, 2800);
 }
 export function createHwDrive(R) {
   const { W, app, gps, ui } = R;
@@ -126,8 +149,26 @@ export function createHwDrive(R) {
       }
     }
     seatOnHotel(THREE, car, w);
+    // (Goonstown Phase C: the hero at the wheel and someone beside him: `passenger` (Mandi in Lucy's sedan), in the
+    // passenger seat, seen through the glass; the gunner's arm out of her window, gunner.js)
+    if (d.passenger) { const who = R.castName(d.passenger); if (who && who !== R.heroName) { const f = await seatIn(R, hc.group, who, seats.passenger || [-0.38, 0.5, 0.02]); if (f) { seated.push(f); S.passengerFig = f; } } }
   }
-  function unseatAll() { for (const f of seated.splice(0)) unseatFrom(R, f); if (anchorHidden && car.roadster?.anchor) { car.roadster.anchor.visible = true; anchorHidden = false; } }
+  // (a ride in Mog City's own car: its own seats (the roadster's hip marks on its anchor). The hero at the wheel with
+  // `passenger` beside him; or a driver who is not the hero (Mandi) at the wheel and Jake's double beside her, the hero's
+  // own seated body out of sight for the ride)
+  let heroHidden = null;
+  async function seatOwn(d) {
+    const rs = car.roadster; if (!rs?.anchor || !rs.seat?.hip) return;
+    const [hx, hy, hz] = rs.seat.hip, drv = d.driver ? R.castName(d.driver) : null;
+    if (drv && drv !== R.heroName) {
+      const body = P.mesh; if (body) { heroHidden = { body, v: body.visible }; body.visible = false; }
+      const a = await seatIn(R, rs.anchor, drv, [hx, hy, hz], 0, true); if (a) seated.push(a);
+      const b = await seatIn(R, rs.anchor, R.heroName, [-hx, hy, hz]); if (b) seated.push(b);
+      return;
+    }
+    if (d.passenger) { const who = R.castName(d.passenger); if (who && who !== R.heroName) { const f = await seatIn(R, rs.anchor, who, [-hx, hy, hz]); if (f) { seated.push(f); S.passengerFig = f; } } }
+  }
+  function unseatAll() { if (heroHidden) { heroHidden.body.visible = heroHidden.v; heroHidden = null; } S.passengerFig = null; for (const f of seated.splice(0)) unseatFrom(R, f); if (anchorHidden && car.roadster?.anchor) { car.roadster.anchor.visible = true; anchorHidden = false; } }
   // ---- the boost, as on any car in free roam (the owner: "playable as usual with boosts"): a worn model of a class that
   // has none (ride.js setClass: a crossover, a cruiser) is given Mog City's push for the ride
   function boostOn() { boostFor(car); }
@@ -318,16 +359,24 @@ export function createHwDrive(R) {
     const own = !!(police && d.car && R.M()?.def?.vehicle === d.car);
     const from = startOf(d, police, via[0] || stops[0]?.p || dest);
     const chaserModel = d.chaser ? chaserModelOf(d) : null;
+    // (a crew in more than one car: chaserCars, each a model as chaserCar is (Goonstown: the grey van and the Goon car))
+    const chaserModels = d.chaser && Array.isArray(d.chaserCars) ? d.chaserCars.map((c) => chaserModelOf({ chaserCar: c })).filter(Boolean) : null;
+    let gunner = null;
     // ---- in: a dip to black, him at the wheel of the car in the model, at the kerb
     S.state = 'boarding'; S.step = d;
     try { await ui.fade(1, 0.35); } catch {}
-    const { hc } = await hotelCar(modelId).catch((e) => { console.warn('[hw-drive] model', modelId, e); return { hc: null }; });
+    // (Goonstown Phase C: a ride in Mog City's own car (the world's carModels 'own/roadster': the owner's "Mog City's
+    // Tesla-style car", Dan's white electric car, as Lucy's company car): no model worn, the hero car as it is)
+    const ownCar = police && /(^|\/)own\/roadster$/.test(String(R.carModels?.[d.car] || ''));
+    const { hc } = ownCar ? { hc: null } : await hotelCar(modelId).catch((e) => { console.warn('[hw-drive] model', modelId, e); return { hc: null }; });
     if (chaserModel) await hotelCar(chaserModel.replace(/^hotel\//, '')).catch((e) => console.warn('[hw-drive] chaser model', chaserModel, e));
+    for (const m of chaserModels || []) await hotelCar(m.replace(/^hotel\//, '')).catch((e) => console.warn('[hw-drive] chaser model', m, e));
     // (the story car left here by the last ride (a parked Doug's car, the waiting Waymo) is this car now)
     clearLeft(); showCar();
     R.putPlayer({ x: from.x, z: from.z, heading: from.heading, name: 'here' }, 'car');
     let w = null;
     if (hc) w = wearHotel(THREE, car, hc, sheet, driveTune);
+    else if (ownCar) { try { const { wearRide } = await import('./ride.js'); wearRide(THREE, car, null); } catch {} await seatOwn(d); }
     // (hwsr ui-driving-3, baseline s6-04: the patrol car's white clipped to a flat blank in the chase camera: its paint toned
     // down a little, once per material)
     if (hc && /patrol-cruiser/.test(modelId)) hc.group.traverse((o) => { for (const m of [].concat(o.material || [])) if (m && /^Paint$/.test(m.name) && !m.userData.hwToned && m.color) { m.color.multiplyScalar(0.8); m.userData.hwToned = true; } });
@@ -345,7 +394,7 @@ export function createHwDrive(R) {
     // when the drive ends. Q still switches it at the wheel.
     const modeBefore = driveMode.mode;
     // (hwsr ui-driving-3: Jake's own hatch is "a quiet grey electric hatchback" (M14): electric too, or a step's electric: true)
-    const electric = taxi || d.electric === true || /jake-hatch/.test(modelId);
+    const electric = taxi || d.electric === true || /jake-hatch/.test(modelId) || !!hc?.meta?.electric || ownCar;
     setDriveMode(electric ? 'electric' : 'engine', { cue: false, save: false });
     car.speed = 0; car.vx = car.vz = car.slipV = 0;
     app.cameraSystem.resetForTeleport?.();
@@ -365,6 +414,9 @@ export function createHwDrive(R) {
     if (HL) HL.intensity = hl0.i * 0.3;
     for (const [sp] of spots0) { sp.angle = 0.26; sp.penumbra = 1; }
     if (taxi) R.phone?.toast(`${BRAND} · ${dest.name || 'your trip'}`, 3);
+    // (Goonstown Phase C, the bible's E6: the sedan's own screen wakes with its words (GOOD MORNING, LUCY): drawn on the
+    // dash's screens, and the car's own card on the HUD for a moment as the drive starts)
+    if (d.screen && (hc || ownCar)) { try { if (hc) sedanScreen(hc, d.screen); carCard(d.screen); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
     say('start');
     // ---- the talk, as he drives: its lines in turn; a line that announces the arrival ('Arriving at ...', or arrive:
     // true) and the lines after it wait for the last 70 m
@@ -391,6 +443,7 @@ export function createHwDrive(R) {
       if (safety) safety.line(o.text);
       await R.sayLine(R.castName(o.who || (police ? d.driver : voice)) || o.who, o.text, t, { ...(o.how ? { how: o.how } : {}), ...(o.pre != null ? { pre: o.pre } : {}) }).catch(() => {});
       if (o.favor) R.favor?.({ ...o.favor });
+      if (o.shoot && gunner) gunner.fire();
       // (M07: Jake drinks right after 'Drink your coffee.', mid-drive, not on arrival)
       if (d.drink && /drink your coffee/i.test(o.text || '')) drinkNow(); } })() : null;
     if (talking && dot) talking.finally(dotOff);
@@ -404,7 +457,11 @@ export function createHwDrive(R) {
     const startChase = () => { if (!d.chaser || !W.pursuit?.start || gone) return;
       // (sr ui-driving-2: a fair 3 s head start by default (chaseDelay), then the chaser out of the drive 25 m behind him)
       try {
-        chase = W.pursuit.start({ heat: d.heat || 2, kind: d.chaserKind === 'police' ? 'police' : 'suits', count: d.chaserCount || 1, lose: d.lose !== false, plain: true, ...(chaserModel ? { model: chaserModel } : {}), behind: { h: car.heading, min: d.chaseBehind ?? 25 }, calm: 3 });
+        chase = W.pursuit.start({ heat: d.heat || 2, kind: d.chaserKind === 'police' ? 'police' : 'suits', count: d.chaserCount || 1, lose: d.lose !== false, plain: true, ...(chaserModel ? { model: chaserModel } : {}), ...(chaserModels ? { models: chaserModels } : {}), lostLine: `Lost ${String(R.tokens ? R.tokens(String(d.chaser)) : d.chaser).replace(/^The /, "the ")}`, behind: { h: car.heading, min: d.chaseBehind ?? 25 }, calm: 3 });
+        // (Goonstown Phase C: every one of them wrecked (the gunner's tyres, his rams) is a chase shaken off)
+        chase?.on?.('wrecked', ({ left }) => { if (left === 0 && chase) { R.juice?.alert?.('Shaken off', { tone: 'green', sting: 'down', secs: 2 }); R.M()?.log.push(['hw-chase', 'all-wrecked']); const c = chase; setTimeout(() => { try { c.stop?.(); } catch {} }, 1500); if (prox) { prox.stop(); prox = null; } } });
+        // (the passenger gunner: her arm out of the window at them, on her own and on her lines' `shoot`)
+        if (d.gunner && S.passengerFig && !gunner) gunner = createGunner(R, { fig: S.passengerFig, car, chase: () => chase, side: 'R', auto: d.gunner.auto !== false, every: d.gunner.every || 2.4, max: d.gunner.max || 12, hp: d.gunner.hp || 34, phone: !!R.isPhone?.() });
         chaseRef = chase;
         // (one named chaser: his closeness only, a 'MERCER' bar, not the police's HEAT skulls, SEEN or the damage card)
         if ((d.chaserCount || 1) === 1 && d.chaserKind !== 'police') prox = createProximity(W, R.castName(d.chaser) || d.chaser, chaserDist);
@@ -477,7 +534,7 @@ export function createHwDrive(R) {
       if (police) { W.carF = carF0; W.hwNoExit = false; }
       if (taxi) { W.carF = carF0; W.hwNoExit = false; }
       if (HL && hl0) HL.intensity = hl0.i; for (const [sp, a, pn] of spots0) { sp.angle = a; sp.penumbra = pn; }
-      if (safety) safety.stop(); if (prox) prox.stop();
+      if (safety) safety.stop(); if (prox) prox.stop(); if (gunner) { gunner.stop(); gunner = null; }
       setDriveMode(modeBefore, { cue: false, save: false });
       if (chase) { try { chase.stop?.(); } catch {} if (R.M()?.chase === chase) R.M().chase = null; }
       if (!end) { unseatAll(); }
@@ -488,7 +545,7 @@ export function createHwDrive(R) {
       try { await ui.fade(1, 0.35); } catch {}
       unseatAll();
       // (the mission's own car stays where he stopped it, for the next drive; any other is left as a story car at the kerb)
-      if (own) outOnKerb();
+      if (own || ownCar) outOnKerb();
       else if (offRoad && taxi) {
         // (S4-U1: the Waymo parked in the lot on its mark, hazards on, kept (W.hwTaxi) until the walk; he is on foot by it)
         const mk = markOf(R, offRoad.key, 'waymo'), L = offRoad.lot;

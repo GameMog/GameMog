@@ -151,6 +151,8 @@ export function install(W) {
   const proxy = { heading: 0, speed: 0, vx: 0, vz: 0, angularVel: 0, pitchVel: 0, rollVel: 0, heaveVel: 0, body: { hx: 1, z0: -2, z1: 2 }, lastCollisionSpark: null };
   const _pos = new THREE.Vector3();
   function makeCar(ch, i, at) {
+    // (a story's crew in more than one car (Goonstown's Goon Squad: the grey van and the Goon car): models[i] round the list)
+    if (ch.models && ch.models.length) ch.model = ch.models[i % ch.models.length];
     const c = buildChaseCar(ch.kind, i, { plain: ch.plain, ...(ch.model ? { model: ch.model } : {}) });
     scene.add(c.group);
     const P = Object.assign(c, {
@@ -176,7 +178,7 @@ export function install(W) {
   // where it heads, and how fast: straight at him (close, seen), the route to him, to where he was last seen, a search
   // point round there, or away
   function steerFor(P, ch, dt, T) {
-    const vmax0 = vmaxOf(ch), dx = T.x - P.x, dz = T.z - P.z, d = Math.hypot(dx, dz);
+    const vmax0 = vmaxOf(ch) * (P.flat ? Math.max(0.45, 1 - 0.22 * P.flat) : 1), dx = T.x - P.x, dz = T.z - P.z, d = Math.hypot(dx, dz);
     let ax, az, vt, direct = false;
     if (P.mode === 'leave') {
       if (!P.leaveTo) P.leaveTo = nav.spot(T.x, T.z, 260, 420, (x, z) => Math.hypot(x - P.x, z - P.z) < Math.hypot(x - T.x, z - T.z)) || { x: P.x + Math.sin(P.h) * 300, z: P.z + Math.cos(P.h) * 300 };
@@ -719,11 +721,19 @@ export function install(W) {
       kind, cars: [], state: 'on', seen: true, lastSeen: { x: 0, z: 0 }, esc: 0, hideT: 0, prog: 0, inCircle: true, hidT: 0, t: 0, lose, target,
       reinforce: opts.reinforce, want: 0, refill: 0, caughtT: 0, caughtSent: false, _heat: clamp(opts.heat ?? 2, 1, 5),
       crews: [], ramNext: 0, brute: false, escN: opts.escape ?? null, vmaxN: opts.vmax ?? null, open: world.id === 'pkg', icAt: opts.calm > 0 ? opts.calm : -99, ics: 0, ramAt: -99, calm: Math.max(0, opts.calm || 0),
-      cue: world.id === 'pkg' && opts.ahead === false && !from && !opts.behind ? CUE.at : null, cueN: 0, plain: !!opts.plain, model: typeof opts.model === 'string' ? opts.model : null,
+      cue: world.id === 'pkg' && opts.ahead === false && !from && !opts.behind ? CUE.at : null, cueN: 0, plain: !!opts.plain, model: typeof opts.model === 'string' ? opts.model : null, models: Array.isArray(opts.models) ? opts.models.filter((x) => typeof x === 'string') : null, lostLine: typeof opts.lostLine === 'string' ? opts.lostLine : null,
       on(ev, cb) { (listeners[ev] || (listeners[ev] = [])).push(cb); return ch; },
       off(ev, cb) { listeners[ev] = (listeners[ev] || []).filter((x) => x !== cb); return ch; },
       emit(ev, d) { for (const cb of listeners[ev] || []) { try { cb(d); } catch (e) { console.error('[pursuit]', ev, e); } } },
       stop() { end(ch); },
+      // (a shot from his car into one of them (Goonstown's passenger gunner, storyrun/gunner.js): a tyre blown, the car
+      // slowed for good and kicked off its line, `hp` of damage his own (so it can wreck it). -> { x, z, wrecked } or null)
+      shoot(i, { hp = 34, kick = 0.9 } = {}) {
+        const P = ch.cars.find((c) => c.i === i && !c.gone); if (!P || P.wrecked) return null;
+        P.flat = (P.flat || 0) + 1; P.w += (Math.random() < 0.5 ? -1 : 1) * kick; P.speed *= 0.82;
+        damage(P, hp / 5.5 + 4, 'hero');
+        return { x: P.x, z: P.z, wrecked: P.wrecked };
+      },
       get heat() { return ch._heat; },
       set heat(v) { ch._heat = clamp(v, 1, 5); ch.want = opts.count ?? RULE.count(ch._heat); },
       get radius() { return RULE.radius(ch._heat); },
@@ -940,7 +950,7 @@ export function install(W) {
   function lost(ch) {
     ch.state = 'lost'; ch.seen = false;
     for (const P of ch.cars) { P.mode = 'leave'; P.t = 0; P.path = null; }
-    hud.say(ch.kind === 'police' ? 'Lost the cops' : 'Lost the Suits');
+    hud.say(ch.lostLine || (ch.kind === 'police' ? 'Lost the cops' : 'Lost the Suits'));
     play('blip', { vol: 0.5 });
     console.log('[pursuit] lost');
     ch.emit('lost', {});

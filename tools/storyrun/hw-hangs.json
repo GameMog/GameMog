@@ -4,6 +4,7 @@
 "brandt":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,0]},
 "dana":{"idle":[10,6,30],"shift":[10,8,15],"walk":[3,2,25],"walkF":[3,2,0],"walkHeavy":[3,2,20]},
 "doug":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,30]},
+"duke":{"idle":[10,6,30],"shift":[10,8,25],"walk":[3,2,5],"walkF":[3,2,0],"walkHeavy":[3,2,20]},
 "extra-milo":{"idle":[10,6,30],"shift":[10,8,30],"walk":[3,2,30],"walkF":[3,2,0],"walkHeavy":[3,2,30]},
 "extra-young-mother":{"idle":[10,6,30],"shift":[10,8,0],"walk":[3,2,25],"walkF":[3,2,5],"walkHeavy":[3,2,25]},
 "jake":{"idle":[10,3,30],"shift":[10,4,30],"walk":[3,2,25],"walkF":[3,2,0],"walkHeavy":[3,2,30]},

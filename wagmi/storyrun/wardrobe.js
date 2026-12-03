@@ -178,6 +178,9 @@ const MASK = { min: 0.25, off: 0.0042, crown: 0.0018, edge: 0.0009, eye: [0.0205
 // 'sweat' a sweat-smeared grin with drips (the Sweat). The mouth is knit over and the grin painted across it, glowing a
 // little (a UV paint) so it catches the light in the dark. Worn as 'balaclava-<style>')
 const GRIN_STYLES = ['grin', 'flat', 'tread', 'sweat'];
+// (C1, the lead: the grin is the Goon Squad's brand, as on the key art: drawn 1.65x, cheek to cheek, a little up the face, the
+// stroke widened with it; bright white with a faint glow at night)
+const GRIN = { k: 1.65, up: 0.004 };
 function grinPaint(style, mx, my) {
   if (Math.abs(mx) > 0.052) return 0;
   const arc = (x) => -0.003 + 8.5 * x * x, band = (d, w) => 1 - sstep(w, w * 1.8, d);
@@ -198,7 +201,7 @@ function balaclava(fig, style = null) {
   // (each point's ellipse distance to the nearest opening: under 1 cut away; front points only)
   const hole = (p) => {
     let h = 9;
-    for (const e of F.eyes) if (p.z > e.c.z - 0.018) { const dx = (p.x - e.c.x) / MASK.eye[0], dy = (p.y - e.c.y - 0.0015) / MASK.eye[1]; h = Math.min(h, Math.hypot(dx, dy)); }
+    for (const e of F.eyes) if (p.z > e.c.z - 0.018) { const ew = style ? 0.84 : 1, dx = (p.x - e.c.x) / (MASK.eye[0] * ew), dy = (p.y - e.c.y - 0.0015) / (MASK.eye[1] * ew); h = Math.min(h, Math.hypot(dx, dy)); }
     if (!style && p.z > F.mouth.z - 0.035) { const dx = p.x / MASK.mouth[0], dy = (p.y - F.mouth.y + 0.001) / MASK.mouth[1]; h = Math.min(h, Math.hypot(dx, dy)); }
     return h;
   };
@@ -213,7 +216,7 @@ function balaclava(fig, style = null) {
       const crown = MASK.crown * sstep(F.ey + 0.02, F.ey + 0.08, p.y) + MASK.crown * 0.6 * sstep(F.front - 0.08, F.front - 0.16, p.z);
       return MASK.edge + (MASK.off + crown - MASK.edge) * sstep(1.0, 1.7, h) * hem;
     },
-    extra: { attrs: { hole: 1, hem: 1, paint: 1 }, fill: (i, v, p, q, ex) => { ex.hole[i] = hole(p); ex.hem[i] = 0; ex.paint[i] = style && p.z > F.mouth.z - 0.03 ? grinPaint(style, p.x, p.y - F.mouth.y) : 0; } },
+    extra: { attrs: { hole: 1, hem: 1, paint: 1 }, fill: (i, v, p, q, ex) => { ex.hole[i] = hole(p); ex.hem[i] = 0; ex.paint[i] = style && p.z > F.mouth.z - 0.065 && p.y > F.mouth.y - 0.042 && p.y < F.mouth.y + 0.04 ? grinPaint(style, (p.x - cx) / GRIN.k, (p.y - F.mouth.y - GRIN.up) / GRIN.k) : 0; } },
   });
   if (!S) continue;
   const g = S.g, P = g.attributes.position, U = g.attributes.uv, n = P.count;
@@ -228,7 +231,7 @@ function balaclava(fig, style = null) {
   const { map, nrm } = knitMaps();
   const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: 1, sheenColor: new THREE.Color('#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
   mat.name = 'balaclava';
-  if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.92, 0.94, 0.96), pt); mat.emissiveNode = vec3(0.55, 0.7, 1.0).mul(pt).mul(0.85); }
+  if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
   mat.opacityNode = smoothstep(0.985, 1.015, attribute('hole'));
   mat.alphaTest = 0.5;
@@ -239,7 +242,9 @@ function balaclava(fig, style = null) {
   // shadow)
   const shade = new THREE.MeshBasicNodeMaterial({ color: '#0A0706', transparent: true, depthWrite: false, side: THREE.FrontSide });
   shade.name = 'balaclava-shade';
-  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(0.35).add(0.45)); }
+  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(0.35).add(style ? 0.62 : 0.45)); }
+  // (C1, the lead: a Goon's eyes in the openings had read orange-red, lit skin round them: the opening tighter and its
+  // shade deeper, so the eyes sit dark in the knit and only the eye's own small highlight catches)
   const sh = bindAll(parts.map((x) => ({ src: x.src, g: x.g })), shade, 'balaclava-shade');
   if (!sh) return knit;
   sh.traverse((o) => { o.renderOrder = 3; o.castShadow = false; o.receiveShadow = false; });
@@ -300,7 +305,7 @@ function earbuds(fig) {
   return m;
 }
 
-const MAKERS = { balaclava, ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat };
+const MAKERS = { balaclava, ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
@@ -354,18 +359,39 @@ export function thing(kind) {
   const g = new THREE.Group(); g.name = 'hw-' + kind;
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
   if (kind === 'pistol') {
-    // (a compact polymer pistol: the slide over the frame, the grip raked back under the hand, the trigger guard, the
-    // muzzle dark. Origin in the palm, at the grip's middle; the barrel along +z, the slide up +y)
-    const slide = std({ color: '#26272A', metalness: 0.55, roughness: 0.38 }), poly = std({ color: '#141518', roughness: 0.62 }), dark = std({ color: '#050505', roughness: 0.9 });
-    const rake = 0.3;
-    add(new THREE.BoxGeometry(0.025, 0.029, 0.178), slide, 0, 0.062, 0.058);
-    add(new THREE.BoxGeometry(0.023, 0.016, 0.148), poly, 0, 0.041, 0.05);
-    const grip = add(new THREE.BoxGeometry(0.027, 0.105, 0.046), poly, 0, -0.005, -0.004); grip.rotation.x = -rake;
-    add(new THREE.TorusGeometry(0.019, 0.0035, 6, 14, Math.PI), poly, 0, 0.03, 0.04, 0, Math.PI / 2, Math.PI);
-    add(new THREE.BoxGeometry(0.006, 0.018, 0.006), poly, 0, 0.026, 0.036);
-    add(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 10), dark, 0, 0.062, 0.148, Math.PI / 2);
-    add(new THREE.BoxGeometry(0.004, 0.005, 0.006), slide, 0, 0.079, 0.138); add(new THREE.BoxGeometry(0.014, 0.005, 0.006), slide, 0, 0.079, -0.024);
-    for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.026, 0.026, 0.0016), dark, 0, 0.062, -0.018 + i * 0.004);
+    // (Goonstown Phase C, the gun assets: a full-size polymer-framed pistol, modelled here in code (our own work, no
+    // download, no maker's mark): the slide a bevelled extrusion of its side profile with the front cut back, cocking
+    // serrations front and rear, the ejection port, the barrel's hood and crown, three-dot sights; the frame with its
+    // dust-cover rail, the trigger guard as one bent loop, the trigger; the grip raked back with its stippled panels, the
+    // beavertail and the magazine's base plate. Origin in the palm at the grip's middle; the barrel along +z, the slide +y)
+    const slide = std({ color: '#2A2C30', metalness: 0.6, roughness: 0.36 }), poly = std({ color: '#141518', roughness: 0.6 }), stip = std({ color: '#101113', roughness: 0.92 });
+    const dark = std({ color: '#050505', roughness: 0.9 }), steel = std({ color: '#5C6066', metalness: 0.8, roughness: 0.3 }), dot = std({ color: '#E8E8E0', emissive: '#7A7A70', roughness: 0.5 });
+    const ext = (pts, depth, bevel = 0.0016) => { const sh = new THREE.Shape(); pts.forEach(([z, y], i) => (i ? sh.lineTo(z, y) : sh.moveTo(z, y))); sh.closePath();
+      const g2 = new THREE.ExtrudeGeometry(sh, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 4 });
+      g2.translate(0, 0, -(depth - 2 * bevel) / 2); g2.rotateY(-Math.PI / 2); return g2; };
+    // (the slide: 19 cm, its nose cut back under the front sight)
+    add(ext([[-0.03, 0.05], [0.15, 0.05], [0.158, 0.058], [0.158, 0.068], [0.15, 0.077], [-0.022, 0.077], [-0.032, 0.07]], 0.024), slide, 0, 0, 0);
+    for (let i = 0; i < 7; i++) { add(new THREE.BoxGeometry(0.0246, 0.019, 0.0012), dark, 0, 0.064, -0.024 + i * 0.0032); }
+    for (let i = 0; i < 4; i++) { add(new THREE.BoxGeometry(0.0246, 0.016, 0.0012), dark, 0, 0.063, 0.118 + i * 0.0032); }
+    add(new THREE.BoxGeometry(0.0052, 0.007, 0.032), dark, 0.0102, 0.071, 0.052); // the ejection port, the right side
+    add(new THREE.BoxGeometry(0.009, 0.004, 0.03), steel, 0.0086, 0.0745, 0.052); // the barrel's hood in it
+    add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.006, 14), steel, 0, 0.0625, 0.157, Math.PI / 2);
+    add(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0068, 12), dark, 0, 0.0625, 0.1572, Math.PI / 2);
+    // (sights: a post up front, a notch at the back, three white dots)
+    add(new THREE.BoxGeometry(0.004, 0.006, 0.007), slide, 0, 0.08, 0.142); add(new THREE.SphereGeometry(0.0012, 6, 4), dot, 0, 0.081, 0.1385);
+    add(new THREE.BoxGeometry(0.0062, 0.0055, 0.008), slide, 0.0055, 0.0795, -0.022); add(new THREE.BoxGeometry(0.0062, 0.0055, 0.008), slide, -0.0055, 0.0795, -0.022);
+    add(new THREE.SphereGeometry(0.0011, 6, 4), dot, 0.0055, 0.0808, -0.0255); add(new THREE.SphereGeometry(0.0011, 6, 4), dot, -0.0055, 0.0808, -0.0255);
+    // (the frame: the dust cover with its rail slots, the trigger guard, the trigger)
+    add(ext([[-0.035, 0.03], [0.135, 0.03], [0.14, 0.036], [0.14, 0.05], [-0.035, 0.05]], 0.022), poly, 0, 0, 0);
+    for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(0.0225, 0.003, 0.004), dark, 0, 0.0305, 0.085 + i * 0.012);
+    const guard = new THREE.TorusGeometry(0.019, 0.0032, 6, 18, Math.PI * 1.15); const gm = add(guard, poly, 0, 0.03, 0.03, 0, Math.PI / 2, Math.PI * 0.92); gm.scale.set(1, 1, 1.25);
+    add(new THREE.BoxGeometry(0.005, 0.017, 0.005), steel, 0, 0.024, 0.029, -0.25);
+    // (the grip, raked back, the stippled panels either side, the beavertail, the magazine's base)
+    const rake = 0.32;
+    const grip = add(ext([[-0.03, 0.04], [0.016, 0.04], [0.012, -0.06], [0.006, -0.068], [-0.042, -0.068], [-0.046, -0.06], [-0.044, 0.02], [-0.05, 0.045]], 0.028, 0.003), poly, 0, 0, 0);
+    grip.rotation.x = -rake;
+    for (const sx of [1, -1]) { const p = add(new THREE.BoxGeometry(0.0012, 0.07, 0.04), stip, sx * 0.0142, -0.012, -0.012); p.rotation.x = -rake; }
+    const mag = add(new THREE.BoxGeometry(0.03, 0.007, 0.054), poly, 0, -0.072, -0.03); mag.rotation.x = -rake;
     g.userData.grip = true;
   } else if (kind === 'towel') {
     // (a dish towel folded in four: a white pad, the red stripes of its edge showing at the fold)
@@ -669,6 +695,65 @@ function sling(fig) { return clothShell(fig, (n) => /^(upperarm0\d_R|shoulder01_
 // (Park's grey raincoat, "a grey raincoat in June": a belted mid-grey coat's shell over her own top and trousers,
 // shoulders to mid-thigh, the cuffs at the wrist bone; worn by her cast entry, so it is the same coat on every day)
 function raincoat(fig) { return clothShell(fig, (n) => /^(spine0\d|clavicle_[LR]|shoulder01_[LR]|upperarm0\d_[LR]|lowerarm0\d_[LR]|pelvis_[LR]|root|upperleg01_[LR])$/.test(n), 0.016, new THREE.MeshStandardMaterial({ color: '#7C7F84', roughness: 0.62, map: weaveMap() }), 'raincoat', /^clothes/); }
+// (Goonstown Phase C, the Goon Squad's black puffer jacket, the lead's class note: "a real quilted puffer jacket
+// silhouette: baffled segments, a collar, a hem at the hip. Not inflated shoulders." A shell over the body's own top, the
+// shoulders to the hip and down the sleeves to the wrist: the loft rises in each horizontal baffle and is stitched down
+// to nothing between them (9.5 cm apart), lighter over the top of the shoulder so the shoulder line stays the body's own
+// (never a pad), a stand collar from the neck's base, the stitch lines darker; each point's normal tilted with the loft's
+// slope so the light picks out every baffle. Matte black nylon with a little sheen. Worn as 'puffer')
+const PUFF = { pitch: 0.078, base: 0.011, loft: 0.012, collar: 0.006, drop: 0.042, waist: 0.022, gather: 0.008 };
+const TOPS = /^(puffer|western(?!-(buttons|buckle|belt))|hoodie|jacket|shirt|top|uniform|suit)/, UNDER = /^(insignia|belt-gear|western-buttons|western-buckle|western-belt|badge)/;
+function puffer(fig) {
+  // (over the body's own top: a forged body keeps no skin under its clothes, so the top's own pieces are the form; the
+  // top's shoulder is taken down to the body's line (the forged shell stands out square there), each piece's points
+  // pushed out by the loft, the top hidden while the puffer is worn)
+  const parts = [], under = [];
+  let bones = null;
+  fig.root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry.index || o.userData.keep === false) return;
+    const mn = o.material?.name || '';
+    if (!TOPS.test(mn)) return;
+    under.push(o);
+    const sk = o.skeleton, g = o.geometry;
+    if (!bones) { const inv = new THREE.Matrix4().copy(o.bindMatrix).invert(); bones = {}; sk.bones.forEach((bn, i) => { bones[bn.name] = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(inv); }); }
+    const sh = { L: bones.shoulder01_L, R: bones.shoulder01_R }, neck = bones.neck01, hips = bones.root;
+    if (!sh.L || !sh.R || !neck) return;
+    const collar = /collar/.test(mn), hemPiece = /hem/.test(mn);
+    const off = (v, p, q) => {
+      if (collar) return PUFF.collar;
+      const ph = (p.y / PUFF.pitch) * Math.PI, k = Math.sin(ph) ** 2;
+      // (the top of the shoulder: from the neck's side out past the shoulder joint, the cloth taken down toward the body)
+      const s = p.x * Math.sign(sh.L.x || 1) > 0 ? sh.L : sh.R, out = Math.abs(p.x - neck.x) / Math.max(0.05, Math.abs(s.x - neck.x));
+      const up = Math.max(0, Math.min(1, (q.y - 0.05) / 0.5)), high = Math.max(0, Math.min(1, 1.3 - Math.abs(p.y - s.y) / 0.14));
+      const shoulder = Math.min(1, up * high * Math.max(0, Math.min(1, (out - 0.3) / 0.35)));
+      // (C1, the lead: "a stack of tyres on a rectangle": the jacket taken in at the waist and gathered at the hem on the
+      // body's sides, so it reads as a jacket on a body; the shoulder rounded over the arm by the drop above)
+      const side = Math.min(1, Math.abs(q.x) * 1.3), wy = (hips ? hips.y : 0) + 0.15;
+      const waist = Math.max(0, 1 - Math.abs(p.y - wy) / 0.16) * side, hemG = hips && p.y < hips.y + 0.04 ? side * 0.7 + 0.3 : 0;
+      return (PUFF.base + PUFF.loft * k * (hemPiece ? 0.3 : 1)) * (1 - shoulder) - PUFF.drop * shoulder - PUFF.waist * waist - PUFF.gather * hemG;
+    };
+    const S = shellOf([o], () => true, { min: 0, off,
+      extra: { attrs: { color: 3 }, fill(i, v, p, q, ex) { const s2 = Math.sin((p.y / PUFF.pitch) * Math.PI) ** 2; const c = collar ? 0.85 : 0.55 + 0.45 * Math.min(1, s2 * 3); ex.color[i * 3] = ex.color[i * 3 + 1] = ex.color[i * 3 + 2] = c; } } });
+    if (!S) return;
+    // (the normals tilted by the loft's slope up the body, so each baffle is lit as a rounded tube)
+    const Q = S.g.attributes.position, N = S.g.attributes.normal, n = new THREE.Vector3();
+    if (!collar) for (let i = 0; i < N.count; i++) {
+      const ph = (Q.getY(i) / PUFF.pitch) * Math.PI;
+      const d = PUFF.loft * Math.sin(2 * ph) * (Math.PI / PUFF.pitch);
+      n.fromBufferAttribute(N, i); const t = Math.max(-1.0, Math.min(1.0, d)); n.y -= t * (1 - n.y * n.y); n.normalize(); N.setXYZ(i, n.x, n.y, n.z);
+    }
+    parts.push({ src: o, g: S.g });
+  });
+  if (!parts.length) return null;
+  const mat = new THREE.MeshStandardMaterial({ color: '#1A1B1E', roughness: 0.58, metalness: 0.0, vertexColors: true, side: THREE.DoubleSide });
+  mat.name = 'puffer-shell';
+  const m = bindAll(parts, mat, 'puffer');
+  // (what the top wore on its front (a badge, a crest, its buttons and belt) under the puffer too)
+  fig.root.traverse((o) => { if (o.isMesh && UNDER.test(o.material?.name || '') && !under.includes(o)) under.push(o); });
+  const show = true; Object.defineProperty(m, 'visible', { get() { return this._vis ?? show; }, set(v) { this._vis = v; for (const o of under) o.visible = !v; }, configurable: true });
+  m.visible = true;
+  return m;
+}
 function hivis(fig) { return clothShell(fig, (n) => /^(spine0[2-5]|clavicle_[LR]|shoulder01_[LR])$/.test(n), 0.012, new THREE.MeshStandardMaterial({ color: '#D8F02A', roughness: 0.7, emissive: '#3A4400' }), 'hivis'); }
 
 

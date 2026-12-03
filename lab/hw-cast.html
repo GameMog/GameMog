@@ -30,6 +30,8 @@
 //     spin=<deg> (turned; 0 front, 90 their left side to the lens, 180 back)   glasses=round|metal|rect|none
 //     color=<hex, no #>   brows=<hex, no #>   clip=<name>  t=<s>   wear=balaclava+gloves+earbuds
 //     hide=<material regex>   label=<text>   cover=0 (no coverSkin)
+//     hang=<body file id> (its arm hang from tools/storyrun/hw-hangs.json, as the world gives it)   shrug=<lo>:<hi> (the cast's
+//     shoulders hold, wagmi/shoulders.js, as cast.js applies it)
 //   ?view=face|close|mid|full|side   ?light=day|golden|night   ?lens=<dist>,<up>,<fov>   ?ortho=1 (a silhouette: flat black on white)
 import * as THREE from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -38,6 +40,7 @@ import { loadGLB } from '../wagmi/glb.js';
 import { createFace } from '../wagmi/face.js';
 import { polishBody, polishReady } from '../wagmi/storyrun/polish.js';
 import { danOn } from '../wagmi/retarget.js';
+import { createShoulders } from '../wagmi/shoulders.js';
 import { setScene as rigScene } from '../wagmi/storyrun/charlight.js';
 import { wearGlasses } from '../wagmi/storyrun/eyewear.js';
 import * as Wd from '../wagmi/storyrun/wardrobe.js';
@@ -66,6 +69,7 @@ async function column(src0, i) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; if (!SIL) scene.add(floor);
   rigScene(scene, 'set', { mood: night ? 'night' : golden ? 'golden' : 'day', sunDir: sun.position.clone().normalize() });
   const g = await loadGLB(url + '?col=' + i);
+  if (cq.get('hang')) try { const H = await (await fetch('../tools/storyrun/hw-hangs.json')).json(); if (H[cq.get('hang')]) g.userData.hwHang = H[cq.get('hang')]; } catch (e) { console.warn('hang', e); }
   const root = new THREE.Group(), inner = skClone(g.scene); root.add(inner);
   inner.traverse((o) => { if (/^armhang_[LR]$/.test(o.name)) o.quaternion.identity(); });
   const arm = inner.getObjectByName('root')?.parent; if (arm && arm !== inner) { arm.quaternion.identity(); arm.position.y += 0.02; }
@@ -86,11 +90,13 @@ async function column(src0, i) {
   const clip = THREE.AnimationClip.findByName(own, cq.get('clip') || q.get('clip') || 'idle') || own[0];
   if (clip && cq.get('clip') !== 'bind') mixer.clipAction(clip).play();
   const fig = { root: inner, bones, mixer, name: 'c' + i };
-  for (const k of (cq.get('wear') || '').split('+').filter(Boolean)) Wd.wear(fig, k, true);
+  for (const k of (cq.get('wear') || '').split(/[+ ]/).filter(Boolean)) Wd.wear(fig, k, true);
+  (window.__figs ||= []).push(fig);
   let face = null; try { face = createFace({ faces: new Set(), paused: false }, { speaker: 'x' + i, inner, bones, head: true, open: 0.45, auto: false }); } catch (e) { console.warn('face', e); }
   const spin = (+cq.get('spin') || 0) * Math.PI / 180;
   root.rotation.y = spin; scene.add(root);
   mixer.setTime(freeze != null ? +freeze : +(cq.get('t') || 0.5)); root.updateMatrixWorld(true);
+  if (cq.get('shrug')) try { const sh = createShoulders(THREE, inner, bones, { ref: clip, range: cq.get('shrug').split(':').map(Number) }); sh?.apply?.(); root.updateMatrixWorld(true); } catch (e) { console.warn('shrug', e); }
   if (SIL) inner.traverse((o) => { if (o.isMesh) { o.material = new THREE.MeshBasicMaterial({ color: '#111' }); } });
   const cam = new THREE.PerspectiveCamera(LENS[2], 1, 0.05, 100);
   const key = new THREE.SpotLight('#FFF2E2', 0, 4.5, 0.5, 0.95, 2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.015;

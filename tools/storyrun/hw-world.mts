@@ -42,6 +42,9 @@ export const BODY_OF: Record<string, string> = {
   // public/storykit/cast/hand/jh-jensen.glb, copied to HotelWeek/cast/bodies/jensen.glb) and a phone copy of it made here
   // (scripts/forge/phone.mjs phoneDiet: jensen-phone.glb))
   jensen: 'jensen',
+  // (Goonstown Phase C: Mandi Reyes on Mandi's Revenge's own body, exactly as that world has her (the lead, 3 Dec: the owner's
+  // look, the open coat); Duke Duquette forged on the standard human (HotelWeek/cast/standard/sheets/duke.json))
+  mandi: 'mandi', duke: 'duke',
 };
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
@@ -49,7 +52,7 @@ export const BODY_OF: Record<string, string> = {
 // (Det. Doug's own car from Mission 10, a look-alike of the Training Day car: the stand-in coupe, hotel-cars.js 'doug-coupe')
 // (Goonstown, the owner 2 Dec: the Monte Carlo look-alike gone everywhere: Det. Doug's coupe and Jake's own car are Oaktown's
 // matte black Blackout (hotel-cars.js 'blackout'); Act III's car legs in Jensen Wong's purple supercar ('jensen-wedge'))
-export const CAR_OF: Record<string, string> = { 'doug-car': 'doug-interceptor', 'doug-coupe': 'blackout', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge' };
+export const CAR_OF: Record<string, string> = { 'doug-car': 'doug-interceptor', 'doug-coupe': 'blackout', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge', 'lucy-sedan': 'mc-roadster' };
 
 mkdirSync(path.join(OUT, 'bodies'), { recursive: true });
 // (round 3, the owner, 30 Nov ~18:00, after playing round 2: "Jake needs a lot of work, first version was better. This
@@ -266,6 +269,10 @@ const fromRoad = (who: string, at: string, fov: number, extra: any = {}) => ({ c
 const DOUG = nameOf('doug');
 const MKT = { victor: [0.12, -1.05], jake: [1.3, -1.74], dougDown: [1.55, -0.42], dougDoor: [1.45, -3.35], mother: [-1.9, -1.55], toddler: [-1.72, -1.25], oldman: [-2.72, -0.35] };
 const masked = ['balaclava', 'gloves'];
+// (Goonstown Phase C, the Goon Squad in their own gear: the quilted black puffer (wardrobe.js 'puffer'), the balaclava with
+// each man's painted grin, work gloves: 'sweat' Mercer, 'flat' Kessler, 'tread' Boyd, 'grin' Duke)
+const GOON = (grin: string) => ['puffer', `balaclava-${grin}`, 'gloves'];
+const MANDI = nameOf('mandi'), DUKE = nameOf('duke');
 const customers = (down: boolean) => [
   { who: 'Mother', at: MKT.mother, face: down ? 'Kessler' : DOUG, pose: 'crouch', hug: 'Toddler' },
   { who: 'Toddler', at: MKT.toddler, face: 'Mother', pose: 'idle', hug: 'Mother' },
@@ -328,6 +335,23 @@ const PASS_HIDE = { passLine: '' };
 // - Sets: the noodle counter's lenses off Hoang and out of Jake's line, the lunch seated at the middle table (a third
 //   chair, rooms.js) at eye level with Price's face to the lens, the Night Two lobby's lenses off Ocampo and the orchid.
 const K = (along: number, out: number, up: number) => ({ kerb: [along, out, up] });
+// (Goonstown Phase C, the Clift kerb ambush's lenses, in the kerb's frame (K: along the kerb, out from it, up): every lens on
+// the pavement looking out over the people to Geary in the morning fog (the street, the stopped Waymo, the van across its
+// nose), never into the hotel's lit frontage; the fight on medium two-shots and a low one, the lines on close singles)
+const CQ = (cam: any, look: any, fov: number, x: any = {}) => ({ cam, look, fov, port: { cam, look, fov: Math.min(70, fov * 1.55), open: 1 }, ...x });
+// (the lead's notes on k7: Mandi's "Cute." a hero shot, low and waist-up, the fur taken down so its texture reads; the
+// white car framed on "Whose car is this?"; the whole scene inside the Goonstown grade, deep shadows, not flat bright)
+const CURB_GRADE = { exposure: 0.8, contrast: 1.12, saturation: 0.95 };
+const CURB_LENSES = [
+  CQ(K(-12, -4.8, 2.4), K(-2.0, 0.3, 1.2), 46, { dur: 3.0 }),
+  CQ(K(-3.0, -3.2, 1.4), K(6.0, -1.2, 0.9), 40),
+  null,
+  { cam: { rel: MANDI, right: 0.55, up: -0.6, fwd: -1.45 }, look: { rel: MANDI, up: -0.1 }, fov: 32, grade: { exposure: 0.5, contrast: 1.18, saturation: 0.95 },
+    port: { cam: { rel: MANDI, right: 0.4, up: -0.55, fwd: -1.7 }, look: { rel: MANDI, up: -0.2 }, fov: 44, open: 1 } },
+  null, null, null, null, null, null,
+  CQ(K(-6.2, -3.0, 1.1), K(-9.0, -1.0, 0.7), 34),
+  null,
+];
 const S2_DOUG = 'Det. Doug';
 // (hws2q2 cinema, 02: the coffee two-shot had looked square into the Clift's frontage (a flat dark wall over the right half,
 // the amber window, both men in strict profile; the phone a full-length Doug offering the cups to no one, Jake at 0.97 of
@@ -1077,6 +1101,21 @@ const STAGING: Record<string, Record<string, any>> = {
   // (hwsr cinema s6: slice s6's staging, spread first after s2's)
   ...S6_CINEMA,
   'M06/start': { ...PASS_HIDE },
+  // (Goonstown Phase C, "Fur Coat, June": the Clift's kerb at 8 a.m. The Waymo stopped at the kerb with its hazards on, the
+  // Goon Squad's grey van slewed across its nose, Lucy's white sedan parked behind; Kessler (the Count, the flat line) and
+  // Duke (the cartoon grin) in the Goon Squad's black puffers, masks and work gloves; Mandi against Duke, fifteen seconds
+  // of it, on the lines (their own clips, as a fight's puppets play them); Jake on the step)
+  'M05/curb': { place: CLIFT_KERB, reshoot: CURB_LENSES, kerb: { car: false, hero: { along: -5.0, out: 0.55, face: 'Kessler' }, people: { [MANDI]: { along: -2.4, out: 0.4, face: DUKE }, Kessler: { along: -6.6, out: 0.3, face: 'player' }, [DUKE]: { along: -1.3, out: 0.3, face: MANDI } } },
+    cars: [{ car: 'hotel/waymo', name: 'waymo', along: 4.0, hazards: true }, { car: 'hotel/gray-van', name: 'goon van', along: 9.0, yaw: -32 }, { car: 'hotel/mc-roadster', name: 'lucy car', along: -9.0 }],
+    acts: { 0: [{ who: 'Kessler', wear: GOON('flat') }, { who: DUKE, wear: GOON('grin') }],
+      3: [{ who: MANDI, face: DUKE }],
+      4: [{ who: MANDI, play: 'ffKick' }, { who: DUKE, play: 'hitChest' }],
+      5: [{ who: MANDI, play: 'jab' }, { who: DUKE, play: 'hitHead' }],
+      6: [{ who: MANDI, play: 'cross' }, { who: DUKE, play: 'hitChest' }],
+      7: [{ who: MANDI, face: 'player' }] } },
+  // (Goonstown Phase C, M06's doorstep after dinner: Dana in the door as M02's doorstep has her, Jake on the step; Mandi
+  // is heard from her car at the kerb ("from the car"), the lens on Jake for her line)
+  'M06/door': { reshoot: [doorLenses('door')[0], toDana, toJake, toDana, toJake, toDana] },
   // (s2 round 1, the critics: the story's things in their hands. 02: Det. Doug's line is the iced coffees he brought, and
   // he stood with his arms folded, empty-handed: a cup in each hand as he arrives, one handed to Jake by his "You
   // actually brought coffee." (wardrobe.js holdOn / heroCarry; Jake's put away as he gets into the car). 14: the canvas
@@ -1325,6 +1364,8 @@ for (const m of world.missions) {
     if (reshoot && Array.isArray(st.shots)) st.shots = st.shots.map((sh: any, i: number) => { if (!reshoot[i]) return sh; const { frame, on, at, ...keep } = sh; return { ...keep, ...reshoot[i] }; });
   }
 }
+// (Goonstown Phase C: the Clift kerb ambush in the Goonstown grade, every shot that has no grade of its own)
+for (const m of world.missions) if (m.id === 'M05') for (const st of m.steps) if (st.id === 'curb' && Array.isArray(st.shots)) for (const sh of st.shots) if (!sh.grade) sh.grade = CURB_GRADE;
 // ---- hwsr cinema-s5, structure only (no words): the booth's lenses by speaker, M11's call in Room 1412, Boyd at the
 // grab, Night Six's lobby and lift, and the body shop's bay and apron once places-3's places are in the world
 for (const m of world.missions) {
