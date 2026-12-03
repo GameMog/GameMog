@@ -776,7 +776,8 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
     });
   } else if (opts.parent?.opening) refuse(`opening: the original has an opening (its place card, its people's name cards, its premise). A Mog keeps it: copy the original's "opening" exactly, or, when the idea changes the story or its people, write the Mog's own, by the same rules.`);
 
-  // 5, 6, 7: every text
+  // 5, 6, 7: every text (the town's place names listed once per pack, 2 Dec)
+  const townNames = T ? Object.values(T.places).map((p) => p.name) : undefined;
   for (const t of texts) {
     if (/<\s*\/?\s*[a-z!]/i.test(t.text)) refuse(`${t.at}: "${clip(t.text)}" carries markup; a pack is words only.`);
     if (/[\p{Cc}\p{Cf}]/u.test(t.text.replace(/\n/g, ''))) refuse(`${t.at}: has invisible or control characters.`);
@@ -786,7 +787,7 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
     // (a hometown's real place names are its own, "Frisco Trail" in Fayetteville; and a hometown's label naming another
     // city is a warning, never a refusal: the owner, 2 Dec, a build never fails on it. New York and San Francisco, whose
     // place lists are the platform's own, refuse such a label as before: the Dognapped lesson)
-    const foreign = foreignIn(t.text, city, T ? T.self : undefined, T ? Object.values(T.places).map((p) => p.name) : undefined);
+    const foreign = foreignIn(t.text, city, T ? T.self : undefined, townNames);
     if (foreign.length) {
       const say = `${t.at}: "${clip(t.text)}" names ${foreign.map((f) => `${f.city} ("${f.word}")`).join(', ')}, but the story is set in ${cityName}.`;
       if (t.speech) warnings.push(`${say} (dialogue, so allowed)`);

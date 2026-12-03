@@ -241,18 +241,28 @@ const STREETISH_RE = new RegExp(`^\\s+(?:${STREETISH.join('|')})(?=$|[^\\p{L}\\p
  *          of them is the town's own ("Frisco Trail"), and in a hometown so is a word followed by a street or place noun
  *          (STREETISH: "Dallas St", "Frisco Trail lot"); New York and San Francisco keep their own lists as they were
  */
+const WORD_RE = new Map<string, { test: RegExp; all: RegExp }>();
+const wordRe = (w: string) => {
+  let r = WORD_RE.get(w);
+  if (!r) { const src = `(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`; r = { test: new RegExp(src, 'iu'), all: new RegExp(src, 'giu') }; WORD_RE.set(w, r); }
+  return r;
+};
 export function foreignIn(text: string, city: CityId | string, own?: string[], local?: string[]): { city: string; word: string }[] {
   const out: { city: string; word: string }[] = [];
   const mine = own ? own.map((w) => w.toLowerCase()) : [];
   const hometown = !!own;
-  const wordIn = (w: string, name: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`, 'iu').test(name);
   const places = (local ?? []).filter((n) => typeof n === 'string' && n.trim());
   for (const [other, words] of Object.entries(SIGNATURE)) {
     if (other === OWN[city as CityId] || mine.includes(other.toLowerCase())) continue;
     for (const w of words) {
       if ((LOCAL[city as CityId] ?? []).includes(w) || mine.includes(w.toLowerCase())) continue;
-      if (places.some((n) => wordIn(w, n))) continue;
-      const re = new RegExp(`(^|[^\\p{L}\\p{N}])${esc(w)}(?=$|[^\\p{L}\\p{N}])`, 'giu');
+      // (2 Dec: the text first, with the word's one compiled pattern; the town's place names only for a word the text
+      // has. The same answer as before, without a new RegExp per word per place per text: that held the server for
+      // seconds on every admin load and every hometown gate)
+      const { test, all } = wordRe(w);
+      if (!test.test(text)) continue;
+      if (places.some((n) => test.test(n))) continue;
+      const re = all; re.lastIndex = 0;
       let hit = false;
       for (const m of text.matchAll(re)) {
         const after = text.slice((m.index ?? 0) + m[0].length);

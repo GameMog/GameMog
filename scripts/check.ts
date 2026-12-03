@@ -678,7 +678,7 @@ runListsChecks(ok);
   ok('cards show no plays; only the homepage shows a rating %, 100% when unrated (owner, 23 Nov: like roblox.com)', !/g\.plays/.test(tile) && /rating \? <span/.test(tile) && /votes \? Math\.round[^:]*: 100/.test(tile) && /stats=\{stats\[g\.id\]\} rating \/>/.test(home));
   ok('no plays in the homepage hero', !/game\.plays/.test(home));
   ok('no stats panel (plays, players, likes) on a game page', pages.every((p) => !p.includes('gstats') && !p.includes('playerStats') && !p.includes('game.plays')));
-  ok("the admin dashboard's Games tab, fed by adminGames", /\{ id: 'games', label: 'Games' \}/.test(dash) && dash.includes("tab === 'games' && <Games") && dash.includes('Download CSV') && admin.includes('games={adminGames()}'));
+  ok("the admin dashboard's Games tab, fed by adminGames", /\{ id: 'games', label: 'Games' \}/.test(dash) && dash.includes("tab === 'games' && <Games") && dash.includes('Download CSV') && (admin.includes('games={adminGames()}') || (admin.includes('= adminGames()') && admin.includes('games={games}'))));
 }
 // Story Kit (16 Nov): who may open a store draft, and the store's caps asked at the build route's door. Its own process:
 // it runs in a throwaway folder (its own data/) and drives the real routes, so nothing here sees its databases

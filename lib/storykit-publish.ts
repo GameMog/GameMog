@@ -231,15 +231,20 @@ export function storyPlay(meta: string | null | undefined, game: string, site = 
  * else what is missing, in the owner's words: "its town is not built" whenever townPlay finds no playable variant of the
  * pinned lock (a town never built, or a bundle whose tiles are not the lock's). `world`: the world as it plays (the store draft's, StoryStore.world).
  */
-export function townGap(meta: string | null | undefined, world: Record<string, unknown> | null): { words: string; places: string[] } | null {
+export function townGap(meta: string | null | undefined, worldIn: Record<string, unknown> | null | (() => Record<string, unknown> | null)): { words: string; places: string[] } | null {
   if (storyCityOf(meta) !== 'hometown') return null;
-  const town = storyTownOf(meta) ?? ((world?.hometown && typeof world.hometown === 'object' ? world.hometown : null) as HometownLock | null);
+  // (the world read only when it is needed, 2 Dec: the admin page asks for every hometown story on each load)
+  let read = false, w: Record<string, unknown> | null = null;
+  const world0 = () => { if (!read) { read = true; w = typeof worldIn === 'function' ? worldIn() : worldIn; } return w as Record<string, unknown> | null; };
+  const meta0 = storyTownOf(meta), w0 = meta0 ? null : world0();
+  const town = meta0 ?? ((w0?.hometown && typeof w0.hometown === 'object' ? w0.hometown : null) as HometownLock | null);
   if (!town || builderMode() === 'off') return null;
   const play = townPlay(town);
   if (!play) return { words: 'its town is not built, so it does not play', places: [] };
   if (play.variant === 'full') return null;
   const pkg = cityPackageByLock(town);
   if (!pkg) return { words: 'district only; its places cannot be read just now', places: [] };
+  const world = world0();
   const out = world ? outsideDistrict(world, pkg) : [];
   if (!out.length) return null;
   return { words: `district only, ${out.length} place${out.length === 1 ? '' : 's'} missing`, places: out };
@@ -341,7 +346,7 @@ export function storyTownsAdmin(): StoryTownRow[] {
     // (what the served town lacks: townGap; a story whose world cannot be read is judged on its meta alone)
     let gap: StoryTownRow['gap'] = null;
     // (not for a story that plays its town's newer whole town (storyPlay: an upgrade), which townGap's pinned lock cannot see)
-    try { const id = storeDraftOf(g.meta); gap = u?.state === 'upgrade' ? null : townGap(g.meta, id ? storyStore().world(id) : null); } catch (e) { console.error('admin: story town gap', String((e as Error)?.message ?? e).slice(0, 200)); }
+    try { const id = storeDraftOf(g.meta); gap = u?.state === 'upgrade' ? null : townGap(g.meta, () => (id ? storyStore().world(id) : null)); } catch (e) { console.error('admin: story town gap', String((e as Error)?.message ?? e).slice(0, 200)); }
     return { gap, slug: g.slug, title: g.title, hidden: !!g.hidden, place: town?.place ?? '', pinned: town?.compiler ?? '', state: u?.state ?? 'unknown', build: u && 'build' in u ? u.build : null,
       words: upgradeWords(u), why: u?.state === 'held' ? u.why : [], notes: u && (u.state === 'held' || u.state === 'upgrade') ? u.notes : [] };
   });
