@@ -205,10 +205,10 @@ export const UNITS = [
   // ═══ ACT III ═══
   U({ id: 'M11', kind: 'mission', act: 3, day: 6, title: 'No More Passenger Seat', countdown: '40:00:00', clock: { start: '08:00', end: '19:45' },
     lights: [['08:00', 'rain-morning'], ['11:00', 'rain'], ['17:50', 'rain-dusk'], ['19:00', 'rain-night']], weather: 'rain',
-    scenes: ['M11.offer', 'M11.watch', 'M11.grab', 'M11.ride', 'M11.shop', 'M11.booth', 'M11.rain'],
-    objectives: [['offer', "Hear Doug's offer"], ['watch', 'Set up the watch call with Park'], ['ride', 'Survive the ride'], ['refuse', 'Refuse to sign'],
-      ['booth', 'Endure the paint booth'], ['walk', 'Walk out'], ['fight', 'Survive the fight until Ruiz arrives']],
-    checkpoints: [['ride', "in Doug's passenger seat, the rain starting"], ['walk', 'walking out of the body shop']],
+    scenes: ['M11.offer', 'M11.watch', 'M11.jensen', 'M11.grab', 'M11.ride', 'M11.shop', 'M11.booth', 'M11.rain'],
+    objectives: [['offer', "Hear Doug's offer"], ['watch', 'Set up the watch call with Park'], ['keys', "Take Jensen Wong's keys"], ['drive', 'Drive the purple supercar to the meeting'], ['ride', 'Survive the ride'], ['refuse', 'Refuse to sign'],
+      ['booth', 'Endure the paint booth'], ['fight', 'Survive the fight until Ruiz arrives']],
+    checkpoints: [['ride', "in Doug's passenger seat, the rain starting"], ['fight', 'outside the body shop, in the rain']],
     completion: '"I said \'he drew\' once. I\'m not saying it again." Jake is hurt badly enough that it changes how he moves for the rest of the game.',
     recovery: 'The paint booth struggle cannot be won and cannot be lost; the rain fight is survived, not won.',
     drink: { coffee: 'refused' }, injury: 'ribs and a limp, from here to the end', evidence: { add: ['watch-recording', 'ruiz-testimony'] },
@@ -236,11 +236,11 @@ export const UNITS = [
     recovery: 'The fight with Doug is won by lasting; Jake cannot kill him, and the gun only ever goes into the Bay.',
     evidence: { add: ['robotaxi-footage', 'victor-book', 'filings'] }, relationship: { dana: 2, ruiz: 1 },
     playerKnows: 'that Jake walked into the building alone when he could have waited in the car' }),
-  U({ id: 'M14', kind: 'mission', act: 3, day: 7, title: 'Hotel Week', countdown: '01:00:00', clock: { start: '23:00', end: '23:52' },
+  U({ id: 'M14', kind: 'mission', act: 3, day: 7, title: 'Goonstown', countdown: '01:00:00', clock: { start: '23:00', end: '23:52' },
     lights: [['23:00', 'clear-night']], weather: 'clear',
     scenes: ['M14.home', 'M14.counter', 'M14.drive'],
     objectives: [['talk', 'Talk with Dana'], ['veg', 'Buy the vegetables and leave them on the counter'], ['drive', 'Drive to the hotel']],
-    completion: 'Jake drives his own car, for himself, to the hotel.', firstOwnCar: true, relationship: {} }),
+    completion: 'Jake drives the purple supercar, for himself, to the hotel.', firstOwnCar: true, relationship: {} }),
   U({ id: 'N7', kind: 'night', act: 3, day: 7, title: 'Night Seven', countdown: '00:04:00', clock: { start: '23:56', end: '24:00' },
     lights: [['23:56', 'clear-night']], weather: 'clear', scenes: ['N7.ritual'],
     ritual: { breaks: 'Nothing breaks: the ritual is whole again.', call: 'Dana' },
@@ -278,7 +278,7 @@ export function problems() {
 }
 
 export const CAMPAIGN = {
-  id: 'hotel-week', version: 1, title: 'Hotel Week', tagline: 'He waited 13 years to play the game. He spent a week living it.',
+  id: 'hotel-week', version: 1, title: 'Goonstown', tagline: 'He waited 13 years to play the game. He spent a week living it.',
   note: "The build's words (HotelWeek/SUBSTITUTIONS.md); the canonical story is HotelWeek/NARRATIVE.md. Stable ids: M01..M14, N1..N7.",
   clock: { unlock: 'D7 24:00', start: '160:00:00', season: 'June', sunrise: '05:48', sunset: '20:35', rule: 'countdown = 24:00 on Day Seven minus the clock' },
   state: { fields: ['day', 'night', 'mission', 'checkpoint', 'completed', 'relationship.doug', 'relationship.dana', 'relationship.park', 'relationship.ruiz',

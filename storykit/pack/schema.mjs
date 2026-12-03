@@ -133,7 +133,7 @@ export const LIMITS = { bytes: 160_000, acts: 3, missions: 9, steps: 60, cast: 1
 // builder's or the store's. It may be longer than a Create: up to 5 acts of up to 8 missions (15+ in all), longer
 // missions, more lines, a longer opening. Everything else (places, verbs, kinds, words, voices) is gated the same.
 // (missionsPerAct 9, 30 Nov: Hotel Week's Act II is Days Three to Five, six missions and three nights)
-export const SHOWCASE = { bytes: 640_000, acts: 5, missionsPerAct: 9, steps: 120, lines: 2400, cast: 24, openingSecs: [30, 150], openingShots: 24, openingLines: [2, 16], places: 48 };
+export const SHOWCASE = { bytes: 640_000, acts: 5, missionsPerAct: 9, steps: 120, lines: 2400, cast: 32, openingSecs: [30, 150], openingShots: 24, openingLines: [2, 16], places: 48 };
 export const SHOWCASE_PACKS = ['pickup-time', 'jensen-heist', 'mandis-revenge', 'hotel-week'];
 // a video call (Mog City wagmi/storyrun/vcall.js, 18 Nov): every conversation can be one: each person in an office of
 // their own, head and shoulders on their webcam, in a call's layout (tiles, names, the one talking lit, subtitles), with
@@ -186,7 +186,9 @@ export const SET_ROOMS = ['bank-office', 'school', 'hideout', 'pizzeria', 'apart
 // wants; an engine that has not got that room draws the set's `room`, which is always one of SET_ROOMS (the fallback)
 export const HW_INTERIORS = ['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor', 'market', 'flower-shop', 'noodle-counter',
   'station', 'restaurant', 'glass-house', 'body-shop', 'paint-booth', 'hospital-room', 'hearing-room', 'rotunda', 'bakery', 'clinic',
-  'office', 'kitchen', 'night-bus', 'cold-storage'];
+  'office', 'kitchen', 'night-bus', 'cold-storage',
+  // (Goonstown: Jensen Wong's garage under the Mega Corp tower, Mog City rooms-hw.js 'mega-garage')
+  'car-garage'];
 export const SET_POSES = ['idle', 'talk', 'phone', 'arms', 'argue', 'shrug', 'wave', 'cheer', 'drink', 'leanBar', 'sit', 'sitTalk', 'kneel', 'crouch', 'walk', 'walkCool', 'jog'];
 const XZ = A(N(-30, 30), 2, 2);
 const setPersonProps = {
@@ -603,7 +605,9 @@ export const SCHEMA = {
       blackout: E(BLACKOUTS, { description: 'the power is out there (midtown: 34th to 59th St; downtown: below 34th St; manhattan: all of it, the boroughs over the rivers lit): dark windows, street lights and billboards, dead signals, emergency cars, stranded cars, generator-lit islands. Left out, the power is on' }) }, ['time', 'season', 'weather']),
     hero: { ...R('castRef'), description: 'the player character (a cast id)' },
     score: O({ cues: { type: 'object', minProperties: 1, maxProperties: SCORE.cues, propertyNames: R('slug'), additionalProperties: O({ file: S(64, { pattern: '^[a-z0-9][a-z0-9.-]{0,63}$' }), loop: B, loopStart: N(0, 3600), loopEnd: N(0, 3600), bar: N(0, 60), vol: N(0, 1) }, ['file']) } }, ['cues'], { description: "the world's film score (Mog City wagmi/audio/score.js): named cues, each an Ogg the sealed world serves from the store; a step's or shot's music starts one, its sting plays one over everything. Left out, silent as before" }),
-    cine: O({ drift: E(['push', 'drift'], { description: 'Mog City mandi-props: every street shot without a move of its own gets a slow push (or a sideways drift)' }), amount: N(0, 1), room: { ...B, description: 'the lens keeps 1.5 m off walls where it can' }, tail: { ...B, description: 'false: the chase lens left alone while following a car' }, action: { ...B, description: "the action layer: chase cameras, speed lines, near misses held in slow motion, crash beats, title slams. On by itself in a hometown story" } }),
+    cine: O({ drift: E(['push', 'drift'], { description: 'Mog City mandi-props: every street shot without a move of its own gets a slow push (or a sideways drift)' }), amount: N(0, 1), room: { ...B, description: 'the lens keeps 1.5 m off walls where it can' }, tail: { ...B, description: 'false: the chase lens left alone while following a car' }, action: { ...B, description: "the action layer: chase cameras, speed lines, near misses held in slow motion, crash beats, title slams. On by itself in a hometown story" },
+      grade: E(['underworld'], { description: "Mog City cinegrade.js: one grade over every cutscene, set and call (underworld: low key, crushed blacks and lifted mids, teal shadows against warm practicals, a heavy vignette, the lamps blooming) and every set relit for it; play keeps the street's look" }),
+      noWalk: { ...B, description: 'no walking anywhere: every walk step is cut (a dip to black and he is there) and a search is played at its spot' } }),
     opening,
     ride: { ...R('rideId'), description: 'the free-drive ride (a vehicle id); the first vehicle when left out' },
     // (Hotel Week: the story's clock. unlock: when the countdown reaches zero, as 'D<day> HH:MM'; start: the countdown at the

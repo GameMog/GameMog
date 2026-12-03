@@ -4,7 +4,7 @@
 // Everyone else is forged from their sheet (node scripts/forge/forge.mjs <out> storykit/showcase/hotel-week/sheets/<id>.json).
 // Run from the GameMog checkout:
 //   node storykit/showcase/hotel-week/sheets.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 const HERE = 'storykit/showcase/hotel-week/sheets';
 
 const FACE = {
@@ -196,6 +196,12 @@ export const SHEETS = [
     voiceSheet: { description: 'an older man, wry and gentle', pitch: 'mid', rate: 'slow' } }),
 ];
 
+// (Goonstown, the owner 2 Dec: Jensen Wong, CEO of Mega Corp, Jake's company: Jensen Return's Jensen under a new name, his
+// sheet and body as that world has them (storykit/showcase/jensen-heist/sheets/jensen.json, public/storykit/cast/hand/
+// jh-jensen.glb). He hands Jake the purple supercar in Act III)
+{ const J = JSON.parse(readFileSync(new URL('../jensen-heist/sheets/jensen.json', import.meta.url), 'utf8'));
+  SHEETS.push({ ...J, id: 'jensen', name: 'Jensen Wong', role: 'CEO of Mega Corp, Jake\'s company', logline: 'The black leather jacket, the grin, a garage under his own tower; gives without asking, which is its own kind of leash.' }); }
+
 // every voice (seen people's, and the four heard and never seen). Kokoro blends, standard American, no real person.
 export const VOICES = {
   jake: { id: 'jake-v1', blend: { am_eric: 0.6, am_liam: 0.4 }, speed: 1.06, pitch: -0.2, description: 'a man near fifty, quick and dry, reasonable, a laugh under it; standard American' },
@@ -221,6 +227,8 @@ export const VOICES = {
   ocampo: { id: 'ocampo-v1', blend: { am_adam: 0.5, am_santa: 0.5 }, speed: 0.92, pitch: 0.1, description: 'an older night clerk, wry and gentle' },
   chair: { id: 'chair-v1', blend: { af_alloy: 0.6, af_nicole: 0.4 }, speed: 0.98, pitch: -0.7, description: 'a committee chair, patient and official' },
   anchor: { id: 'anchor-v1', blend: { af_bella: 0.6, af_sky: 0.4 }, speed: 1.04, pitch: 0.0, description: 'a television news anchor, bright and even' },
+  // (Jensen Return's own voice block, renamed nothing: his clips there were rendered from it)
+  jensen: { id: 'jensen-v1', blend: { am_adam: 0.6, am_eric: 0.4 }, speed: 1.06, pitch: -0.3, description: "an older man, a warm bright baritone, quick and delighted, a showman's lift at the ends of sentences; standard American delivery" },
   driftline: { id: 'driftline-v1', blend: { af_sky: 0.7, af_nova: 0.3 }, speed: 0.96, pitch: 0.4, description: 'a calm synthetic car voice, polite and unhurried' },
 };
 // for each seen person: their sheet's voice id is their voice block's

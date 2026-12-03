@@ -38,6 +38,7 @@ const SPEECH = {
   junie: { rhythm: 'fast, delighted', habit: 'holds the phone up', jokes: 'the post', never: 'lets it go', motifs: ['the lock screen', 'launch day'] },
   rosa: { rhythm: 'plain and quick', habit: 'wipes her hands', jokes: 'about the television', never: 'gossips about Victor', motifs: ['the gray van', 'the permit'] },
   advocate: { rhythm: 'clear', habit: 'the question under the proposal', jokes: 'none', never: 'shouts', motifs: ['who checks the company'] },
+  jensen: { rhythm: 'quick and warm, a showman', habit: 'answers the question you did not ask', jokes: 'generous ones, with a hook in them', never: 'asks for anything back out loud', motifs: ['the company', 'the car', 'passengers'] },
   ocampo: { rhythm: 'wry and slow', habit: '"How long now?"', jokes: 'his grandson', never: 'asks the wrong question', motifs: ['Mr. Fourteen-twelve', 'the crossword'] },
   chair: { rhythm: 'official', habit: 'two minutes each', jokes: 'none', never: 'takes a side', motifs: ['the clock'] },
   anchor: { rhythm: 'bright, even', habit: 'turns everything into a headline', jokes: 'none', never: 'pauses', motifs: ['Hotel Guy'] },
@@ -45,10 +46,10 @@ const SPEECH = {
 };
 const COLOR = { jake: '#3E7CB1', dana: '#D98E04', doug: '#B23A48', victor: '#6B8F3C', mercer: '#8C6A5D', kessler: '#4A4E54', boyd: '#556B4F', price: '#1E2A44',
   park: '#7A7F8C', ruiz: '#2F4A7A', priya: '#2F4858', marcus: '#7D8B99', hoang: '#C8A97E', teo: '#C23B22', auntie: '#3D4A57', sal: '#5B5F63', junie: '#4C6A92',
-  rosa: '#7E9C6B', advocate: '#5A3A4A', ocampo: '#3A2A2E', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
+  rosa: '#7E9C6B', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
 const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victor: 'grandfather', mercer: 'cop', kessler: 'cop', boyd: 'cop', price: 'old-boss',
   park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
-  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman' };
+  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss' };
 const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
   driftline: [words('{WAYMO}'), "the robotaxi's voice"] };
 const cast = [
@@ -80,6 +81,13 @@ const places = {
 // ── vehicles: Doug's unmarked sedan, Ruiz's patrol car, Jake's own car (Mission 14 and free roam) ──
 const BASE = JSON.parse(readFileSync('storykit/vehicles/sheets/black-sedan.json', 'utf8'));
 const car = (o) => ({ ...BASE, ...o, story: { ...BASE.story, ...o.story } });
+// (Oaktown's Blackout, its sheet's look and feel: gamemog.com/g/oaktown's world, the car's sheet word for word but its story)
+const BLACKOUT = { noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily', proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
+  body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
+  face: { lamps: 'round-pair', grille: 'horizontal-bars', bumper: 'chrome-blade', fog: false }, tail: { lamps: 'bars', exhaust: 'twin', plate: 'bumper' },
+  paint: { base: '#141414', finish: 'matte', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
+  interior: { seat: '#3A2A1E', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
+  handling: { pace: 0.3, pull: 0.5, grip: -0.2, weight: 0.3, turnIn: -0.1, brakes: -0.2, character: 'tail-happy' }, abilities: ['boost'] };
 const vehicles = [
   car({ id: 'doug-car', label: "Doug's police car", noun: 'sedan', class: 'sedan', condition: 'tired', paint: { base: '#3A3F46', finish: 'matte' },
     body: { ...BASE.body, roof: 'fixed', trim: 'black' }, wheels: { style: 'steel-hubcap', finish: 'black', tyre: 'road' }, interior: { ...BASE.interior, seat: '#2B2B2B', material: 'cloth' },
@@ -91,13 +99,18 @@ const vehicles = [
   // Mission 10 his own, a look-alike of the Training Day car; the switch after M09 'A Wanted Man' (the news shows Jake at
   // the wheel of a police vehicle: the department car is too hot). Structure only, no new words. The engine draws it on a
   // stand-in model, hotel/doug-coupe, until the owner buys one)
-  car({ id: 'doug-coupe', label: "Doug's coupe", noun: 'coupe', class: 'coupe', condition: 'daily', era: 1978, paint: { base: '#0B0B0C', finish: 'gloss' },
-    body: { ...BASE.body, rear: 'notchback', doors: 2, roof: 'fixed', trim: 'chrome' }, wheels: { style: 'mesh', finish: 'chrome', tyre: 'low-profile' }, interior: { ...BASE.interior, seat: '#1A1414', material: 'leather' },
-    handling: { ...BASE.handling, pace: 0.35, pull: 0.45, grip: 0.1, weight: 0.4, turnIn: -0.1, brakes: 0.1, character: 'floaty' },
-    story: { owner: 'doug', nickname: 'the coupe', oneLine: 'A black two-door coupe from the late seventies, slammed low on chrome wire wheels; no badges.' }, plate: '4LOW 778' }),
-  car({ id: 'jakes-car', label: "Jake's car", noun: 'hatch', class: 'compact-hatch', condition: 'daily', paint: { base: '#5C6B73', finish: 'metallic' },
-    body: { ...BASE.body, rear: 'hatch', doors: 4, roof: 'fixed', trim: 'black' }, wheels: { style: 'multi-spoke', finish: 'silver', tyre: 'road' },
-    story: { owner: 'jake', nickname: 'the family car', oneLine: 'A quiet grey electric hatchback with a car seat base already fitted in the back.' }, plate: '8JKE 013' }),
+  // (Goonstown, the owner 2 Dec: "Jake's car is the Oaktown coupe in matte black, replacing the current Monte Carlo". The
+  // Monte Carlo look-alike (hotel/doug-coupe) is gone everywhere it was: the coupe from Mission 10 and Jake's own car are
+  // Oaktown's Blackout, a matte black 1970 fastback (gamemog.com/g/oaktown, its sheet as that world has it), built from
+  // its sheet: no badge, low specular, high roughness)
+  car({ id: 'doug-coupe', ...BLACKOUT, label: "Doug's coupe", story: { owner: 'doug', nickname: 'the coupe', oneLine: 'A matte black 1970 fastback coupe, a scoop on the hood and a ducktail; no badges.' }, plate: '4LOW 778' }),
+  car({ id: 'jakes-car', ...BLACKOUT, label: "Jake's car", story: { owner: 'jake', nickname: 'the Blackout', oneLine: 'A matte black 1970 fastback coupe, a scoop on the hood and a ducktail; no badges.' }, plate: '8JKE 013' }),
+  // (the supercar Jensen Wong hands Jake in Act III: Jensen Return's lime supercar in purple. Its sheet is the fallback an
+  // engine without the model draws; Mog City wears the model, hotel-cars.js 'jensen-wedge')
+  car({ id: 'jensen-car', label: 'The purple supercar', noun: 'coupe', class: 'supercar', condition: 'showroom', era: 2025, paint: { base: '#5E1FA6', finish: 'gloss' },
+    body: { ...BASE.body, rear: 'fastback', doors: 2, roof: 'fixed', trim: 'black' }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' }, interior: { ...BASE.interior, seat: '#141414', material: 'leather' },
+    handling: { ...BASE.handling, pace: 0.9, pull: 0.85, grip: 0.7, weight: 0.3, turnIn: 0.4, brakes: 0.7, character: 'planted' },
+    story: { owner: 'jake', nickname: 'the purple car', oneLine: 'A purple mid-engined supercar on loan from the man who signs his checks; no badge anywhere.' }, plate: 'MEGA 1' }),
 ];
 
 // ── helpers ──
@@ -122,7 +135,7 @@ const SKY = { 5: 'overcast', 6: 'storm' };
 const ROOMS = { 'hotel-room': 'room-1412', 'hotel-lobby': 'hotel-lobby', 'hotel-bar': 'hotel-lobby', 'hotel-corridor': 'hotel-hallway-14', market: 'reyes-market',
   'noodle-counter': 'noodle-counter', 'glass-house': 'glass-house-reception', 'body-shop': 'body-shop-booth', 'paint-booth': 'body-shop-booth',
   'hospital-room': 'hospital-room', 'hearing-room': 'city-hall-rotunda', rotunda: 'city-hall-rotunda', bakery: 'bakery', kitchen: 'jake-kitchen', 'cold-storage': 'cold-storage-office' };
-const OLDER = { 'flower-shop': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', clinic: 'bank-office', office: 'office-exec', 'night-bus': 'office-van' };
+const OLDER = { 'car-garage': 'garage', 'flower-shop': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', clinic: 'bank-office', office: 'office-exec', 'night-bus': 'office-van' };
 const HOTEL = new Set(['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor']);
 // each room's state in a scene (rooms-hw.js reads them: the night's chain, the glass of water, the note, the sign...)
 const STATE = { 'N3.ritual': { bar: 'low' }, 'M09.news': { water: true, note: true, mussed: true }, 'N7.ritual': { dnd: true, tv: true, ultrasound: 'tv' },
@@ -140,6 +153,8 @@ const STAND = {
   'city-hall-rotunda': { price: { at: [0, -1.6] }, rosa: { at: [-1.4, -1.2] }, advocate: { at: [1.4, -1.2] }, doug: { at: [6.6, -2.0] }, mercer: { at: [7.4, -2.0] },
     jake: { at: [-1.0, 7.2] }, park: { at: [-0.1, 3.0] } },
   'body-shop-booth': { jake: { at: [0, -0.6], pose: 'kneel' }, doug: { at: [0, 2.2] } },
+  // (Jensen's garage: Jensen by the purple car's nose, Jake across the pool of light from him)
+  garage: { jensen: { at: [-0.2, 1.3], face: 'jake' }, jake: { at: [1.2, 3.3], face: 'jensen' } },
 };
 function setOf(interior, light, people, sid) {
   const others = people.filter((p) => p !== HERO);
@@ -213,7 +228,7 @@ const opening = {
     kitchen: setOf('kitchen', 'morning', ['dana']),
   },
   shots: [
-    { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'San Francisco, California', sub: 'The Golden Gate · 8:00 AM · June' } },
+    { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'Yay Area, CA', sub: 'The Golden Gate · 8:00 AM · June' } },
     { cam: { rel: 'player', right: -30, up: 90, fwd: -80 }, to: { rel: 'player', right: -10, up: 60, fwd: -70 }, look: 'player', fov: 55, dur: 7 },
     { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: 'player', fov: 48, dur: 5 },
     { set: 'coffee', cam: { rel: 'hoang', right: 1.6, up: 0.4, fwd: 2.4 }, look: { rel: 'hoang' }, fov: 42, dur: 4, say: 'hoang', line: OP[0].text },
@@ -281,7 +296,6 @@ const mission = (id, o) => {
         during: [{ type: 'feed', at: 40, title: 'Thirteen years. Do not disturb.', views: '4.1M', comments: FEED_LEGEND, every: 1.2 },
           { type: 'dm', at: 70, name: 'Marcus', text: 'Priya says the number didn\'t move. It was always that number.', secs: 5 },
           { type: 'dm', at: 95, name: 'Priya', text: 'Don\'t read the comments. (I read the comments.) Hydrate, Hotel Guy.', secs: 5 }] },
-      { type: 'walk', to: '@reyes-market', radius: 4, objective: '**Enter** Reyes Market' },
       { type: 'search', at: '@reyes-market', label: 'pick out the vegetables', secs: 2.5, prop: 'crate', objective: '**Collect** broccoli, tomatoes, peppers and avocados' },
     ] });
 }
@@ -541,7 +555,6 @@ const mission = (id, o) => {
       ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 4, keep: true }),
       { type: 'search', at: '@bridge-lot', label: 'start recording', secs: 2, prop: false, objective: '**Hide** behind the seawall and record', checkpoint: true },
       ...streetScene('shot', 'M10.bridge', { people: [HERO, 'mercer', 'doug', 'ruiz'], from: 4, first: false, sting: undefined }),
-      { type: 'walk', to: '@bridge-path', radius: 6, objective: '**Get away** along the rocks, into the fog' },
       rel({ doug: -5 }),
     ] });
   // (the foghorn and the one shot: a boom on the shot after "I want out")
@@ -560,7 +573,6 @@ const mission = (id, o) => {
       // a phone's radio as he walks the last of it to the hotel's door at 2 a.m., the words as they were)
       clock('02:00', '2am', 0),
       sayStep(R[0], { wait: false }),
-      { type: 'walk', to: '@halcyon-door', radius: 3, objective: '**Walk** to the hotel door' },
       ritual(u, 'countdown', {
         lobby: setScene('lobby5', 'N5.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 1, to: 2 }),
         room: [{ type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: words('the {PS5}'), say: R[2], need: true }] }],
@@ -575,7 +587,7 @@ const mission = (id, o) => {
 {
   const u = unit('M11'); CUR = u;
   const RN = lines('M11.rain');
-  mission('M11', { start: '@halcyon', verbs: ['fight'], stakes: 'Six o\'clock. Bring a pen.', passLine: "I said 'he drew' once. I'm not saying it again.",
+  mission('M11', { vehicle: 'jensen-car', start: '@halcyon', verbs: ['fight', 'drive'], stakes: 'Six o\'clock. Bring a pen.', passLine: "I said 'he drew' once. I'm not saying it again.",
     steps: [
       dayCard(u), countdown(u),
       callStep('M11.offer', 'doug', { pickup: true }),
@@ -583,7 +595,11 @@ const mission = (id, o) => {
       clock('11:00', 'rain', 0),
       ...setScene('watch', 'M11.watch', { interior: 'office', people: [HERO, 'park'] }),
       clock('17:50', 'rain-dusk', 0),
-      { type: 'walk', to: '@market-st', radius: 8, objective: '**Walk** to the meeting' },
+      // (Goonstown, the owner 2 Dec: no walk to the meeting. Jensen Wong hands Jake the purple supercar in his garage under
+      // the Mega Corp tower, and Jake drives it to Market St)
+      ...setScene('keys', 'M11.jensen', { interior: 'car-garage', people: [HERO, 'jensen'] }),
+      { type: 'place', at: '@emb_mission' },
+      { type: 'drive', to: '@market-st', radius: 14, objective: '**Drive** the purple supercar to the meeting on Market St' },
       ...streetScene('grab', 'M11.grab', { people: [HERO, 'kessler'] }),
       // (Det. Doug's own car from Mission 10 on: the coupe)
       { type: 'ridealong', id: 'last', driver: 'doug', car: 'doug-coupe', rain: true, route: ['@market-st', '@larkin_eddy', '@civiccenter', '@under280', '@body-shop'], talk: TALK(lines('M11.ride')),
@@ -591,7 +607,6 @@ const mission = (id, o) => {
       ...setScene('shop', 'M11.shop', { interior: 'body-shop', people: [HERO, 'doug', 'auntie', 'sal', 'junie'] }),
       { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
       ...setScene('booth', 'M11.booth', { interior: 'paint-booth', people: [HERO, 'junie', 'auntie', 'sal'] }),
-      { type: 'walk', to: '@body-shop', radius: 6, objective: '**Walk out**' },
       ...streetScene('rain1', 'M11.rain', { people: [HERO, 'kessler', 'boyd'], from: 0, to: 2, keep: true }),
       { type: 'fight', enemies: ['kessler', 'boyd'], arena: '@body-shop', win: 'survive', timer: 30, rules: 'full', hp: 70, objective: '**Survive** until help comes', why: 'They came for him in the rain.', sting: 'hit', checkpoint: true },
       ...streetScene('ruiz11', 'M11.rain', { people: [HERO, 'ruiz', 'kessler', 'boyd'], from: 2, first: false }),
@@ -631,7 +646,7 @@ const mission = (id, o) => {
 // ── M13 · The City Doesn't Belong to You ──
 {
   const u = unit('M13'); CUR = u;
-  mission('M13', { start: '@halcyon', verbs: ['fight'], stakes: 'Price signs at eight, in front of cameras.', passLine: 'Ask me in thirteen years.',
+  mission('M13', { vehicle: 'jensen-car', start: '@halcyon', verbs: ['fight', 'drive'], stakes: 'Price signs at eight, in front of cameras.', passLine: 'Ask me in thirteen years.',
     steps: [
       dayCard(u), countdown(u),
       ...setScene('morning', 'M13.morning', { interior: 'hotel-room', people: [HERO] }),
@@ -639,7 +654,9 @@ const mission = (id, o) => {
       clock('11:00', 'hard-day', 0),
       ...setScene('bill', 'M13.falls', { interior: 'noodle-counter', people: ['hoang', 'doug'] }),
       clock('13:00', 'hard-day', 0),
-      { type: 'robotaxi', id: 'to-office', from: '@halcyon', to: '@park-office', talk: [], objective: '**Take** the Waymo to meet Dana and Park' },
+      // (Goonstown: Jake at the wheel of the purple supercar, not the Waymo)
+      { type: 'place', at: '@halcyon' },
+      { type: 'drive', to: '@park-office', radius: 14, objective: '**Drive** the purple supercar to meet Dana and Park' },
       ...setScene('table', 'M13.table', { interior: 'office', people: [HERO, 'dana', 'park'] }),
       clock('16:00', 'afternoon-hard', 0),
       ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
@@ -650,34 +667,30 @@ const mission = (id, o) => {
       ...streetScene('dock', 'M13.dock', { people: [HERO, 'ruiz'] }),
       { type: 'search', at: '@cold-storage', label: 'book four robotaxis to the gate', secs: 3, prop: false, objective: '**Block** the gate: four robotaxis', checkpoint: true },
       ...streetScene('door', 'M13.door', { people: [HERO, 'ruiz'], to: 7 }),
-      { type: 'walk', to: '@cold-side-door', radius: 4, objective: '**Go round** to the side door' },
       ...streetScene('door2', 'M13.door', { people: [HERO], from: 7, at: 'cold-side-door' }),
       ...setScene('floor', 'M13.victor', { interior: 'cold-storage', people: [HERO], to: 1 }),
       { type: 'search', at: '@cold-storage', label: 'find the office, up by the stairs', secs: 3, prop: false, objective: '**Find** the office over the floor' },
       ...setScene('victor13', 'M13.victor', { interior: 'cold-storage', people: [HERO, 'victor'], from: 1 }),
       { type: 'search', at: '@cold-storage', label: 'lift Victor', secs: 3, prop: false, objective: '**Lift** Victor' },
       ...setScene('carry', 'M13.carry', { interior: 'cold-storage', people: [HERO, 'victor'], to: 2, first: false }),
-      { type: 'walk', to: '@cold-side-door', radius: 4, objective: '**Carry** Victor out', checkpoint: true },
       { type: 'npc', who: 'doug', at: { rel: 'player', right: 0, fwd: 20 } },
       ...streetScene('dock2', 'M13.carry', { people: [HERO, 'ruiz', 'victor'], from: 2, at: 'cold-side-door' }),
       { type: 'npc', who: 'doug', remove: 'doug' },
       clock('19:50', 'violent-dusk', 0),
-      { type: 'timer', name: 'doug', seconds: 75, label: 'DOUG', fail: 'hard', why: 'Doug caught him on the dock.' },
-      { type: 'walk', to: '@water-edge', radius: 6, objective: "**Lead** Doug away from Victor, to the water's edge", stopTimer: undefined },
-      { type: 'timer', name: 'doug', stop: true },
       ...streetScene('edge', 'M13.edge', { people: [HERO, 'doug'], keep: true }),
       { type: 'fight', enemies: ['doug'], arena: '@water-edge', win: 'ko-all', rules: 'full', hp: 70, objective: '**Defeat Doug** without killing him', why: 'Doug was the stronger man. Jake has to last.', checkpoint: true, sting: 'hit' },
       ...streetScene('knees', 'M13.knees', { people: [HERO, 'doug', 'park', 'ruiz', 'dana'], first: false }),
       rel({ dana: 2 }),
     ] });
-  M.M13.steps = M.M13.steps.map((s) => { if (s.type === 'walk') { const { stopTimer, ...o } = s; return o; } return s; });
+  // (Goonstown: no walk left in it, the owner 2 Dec; the dock2 scene is played at the side door, the edge at the water)
 }
 
 // ── M14 · Hotel Week ──
 {
   const u = unit('M14'); CUR = u;
   const D = byId('M14.drive'), DL = lines('M14.drive');
-  mission('M14', { vehicle: 'jakes-car', start: '@jake-house', verbs: ['drive'], stakes: 'Fifty-eight minutes.', passLine: 'Each one is only a place again.',
+  // (Goonstown: Act III's car legs in the purple supercar)
+  mission('M14', { vehicle: 'jensen-car', start: '@jake-house', verbs: ['drive'], stakes: 'Fifty-eight minutes.', passLine: 'Each one is only a place again.',
     steps: [
       countdown(u),
       ...setScene('home14', 'M14.home', { interior: 'kitchen', people: [HERO, 'dana'] }),
@@ -708,7 +721,11 @@ const mission = (id, o) => {
         { cam: { rel: HERO, right: 0.2, up: 0.05, fwd: 1.0 }, look: { rel: HERO }, fov: 30, dur: 1.2, caption: '00:00:01' },
         { cam: { rel: HERO, right: -0.3, up: 0.05, fwd: 1.1 }, look: { rel: HERO }, fov: 30, dur: 6, warm: true },
       ] },
-      { type: 'actEnd', title: 'HOTEL WEEK', heading: words('He waited 13 years to play {GTA}. He spent a week living it.'),
+      // (the owner, 2 Dec: whoever beats Goonstown knows there is more coming: after the last scene a beat of black, then
+      // TO BE CONTINUED... in the title's violet chrome (Mog City cinegrade.js styles the cards), held, then the credits)
+      { type: 'wait', secs: 1.2 },
+      { type: 'transition', text: 'TO BE CONTINUED...', secs: 4, sting: 'whoosh' },
+      { type: 'actEnd', title: 'GOONSTOWN', heading: words('He waited 13 years to play {GTA}. He spent a week living it.'),
         story: ['Doug is in custody. Price was detained at his own signing. Victor reopens on Saturday, and his book is in evidence.', 'The case will run for years. The countdown reached zero with Jake in Room 1412, laughing.'],
         stats: [{ label: 'Nights', value: '7' }, { label: 'Favors filmed', value: String(FAVORS.length) }, { label: 'Made it with', value: '4 minutes' }, { label: 'Waited', value: '13 years' }] },
     ] });
@@ -732,7 +749,7 @@ order.forEach((id, i) => { if (order[i + 1]) M[id].next = order[i + 1]; });
 const clean = (v) => (Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)])) : v);
 
 const pack = clean({
-  storykit: 2, id: 'hotel-week', title: 'Hotel Week', kicker: 'SAN FRANCISCO', tagline: words('He waited 13 years to play {GTA}. He spent a week living it.'),
+  storykit: 2, id: 'hotel-week', title: 'Goonstown', kicker: 'YAY AREA, CA', tagline: words('He waited 13 years to play {GTA}. He spent a week living it.'),
   credits: { lines: [
     'Every person, company and officer in this story is invented. The task force, the security contractor and every business are fictional.',
     'Jake is a stylised original model, made with the permission of the man who inspired him.',
@@ -743,7 +760,7 @@ const pack = clean({
     { name: 'Victor Reyes', role: 'Reyes Market' }, { name: 'Inspector Elena Park', role: 'investigator' }, { name: 'Officer Mateo Ruiz', role: 'a young officer' },
     { name: 'Ray Mercer', role: 'task force' }, { name: 'Nolan Price', role: 'a safer San Francisco' }, { name: 'Auntie', role: 'the body shop' },
     { name: 'Junie', role: 'a fan' }, { name: 'Sal', role: 'the body shop' }, { name: 'Mr. Hoang', role: 'the noodle counter' },
-    { name: 'Rosa', role: 'the flower shop' }, { name: 'Mr. Ocampo', role: 'the night desk' }] },
+    { name: 'Rosa', role: 'the flower shop' }, { name: 'Mr. Ocampo', role: 'the night desk' }, { name: 'Jensen Wong', role: 'Mega Corp' }] },
   calls: { ringOut: 'decline', style: 'fold' },
   look: 'cinematic',
   base: { engine: 'mogcity-1', city: 'sf', cityBuild: 'sf-mogcity-1' },
@@ -751,7 +768,8 @@ const pack = clean({
   hero: HERO, ride: 'jakes-car', opening,
   clock: { unlock: 'D7 24:00', start: '160:00:00', sunrise: '05:48', sunset: '20:35' },
   hud: { calm: true, meters: ['doug', 'dana', 'park', 'ruiz'].map((id) => ({ id, label: id.toUpperCase(), kind: 'hidden', start: id === 'dana' ? 5 : 0, min: -20, max: 20 })) },
-  cine: { drift: 'push', room: true },
+  // (Goonstown, the owner 2 Dec: every cutscene in the dark underworld grade, and no walking anywhere: Mog City cinegrade.js, runner.js)
+  cine: { drift: 'push', room: true, grade: 'underworld', noWalk: true },
   places, cast, vehicles, acts,
   licensed: LICENSED,
 });

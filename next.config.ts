@@ -45,6 +45,8 @@ const config: NextConfig = {
       { source: '/:section(g|mog)/typson-honky-tonk-havoc/:rest*', destination: '/:section/country-box/:rest*', permanent: true },
       // Jensen Heist became Jensen Return (the owner, 23 Nov; deploy/migrate.mjs 2026-11-23-jensen-return): a 301
       { source: '/:section(g|mog)/jensen-heist/:rest*', destination: '/:section/jensen-return/:rest*', statusCode: 301 },
+      // Hotel Week became Goonstown, the flagship (the owner, 2 Dec; deploy/migrate.mjs 2026-12-02-goonstown-r58): a 301
+      { source: '/:section(g|mog)/hotel-week/:rest*', destination: '/:section/goonstown/:rest*', statusCode: 301 },
     ];
   },
   // The Story Kit's static files (public/storykit: the forge, the voices, the work page; a world plays on Mog City,

@@ -4,6 +4,10 @@
  "loudness": "-19 LUFS integrated per character plus the cast's own offset (one gain a character) plus each line's delivery offset, -1 dBFS sample peak, Ogg Opus ~32 kb/s mono 24 kHz; in-person lines carry a short street room, far-end phone lines the narrow call band, ride lines a car cabin, the robotaxi its speaker, the anchor a TV",
  "credit": "Every voice was invented from a written description; no real person's voice was used or imitated. Qwen3-TTS by the Qwen team, Alibaba Cloud (Apache-2.0), mlx-community conversions (Apache-2.0), run with mlx-audio (MIT); QA by whisper-large-v3-turbo (MIT).",
  "clips": {
+  "002ab98e-25087dd8": {
+   "secs": 2.74,
+   "who": "jake"
+  },
   "0032e885-a83fc595": {
    "secs": 2.91,
    "who": "park"
@@ -112,6 +116,10 @@
    "secs": 1.55,
    "who": "victor"
   },
+  "092b2bdd-24cfebf3": {
+   "secs": 2.72,
+   "who": "jensen"
+  },
   "09d19e03-25087dd8": {
    "secs": 1.59,
    "who": "jake"
@@ -187,6 +195,10 @@
   "0e450881-9aa44e80": {
    "secs": 3.19,
    "who": "ocampo"
+  },
+  "0eaf6694-58c67b5b": {
+   "secs": 2.21,
+   "who": "jensen"
   },
   "10b7e8b0-34c3eab6": {
    "secs": 4.593,
@@ -488,6 +500,10 @@
    "secs": 3.65,
    "who": "jake"
   },
+  "2d84d80c-24cfebf3": {
+   "secs": 4.88,
+   "who": "jensen"
+  },
   "2db5851c-b87074c9": {
    "secs": 4.167,
    "who": "doug"
@@ -495,6 +511,10 @@
   "2e4f6def-a83fc595": {
    "secs": 3.28,
    "who": "park"
+  },
+  "2e797994-24cfebf3": {
+   "secs": 1.92,
+   "who": "jensen"
   },
   "2e7d19c2-25087dd8": {
    "secs": 2.97,
@@ -1456,6 +1476,10 @@
    "secs": 4,
    "who": "price"
   },
+  "9291e7ab-24cfebf3": {
+   "secs": 5.55,
+   "who": "jensen"
+  },
   "936cc9f9-e05f01ea": {
    "secs": 2.42,
    "who": "park"
@@ -1479,6 +1503,10 @@
   "959d0e8e-0fd0e136": {
    "secs": 2.47,
    "who": "ruiz"
+  },
+  "95c403bc-25087dd8": {
+   "secs": 1.61,
+   "who": "jake"
   },
   "965c5ed8-25087dd8": {
    "secs": 1.35,
@@ -1916,6 +1944,10 @@
    "secs": 6.4,
    "who": "doug"
   },
+  "c1d851d3-25087dd8": {
+   "secs": 1.96,
+   "who": "jake"
+  },
   "c21ed084-0871fece": {
    "secs": 3.95,
    "who": "jake"
@@ -2039,6 +2071,10 @@
   "ce153a5e-b87074c9": {
    "secs": 8.569,
    "who": "doug"
+  },
+  "ce5f817d-24cfebf3": {
+   "secs": 7.58,
+   "who": "jensen"
   },
   "ce9e39dc-25087dd8": {
    "secs": 2.59,
@@ -2439,6 +2475,10 @@
   "f3a11aba-b87074c9": {
    "secs": 4.524,
    "who": "doug"
+  },
+  "f3cb33ed-25087dd8": {
+   "secs": 1.63,
+   "who": "jake"
   },
   "f55d76f6-c5830cd2": {
    "secs": 4.45,

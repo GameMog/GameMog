@@ -1,7 +1,7 @@
 {
  "id": "hotel-week",
  "version": 1,
- "title": "Hotel Week",
+ "title": "Goonstown",
  "tagline": "He waited 13 years to play the game. He spent a week living it.",
  "note": "The build's words (HotelWeek/SUBSTITUTIONS.md); the canonical story is HotelWeek/NARRATIVE.md. Stable ids: M01..M14, N1..N7.",
  "clock": {
@@ -1859,6 +1859,14 @@
      "kind": "cut"
     },
     {
+     "id": "M11.jensen",
+     "title": "The keys",
+     "clock": "17:20",
+     "light": "rain-dusk",
+     "where": "emb_mission",
+     "kind": "cut"
+    },
+    {
      "id": "M11.grab",
      "title": "Two blocks early",
      "clock": "17:50",
@@ -1909,6 +1917,14 @@
      "text": "Set up the watch call with Park"
     },
     {
+     "id": "keys",
+     "text": "Take Jensen Wong's keys"
+    },
+    {
+     "id": "drive",
+     "text": "Drive the purple supercar to the meeting"
+    },
+    {
      "id": "ride",
      "text": "Survive the ride"
     },
@@ -1921,10 +1937,6 @@
      "text": "Endure the paint booth"
     },
     {
-     "id": "walk",
-     "text": "Walk out"
-    },
-    {
      "id": "fight",
      "text": "Survive the fight until Ruiz arrives"
     }
@@ -1935,8 +1947,8 @@
      "at": "in Doug's passenger seat, the rain starting"
     },
     {
-     "after": "walk",
-     "at": "walking out of the body shop"
+     "after": "fight",
+     "at": "outside the body shop, in the rain"
     }
    ],
    "completion": "\"I said 'he drew' once. I'm not saying it again.\" Jake is hurt badly enough that it changes how he moves for the rest of the game.",
@@ -2303,7 +2315,7 @@
    "kind": "mission",
    "act": 3,
    "day": 7,
-   "title": "Hotel Week",
+   "title": "Goonstown",
    "countdown": "01:00:00",
    "clock": {
     "start": "23:00",
@@ -2357,7 +2369,7 @@
      "text": "Drive to the hotel"
     }
    ],
-   "completion": "Jake drives his own car, for himself, to the hotel.",
+   "completion": "Jake drives the purple supercar, for himself, to the hotel.",
    "firstOwnCar": true,
    "relationship": {},
    "next": "N7",

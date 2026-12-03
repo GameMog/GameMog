@@ -1,8 +1,8 @@
 {
  "storykit": 2,
  "id": "hotel-week",
- "title": "Hotel Week",
- "kicker": "SAN FRANCISCO",
+ "title": "Goonstown",
+ "kicker": "YAY AREA, CA",
  "tagline": "He waited 13 years to play GTA. He spent a week living it.",
  "credits": {
   "lines": [
@@ -67,6 +67,10 @@
    {
     "name": "Mr. Ocampo",
     "role": "the night desk"
+   },
+   {
+    "name": "Jensen Wong",
+    "role": "Mega Corp"
    }
   ]
  },
@@ -157,7 +161,7 @@
     "fov": 50,
     "dur": 7,
     "where": {
-     "name": "San Francisco, California",
+     "name": "Yay Area, CA",
      "sub": "The Golden Gate · 8:00 AM · June"
     }
    },
@@ -373,7 +377,9 @@
  },
  "cine": {
   "drift": "push",
-  "room": true
+  "room": true,
+  "grade": "underworld",
+  "noWalk": true
  },
  "places": {
   "station": {
@@ -3232,6 +3238,148 @@
    }
   },
   {
+   "id": "jensen",
+   "color": "#6A2FB0",
+   "anchor": "old-boss",
+   "sheet": {
+    "id": "jensen",
+    "name": "Jensen Wong",
+    "role": "CEO of Mega Corp, Jake's company",
+    "logline": "The black leather jacket, the grin, a garage under his own tower; gives without asking, which is its own kind of leash.",
+    "identity": {
+     "age": 63,
+     "body": "male",
+     "presentation": "man",
+     "heightCm": 175,
+     "build": {
+      "frame": "medium",
+      "weight": "average",
+      "muscle": "average"
+     }
+    },
+    "heritage": {
+     "note": "parody of a public persona; realistic features at forge defaults, no exaggeration",
+     "blend": {
+      "african": 0,
+      "asian": 0.85,
+      "european": 0.15
+     },
+     "skin": {
+      "tone": "light-medium",
+      "undertone": "warm",
+      "makeup": "none",
+      "lipTint": "natural"
+     }
+    },
+    "face": {
+     "jaw": "average",
+     "cheeks": "full",
+     "cheekbones": "high",
+     "faceWidth": "average",
+     "nose": {
+      "width": "average",
+      "length": "average",
+      "tip": "average",
+      "bridge": "straight"
+     },
+     "browRidge": "average",
+     "chin": {
+      "projection": "average",
+      "length": "average",
+      "width": "average"
+     },
+     "eyes": "brown",
+     "brows": {
+      "color": "dark-brown",
+      "weight": "average"
+     },
+     "eyeShape": "average",
+     "eyeBags": "light",
+     "mouth": {
+      "lips": "average",
+      "width": "average",
+      "cupidsBow": "average",
+      "corners": "up"
+     },
+     "ears": {
+      "size": "average",
+      "angle": "flat"
+     },
+     "skull": {
+      "shape": "oval"
+     },
+     "forehead": "average",
+     "faceLength": "average"
+    },
+    "hair": {
+     "style": "swept-back",
+     "color": "silver",
+     "greying": 0.9
+    },
+    "facialHair": {
+     "style": "none"
+    },
+    "wardrobe": {
+     "top": {
+      "item": "tee",
+      "color": "#141416"
+     },
+     "bottom": {
+      "item": "jeans",
+      "color": "#1E2330"
+     },
+     "shoes": {
+      "item": "dress",
+      "color": "#141210"
+     }
+    },
+    "posture": {
+     "stance": "upright",
+     "pace": "quick",
+     "gestures": "presents with both hands, counts the list on his fingers",
+     "idle": "idle",
+     "walk": "walk"
+    },
+    "personality": {
+     "traits": [
+      "delighted",
+      "generous",
+      "showman",
+      "relentless"
+     ],
+     "wants": "his chip back on his stage by seven",
+     "speech": "lists that build into a pitch, a showman's lift at the ends"
+    },
+    "voice": {
+     "id": "jensen-v1",
+     "description": "an older man, warm bright baritone, quick and delighted, a showman's lift at the ends of sentences",
+     "pitch": "mid",
+     "rate": "quick"
+    }
+   },
+   "voice": {
+    "id": "jensen-v1",
+    "blend": {
+     "am_adam": 0.6,
+     "am_eric": 0.4
+    },
+    "speed": 1.06,
+    "pitch": -0.3,
+    "description": "an older man, a warm bright baritone, quick and delighted, a showman's lift at the ends of sentences; standard American delivery"
+   },
+   "speech": {
+    "rhythm": "quick and warm, a showman",
+    "habit": "answers the question you did not ask",
+    "jokes": "generous ones, with a hook in them",
+    "never": "asks for anything back out loud",
+    "motifs": [
+     "the company",
+     "the car",
+     "passengers"
+    ]
+   }
+  },
+  {
    "id": "masked-man",
    "color": "#222222",
    "voiceOnly": true,
@@ -3505,69 +3653,66 @@
    "label": "Doug's coupe",
    "noun": "coupe",
    "family": "car4",
-   "class": "coupe",
-   "era": 1978,
+   "class": "muscle",
+   "era": 1970,
    "condition": "daily",
    "proportions": {
-    "length": 0.45,
-    "width": 0.4,
-    "height": -0.05,
-    "wheelSize": 0.7,
-    "bonnet": 0.1,
-    "cabinForward": 0.15,
-    "windscreenRake": 0.55,
-    "roofline": -0.25,
-    "beltline": 0.6,
-    "tumblehome": 0.3
+    "length": 0.2,
+    "rideHeight": -0.2,
+    "wheelSize": 0.2,
+    "bonnet": 0.5
    },
    "body": {
-    "rear": "notchback",
+    "rear": "fastback",
     "doors": 2,
     "roof": "fixed",
-    "trim": "chrome",
-    "crease": "double",
-    "hood": "flat"
+    "crease": "muscle-hips",
+    "hood": "scoop",
+    "aero": "ducktail",
+    "trim": "black"
    },
    "face": {
-    "lamps": "slim-led",
+    "lamps": "round-pair",
     "grille": "horizontal-bars",
-    "grilleSize": 0.6,
-    "bumper": "body",
+    "bumper": "chrome-blade",
     "fog": false
    },
    "tail": {
-    "lamps": "full-width",
+    "lamps": "bars",
     "exhaust": "twin",
-    "plate": "center"
+    "plate": "bumper"
    },
    "paint": {
-    "base": "#0B0B0C",
-    "finish": "gloss"
+    "base": "#141414",
+    "finish": "matte",
+    "stripes": "none",
+    "livery": null
    },
    "wheels": {
-    "style": "mesh",
-    "finish": "chrome",
+    "style": "five-spoke",
+    "finish": "black",
     "tyre": "low-profile"
    },
    "interior": {
-    "seat": "#1A1414",
+    "seat": "#3A2A1E",
     "material": "leather",
-    "dash": "screen",
+    "dash": "analog",
     "wheel": "three-spoke"
    },
    "props": [],
    "sound": {
-    "engine": "v12",
-    "character": -0.5
+    "engine": "v8-cammed",
+    "character": 0.8,
+    "gears": 4
    },
    "handling": {
-    "pace": 0.35,
-    "pull": 0.45,
-    "grip": 0.1,
-    "weight": 0.4,
+    "pace": 0.3,
+    "pull": 0.5,
+    "grip": -0.2,
+    "weight": 0.3,
     "turnIn": -0.1,
-    "brakes": 0.1,
-    "character": "floaty"
+    "brakes": -0.2,
+    "character": "tail-happy"
    },
    "abilities": [
     "boost"
@@ -3575,7 +3720,7 @@
    "story": {
     "owner": "doug",
     "nickname": "the coupe",
-    "oneLine": "A black two-door coupe from the late seventies, slammed low on chrome wire wheels; no badges."
+    "oneLine": "A matte black 1970 fastback coupe, a scoop on the hood and a ducktail; no badges."
    },
    "plate": "4LOW 778"
   },
@@ -3583,11 +3728,88 @@
    "v": 1,
    "id": "jakes-car",
    "label": "Jake's car",
-   "noun": "hatch",
+   "noun": "coupe",
    "family": "car4",
-   "class": "compact-hatch",
-   "era": 2025,
+   "class": "muscle",
+   "era": 1970,
    "condition": "daily",
+   "proportions": {
+    "length": 0.2,
+    "rideHeight": -0.2,
+    "wheelSize": 0.2,
+    "bonnet": 0.5
+   },
+   "body": {
+    "rear": "fastback",
+    "doors": 2,
+    "roof": "fixed",
+    "crease": "muscle-hips",
+    "hood": "scoop",
+    "aero": "ducktail",
+    "trim": "black"
+   },
+   "face": {
+    "lamps": "round-pair",
+    "grille": "horizontal-bars",
+    "bumper": "chrome-blade",
+    "fog": false
+   },
+   "tail": {
+    "lamps": "bars",
+    "exhaust": "twin",
+    "plate": "bumper"
+   },
+   "paint": {
+    "base": "#141414",
+    "finish": "matte",
+    "stripes": "none",
+    "livery": null
+   },
+   "wheels": {
+    "style": "five-spoke",
+    "finish": "black",
+    "tyre": "low-profile"
+   },
+   "interior": {
+    "seat": "#3A2A1E",
+    "material": "leather",
+    "dash": "analog",
+    "wheel": "three-spoke"
+   },
+   "props": [],
+   "sound": {
+    "engine": "v8-cammed",
+    "character": 0.8,
+    "gears": 4
+   },
+   "handling": {
+    "pace": 0.3,
+    "pull": 0.5,
+    "grip": -0.2,
+    "weight": 0.3,
+    "turnIn": -0.1,
+    "brakes": -0.2,
+    "character": "tail-happy"
+   },
+   "abilities": [
+    "boost"
+   ],
+   "story": {
+    "owner": "jake",
+    "nickname": "the Blackout",
+    "oneLine": "A matte black 1970 fastback coupe, a scoop on the hood and a ducktail; no badges."
+   },
+   "plate": "8JKE 013"
+  },
+  {
+   "v": 1,
+   "id": "jensen-car",
+   "label": "The purple supercar",
+   "noun": "coupe",
+   "family": "car4",
+   "class": "supercar",
+   "era": 2025,
+   "condition": "showroom",
    "proportions": {
     "length": 0.45,
     "width": 0.4,
@@ -3601,8 +3823,8 @@
     "tumblehome": 0.3
    },
    "body": {
-    "rear": "hatch",
-    "doors": 4,
+    "rear": "fastback",
+    "doors": 2,
     "roof": "fixed",
     "trim": "black",
     "crease": "double",
@@ -3621,16 +3843,16 @@
     "plate": "center"
    },
    "paint": {
-    "base": "#5C6B73",
-    "finish": "metallic"
+    "base": "#5E1FA6",
+    "finish": "gloss"
    },
    "wheels": {
-    "style": "multi-spoke",
-    "finish": "silver",
-    "tyre": "road"
+    "style": "five-spoke",
+    "finish": "black",
+    "tyre": "low-profile"
    },
    "interior": {
-    "seat": "#C2AE90",
+    "seat": "#141414",
     "material": "leather",
     "dash": "screen",
     "wheel": "three-spoke"
@@ -3641,12 +3863,12 @@
     "character": -0.5
    },
    "handling": {
-    "pace": 0.4,
-    "pull": 0.3,
-    "grip": 0.3,
-    "weight": 0.45,
-    "turnIn": -0.1,
-    "brakes": 0.3,
+    "pace": 0.9,
+    "pull": 0.85,
+    "grip": 0.7,
+    "weight": 0.3,
+    "turnIn": 0.4,
+    "brakes": 0.7,
     "character": "planted"
    },
    "abilities": [
@@ -3654,10 +3876,10 @@
    ],
    "story": {
     "owner": "jake",
-    "nickname": "the family car",
-    "oneLine": "A quiet grey electric hatchback with a car seat base already fitted in the back."
+    "nickname": "the purple car",
+    "oneLine": "A purple mid-engined supercar on loan from the man who signs his checks; no badge anywhere."
    },
-   "plate": "8JKE 013"
+   "plate": "MEGA 1"
   }
  ],
  "acts": [
@@ -4010,12 +4232,6 @@
          "secs": 5
         }
        ]
-      },
-      {
-       "type": "walk",
-       "to": "@reyes-market",
-       "radius": 4,
-       "objective": "**Enter** Reyes Market"
       },
       {
        "type": "search",
@@ -11076,12 +11292,6 @@
        "remove": "ruiz"
       },
       {
-       "type": "walk",
-       "to": "@bridge-path",
-       "radius": 6,
-       "objective": "**Get away** along the rocks, into the fog"
-      },
-      {
        "type": "set",
        "set": {
         "meters": {
@@ -11128,12 +11338,6 @@
        "who": "anchor",
        "text": "Police are asking the public's help in locating this man, known online as Hotel Guy, in connection with tonight's shooting of an officer.",
        "wait": false
-      },
-      {
-       "type": "walk",
-       "to": "@halcyon-door",
-       "radius": 3,
-       "objective": "**Walk** to the hotel door"
       },
       {
        "type": "ritual",
@@ -11337,7 +11541,7 @@
     {
      "id": "M11",
      "title": "No More Passenger Seat",
-     "vehicle": "on-foot",
+     "vehicle": "jensen-car",
      "start": "@halcyon",
      "time": "D6 08:00",
      "weather": "rain",
@@ -11350,7 +11554,8 @@
      },
      "card": "slam",
      "verbs": [
-      "fight"
+      "fight",
+      "drive"
      ],
      "stakes": "Six o'clock. Bring a pen.",
      "passLine": "I said 'he drew' once. I'm not saying it again.",
@@ -11556,10 +11761,218 @@
        "sky": "storm"
       },
       {
-       "type": "walk",
+       "type": "cutscene",
+       "id": "keys",
+       "set": {
+        "room": "garage",
+        "light": "night",
+        "people": [
+         {
+          "who": "jake",
+          "at": [
+           1.2,
+           3.3
+          ],
+          "face": "jensen",
+          "pose": "idle",
+          "look": "jensen"
+         },
+         {
+          "who": "jensen",
+          "at": [
+           -0.2,
+           1.3
+          ],
+          "face": "jake",
+          "pose": "talk"
+         }
+        ],
+        "interior": "car-garage",
+        "time": "17:20",
+        "day": 6,
+        "weather": "rain"
+       },
+       "shots": [
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 2.4,
+          "up": 1.5,
+          "fwd": 3.6
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 50,
+         "dur": 2.8
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "Hotel Guy. Four million views, and you still come in through the side door."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Mr. Wong. I didn't know you knew my name."
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "I sign it every two weeks."
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "You're meeting Detective Doug at six. Don't look surprised. Half this city's money comes through this building. So do half its secrets.",
+         "pre": 1
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Then you know what he wants."
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "He wants you small. You show up in a robotaxi, you're a passenger. Passengers sign things."
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "So don't show up as a passenger.",
+         "how": "deadpan"
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Is that a company car?"
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "Everything's a company car when it's your company."
+        },
+        {
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
+         "say": "jake",
+         "line": "Okay. I'll bring it back."
+        },
+        {
+         "cam": {
+          "rel": "jensen",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jensen"
+         },
+         "fov": 38,
+         "say": "jensen",
+         "line": "Bring yourself back. The car's insured."
+        }
+       ]
+      },
+      {
+       "type": "place",
+       "at": "@emb_mission"
+      },
+      {
+       "type": "drive",
        "to": "@market-st",
-       "radius": 8,
-       "objective": "**Walk** to the meeting"
+       "radius": 14,
+       "objective": "**Drive** the purple supercar to the meeting on Market St"
       },
       {
        "type": "npc",
@@ -12236,12 +12649,6 @@
        ]
       },
       {
-       "type": "walk",
-       "to": "@body-shop",
-       "radius": 6,
-       "objective": "**Walk out**"
-      },
-      {
        "type": "npc",
        "who": "kessler",
        "at": {
@@ -12847,7 +13254,7 @@
     {
      "id": "M13",
      "title": "The City Doesn't Belong to You",
-     "vehicle": "on-foot",
+     "vehicle": "jensen-car",
      "start": "@halcyon",
      "time": "D7 08:00",
      "clock": {
@@ -12858,7 +13265,8 @@
      },
      "card": "slam",
      "verbs": [
-      "fight"
+      "fight",
+      "drive"
      ],
      "stakes": "Price signs at eight, in front of cameras.",
      "passLine": "Ask me in thirteen years.",
@@ -13137,12 +13545,14 @@
        "light": "hard-day"
       },
       {
-       "type": "robotaxi",
-       "id": "to-office",
-       "from": "@halcyon",
+       "type": "place",
+       "at": "@halcyon"
+      },
+      {
+       "type": "drive",
        "to": "@park-office",
-       "talk": [],
-       "objective": "**Take** the Waymo to meet Dana and Park"
+       "radius": 14,
+       "objective": "**Drive** the purple supercar to meet Dana and Park"
       },
       {
        "type": "cutscene",
@@ -13622,12 +14032,6 @@
        "remove": "ruiz"
       },
       {
-       "type": "walk",
-       "to": "@cold-side-door",
-       "radius": 4,
-       "objective": "**Go round** to the side door"
-      },
-      {
        "type": "cutscene",
        "id": "door2",
        "place": "@cold-side-door",
@@ -13932,13 +14336,6 @@
        ]
       },
       {
-       "type": "walk",
-       "to": "@cold-side-door",
-       "radius": 4,
-       "objective": "**Carry** Victor out",
-       "checkpoint": true
-      },
-      {
        "type": "npc",
        "who": "doug",
        "at": {
@@ -14034,25 +14431,6 @@
        "at": "D7 19:50",
        "blend": 0,
        "light": "violent-dusk"
-      },
-      {
-       "type": "timer",
-       "name": "doug",
-       "seconds": 75,
-       "label": "DOUG",
-       "fail": "hard",
-       "why": "Doug caught him on the dock."
-      },
-      {
-       "type": "walk",
-       "to": "@water-edge",
-       "radius": 6,
-       "objective": "**Lead** Doug away from Victor, to the water's edge"
-      },
-      {
-       "type": "timer",
-       "name": "doug",
-       "stop": true
       },
       {
        "type": "npc",
@@ -14267,8 +14645,8 @@
     },
     {
      "id": "M14",
-     "title": "Hotel Week",
-     "vehicle": "jakes-car",
+     "title": "Goonstown",
+     "vehicle": "jensen-car",
      "start": "@jake-house",
      "time": "D7 23:00",
      "clock": {
@@ -14867,8 +15245,18 @@
        ]
       },
       {
+       "type": "wait",
+       "secs": 1.2
+      },
+      {
+       "type": "transition",
+       "text": "TO BE CONTINUED...",
+       "secs": 4,
+       "sting": "whoosh"
+      },
+      {
        "type": "actEnd",
-       "title": "HOTEL WEEK",
+       "title": "GOONSTOWN",
        "heading": "He waited 13 years to play GTA. He spent a week living it.",
        "story": [
         "Doug is in custody. Price was detained at his own signing. Victor reopens on Saturday, and his book is in evidence.",

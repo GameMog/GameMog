@@ -2979,6 +2979,25 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_R57_FROM, { story: true, bodies: ['glb:ocampo', 'phone:ocampo', 'glb:price', 'phone:price', 'glb:park', 'phone:park', 'art:title-land.webp', 'art:title-port.webp', 'art:title-fold.webp'] }),
   },
+  {
+    // 2 Dec, the owner: Hotel Week becomes GOONSTOWN, the flagship ("delete the name Hotel Week everywhere"; goonstown.com
+    // comes here). Phase A (Mog City r58 carries the engine's half: one cutscene grade for the world, every set relit for it,
+    // no walking anywhere, Jensen Wong's garage, the purple supercar, Oaktown's matte black coupe in place of the Monte Carlo
+    // look-alike). The world's half: the title and the last act card GOONSTOWN, Act III opening on Jensen Wong (Jensen
+    // Return's Jensen, CEO of Mega Corp) handing Jake the keys, every walk step cut, Act III's car legs at the wheel of the
+    // purple supercar. Two private bodies new to the draft (Jensen's and its phone copy); it waits until both are in the
+    // server's private store. Jensen Wong's lines and Jake's answers are ten clips new to the draft, from this build's
+    // deploy/migrations/hotel-week/voice/ (each checked by its SHA-256). Then the game's words (title, tagline, blurb) are the record's, its cards (cover, wide, icon)
+    // the record's GOONSTOWN cards from the private store (only where the row still has Hotel Week's, byte for byte), and
+    // its address /g/goonstown (the old /g/hotel-week sends there for good, 301: next.config.ts). HW_R58_FROM is the world
+    // r57 sealed. LINK ONLY as it was: hidden, unlisted and new_release untouched; the id, plays and voices stay.
+    id: '2026-12-02-goonstown-r58',
+    async: true,
+    async run(db, path) {
+      const sealed = await hwSealRecord(db, path, HW_R58_FROM, { story: true, bodies: ['glb:jensen', 'phone:jensen'], voices: true });
+      return `${sealed}; ${hwGoonstown(db, path)}`;
+    },
+  },
 ];
 
 /**
@@ -3139,6 +3158,7 @@ async function mrSealRecord(db, path, FROM, { take = [], only = null, story = fa
       s.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(FROM, oldBytes, d.id);
       s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${FROM}.json`);
       for (const c of clips) s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'voice' AND name = ?").run(d.id, c.f.name);
+      for (const c of clips) s.db.prepare('DELETE FROM files WHERE draft_id = ? AND kind = ? AND name = ? AND hash = ?').run(d.id, c.f.kind, c.f.name, c.f.hash);
       for (const b of oldBodies) {
         if (b.hash) s.db.prepare("UPDATE files SET hash = ?, bytes = ?, at = ? WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(b.hash, b.bytes, b.at, d.id, b.name);
         else s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'glb' AND name = ?").run(d.id, b.name);
@@ -3204,6 +3224,55 @@ export const HW_R56_FROM = '50892a8e236423286d87dfd31b374aedc0212d64f9b0cd06a0d8
 export const HW_R57_FROM = '1c29a09b03584f5608e04f0ae29c9b26f0e5e0b0df4ecb3912c5ba802f47dff1';
 
 /**
+ * Goonstown r58 (2026-12-02-goonstown-r58): the world it replaces, what 2026-12-02-hotel-week-r57 sealed; the cards it
+ * replaces (Hotel Week's, as 2026-12-01-hotel-week wrote them, by SHA-256); its address.
+ */
+export const HW_R58_FROM = '9a75aab86ce7550aaf5365d8a0326c1b80a34e7a0abaf1a10729c861bfe3dfbd';
+export const HW_OLD_ART = { cover: 'c50d36c9fed36a44cf4a9b67ba00c1ef5e481ccacc79ab7548896adbade3b50f', art_wide: 'd433bf9610e2599c9ab84c05aa2370460206e714b89bb0905c5f45ff0d6ff1ba', art_icon: 'a07f03a5b319bd7769d8ab5c341c60767bd392a6382c03f745bced8d1308f3ba' };
+export const GOONSTOWN = { slug: 'goonstown', title: 'Goonstown' };
+/**
+ * The game's words, cards and address brought to the record's (Goonstown), once its world is the record's: title,
+ * tagline and blurb from the record's meta; cover, art_wide and art_icon from the record's art (private JPEGs in
+ * data/storykit-private/, checked by SHA-256; it waits for them), each only where the row still has Hotel Week's own;
+ * the slug /g/goonstown unless another game has it. hidden, unlisted, new_release, plays and the id stay.
+ */
+function hwGoonstown(db, path) {
+  const R = JSON.parse(file('hotel-week-story.json').toString('utf8'));
+  if (R.meta?.title !== GOONSTOWN.title) throw new Error('hotel-week-story.json is not Goonstown\'s record');
+  const g = db.prepare("SELECT id, slug, title, meta, cover, art_wide, art_icon FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'hotel-week' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!g || g.id !== R.id) return 'left alone: no Goonstown game';
+  const meta = JSON.parse(g.meta ?? '{}');
+  if (meta.storykit?.world !== R.world.hash) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not the record's world`;
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  const PRIV = join(dirname(resolve(path)), 'storykit-private');
+  const cards = {};
+  for (const [col, k] of [['cover', 'cover'], ['art_wide', 'wide'], ['art_icon', 'icon']]) {
+    const a = R.art?.[k]; if (!a || !/^[0-9a-f]{64}$/.test(a.hash)) throw new Error(`hotel-week-story.json: no ${k} card`);
+    const at = join(PRIV, `${a.hash}.jpg`);
+    if (!existsSync(at)) throw new Error(`waiting: the ${k} card (${a.hash.slice(0, 12)}) is not in ${PRIV} yet`);
+    const b = readFileSync(at);
+    if (sha(b) !== a.hash || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`the ${k} card is not the card the record names`);
+    cards[col] = b;
+  }
+  const done = [];
+  if (g.title !== R.meta.title || meta.title !== R.meta.title || meta.tagline !== R.meta.tagline || meta.blurb !== R.meta.blurb) {
+    const next = { ...meta, title: R.meta.title, tagline: R.meta.tagline, blurb: R.meta.blurb };
+    db.prepare('UPDATE games SET title = ?, meta = ? WHERE id = ?').run(R.meta.title, JSON.stringify(next), g.id);
+    done.push(`titled ${JSON.stringify(R.meta.title)}`);
+  }
+  const swap = Object.keys(cards).filter((col) => g[col] != null && sha(Buffer.from(g[col])) === HW_OLD_ART[col]);
+  if (swap.length) { db.prepare(`UPDATE games SET ${swap.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...swap.map((c) => cards[c]), g.id); done.push(`new ${swap.join(', ')}`); }
+  const kept = Object.keys(cards).filter((col) => !swap.includes(col) && !(g[col] != null && Buffer.from(g[col]).equals(cards[col])));
+  if (kept.length) done.push(`left alone: its ${kept.join(', ')} (changed since)`);
+  if (g.slug !== GOONSTOWN.slug) {
+    if (db.prepare('SELECT 1 FROM games WHERE slug = ? AND id != ?').get(GOONSTOWN.slug, g.id)) done.push(`left alone: its address /g/${g.slug} (/g/${GOONSTOWN.slug} is another game)`);
+    else { db.prepare('UPDATE games SET slug = ? WHERE id = ?').run(GOONSTOWN.slug, g.id); done.push(`moved to /g/${GOONSTOWN.slug} (was /g/${g.slug})`); }
+  }
+  const slug = db.prepare('SELECT slug FROM games WHERE id = ?').get(g.id).slug;
+  return done.length ? `/g/${slug} (link only as it was): ${done.join('; ')}` : `already there: /g/${slug} is Goonstown`;
+}
+
+/**
  * Seal Hotel Week's record (deploy/migrations/hotel-week-story.json) over the world FROM its game plays now: the store
  * draft 2026-12-01-hotel-week kept takes the record's world and pack (the old world kept as a was- row, still served).
  * `story`: no voice clip, art or model may be new to the draft. `bodies`: exactly these private bodies ('<kind>:<name>',
@@ -3211,7 +3280,7 @@ export const HW_R57_FROM = '1c29a09b03584f5608e04f0ae29c9b26f0e5e0b0df4ecb3912c5
  * there). Only meta.storykit's world and pack and the module change: the row's words, art, hidden, unlisted and
  * new_release stay as they are (Hotel Week is LINK ONLY).
  */
-async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } = {}) {
+async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [], voices = false } = {}) {
   if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
   const rec = file('hotel-week-story.json'), worldBytes = file('hotel-week/world.json');
   if (!rec || !worldBytes) throw new Error('deploy/migrations/hotel-week-story.json or hotel-week/world.json is not in this build');
@@ -3237,10 +3306,18 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
   // bodies asked for, from the private store)
   const has = s.db.prepare('SELECT 1 FROM files WHERE draft_id = ? AND kind = ? AND name = ? AND hash = ?');
   const PRIV = join(dirname(resolve(path)), 'storykit-private');
-  const bodies = [], other = [];
+  const bodies = [], other = [], clips = [];
   for (const f of R.files) {
     if (has.get(d.id, f.kind, f.name, f.hash)) continue;
     const k = `${f.kind}:${f.name}`;
+    // (r58, `voices`: a spoken line's new clip, from this build's deploy/migrations/hotel-week/voice/, by its SHA-256)
+    if (voices && f.kind === 'voice') {
+      if (!/^deploy\/migrations\/hotel-week\/voice\/[0-9a-f]{8}-[0-9a-f]{8}\.ogg$/.test(String(f.src)) || f.ext !== 'ogg' || !/^[0-9a-f]{64}$/.test(f.hash)) throw new Error(`hotel-week-story.json: a bad clip (${k})`);
+      if (!existsSync(f.src)) throw new Error(`${f.src} is not in this build`);
+      const b = readFileSync(f.src);
+      if (sha(b) !== f.hash || b.length !== f.bytes || b.toString('latin1', 0, 4) !== 'OggS') throw new Error(`the clip ${k} is not the clip the record names`);
+      clips.push({ f, bytes: b }); continue;
+    }
     // (r57: the title's key art too, kind 'art' (title-*.webp, private as the bodies are))
     if (!['glb', 'phone', 'art'].includes(f.kind) || !want.includes(k)) { other.push(k); continue; }
     const ext = f.kind === 'art' ? 'webp' : 'glb';
@@ -3257,7 +3334,7 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
   const named = new Set(R.files.map((f) => f.hash));
   for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z]{3,4})/g)) if (!named.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which the record does not hold`);
   if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
-  const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, c.f.ext, c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+  const blobs = [[R.world.hash, 'json', worldBytes], ...bodies.map((c) => [c.f.hash, c.f.ext, c.bytes]), ...clips.map((c) => [c.f.hash, c.f.ext, c.bytes])], fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
   if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error('waiting: the Story Kit store has no room for this Hotel Week release');
   for (const [h, ext, b] of fresh) {
     const p = s.blobPath(h, ext);
@@ -3280,6 +3357,7 @@ async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [] } 
     // (a changed body replaces the draft's row of its kind and name: the old blob stays, still served to the old world)
     const body = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
     for (const c of bodies) body.run(d.id, c.f.kind, c.f.name, c.f.hash, c.f.ext, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
+    for (const c of clips) body.run(d.id, c.f.kind, c.f.name, c.f.hash, c.f.ext, c.f.bytes, c.f.meta ? JSON.stringify(c.f.meta) : null, t);
     s.db.prepare('UPDATE drafts SET pack = ?, world = ?, touched_at = ? WHERE id = ?').run(JSON.stringify(R.pack), R.world.hash, t, d.id);
     s.db.exec('COMMIT');
   } catch (e) { s.db.exec('ROLLBACK'); throw e; }

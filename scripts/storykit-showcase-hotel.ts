@@ -1,5 +1,5 @@
 /**
- * Story Kit: Hotel Week, GameMog's fourth showcase story world and its first in Mog City's San Francisco (sf-mogcity-1).
+ * Story Kit: Goonstown (until 2 Dec: Hotel Week; its id, pack and files keep that name), GameMog's fourth showcase story world and its first in Mog City's San Francisco (sf-mogcity-1).
  * Like Mandi's Revenge (scripts/storykit-showcase-mandi.ts) it is a hand-written pack in the repo
  * (storykit/packs/hotel-week.json, written by storykit/showcase/hotel-week/gen.mjs from the screenplay in script/ and the
  * campaign in campaign.mjs; listed in SHOWCASE_PACKS). Published LINK ONLY (the owner, 1 Dec: "push everything to live but
@@ -48,8 +48,8 @@ export const HW_DIR = `deploy/migrations/${HW_ID}`;
 /** The clips' lengths and how they were made (written by --export, from the world's voice folder's manifest.json). */
 export const HW_VOICE = `deploy/migrations/${HW_ID}-voice.json`;
 const HW_BLURB = 'Jake, the Hotel Guy, has waited thirteen years for GTA VI. He checks into the Clift for launch week, does a favour for a grocer '
-  + 'on Ellis Street and wakes up famous, with Det. Doug, a friend of the city, at his door. Seven days and seven nights across San Francisco, '
-  + 'every drive at the wheel, in three acts.';
+  + 'on Ellis Street and wakes up famous, with Det. Doug, a friend of the city, at his door. Seven days and seven nights in the Yay Area\'s '
+  + 'underworld, every drive at the wheel, in three acts. Goonstown.';
 /**
  * Real brands, refused by default (HotelWeek/SUBSTITUTIONS.md): whole words, any case. The pack may say only those its
  * `licensed` names cover (the owner's written attestation, 30 Nov: GTA VI, PlayStation, Waymo, the Clift Royal Sonesta;

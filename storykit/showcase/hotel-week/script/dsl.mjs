@@ -42,7 +42,7 @@ export const SPEAKERS = {
   JAKE: 'jake', DANA: 'dana', DOUG: 'doug', VICTOR: 'victor', MERCER: 'mercer', 'MASKED MAN': 'masked-man', PRICE: 'price',
   PARK: 'park', RUIZ: 'ruiz', PRIYA: 'priya', MARCUS: 'marcus', HOANG: 'hoang', TEO: 'teo', AUNTIE: 'auntie', SAL: 'sal',
   JUNIE: 'junie', ROSA: 'rosa', ADVOCATE: 'advocate', CHAIR: 'chair', ANCHOR: 'anchor', ROBOTAXI: 'driftline', OCAMPO: 'ocampo',
-  KESSLER: 'kessler', BOYD: 'boyd',
+  KESSLER: 'kessler', BOYD: 'boyd', JENSEN: 'jensen',
 };
 
 export const SCENES = [];

@@ -398,6 +398,16 @@
     "action": {
      "type": "boolean",
      "description": "the action layer: chase cameras, speed lines, near misses held in slow motion, crash beats, title slams. On by itself in a hometown story"
+    },
+    "grade": {
+     "enum": [
+      "underworld"
+     ],
+     "description": "Mog City cinegrade.js: one grade over every cutscene, set and call (underworld: low key, crushed blacks and lifted mids, teal shadows against warm practicals, a heavy vignette, the lamps blooming) and every set relit for it; play keeps the street's look"
+    },
+    "noWalk": {
+     "type": "boolean",
+     "description": "no walking anywhere: every walk step is cut (a dip to black and he is there) and a search is played at its spot"
     }
    }
   },
@@ -552,7 +562,8 @@
          "office",
          "kitchen",
          "night-bus",
-         "cold-storage"
+         "cold-storage",
+         "car-garage"
         ],
         "description": "Hotel Week: the room it is (Mog City rooms.js); an engine without it draws `room`"
        },
@@ -5617,7 +5628,8 @@
           "office",
           "kitchen",
           "night-bus",
-          "cold-storage"
+          "cold-storage",
+          "car-garage"
          ],
          "description": "Hotel Week: the room it is (Mog City rooms.js); an engine without it draws `room`"
         },
@@ -11695,7 +11707,8 @@
         "office",
         "kitchen",
         "night-bus",
-        "cold-storage"
+        "cold-storage",
+        "car-garage"
        ]
       },
       "items": {

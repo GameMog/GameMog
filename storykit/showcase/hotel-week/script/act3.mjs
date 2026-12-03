@@ -30,8 +30,26 @@ JAKE: I'm going to argue with him.
 PARK/deadpan: I know. Try to argue slowly.
 `);
 
+scene('M11.jensen', { title: 'The keys', clock: '17:20', light: 'rain-dusk', where: 'emb_mission', kind: 'cut', room: 'car-garage' }, `
+> Goonstown (the owner, 2 Dec): no walk to the meeting. Under the Mega Corp tower on the Embarcadero, a private garage gone to shadow: three amber pendants on long cords, a backlit shelf of bottles, rain loud in the drains. Jensen Wong, CEO of Mega Corp, in his black leather jacket, waits beside a purple supercar with no badge on it anywhere.
+JENSEN: Hotel Guy. Four million views, and you still come in through the side door.
+JAKE: Mr. Wong. I didn't know you knew my name.
+JENSEN: I sign it every two weeks.
+~ 1.0
+JENSEN: You're meeting Detective Doug at six. Don't look surprised. Half this city's money comes through this building. So do half its secrets.
+JAKE: Then you know what he wants.
+JENSEN: He wants you small. You show up in a robotaxi, you're a passenger. Passengers sign things.
+> He holds out a key fob, purple like the car.
+JENSEN/deadpan: So don't show up as a passenger.
+JAKE: Is that a company car?
+JENSEN: Everything's a company car when it's your company.
+JAKE: Okay. I'll bring it back.
+JENSEN: Bring yourself back. The car's insured.
+// Doug's "everything's on the house" turned inside out: Jensen gives without a favour owed, and that is its own kind of leash. Jake takes the keys anyway. No more passenger seat.
+`);
+
 scene('M11.grab', { title: 'Two blocks early', clock: '17:50', light: 'rain-dusk', where: 'market-st', kind: 'street' }, `
-> Five fifty. Market Street in the rain. Two blocks from the meeting place two men in rain jackets fall in beside him, one on each arm. Kessler takes his phone out of his pocket like a pickpocket who doesn't care if you notice. They put him in Doug's car.
+> Five fifty. Market Street in the rain. He leaves the purple car at the kerb two blocks from the meeting place, and two men in rain jackets fall in beside him, one on each arm. Kessler takes his phone out of his pocket like a pickpocket who doesn't care if you notice. They put him in Doug's car.
 KESSLER: Hands where he can see them, Hotel Guy.
 // Stage the ride as a mirror of Mission 03, shot for shot: the same seat, the same dashboard, the same streets, now in rain. A coffee is waiting in the cup holder.
 `);
