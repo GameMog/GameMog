@@ -89,6 +89,10 @@ export const HOTEL_WEEK_SF: Record<string, Place> = {
   'post-clinic': { name: 'Post St between Leavenworth and Hyde' },
   'bakery-embarcadero': { name: 'Clay St at Drumm St' },
   hospital: { name: 'Pine St at Franklin St' },
+  // (Goonstown C2, the Hyde Street Jump)
+  'hyde-union': { name: 'Hyde St at Union St' },
+  'hyde-filbert': { name: 'Hyde St at Filbert St' },
+  'port-gate': { name: 'the Pier 45 gate on the Embarcadero' },
 };
 
 export const PLACES: Record<CityId, Record<string, Place>> = {

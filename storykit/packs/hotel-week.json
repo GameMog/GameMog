@@ -3660,6 +3660,146 @@
    }
   },
   {
+   "id": "lucy",
+   "color": "#E9E4D8",
+   "anchor": "office-worker",
+   "sheet": {
+    "id": "lucy",
+    "name": "Lucy Navarro",
+    "role": "Mega Corp's Chief of Staff; Mandi's best friend",
+    "logline": "Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.",
+    "identity": {
+     "age": 35,
+     "body": "female",
+     "presentation": "woman",
+     "heightCm": 168,
+     "build": {
+      "frame": "medium",
+      "weight": "slim",
+      "muscle": "athletic"
+     }
+    },
+    "heritage": {
+     "note": "invented person",
+     "blend": {
+      "african": 0.04,
+      "asian": 0.26,
+      "european": 0.7
+     },
+     "skin": {
+      "tone": "medium",
+      "undertone": "warm",
+      "makeup": "natural",
+      "lipTint": "natural"
+     }
+    },
+    "face": {
+     "jaw": "average",
+     "cheeks": "hollow",
+     "cheekbones": "high",
+     "faceWidth": "narrow",
+     "nose": {
+      "width": "average",
+      "length": "average",
+      "tip": "average",
+      "bridge": "straight"
+     },
+     "browRidge": "average",
+     "chin": {
+      "projection": "average",
+      "length": "average",
+      "width": "average"
+     },
+     "eyes": "brown",
+     "brows": {
+      "color": "dark-brown",
+      "weight": "average"
+     },
+     "eyeShape": "almond",
+     "eyeBags": "none",
+     "mouth": {
+      "lips": "full",
+      "width": "average",
+      "cupidsBow": "defined",
+      "corners": "neutral"
+     },
+     "ears": {
+      "size": "average",
+      "angle": "flat"
+     },
+     "skull": {
+      "shape": "oval"
+     },
+     "forehead": "average",
+     "faceLength": "average"
+    },
+    "hair": {
+     "style": "short-curly",
+     "color": "black"
+    },
+    "facialHair": {
+     "style": "none"
+    },
+    "wardrobe": {
+     "top": {
+      "item": "suit-jacket",
+      "color": "#ECE8DF"
+     },
+     "bottom": {
+      "item": "loose-trousers",
+      "color": "#ECE8DF"
+     },
+     "shoes": {
+      "item": "dress",
+      "color": "#111111"
+     }
+    },
+    "posture": {
+     "stance": "upright",
+     "pace": "steady",
+     "gestures": "still hands; counts on her fingers when she says 'two things'",
+     "idle": "idle",
+     "walk": "walk"
+    },
+    "personality": {
+     "traits": [
+      "precise",
+      "dry",
+      "loyal"
+     ],
+     "speech": "precise and fast, a boardroom cadence; softer for Mandi only"
+    },
+    "voice": {
+     "id": "lucy-v1",
+     "description": "a crisp quick polished alto, mid-thirties",
+     "pitch": "mid",
+     "rate": "quick"
+    }
+   },
+   "voice": {
+    "id": "lucy-v1",
+    "blend": {
+     "af_river": 0.5,
+     "af_nicole": 0.5
+    },
+    "speed": 1.08,
+    "pitch": -0.5,
+    "description": "a woman in her mid-thirties, a crisp quick polished alto; standard American delivery, no accent played for colour"
+   },
+   "speech": {
+    "rhythm": "precise and fast, a boardroom cadence",
+    "habit": "\"Two things.\"; calls Mandi \"babe\"",
+    "jokes": "answers feelings with numbers",
+    "never": "raises her voice: she gets more polite",
+    "motifs": [
+     "two things",
+     "the pilot",
+     "trust me",
+     "the El tracks"
+    ]
+   }
+  },
+  {
    "id": "masked-man",
    "color": "#222222",
    "voiceOnly": true,
@@ -3762,6 +3902,33 @@
     "motifs": [
      "red lights",
      "I will wait"
+    ]
+   }
+  },
+  {
+   "id": "che",
+   "color": "#2B2F3A",
+   "voiceOnly": true,
+   "name": "A calm voice",
+   "role": "in the room behind Lucy",
+   "voice": {
+    "id": "che-v1",
+    "blend": {
+     "am_onyx": 0.7,
+     "am_santa": 0.3
+    },
+    "speed": 0.86,
+    "pitch": -1.6,
+    "description": "a man of sixty, the lowest voice in the room, soft and slow, paternal"
+   },
+   "speech": {
+    "rhythm": "soft and slow, paternal",
+    "habit": "never hurries anyone",
+    "jokes": "none",
+    "never": "raises his voice",
+    "motifs": [
+     "upstairs",
+     "breathe out slower"
     ]
    }
   }
@@ -8007,7 +8174,31 @@
        "heat": 2,
        "gunner": {
         "max": 10,
-        "every": 2.6
+        "every": 2.6,
+        "barks": [
+         {
+          "who": "mandi",
+          "text": "Tire.",
+          "on": "hit",
+          "how": "deadpan"
+         },
+         {
+          "who": "mandi",
+          "text": "That's one.",
+          "on": "hit"
+         },
+         {
+          "who": "mandi",
+          "text": "Hold it steady, Hotel.",
+          "on": "hit"
+         },
+         {
+          "who": "mandi",
+          "text": "Nice.",
+          "on": "wreck",
+          "how": "deadpan"
+         }
+        ]
        },
        "why": "The Goon Squad boxed you in.",
        "checkpoint": true,
@@ -11223,7 +11414,7 @@
       "sky": "overcast",
       "day": 5,
       "start": "09:00",
-      "end": "11:50",
+      "end": "12:15",
       "light": "overcast"
      },
      "card": "slam",
@@ -11609,11 +11800,20 @@
       },
       {
        "type": "npc",
-       "who": "rosa",
+       "who": "mandi",
        "at": {
         "rel": "player",
         "right": 1.6,
         "fwd": 2.6
+       }
+      },
+      {
+       "type": "npc",
+       "who": "rosa",
+       "at": {
+        "rel": "player",
+        "right": -3,
+        "fwd": 3.2
        }
       },
       {
@@ -11624,71 +11824,397 @@
         {
          "frame": "two",
          "on": "player",
-         "at": "rosa",
+         "at": "mandi",
          "dur": 2.6
         },
         {
          "frame": "ots",
-         "on": "player",
-         "at": "rosa",
-         "say": "rosa",
-         "line": "You're the... I saw you on the television."
-        },
-        {
-         "frame": "ots",
-         "on": "rosa",
+         "on": "mandi",
          "at": "player",
          "say": "jake",
-         "line": "Don't believe the television."
+         "line": "He never came home from the hospital. Rosa says two men in a gray van took him, and he walked to it on his own feet."
         },
         {
          "frame": "ots",
-         "on": "player",
-         "at": "rosa",
-         "say": "rosa",
-         "line": "I never do. It said it would be sunny."
-        },
-        {
-         "frame": "ots",
-         "on": "rosa",
+         "on": "mandi",
          "at": "player",
          "say": "jake",
-         "line": "Where's Victor?"
+         "line": "Why do you have a key?",
+         "how": "hesitant"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Because I'm the family emergency."
         },
         {
          "frame": "ots",
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "He was going to give his book to the investigators. The inspector, the woman. He told me Sunday. Today. He never came home from the hospital."
+         "line": "Mandita? Oh, Mandita. You came.",
+         "how": "warm"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Hi, Rosa."
         },
         {
          "frame": "ots",
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "Two men in a gray van picked him up outside. He went with them. He walked. He looked at me through the window like this."
+         "line": "You look like your mother. You dress like your grandfather's bad side.",
+         "how": "tease"
         },
         {
          "frame": "ots",
-         "on": "rosa",
+         "on": "mandi",
          "at": "player",
          "say": "jake",
-         "line": "Did you see the van? Anything on it?"
+         "line": "Your grandfather."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Victor Reyes. He taught me to pick an avocado by the weight and a man by his hands."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Yours were shaking in that photo, Hotel. Carrying his cameras out to a cop car."
+        },
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "You thought I was one of them."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "I thought you were dirty or stupid. Three days in a car with you, I've narrowed it down.",
+         "how": "deadpan"
+        }
+       ]
+      },
+      {
+       "type": "cutscene",
+       "id": "florist-1",
+       "place": "@reyes-market",
+       "shots": [
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "And?"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "You're still alive. Dirty people get looked after."
+        },
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "Why didn't you just tell me?"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Because the last man I told everything to bet my rent on a duck.",
+         "how": "deadpan"
         },
         {
          "frame": "ots",
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "Only the sticker. A port parking permit, on the windshield. Blue. The kind they give the trucks at the piers."
+         "line": "That one. That's the van. The blue sticker.",
+         "how": "urgent"
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Keys, Hotel."
+        },
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "You drive."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "I'm busy."
         }
        ]
       },
       {
        "type": "npc",
+       "who": "mandi",
+       "remove": "mandi"
+      },
+      {
+       "type": "npc",
        "who": "rosa",
        "remove": "rosa"
+      },
+      {
+       "type": "ridealong",
+       "id": "hyde",
+       "driver": "jake",
+       "car": "lucy-sedan",
+       "passenger": "mandi",
+       "from": "@reyes-market",
+       "electric": true,
+       "driveOff": false,
+       "route": [
+        "@hyde-union",
+        "@hyde-filbert",
+        "@port-gate"
+       ],
+       "chaser": "The Goon Squad",
+       "chaserCar": "gray-van",
+       "chaserCars": [
+        "gray-van",
+        "goon-car",
+        "goon-car"
+       ],
+       "chaserCount": 3,
+       "heat": 2,
+       "lose": false,
+       "setpiece": "hyde-jump",
+       "gunner": {
+        "max": 16,
+        "every": 2.4,
+        "barks": [
+         {
+          "who": "mandi",
+          "text": "Tire.",
+          "on": "hit",
+          "how": "deadpan"
+         },
+         {
+          "who": "mandi",
+          "text": "That's one.",
+          "on": "hit"
+         },
+         {
+          "who": "mandi",
+          "text": "Hold it steady, Hotel.",
+          "on": "hit"
+         },
+         {
+          "who": "mandi",
+          "text": "Nice.",
+          "on": "wreck",
+          "how": "deadpan"
+         }
+        ]
+       },
+       "why": "The Goon Squad boxed you in.",
+       "checkpoint": true,
+       "sting": "screech",
+       "talk": [
+        {
+         "who": "jake",
+         "text": "They're splitting! The van's going up the hill, the car's coming round behind us!",
+         "how": "urgent"
+        },
+        {
+         "who": "mandi",
+         "text": "The van has the book. The van knows where my grandfather is. Stay on the van."
+        },
+        {
+         "who": "duke",
+         "text": "Champ! Twice in one week! Nice driving Thursday!",
+         "how": "shout"
+        },
+        {
+         "who": "jake",
+         "text": "How does he know I was driving on Thursday?"
+        },
+        {
+         "who": "mandi",
+         "text": "Ask him after. Left.",
+         "how": "deadpan",
+         "shoot": true
+        },
+        {
+         "who": "jake",
+         "text": "That's Hyde Street. Hyde Street is basically a wall.",
+         "how": "scared"
+        },
+        {
+         "who": "mandi",
+         "text": "Then climb it."
+        },
+        {
+         "who": "jake",
+         "text": "There's a cable car!",
+         "how": "scared",
+         "after": "crest"
+        },
+        {
+         "who": "mandi",
+         "text": "Then go over it."
+        },
+        {
+         "who": "jake",
+         "text": "Nobody goes over a cable car!",
+         "how": "shout"
+        },
+        {
+         "who": "mandi",
+         "text": "Hotel. Thirteen years. Show me."
+        },
+        {
+         "who": "jake",
+         "text": "Clip that! Somebody clip that!",
+         "how": "shout",
+         "after": "landed"
+        },
+        {
+         "who": "mandi",
+         "text": "Your chat isn't here, Hotel.",
+         "how": "deadpan"
+        },
+        {
+         "who": "jake",
+         "text": "My chat is always here."
+        },
+        {
+         "who": "mandi",
+         "text": "Piers. A hundred buildings with no windows.",
+         "after": "gate"
+        },
+        {
+         "who": "jake",
+         "text": "We'll find him."
+        },
+        {
+         "who": "mandi",
+         "text": "Don't say \"we\" like a man who's going home tonight.",
+         "how": "hushed",
+         "screen": "Partner access · Office of the Chief · Live"
+        }
+       ],
+       "objective": "**Chase** the van up Hyde St: boost over the top at Filbert"
+      },
+      {
+       "type": "call",
+       "who": "lucy",
+       "lines": [
+        {
+         "who": "mandi",
+         "text": "Navarro.",
+         "how": "hushed"
+        },
+        {
+         "who": "lucy",
+         "text": "Babe. I can't talk.",
+         "how": "hushed"
+        },
+        {
+         "who": "mandi",
+         "text": "Your car has a friend. Every time I park, men in masks show up like it's brunch. Three days."
+        },
+        {
+         "who": "lucy",
+         "text": "Two things. One: get out of the car. Two: don't touch the module."
+        },
+        {
+         "who": "che",
+         "text": "Ms. Navarro. Take your call. We'll wait.",
+         "how": "hushed"
+        },
+        {
+         "who": "lucy",
+         "text": "I'll call you back. Trust me.",
+         "how": "warm"
+        },
+        {
+         "who": "mandi",
+         "text": "That's what people say right before you're in trouble.",
+         "how": "deadpan"
+        }
+       ],
+       "ring": 4,
+       "outgoing": true
+      },
+      {
+       "type": "npc",
+       "who": "mandi",
+       "at": {
+        "rel": "player",
+        "right": 1.6,
+        "fwd": 2.6
+       }
+      },
+      {
+       "type": "cutscene",
+       "id": "fuse",
+       "place": "@port-gate",
+       "shots": [
+        {
+         "frame": "two",
+         "on": "player",
+         "at": "mandi",
+         "dur": 2.6
+        },
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "Who was that? In the room with her."
+        },
+        {
+         "frame": "ots",
+         "on": "player",
+         "at": "mandi",
+         "say": "mandi",
+         "line": "Her client."
+        },
+        {
+         "frame": "ots",
+         "on": "mandi",
+         "at": "player",
+         "say": "jake",
+         "line": "He sounded like a weighted blanket."
+        }
+       ]
+      },
+      {
+       "type": "npc",
+       "who": "mandi",
+       "remove": "mandi"
       }
      ],
      "next": "M10"
@@ -12000,6 +12526,63 @@
          "line": "Enough to wipe a portal. Not enough to stop me reading the logs of who wiped it."
         }
        ]
+      },
+      {
+       "type": "call",
+       "who": "lucy",
+       "lines": [
+        {
+         "who": "mandi",
+         "text": "Two things, Navarro? I've got one. Who is he?"
+        },
+        {
+         "who": "lucy",
+         "text": "The Chief of Police, babe. He's my client's client. I signed a pilot with the Chief of Police."
+        },
+        {
+         "who": "lucy",
+         "text": "That's not a crime, it's a press release."
+        },
+        {
+         "who": "mandi",
+         "text": "He's been reading my car.",
+         "how": "angry"
+        },
+        {
+         "who": "lucy",
+         "text": "I know, babe. I've seen every one of them."
+        },
+        {
+         "who": "mandi",
+         "text": "Since when do you know?"
+        },
+        {
+         "who": "lucy",
+         "text": "Since Saturday."
+        },
+        {
+         "who": "mandi",
+         "text": "It's Sunday.",
+         "how": "angry"
+        },
+        {
+         "who": "lucy",
+         "text": "I know what day it is."
+        },
+        {
+         "who": "mandi",
+         "text": "You'd sell me for a quarter.",
+         "how": "hushed"
+        },
+        {
+         "who": "lucy",
+         "text": "If you think that, don't call me.",
+         "how": "hushed",
+         "pre": 1.2
+        }
+       ],
+       "ring": 4,
+       "outgoing": true
       },
       {
        "type": "npc",

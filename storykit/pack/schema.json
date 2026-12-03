@@ -3237,6 +3237,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -3375,6 +3385,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -3476,6 +3496,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -3565,6 +3595,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -3651,6 +3691,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -3771,6 +3821,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -3852,6 +3912,16 @@
        "type": "number",
        "minimum": 5,
        "maximum": 600
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -4022,6 +4092,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -4141,6 +4221,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -4582,6 +4672,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -4677,6 +4777,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -4771,6 +4881,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -4924,6 +5044,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -6109,6 +6239,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -6304,6 +6444,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -6618,6 +6768,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -6705,6 +6865,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -6781,6 +6951,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -6916,6 +7096,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -6998,6 +7188,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -7072,6 +7272,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -7149,6 +7359,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -7224,6 +7444,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -7345,6 +7575,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -7481,6 +7721,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -7589,6 +7839,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -7784,6 +8044,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -7948,6 +8218,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -8093,6 +8373,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -8329,6 +8619,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -8449,6 +8749,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -8638,6 +8948,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -8767,6 +9087,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -8894,6 +9224,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -8997,6 +9337,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -9125,6 +9475,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -9357,6 +9717,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -9465,6 +9835,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -9593,6 +9973,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -9683,6 +10073,13 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "place",
+        "ride"
+       ],
+       "description": "place (default): hold F at the place. ride: at the hero's own car (the mission's vehicle), wherever he parked it: its trunk, door or hood (part)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -9727,13 +10124,6 @@
       },
       "objective": {
        "$ref": "#/$defs/objective"
-      },
-      "on": {
-       "enum": [
-        "place",
-        "ride"
-       ],
-       "description": "place (default): hold F at the place. ride: at the hero's own car (the mission's vehicle), wherever he parked it: its trunk, door or hood (part)"
       },
       "part": {
        "enum": [
@@ -9822,6 +10212,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -9957,6 +10357,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -10071,6 +10481,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -10192,6 +10612,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -10276,6 +10706,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -10386,6 +10826,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -10750,6 +11200,21 @@
          "shoot": {
           "type": "boolean",
           "description": "Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)"
+         },
+         "after": {
+          "enum": [
+           "crest",
+           "jump",
+           "landed",
+           "wreck",
+           "gate"
+          ],
+          "description": "Goonstown C2: the line waits for its ride's set-piece moment"
+         },
+         "screen": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Goonstown C2: the car's screen changes to these words as the line ends (a close insert on it)"
          }
         }
        },
@@ -10817,6 +11282,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -10974,6 +11449,21 @@
          "shoot": {
           "type": "boolean",
           "description": "Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)"
+         },
+         "after": {
+          "enum": [
+           "crest",
+           "jump",
+           "landed",
+           "wreck",
+           "gate"
+          ],
+          "description": "Goonstown C2: the line waits for its ride's set-piece moment"
+         },
+         "screen": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Goonstown C2: the car's screen changes to these words as the line ends (a close insert on it)"
          }
         }
        },
@@ -11076,8 +11566,88 @@
          "type": "number",
          "minimum": 10,
          "maximum": 100
+        },
+        "barks": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "who",
+           "text"
+          ],
+          "properties": {
+           "who": {
+            "$ref": "#/$defs/castRef"
+           },
+           "text": {
+            "$ref": "#/$defs/speech"
+           },
+           "how": {
+            "enum": [
+             "warm",
+             "tease",
+             "deadpan",
+             "urgent",
+             "angry",
+             "shout",
+             "scared",
+             "hushed",
+             "hesitant",
+             "sad",
+             "smug"
+            ],
+            "description": "how it is said: warm, tease, deadpan, urgent, angry, shout, scared, hushed, hesitant, sad, smug"
+           },
+           "pre": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.2,
+            "description": "an authored beat before the line, seconds (the sincere pivot after a joke: 0.6 to 0.8)"
+           },
+           "post": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.2,
+            "description": "an authored beat after the line, seconds (after a reveal: 0.8 to 1.2)"
+           },
+           "overlap": {
+            "type": "boolean",
+            "description": "a reply of 4 words or fewer that may start just before the last line ends (a cut-in)"
+           },
+           "cut": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 0.95,
+            "description": "an interruption: the next speaker cuts in once this share of the line is said ('The more you buy, the more you...' / 'Stop.'); the next line is the one that interrupts"
+           },
+           "on": {
+            "enum": [
+             "hit",
+             "wreck"
+            ]
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 12,
+         "description": "Goonstown C2: her lines on a hit or a wreck, never over the talk"
         }
        }
+      },
+      "lose": {
+       "type": "boolean",
+       "description": "false: the chasing crew cannot be lost (a set piece that ends at its place)"
+      },
+      "setpiece": {
+       "enum": [
+        "hyde-jump"
+       ],
+       "description": "Goonstown C2: the Hyde Street Jump: the van leads up Hyde, the crest at Filbert over a cable car, the Goon car's crash, the Pier 45 gate"
+      },
+      "insert": {
+       "type": "boolean",
+       "description": "false: no close insert on the car screen as its words wake"
       },
       "why": {
        "$ref": "#/$defs/line"
@@ -11168,6 +11738,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -11325,6 +11905,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -11412,6 +12002,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",
@@ -11590,6 +12190,16 @@
       "until": {
        "$ref": "#/$defs/stepId"
       },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
+      },
       "backdrop": {
        "type": "object",
        "additionalProperties": false,
@@ -11720,6 +12330,16 @@
       },
       "until": {
        "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)"
       },
       "backdrop": {
        "type": "object",

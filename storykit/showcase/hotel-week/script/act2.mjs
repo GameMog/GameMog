@@ -436,18 +436,74 @@ MANDI/deadpan: Keep him off camera.
 DANA/tease: You're going to be bad at that.
 `);
 
-scene('M09.market', { title: 'Shuttered', clock: '11:30', light: 'overcast', where: 'reyes-market', kind: 'street' }, `
-> Victor is not answering. Reyes Market is shuttered: the grille down, a hand-written sign, CLOSED FAMILY EMERGENCY, already curling. The crates are gone from the pavement. Next door, Rosa is wiring buckets of carnations to the front of her shop.
-ROSA: You're the... I saw you on the television.
-JAKE: Don't believe the television.
-ROSA: I never do. It said it would be sunny.
-JAKE: Where's Victor?
-ROSA: He was going to give his book to the investigators. The inspector, the woman. He told me Sunday. Today. He never came home from the hospital.
-ROSA: Two men in a gray van picked him up outside. He went with them. He walked. He looked at me through the window like this.
-> She holds her face very still.
-JAKE: Did you see the van? Anything on it?
-ROSA: Only the sticker. A port parking permit, on the windshield. Blue. The kind they give the trucks at the piers.
-// The van came from the port. Victor is missing, and he walked to the van on his own feet, which is worse.
+scene('M09.market', { title: 'Family emergency', clock: '11:30', light: 'overcast', where: 'reyes-market', kind: 'street' }, `
+> Reyes Market, overcast glare. The grille is down. A hand-written sign, CLOSED · FAMILY EMERGENCY, is already curling. Next door, Rosa is wiring buckets of carnations to the front of her shop.
+JAKE: He never came home from the hospital. Rosa says two men in a gray van took him, and he walked to it on his own feet.
+> Mandi crouches, takes a key ring out of the coat, and opens the padlock.
+JAKE/hesitant: Why do you have a key?
+MANDI: (rolling the grille up hard, a metal scream) Because I'm the family emergency.
+ROSA/warm: (from the flower shop, a bucket in her arms) Mandita? Oh, Mandita. You came.
+MANDI: Hi, Rosa.
+ROSA/tease: You look like your mother. You dress like your grandfather's bad side.
+JAKE: Your grandfather.
+MANDI: (the sunglasses off for the first time) Victor Reyes. He taught me to pick an avocado by the weight and a man by his hands.
++ Yours were shaking in that photo, Hotel. Carrying his cameras out to a cop car.
+JAKE: You thought I was one of them.
+MANDI/deadpan: I thought you were dirty or stupid. Three days in a car with you, I've narrowed it down.
+JAKE: And?
+MANDI: You're still alive. Dirty people get looked after.
+JAKE: Why didn't you just tell me?
+MANDI/deadpan: Because the last man I told everything to bet my rent on a duck.
+ROSA/urgent: (sharp, pointing) That one. That's the van. The blue sticker.
+> A gray van idles at the corner of Ellis. On its windshield, a blue port permit. Two taps on its roof. It pulls away, slow, daring them.
+MANDI: Keys, Hotel.
+JAKE: You drive.
+MANDI: (racking the slide) I'm busy.
+// The T1 reveal lands as a joke and a confession at once: the sunglasses come off, and she says the true thing in the plainest words she has.
+`);
+
+scene('M09.jump', { title: 'The Hyde Street Jump', clock: '11:40', light: 'overcast', where: 'hyde-filbert', kind: 'ride', note: 'the Act II set piece: Jake drives Lucy\'s car, Mandi works the window; the van leads, two Goon cars behind' }, `
+> In motion. The gray van, the Goon car and Boyd's push-bar car. Jake drives the white car; Mandi works the window.
+JAKE/urgent: They're splitting! The van's going up the hill, the car's coming round behind us!
+MANDI: The van has the book. The van knows where my grandfather is. Stay on the van.
+DUKE/shout: (leaning out of the Goon car, his mask rolled up like a beanie, ecstatic) Champ! Twice in one week! Nice driving Thursday!
+JAKE: How does he know I was driving on Thursday?
+MANDI/deadpan: Ask him after. Left.
+JAKE/scared: That's Hyde Street. Hyde Street is basically a wall.
+MANDI: Then climb it.
+JAKE/scared: There's a cable car!
+MANDI: Then go over it.
+JAKE/shout: Nobody goes over a cable car!
+MANDI: Hotel. Thirteen years. Show me.
+> Boost up the hill. The crest at Filbert. Air. Slow motion: the cable car's bell clangs underneath, Mandi's coat flares out of the window, and she puts two rounds into the Goon car's front tyre in the air. It lands nose-first and cartwheels; Boyd's car ploughs into it. Fire.
+JAKE/shout: (landing, screaming, then laughing, then screaming) Clip that! Somebody clip that!
+MANDI/deadpan: Your chat isn't here, Hotel.
+JAKE: My chat is always here.
+> Down Hyde to the water, the van weaving the Wharf's traffic. A port gate rolls open for the blue permit at Pier 45 and closes on the white car's bumper. Behind the fence: sheds with no windows, forklifts, gulls.
+MANDI: (watching the van vanish into the pier) Piers. A hundred buildings with no windows.
+JAKE: We'll find him.
+MANDI/hushed: Don't say "we" like a man who's going home tonight.
+> The car's screen flickers. A banner they have never seen slides up: PARTNER ACCESS · OFFICE OF THE CHIEF · LIVE.
+`);
+
+scene('M09.navarro', { title: 'Navarro', clock: '11:52', light: 'overcast', where: 'port-gate', kind: 'call' }, `
+> Mandi, very quiet, dials. On speaker: Lucy, low, somewhere with an echo, marble, a big room.
+MANDI/hushed: Navarro.
+LUCY/hushed: Babe. I can't talk.
+MANDI: Your car has a friend. Every time I park, men in masks show up like it's brunch. Three days.
+LUCY: Two things. One: get out of the car. Two: don't touch the module.
+CHE/hushed: (off, behind her, soft, unhurried) Ms. Navarro. Take your call. We'll wait.
+> Jake goes very still. He knows that voice from somewhere, and he can't place it.
+LUCY/warm: I'll call you back. Trust me.
+MANDI/deadpan: That's what people say right before you're in trouble.
+// Lucy's split loyalty in four lines: she warns her friend off the car in the same breath as she protects the module, and she answers to the man behind her. The setup for her twist: "Trust me" is true.
+`);
+
+scene('M09.fuse', { title: 'The fuse', clock: '11:54', light: 'overcast', where: 'port-gate', kind: 'street' }, `
+> She hangs up, reaches under the dash and rips out the fleet fuse. The screen dies.
+JAKE: Who was that? In the room with her.
+MANDI: Her client.
+JAKE: (frowning, half to himself) He sounded like a weighted blanket.
 `);
 
 // ── Mission 10 ──
@@ -468,6 +524,23 @@ PARK: Some of them are in this room. One of them is me.
 JAKE: How many is "some"?
 PARK: Enough to wipe a portal. Not enough to stop me reading the logs of who wiped it.
 // Jake builds the scheme himself, out loud, from what he has seen. Park only checks his arithmetic. A few people inside real institutions: she is the proof that they are not all of them.
+`);
+
+scene('M10.navarro', { title: 'A quarter', clock: '19:30', light: 'fog-evening', where: 'reyes-market', kind: 'call', room: 'flower-shop' }, `
+> In the alley behind Rosa's, the back door propped on a bucket. Mandi's half of a fight, and Lucy's, on speaker, coming through the door.
+MANDI: Two things, Navarro? I've got one. Who is he?
+LUCY: The Chief of Police, babe. He's my client's client. I signed a pilot with the Chief of Police.
++ That's not a crime, it's a press release.
+MANDI/angry: He's been reading my car.
+LUCY: I know, babe. I've seen every one of them.
+MANDI: Since when do you know?
+LUCY: Since Saturday.
+MANDI/angry: It's Sunday.
+LUCY: I know what day it is.
+MANDI/hushed: You'd sell me for a quarter.
+~ 1.2
+LUCY/hushed: If you think that, don't call me.
+// Lucy doesn't defend herself. She can't, yet: the friend she is protecting has to believe it, because the man reading the car is watching Mandi's face.
 `);
 
 scene('M10.ruiz', { title: 'Sir', clock: '19:40', light: 'fog-evening', where: 'reyes-market', kind: 'street' }, `

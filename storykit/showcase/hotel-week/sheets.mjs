@@ -216,6 +216,16 @@ SHEETS.push(person({ id: 'duke', name: 'Duke', role: "the Goon Squad's muscle", 
   posture: { stance: 'upright', pace: 'steady', gestures: 'big open hands, a grin', idle: 'arms', walk: 'walkHeavy' }, personality: { traits: ['jovial', 'enormous', 'loyal'], speech: 'a big friendly bass, laughs mid-line' },
   voiceSheet: { description: 'a big happy bass that laughs mid-line', pitch: 'low', rate: 'steady' } }));
 
+// (Goonstown C2: Lucy Navarro, Mandi's best friend, Chief of Staff and SVP Strategy at Mega Corp: forged on HotelWeek's
+// standard human (HotelWeek/cast/standard/sheets/lucy.json, the same identity): a sharp ivory suit over a black shell, a sleek
+// black bob, a gold watch; her identity is her competence, no costume cues. Her body is a private one)
+SHEETS.push(person({ id: 'lucy', name: 'Lucy Navarro', role: "Mega Corp's Chief of Staff; Mandi's best friend", logline: 'Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.',
+  age: 35, body: 'female', height: 168, build: M('medium', 'slim', 'athletic'), blend: { african: 0.04, asian: 0.26, european: 0.7 }, skin: { tone: 'medium', undertone: 'warm', makeup: 'natural', lipTint: 'natural' },
+  face: { cheeks: 'hollow', cheekbones: 'high', faceWidth: 'narrow', eyeShape: 'almond', mouth: { lips: 'full', cupidsBow: 'defined' } }, hair: { style: 'short-curly', color: 'black' },
+  wardrobe: { top: { item: 'suit-jacket', color: '#ECE8DF' }, bottom: { item: 'loose-trousers', color: '#ECE8DF' }, shoes: { item: 'dress', color: '#111111' } },
+  posture: { stance: 'upright', pace: 'steady', gestures: "still hands; counts on her fingers when she says 'two things'", idle: 'idle', walk: 'walk' }, personality: { traits: ['precise', 'dry', 'loyal'], speech: 'precise and fast, a boardroom cadence; softer for Mandi only' },
+  voiceSheet: { description: 'a crisp quick polished alto, mid-thirties', pitch: 'mid', rate: 'quick' } }));
+
 // every voice (seen people's, and the four heard and never seen). Kokoro blends, standard American, no real person.
 export const VOICES = {
   jake: { id: 'jake-v1', blend: { am_eric: 0.6, am_liam: 0.4 }, speed: 1.06, pitch: -0.2, description: 'a man near fifty, quick and dry, reasonable, a laugh under it; standard American' },

@@ -165,6 +165,8 @@ const DLV = {
 // fields every step can carry (missions/README.md "Fields every step can carry"), the during list added per step
 const COMMON = {
   music: R('music'), id: R('stepId'), if: R('cond'), checkpoint: B, at: N(0, 600, { description: 'a side step only (during, do): seconds in' }), after: R('set'), goto: R('stepId'), end: B, persist: B, until: R('stepId'),
+  // (Goonstown C2: a side step that waits for its ride's set-piece moment: the Hyde Street Jump's take-off, landing, wreck, the gate shut)
+  on: E(['crest', 'jump', 'landed', 'wreck', 'gate'], { description: "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate)" }),
   backdrop: O({ place: R('placeRef'), text: R('label'), sub: R('line'), color: R('colour') })
 };
 // (the action layer's moment as a step starts, on the steps a set piece is made of; cam on the car steps: $defs say what)
@@ -254,7 +256,9 @@ const actEndCard = O({
 
 // (Hotel Week: a line said on a ride, in turn as it drives: its pause is the silence before it, its favor goes in the log)
 const TALK_LINE = O({ who: R('castRef'), text: R('speech'), secs: N(0.5, 20), ...DLV, pause: N(0, 6), favor: O({ id: R('slug'), label: S(60), verb: E(['carry', 'hold', 'honk', 'drive', 'wait']) }, ['id']),
-  shoot: { ...B, description: 'Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)' } }, ['who', 'text']);
+  shoot: { ...B, description: 'Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)' },
+  after: E(['crest', 'jump', 'landed', 'wreck', 'gate'], { description: "Goonstown C2: the line waits for its ride's set-piece moment" }),
+  screen: S(48, { description: "Goonstown C2: the car's screen changes to these words as the line ends (a close insert on it)" }) }, ['who', 'text']);
 const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 'roadblock', 'cutscene', 'call', 'say', 'search', 'transition', 'robotaxi', 'ridealong'], {
   drive: step('drive', { to: ONE(R('placeRef'), A(R('placeRef'), 6, 1)), radius: N(3, 60), stop: B, objective: R('objective'), bonus: N(0, 600), flag: R('flag'), uTurns: B, snap: B,
     stopTimer: ONE(B, R('slug'), { description: "on arrival, stop a running timer by its name (true: every one): the clock beaten" }) }, ['to']),
@@ -496,7 +500,12 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
     // (Goonstown Phase C: the hero at the wheel with someone in the passenger seat; the car's screen words; a crew in more
     // than one car; the passenger gunner, who shoots their tyres, never a person)
     passenger: R('castRef'), screen: S(40), electric: B, chaserCars: A(S(48, { pattern: '^[a-z0-9-]{1,48}$' }), 4), chaserCount: N(1, 4), heat: N(1, 5),
-    gunner: O({ auto: B, max: N(1, 30), every: N(1, 10), hp: N(10, 100) }), why: R('line'), nav: B, rain: B, drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
+    gunner: O({ auto: B, max: N(1, 30), every: N(1, 10), hp: N(10, 100),
+      barks: A(O({ who: R('castRef'), text: R('speech'), ...DLV, on: E(['hit', 'wreck']) }, ['who', 'text']), 12, 0, { description: 'Goonstown C2: her lines on a hit or a wreck, never over the talk' }) }),
+    // (Goonstown C2: a set piece the engine stages on this ride (its geometry is the engine's, by city): the Hyde Street Jump)
+    lose: { ...B, description: 'false: the chasing crew cannot be lost (a set piece that ends at its place)' },
+    setpiece: E(['hyde-jump'], { description: "Goonstown C2: the Hyde Street Jump: the van leads up Hyde, the crest at Filbert over a cable car, the Goon car's crash, the Pier 45 gate" }),
+    insert: { ...B, description: 'false: no close insert on the car screen as its words wake' }, why: R('line'), nav: B, rain: B, drink: O({ prompt: S(80), dosed: B, flag: R('flag') }, ['prompt']), objective: R('objective'), flag: R('flag') }, ['driver', 'route']),
   // a favor for the driver: carry this (to a place), hold that, honk (after cue s), drive round the block (to), wait here.
   // The player does it; a stranger films it (filmedBy); it goes in the campaign's favor log (where: the street). A
   // newsReplay step plays the log back as news footage (the frame-up): title, line, only some ids, extra clips

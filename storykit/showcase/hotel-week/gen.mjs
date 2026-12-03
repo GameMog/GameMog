@@ -45,16 +45,20 @@ const SPEECH = {
   // (Goonstown Phase C)
   mandi: { rhythm: 'low, unbothered, Chicago-blunt: few words, all final', habit: 'calls Jake "Hotel"; "Cute."', jokes: 'funnier, never louder, when she is scared', never: 'says please', motifs: ['the coat', 'tyres', 'the car', 'her abuelo'] },
   duke: { rhythm: 'a big friendly bass, laughing mid-line', habit: 'calls everyone "champ"', jokes: 'delighted to be hit', never: 'stops smiling', motifs: ['sunflower seeds', 'round two', 'Goonstown'] },
+  lucy: { rhythm: 'precise and fast, a boardroom cadence', habit: '"Two things."; calls Mandi "babe"', jokes: 'answers feelings with numbers', never: 'raises her voice: she gets more polite', motifs: ['two things', 'the pilot', 'trust me', 'the El tracks'] },
+  che: { rhythm: 'soft and slow, paternal', habit: 'never hurries anyone', jokes: 'none', never: 'raises his voice', motifs: ['upstairs', 'breathe out slower'] },
   driftline: { rhythm: 'calm, synthetic', habit: 'announces what it is doing', jokes: 'none, which is the joke', never: 'breaks the law', motifs: ['red lights', 'I will wait'] },
 };
 const COLOR = { jake: '#3E7CB1', dana: '#D98E04', doug: '#B23A48', victor: '#6B8F3C', mercer: '#8C6A5D', kessler: '#4A4E54', boyd: '#556B4F', price: '#1E2A44',
   park: '#7A7F8C', ruiz: '#2F4A7A', priya: '#2F4858', marcus: '#7D8B99', hoang: '#C8A97E', teo: '#C23B22', auntie: '#3D4A57', sal: '#5B5F63', junie: '#4C6A92',
-  rosa: '#7E9C6B', mandi: '#F2EFE8', duke: '#2E2A26', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
+  rosa: '#7E9C6B', mandi: '#F2EFE8', duke: '#2E2A26', lucy: '#E9E4D8', che: '#2B2F3A', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
 const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victor: 'grandfather', mercer: 'cop', kessler: 'cop', boyd: 'cop', price: 'old-boss',
   park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
-  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss', mandi: 'young-hero', duke: 'cop' };
+  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss', mandi: 'young-hero', duke: 'cop', lucy: 'office-worker' };
 const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
-  driftline: [words('{WAYMO}'), "the robotaxi's voice"] };
+  driftline: [words('{WAYMO}'), "the robotaxi's voice"],
+  // (Goonstown C2: the calm voice behind Lucy's call, unnamed until the man upstairs is revealed (T3))
+  che: ['A calm voice', 'in the room behind Lucy'] };
 const cast = [
   ...Object.keys(ANCHOR).map((id) => ({ id, color: COLOR[id], anchor: ANCHOR[id], sheet: sheet(id), voice: VOICES[id], speech: SPEECH[id] })),
   ...Object.entries(HEARD).map(([id, [name, role]]) => ({ id, color: COLOR[id], voiceOnly: true, name, role, voice: VOICES[id], speech: SPEECH[id] })),
@@ -226,6 +230,12 @@ const dayCard = (u) => { const w = WEEK.find((d) => d.day === u.day); return { t
 const ritual = (u, breaks, beats, extra = {}) => ({ type: 'ritual', night: Number(u.id.slice(1)), breaks, note: u.ritual.breaks, beats, ...extra });
 const PLACE_NAME = { 'reyes-market': 'Ellis St', 'hyde-st': 'Hyde St', 'cold-storage': 'Terry A. Francois Blvd', 'polk-block': 'Polk St', 'soma-building': 'Folsom St' };
 const favor = (id, extra = {}) => { const f = FAVORS.find((x) => x.id === id); return { type: 'favor', id, label: f.label, verb: f.verb, filmedBy: f.filmedBy, where: PLACE_NAME[f.place], ...extra }; };
+
+// (Goonstown C2: the Hyde Street Jump's talk held for its moments (the ride's set piece: hyde-jump.js W.storyEvents), and
+// Mandi's barks as she shoots, the bible's section 6)
+const JUMP_AT = { "There's a cable car!": 'crest', 'Clip that! Somebody clip that!': 'landed', 'Piers. A hundred buildings with no windows.': 'gate' };
+const GUNNER_BARKS = [{ who: 'mandi', text: 'Tire.', on: 'hit', how: 'deadpan' }, { who: 'mandi', text: "That's one.", on: 'hit' }, { who: 'mandi', text: 'Hold it steady, Hotel.', on: 'hit' },
+  { who: 'mandi', text: 'Nice.', on: 'wreck', how: 'deadpan' }];
 
 // ── the opening: San Francisco from the air, then Larkin Street, then Room 1412, then the title ──
 const OP = lines('M01.open');
@@ -429,7 +439,7 @@ const mission = (id, o) => {
       clock('08:04', 'fog-morning', 0),
       ...streetScene('curb', 'M05.curb', { people: [HERO, 'mandi', 'kessler', 'duke'], at: 'halcyon', sting: 'hit' }),
       { type: 'ridealong', id: 'sedan1', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', from: '@halcyon', screen: 'Good morning, Lucy', electric: true, route: ['@hospital'], driveOff: false,
-        chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car'], chaserCount: 2, heat: 2, gunner: { max: 10, every: 2.6 },
+        chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car'], chaserCount: 2, heat: 2, gunner: { max: 10, every: 2.6, barks: GUNNER_BARKS },
         why: 'The Goon Squad boxed you in.', checkpoint: true, sting: 'screech',
         talk: TALK(lines('M05.chase')).map((l) => (/personality/.test(l.text) ? { ...l, shoot: true } : l)),
         objective: '**Lose** the Goon Squad: Mandi shoots their tyres. Get to the hospital' },
@@ -554,7 +564,18 @@ const mission = (id, o) => {
       callStep('M09.dana', 'dana', { pickup: true }),
       rel({ dana: 1, park: 1 }),
       { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: [], objective: '**Take** Jake back to Reyes Market: you are Mandi' },
-      ...streetScene('florist', 'M09.market', { people: [HERO, 'rosa'] }),
+      // (Goonstown C2: the grille, T1 (Mandi is Victor's granddaughter), the van at the corner of Ellis)
+      ...streetScene('florist', 'M09.market', { people: [HERO, 'mandi', 'rosa'] }),
+      // (THE HYDE STREET JUMP, Act II's set piece: Jake at the wheel of Lucy's car, Mandi in the window; the van leads up
+      // Hyde St, the Goon car and Boyd's behind; the crest at Filbert over a cable car, the Goon car's crash and fire; the
+      // van into Pier 45 on its blue permit; the car's screen: PARTNER ACCESS. Mog City stages it (setpiece 'hyde-jump'))
+      { type: 'ridealong', id: 'hyde', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', from: '@reyes-market', electric: true, driveOff: false,
+        route: ['@hyde-union', '@hyde-filbert', '@port-gate'], chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car', 'goon-car'], chaserCount: 3, heat: 2, lose: false,
+        setpiece: 'hyde-jump', gunner: { max: 16, every: 2.4, barks: GUNNER_BARKS }, why: 'The Goon Squad boxed you in.', checkpoint: true, sting: 'screech',
+        talk: TALK(lines('M09.jump')).map((l) => ({ ...l, ...(JUMP_AT[l.text] ? { after: JUMP_AT[l.text] } : {}), ...(/^Don't say "we"/.test(l.text) ? { screen: 'Partner access · Office of the Chief · Live' } : {}), ...(/^Ask him after/.test(l.text) ? { shoot: true } : {}) })),
+        objective: '**Chase** the van up Hyde St: boost over the top at Filbert' },
+      callStep('M09.navarro', 'lucy', { outgoing: true }),
+      ...streetScene('fuse', 'M09.fuse', { people: [HERO, 'mandi'], at: 'port-gate' }),
     ] });
 }
 
@@ -567,6 +588,8 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       ...setScene('scheme', 'M10.scheme', { interior: 'flower-shop', people: [HERO, 'park', 'rosa'] }),
+      // (Goonstown C2: Mandi and Lucy's fight, on speaker through the back door: "You'd sell me for a quarter.")
+      callStep('M10.navarro', 'lucy', { outgoing: true }),
       ...streetScene('ruiz', 'M10.ruiz', { people: [HERO, 'ruiz'] }),
       rel({ ruiz: 2 }),
       callStep('M10.dana', 'dana', { pickup: true }),

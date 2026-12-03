@@ -3047,6 +3047,17 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C1_FROM, { story: true, bodies: HW_C1_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown Phase C2 (HW_C2_FROM: what 2026-12-03-goonstown-c1 sealed): Act II's set piece, THE HYDE STREET JUMP
+    // (M09: the grille and Mandi's secret, the van up Hyde St, over the crest at Filbert past a cable car, the Goon car's
+    // crash and fire, the van into Pier 45 on its blue permit, the car's screen PARTNER ACCESS), and LUCY NAVARRO (a new
+    // private body, her voice): her call with a calm voice behind her (M09), and Mandi's "You'd sell me for a quarter."
+    // (M10). Mandi's barks as she shoots. New lines' clips from this build's voice folder. LINK ONLY as it was. (Mog City
+    // C2 carries the engine's half: the set piece, the car in the air, the crash director's cue, the barks, the dash insert)
+    id: '2026-12-03-goonstown-c2',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C2_FROM, { story: true, bodies: HW_C2_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3338,6 +3349,9 @@ export const HW_R59_FROM = 'c96bd4d09d52150002fb99159a8a8cb4109b002b1a85261fcf32
 export const HW_C1_FROM = '2667da04cfb110b2b61c2a77e348a6f7b0e7ff6845bcfd938062345c746a5233';
 /** The private bodies C1's record adds or changes (Mandi's and Duke's, and the Goons' trousers smoothed). */
 export const HW_C1_BODIES = ['glb:duke', 'phone:duke', 'glb:mandi', 'phone:mandi', 'glb:masked-b', 'phone:masked-b', 'glb:mercer', 'phone:mercer', 'glb:patrol', 'phone:patrol'];
+// (Goonstown C2: from C1's world; Lucy Navarro's private body and its phone copy are new)
+export const HW_C2_FROM = '70ad1726c2c93ce42255576bab236a4d6bb48c91d62d130e903bbf8b499bdbe4';
+export const HW_C2_BODIES = ['glb:lucy', 'phone:lucy'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

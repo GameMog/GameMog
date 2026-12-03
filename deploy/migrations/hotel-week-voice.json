@@ -32,6 +32,10 @@
    "secs": 2.48,
    "who": "jake"
   },
+  "02750370-d6e62855": {
+   "secs": 2.46,
+   "who": "mandi"
+  },
   "029deb3c-9a11281e": {
    "secs": 4.27,
    "who": "kessler"
@@ -55,6 +59,10 @@
   "036e73bb-b87074c9": {
    "secs": 1.126,
    "who": "doug"
+  },
+  "046184da-c2296d59": {
+   "secs": 1.63,
+   "who": "jake"
   },
   "0499e92b-b87074c9": {
    "secs": 5.03,
@@ -139,6 +147,10 @@
   "0a069d3e-be2eb16a": {
    "secs": 5.15,
    "who": "doug"
+  },
+  "0a12196a-ab631ea3": {
+   "secs": 0.88,
+   "who": "lucy"
   },
   "0a2f78b7-25087dd8": {
    "secs": 2.82,
@@ -260,10 +272,6 @@
    "secs": 5.53,
    "who": "auntie"
   },
-  "13b34d2b-b23163f0": {
-   "secs": 7.24,
-   "who": "rosa"
-  },
   "13d8204d-25087dd8": {
    "secs": 5.75,
    "who": "jake"
@@ -282,6 +290,10 @@
   },
   "14eb5889-25087dd8": {
    "secs": 5.78,
+   "who": "jake"
+  },
+  "153986a1-9ce58e76": {
+   "secs": 1.67,
    "who": "jake"
   },
   "15861d98-b87074c9": {
@@ -303,10 +315,6 @@
   "165c42d4-25087dd8": {
    "secs": 2.91,
    "who": "jake"
-  },
-  "16658ff8-b23163f0": {
-   "secs": 6.98,
-   "who": "rosa"
   },
   "166f33b1-b87074c9": {
    "secs": 1.688,
@@ -348,6 +356,10 @@
    "secs": 6.46,
    "who": "jake"
   },
+  "199b574d-d7eb7d8d": {
+   "secs": 1.27,
+   "who": "mandi"
+  },
   "19f4ce70-d7eb7d8d": {
    "secs": 6.61,
    "who": "mandi"
@@ -384,6 +396,10 @@
    "secs": 3.13,
    "who": "driftline"
   },
+  "1e03f4dd-d6e62855": {
+   "secs": 2.12,
+   "who": "mandi"
+  },
   "1e8f30f6-eb758bf5": {
    "secs": 6.67,
    "who": "mercer"
@@ -419,6 +435,10 @@
   "218f8ce4-e3dfdcf6": {
    "secs": 2.25,
    "who": "dana"
+  },
+  "21a18d14-25087dd8": {
+   "secs": 1.45,
+   "who": "jake"
   },
   "2225a316-25087dd8": {
    "secs": 1.31,
@@ -460,6 +480,10 @@
    "secs": 5.69,
    "who": "park"
   },
+  "250be2eb-25087dd8": {
+   "secs": 0.85,
+   "who": "jake"
+  },
   "250e6619-25087dd8": {
    "secs": 1.79,
    "who": "jake"
@@ -483,6 +507,10 @@
   "261633d9-94f54359": {
    "secs": 7.62,
    "who": "advocate"
+  },
+  "262bf227-d7eb7d8d": {
+   "secs": 6.18,
+   "who": "mandi"
   },
   "269b6254-e3dfdcf6": {
    "secs": 6.95,
@@ -528,6 +556,14 @@
    "secs": 1.71,
    "who": "mandi"
   },
+  "29c75c8b-0a2a7cab": {
+   "secs": 3.17,
+   "who": "rosa"
+  },
+  "29ec1a2c-ab631ea3": {
+   "secs": 1.4,
+   "who": "lucy"
+  },
   "2a76f893-25087dd8": {
    "secs": 2.12,
    "who": "jake"
@@ -543,6 +579,10 @@
   "2b5cf4fc-d7eb7d8d": {
    "secs": 0.63,
    "who": "mandi"
+  },
+  "2b668d6d-9ce58e76": {
+   "secs": 1.52,
+   "who": "jake"
   },
   "2ba60fba-25087dd8": {
    "secs": 3.32,
@@ -604,6 +644,10 @@
    "secs": 2.09,
    "who": "jake"
   },
+  "2efd8728-25087dd8": {
+   "secs": 2.14,
+   "who": "jake"
+  },
   "2f8ecfbd-25087dd8": {
    "secs": 3.92,
    "who": "jake"
@@ -615,6 +659,10 @@
   "31731f73-25087dd8": {
    "secs": 3.52,
    "who": "jake"
+  },
+  "31761a9c-b2359895": {
+   "secs": 0.82,
+   "who": "mandi"
   },
   "31f2bb2e-25087dd8": {
    "secs": 1.23,
@@ -688,6 +736,10 @@
    "secs": 4.27,
    "who": "mandi"
   },
+  "38ae220b-d6e62855": {
+   "secs": 5.86,
+   "who": "mandi"
+  },
   "3959f4ca-25087dd8": {
    "secs": 3.93,
    "who": "jake"
@@ -700,10 +752,6 @@
    "secs": 1.993,
    "who": "doug"
   },
-  "3a444913-b23163f0": {
-   "secs": 8.44,
-   "who": "rosa"
-  },
   "3a6c8140-d7eb7d8d": {
    "secs": 2.43,
    "who": "mandi"
@@ -715,6 +763,10 @@
   "3b2323cf-b87074c9": {
    "secs": 3.847,
    "who": "doug"
+  },
+  "3b61d015-d7eb7d8d": {
+   "secs": 3.15,
+   "who": "mandi"
   },
   "3b77595f-b87074c9": {
    "secs": 2.603,
@@ -748,6 +800,10 @@
    "secs": 1.86,
    "who": "jake"
   },
+  "3d5774ac-d7eb7d8d": {
+   "secs": 1,
+   "who": "mandi"
+  },
   "3e4564bf-25087dd8": {
    "secs": 2.03,
    "who": "jake"
@@ -764,6 +820,10 @@
    "secs": 1.17,
    "who": "dana"
   },
+  "3f081917-5650b68b": {
+   "secs": 2.52,
+   "who": "jake"
+  },
   "3f4bf576-d7eb7d8d": {
    "secs": 3.3,
    "who": "mandi"
@@ -779,6 +839,10 @@
   "40aa6b00-b87074c9": {
    "secs": 1.964,
    "who": "doug"
+  },
+  "4163c4a2-373e0b07": {
+   "secs": 3.36,
+   "who": "rosa"
   },
   "41663d61-e9ff540c": {
    "secs": 3.99,
@@ -828,6 +892,10 @@
    "secs": 1.25,
    "who": "dana"
   },
+  "45a16b57-d7eb7d8d": {
+   "secs": 1.16,
+   "who": "mandi"
+  },
   "45de7e99-25087dd8": {
    "secs": 2.88,
    "who": "jake"
@@ -867,6 +935,10 @@
   "490e506b-87ad24a4": {
    "secs": 1.23,
    "who": "duke"
+  },
+  "49622027-d7eb7d8d": {
+   "secs": 1.27,
+   "who": "mandi"
   },
   "49bf2a2e-06fe4e9d": {
    "secs": 0.88,
@@ -1000,6 +1072,10 @@
    "secs": 1.15,
    "who": "doug"
   },
+  "528f9491-d7eb7d8d": {
+   "secs": 1.73,
+   "who": "mandi"
+  },
   "5342f3d8-a83fc595": {
    "secs": 2.81,
    "who": "park"
@@ -1112,6 +1188,10 @@
    "secs": 0.89,
    "who": "driftline"
   },
+  "5ca53500-25087dd8": {
+   "secs": 1.7,
+   "who": "jake"
+  },
   "5d7efc3f-e9ff540c": {
    "secs": 1.32,
    "who": "driftline"
@@ -1127,6 +1207,10 @@
   "5dd71cc7-25087dd8": {
    "secs": 1.71,
    "who": "jake"
+  },
+  "5e0f08ef-31ae0212": {
+   "secs": 1.79,
+   "who": "lucy"
   },
   "5e539327-0fd0e136": {
    "secs": 7.44,
@@ -1163,6 +1247,14 @@
   "61e318fb-a83fc595": {
    "secs": 3.1,
    "who": "park"
+  },
+  "622dccb6-25087dd8": {
+   "secs": 1.51,
+   "who": "jake"
+  },
+  "62324a80-f5403ee6": {
+   "secs": 3.69,
+   "who": "jake"
   },
   "624cdd6b-0871fece": {
    "secs": 4.03,
@@ -1344,6 +1436,10 @@
    "secs": 6.328,
    "who": "doug"
   },
+  "741f3b94-373da11b": {
+   "secs": 0.97,
+   "who": "mandi"
+  },
   "74311ec1-e3dfdcf6": {
    "secs": 1.96,
    "who": "dana"
@@ -1396,6 +1492,10 @@
    "secs": 5.167,
    "who": "doug"
   },
+  "78e8335d-34e54eae": {
+   "secs": 1.7,
+   "who": "lucy"
+  },
   "794c8ac1-25087dd8": {
    "secs": 1.65,
    "who": "jake"
@@ -1416,9 +1516,17 @@
    "secs": 5.38,
    "who": "park"
   },
+  "7a64d57b-25087dd8": {
+   "secs": 1.12,
+   "who": "jake"
+  },
   "7bb7031f-25087dd8": {
    "secs": 1.22,
    "who": "jake"
+  },
+  "7be6e445-d7eb7d8d": {
+   "secs": 1.93,
+   "who": "mandi"
   },
   "7d1e58c7-e9ff540c": {
    "secs": 4.09,
@@ -1431,6 +1539,10 @@
   "7e4e27c0-b87074c9": {
    "secs": 3.08,
    "who": "doug"
+  },
+  "7ea331cc-25087dd8": {
+   "secs": 2.48,
+   "who": "jake"
   },
   "7f31f020-eb758bf5": {
    "secs": 1.52,
@@ -1520,6 +1632,10 @@
    "secs": 2.62,
    "who": "dana"
   },
+  "87017028-d7eb7d8d": {
+   "secs": 3.62,
+   "who": "mandi"
+  },
   "8815d341-a83fc595": {
    "secs": 7.37,
    "who": "park"
@@ -1568,10 +1684,6 @@
    "secs": 1.23,
    "who": "ruiz"
   },
-  "8bca3dbc-25087dd8": {
-   "secs": 2.26,
-   "who": "jake"
-  },
   "8cc89e1d-25087dd8": {
    "secs": 5.71,
    "who": "jake"
@@ -1587,6 +1699,10 @@
   "8d6ef20b-4a5cdf81": {
    "secs": 1.19,
    "who": "dana"
+  },
+  "8d7bdd9a-cb5eb302": {
+   "secs": 3.88,
+   "who": "rosa"
   },
   "8db60e73-2e2b8d35": {
    "secs": 2.13,
@@ -1615,6 +1731,10 @@
   "90120cb3-eb758bf5": {
    "secs": 4.96,
    "who": "mercer"
+  },
+  "9027ef3a-d7eb7d8d": {
+   "secs": 3.12,
+   "who": "mandi"
   },
   "906168cc-25087dd8": {
    "secs": 2.41,
@@ -1684,10 +1804,6 @@
    "secs": 1.81,
    "who": "jake"
   },
-  "965c5ed8-25087dd8": {
-   "secs": 1.35,
-   "who": "jake"
-  },
   "96642443-25087dd8": {
    "secs": 3.11,
    "who": "jake"
@@ -1699,6 +1815,10 @@
   "9728a7dd-25087dd8": {
    "secs": 1.86,
    "who": "jake"
+  },
+  "9746bb90-ab631ea3": {
+   "secs": 4.41,
+   "who": "lucy"
   },
   "9831b75c-25087dd8": {
    "secs": 1.9,
@@ -1756,9 +1876,21 @@
    "secs": 1.27,
    "who": "jake"
   },
+  "9e24d7fe-ab631ea3": {
+   "secs": 2.24,
+   "who": "lucy"
+  },
+  "9e5861b6-d6e62855": {
+   "secs": 0.78,
+   "who": "mandi"
+  },
   "9eed8b84-b87074c9": {
    "secs": 2.854,
    "who": "doug"
+  },
+  "9f1d7436-25087dd8": {
+   "secs": 1.21,
+   "who": "jake"
   },
   "9fb23c4a-25087dd8": {
    "secs": 1.23,
@@ -1779,6 +1911,18 @@
   "a0da5554-4061284b": {
    "secs": 1.02,
    "who": "victor"
+  },
+  "a1097b18-25087dd8": {
+   "secs": 1.78,
+   "who": "jake"
+  },
+  "a146bb2d-373da11b": {
+   "secs": 1.45,
+   "who": "mandi"
+  },
+  "a19daa82-5650b68b": {
+   "secs": 1.03,
+   "who": "jake"
   },
   "a1bb2474-25087dd8": {
    "secs": 0.91,
@@ -1803,6 +1947,10 @@
   "a2bf4033-06fe4e9d": {
    "secs": 2.81,
    "who": "dana"
+  },
+  "a2e22972-d7eb7d8d": {
+   "secs": 2.35,
+   "who": "mandi"
   },
   "a32e9102-e9ff540c": {
    "secs": 2.81,
@@ -1876,6 +2024,14 @@
    "secs": 7.43,
    "who": "jake"
   },
+  "a88852e4-d7eb7d8d": {
+   "secs": 5.09,
+   "who": "mandi"
+  },
+  "a8da82cd-ab631ea3": {
+   "secs": 2.51,
+   "who": "lucy"
+  },
   "a969f33d-34c3eab6": {
    "secs": 4.49,
    "who": "doug"
@@ -1895,6 +2051,10 @@
   "aaaa068f-e3dfdcf6": {
    "secs": 2.75,
    "who": "dana"
+  },
+  "aafb1a59-d7eb7d8d": {
+   "secs": 3.32,
+   "who": "mandi"
   },
   "ab577a3c-b23163f0": {
    "secs": 4.88,
@@ -1919,6 +2079,10 @@
   "ace54947-e828a02e": {
    "secs": 2.6,
    "who": "kessler"
+  },
+  "ace909fe-d7eb7d8d": {
+   "secs": 5.74,
+   "who": "mandi"
   },
   "ad11f290-0fd0e136": {
    "secs": 1.95,
@@ -2060,6 +2224,10 @@
    "secs": 2.59,
    "who": "jake"
   },
+  "b811e54f-d7eb7d8d": {
+   "secs": 6.26,
+   "who": "mandi"
+  },
   "b8c781a4-25087dd8": {
    "secs": 2.55,
    "who": "jake"
@@ -2140,6 +2308,10 @@
    "secs": 0.77,
    "who": "jake"
   },
+  "bca1f344-31ae0212": {
+   "secs": 1.92,
+   "who": "lucy"
+  },
   "bd5133ad-b87074c9": {
    "secs": 4.408,
    "who": "doug"
@@ -2212,10 +2384,6 @@
    "secs": 1.39,
    "who": "dana"
   },
-  "c456a917-b23163f0": {
-   "secs": 2.63,
-   "who": "rosa"
-  },
   "c4c4f2ba-b87074c9": {
    "secs": 9.88,
    "who": "doug"
@@ -2232,9 +2400,13 @@
    "secs": 4.522,
    "who": "doug"
   },
-  "c5cf0992-b23163f0": {
-   "secs": 2.6,
-   "who": "rosa"
+  "c6e563ff-25087dd8": {
+   "secs": 6.62,
+   "who": "jake"
+  },
+  "c6f50a27-d6e62855": {
+   "secs": 0.91,
+   "who": "mandi"
   },
   "c7172ed8-48ce6a64": {
    "secs": 7.21,
@@ -2267,6 +2439,10 @@
   "c952c60f-e3dfdcf6": {
    "secs": 5.83,
    "who": "dana"
+  },
+  "c9815b06-d7eb7d8d": {
+   "secs": 1.11,
+   "who": "mandi"
   },
   "c98d9472-b87074c9": {
    "secs": 9.847,
@@ -2320,6 +2496,10 @@
    "secs": 8.569,
    "who": "doug"
   },
+  "ce5d6ff4-b2359895": {
+   "secs": 1.36,
+   "who": "mandi"
+  },
   "ce5f817d-24cfebf3": {
    "secs": 7.58,
    "who": "jensen"
@@ -2339,6 +2519,10 @@
   "d02a1d3b-25087dd8": {
    "secs": 3.48,
    "who": "jake"
+  },
+  "d03e8a1e-373da11b": {
+   "secs": 2.81,
+   "who": "mandi"
   },
   "d0965b3c-34c3eab6": {
    "secs": 5.97,
@@ -2372,6 +2556,10 @@
    "secs": 2.15,
    "who": "jake"
   },
+  "d1cc7b0a-ab631ea3": {
+   "secs": 5.26,
+   "who": "lucy"
+  },
   "d1da50ab-e3dfdcf6": {
    "secs": 9.1,
    "who": "dana"
@@ -2403,6 +2591,10 @@
   "d3a92ab5-25087dd8": {
    "secs": 1.94,
    "who": "jake"
+  },
+  "d41cb043-d6e62855": {
+   "secs": 4.21,
+   "who": "mandi"
   },
   "d46c165d-2e2b8d35": {
    "secs": 3.95,
@@ -2536,6 +2728,10 @@
    "secs": 1.52,
    "who": "jake"
   },
+  "e0cbe383-d7eb7d8d": {
+   "secs": 1.29,
+   "who": "mandi"
+  },
   "e11c5be1-05e0daf8": {
    "secs": 8.42,
    "who": "anchor"
@@ -2579,6 +2775,10 @@
   "e401e486-e3dfdcf6": {
    "secs": 2.11,
    "who": "dana"
+  },
+  "e498a9a8-f5c166d7": {
+   "secs": 3.25,
+   "who": "duke"
   },
   "e56464ca-94b13a5e": {
    "secs": 2.22,
@@ -2639,6 +2839,10 @@
   "ea01b30e-25087dd8": {
    "secs": 0.57,
    "who": "jake"
+  },
+  "ea27b7e9-d7eb7d8d": {
+   "secs": 1.42,
+   "who": "mandi"
   },
   "ea362194-e3dfdcf6": {
    "secs": 1.3,
@@ -2736,6 +2940,10 @@
    "secs": 8.81,
    "who": "doug"
   },
+  "f202d2c2-1d587a49": {
+   "secs": 3.52,
+   "who": "che"
+  },
   "f24b1163-b87074c9": {
    "secs": 6.335,
    "who": "doug"
@@ -2762,6 +2970,10 @@
   },
   "f3cb33ed-25087dd8": {
    "secs": 1.63,
+   "who": "jake"
+  },
+  "f47be665-25087dd8": {
+   "secs": 2.36,
    "who": "jake"
   },
   "f55d76f6-c5830cd2": {
@@ -2819,6 +3031,10 @@
   "fab9731b-a83fc595": {
    "secs": 6.41,
    "who": "park"
+  },
+  "fb4762c5-d6e62855": {
+   "secs": 1.91,
+   "who": "mandi"
   },
   "fb4a0a26-25087dd8": {
    "secs": 2.66,

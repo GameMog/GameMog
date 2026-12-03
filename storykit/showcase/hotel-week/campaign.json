@@ -953,7 +953,7 @@
    "kind": "mission",
    "act": 2,
    "day": 3,
-   "title": "A Better San Francisco",
+   "title": "Fur Coat, June",
    "countdown": "112:00:00",
    "clock": {
     "start": "08:00",
@@ -987,6 +987,30 @@
      "kind": "phone"
     },
     {
+     "id": "M05.lobby",
+     "title": "Fur Coat, June",
+     "clock": "08:00",
+     "light": "morning",
+     "where": "halcyon",
+     "kind": "cut"
+    },
+    {
+     "id": "M05.curb",
+     "title": "Three. Two.",
+     "clock": "08:04",
+     "light": "fog-morning",
+     "where": "halcyon",
+     "kind": "street"
+    },
+    {
+     "id": "M05.chase",
+     "title": "Left",
+     "clock": "08:06",
+     "light": "fog-morning",
+     "where": "halcyon",
+     "kind": "chase"
+    },
+    {
      "id": "M05.victor",
      "title": "The avocado man",
      "clock": "08:30",
@@ -1001,6 +1025,14 @@
      "light": "morning",
      "where": "hospital",
      "kind": "call"
+    },
+    {
+     "id": "M05.car",
+     "title": "Morphine",
+     "clock": "08:56",
+     "light": "morning",
+     "where": "hospital",
+     "kind": "ride"
     },
     {
      "id": "M05.hearing",
@@ -1094,7 +1126,7 @@
      "title": "Come home",
      "clock": "18:20",
      "light": "golden",
-     "where": "robotaxi",
+     "where": "halcyon",
      "kind": "call"
     },
     {
@@ -1112,6 +1144,14 @@
      "light": "dusk",
      "where": "jake-house",
      "kind": "cut"
+    },
+    {
+     "id": "M06.door",
+     "title": "A getaway driver",
+     "clock": "20:05",
+     "light": "dusk",
+     "where": "jake-house",
+     "kind": "street"
     }
    ],
    "objectives": [
@@ -1465,7 +1505,7 @@
    "countdown": "63:00:00",
    "clock": {
     "start": "09:00",
-    "end": "11:50"
+    "end": "12:15"
    },
    "lights": [
     {
@@ -1519,6 +1559,14 @@
      "kind": "call"
     },
     {
+     "id": "M09.post",
+     "title": "Where the exits are",
+     "clock": "09:40",
+     "light": "overcast",
+     "where": "post-clinic",
+     "kind": "ride"
+    },
+    {
      "id": "M09.clinic",
      "title": "Post Street",
      "clock": "09:48",
@@ -1536,10 +1584,34 @@
     },
     {
      "id": "M09.market",
-     "title": "Shuttered",
+     "title": "Family emergency",
      "clock": "11:30",
      "light": "overcast",
      "where": "reyes-market",
+     "kind": "street"
+    },
+    {
+     "id": "M09.jump",
+     "title": "The Hyde Street Jump",
+     "clock": "11:40",
+     "light": "overcast",
+     "where": "hyde-filbert",
+     "kind": "ride"
+    },
+    {
+     "id": "M09.navarro",
+     "title": "Navarro",
+     "clock": "11:52",
+     "light": "overcast",
+     "where": "port-gate",
+     "kind": "call"
+    },
+    {
+     "id": "M09.fuse",
+     "title": "The fuse",
+     "clock": "11:54",
+     "light": "overcast",
+     "where": "port-gate",
      "kind": "street"
     }
    ],
@@ -1570,16 +1642,24 @@
     },
     {
      "id": "van",
-     "text": "Learn where the van came from"
+     "text": "Chase the van over Russian Hill"
+    },
+    {
+     "id": "port",
+     "text": "See where the van goes"
     }
    ],
    "checkpoints": [
     {
      "after": "blood",
      "at": "leaving the clinic on Post St"
+    },
+    {
+     "after": "chase",
+     "at": "the van pulling away on Ellis St"
     }
    ],
-   "completion": "Victor is missing; the van came from the port.",
+   "completion": "Victor is missing; the van went into the port at Pier 45. Lucy's car answers to the Office of the Chief.",
    "newsReplay": true,
    "evidence": {
     "add": [
@@ -1637,6 +1717,14 @@
      "light": "fog-evening",
      "where": "reyes-market",
      "kind": "cut"
+    },
+    {
+     "id": "M10.navarro",
+     "title": "A quarter",
+     "clock": "19:30",
+     "light": "fog-evening",
+     "where": "reyes-market",
+     "kind": "call"
     },
     {
      "id": "M10.ruiz",
