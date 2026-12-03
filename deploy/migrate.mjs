@@ -2997,6 +2997,14 @@ export const MIGRATIONS = [
       const sealed = await hwSealRecord(db, path, HW_R58_FROM, { story: true, bodies: ['glb:jensen', 'phone:jensen'], voices: true });
       return `${sealed}; ${hwGoonstown(db, path)}`;
     },
+  },  {
+    // 2 Dec, the owner on the live card: "low-res and blurry". The same card v4 (the same frame, the same lockup) at twice
+    // the size: the wide and the cover 2560x1440, the icon 1024x1024 (they were 1280x720 and 512x512, shown larger than that
+    // on a desktop and a retina screen). Private JPEGs read from data/storykit-private by their SHA-256 (it waits until all
+    // three are there); each column is swapped only where the row still has card v4's bytes, as 2026-12-02-goonstown-r58
+    // wrote them. Nothing else changes: link only as it was
+    id: '2026-12-02-goonstown-cards-2k',
+    run: (db, path) => goonCards2k(db, path),
   },
 ];
 
@@ -3270,6 +3278,36 @@ function hwGoonstown(db, path) {
   }
   const slug = db.prepare('SELECT slug FROM games WHERE id = ?').get(g.id).slug;
   return done.length ? `/g/${slug} (link only as it was): ${done.join('; ')}` : `already there: /g/${slug} is Goonstown`;
+}
+
+/**
+ * Goonstown's card v4 at 2K (2026-12-02-goonstown-cards-2k): each column, the card r58 wrote (from) and its 2K copy (to),
+ * by SHA-256.
+ */
+export const GOON_CARDS_2K = {
+  cover: { from: '80c91e1209b644277660052ceab266757e6a51bdc101160ee3dedd5478cafd55', to: 'e44726b633e188e9cb40724eedc3f6d54eca0e7b59bb26d89b23313c1dc1e96e' },
+  art_wide: { from: 'dde3ff30f03dbd5e4e706832196e0a2a1295ff552ca24249cc09fda9c85aaf8c', to: '703a553e911cc4ec754d5401415acb2d294e1a7aa5a204207771188762fe8088' },
+  art_icon: { from: 'acc9e5ca831db9b3be09d06908503783583401116b6bb54d5be43569c615d35c', to: 'f58c1c94b3c604b2df69381633c56d42d6e0ce3eb67d2730c86a4aca5c3d5f0b' },
+};
+export function goonCards2k(db, path) {
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  const PRIV = join(dirname(resolve(path)), 'storykit-private');
+  const g = db.prepare("SELECT id, slug, cover, art_wide, art_icon FROM games WHERE json_extract(meta, '$.mode') = 'storykit' AND json_extract(meta, '$.storykit.packId') = 'hotel-week' AND json_extract(meta, '$.storykit.showcase') = 1").get();
+  if (!g) throw new Error('waiting: Goonstown is not in this database yet');
+  const now = {};
+  for (const [col, { to }] of Object.entries(GOON_CARDS_2K)) {
+    const at = join(PRIV, `${to}.jpg`);
+    if (!existsSync(at)) throw new Error(`waiting: the 2K card ${col} (${to.slice(0, 12)}) is not in ${PRIV} yet`);
+    const b = readFileSync(at);
+    if (sha(b) !== to || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`the 2K card ${col} is not the card this migration names`);
+    now[col] = b;
+  }
+  const has = (col) => (g[col] == null ? null : sha(Buffer.from(g[col])));
+  const swap = Object.keys(GOON_CARDS_2K).filter((col) => has(col) === GOON_CARDS_2K[col].from);
+  const already = Object.keys(GOON_CARDS_2K).filter((col) => has(col) === GOON_CARDS_2K[col].to);
+  if (swap.length) { const r = db.prepare(`UPDATE games SET ${swap.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...swap.map((c) => now[c]), g.id); if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`); }
+  const kept = Object.keys(GOON_CARDS_2K).filter((col) => !swap.includes(col) && !already.includes(col));
+  return `/g/${g.slug}: ${swap.length ? `2K ${swap.join(', ')}` : 'nothing to swap'}${already.length ? `; already 2K: ${already.join(', ')}` : ''}${kept.length ? `; left alone: ${kept.join(', ')} (not card v4)` : ''}`;
 }
 
 /**
