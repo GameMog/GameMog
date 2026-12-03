@@ -126,8 +126,8 @@ AUNTIE*: No.
 `);
 
 scene('M11.rain', { title: 'Not saying it again', clock: '19:30', light: 'rain-night', where: 'body-shop', kind: 'street' }, `
-> Outside, two of Doug's officers are waiting in a car to confirm the job: Kessler and Boyd. They see Jake walk out alive and come for him themselves.
-BOYD: He was supposed to come out in plastic.
+> Outside, two of Doug's people are waiting in a car to confirm the job: Kessler and Jay. They see Jake walk out alive and come for him themselves.
+JAY: He was supposed to come out in plastic.
 KESSLER: Then he goes in the water. Same thing.
 // The fight in the rain is desperate, and Jake loses it. He is hurt badly enough that it changes how he moves for the rest of the game.
 > Then a patrol car slides in, lights and no siren, and Ruiz gets out with his weapon up.
@@ -152,6 +152,12 @@ JAKE: Then he'll meet a bus. Go!
 RUIZ: Yes, sir.
 JAKE: Stop calling me sir, Mateo, I'm a suspect!
 RUIZ: Yes, sir.
+> The white car comes up on the right, level with them, and drops back behind Jay's push-bar car as if it is letting him through a door.
+STITCH: (on the radio) Jay. Arrows.
+JAY: (on the radio) Lights. Lane. Gone.
+WHITEOUT: (on the radio) It's one-way, Jay. I read signs. I don't die for Jay's math.
+> Ruiz turns onto Folsom. Jay's gloved hand taps the roof twice, and he follows, the wrong way. The white car stops on the line at the corner with its hazards on, both of Whiteout's hands on the wheel.
+// The women's tension with the men, in one turn: Whiteout won't follow anyone the wrong way. The smart call, not a loss of nerve: she is the only one of them who walks away from Folsom. Jay's fate is Boyd's, unchanged (the bus).
 `);
 
 scene('M12.dana', { title: 'The hood of my car', clock: '21:20', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
@@ -206,6 +212,8 @@ scene('M13.morning', { title: 'The story breaks', clock: '08:00', light: 'hard-d
 > The story has broken overnight: alleged misconduct by a private security contractor and members of a police task force. Hard daylight. Every channel.
 ANCHOR: Nolan Price says tonight's contract signing will go ahead as planned, at eight p.m., and that any misconduct was the work of isolated individuals.
 // One of them conveniently dead.
+> Under the anchor, last night's footage from Folsom St: the bus, the push-bar car folded under its bumper, and on the corner a white car parked on the line with its hazards on. A woman with a platinum crop gets out with her hands already up, as calm as a valet.
+// Whiteout's fate: arrested without a scratch. She read the sign.
 `);
 
 scene('M13.partners', { title: 'The partnership ends', clock: '08:30', light: 'hard-day', where: 'doug-car', kind: 'cut', room: 'office-car' }, `
@@ -248,6 +256,13 @@ PARK*: He wasn't in the neighborhood. He was the neighborhood.
 PARK: The team goes in at half past seven. Forty people and a warrant. You'll be in Ruiz's car, behind the tape.
 JAKE: Okay.
 PARK/deadpan: Don't "okay" me. I've been "okayed" by you before.
+> Park's phone buzzes on the table: an unknown number. She puts it on speaker without asking anyone.
+STITCH: (on the phone) Inspector. My name is Wren Halloran. I've put forty-one stitches into men who said they fell down stairs.
+PARK: I'm listening.
+STITCH: Every one of them got a coin after. I wrote down who, and when, and who handed it over. (beat) It isn't Doug's handwriting on the last page.
+PARK: What do you want for it?
+STITCH: A lawyer, a hotel with a lock on the door, and for nobody to call me champ ever again.
+// Stitch flips: the crew's bookkeeper hands Park the coin ledger, the paper trail to Che that the log alone can't give.
 `);
 
 scene('M13.dock', { title: 'Nothing, very patiently', clock: '19:20', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
@@ -269,6 +284,30 @@ JAKE: Because they all stop exactly where you tell them. (He books four rides, u
 ROBOTAXI: I will wait here with my hazard lights on.
 RUIZ: What are they going to do?
 JAKE: Nothing. Very patiently.
+`);
+
+scene('M13.rocky', { title: 'Round two, round one', clock: '19:26', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
+> Mandi gets out of the back of Ruiz's car. She has said nothing since the morning. The coat falls open in the wind off the water.
+> On the dock, between the truck and the side door: Duke, his mask rolled up like a beanie, cracking seeds. Behind him a woman in a white knit balaclava sits on a pallet with her elbows on her knees.
+DUKE/warm: Fur coat! Round two!
+MANDI: Cute.
+> Round two is shorter than round one. Duke ends it sitting against a forklift, zip-tied to it with his own tie, laughing.
+DUKE/warm: Worth it, champ.
+> The woman on the pallet stands up, pulls the white balaclava off, and shakes out a braided black ponytail. Rocky. She rolls her shoulders.
+ROCKY: Mandi Reyes. Jay said you'd come.
+MANDI: Jay talks.
+ROCKY: Jay drives. I fight. (the grin) Everybody on the block said you were the best.
+MANDI: They said it about you.
+ROCKY: So let's find out.
+JAKE/hushed: Mandi.
+MANDI: Go, Hotel. Get him. I've got the dock.
+// Mandi meets her match: the one fight in the game she could lose. Jake goes to the door because she tells him to: she hands someone else the most important job.
+> The fight is fast and even. Rocky lands the first two. Mandi lands the last one.
+> Rocky on the boards, flat on her back, laughing at the sky. Mandi takes off her sunglasses.
+MANDI/hushed: You were the best on the block.
+ROCKY: (still laughing) Were.
+> Mandi zip-ties her to the same forklift as Duke.
+DUKE/warm: Hi, neighbor.
 `);
 
 scene('M13.door', { title: 'Doug\'s knock', clock: '19:28', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
@@ -317,8 +356,9 @@ scene('M13.carry', { title: 'You carry things for people', clock: '19:42', light
 // The cost is in the body. Every step is the beating of Day Six. The player holds to keep walking; letting go sets Victor down to rest, and never drops him.
 VICTOR/hushed: You carry things for people.
 JAKE: It's a whole thing with me. Ask the news.
-> Out onto the dock. The truck is still at the gate behind four white cars with their hazards on; its driver is out and arguing with one of them. Sirens on the freeway, close now. Ruiz runs down the dock and takes Victor's weight.
-RUIZ: I got him. Sir, I got him.
+> Out onto the dock. The truck is still at the gate behind four white cars with their hazards on; its driver is out and arguing with one of them. Sirens on the freeway, close now. Two of the Goon Squad sit zip-tied to a forklift. Mandi is in the doorway, and she takes her grandfather's weight from Jake.
+MANDI/hushed: I got him. Hotel. I got him.
+// Mandi ends Act III in the cold storage's doorway holding her grandfather, having let Jake carry him (the bible's arc).
 VICTOR: (pressing the book into Jake's hands) You keep it. You're good at carrying.
 > Jake puts the book inside his jacket, against the ultrasound photograph.
 @ 19:50 The sun is on the cranes.

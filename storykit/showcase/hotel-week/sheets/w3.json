@@ -1,0 +1,113 @@
+{
+ "id": "w3",
+ "name": "Stitch",
+ "role": "Jay's medic and bookkeeper; Wren Halloran",
+ "logline": "Patches the men and counts the stitches. Keeps the coins, and the book of who got one.",
+ "identity": {
+  "age": 34,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 172,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "average"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0,
+   "asian": 0,
+   "european": 1
+  },
+  "skin": {
+   "tone": "light",
+   "undertone": "cool",
+   "makeup": "natural",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "high",
+  "faceWidth": "narrow",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "almond",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "slicked",
+  "color": "auburn"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "puffer-coat",
+   "color": "#121416"
+  },
+  "bottom": {
+   "item": "cargo-pants",
+   "color": "#1E2024"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#1A1510"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "still; turns a coin over her knuckles",
+  "idle": "idle",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "precise",
+   "cool",
+   "tired of men"
+  ],
+  "speech": "precise and unhurried"
+ },
+ "voice": {
+  "id": "w3-stub",
+  "description": "a precise cool mezzo, mid-thirties, unhurried",
+  "pitch": "mid-low",
+  "rate": "steady"
+ }
+}

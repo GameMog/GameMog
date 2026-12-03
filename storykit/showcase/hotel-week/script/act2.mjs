@@ -138,6 +138,12 @@ scene('M05.hearing', { title: 'A better San Francisco', clock: '10:00', light: '
 CHAIR: The committee will hear public comment. Two minutes each, please, and I will hold you to it.
 ROSA: I have a flower shop on Ellis, next to Reyes Market. I want my street safe. I also want to stop paying a man every month to tell me it's safe. Both things.
 ADVOCATE: If you are buying safety from a private company, you need to know who checks that company. Right now the answer is the company.
+CHAIR: Chief Che has asked to address the committee.
+> A big man in a dress uniform rises from the front row, unhurried, four invented stars on each shoulder, a challenge coin walking across his knuckles. The room leans toward him before he has said a word.
+CHE: Thank you, Madam Chair. People want to walk to their cars without doing arithmetic.
+> Laughter. He lets it finish.
+CHE: So this morning I've asked Inspector Elena Park to review our task force, top to bottom.
++ Nobody in this city should have to wonder who watches the watchmen. We do. Breathe easy.
 CHAIR: Mr. Price. Two minutes. And Supervisor Lam asks me to remind you the number is forty million a year.
 PRICE: Nobody here wants to pay for safety twice. I don't either. But the alternative isn't free, it's fear. Fear is the most expensive thing a city can buy.
 > A polished speech about restoring confidence. The room is split down the middle and he talks to both halves. Then he turns and opens a hand toward the officers by the wall.
@@ -153,8 +159,10 @@ PARK*: Elena Park. I investigate things the department would rather I didn't. Yo
 JAKE*: I already gave a statement. To Detective Doug.
 PARK*: I've read it. It's four lines long. If you remember a fifth, call me directly.
 > She gives him a card. Nothing on it but a name, a number and a seal.
-JAKE: Is this the part where you tell me to be careful?
-PARK: No. Everybody tells you that. It doesn't work.
+JAKE: Your Chief just announced you on television.
+PARK: He did. Think about why a man tells the whole room where he's going to look.
+JAKE: So everyone knows where not to stand.
+PARK/deadpan: (the smallest nod) Call me with the fifth line.
 > Across the rotunda, Doug is watching, still smiling at the supervisor he is talking to. Only his eyes change.
 `);
 
@@ -233,6 +241,30 @@ DANA/hushed: (to Jake, quietly) I like her. I don't like that you need her.
 // The game's most dangerous alliance, planted: the one who reads filings and the one who shoots tyres.
 `);
 
+scene('M06.tail', { title: 'Engine on', clock: '20:12', light: 'dusk', where: 'jake-house', kind: 'ride' }, `
+> At the end of the block a dark Goon car sits with its engine running and its lights off. It pulls away as the white car's lights come on.
+MANDI: That car's been at the end of your block since we got here. Engine on. Nobody's looked at a phone.
+JAKE: That's what Dana says about people who are watching you.
+MANDI: Your wife's smart. Follow it.
+JAKE: I'm following it. I'm following it at a respectful distance.
+MANDI/deadpan: Respect him less.
+`);
+
+scene('M06.yard', { title: 'Welcome to Goonstown', clock: '20:20', light: 'dusk', where: 'goon-yard', kind: 'street' }, `
+> The tow yard under the freeway: chain-link, stacked wrecks, sodium light. A hand-painted sign on the fence, edited with spray paint to read WELCOME TO GOONSTOWN. Duke steps out of the shed cracking sunflower seeds, his mask rolled up like a beanie, then pulled down over the grin.
+DUKE/shout: Ohh, it's the fur coat! Round one, let's go!
+> The fight. Mandi is faster than a man that size has any right to expect. On the last exchange she rips the mask off his head. Duke is delighted, not hurt.
+DUKE/shout: Hah! She took my mask! Somebody get my mask!
+> He sees Jake for the first time. His whole face lights up.
+DUKE/warm: Champ! Nice driving Thursday! You took that ramp like a pro!
+JAKE/hesitant: (very slowly) Thursday.
+MANDI: What happened Thursday?
+JAKE: I chased him. For Doug. In Doug's car. He was in the van.
+DUKE/warm: Best day of my month, champ.
+> Sirens somewhere under the freeway, coming closer. Duke picks his seeds up off the ground, one by one, and walks into the dark between the wrecks.
+// T5 lands: the van Jake chased on Day Two for Doug was Doug's own crew. The recovery was staged, and Jake drove the getaway's escort.
+`);
+
 scene('N3.ritual', { title: 'Night Three', clock: '23:00', light: 'lobby-bar', where: 'halcyon', kind: 'ritual' }, `
 > Jake walks into the lobby holding the ultrasound. The lobby bar is low amber light and one pianist playing to nobody. Doug is on a stool with a drink in front of him, as if he has been there for hours.
 OCAMPO: (quietly, as Jake passes the desk) Your friend's been here since nine.
@@ -252,6 +284,12 @@ DOUG*: I know I did. I'm not threatening you, Jake. I'm explaining how this look
 + Stay close to me and it looks like nothing. Tomorrow night some people want to meet you.
 ~ 0.8
 DOUG/warm: Get some sleep. (He finishes the drink and stands.) It's a boy, by the way. I can always tell.
+> Doug leaves forty percent on the bar. At the far end of it, sunglasses on at eleven at night, Mandi has been there the whole time.
+MANDI/deadpan: He tipped forty percent. Nobody tips forty percent unless they own the bartender.
+JAKE: He guessed the boy.
+MANDI: He didn't guess, Hotel. Somebody told him.
+JAKE: Nobody knows. Dana and me. That's it.
+MANDI: And the clinic. And the clinic's computer. And whoever the clinic's computer talks to. Somebody always knows.
 // Jake told him nothing. Doug guessed, or he didn't. It is a joke, and it is a test, and Jake cannot tell which, and neither can the player.
 > Upstairs, the ritual breaks: Jake checks the hallway in both directions before he closes the door. The countdown: 97:00:00.
 `);
@@ -323,7 +361,14 @@ MERCER*: I shot a grocer!
 PRICE*: Keep your voice down. I paid for a conversation with that old man. A conversation.
 + I got a shooting on the evening news the same week as my contract.
 DOUG*: And I got there in ninety seconds, and I've had the only witness in my passenger seat for four days. Nolan. Ray. It's being managed.
-PRICE*: Then manage it before the signing. After that I don't know either of you.
+PRICE~: Then manage it before the signing. After that I don't know either of...
+= was: Then manage it before the signing. After that I don't know either of you.
+= why: the story bible (T3): the voice on the speakerphone cuts him off before the last word
+> A phone lies face up on the table between the glasses, on speaker. Everybody stops.
+THE VOICE/hushed: (from the phone: soft, slow, a bass you lean toward) Nolan. Breathe out slower than you breathe in.
++ Detective. The witness is behind the curtain on your left. He has been for a minute and a half. The house cameras are very good.
+> Doug turns his head, without hurry.
+JAKE/hushed: (to himself, swaying, the shoe-recording still running) Two Dougs. There's... there's two Dougs.
 // Jake finally understands. The robbery was a recovery job. Doug arrived to control the scene. The ride-alongs were never about identifying a suspect; they were about finding out what Jake knew.
 > He fumbles for his phone to record and gets forty seconds of his own shoe.
 `);
@@ -339,7 +384,7 @@ MERCER/urgent: It wasn't supposed to... you don't know what he's like. Just tell
 
 scene('M08.escape', { title: 'Stopping for a red light', clock: '21:08', light: 'blue-hour', where: 'robotaxi', kind: 'taxi' }, `
 > He staggers down the drive and into a robotaxi he somehow managed to call. The door locks with its soft chime.
-// The signature set piece: the robotaxi that will not break the law. Mercer chases in an unmarked car. The robotaxi stops at every red light, signals every turn and never exceeds the limit. The player cannot drive. The player fights through the app on a swimming screen: change the destination, add a stop, reroute over a hill, pull over to let Mercer overshoot, lock the doors. San Francisco melts past the windows. It should be terrifying and, underneath, absurd.
+// The robotaxi that will not break the law, about forty-five seconds of it: Mercer behind, every red light obeyed. It ends in the ditch.
 ROBOTAXI*: Please fasten your seat belt.
 JAKE*: Go. Go! He has a gun!
 ROBOTAXI*: Stopping for a red light.
@@ -347,14 +392,49 @@ JAKE: It's red for everybody! It's red for HIM!
 ROBOTAXI: For your safety, please remain seated.
 > Headlights fill the rear window. Mercer's car noses into the box behind them, close enough to touch.
 ROBOTAXI: A vehicle is following closely. Driving cautiously.
-JAKE: Don't drive cautiously! Drive... incautiously!
-ROBOTAXI: Your route has been updated.
+JAKE: Don't drive cautiously! Drive... incautiously! Chat! Chat, tell it to drive incautiously!
+`);
+
+scene('M08.ditch', { title: 'The ditch', clock: '21:12', light: 'blue-hour', where: 'ditch', kind: 'street', note: 'the Act II bonus set piece: the robotaxi stopped at the red, Mercer on foot, Mandi\'s white car through his' }, `
+> The red light at Van Ness and Broadway. Mercer is out of his car with the gun low, walking up through his own headlights.
+MERCER/urgent: Just talk to me! Hotel Guy! I only want to talk!
+> From the cross street, a white car with no lights at full boost T-bones Mercer's empty car and spins it into the crosswalk. Mercer dives. Glass rains on the robotaxi's hood.
+ROBOTAXI: An incident has occurred nearby. Please remain calm.
+MANDI: (window down, sunglasses, at night) Hotel. Get in the car.
+JAKE: I'm in a car.
+MANDI/deadpan: Get in a car that commits crimes.
+JAKE/urgent: App. App, pull over. Pull over!
 ROBOTAXI: Pulling over. Please wait for traffic to pass.
-> Mercer overshoots, brakes, reverses up the hill against the traffic, horns everywhere.
-ROBOTAXI: The doors are locked.
-JAKE/hushed: Good. Good car. Best car.
-> The last destination Jake manages to enter is 495 Geary.
-ROBOTAXI: Arriving at your destination. Thank you for riding. Remember your belongings.
+MANDI: I am traffic.
+> Jake falls out of one car and into the other.
+ROBOTAXI: (to the empty back seat) Your trip has ended. Thank you for riding. Remember your belongings.
+`);
+
+scene('M08.getaway', { title: 'A car that commits crimes', clock: '21:14', light: 'blue-hour', where: 'halcyon', kind: 'ride' }, `
+> In motion. Mandi drives; Jake is slumped in the passenger seat. Mercer's car is back in the mirror, one headlight out.
+JAKE/hushed: I left my belongings. I think I left my legs.
+MANDI: Talk to me. What did you hear?
+JAKE: Price. And Mercer. And Doug. And another Doug.
+MANDI: There's one Doug.
+JAKE: There was a Doug in a phone. A softer Doug. He told Price to breathe. He knew where I was standing.
+MANDI: Did you get it?
+JAKE: I got forty seconds of my shoe. It's a good shoe. It's a really good shoe, Mandi.
+MANDI: (boosting through a gap between two buses) Where do you want to go?
+JAKE: Home. No. Not home, they know home. The hotel. Fourteen-twelve. Nobody gets past Ocampo.
+MANDI: That's the first place they'll look.
+JAKE: Okay.
+MANDI/deadpan: Don't "okay" me, Hotel. I've known you two days and I already know what that word means.
+`);
+
+scene('M08.curb', { title: 'A lot of coat for June', clock: '21:30', light: 'blue-hour', where: 'halcyon', kind: 'street' }, `
+> The Clift curb. Doug's cruiser is already there. Doug leans on it as if he has been there an hour.
+DOUG/warm: There he is. Thank you, miss. I'll take it from here. Police.
+MANDI: He's with me.
+DOUG: He's with the department, ma'am. Everybody is, eventually. (He looks at the coat.) That's a lot of coat for June.
+MANDI/deadpan: That's a lot of badge for a Saturday.
+DOUG/warm: (unbothered, almost fond) You've got a man's car on your bumper. Want me to take a look at it, or do you want to drive away while I don't?
+JAKE/hushed: (barely) Go. Mandi. Go.
+> She goes. At the corner she says his plate out loud, once, to memorise it.
 `);
 
 scene('N4.ritual', { title: 'Night Four', clock: '01:00', light: 'late-night-smear', where: 'halcyon', kind: 'ritual' }, `
@@ -367,6 +447,7 @@ DOUG*: There he is. Easy. Easy, Hotel Guy. I got you.
 JAKE*: You... the coffee...
 DOUG*: You had a big night. Let's get you horizontal.
 > Black. Then fragments: Doug holding Jake's phone up to Jake's face to unlock it. Doug's thumb moving on the screen. A glass of water set down on the nightstand. The door closing softly.
+DOUG/hushed: (low, his thumb on Jake's phone) Sorry, Hotel Guy. Sir wants it clean.
 // The ritual does not happen at all tonight. The escape was real and it did not matter: Jake ran to the one place Doug knew he would go.
 `);
 
@@ -463,7 +544,7 @@ MANDI: (racking the slide) I'm busy.
 `);
 
 scene('M09.jump', { title: 'The Hyde Street Jump', clock: '11:40', light: 'overcast', where: 'hyde-filbert', kind: 'ride', note: 'the Act II set piece: Jake drives Lucy\'s car, Mandi works the window; the van leads, two Goon cars behind' }, `
-> In motion. The gray van, the Goon car and Boyd's push-bar car. Jake drives the white car; Mandi works the window.
+> In motion. The gray van, the Goon car and Jay's push-bar car. Jake drives the white car; Mandi works the window.
 JAKE/urgent: They're splitting! The van's going up the hill, the car's coming round behind us!
 MANDI: The van has the book. The van knows where my grandfather is. Stay on the van.
 DUKE/shout: (leaning out of the Goon car, his mask rolled up like a beanie, ecstatic) Champ! Twice in one week! Nice driving Thursday!
@@ -492,7 +573,7 @@ MANDI/hushed: Navarro.
 LUCY/hushed: Babe. I can't talk.
 MANDI: Your car has a friend. Every time I park, men in masks show up like it's brunch. Three days.
 LUCY: Two things. One: get out of the car. Two: don't touch the module.
-CHE/hushed: (off, behind her, soft, unhurried) Ms. Navarro. Take your call. We'll wait.
+THE VOICE/hushed: (off, behind her, soft, unhurried) Ms. Navarro. Take your call. We'll wait.
 > Jake goes very still. He knows that voice from somewhere, and he can't place it.
 LUCY/warm: I'll call you back. Trust me.
 MANDI/deadpan: That's what people say right before you're in trouble.
@@ -510,6 +591,8 @@ JAKE: (frowning, half to himself) He sounded like a weighted blanket.
 scene('M10.scheme', { title: 'The men behind the badge', clock: '19:00', light: 'fog-evening', where: 'reyes-market', kind: 'cut', room: 'flower-shop' }, `
 > The back room of Rosa's flower shop: buckets, cellophane, a folding table. Park, Jake and four shop owners who came in through the alley one at a time. A man who sells phone cases. A woman who runs a laundromat. Hoang is not among them.
 ROSA: Six hundred a month. Cash, in an envelope. He counts it in front of you, so you can watch him count it.
+MANDI: (from the doorway) Six hundred. My abuelo paid nine. He was late once. Once.
+ROSA/hushed: That was the month they broke his window.
 JAKE: Who's he?
 ROSA: A nice boy in a polo shirt with a company name on it. Every month a different nice boy.
 PARK: Halyard Safety Group. One of Price's companies. Twelve stores on these four blocks, and every one of them pays.
@@ -523,10 +606,11 @@ ROSA: And the police?
 PARK: Some of them are in this room. One of them is me.
 JAKE: How many is "some"?
 PARK: Enough to wipe a portal. Not enough to stop me reading the logs of who wiped it.
+PARK: And whoever wiped my evidence portal did it with a login from the fifth floor. Upstairs. I can read the log. I can't read the name.
 // Jake builds the scheme himself, out loud, from what he has seen. Park only checks his arithmetic. A few people inside real institutions: she is the proof that they are not all of them.
 `);
 
-scene('M10.navarro', { title: 'A quarter', clock: '19:30', light: 'fog-evening', where: 'reyes-market', kind: 'call', room: 'flower-shop' }, `
+scene('M10.navarro', { title: 'A quarter', clock: '22:04', light: 'night-fog', where: 'reyes-market', kind: 'call', room: 'flower-shop' }, `
 > In the alley behind Rosa's, the back door propped on a bucket. Mandi's half of a fight, and Lucy's, on speaker, coming through the door.
 MANDI: Two things, Navarro? I've got one. Who is he?
 LUCY: The Chief of Police, babe. He's my client's client. I signed a pilot with the Chief of Police.
@@ -540,6 +624,8 @@ LUCY: I know what day it is.
 MANDI/hushed: You'd sell me for a quarter.
 ~ 1.2
 LUCY/hushed: If you think that, don't call me.
+> Mandi hangs up and turns round. The crate. The coat. No keys. Down the alley, her tail-lights are turning onto Ellis.
+MANDI/hushed: (soft, almost impressed) Hotel. You said okay.
 // Lucy doesn't defend herself. She can't, yet: the friend she is protecting has to believe it, because the man reading the car is watching Mandi's face.
 `);
 
@@ -565,22 +651,25 @@ JAKE: Why not?
 DANA/tease: Because you'd come. Eat something.
 `);
 
-scene('M10.mercer', { title: 'Come alone', clock: '22:00', light: 'night-fog', where: 'room-1412', kind: 'call' }, `
-> At 10 p.m. an unknown number calls.
+scene('M10.mercer', { title: 'Come alone', clock: '22:00', light: 'night-fog', where: 'reyes-market', kind: 'call' }, `
+> At 10 p.m., in the alley behind Rosa's, an unknown number calls. Mandi's coat is over a crate inside the back door, the white car's keys in the pocket.
 MERCER*: Is this the hotel guy? Don't say my name. I want out. I have the package from the store, the old man's book.
-+ I'll give you the grocer and I'll give you Doug. But I want the lady inspector, and I want it in writing.
+MERCER~: I'll give you the grocer and I'll give you Doug. I'll give you the man Doug calls sir. But I want the lady inspector, and I want it in writing.
+= was: I'll give you the grocer and I'll give you Doug. But I want the lady inspector, and I want it in writing.
+= why: the story bible (T3): the man upstairs, named by the one who is about to die for it
 + The lot under the bridge, south tower. One hour. Come alone.
 JAKE: Park. It's Mercer. He wants a deal. Under the bridge, one hour.
 PARK: I'm forty minutes away. Wait for me. Do not go there without me, Jake.
 JAKE: He said alone.
 PARK: They always say alone. Wait.
 JAKE: Okay.
-// "Okay" is what Jake says before he disagrees. He hangs up and books the car.
-> He does not wait. He takes a robotaxi, because it is the only driver in the city that has not seen the news.
+// "Okay" is what Jake says before he disagrees.
+> He does not wait. Through the door, Mandi is on the phone to Lucy. He takes the keys out of the coat.
 `);
 
 scene('M10.bridge', { title: 'Under the bridge', clock: '22:45', light: 'fog-sodium', where: 'bridge-lot', kind: 'street' }, `
-> The lot beneath the Golden Gate Bridge: fog, black water and a foghorn every twenty seconds. Sodium lamps make orange bowls in the fog. The south tower goes up out of sight. The robotaxi waits at the edge of the lot with its hazards on.
+> The lot beneath the Golden Gate Bridge: fog, black water and a foghorn every twenty seconds. Sodium lamps make orange bowls in the fog. The south tower goes up out of sight. Jake parks Lucy's car at the edge of the lot. As he gets out, it chirps.
+SEDAN: Sentry mode on.
 > Mercer is pacing with a package wrapped in brown paper and tape. He hasn't shaved. His collar is soaked through.
 MERCER*: It was supposed to be a conversation. Scare him, get the book. He grabbed my arm. I have two kids, man.
 JAKE*: Where's Victor?
@@ -591,7 +680,9 @@ MERCER*: Get down. Get down!
 // The killing: one shot, no gore, no slow motion. The horror is Doug's calm and the staging afterward.
 DOUG*: Ray. Ray. Look at me. Who did you call?
 MERCER*: Nobody.
-DOUG*: You called the hotel guy. Mateo tells me you've been making calls, and there's a robot car sitting over there with its hazards on. What's in your hand?
+DOUG~: You called the hotel guy. Mateo tells me you've been making calls, and there's a company car over there with its lights off and its little eyes on. What's in your hand?
+= was: You called the hotel guy. Mateo tells me you've been making calls, and there's a robot car sitting over there with its hazards on. What's in your hand?
+= why: Goonstown C3: Jake came in Lucy's car (the bible's T2: the car remembers), not a robotaxi
 MERCER*: Insurance.
 DOUG*: Against me? I've been cleaning up your mess all week.
 MERCER*: You said nobody gets hurt!
@@ -608,9 +699,33 @@ DOUG*: Good man. Now go find our friend. He's behind something.
 > Ruiz sweeps the seawall with a flashlight. The beam finds Jake's face. They look at each other.
 ~ 1.2
 RUIZ*: (calling back) Nothing here.
-> Doug walks to the empty robotaxi and studies the sensor dome on its roof.
+> Doug walks to the white car. A small red light blinks on its pillar. He leans down to it, nose to the glass.
 DOUG*: (to the car) What are you looking at?
-> He has the car towed as evidence. Jake crawls along the rocks, then runs, into the fog, until the foghorn is behind him. ||| He has the car hauled off as evidence. Jake crawls along the rocks, then runs.
+> His phone. He straightens before he answers it.
+DOUG/hushed: It's done, sir. (beat) The package, yes. (beat) A company car. Mega Corp. Cameras. (beat) Yes, sir. I'll have it brought in.
+> Jake can't reach the white car. Mercer's car sits twenty feet away with its door open and the keys in. In the back seat, a child's car seat with a small plush dinosaur.
+`);
+
+scene('M10.fog', { title: 'A dead man\'s car', clock: '23:05', light: 'fog-sodium', where: 'bridge-lot', kind: 'chase' }, `
+> In motion. Mercer's car, Kessler's Goon car behind, out through the Presidio with the lamps haloed in the fog.
+JAKE/hushed: (driving, shaking) Okay. Okay. Chat. I'm in a dead man's car.
+JAKE/scared: (he sees it in the mirror) There's a dinosaur. There's a dinosaur in the back.
+> Out of the fog behind Kessler, a white car he has never seen: three women in it, white knit balaclavas, three holes each. It comes up past the Goon car like the Goon car is parked.
+JAY: (on Kessler's radio, unhurried) Kessler. Pull off. I'm done sending boys.
+KESSLER: Three. Two.
+WHITEOUT: (on the radio) Go on one, like a grown-up. We have him.
+> Kessler's Goon car drops back into the fog. The white car does not. It sits on Jake's bumper, exactly where it wants to be, through two red lights and a turn he didn't signal.
+JAKE/scared: Chat. New car. New car. They're wearing white.
+> A red light. Kessler's Goon car pulls up beside the white car and Duke climbs out of it, big hands open, to argue. Rocky is out of the white car before he finishes the word "champ". Two moves, and the biggest man in the Goon Squad is on the asphalt looking at the fog.
+DUKE/warm: (from the ground, delighted) Ohh! She's good!
+ROCKY: Say champ again.
+DUKE: (thinking about it) No, ma'am.
+// The women are the crew's toughest, on screen: Rocky puts Duke down before she ever faces Mandi.
+> She's back in the white car before the light changes. The white car comes off the line ahead of Kessler's and finds Jake's bumper.
+ROCKY: (out of the white car's window, to him, grinning) Hi, Hotel.
+// The crew's first appearance (the owner's cast decision): the men kept failing, so Jay called in the women. Never "elite": Jay's own words carry it.
+> At the Presidio gate the white car simply stops on the line and lets him go, the way a cat lets a mouse go.
+WHITEOUT: (on the radio) No-entry sign. We'll see him tomorrow.
 `);
 
 scene('N5.ritual', { title: 'Night Five', clock: '02:00', light: '2am', where: 'night-bus', kind: 'ritual' }, `
@@ -633,4 +748,33 @@ JAKE: I'm here. I'm sitting on the floor.
 DANA: Stay on the floor.
 > He sits on the floor with his back against the bed, facing the door, until the window turns gray.
 @ 05:20 The ritual breaks completely: the countdown has stopped being a treat. It is a deadline.
+`);
+
+scene('N5.mandi', { title: 'You took my car', clock: '05:22', light: 'dawn', where: 'halcyon', kind: 'call' }, `
+> The window is grey. Still on the floor, back against the bed. The phone again: MANDI.
+MANDI/angry: You took my car.
+JAKE: I took your car.
+MANDI: Where's my car?
+JAKE: Doug took your car.
+MANDI: So you lost my car, to a man who shoots people under bridges, while I was on the phone telling my best friend she'd sell me for a quarter.
+JAKE/hushed: (beat) Yes.
+MANDI/hushed: (beat, then very quiet) Are you hurt?
+JAKE: There's a white car now. Three women. One of them called me Hotel.
+MANDI: (a long beat) Ponytail? Grins like she's getting paid twice?
+JAKE: You know her?
+MANDI: From back home. Everybody on my block knew her. (beat) Jay found her. Of course Jay found her.
+// The match planted: Rocky is the one fighter in the city who knows how Mandi fights.
+JAKE: No.
+MANDI/deadpan: Good. Then I get to hurt you. Tomorrow. Sleep.
+`);
+
+scene('N5.lucy', { title: 'Upstairs', clock: '05:31', light: 'dawn', where: 'halcyon', kind: 'cut', room: 'office', note: 'the Act II cliffhanger' }, `
+> Lucy's apartment on the hill, 5:31 a.m., the fog going grey against the glass. She has not slept. The suit jacket on a chair. Her laptop: SENTRY UPLOAD COMPLETE · FLEET UNIT 7 · IMPOUND LOT. She looks at the first frame and doesn't press play. Her phone lights: CHIEF CHE.
+CHE/hushed: Ms. Navarro. I apologise for the hour. Your company car saw something tonight.
+LUCY: I'm aware, Chief.
+CHE: I'd like it preserved. The original and any copies. Bring it to me yourself. I'd rather it didn't travel.
+LUCY/hushed: (beat; she picks up a pen) Of course, Chief. Where?
+CHE/hushed: Upstairs. I'll leave the light on.
+> She hangs up. She looks at the photo of two girls laughing under elevated train tracks. She opens a blank document and starts typing. We don't see what. She stands and puts on the jacket. END OF ACT II.
+// The voice from the terrace and from behind her call has a name now, for the player and not yet for Jake. And Lucy's "Of course" is the first move of her trap.
 `);

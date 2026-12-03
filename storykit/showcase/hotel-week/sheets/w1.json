@@ -1,0 +1,113 @@
+{
+ "id": "w1",
+ "name": "Whiteout",
+ "role": "Jay's driver; Nia Adeyemi",
+ "logline": "Reads every sign out loud. Drives in front, never behind. Will not follow anyone the wrong way.",
+ "identity": {
+  "age": 31,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 175,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "athletic"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.9,
+   "asian": 0,
+   "european": 0.1
+  },
+  "skin": {
+   "tone": "deep",
+   "undertone": "warm",
+   "makeup": "natural",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "high",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "almond",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "average",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "buzz",
+  "color": "platinum"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "puffer-coat",
+   "color": "#121416"
+  },
+  "bottom": {
+   "item": "cargo-pants",
+   "color": "#1E2024"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#1A1510"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "steady",
+  "gestures": "none; both hands on the wheel",
+  "idle": "idle",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "calm",
+   "exact",
+   "proud"
+  ],
+  "speech": "few level words, a driver calling a road"
+ },
+ "voice": {
+  "id": "w1-stub",
+  "description": "a low level alto, early thirties, flat calm",
+  "pitch": "low",
+  "rate": "steady"
+ }
+}

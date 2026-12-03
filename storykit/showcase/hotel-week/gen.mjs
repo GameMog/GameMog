@@ -44,6 +44,10 @@ const SPEECH = {
   anchor: { rhythm: 'bright, even', habit: 'turns everything into a headline', jokes: 'none', never: 'pauses', motifs: ['Hotel Guy'] },
   // (Goonstown Phase C)
   mandi: { rhythm: 'low, unbothered, Chicago-blunt: few words, all final', habit: 'calls Jake "Hotel"; "Cute."', jokes: 'funnier, never louder, when she is scared', never: 'says please', motifs: ['the coat', 'tyres', 'the car', 'her abuelo'] },
+  // (Goonstown C3: Jay's crew, the women in white; voices stubbed until the owner casts them (ElevenLabs))
+  w1: { rhythm: 'few words, flat and level, a driver calling a road', habit: 'reads every sign out loud', jokes: 'bone dry', never: 'hurries, or follows anyone', motifs: ['arrows', 'the line', 'white car'] },
+  w2: { rhythm: 'quick, a grin in it', habit: 'calls the men by their first names, slowly', jokes: 'at the men', never: 'lets a "champ" go', motifs: ['back home', 'round two', 'the coat'] },
+  w3: { rhythm: 'precise, unhurried, a nurse at three a.m.', habit: 'counts what she stitched', jokes: 'clinical', never: 'raises her voice', motifs: ['the book', 'stitches', 'the coins'] },
   duke: { rhythm: 'a big friendly bass, laughing mid-line', habit: 'calls everyone "champ"', jokes: 'delighted to be hit', never: 'stops smiling', motifs: ['sunflower seeds', 'round two', 'Goonstown'] },
   lucy: { rhythm: 'precise and fast, a boardroom cadence', habit: '"Two things."; calls Mandi "babe"', jokes: 'answers feelings with numbers', never: 'raises her voice: she gets more polite', motifs: ['two things', 'the pilot', 'trust me', 'the El tracks'] },
   che: { rhythm: 'soft and slow, paternal', habit: 'never hurries anyone', jokes: 'none', never: 'raises his voice', motifs: ['upstairs', 'breathe out slower'] },
@@ -51,17 +55,26 @@ const SPEECH = {
 };
 const COLOR = { jake: '#3E7CB1', dana: '#D98E04', doug: '#B23A48', victor: '#6B8F3C', mercer: '#8C6A5D', kessler: '#4A4E54', boyd: '#556B4F', price: '#1E2A44',
   park: '#7A7F8C', ruiz: '#2F4A7A', priya: '#2F4858', marcus: '#7D8B99', hoang: '#C8A97E', teo: '#C23B22', auntie: '#3D4A57', sal: '#5B5F63', junie: '#4C6A92',
-  rosa: '#7E9C6B', mandi: '#F2EFE8', duke: '#2E2A26', lucy: '#E9E4D8', che: '#2B2F3A', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
+  rosa: '#7E9C6B', mandi: '#F2EFE8', duke: '#2E2A26', w1: '#F4F4F2', w2: '#EDEBE6', w3: '#E6E4E0', lucy: '#E9E4D8', che: '#2B2F3A', 'che-voice': '#2B2F3A', sedan: '#DDE6F0', advocate: '#5A3A4A', ocampo: '#3A2A2E', jensen: '#6A2FB0', 'masked-man': '#222222', chair: '#8A8A8A', anchor: '#E0B0FF', driftline: '#E8F1F5' };
 const ANCHOR = { jake: 'office-worker', dana: 'young-mother', doug: 'cop', victor: 'grandfather', mercer: 'cop', kessler: 'cop', boyd: 'cop', price: 'old-boss',
   park: 'office-worker', ruiz: 'cop', priya: 'office-worker', marcus: 'office-worker', hoang: 'chef', teo: 'teen', auntie: 'mechanic', sal: 'mechanic', junie: 'teen',
-  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss', mandi: 'young-hero', duke: 'cop', lucy: 'office-worker' };
+  rosa: 'street-vendor', advocate: 'office-worker', ocampo: 'doorman', jensen: 'old-boss', mandi: 'young-hero', duke: 'cop', lucy: 'office-worker', w1: 'young-hero', w2: 'young-hero', w3: 'office-worker' };
 const HEARD = { 'masked-man': ['Masked man', 'one of the robbers, behind a mask'], chair: ['The Chair', 'chairs the hearing'], anchor: ['News anchor', 'the evening news'],
   driftline: [words('{WAYMO}'), "the robotaxi's voice"],
   // (Goonstown C2: the calm voice behind Lucy's call, unnamed until the man upstairs is revealed (T3))
-  che: ['A calm voice', 'in the room behind Lucy'] };
+  'che-voice': ['A calm voice', 'on a speakerphone; in the room behind Lucy'],
+  // (Goonstown C3: Lucy's car's own voice, distinct from the robotaxi's)
+  sedan: ['The car', "Lucy's company car's own voice"] };
+// (the calm voice is Che's own voice in HotelWeek's renders (its reference is che's); its fallback block here is its own,
+// as the gate wants every cast voice distinct)
+const VOICE_OF = (id) => VOICES[id] || (id === 'che-voice' ? { id: 'che-voice-v1', blend: { am_echo: 0.6, am_fenrir: 0.4 }, speed: 0.88, pitch: -1.4, description: 'a calm man of sixty on a speakerphone, soft and slow, very low' } : undefined);
 const cast = [
   ...Object.keys(ANCHOR).map((id) => ({ id, color: COLOR[id], anchor: ANCHOR[id], sheet: sheet(id), voice: VOICES[id], speech: SPEECH[id] })),
-  ...Object.entries(HEARD).map(([id, [name, role]]) => ({ id, color: COLOR[id], voiceOnly: true, name, role, voice: VOICES[id], speech: SPEECH[id] })),
+  // (Goonstown C3: Police Chief Augustin Che on Mog City's Mr. Big (the owner's plan: "Mog City's Mr. Big body (an original
+  // character)"), renamed; his voice HotelWeek's own (che-v1). Seen in public as the reformer; heard on the terrace and
+  // behind Lucy's call as 'A calm voice' (che-voice, his voice, no name) until Act III says who he is)
+  { id: 'che', model: 'mogcity/mrbig', name: 'Chief Che', role: 'the Chief of Police', color: COLOR.che, voice: VOICES.che, speech: SPEECH.che },
+  ...Object.entries(HEARD).map(([id, [name, role]]) => ({ id, color: COLOR[id], voiceOnly: true, name, role, voice: VOICE_OF(id), speech: SPEECH[id] || SPEECH.che })),
 ];
 const VOICE_ONLY = new Set(Object.keys(HEARD));
 
@@ -82,6 +95,12 @@ const places = {
   'cold-side-door': { '@': 'cold-storage-dock', name: 'the side door with no handle on the outside', offset: { right: 14, fwd: 6 } },
   // (Night Five: where the night bus put him down, along Geary from the hotel's door; he walks the rest: the owner, 30 Nov,
   // no view of Jake riding anywhere)
+  // (Goonstown C3: the Goon Squad's tow yard under the freeway, Duke's lot: "Goonstown")
+  'goon-yard': { '@': 'under280', name: 'the tow yard under the freeway' },
+  // (Goonstown C3: the red light on Van Ness where the robotaxi stops and Mandi's car comes through Mercer's)
+  // (Goonstown C3: where Jake leaves Mercer's car, out of the Presidio's fog)
+  'dump-spot': { '@': 'broadway', name: 'a dark block of Broadway by the Presidio wall' },
+  ditch: { '@': 'vn_broadway', name: 'the red light at Van Ness and Broadway' },
   'night-stop': { '@': 'halcyon', name: 'the night bus stop on Geary St', offset: { right: 40, fwd: 6 } },
 };
 
@@ -164,7 +183,8 @@ const STAND = {
   'jake-kitchen': { dana: { at: [-0.2, -0.05], pose: 'sit' }, jake: { at: [0.8, 1.25], pose: 'sit' } },
   'hospital-room': { victor: { at: [-0.6, -0.3], pose: 'sit' }, jake: { at: [0.95, 0.4], pose: 'sit' } },
   bakery: { park: { at: [-0.6, -2.9], pose: 'sit' }, jake: { at: [-0.6, -1.7], pose: 'sit' } },
-  'city-hall-rotunda': { price: { at: [0, -1.6] }, rosa: { at: [-1.4, -1.2] }, advocate: { at: [1.4, -1.2] }, doug: { at: [6.6, -2.0] }, mercer: { at: [7.4, -2.0] },
+  // (Goonstown C3: Chief Che up from the front row beside the dais, facing the room)
+  'city-hall-rotunda': { che: { at: [1.6, -1.7], face: 'jake' }, price: { at: [0, -1.6] }, rosa: { at: [-1.4, -1.2] }, advocate: { at: [1.4, -1.2] }, doug: { at: [6.6, -2.0] }, mercer: { at: [7.4, -2.0] },
     jake: { at: [-1.0, 7.2] }, park: { at: [-0.1, 3.0] } },
   'body-shop-booth': { jake: { at: [0, -0.6], pose: 'kneel' }, doug: { at: [0, 2.2] } },
   // (Jensen's garage: Jensen by the purple car's nose, Jake across the pool of light from him)
@@ -449,7 +469,7 @@ const mission = (id, o) => {
       { type: 'ridealong', id: 'to-hall', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@hospital', route: ['@city-hall'], driveOff: false,
         talk: TALK(lines('M05.car')), objective: '**Head** to City Hall with Mandi' },
       clock('10:00', 'marble', 0),
-      ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer'], stand: { chair: HERO } }),
+      ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer', 'che'], stand: { chair: HERO } }),
       { type: 'search', at: '@city-hall', label: 'look at the officer by the wall', secs: 2, prop: false, objective: '**Notice** the officer by the wall', checkpoint: true },
       clock('11:40', 'marble', 0),
       ...setScene('park', 'M05.park', { interior: 'rotunda', people: [HERO, 'park', 'doug'] }),
@@ -473,6 +493,11 @@ const mission = (id, o) => {
       { type: 'call', who: 'doug', ring: 12, decline: { meters: { doug: { add: -2 } } }, voicemail: { text: "Jake. It's me. Call me back.", secs: 3 } },
       clock('20:05', 'dusk', 0),
       ...streetScene('door', 'M06.door', { people: [HERO, 'dana'] }),
+      // (Goonstown C3: the tail from the end of the block to the Goon Squad's lot, Mandi against Duke, round one: his mask off)
+      { type: 'ridealong', id: 'tail', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', from: '@jake-house', electric: true, driveOff: false, route: ['@goon-yard'],
+        talk: TALK(lines('M06.tail')), objective: '**Follow** the Goon car to wherever it goes' },
+      clock('20:20', 'dusk', 0),
+      ...streetScene('yard', 'M06.yard', { people: [HERO, 'mandi', 'duke'], at: 'goon-yard', sting: 'hit' }),
       rel({ dana: 2, park: 1 }),
     ] });
 }
@@ -484,7 +509,7 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       ritual(u, 'room', {
-        lobby: setScene('bar', 'N3.ritual', { interior: 'hotel-bar', people: [HERO, 'doug', 'ocampo'] }),
+        lobby: setScene('bar', 'N3.ritual', { interior: 'hotel-bar', people: [HERO, 'doug', 'ocampo', 'mandi'] }),
         room: [{ type: 'cutscene', id: 'hallway3', set: setOf('hotel-corridor', 'night', [HERO]), shots: [
           { cam: { rel: HERO, right: 0.4, up: 0.1, fwd: 1.3 }, look: { rel: HERO, right: -3 }, fov: 40, dur: 2 },
           { cam: { rel: HERO, right: -0.4, up: 0.1, fwd: 1.3 }, look: { rel: HERO, right: 3 }, fov: 40, dur: 2 }] }] }, { visitor: 'doug' }),
@@ -513,7 +538,7 @@ const mission = (id, o) => {
 {
   const u = unit('M08'); CUR = u;
   const E = lines('M08.escape');
-  mission('M08', { start: '@glass-house', verbs: ['fight'], stakes: 'Doug introduces Jake as a technology entrepreneur. Jake is his cover.', passLine: 'The last destination Jake manages to enter is 495 Geary.',
+  mission('M08', { start: '@glass-house', verbs: ['fight'], stakes: 'Doug introduces Jake as a technology entrepreneur. Jake is his cover.', passLine: 'She goes. At the corner she says his plate out loud, once.',
     steps: [
       countdown(u),
       ...setScene('party', 'M08.reception', { interior: 'glass-house', people: [HERO, 'doug', 'price'] }),
@@ -526,9 +551,16 @@ const mission = (id, o) => {
       clock('21:08', 'blue-hour', 0),
       // (driven: Jake at the wheel of the Waymo, Mercer's car a real pursuer on him; the robotaxi app's beats (reroute, add a
       // stop, lock the doors) do not work at the wheel and are dropped for the driving: the boost and the streets)
-      { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@halcyon', via: ['@vn_broadway', '@powell'], voice: words('{WAYMO}'),
-        chaser: 'Mercer', chaserCar: 'mercer-sedan', why: 'Mercer got the door open.', talk: TALK(E), objective: '**Escape** Mercer in the Waymo: get to 495 Geary', checkpoint: true, sting: 'screech' },
+      // (Goonstown C3, the bible's Option A: about forty-five seconds of the canonical gag, ending in THE DITCH at the red light
+      // on Van Ness. No crash beat in the robotaxi: Mandi's car through Mercer's is the cutscene's, the robotaxi untouched)
+      { type: 'robotaxi', id: 'escape', from: '@glass-house', to: '@ditch', voice: words('{WAYMO}'),
+        chaser: 'Mercer', chaserCar: 'mercer-sedan', why: 'Mercer got the door open.', talk: TALK(E), objective: '**Escape** Mercer in the Waymo', checkpoint: true, sting: 'screech' },
+      ...streetScene('ditch', 'M08.ditch', { people: [HERO, 'mandi', 'mercer'], at: 'ditch', sting: 'boom' }),
+      // (the player drives as Mandi, Jake impaired beside her, Mercer's one-eyed car in the mirror)
+      { type: 'ridealong', id: 'getaway', driver: 'mandi', car: 'lucy-sedan', from: '@ditch', electric: true, route: ['@halcyon'], chaser: 'Mercer', chaserCar: 'mercer-sedan', heat: 2,
+        why: 'Mercer caught up with you.', talk: TALK(lines('M08.getaway')), objective: '**Get** Jake to the Clift: you are Mandi at the wheel, Mercer on your bumper', checkpoint: true },
       { type: 'impair', level: 0.4, fade: 5 },
+      ...streetScene('curb8', 'M08.curb', { people: [HERO, 'doug', 'mandi'], at: 'halcyon' }),
     ] });
 }
 
@@ -592,21 +624,26 @@ const mission = (id, o) => {
   mission('M10', { start: '@reyes-market', stakes: 'A dozen businesses. One security company. A few people using real institutions.', passLine: 'He drew. Say it back to me.',
     steps: [
       countdown(u),
-      ...setScene('scheme', 'M10.scheme', { interior: 'flower-shop', people: [HERO, 'park', 'rosa'] }),
-      // (Goonstown C2: Mandi and Lucy's fight, on speaker through the back door: "You'd sell me for a quarter.")
-      callStep('M10.navarro', 'lucy', { pickup: true }),
+      ...setScene('scheme', 'M10.scheme', { interior: 'flower-shop', people: [HERO, 'park', 'rosa', 'mandi'] }),
       ...streetScene('ruiz', 'M10.ruiz', { people: [HERO, 'ruiz'] }),
       rel({ ruiz: 2 }),
       callStep('M10.dana', 'dana', { pickup: true }),
       clock('22:00', 'night-fog', 0),
       { type: 'call', who: 'mercer', ring: 6, lines: MC.slice(0, 3), pickup: true },
       { type: 'call', who: 'park', outgoing: true, lines: MC.slice(3) },
-      { type: 'robotaxi', id: 'bridge', from: '@halcyon', to: '@bridge-lot', hazards: true, wait: true, talk: [], objective: '**Take** the Waymo to the lot under the bridge', checkpoint: true },
+      // (Goonstown C2/C3: Mandi and Lucy's fight, on speaker through the back door, while Jake takes her keys)
+      callStep('M10.navarro', 'lucy', { pickup: true }), // (C2 r2: `outgoing` is no runner feature; picked up)
+      // (Goonstown C3: he drives Lucy's car to the bridge alone, the foghorn every twenty seconds; it watches the lot (T2))
+      { type: 'ridealong', id: 'bridge', driver: HERO, car: 'lucy-sedan', from: '@reyes-market', electric: true, driveOff: false, route: ['@bridge-lot'], talk: [],
+        objective: '**Take** Mandi\'s car to the lot under the bridge, alone', checkpoint: true },
       clock('22:45', 'fog-sodium', 0),
-      ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 4, keep: true }),
+      ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 5, keep: true }),
       { type: 'search', at: '@bridge-lot', label: 'start recording', secs: 2, prop: false, objective: '**Hide** behind the seawall and record', checkpoint: true },
-      ...streetScene('shot', 'M10.bridge', { people: [HERO, 'mercer', 'doug', 'ruiz'], from: 4, first: false, sting: undefined }),
+      ...streetScene('shot', 'M10.bridge', { people: [HERO, 'mercer', 'doug', 'ruiz'], from: 5, first: false, sting: undefined }),
       rel({ doug: -5 }),
+      // (Goonstown C3: he can't reach Lucy's car; Mercer's, keys in, and Kessler's Goon car after him through the Presidio)
+      { type: 'ridealong', id: 'fog', driver: HERO, car: 'mercer-sedan', from: '@bridge-lot', route: ['@dump-spot'], chaser: 'Kessler', chaserCar: 'goon-car', chaserCars: ['goon-car', 'crew-car'], chaserCount: 2, heat: 2,
+        why: 'Kessler boxed you in.', talk: TALK(lines('M10.fog')), objective: '**Lose** Kessler in the fog: get clear of the Presidio', checkpoint: true, sting: 'screech' },
     ] });
   // (the foghorn and the one shot: a boom on the shot after "I want out")
   const shot = M.M10.steps.find((s) => s.type === 'cutscene' && s.id === 'shot');
@@ -631,6 +668,10 @@ const mission = (id, o) => {
         call: [callStep('N5.ritual', 'dana', { from: 3, pickup: true })],
         window: [clock('05:20', 'dawn', 30)] }, { caller: 'dana' }),
       rel({ dana: 1 }),
+      // (Goonstown C3: Mandi's call ("You took my car."), then the Act II cliffhanger: Lucy at dawn, the sentry upload, the
+      // Chief on her phone: "Bring it to me yourself." Her apartment is an office set until it has a room of its own)
+      callStep('N5.mandi', 'mandi', { pickup: true }),
+      ...setScene('lucy5', 'N5.lucy', { interior: 'office', people: ['lucy'] }),
     ] });
 }
 
@@ -673,7 +714,7 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       callStep('M12.missing', 'park', { pickup: true }),
-      { type: 'ridealong', id: 'chase', driver: 'ruiz', car: 'ruiz-car', rain: true, chaser: "Doug's last car", chaserCar: 'doug-sedan', why: "Doug's last car boxed you in.",
+      { type: 'ridealong', id: 'chase', driver: 'ruiz', car: 'ruiz-car', rain: true, chaser: "Doug's last car", chaserCar: 'doug-sedan', chaserCars: ['doug-sedan', 'crew-car'], chaserCount: 2, why: "Doug's last car boxed you in.",
         route: ['@third_16', '@folsom_2nd', '@sixth_folsom', '@octavia', '@city-hall'], talk: TALK(lines('M12.chase')), objective: "**Lose** Doug's last car: get to City Hall", checkpoint: true, sting: 'siren',
         during: [{ ...callStep('M12.dana', 'dana'), at: 50, pickup: true }] },
       ...streetScene('stock', 'M12.stock', { people: [HERO, 'park', 'dana', 'ruiz'] }),
@@ -717,6 +758,8 @@ const mission = (id, o) => {
       clock('19:20', 'golden-hard', 0),
       ...streetScene('dock', 'M13.dock', { people: [HERO, 'ruiz'] }),
       { type: 'search', at: '@cold-storage', label: 'book four robotaxis to the gate', secs: 3, prop: false, objective: '**Block** the gate: four robotaxis', checkpoint: true },
+      // (Goonstown C3: Mandi's Act III: the dock, Duke's round two and Rocky, her match; she sends Jake to the door)
+      ...streetScene('rocky', 'M13.rocky', { people: [HERO, 'mandi', 'duke', 'w2'], sting: 'hit' }),
       ...streetScene('door', 'M13.door', { people: [HERO, 'ruiz'], to: 7 }),
       ...streetScene('door2', 'M13.door', { people: [HERO], from: 7, at: 'cold-side-door' }),
       ...setScene('floor', 'M13.victor', { interior: 'cold-storage', people: [HERO], to: 1 }),
@@ -725,7 +768,7 @@ const mission = (id, o) => {
       { type: 'search', at: '@cold-storage', label: 'lift Victor', secs: 3, prop: false, objective: '**Lift** Victor' },
       ...setScene('carry', 'M13.carry', { interior: 'cold-storage', people: [HERO, 'victor'], to: 2, first: false }),
       { type: 'npc', who: 'doug', at: { rel: 'player', right: 0, fwd: 20 } },
-      ...streetScene('dock2', 'M13.carry', { people: [HERO, 'ruiz', 'victor'], from: 2, at: 'cold-side-door' }),
+      ...streetScene('dock2', 'M13.carry', { people: [HERO, 'mandi', 'ruiz', 'victor'], from: 2, at: 'cold-side-door' }),
       { type: 'npc', who: 'doug', remove: 'doug' },
       clock('19:50', 'violent-dusk', 0),
       ...streetScene('edge', 'M13.edge', { people: [HERO, 'doug'], keep: true }),

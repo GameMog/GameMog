@@ -45,6 +45,12 @@ export const SPEAKERS = {
   KESSLER: 'kessler', BOYD: 'boyd', JENSEN: 'jensen',
   // (Goonstown Phase C: Mandi Reyes, the Goon Squad's Duke, Lucy Navarro, Chief Che, and the sedan's own voice)
   MANDI: 'mandi', DUKE: 'duke', LUCY: 'lucy', CHE: 'che', SEDAN: 'sedan',
+  // (Goonstown C3: Che's voice where it must not be named yet (T3): the terrace's speakerphone, the room behind Lucy's call)
+  'THE VOICE': 'che-voice',
+  // (Goonstown C3, the owner's cast decision: Jay (Mandi's ex) in Boyd's place as THE WHEEL, never masked; and the crew he
+  // calls in when the men keep failing, three women in white knit balaclavas: Nia "Whiteout" Adeyemi, Roxanne "Rocky"
+  // Kapoor and Wren "Stitch" Halloran)
+  JAY: 'boyd', WHITEOUT: 'w1', ROCKY: 'w2', STITCH: 'w3',
 };
 
 export const SCENES = [];

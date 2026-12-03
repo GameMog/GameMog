@@ -1100,7 +1100,7 @@
    "countdown": "101:00:00",
    "clock": {
     "start": "19:00",
-    "end": "20:22"
+    "end": "20:40"
    },
    "lights": [
     {
@@ -1152,6 +1152,22 @@
      "light": "dusk",
      "where": "jake-house",
      "kind": "street"
+    },
+    {
+     "id": "M06.tail",
+     "title": "Engine on",
+     "clock": "20:12",
+     "light": "dusk",
+     "where": "jake-house",
+     "kind": "ride"
+    },
+    {
+     "id": "M06.yard",
+     "title": "Welcome to Goonstown",
+     "clock": "20:20",
+     "light": "dusk",
+     "where": "goon-yard",
+     "kind": "street"
     }
    ],
    "objectives": [
@@ -1178,6 +1194,14 @@
     {
      "id": "ignore",
      "text": "Ignore Doug's call"
+    },
+    {
+     "id": "tail",
+     "text": "Follow the Goon car"
+    },
+    {
+     "id": "duke",
+     "text": "Take Duke's mask"
     }
    ],
    "completion": "The clip is with Park; Jake lets Doug ring out. Fade on the ultrasound: the emotional midpoint.",
@@ -1383,6 +1407,30 @@
      "light": "blue-hour",
      "where": "robotaxi",
      "kind": "taxi"
+    },
+    {
+     "id": "M08.ditch",
+     "title": "The ditch",
+     "clock": "21:12",
+     "light": "blue-hour",
+     "where": "ditch",
+     "kind": "street"
+    },
+    {
+     "id": "M08.getaway",
+     "title": "A car that commits crimes",
+     "clock": "21:14",
+     "light": "blue-hour",
+     "where": "halcyon",
+     "kind": "ride"
+    },
+    {
+     "id": "M08.curb",
+     "title": "A lot of coat for June",
+     "clock": "21:30",
+     "light": "blue-hour",
+     "where": "halcyon",
+     "kind": "street"
     }
    ],
    "objectives": [
@@ -1403,6 +1451,10 @@
      "text": "Escape by robotaxi"
     },
     {
+     "id": "ditch",
+     "text": "Get in the car that commits crimes"
+    },
+    {
      "id": "hotel",
      "text": "Reach the hotel"
     }
@@ -1417,8 +1469,8 @@
      "at": "in the robotaxi at the foot of the drive"
     }
    ],
-   "completion": "The last destination Jake manages to enter is 495 Geary.",
-   "recovery": "The robotaxi never crashes; if Mercer reaches the door, the app's lock holds and the chase resumes.",
+   "completion": "Mandi drives off; Doug has Jake at the Clift curb.",
+   "recovery": "The robotaxi never crashes and is never in a crash beat; if Mercer reaches the door, the app's lock holds and the chase resumes.",
    "impair": {
     "level": 0.75,
     "from": "20:30"
@@ -1719,14 +1771,6 @@
      "kind": "cut"
     },
     {
-     "id": "M10.navarro",
-     "title": "A quarter",
-     "clock": "19:30",
-     "light": "fog-evening",
-     "where": "reyes-market",
-     "kind": "call"
-    },
-    {
      "id": "M10.ruiz",
      "title": "Sir",
      "clock": "19:40",
@@ -1747,7 +1791,15 @@
      "title": "Come alone",
      "clock": "22:00",
      "light": "night-fog",
-     "where": "room-1412",
+     "where": "reyes-market",
+     "kind": "call"
+    },
+    {
+     "id": "M10.navarro",
+     "title": "A quarter",
+     "clock": "22:04",
+     "light": "night-fog",
+     "where": "reyes-market",
      "kind": "call"
     },
     {
@@ -1757,6 +1809,14 @@
      "light": "fog-sodium",
      "where": "bridge-lot",
      "kind": "street"
+    },
+    {
+     "id": "M10.fog",
+     "title": "A dead man's car",
+     "clock": "23:05",
+     "light": "fog-sodium",
+     "where": "bridge-lot",
+     "kind": "chase"
     }
    ],
    "objectives": [
@@ -1833,7 +1893,7 @@
    "countdown": "46:00:00",
    "clock": {
     "start": "02:00",
-    "end": "05:20"
+    "end": "05:40"
    },
    "lights": [
     {
@@ -1856,6 +1916,22 @@
      "light": "2am",
      "where": "night-bus",
      "kind": "ritual"
+    },
+    {
+     "id": "N5.mandi",
+     "title": "You took my car",
+     "clock": "05:22",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "call"
+    },
+    {
+     "id": "N5.lucy",
+     "title": "Upstairs",
+     "clock": "05:31",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "cut"
     }
    ],
    "ritual": {
@@ -2289,6 +2365,14 @@
      "id": "M13.dock",
      "title": "Nothing, very patiently",
      "clock": "19:20",
+     "light": "golden-hard",
+     "where": "cold-storage",
+     "kind": "street"
+    },
+    {
+     "id": "M13.rocky",
+     "title": "Round two, round one",
+     "clock": "19:26",
      "light": "golden-hard",
      "where": "cold-storage",
      "kind": "street"

@@ -78,7 +78,10 @@ export const SHEETS = [
     posture: { stance: 'guarded', pace: 'steady', gestures: 'none', idle: 'arms', walk: 'walkHeavy' },
     personality: { traits: ['cold', 'loyal to Doug'], speech: 'clipped orders' },
     voiceSheet: { description: 'a flat hard voice, clipped', pitch: 'mid-low', rate: 'steady' } }),
-  person({ id: 'boyd', name: 'Boyd', role: "one of Doug's task force, his last loyal driver", logline: 'Drives the car behind the car.',
+  // (Goonstown C3, the owner's cast decision: Jay, Mandi's ex (Mandi's Revenge), in Boyd's place as THE WHEEL, never masked;
+  // his body Mandi's Revenge's Jay (cast/bodies/jay.glb, BODY_OF boyd). The id stays 'boyd' so every staged line keeps its
+  // place; the name the player reads and hears is Jay)
+  person({ id: 'boyd', name: 'Jay', role: "Mandi's ex; the Goon Squad's wheelman under Chief Che", logline: 'Drives the car behind the car. Never wears the mask: he wants her to see him.',
     age: 39, body: 'male', height: 186, build: M('broad', 'average', 'athletic'), blend: { african: 0.6, asian: 0.0, european: 0.4 },
     skin: { tone: 'brown', undertone: 'warm', makeup: 'none', lipTint: 'natural' }, face: { jaw: 'square' },
     hair: { style: 'shaved', color: 'black' }, beard: 'short-boxed',
@@ -226,6 +229,28 @@ SHEETS.push(person({ id: 'lucy', name: 'Lucy Navarro', role: "Mega Corp's Chief 
   posture: { stance: 'upright', pace: 'steady', gestures: "still hands; counts on her fingers when she says 'two things'", idle: 'idle', walk: 'walk' }, personality: { traits: ['precise', 'dry', 'loyal'], speech: 'precise and fast, a boardroom cadence; softer for Mandi only' },
   voiceSheet: { description: 'a crisp quick polished alto, mid-thirties', pitch: 'mid', rate: 'quick' } }));
 
+// (Goonstown C3: Jay's crew, the women in white. Invented people, attractive and tastefully dressed, rated M and non-explicit:
+// black quilted puffers, work gloves, dark cargos, and a white knit three-hole balaclava worn on the job. Bodies w1-w3 by the
+// faces pass (cast/bodies/w*-t2). Voices: cast by the owner on ElevenLabs; the blocks below are placeholders only)
+SHEETS.push(person({ id: 'w1', name: 'Whiteout', role: "Jay's driver; Nia Adeyemi", logline: 'Reads every sign out loud. Drives in front, never behind. Will not follow anyone the wrong way.',
+  age: 31, body: 'female', height: 175, build: M('medium', 'slim', 'athletic'), blend: { african: 0.9, asian: 0, european: 0.1 }, skin: { tone: 'deep', undertone: 'warm', makeup: 'natural', lipTint: 'natural' },
+  face: { cheekbones: 'high', eyeShape: 'almond' }, hair: { style: 'buzz', color: 'platinum' },
+  wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'cargo-pants', color: '#1E2024' }, shoes: { item: 'work-boots', color: '#1A1510' } },
+  posture: { stance: 'upright', pace: 'steady', gestures: 'none; both hands on the wheel', idle: 'idle', walk: 'walk' }, personality: { traits: ['calm', 'exact', 'proud'], speech: 'few level words, a driver calling a road' },
+  voiceSheet: { description: 'a low level alto, early thirties, flat calm', pitch: 'low', rate: 'steady' } }));
+SHEETS.push(person({ id: 'w2', name: 'Rocky', role: "Jay's fighter; Roxanne Kapoor", logline: 'From where Mandi is from. The only one in the city who fights like her. Grins through it.',
+  age: 28, body: 'female', height: 170, build: M('medium', 'slim', 'athletic'), blend: { african: 0.05, asian: 0.85, european: 0.1 }, skin: { tone: 'tan', undertone: 'warm', makeup: 'natural', lipTint: 'natural' },
+  face: { cheekbones: 'high', eyeShape: 'almond', mouth: { lips: 'full' } }, hair: { style: 'ponytail', color: 'black' },
+  wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'cargo-pants', color: '#1E2024' }, shoes: { item: 'work-boots', color: '#1A1510' } },
+  posture: { stance: 'upright', pace: 'quick', gestures: 'rolls her shoulders before she moves', idle: 'idle', walk: 'walk' }, personality: { traits: ['cocky', 'quick', 'fair'], speech: 'quick, a grin in it' },
+  voiceSheet: { description: 'a quick bright alto with a grin, late twenties', pitch: 'mid', rate: 'quick' } }));
+SHEETS.push(person({ id: 'w3', name: 'Stitch', role: "Jay's medic and bookkeeper; Wren Halloran", logline: 'Patches the men and counts the stitches. Keeps the coins, and the book of who got one.',
+  age: 34, body: 'female', height: 172, build: M('medium', 'slim', 'average'), blend: { african: 0, asian: 0, european: 1 }, skin: { tone: 'light', undertone: 'cool', makeup: 'natural', lipTint: 'natural' },
+  face: { cheekbones: 'high', faceWidth: 'narrow', eyeShape: 'almond' }, hair: { style: 'slicked', color: 'auburn' },
+  wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'cargo-pants', color: '#1E2024' }, shoes: { item: 'work-boots', color: '#1A1510' } },
+  posture: { stance: 'upright', pace: 'steady', gestures: 'still; turns a coin over her knuckles', idle: 'idle', walk: 'walk' }, personality: { traits: ['precise', 'cool', 'tired of men'], speech: 'precise and unhurried' },
+  voiceSheet: { description: 'a precise cool mezzo, mid-thirties, unhurried', pitch: 'mid-low', rate: 'steady' } }));
+
 // every voice (seen people's, and the four heard and never seen). Kokoro blends, standard American, no real person.
 export const VOICES = {
   jake: { id: 'jake-v1', blend: { am_eric: 0.6, am_liam: 0.4 }, speed: 1.06, pitch: -0.2, description: 'a man near fifty, quick and dry, reasonable, a laugh under it; standard American' },
@@ -256,6 +281,10 @@ export const VOICES = {
   // (Goonstown Phase C: the new voices, rendered by HotelWeek's own pipeline (Qwen3-TTS, invented, no real person); these
   // blocks are the fallback the platform's TTS reads. Mandi's is Mandi's Revenge's)
   mandi: { id: 'mandi-v1', blend: { af_heart: 0.6, af_nova: 0.4 }, speed: 1.0, pitch: 0.0, description: 'a woman in her late twenties, a warm low mezzo, blunt, dead calm when she means it; standard American delivery' },
+  // (C3 placeholders until the owner's ElevenLabs casting; no clip is rendered from these)
+  w1: { id: 'w1-stub', blend: { af_river: 0.7, af_nova: 0.3 }, speed: 0.96, pitch: -0.8, description: 'placeholder: a low level alto, flat calm' },
+  w2: { id: 'w2-stub', blend: { af_nova: 0.6, af_heart: 0.4 }, speed: 1.08, pitch: 0.0, description: 'placeholder: a quick bright alto with a grin' },
+  w3: { id: 'w3-stub', blend: { af_kore: 0.6, af_alloy: 0.4 }, speed: 0.98, pitch: -0.4, description: 'placeholder: a precise cool mezzo' },
   duke: { id: 'duke-v1', blend: { am_onyx: 0.5, am_santa: 0.5 }, speed: 1.02, pitch: -1.0, description: 'a huge friendly bass, laughing mid-line, the happiest man in any fight' },
   lucy: { id: 'lucy-v1', blend: { af_river: 0.5, af_nicole: 0.5 }, speed: 1.08, pitch: -0.5, description: 'a woman in her mid-thirties, a crisp quick polished alto; standard American delivery, no accent played for colour' },
   che: { id: 'che-v1', blend: { am_onyx: 0.7, am_santa: 0.3 }, speed: 0.86, pitch: -1.6, description: 'a man of sixty, the lowest voice in the room, soft and slow, paternal' },

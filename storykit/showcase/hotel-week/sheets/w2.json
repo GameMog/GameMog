@@ -1,0 +1,113 @@
+{
+ "id": "w2",
+ "name": "Rocky",
+ "role": "Jay's fighter; Roxanne Kapoor",
+ "logline": "From where Mandi is from. The only one in the city who fights like her. Grins through it.",
+ "identity": {
+  "age": 28,
+  "body": "female",
+  "presentation": "woman",
+  "heightCm": 170,
+  "build": {
+   "frame": "medium",
+   "weight": "slim",
+   "muscle": "athletic"
+  }
+ },
+ "heritage": {
+  "note": "invented person",
+  "blend": {
+   "african": 0.05,
+   "asian": 0.85,
+   "european": 0.1
+  },
+  "skin": {
+   "tone": "tan",
+   "undertone": "warm",
+   "makeup": "natural",
+   "lipTint": "natural"
+  }
+ },
+ "face": {
+  "jaw": "average",
+  "cheeks": "average",
+  "cheekbones": "high",
+  "faceWidth": "average",
+  "nose": {
+   "width": "average",
+   "length": "average",
+   "tip": "average",
+   "bridge": "straight"
+  },
+  "browRidge": "average",
+  "chin": {
+   "projection": "average",
+   "length": "average",
+   "width": "average"
+  },
+  "eyes": "brown",
+  "brows": {
+   "color": "dark-brown",
+   "weight": "average"
+  },
+  "eyeShape": "almond",
+  "eyeBags": "none",
+  "mouth": {
+   "lips": "full",
+   "width": "average",
+   "cupidsBow": "average",
+   "corners": "neutral"
+  },
+  "ears": {
+   "size": "average",
+   "angle": "flat"
+  },
+  "skull": {
+   "shape": "oval"
+  },
+  "forehead": "average",
+  "faceLength": "average"
+ },
+ "hair": {
+  "style": "ponytail",
+  "color": "black"
+ },
+ "facialHair": {
+  "style": "none"
+ },
+ "wardrobe": {
+  "top": {
+   "item": "puffer-coat",
+   "color": "#121416"
+  },
+  "bottom": {
+   "item": "cargo-pants",
+   "color": "#1E2024"
+  },
+  "shoes": {
+   "item": "work-boots",
+   "color": "#1A1510"
+  }
+ },
+ "posture": {
+  "stance": "upright",
+  "pace": "quick",
+  "gestures": "rolls her shoulders before she moves",
+  "idle": "idle",
+  "walk": "walk"
+ },
+ "personality": {
+  "traits": [
+   "cocky",
+   "quick",
+   "fair"
+  ],
+  "speech": "quick, a grin in it"
+ },
+ "voice": {
+  "id": "w2-stub",
+  "description": "a quick bright alto with a grin, late twenties",
+  "pitch": "mid",
+  "rate": "quick"
+ }
+}
