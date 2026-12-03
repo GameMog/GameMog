@@ -27,7 +27,9 @@
 const DOWN = 0.03, UP = 0.06, REACH = 0.2, TURN = 0.45, STEP = 0.24, LIFT = 0.045, OUT = 0.12, JUMP = 0.6, CARRIED = 6.5;
 // the weight shift standing: the hips' travel to the side (m), how long a shift takes (s, per person), its ease in
 const SWAY = { side: 0.016, drop: 0.006, secs: [5.2, 7.8], ease: 1.2 };
-export const FOOTLOCK = { on: !/[?&]footlock=0\b/.test(globalThis.location?.search || ''), sway: !/[?&]sway=0\b/.test(globalThis.location?.search || '') };
+// (C3.1: FOOTLOCK.swayK, the weight shift's share: a graded world's scenes hold it to a third (cast.js), the owner's
+// "Jake sways way too much" on M01's call)
+export const FOOTLOCK = { on: !/[?&]footlock=0\b/.test(globalThis.location?.search || ''), sway: !/[?&]sway=0\b/.test(globalThis.location?.search || ''), swayK: 1 };
 
 export function createFootLock(THREE, root, bones, { seed = 0 } = {}) {
   const B = bones, SIDES = ['L', 'R'], leg = (s) => [B['upperleg01_' + s], B['lowerleg01_' + s], B['foot_' + s]];
@@ -94,7 +96,7 @@ export function createFootLock(THREE, root, bones, { seed = 0 } = {}) {
       const stand = idle && speed < 0.05 && SIDES.every((s) => F[s].mode === 'pin');
       swayW = stand && FOOTLOCK.sway ? Math.min(1, swayW + dt / SWAY.ease) : Math.max(0, swayW - dt / 0.3);
       if (swayW > 0) {
-        const k = smooth(swayW), a = (2 * Math.PI * t) / per + ph, side = Math.sin(a) * SWAY.side * k, drop = (1 - Math.cos(2 * a)) * 0.5 * SWAY.drop * k;
+        const k = smooth(swayW), a = (2 * Math.PI * t) / per + ph, side = Math.sin(a) * SWAY.side * k * FOOTLOCK.swayK, drop = (1 - Math.cos(2 * a)) * 0.5 * SWAY.drop * k * FOOTLOCK.swayK;
         const e = root.matrixWorld.elements, rx = e[0], rz = e[2], n = Math.hypot(rx, rz) || 1;
         const hp = wp(hips, _b); hp.x += (rx / n) * side; hp.z += (rz / n) * side; hp.y -= drop;
         hips.parent.worldToLocal(hp); hips.position.copy(hp); hips.updateMatrixWorld(true);

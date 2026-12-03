@@ -23,7 +23,7 @@ import { relaxArms } from '../combat/suitarms.js';
 import { unhang, DAN_CLIPS } from './pack.js';
 import { danOn, loadLoco, walkStyled, walkSpeedOf } from '../retarget.js';
 import { polishBody } from './polish.js'; import { importRetry } from '../net.js';
-import { createFootLock } from '../footlock.js';
+import { createFootLock, FOOTLOCK } from '../footlock.js';
 import { createShoulders } from '../shoulders.js';
 import { createSeatHold } from './seathold.js';
 import { armTo } from '../mission/m3-set.js';
@@ -296,7 +296,18 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
+    // (C3.1, the owner on M01's call: "Jake sways way too much". In a graded world (Goonstown), a cast body
+    // standing in its idle (the weight shifting from hip to hip over a few seconds) plays that idle at STILL of its pace:
+    // a breath and a slow shift at most, the head left to turn for eye contact; a body on the phone is slowed again by
+    // its set (sets.js phoneOf: the mixer at 0.3). Walks, talks, fights and sits keep their pace)
+    const still = !!W.cineGrade;
+    FOOTLOCK.swayK = still ? 0.3 : 1;
+    // (and the hero's own body standing in a scene (his idle on the street, a call on foot): the same, while a scene plays)
+    try { const Q = W.dan, hs = still && !!W.cutscene; if (Q?.act) for (const n of ['idle', 'shift']) { const a = Q.clips?.includes(n) ? Q.act(n) : null; if (a && (hs || a.__still)) { const want = hs ? STILL : 1; if (a.timeScale !== want) a.timeScale = want; a.__still = hs; } } } catch {}
+    // (the weight shift so slowed, a breath in its place: the chest's slow rise and fall, ~0.7 degrees over 4.2 s, after
+    // the clip (breathe(), below))
+    for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -332,6 +343,16 @@ function fidget(mixer, base, rel, seed) {
 }
 
 // standing, by the clip that has the most of the body: an idle, a talk, a phone held (a walk, a fight, a sit: not)
+// (C3.1: the standing idles a scene holds near still, and how far: cast.js's frame loop)
+export const STILL_IDLE = /^(idle|idleLook|shift|suitIdle|thugIdle)$/, STILL = 0.06;
+const _bq = new THREE.Quaternion(), _bx = new THREE.Vector3(1, 0, 0);
+function breathe(f, now) {
+  const a = f.mixer?._actions?.find((x) => x.isRunning() && x.getEffectiveWeight() > 0.5 && STILL_IDLE.test(x.getClip?.()?.name || ''));
+  const b = a && (f.bones?.spine04 || f.bones?.spine03); if (!b) return;
+  // (over the clip's own value: the mixer writes a bone only when its value changes, so last frame's breath is taken off first)
+  const u = b.userData; if (u.brWrote && b.quaternion.equals(u.brWrote)) b.quaternion.copy(u.brBase); (u.brBase ||= new THREE.Quaternion()).copy(b.quaternion);
+  b.quaternion.multiply(_bq.setFromAxisAngle(_bx, 0.012 * Math.sin((now / 1000) * (2 * Math.PI / 4.2) + (f.seed || 0)))); (u.brWrote ||= new THREE.Quaternion()).copy(b.quaternion);
+}
 const IDLES = /^(idle|idleLook|shift|arms|phone|phoneCall|talk|argue|shrug|suitIdle|thugIdle|drunkIdle|leanBar)$/;
 const SEATED = /^(sit|sitTalk|drive|ride|lie|sleep)/;
 // (C3, the lens rule "the speaker is never covered", by their own arms too: Mandi's talk at the kerb raised both fur

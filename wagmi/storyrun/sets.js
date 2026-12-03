@@ -269,8 +269,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // when the call is over)
     // (Goonstown, the owner 2 Dec: "Jake moves around too much" on a call: in a graded world a body on the phone holds still,
     // its idle at a third of its pace (the phone steady at the face), and back to its own pace after)
-    if (W.cineGrade && P.fig?.mixer) P.fig.mixer.timeScale = P.pose === 'phone' ? 0.3 : 1;
-    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = W.cineGrade ? { side: 'R', at: [0.0, hy ? hy - 0.25 : 1.41, 0.25], pole: [0.3, 0.95, -0.2], k: 1 } : { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
+    if (W.cineGrade && P.fig?.mixer) P.fig.mixer.timeScale = P.pose === 'phone' ? 0.3 : 1; // (C3.1: with cast.js's STILL on its idle, 0.075 of the idle's pace on a call: near still)
+    if (P.pose === 'phone') { if (!P.autoHand) { P.handBefore = P.hand || null; const hy = headY(P); P.hand = W.cineGrade ? { side: 'R', at: [0.07, hy ? hy - 0.25 : 1.41, 0.25], pole: [0.3, 0.95, -0.2], k: 1 } : { side: 'R', at: [0.03, hy ? hy - 0.15 : 1.5, 0.33], pole: [0.3, 0.9, -0.12], k: 1 }; /* (r56: a video call's phone 33 cm in front of his face, 15 cm under his eyes, the elbow down: 66.webp) */ P.autoHand = true; } if (!P.look || P.autoLook) { P.look = 'prop'; P.autoLook = true; } }
     else if (P.autoHand) { P.hand = P.handBefore || null; P.handBefore = null; P.autoHand = false; if (P.autoLook) { P.look = null; P.autoLook = false; } }
   }
   // the clip a pose plays: kneel and crouch are idle's upper body over legs bent here (arms()); a talking pose is the
