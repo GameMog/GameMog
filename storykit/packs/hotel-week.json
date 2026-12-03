@@ -121,37 +121,6 @@
       "pose": "sit"
      }
     ]
-   },
-   "room": {
-    "room": "room-1412",
-    "light": "day",
-    "people": [
-     {
-      "who": "jake",
-      "at": [
-       0,
-       1.2
-      ],
-      "face": 0,
-      "pose": "idle",
-      "look": "lens"
-     }
-    ]
-   },
-   "kitchen": {
-    "room": "jake-kitchen",
-    "light": "day",
-    "people": [
-     {
-      "who": "dana",
-      "at": [
-       -0.2,
-       -0.05
-      ],
-      "face": 0,
-      "pose": "sit"
-     }
-    ]
    }
   },
   "shots": [
@@ -189,9 +158,16 @@
      "up": 40,
      "fwd": -30
     },
-    "look": "player",
+    "look": {
+     "rel": "player"
+    },
     "fov": 48,
-    "dur": 5
+    "dur": 5,
+    "card": {
+     "who": "jake",
+     "is": "hero",
+     "role": "Hotel Guy. Thirteen years. Do not disturb."
+    }
    },
    {
     "set": "coffee",
@@ -229,93 +205,6 @@
      "who": "doug",
      "is": "antagonist",
      "role": "Det. Doug. He is always in the neighborhood."
-    }
-   },
-   {
-    "set": "room",
-    "cam": {
-     "rel": "jake",
-     "right": 1.8,
-     "up": 1.4,
-     "fwd": 2.2
-    },
-    "look": {
-     "rel": "jake"
-    },
-    "fov": 44,
-    "dur": 4
-   },
-   {
-    "set": "room",
-    "cam": {
-     "rel": "jake",
-     "right": 0.5,
-     "up": 0.4,
-     "fwd": 1.3
-    },
-    "look": {
-     "rel": "jake"
-    },
-    "fov": 36,
-    "dur": 8,
-    "say": "anchor",
-    "line": "And if your social feed this morning is one man and a door sign, you're not alone. The internet has named him Hotel Guy."
-   },
-   {
-    "set": "room",
-    "cam": {
-     "rel": "jake",
-     "right": -0.4,
-     "up": 0.2,
-     "fwd": 1.4
-    },
-    "look": {
-     "rel": "jake"
-    },
-    "fov": 36,
-    "dur": 6,
-    "say": "anchor",
-    "line": "He's booked a hotel for a week to play a video game. Seven nights. Four million views, and counting.",
-    "card": {
-     "who": "jake",
-     "is": "hero",
-     "role": "Hotel Guy. Thirteen years. Do not disturb."
-    }
-   },
-   {
-    "set": "room",
-    "cam": {
-     "rel": "jake",
-     "right": 0.3,
-     "up": 0.05,
-     "fwd": 1.1
-    },
-    "look": {
-     "rel": "jake"
-    },
-    "fov": 32,
-    "dur": 3,
-    "say": "jake",
-    "line": "Four point one.",
-    "how": "deadpan"
-   },
-   {
-    "set": "kitchen",
-    "cam": {
-     "rel": "dana",
-     "right": 0.4,
-     "up": 0.1,
-     "fwd": 1.6
-    },
-    "look": {
-     "rel": "dana"
-    },
-    "fov": 40,
-    "dur": 5,
-    "card": {
-     "who": "dana",
-     "is": "ally",
-     "role": "Dana. She has news. It can wait a week."
     }
    },
    {

@@ -15,10 +15,9 @@ scene('M01.open', { title: 'The city wakes up', clock: '08:00', light: 'fog-morn
 HOANG: Officer. Two, like always. On the house.
 DOUG/warm: Everything's on the house, Hoang. That's what a house is for.
 > Doug takes the two iced coffees. Hoang's smile stays on his face a moment after the car has gone.
-> Room 1412. A man asleep in his clothes on top of the bedspread, a controller on his chest. His phone lights up on the pillow: 160:00:00.
-ANCHOR: And if your social feed this morning is one man and a door sign, you're not alone. The internet has named him Hotel Guy.
-+ He's booked a hotel for a week to play a video game. Seven nights. Four million views, and counting.
-JAKE/deadpan: Four point one.
+// (C3.1, the owner's Act I play, 3 Dec: the morning news in Room 1412 and Dana's kitchen card are cut; the opening ends on
+// the noodle counter and the title, and the game opens on what follows, the leadership call, which already says who he
+// is: Marcus's "Four million views. You're a meme, Jake. You're Hotel Guy. All this for a video game.")
 `);
 
 scene('M01.call', { title: 'Out of office', clock: '08:04', light: 'morning', where: 'room-1412', kind: 'vcall' }, `

@@ -3078,6 +3078,18 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C3_FROM, { story: true, bodies: HW_C3_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown C3.1 (HW_C31_FROM: what 2026-12-03-goonstown-c3 sealed): the owner's notes from playing live Act I.
+    // The opening without Room 1412's morning news and Dana's kitchen card (it opens on the noodle counter, the title,
+    // then the leadership call); the owner's final Dana, round 3 (M01's call, M02 at the house: 28 clips, Jake and Doug in
+    // the same takes); Dana's tee joined at the shoulders and Victor's neck as one skin (dana-t2b, victor-t2b); Det.
+    // Doug's eyes, lashes, teeth and mouth at Jake's level (doug-c31); every body's elbows eased (no dead-straight arms).
+    // LINK ONLY as it was. (Mog City C3.1 carries the engine's half: eye contact, subtitles off by default, the Low Sun
+    // crash without fire, the patrol car at night, the phone wrapped, the framing guard)
+    id: '2026-12-03-goonstown-c31',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C31_FROM, { story: true, bodies: HW_C31_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3378,6 +3390,9 @@ export const HW_C21_BODIES = ['glb:mandi', 'phone:mandi'];
 // (Goonstown C3: from C2.1's world; the t2 faces, Jay, the women in white, Mandi's coat-fixed bodies)
 export const HW_C3_FROM = '71721103ddf4e516a1d0ce9bc244e10a3c6d849cfc370b27afc6c03488227058';
 export const HW_C3_BODIES = ['glb:che-t2',  'glb:dana-t2',  'glb:jay',  'glb:jensen-t2',  'glb:lucy-t2',  'glb:mandi-coatfix',  'glb:park-t2',  'glb:price-t2',  'glb:ruiz-t2',  'glb:victor-t2',  'glb:w1-t2',  'glb:w2-t2',  'glb:w3-t2',  'phone:che-t2',  'phone:dana-t2',  'phone:jay',  'phone:jensen-t2',  'phone:lucy-t2',  'phone:mandi-coatfix',  'phone:park-t2',  'phone:price-t2',  'phone:ruiz-t2',  'phone:victor-t2',  'phone:w1-t2',  'phone:w2-t2',  'phone:w3-t2'];
+// (Goonstown C3.1: from C3's world; Dana's and Victor's t2b bodies, Det. Doug's c31 pack)
+export const HW_C31_FROM = '790d2f6117dd2f25af81375ce49db248c5918647ea1e1291c0df9dd8f30a37fd';
+export const HW_C31_BODIES = ['glb:dana-t2b', 'phone:dana-t2b', 'glb:doug', 'phone:doug', 'glb:victor-t2b', 'phone:victor-t2b'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

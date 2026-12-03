@@ -257,30 +257,23 @@ const JUMP_AT = { "There's a cable car!": 'crest', 'Clip that! Somebody clip tha
 const GUNNER_BARKS = [{ who: 'mandi', text: 'Tire.', on: 'hit', how: 'deadpan' }, { who: 'mandi', text: "That's one.", on: 'hit' }, { who: 'mandi', text: 'Hold it steady, Hotel.', on: 'hit' },
   { who: 'mandi', text: 'Nice.', on: 'wreck', how: 'deadpan' }];
 
-// ── the opening: San Francisco from the air, then Larkin Street, then Room 1412, then the title ──
+// ── the opening: San Francisco from the air, then Larkin Street, then the title (C3.1: Room 1412 and the kitchen cut) ──
 const OP = lines('M01.open');
 const opening = {
   place: '@halcyon', time: 'dawn',
   stage: [],
   sets: {
     coffee: setOf('noodle-counter', 'fog-morning', ['hoang', 'doug']),
-    room: setOf('hotel-room', 'fog-morning', [HERO]),
-    kitchen: setOf('kitchen', 'morning', ['dana']),
   },
   shots: [
     { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'Yay Area, CA', sub: 'The Golden Gate · 8:00 AM · June' } },
     { cam: { rel: 'player', right: -30, up: 90, fwd: -80 }, to: { rel: 'player', right: -10, up: 60, fwd: -70 }, look: 'player', fov: 55, dur: 7 },
-    { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: 'player', fov: 48, dur: 5 },
+    { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: { rel: 'player' }, fov: 48, dur: 5,
+      card: { who: HERO, is: 'hero', role: 'Hotel Guy. Thirteen years. Do not disturb.' } },
     { set: 'coffee', cam: { rel: 'hoang', right: 1.6, up: 0.4, fwd: 2.4 }, look: { rel: 'hoang' }, fov: 42, dur: 4, say: 'hoang', line: OP[0].text },
     { set: 'coffee', cam: { rel: 'doug', right: 0.4, up: 0.05, fwd: 1.5 }, look: { rel: 'doug' }, fov: 36, dur: 6, say: 'doug', line: OP[1].text, how: OP[1].how,
       card: { who: 'doug', is: 'antagonist', role: 'Det. Doug. He is always in the neighborhood.' } },
-    { set: 'room', cam: { rel: HERO, right: 1.8, up: 1.4, fwd: 2.2 }, look: { rel: HERO }, fov: 44, dur: 4 },
-    { set: 'room', cam: { rel: HERO, right: 0.5, up: 0.4, fwd: 1.3 }, look: { rel: HERO }, fov: 36, dur: 8, say: 'anchor', line: OP[2].text },
-    { set: 'room', cam: { rel: HERO, right: -0.4, up: 0.2, fwd: 1.4 }, look: { rel: HERO }, fov: 36, dur: 6, say: 'anchor', line: OP[3].text,
-      card: { who: HERO, is: 'hero', role: 'Hotel Guy. Thirteen years. Do not disturb.' } },
-    { set: 'room', cam: { rel: HERO, right: 0.3, up: 0.05, fwd: 1.1 }, look: { rel: HERO }, fov: 32, dur: 3, say: HERO, line: OP[4].text, how: OP[4].how },
-    { set: 'kitchen', cam: { rel: 'dana', right: 0.4, up: 0.1, fwd: 1.6 }, look: { rel: 'dana' }, fov: 40, dur: 5,
-      card: { who: 'dana', is: 'ally', role: 'Dana. She has news. It can wait a week.' } },
+    // (C3.1, the owner: Room 1412's morning news and Dana's kitchen card cut. Jake's own card stays, on the hotel's lit window)
     { cam: { rel: 'player', right: -8, up: 6, fwd: -22 }, look: 'player', fov: 50, dur: 5, title: true },
   ],
 };
