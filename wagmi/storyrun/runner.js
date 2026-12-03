@@ -1437,17 +1437,23 @@ export function createRunner(ctx) {
       return heads.length;
     };
     // (?lensnear=0: the guard off, for a before shot)
+    const LENSBODY = /[?&]lensbody=1\b/.test(globalThis.location?.search || '');
     if (!/[?&]lensnear=0\b/.test(globalThis.location?.search || '')) {
       W.lensNear = (P, L, near) => { lensT = performance.now(); return gather() ? headRoom(P, L, heads, near) : 0; };
       const sc = app.scene, prev = sc.onBeforeRender, cam0 = app.cameraSystem?.camera;
       sc.onBeforeRender = function (r, s2, cam, rt) {
         if (prev) prev.call(this, r, s2, cam, rt);
-        if (cam !== cam0 || performance.now() - lensT > 250 || !gather()) return;
+        // (C3.1: a street cutscene's lens is guarded every frame it is drawn, the director's own call or not: M11 'rain1'
+        // and M13 'knees' were placed without one and kept the back of a head and the inside of a body)
+        // (C3.1: lensguard.js bodyRoom, opt-in with ?lensbody=1 until it is verified beat by beat: in a first play it slid
+        // M11 'rain1' onto the next head instead of clear of it. Off, the frame is guarded as in C3)
+        const cut = LENSBODY && !!W.cutscene && !setRun?.active && !W.crash?.director?.shot;
+        if (cam !== cam0 || (!cut && performance.now() - lensT > 250) || !gather()) return;
         cam.getWorldDirection(_fw); _lk.copy(cam.position).addScaledVector(_fw, lookD());
         // (C3.1: out of a body, round a head in the way, back from a face too close, the crown in: lensguard.js bodyRoom;
         // only in a cutscene's street shot (not the chase or the player's own camera))
         let moved = false;
-        if (W.cutscene && !W.crash?.director?.shot) { const was = cam.position.clone(), L0 = _lk.clone(); const did = bodyRoom(cam.position, _lk, heads, { fov: cam.fov }); if (did) { moved = true; cam.lookAt(_lk); W.lensBody = { did, at: performance.now(), moved: +was.distanceTo(cam.position).toFixed(2), tilt: +(_lk.y - L0.y).toFixed(2) }; (W.lensBodyLog ||= []).push({ did, t: Math.round(performance.now()) }); if (W.lensBodyLog.length > 60) W.lensBodyLog.shift(); } }
+        if (cut) { const was = cam.position.clone(), L0 = _lk.clone(); const did = bodyRoom(cam.position, _lk, heads, { fov: cam.fov }); if (did) { moved = true; cam.lookAt(_lk); W.lensBody = { did, at: performance.now(), moved: +was.distanceTo(cam.position).toFixed(2), tilt: +(_lk.y - L0.y).toFixed(2) }; (W.lensBodyLog ||= []).push({ did, t: Math.round(performance.now()) }); if (W.lensBodyLog.length > 60) W.lensBodyLog.shift(); } }
         if (headRoom(cam.position, _lk, heads, cam.near) > 0) moved = true;
         if (moved) cam.updateMatrixWorld(true);
       };

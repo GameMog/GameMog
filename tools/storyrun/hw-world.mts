@@ -249,7 +249,9 @@ for (const [id, f] of Object.entries(phone)) { const c = world.cast[nameOf(id)];
 // stands on a standard body's hold. Without the file nothing changes)
 { const hf = path.join(BODIES, 'standard-holds.json');
   const hold: Record<string, [number, number]> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
-  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file], c = world.cast[nameOf(id)];
+  // (C3.1: a t2/t2b face on the same body keeps that body's hold: Dana's, Victor's, Ruiz's and Lucy's were lost with C3's
+  // t2 faces, their collarbones back up in Dan's idle shrug: the owner's "shoulders need work", Dana at the door)
+  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23]b?$/, '')], c = world.cast[nameOf(id)];
     if (c && c.glb && Array.isArray(h) && h.length === 2) c.shoulders = h; } }
 // (s2q2 characters: each body's own arm hang, `hang` (wagmi/retarget.js danOn opt.hang), from hw-hangs.json by its body
 // file. One FORGED_HANG for every forged body put the fingers 5-90 % inside the hips' cloth at its idle: Jake's
@@ -1899,6 +1901,12 @@ if (!a.includes('--no-title') && ['land', 'port', 'fold'].every((k) => existsSyn
 // Every masked body's cap (masked-a/b/...: the robbery crew's) dyed a dark charcoal wool, unless the cast dyes it already)
 for (const c of Object.values<any>(world.cast)) if (/\/masked-/.test(String(c?.glb || '')) && !(c.cloth || []).some((x: any) => /cap/.test(String(x.mat)))) (c.cloth ||= []).push({ mat: '^cap$', color: '#26282C', fabric: 'wool', rough: 0.95 });
 
+// (C3.1: tools/storyrun/hw-holds.json, every other body's collarbone hold by its file (the cast's t2 faces, the extras),
+// over the standard holds: the owner's "shoulders need work". --no-c31-holds: as C3)
+if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(import.meta.url).pathname), 'hw-holds.json');
+  const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
+  for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
+    if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,
