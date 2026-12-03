@@ -228,7 +228,8 @@ export function createRunner(ctx) {
     const rec = W.voice?.dur?.(who, text) || 0, voiced = VOICED(who, text);
     // (a line written with a cut: held for that share of it, the next one cuts in)
     const read = Math.max(readingTime(text), secs || 0), hold = (rec > 0 ? rec : read) * (L.cut > 0 ? L.cut : 1);
-    if (phone) W.voice?.fx?.(who, 'phone');
+    // (C3: in a world whose voices are placed live (def.voice.context), a video call's far end is a laptop's speaker, not a telephone)
+    if (phone) W.voice?.fx?.(who, phone === 'video' && W.pack?.def?.voice?.context ? 'video' : 'phone');
     W.voice?.cue?.({ cut: cutIn, how: L.how || null });
     subGen++; ui.sub(who || null, text, colorOf(who), radio ?? (phone || onAir(who))); subHow(L.how);
     mumble(who, text, hold);
@@ -3488,7 +3489,7 @@ export function createRunner(ctx) {
     // played in its set, held as a linger, where a cutscene hides the street's call picture)
     if (d.video && who !== heroName && (ui.fold || roomCall)) vcallOf().feed(d.video, who, () => talking, tokOf(M.tok), 'vfeed', () => true, { overSet: roomCall }).catch((err) => console.warn('[storyrun] vcall feed', err));
     try {
-      for (const l of lines) await say(castName(l.who), l.text, t, { secs: l.secs, phone: castName(l.who) !== heroName, ...beatIn(l) });
+      for (const l of lines) await say(castName(l.who), l.text, t, { secs: l.secs, phone: castName(l.who) !== heroName ? (d.video ? 'video' : true) : false, ...beatIn(l) });
       if (d.choice) return await choose(d.choice, t);
     } finally { talking = false; if (onFoot) W.dan.phone(false); if (roomCall) { try { setRun.act([{ who: heroName, pose: 'idle', prop: null }]); } catch {} if (bedPhone) bedPhone.visible = true; } ui.caller(null); sfx.play('hangup', { gain: 0.12 }); }
   };

@@ -51,12 +51,19 @@ export const canOverlap = (b) => !!b.overlap && words(b.text) <= OVERLAP_WORDS;
 // a's end is cut into: a trail-off ('...' at its end) or a line written with a cut
 export const cutInto = (a) => !!a && (a.cut > 0 || /\.\.\.['"’]?\s*$/.test(String(a.text || '').trim()));
 export function preOf(b) { return (b.pre || 0) + (/^\s*\.\.\./.test(String(b.text || '')) && b.pre == null ? GAP.trail : 0); }
+// (Goonstown C3, the owner's cadence B: a world's voice.cadence { quick, normal, jitter } in place of GAP's quick and normal
+// for lines with no authored or measured pause (0.15 s a quick reply, 0.30 s otherwise), each gap moved by up to
+// +-jitter s, the same for the same two lines every time (no metronome). No cadence, as before)
+const cadence = () => { try { const c = globalThis.WAGMI?.pack?.def?.voice?.cadence; return c && typeof c === 'object' ? c : null; } catch { return null; } };
+const jit = (a, b, j) => { let h = 2166136261; for (const ch of String(a.text || '') + '|' + String(b.text || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return ((h % 1000) / 1000 * 2 - 1) * j; };
 export function gapAfter(a, b) {
   if (!a || !b) return preOf(b || {});
   const tail = (a.post || 0) + preOf(b);
   if (a.pause != null) return a.pause + tail;
   if (canOverlap(b)) return GAP.overlap + tail;
   if (cutInto(a)) return GAP.cut + tail;
+  const C = cadence();
+  if (C) return Math.max(0.05, (quick(a, b) ? (C.quick ?? GAP.quick) : (C.normal ?? GAP.normal)) + (C.jitter ? jit(a, b, C.jitter) : 0)) + tail;
   return (quick(a, b) ? GAP.quick : GAP.normal) + tail;
 }
 export function readingTime(text) { return Math.max(1.4, String(text || '').length / 15); }

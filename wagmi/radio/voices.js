@@ -90,8 +90,27 @@ export async function createVoice(W, out) {
     // creator's Kokoro lines it took the words' consonants away. A call still sounds like one: one high-pass, a
     // presence lift and one gentler low-pass, the words kept)
     if (kind === 'call') return [f('highpass', 260, 0.7), f('peaking', 2200, 0.9, 4), f('lowpass', 5200, 0.6)];
+    // (C3 context: a telephone, levelled, with a codec's grit; a laptop speaker)
+    if (kind === 'tel') { const c = ctx.createDynamicsCompressor(); c.threshold.value = -24; c.ratio.value = 4; c.attack.value = 0.004; c.release.value = 0.12;
+      const sh = ctx.createWaveShaper(); const N = 1024, cv = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; cv[i] = Math.round(Math.tanh(1.6 * x) * 48) / 48; } sh.curve = cv;
+      return [f('highpass', 300, 0.8), f('highpass', 300, 0.8), f('peaking', 1700, 1, 5), f('lowpass', 3400, 0.8), f('lowpass', 3400, 0.8), c, sh]; }
+    if (kind === 'laptop') return [f('highpass', 150, 0.7), f('peaking', 900, 1.2, -2), f('peaking', 3000, 1, 3), f('lowpass', 7000, 0.7)];
     return [];
   };
+  // the place a line is heard in now (def.voice.context worlds only), or null for as before
+  const CONTEXTUAL = () => !!W.pack?.def?.voice?.context;
+  function placeOf(l) {
+    const k = l.speaker in fxOf ? fxOf[l.speaker] : l.fx;
+    if (k === 'phone' || k === 'call' || k === 'tel') return { band: 'tel' };
+    if (k === 'video' || k === 'laptop') return { band: 'laptop' };
+    if (k && ROOMS[k]) return { room: k };
+    if (k === 'dry') return {};
+    try {
+      if (W.hwInSet?.()) { const r = String(W.hwSetDebug?.()?.room || ''); return { room: /hearing|rotunda|hall|warehouse|cold-storage|church|station|gym/.test(r) ? 'hall' : /bar|restaurant|diner|club|party|terrace|market|shop|lobby|reception|counter|noodle|cafe|bakery/.test(r) ? 'medium' : 'small' }; }
+      if (W.app?.controllerManager?.activeMode === 'car') return { room: 'cabin' };
+    } catch {}
+    return {};
+  }
   // (a line that runs on past the next one's subtitle, said at a natural pace, is let finish if it is nearly done: the
   // next one waits for it, up to HOLD s; a line further from done is cut)
   // (a line cued as an overlap (radio/turns.js: a reply of two words or fewer, flagged) starts at once over the end of the
@@ -102,7 +121,15 @@ export async function createVoice(W, out) {
   // ---- the room (MC5): an in-person line in a scene tagged 'street' | 'park' | 'garage' | 'interior' gets a little of
   // that place round it (a short synthesised room and the distance's top end rolled off), the dry voice kept under it;
   // a call's bands (phone, video) are never touched, and no tag (the default) is the dry path as before
-  const ROOMS = { street: { secs: 0.32, decay: 3.2, wet: 0.13, lp: 9000, pre: 0.012 }, park: { secs: 0.22, decay: 4.2, wet: 0.09, lp: 10500, pre: 0.018 },
+  // (Goonstown C3, the owner's rule for every voice: "not a fixed thing, dependent on environment". In a world whose voice
+  // plan asks for it (def.voice.context: its clips recorded dry), every line takes its sound from where it is heard, at
+  // the moment it plays: a phone call's far end a telephone (300-3,400 Hz, levelled, a codec's grit); a video call's a
+  // laptop's speaker (150-7,000 Hz); in a car the cabin (short early reflections, a little low-mid); in a set its room by
+  // size (small: a hotel room, an office; medium: a bar, a shop, a terrace; hall: the hearing, a warehouse); the street
+  // dry, under the city's own bed. A clip's manifest field `acoustic` (cast.js) holds it to one of these)
+  const ROOMS = { cabin: { secs: 0.09, decay: 9, wet: 0.16, lp: 7800, pre: 0.002, lowmid: 3 }, small: { secs: 0.28, decay: 4.6, wet: 0.11, lp: 12000, pre: 0.004 },
+    medium: { secs: 0.55, decay: 3.4, wet: 0.14, lp: 10500, pre: 0.008 }, hall: { secs: 1.3, decay: 2.6, wet: 0.2, lp: 9000, pre: 0.02 },
+    street: { secs: 0.32, decay: 3.2, wet: 0.13, lp: 9000, pre: 0.012 }, park: { secs: 0.22, decay: 4.2, wet: 0.09, lp: 10500, pre: 0.018 },
     garage: { secs: 0.7, decay: 2.4, wet: 0.2, lp: 7600, pre: 0.008 }, interior: { secs: 0.38, decay: 3.6, wet: 0.14, lp: 11500, pre: 0.005 } };
   let room = null; const irs = {};
   function roomOf(tag) {
@@ -129,28 +156,31 @@ export async function createVoice(W, out) {
       if (cue?.overlap) { /* the line before plays on under this one */ } else if (cue?.cut) V.stop(0.12); else if (!wait) V.stop(0.05);
       if (!l.dur) l.dur = buf.duration; // (a world's clip: its length known once decoded, wagmi/storyrun)
       const src = ctx.createBufferSource(); src.buffer = buf;
-      const kind = l.speaker in fxOf ? fxOf[l.speaker] : l.fx;
+      const ctxd = l.pack && CONTEXTUAL() ? placeOf(l) : null;
+      const kind = ctxd ? (ctxd.band || null) : (l.speaker in fxOf ? fxOf[l.speaker] : l.fx);
       // (a story world's line down a phone gets the story's call band; a band takes level with it, given back)
-      const fx = l.pack && kind === 'phone' ? 'call' : kind;
+      const fx = ctxd ? kind : l.pack && kind === 'phone' ? 'call' : kind;
       // (a line said on mute, a video call's (storyrun/vcall.js): played to nobody, its level kept for the mouth)
       const muted = !!cue?.mute;
-      const g = ctx.createGain(); g.gain.value = muted ? 0 : fx === 'call' ? 1.3 : 1;
+      const g = ctx.createGain(); g.gain.value = muted ? 0 : fx === 'call' || fx === 'tel' ? 1.3 : fx === 'laptop' ? 1.15 : 1;
       const chain = filters(fx);
       let n = src; for (const f of chain) { n.connect(f); n = f; } n.connect(g); g.connect(bus);
       // (in person, in a tagged scene: the room under the dry voice, the top end of the distance rolled off it)
-      const R = !kind && !chain.length && room ? roomOf(room) : null;
+      const rk = ctxd ? (ctxd.room || null) : room;
+      const R = !kind && !chain.length && rk ? roomOf(rk) : null;
       if (R) {
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = R.lp; lp.Q.value = 0.5;
-        const cv = ctx.createConvolver(); cv.normalize = false; cv.buffer = irs[room];
+        if (R.lowmid) { const lm = ctx.createBiquadFilter(); lm.type = 'peaking'; lm.frequency.value = 320; lm.Q.value = 1; lm.gain.value = R.lowmid; lm.connect(lp); g.disconnect(); g.connect(lm); }
+        const cv = ctx.createConvolver(); cv.normalize = false; cv.buffer = irs[rk];
         const wet = ctx.createGain(); wet.gain.value = R.wet;
-        g.disconnect(); g.connect(lp); lp.connect(bus); lp.connect(cv); cv.connect(wet); wet.connect(bus);
+        if (!R.lowmid) { g.disconnect(); g.connect(lp); } lp.connect(bus); lp.connect(cv); cv.connect(wet); wet.connect(bus);
       }
       if (cue?.cut && !muted) { const to = g.gain.value; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(to, ctx.currentTime + 0.08); }
       src.start(ctx.currentTime + wait, late);
       const secs = buf.duration - late;
       const me = (cur = { src, g, l, end: ctx.currentTime + wait + secs, how: cue?.how || null });
       live.add(me);
-      V.log.push({ id: l.id, at: +(performance.now() / 1000).toFixed(3), late: +late.toFixed(3), wait: +wait.toFixed(3), intro: W.intro?.t != null ? +W.intro.t.toFixed(2) : null, ...(cue?.how ? { how: cue.how } : {}), ...(muted ? { muted: true } : {}) }); if (V.log.length > 60) V.log.shift();
+      V.log.push({ id: l.id, ...(ctxd ? { place: ctxd.band || ctxd.room || 'dry' } : {}), at: +(performance.now() / 1000).toFixed(3), late: +late.toFixed(3), wait: +wait.toFixed(3), intro: W.intro?.t != null ? +W.intro.t.toFixed(2) : null, ...(cue?.how ? { how: cue.how } : {}), ...(muted ? { muted: true } : {}) }); if (V.log.length > 60) V.log.shift();
       src.onended = () => { live.delete(me); if (cur === me) cur = null; trim(); };
       ahead(l);
       if (out.via() === 'mixer') W.audio.duck('music', 0.6, wait + secs + 0.2); else W.radio?.duck?.(0.3, wait + secs + 0.2);

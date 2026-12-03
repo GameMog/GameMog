@@ -79,9 +79,23 @@ function carCard(text) {
 }
 // (Goonstown C2, the C1 leftover: a close insert on the car's dash screen as its words wake, readable: the lens 0.5 m off
 // the screen along its face for `secs` real seconds over the chase camera, then back. Only a ride with a `screen`)
-export function dashInsert(app, car, secs = 2.4) {
+// (C3: Lucy's car is Mog City's own car in the story's rides (Mega Corp's tech car, the owner: "the screen is the point"),
+// and its body has no dash screen: the greeting reached only the HUD card and the insert found nothing to frame. A
+// landscape panel, 0.30 x 0.17 m, on the dash's middle under the windscreen, glass-black until its words are drawn, put on
+// the car once by a ride that shows words on it (sedanScreen and dashInsert find it by its size, as a sheet car's)
+export function dashScreenOf(car) {
+  const g = car.mesh || car.roadster?.anchor; if (!g) return null;
+  let found = null; g.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!found && P && Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3) found = m; });
+  if (found) return found;
+  const B = car.body || { z1: 2.3, top: 1.2 }, scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.17), new THREE.MeshStandardMaterial({ color: '#05070A', emissive: '#1A2A3A', emissiveIntensity: 0.8, roughness: 0.2 }));
+  scr.name = 'hw-dash-screen'; scr.rotation.order = 'YXZ'; scr.rotation.y = Math.PI; scr.rotation.x = -0.35;
+  // (its place on the car's own frame: the windscreen's foot, a little behind it, at the dash's height)
+  scr.position.set(0, Number.isFinite(car.dashY) ? car.dashY : 0.78, Number.isFinite(B.z1) ? Math.min(0.75, B.z1 * 0.32) : 0.6);
+  g.add(scr); return scr;
+}
+export function dashInsert(app, car, secs = 2.4, root = null) {
   let scr = null;
-  (car.mesh || car.roadster?.anchor)?.traverse?.((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!scr && P && ((Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3) || (Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.13) < 1e-3))) scr = m; });
+  (root || car.mesh || car.roadster?.anchor)?.traverse?.((m) => { const P = m.isMesh && m.geometry?.type === 'PlaneGeometry' && m.geometry.parameters; if (!scr && P && ((Math.abs(P.width - 0.3) < 1e-3 && Math.abs(P.height - 0.17) < 1e-3) || (Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.13) < 1e-3))) scr = m; });
   const cs = app.cameraSystem, cam = cs?.camera; if (!scr || !cam) return false;
   const prev = cs.update, t0 = performance.now(), pos = new THREE.Vector3(), n = new THREE.Vector3(), fov0 = cam.fov;
   cs.update = function (dt, el) {
@@ -457,7 +471,7 @@ export function createHwDrive(R) {
     if (taxi) R.phone?.toast(`${BRAND} · ${dest.name || 'your trip'}`, 3);
     // (Goonstown Phase C, the bible's E6: the sedan's own screen wakes with its words (GOOD MORNING, LUCY): drawn on the
     // dash's screens, and the car's own card on the HUD for a moment as the drive starts)
-    if (d.screen && (hc || ownCar)) { try { if (!hc) sedanScreen({ group: car.mesh || car.roadster?.anchor }, d.screen); if (hc) sedanScreen(hc, d.screen); carCard(d.screen); if (d.insert !== false) dashInsert(app, car, 2.6); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
+    if (d.screen && (hc || ownCar)) { try { if (!hc) { dashScreenOf(car); sedanScreen({ group: car.mesh || car.roadster?.anchor }, d.screen); } if (hc) { if (ownCar || /roadster/.test(String(hc.id || ''))) dashScreenOf({ mesh: hc.group, body: car.body }); sedanScreen(hc, d.screen); } carCard(d.screen); if (d.insert !== false) dashInsert(app, car, 2.6, hc?.group || null); R.M()?.log.push(['hw-screen', d.screen]); } catch (e) { console.warn('[hw-drive] screen', e); } }
     say('start');
     // ---- the talk, as he drives: its lines in turn; a line that announces the arrival ('Arriving at ...', or arrive:
     // true) and the lines after it wait for the last 70 m

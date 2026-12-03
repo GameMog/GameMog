@@ -1829,12 +1829,23 @@ if (!a.includes('--no-voice')) {
     for (const l of plan.lines as any[]) if (!seen.has(`${l.who}\u0000${l.text}`)) { seen.add(`${l.who}\u0000${l.text}`); lines.push({ id: l.id, who: l.who, text: l.text, clip: l.clip, ...(phone.has(l.id) ? { fx: 'phone' } : {}) }); }
     const clips: Record<string, { secs: number }> = {};
     const missing: any[] = [];
-    for (const l of lines) { const c = man[l.clip]; if (c && c.secs > 0 && existsSync(path.join(VOICE, `${l.clip}.ogg`))) clips[l.clip] = { secs: c.secs }; else missing.push(l); }
+    for (const l of lines) { const c = man[l.clip]; if (c && c.secs > 0 && existsSync(path.join(VOICE, `${l.clip}.ogg`))) clips[l.clip] = { secs: c.secs, ...((c as any).acoustic ? { acoustic: (c as any).acoustic } : {}) }; else missing.push(l); }
     // (served beside the world as voice/<clip>.ogg: a link to the clips, never a copy)
     const dst = path.join(OUT, 'voice');
     try { if (lstatSync(dst)) unlinkSync(dst); } catch {}
     symlinkSync(VOICE, dst);
     world.voice = { model: plan.model, dir: 'voice/', cast: plan.cast, lines: lines.filter((l) => clips[l.clip]), clips };
+    // (Goonstown C3, the owner's cadence B: a clip's measured pause (the voice folder's manifest, ElevenLabs Text to
+    // Dialogue's own timing) on its line where the script wrote none; the rest by the world's cadence, turns.js gapAfter)
+    { const pauseOf = new Map<string, number>(); for (const l of lines) { const p = (man as any)[l.clip]?.pause; if (Number.isFinite(p)) pauseOf.set(`${l.who}\u0000${l.text}`, p); }
+      let n = 0; const put = (v: any): void => { if (Array.isArray(v)) { v.forEach(put); return; } if (!v || typeof v !== 'object') return;
+        if (typeof v.text === 'string' && typeof v.who === 'string' && v.pause == null) { const p = pauseOf.get(`${v.who}\u0000${v.text}`); if (p != null) { v.pause = p; n++; } }
+        for (const x of Object.values(v)) if (x && typeof x === 'object') put(x); };
+      put(world.missions); if (world.opening) put(world.opening);
+      if (opt('cadence', 'B') === 'B') (world as any).voice.cadence = { quick: 0.15, normal: 0.30, jitter: 0.06 };
+      // (C3, the owner's rule: a voice folder recorded dry (its manifest's context: true) is placed live, where each line is heard)
+      try { if (JSON.parse(readFileSync(path.join(VOICE, 'manifest.json'), 'utf8')).context === true) (world as any).voice.context = true; } catch {}
+      console.error(JSON.stringify({ cadence: { measuredPauses: n } })); }
     const slice = lines.filter((l) => /^(OPEN|M01|M02|N1)\b/.test(l.id));
     console.error(JSON.stringify({ voice: { lines: lines.length, clips: Object.keys(clips).length, missing: missing.map((l) => `${l.id} ${l.who}: ${l.text.slice(0, 40)}`), phone: lines.filter((l) => l.fx).length,
       slice: { lines: slice.length, voiced: slice.filter((l) => clips[l.clip]).length, missing: slice.filter((l) => !clips[l.clip]).map((l) => `${l.id} ${l.who}: ${l.text.slice(0, 40)}`) } } }));

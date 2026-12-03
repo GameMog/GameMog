@@ -86,7 +86,7 @@ export function createCast(W, world) {
         const raw = c?.url || (plan.dir != null && l.clip ? `${plan.dir}${l.clip}.ogg` : null);
         const url = raw && world.asset(raw);
         // (fx: a line heard down a phone, a call's caller or a voicemail, plays through Mog City's phone band: the car phone too)
-        if (url && V.clip(l.who, l.text, url, { dur: c?.secs || 0, fx: l.fx === 'phone' ? 'phone' : null })) n++;
+        if (url && V.clip(l.who, l.text, url, { dur: c?.secs || 0, fx: c?.acoustic || (l.fx === 'phone' ? 'phone' : null) })) n++; // (C3: a clip's manifest `acoustic` holds its place)
       }
       return n;
     },
@@ -237,7 +237,7 @@ export function createCast(W, world) {
       if (!nat && ![...bodyUrls.values()].includes(url)) releaseGLB(url);
     });
     // (its clips by name, Dan's under its own: a fight's puppet (runner.js STEPS.fight) crossfades them itself)
-    f.clip = clip;
+    f.clip = clip; f.idleClip = idle || null;
     // (its feet planted where they land, its legs solved to them, its weight shifting standing: wagmi/footlock.js. A
     // Suit's rig (thug.glb) has none of Dan's leg names: left as its clips have it)
     if (!suit) { let h = 2166136261; for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; f.feet = createFootLock(THREE, root, bones, { seed: h });
@@ -296,7 +296,7 @@ export function createCast(W, world) {
     // (then a set's arms over the clip: a hug, a hand held: sets.js post)
     // (?slip=1: the hero's own feet too, on foot: game.js's stand and plant, not this)
     if (HERO) try { const P = W.person, B = W.dan?.bones; if (P?.mesh?.visible && B && W.app?.controllerManager?.activeMode === 'person') { W.heroSlip = HERO; for (const s of ['L', 'R']) if (B['foot_' + s]) HERO.sample('hero' + s, B['foot_' + s].getWorldPosition(_sv), P.position.y, P.position, dt); } } catch {}
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -340,6 +340,13 @@ const SEATED = /^(sit|sitTalk|drive|ride|lie|sleep)/;
 // across and ahead, the elbow kept down and out. The talk's other gestures, under the line, are its own)
 const TALKISH = /^(talk|sitTalk|argue|explain|gesture|shrug|insist|plead)/i;
 const _tw = new THREE.Vector3(), _ts = new THREE.Vector3(), _te = new THREE.Vector3(), _tt = new THREE.Vector3();
+// (C3: a body left with nothing playing (a fight's one-shot clip ran out and was let go: Mandi after the kerb fight held
+// the last frame of a kick for the rest of the scene, both fur sleeves up over her face) eases back into its own idle)
+function restIdle(f) {
+  if (!f.mixer || !f.idleClip || f.hold || f.held) return;
+  for (const a of f.mixer._actions) if (a.isRunning() && a.getEffectiveWeight() > 0.02) return;
+  const a = f.mixer.clipAction(f.idleClip); a.reset(); a.setEffectiveWeight(1); a.fadeIn(0.4); a.play();
+}
 function talkLow(f) {
   if (!globalThis.WAGMI?.cineGrade || !f.bones?.wrist_L || !f.mixer || f.held || f.hold) return;
   if (!TALKISH.test(topClip(f))) return;
