@@ -32,6 +32,7 @@ import { armTo } from '../mission/m3-set.js';
 import { subLine } from '../face.js';
 import { gaitPace } from '../retarget.js';
 import { setScene as rigScene, charLook } from './charlight.js';
+import { relightSet } from './cinegrade.js';
 import { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
 import { wear, thing, grip, inHand, onHead, turnOnce, thisFrame, orientHand, handFrame } from './wardrobe.js';
 import { avocadoGeo, avocadoMaterial } from './goods.js';
@@ -205,6 +206,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // on the side of the set's daylight)
     rigScene(scene, 'set', { mood, sunDir: sun ? sun.position.clone().sub(sun.target.position).normalize() : new THREE.Vector3(0, 0.3, -1).normalize(), keyColor: tint(room.keyColor) });
     const S = { id, def, scene, K, room, mood, people: new Map(), key, fill, rim, sunDir, cam, t0: 0, shown: false, update: () => update(S) };
+    // (Goonstown: a world's cutscene grade relights every set for it, cinegrade.js: the fill low, the daylight a cool dusk,
+    // the practicals warm)
+    if (W.cineGrade) try { relightSet(THREE, scene, { ...S, grade: W.cineGrade }, { night }); } catch (e) { console.warn('[storyrun] set relight', e); }
     return S;
   }
 
@@ -909,6 +913,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     get drawing() { return !!active || !!grid.on; },
     // (for a playtest's look: which set is drawn, the call grid, the lens)
     get debug() { return { active: active?.id || null, room: active?.def?.room || null, grid: !!grid.on, frameCam: !!frameCam }; },
+    get scene() { return active?.scene || null; },
     // (for a look at it: the call's tiles and the car screen's picture, vcall-draw.js)
     get draw() { return grid; },
     // (for a look at it: the drawn set's people)

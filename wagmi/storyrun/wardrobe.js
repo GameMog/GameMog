@@ -18,7 +18,7 @@
 //                                               up the back of the hand, side toward the thumb
 //   onHead(fig, obj, [side, up, fwd], [rx, ry, rz])  a thing worn on the head (the face's own frame, eyes level)
 import * as THREE from 'three/webgpu';
-import { attribute, smoothstep } from 'three/tsl';
+import { attribute, smoothstep, mix, texture, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { faceFit, eyePoints, metresPer } from './eyewear.js';
@@ -173,14 +173,33 @@ function faceIn(skins, inner) {
 // (a three-hole knit mask: two eye openings and the mouth's, each an ellipse on the face; the knit hugs the skin at the
 // openings and at the hem, stands a few mm off it elsewhere)
 const MASK = { min: 0.25, off: 0.0042, crown: 0.0018, edge: 0.0009, eye: [0.0205, 0.0128], mouth: [0.024, 0.0125], hemW: [0.25, 0.55] };
-function balaclava(fig) {
+// (Goonstown, the Goon Squad: a balaclava with a hand-painted WHITE GRIN, a different one per man (the story bible): 'grin'
+// a cartoon grin with drawn teeth (Duke), 'flat' a flat line (the Count), 'tread' a grin of tyre-tread marks (the Wheel),
+// 'sweat' a sweat-smeared grin with drips (the Sweat). The mouth is knit over and the grin painted across it, glowing a
+// little (a UV paint) so it catches the light in the dark. Worn as 'balaclava-<style>')
+const GRIN_STYLES = ['grin', 'flat', 'tread', 'sweat'];
+function grinPaint(style, mx, my) {
+  if (Math.abs(mx) > 0.052) return 0;
+  const arc = (x) => -0.003 + 8.5 * x * x, band = (d, w) => 1 - sstep(w, w * 1.8, d);
+  if (style === 'flat') return Math.abs(mx) < 0.044 ? band(Math.abs(my + 0.002), 0.0022) : 0;
+  const a = arc(mx), on = band(Math.abs(my - a), style === 'sweat' ? 0.0042 : 0.0026);
+  if (style === 'tread') { const dash = Math.sin(mx * 520) > 0 ? 1 : 0; return Math.max(on * dash, band(Math.abs(my - a + 0.006), 0.0018) * (1 - dash)); }
+  if (style === 'grin') {
+    const lo = a - 0.016 + 3 * mx * mx, low = band(Math.abs(my - lo), 0.0022) * (Math.abs(mx) < 0.04 ? 1 : 0);
+    const between = my < a && my > lo ? 1 : 0, teeth = between * band(Math.abs(((mx + 0.006) % 0.012 + 0.012) % 0.012 - 0.006), 0.0011);
+    return Math.max(on, low, teeth);
+  }
+  if (style === 'sweat') { let d = 0; for (const x0 of [-0.028, -0.006, 0.019, 0.035]) if (Math.abs(mx - x0) < 0.0028 && my < arc(x0) && my > arc(x0) - 0.012 - Math.abs(x0) * 0.4) d = 1 - Math.abs(mx - x0) / 0.0028; return Math.max(on, d * 0.9); }
+  return on;
+}
+function balaclava(fig, style = null) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
   // (each point's ellipse distance to the nearest opening: under 1 cut away; front points only)
   const hole = (p) => {
     let h = 9;
     for (const e of F.eyes) if (p.z > e.c.z - 0.018) { const dx = (p.x - e.c.x) / MASK.eye[0], dy = (p.y - e.c.y - 0.0015) / MASK.eye[1]; h = Math.min(h, Math.hypot(dx, dy)); }
-    if (p.z > F.mouth.z - 0.035) { const dx = p.x / MASK.mouth[0], dy = (p.y - F.mouth.y + 0.001) / MASK.mouth[1]; h = Math.min(h, Math.hypot(dx, dy)); }
+    if (!style && p.z > F.mouth.z - 0.035) { const dx = p.x / MASK.mouth[0], dy = (p.y - F.mouth.y + 0.001) / MASK.mouth[1]; h = Math.min(h, Math.hypot(dx, dy)); }
     return h;
   };
   const cx = F.mid.x, cz = F.mid.z, NU = 16;
@@ -194,7 +213,7 @@ function balaclava(fig) {
       const crown = MASK.crown * sstep(F.ey + 0.02, F.ey + 0.08, p.y) + MASK.crown * 0.6 * sstep(F.front - 0.08, F.front - 0.16, p.z);
       return MASK.edge + (MASK.off + crown - MASK.edge) * sstep(1.0, 1.7, h) * hem;
     },
-    extra: { attrs: { hole: 1, hem: 1 }, fill: (i, v, p, q, ex) => { ex.hole[i] = hole(p); ex.hem[i] = 0; } },
+    extra: { attrs: { hole: 1, hem: 1, paint: 1 }, fill: (i, v, p, q, ex) => { ex.hole[i] = hole(p); ex.hem[i] = 0; ex.paint[i] = style && p.z > F.mouth.z - 0.03 ? grinPaint(style, p.x, p.y - F.mouth.y) : 0; } },
   });
   if (!S) continue;
   const g = S.g, P = g.attributes.position, U = g.attributes.uv, n = P.count;
@@ -209,6 +228,7 @@ function balaclava(fig) {
   const { map, nrm } = knitMaps();
   const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: 1, sheenColor: new THREE.Color('#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
   mat.name = 'balaclava';
+  if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.92, 0.94, 0.96), pt); mat.emissiveNode = vec3(0.55, 0.7, 1.0).mul(pt).mul(0.85); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
   mat.opacityNode = smoothstep(0.985, 1.015, attribute('hole'));
   mat.alphaTest = 0.5;
@@ -280,14 +300,14 @@ function earbuds(fig) {
   return m;
 }
 
-const MAKERS = { balaclava, gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat };
+const MAKERS = { balaclava, ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
   if (!(kind in W)) { if (!on) return null; try { W[kind] = MAKERS[kind](fig); } catch (e) { console.warn('[storyrun] wardrobe', kind, e); W[kind] = null; } }
   const m = W[kind]; if (m) m.visible = !!on;
   // (a balaclava over the head: the hair and the brows under it not drawn, nor the glasses)
-  if (kind === 'balaclava') fig.root.traverse((o) => { if (o.isMesh && /^(hair|hairShell|hairUnder|hairCards|brows|beard)$/.test(o.material?.name || '') || o.name === 'eyewear') { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
+  if (String(kind).startsWith('balaclava')) fig.root.traverse((o) => { if (o.isMesh && /^(hair|hairShell|hairUnder|hairCards|brows|beard)$/.test(o.material?.name || '') || o.name === 'eyewear') { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
   return m;
 }
 

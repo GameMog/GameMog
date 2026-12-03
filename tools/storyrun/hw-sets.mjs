@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Hotel Week: the campaign's slices after the opening (ACT-ROUNDS-PLAN.md), each a beat set for the beat camera
 // (hw-beats.mjs --set <tag>) and a unit list for the play-through (hw-slice.mjs --set <tag>, or --missions <list>).
 // The opening (M01, M02, N1) keeps its own BEATS in hw-beats.mjs.
@@ -108,15 +109,15 @@ export const SETS = {
       { n: '02', name: 'the-arrangement-call', m: 'M11', jump: 's2-call', answer: true, when: `${TYPE('call')} && ${SUB("/the arrangement/i")}`, wait: 1.5, clock: 'D6 08:00' },
       { n: '03', name: 'waymo-in-the-rain', m: 'M11', jump: 'to-park', drive: 60, when: DRIVING, wait: 8, clock: 'D6 08:00', span: 60 },
       { n: '04', name: 'the-watch', m: 'M11', jump: 'watch', step: 'watch', si: 1, secs: 1.6, clock: 'D6 11:00' },
-      { n: '05', name: 'kessler-grab', m: 'M11', jump: 's8-npc', step: 'grab', si: 1, secs: 1.4, clock: 'D6 17:50', span: 20 },
+      { n: '05', name: 'kessler-grab', m: 'M11', jump: 's10-npc', step: 'grab', si: 1, secs: 1.4, clock: 'D6 17:50', span: 20 },
       { n: '06', name: 'coupe-drive', m: 'M11', jump: 'last', drive: 90, when: DRIVING, wait: 6, clock: 'D6 18:00', span: 30 },
       { n: '07', name: 'coupe-talk', m: 'M11', jump: 'last', drive: 90, when: `${DRIVING} && ${SUB('/before you finished/i')}`, wait: 1.2, clock: 'D6 18:00', span: 30 },
       { n: '08', name: 'body-shop', m: 'M11', jump: 'shop', step: 'shop', si: 1, secs: 1.6, clock: 'D6 19:00' },
-      { n: '09', name: 'struggle', m: 'M11', jump: 's13-fight', when: FIGHTING, wait: 3, clock: 'D6 19:00', span: 15 },
+      { n: '09', name: 'struggle', m: 'M11', jump: 's15-fight', when: FIGHTING, wait: 3, clock: 'D6 19:00', span: 15 },
       { n: '10', name: 'thats-hotel-guy', m: 'M11', jump: 'booth', step: 'booth', si: 3, secs: 1.6, clock: 'D6 19:08' },
       { n: '11', name: 'four-million', m: 'M11', jump: 'booth-1', step: 'booth-1', si: 0, secs: 2, clock: 'D6 19:08' },
-      { n: '12', name: 'rain-fight', m: 'M11', jump: 's17-npc', when: FIGHTING, wait: 4, clock: 'D6 19:30', span: 20 },
-      { n: '13', name: 'ruiz-step-away', m: 'M11', jump: 's21-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
+      { n: '12', name: 'rain-fight', m: 'M11', jump: 's18-npc', when: FIGHTING, wait: 4, clock: 'D6 19:30', span: 20 },
+      { n: '13', name: 'ruiz-step-away', m: 'M11', jump: 's22-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
       { n: '14', name: 'chase-in-the-rain', m: 'M12', jump: 'chase', drive: 600, when: DRIVING, wait: 10, clock: 'D6 21:06', span: 30 },
       { n: '15', name: 'the-stock', m: 'M12', jump: 's3-npc', step: 'stock', si: 1, secs: 1.6, clock: 'D6 22:10', span: 20 },
       { n: '16', name: 'ruiz-guards-1412', m: 'N6', jump: null, when: SUB('/About the uniform/i'), wait: 0.8 },
@@ -130,13 +131,13 @@ export const SETS = {
       { n: '02', name: 'price-and-doug', m: 'M13', jump: 'partners', step: 'partners', si: 1, secs: 1.6, clock: 'D7 08:30' },
       { n: '03', name: 'public-filings', m: 'M13', jump: 'table', step: 'table', si: 2, secs: 1.8, clock: 'D7 13:00' },
       { n: '04', name: 'raid-drive', m: 'M13', jump: 'raid', drive: 60, when: DRIVING, wait: 8, clock: 'D7 18:00', span: 40 },
-      { n: '05', name: 'hazard-lights', m: 'M13', jump: 's14-npc', step: 'dock', si: 10, secs: 1.6, clock: 'D7 19:20', span: 20 },
+      { n: '05', name: 'hazard-lights', m: 'M13', jump: 's15-npc', step: 'dock', si: 10, secs: 1.6, clock: 'D7 19:20', span: 20 },
       { n: '06', name: 'avocado-man', m: 'M13', jump: 'victor13', step: 'victor13', si: 1, secs: 1.6, clock: 'D7 19:34' },
       { n: '07', name: 'i-wrote-it-down', m: 'M13', jump: 'victor13', step: 'victor13', si: 3, secs: 1.6, clock: 'D7 19:34' },
       { n: '08', name: 'carry-victor', m: 'M13', jump: 'carry', step: 'carry', si: 0, secs: 1.6, clock: 'D7 19:42' },
       { n: '09', name: 'doug-on-the-dock', m: 'M13', jump: 's30-npc', step: 'dock2', si: 2, secs: 1.4, clock: 'D7 19:42', span: 20 },
-      { n: '10', name: 'water-edge', m: 'M13', jump: 's41-npc', step: 'edge', si: 4, secs: 1.6, clock: 'D7 19:50', span: 20 },
-      { n: '11', name: 'ask-me-in-thirteen-years', m: 'M13', jump: 's44-npc', step: 'knees', si: 8, secs: 1.6, clock: 'D7 19:50', span: 30 },
+      { n: '10', name: 'water-edge', m: 'M13', jump: 's37-npc', step: 'edge', si: 4, secs: 1.6, clock: 'D7 19:50', span: 20 },
+      { n: '11', name: 'ask-me-in-thirteen-years', m: 'M13', jump: 's37-npc', step: 'knees', si: 8, secs: 1.6, clock: 'D7 19:50', span: 30 },
       { n: '12', name: 'one-night-of-peace', m: 'M14', jump: 'home14', step: 'home14', si: 5, secs: 1.8, clock: 'D7 23:00' },
       { n: '13', name: 'drive-to-the-clift', m: 'M14', jump: 's7-drive', drive: 60, when: `${TYPE('drive')} && ${AT_WHEEL}`, wait: 6, clock: 'D7 23:20', span: 20 },
       { n: '14', name: 'four-minutes', m: 'N7', jump: null, when: SUB('/Four minutes/i'), wait: 0.8 },
@@ -203,7 +204,7 @@ export const FIX_SETS = {
       { n: '10', name: 'coffee-kerb', m: 'M03', jump: 's2-npc', step: 'coffee', si: 1, secs: 1.6, clock: 'D2 08:00' },
       { n: '11', name: 'station-lineup', m: 'M03', jump: 's28-npc', step: 'lineup', si: 1, secs: 1.6, clock: 'D2 11:45' },
       { n: '12', name: 'dana-call-m10-foot', m: 'M10', jump: 's7-call', answer: true, when: `${TYPE('call')} && !!document.querySelector('#wg .wg-line:not(.hide)')`, wait: 2.5, clock: 'D5 19:20', span: 30 },
-      { n: '13', name: 'ruiz-step-away', m: 'M11', jump: 's21-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
+      { n: '13', name: 'ruiz-step-away', m: 'M11', jump: 's22-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
       { n: '14', name: 'avocado-man', m: 'M13', jump: 'victor13', step: 'victor13', si: 1, secs: 1.6, clock: 'D7 19:34' },
       { n: '15', name: 'the-stock', m: 'M12', jump: 's3-npc', step: 'stock', si: 1, secs: 1.6, clock: 'D6 22:10', span: 20 },
       { n: '16', name: 'hearing-wide', m: 'M05', jump: 'hearing', step: 'hearing', si: 0, secs: 2.2, clock: 'D3 10:00' },
@@ -224,7 +225,7 @@ export const FIX_SETS = {
       { n: '02', name: 'ocampo-n2', m: 'N2', jump: 's1-ritual', when: SUB('/How long now/i'), wait: 0.8 },
       { n: '03', name: 'ocampo-n3', m: 'N3', jump: 's1-ritual', when: SUB('/been here since nine/i'), wait: 0.8 },
       { n: '04', name: 'ocampo-n4', m: 'N4', jump: 'lobby4', step: 'lobby4', si: 1, secs: 1.4, clock: 'D5 01:00', span: 20 },
-      { n: '05', name: 'ocampo-n5', m: 'N5', jump: 's4-ritual', when: SUB('/didn.t see you/i'), wait: 0.8 },
+      { n: '05', name: 'ocampo-n5', m: 'N5', jump: 's3-ritual', when: SUB('/didn.t see you/i'), wait: 0.8 },
       { n: '06', name: 'ocampo-n6', m: 'N6', jump: 's2-ritual', when: `WAGMI.hwInSet?.() && JSON.stringify(WAGMI.shotNow?.names || '').includes('Ocampo') && WAGMI.shotNow?.si >= 1`, wait: 1.2 },
       { n: '07', name: 'ocampo-n7', m: 'N7', jump: 's1-ritual', when: SUB('/what are you doing talking/i'), wait: 0.8 },
       { n: '08', name: 'price-lunch', m: 'M04', jump: 'lunch', step: 'lunch', si: 2, secs: 1.8, clock: 'D2 13:00' },
@@ -233,7 +234,7 @@ export const FIX_SETS = {
       { n: '11', name: 'park-rotunda', m: 'M05', jump: 'park', step: 'park', si: 1, secs: 1.6, clock: 'D3 11:40' },
       { n: '12', name: 'jake-1412-d6', m: 'M11', jump: 's2-call', when: `${TYPE('call')} && WAGMI.hwInSet?.()`, wait: 1.2, clock: 'D6 08:00' },
       { n: '13', name: 'doug-bar-n3', m: 'N3', jump: 's1-ritual', when: SUB("/You didn.t pick up/i"), wait: 0.8 },
-      { n: '14', name: 'ruiz-step-away', m: 'M11', jump: 's21-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
+      { n: '14', name: 'ruiz-step-away', m: 'M11', jump: 's22-npc', step: 'ruiz11', si: 0, secs: 1.6, clock: 'D6 19:30', span: 20 },
       { n: '15', name: 'avocado-man', m: 'M13', jump: 'victor13', step: 'victor13', si: 1, secs: 1.6, clock: 'D7 19:34' },
       { n: '16', name: 'the-stock', m: 'M12', jump: 's3-npc', step: 'stock', si: 1, secs: 1.6, clock: 'D6 22:10', span: 20 },
       { n: '17', name: 'price-and-doug', m: 'M13', jump: 'partners', step: 'partners', si: 1, secs: 1.6, clock: 'D7 08:30' },
@@ -277,3 +278,19 @@ export function learnClocks(beats, logs) {
   }
   return { out, miss };
 }
+
+// (Goonstown, 2 Dec, the owner: "every cutscene gets the dark underworld look": the cutscene grade swept as a class. Every
+// cutscene of Acts I-III, each at its second shot (its first if it has one), the opening's noodle counter and Room 1412,
+// and the seven nights' lobby at the Clift's desk (fix5's beats). Built from the local world as it is, so a scene added
+// to the story is in the sheet. `&cinegrade=off` (hw-beats --extra) shoots the same beats without the grade: the before)
+Object.defineProperty(FIX_SETS, 'goon', { enumerable: true, get() {
+  const w = JSON.parse(readFileSync(new URL('./test-packs/hotel-week/world.json', import.meta.url), 'utf8'));
+  const beats = [{ n: '001', name: 'opening-counter', opening: true, step: 'opening', si: 4, secs: 2.2 }, { n: '002', name: 'opening-1412', opening: true, step: 'opening', si: 6, secs: 1.4 }];
+  let i = 3;
+  for (const m of w.missions) for (const s of m.steps) {
+    if (s.type !== 'cutscene' || !s.id || !Array.isArray(s.shots) || !s.shots.length) continue;
+    beats.push({ n: String(i++).padStart(3, '0'), name: `${m.id}-${s.id}`, m: m.id, jump: s.id, step: s.id, si: s.shots.length > 1 ? 1 : 0, secs: 1.4, span: 600 });
+  }
+  for (const b of FIX_SETS.fix5.beats.slice(0, 7)) beats.push({ ...b, n: String(i++).padStart(3, '0'), name: b.name.replace('ocampo', 'desk') });
+  return { name: 'Goonstown: every cutscene, the grade', missions: [...new Set(w.missions.map((m) => m.id))], beats };
+} });

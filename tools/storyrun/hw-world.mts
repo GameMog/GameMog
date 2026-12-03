@@ -38,12 +38,18 @@ export const BODY_OF: Record<string, string> = {
   auntie: 'auntie', sal: 'sal', junie: 'junie',
   // (the cast crew's third pass forged their own: Ocampo the night clerk, Rosa, and Brandt, whose story id is `advocate`)
   ocampo: 'ocampo', rosa: 'rosa', advocate: 'brandt',
+  // (Goonstown, the owner 2 Dec: Jensen Wong is Jensen Return's Jensen, his body as that world has it (GameMog
+  // public/storykit/cast/hand/jh-jensen.glb, copied to HotelWeek/cast/bodies/jensen.glb) and a phone copy of it made here
+  // (scripts/forge/phone.mjs phoneDiet: jensen-phone.glb))
+  jensen: 'jensen',
 };
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
 // patrol car, so the two read apart when both are on screen in Mission 12; the robotaxi is the Waymo, hotel-cars.js)
 // (Det. Doug's own car from Mission 10, a look-alike of the Training Day car: the stand-in coupe, hotel-cars.js 'doug-coupe')
-export const CAR_OF: Record<string, string> = { 'doug-car': 'doug-interceptor', 'doug-coupe': 'doug-coupe', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'jake-hatch' };
+// (Goonstown, the owner 2 Dec: the Monte Carlo look-alike gone everywhere: Det. Doug's coupe and Jake's own car are Oaktown's
+// matte black Blackout (hotel-cars.js 'blackout'); Act III's car legs in Jensen Wong's purple supercar ('jensen-wedge'))
+export const CAR_OF: Record<string, string> = { 'doug-car': 'doug-interceptor', 'doug-coupe': 'blackout', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge' };
 
 mkdirSync(path.join(OUT, 'bodies'), { recursive: true });
 // (round 3, the owner, 30 Nov ~18:00, after playing round 2: "Jake needs a lot of work, first version was better. This
@@ -568,6 +574,8 @@ const HW_INTERIOR: Record<string, string> = { restaurant: 'fidi-restaurant',
 // (hwsr places-2, S4-P3: Mission 10's scheme in the back room of Rosa's flower shop (rooms-hw.js 'flower-shop-back'), not the
 // stock pizzeria the gate's older map gave it; a mapping, no words)
 HW_INTERIOR['flower-shop'] = 'flower-shop-back';
+// (Goonstown: Jensen Wong's garage under the Mega Corp tower)
+HW_INTERIOR['car-garage'] = 'mega-garage';
 const SEATED: Record<string, Record<string, any>> = { 'fidi-restaurant': {
   Price: { at: [1.31, -2.984], face: -11.5, pose: 'sit', seat: 0.5, look: 'Jake' },
   Doug: { at: [0.391, -1.947], face: 108.5, pose: 'sit', seat: 0.5, look: 'Price' },
@@ -1226,6 +1234,21 @@ for (const m of world.missions) for (const st of m.steps) {
     if (S.room === 'fidi-restaurant' && Array.isArray(st.shots)) st.shots = st.shots.map((sh: any, i: number) => { const who = sh.sub?.[0] || sh.say?.who || null; const { dur: _d, ...wideLens } = LUNCH.wide; const L = i === 0 && !who ? LUNCH.wide : i === lastWide ? wideLens : lunchLens(who);
       const { frame, on, at, cam, look, fov, ...keep } = sh; return { ...keep, ...L, ...(sh.dur ? { dur: sh.dur } : {}) }; });
   } }
+// (Goonstown, the owner 2 Dec: "bright or plainly lit cutscenes look cheap": every set the story lights as day is played
+// after dark, its lamps on, the city's lights through its windows, the room falling off into shadow; the campaign's own
+// clock (the HUD, the street) is unchanged. A set's room reads its hour from `time`, so the hour moves to 20:15 (the last of the dusk, the street's lights on) with it.
+// The engine's cutscene grade then takes it the rest of the way (cinegrade.js); its relight does the rest for the sets
+// already golden or at night)
+const DAY_SETS: string[] = [];
+{ const night = (S: any, where: string) => { if (!S || typeof S !== 'object' || !S.room) return; const h = Number(String(S.time || '').slice(0, 2));
+    if (S.light === 'day' || (!S.light && h >= 6 && h < 18)) { S.light = 'night'; S.time = '20:15'; DAY_SETS.push(where); } };
+  for (const m of world.missions) for (const st of m.steps) {
+    if (st.type === 'cutscene') night(st.set, `${m.id}/${st.id}`);
+    if (st.type === 'explore') night(st.set, `${m.id}/${st.id || 'explore'}`);
+    if (st.type === 'ritual') for (const [k, list] of Object.entries<any>(st.beats || {})) for (const b of [].concat(list)) if (b?.type === 'cutscene') night(b.set, `${m.id}/${k}`);
+  }
+  if (world.opening?.sets) for (const [k, S] of Object.entries<any>(world.opening.sets)) night(S, `opening/${k}`);
+}
 // (s2q2, places: a room's regulars (EXTRAS above), seated on its own chairs (rooms-hw.js: the noodle counter's tables and its
 // far stools, Tidewater's banquette and window two-tops) with their backs or shoulders to the speakers' lenses, out of the
 // speakers' eye-lines. Added to every set in that room, after the story's own people, so the cast fetches them with the
@@ -1739,7 +1762,7 @@ if (!a.includes('--no-title') && ['land', 'port', 'fold'].every((k) => existsSyn
 
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
-console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, missions: world.missions.length, steps: steps.length,
+console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,
   bodies: Object.keys(cast).length, phoneBodies: Object.keys(phone).length, hero: world.hero, clock: world.clock, cars: world.carModels,
   warnings: g.warnings.length, labelAs: world.labelAs, authorNotes: notes }));
 if (notes.shown.length) process.exitCode = 4;

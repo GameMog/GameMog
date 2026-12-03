@@ -87,7 +87,8 @@ test('A7: a set\'s room.grade is laid on the city\'s grade for its frame and the
     const p = src(f);
     assert.match(p, /const split = uniform\(1\.0\);/, f);
     assert.match(p, /mix\(vec3\(1\), vec3\(1\.035, 1\.005, 0\.965\), split\)/, f);
-    assert.match(p, /balance, split \};/, f);
+    // (Goonstown r58: the sf grade also hands out its cutscene grade's uniforms, cinegrade.js)
+    assert.match(p, /balance, split(, cine[^}]*)? \};/, f);
   }
   // (the keynote stage's: still a warm white key, never white or grey)
   const st = src('wagmi/storyrun/stage-room.js');

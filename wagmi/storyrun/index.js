@@ -33,7 +33,7 @@ import { asksDressing, asksApocalypse, HOURS } from './pack.js';
 import { passCard, medalOf, medalRows, medalRank, creditsRoll } from './rules.js';
 import { CREDITS } from '../credits.js';
 import { world as cityWorld } from '../world/index.js';
-import { createDirector } from '../mission/cine.js'; import { importRetry } from '../net.js';
+import { createDirector } from '../mission/cine.js'; import { installCineGrade } from './cinegrade.js'; import { importRetry } from '../net.js';
 import { keyShotOf, hoodShot, rideOffShot } from './keyshots.js';
 import { setScene as rigScene } from './charlight.js';
 
@@ -53,6 +53,8 @@ export async function install(W) {
   // (a world whose cutscenes fill the upright screen, cine.portrait 'fill': marked before the UI (and its rotate card,
   // mission/rotate.js) is made, so the card never comes up over its opening)
   try { document.documentElement.classList.toggle('wg-portfill', world?.def?.cine?.portrait === 'fill'); } catch {}
+  // (a world's cutscene grade, cine.grade: Goonstown's 'underworld', cinegrade.js; every set relit for it, sets.js)
+  try { const g = world?.def?.cine?.grade; if (g || /[?&]cinegrade=/.test(location.search)) installCineGrade(W, g); } catch (e) { console.warn('[storyrun] cine grade', e); }
   const ui = (W.ui = createUI()), sfx = (W.sfx = createAudio());
   ui.story(true); document.body.classList.add('wg-onfoot');
   // (the speakers' label colours, one a person: the cast's own, mission/ui.js labels)

@@ -54,7 +54,9 @@ test('the set rooms: every Hotel Week room in ROOMS, each with its marks and its
     // (hwsr places-2: Act II's flower shop back room and the hospital's corridor)
     'flower-shop-back', 'hospital-corridor',
     // (hwsr places-3: Park's office and the cold-storage freezer floor)
-    'park-office', 'cold-storage-floor'];
+    'park-office', 'cold-storage-floor',
+    // (Goonstown: Jensen Wong's garage under the Mega Corp tower)
+    'mega-garage'];
   const list = hw.slice(hw.indexOf('export const HW_ROOMS'));
   for (const n of names) assert.ok(list.includes(`'${n}'`) || list.includes(` ${n},`), n);
   assert.equal((hw.match(/\n {4}shots: \{ wide: /g) || []).length, names.length);

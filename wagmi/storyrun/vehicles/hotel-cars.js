@@ -53,6 +53,21 @@ export const HOTEL_CARS = Object.freeze({
   // the owner kept (30 Nov ~21:00), made by doug-coupe-build.py (hwcoupe), with a real -phone copy (14.3k tris); its feel is
   // doug-coupe-feel.js (FEELS['doug-coupe']) and its V8 voice wagmi/audio/coupe.js)
   'doug-coupe': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.8, phone: true },
+  // (Goonstown, the owner 2 Dec: the supercar Jensen Wong hands Jake in Act III, Jensen Return's Tensore (wagmi/storyrun/
+  // wedge.js: the CC BY 4.0 body, every badge taken out) in purple; its tail lettering left off. Built at run time from
+  // the wedge's own model, not a file of this folder)
+  // (Goonstown, the owner 2 Dec: "Jake's car is the Oaktown coupe in matte black, replacing the current Monte Carlo": Oaktown's
+  // Blackout (gamemog.com/g/oaktown), a matte black 1970 fastback built at run time from its vehicle sheet
+  // (vehicles/build-vehicle.js), no file and no badge. Det. Doug's coupe from Mission 10 and Jake's own car)
+  'blackout': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.65, sheet: {
+    v: 1, id: 'hotel.blackout', label: 'The Blackout', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
+    proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
+    body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
+    face: { lamps: 'round-pair', grille: 'horizontal-bars', bumper: 'chrome-blade', fog: false }, tail: { lamps: 'bars', exhaust: 'twin', plate: 'bumper' },
+    paint: { base: '#141414', finish: 'matte', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
+    interior: { seat: '#3A2A1E', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
+    handling: { pace: 0.3, pull: 0.5, grip: -0.2, weight: 0.3, turnIn: -0.1, brakes: -0.2, character: 'tail-happy' }, abilities: ['boost'], plate: 'BLKOUT' } },
+  'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1' } },
 });
 
 // (an old name that now builds another car: the robotaxi is the Waymo unless ?hwtaxi=driftline)
@@ -96,6 +111,8 @@ export function preloadHotelCars(ids = Object.keys(HOTEL_CARS), { lod = 0 } = {}
     if (!HOTEL_CARS[id]) return Promise.reject(new Error('no Hotel Week car ' + id0));
     const k = key(id, lod);
     if (loaded.has(k)) return loaded.get(k);
+    if (HOTEL_CARS[id].sheet) { const p = import('./build-vehicle.js').then((m) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
+    if (HOTEL_CARS[id].wedge) { const p = wedgeFill(id).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].proc) return cityParts().then((g) => { loaded.set(k, g); if (id0 !== id) loaded.set(key(id0, lod), g); return g; });
     const phone = !lod && HOTEL_CARS[id].phone && phoneCars();
     const alt = STAND_IN[id] && isPrivate(carFile(id, lod, phone)) ? STAND_IN[id] : null;
@@ -109,11 +126,87 @@ export const hotelCarLoaded = (id, lod = 0) => loaded.has(key(hotelCarId(id), lo
 // one department)
 const strobe = (t, phase) => { const c = (t * 1.4 + phase) % 1; return (c < 0.12 || (c > 0.2 && c < 0.32)) ? 1 : 0; };
 
+// (the wedge-bodied cars: each one built whole by wedge.js (async), so a few are kept built ahead; buildHotelCar takes one
+// and starts the next)
+const WEDGES = new Map(); // id -> { pool: [rs], filling: Promise | null }
+function wedgeFill(id, n = 2) {
+  const W = WEDGES.get(id) || { pool: [], filling: null }; WEDGES.set(id, W);
+  if (W.filling) return W.filling;
+  const THREE = globalThis.window?.NYC?.THREE;
+  if (!THREE) return Promise.reject(new Error('no three.js for the wedge'));
+  W.filling = (async () => {
+    const { buildWedge } = await import('../wedge.js');
+    while (W.pool.length < n) {
+      const rs = await buildWedge(THREE, { ...HOTEL_CARS[id].wedge });
+      // (no lettering on its tail: the owner, "no badges")
+      rs.group.traverse((m) => { const P = m.isMesh && m.geometry?.parameters; if (P && Math.abs(P.width - 0.36) < 1e-3 && Math.abs(P.height - 0.045) < 1e-3) m.visible = false; });
+      W.pool.push(rs);
+    }
+  })().finally(() => { W.filling = null; });
+  return W.filling;
+}
+// (a car built from a vehicle sheet: the Blackout)
+const SHEET_BUILD = { fn: null };
+function sheetCar(THREE, id, meta) {
+  if (!SHEET_BUILD.fn) return null;
+  const v = SHEET_BUILD.fn(THREE, meta.sheet);
+  const group = new THREE.Group(); group.name = `hotel-car-${id}`;
+  const tilt = new THREE.Group(); group.add(tilt); tilt.add(v.group);
+  v.group.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material?.transparent; m.receiveShadow = true; } });
+  // (matte: the paint's clear coat off and its roughness up, so it drinks the light: the owner, "matte black")
+  v.group.traverse((m) => { if (!m.isMesh) return; for (const mat of [].concat(m.material)) if (mat && !mat.userData.matte && mat.color && mat.color.getHSL({ h: 0, s: 0, l: 0 }).l < 0.08 && (mat.clearcoat ?? 0) > 0.2) { mat.clearcoat = 0.05; mat.roughness = Math.max(mat.roughness ?? 0.5, 0.78); mat.userData.matte = true; } });
+  const mk = (n, at) => { const o = new THREE.Object3D(); o.name = n; o.position.set(...at); v.anchor.add(o); return o; };
+  const hip = v.seat.hip, driver = mk('seat_driver', hip), passenger = mk('seat_passenger', [-hip[0], hip[1], hip[2]]);
+  const byCorner = {}; v.wheels.forEach((w, i) => { byCorner[['FL', 'FR', 'BL', 'BR'][i]] = w.W; });
+  let steer = 0;
+  const car = {
+    id, meta, group, tilt, wheels: byCorner, steer: v.wheels.filter((w) => w.front).map((w) => w.W), beacons: { red: null, blue: null }, lidar: null,
+    seats: { driver, passenger, rear: null }, rims: v.wheels.map((w) => w.W),
+    hw: v.width / 2, hl: v.length / 2, roof: v.height, wheelR: v.wheels[0]?.r || 0.34,
+    kind: 'plain', mass: meta.mass, model: `hotel/${id}`, phone: false, siren: false, rs: v,
+    setSiren() {}, setSteer(a) { steer = -a / 0.55; },
+    update(dt, speed = 0) { v.update(dt, speed, steer); },
+  };
+  group.userData.hotel = { id, lod: 0, phone: false };
+  return car;
+}
+function wedgeCar(THREE, id, meta, o) {
+  const W = WEDGES.get(id), rs = W?.pool.shift();
+  wedgeFill(id).catch((e) => console.warn('[storyrun] wedge', e));
+  if (!rs) return null;
+  const group = new THREE.Group(); group.name = `hotel-car-${id}`;
+  const tilt = new THREE.Group(); group.add(tilt); tilt.add(rs.group);
+  rs.group.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  // (its boost flame's sprites never answer a ray, and are not drawn on a story car (a white disc at its nose in a set): a set's lens tests (lensguard, framing) cast at the whole scene with no
+  // camera on the ray, and a sprite throws there)
+  rs.group.traverse((m) => { if (m.isSprite) { m.raycast = () => {}; m.visible = false; } if (m.userData?.len != null) m.visible = false; });
+  // (the source model's round daylight discs, a white blob on each wing in the dark: off on the story car)
+  rs.group.traverse((m) => { if (m.isMesh && /^Daylight/.test(m.name)) m.visible = false; });
+  // (the base GT's round headlamps, which showed through as a white disc on the wedge's nose: off)
+  rs.group.traverse((m) => { const P = m.isMesh && m.geometry?.type === 'TorusGeometry' && m.geometry.parameters; if (P && Math.abs(P.radius - 0.1) < 1e-3 && m.parent && m.parent !== rs.ext) Object.defineProperty(m.parent, 'visible', { get: () => false, set() {}, configurable: true }); });
+  // (the driver's hip, a mark in the anchor's frame as gt.js keeps it)
+  const driver = new THREE.Object3D(); driver.name = 'seat_driver'; if (rs.anchor && rs.seat?.hip) { driver.position.set(...rs.seat.hip); rs.anchor.add(driver); }
+  const byCorner = {}; rs.wheels.forEach((w, i) => { byCorner[['FL', 'FR', 'BL', 'BR'][i]] = w.W; });
+  let steer = 0;
+  const car = {
+    id, meta, group, tilt, wheels: byCorner, steer: rs.wheels.filter((w) => w.front).map((w) => w.W), beacons: { red: null, blue: null }, lidar: null,
+    seats: { driver, passenger: null, rear: null }, rims: rs.wheels.map((w) => w.W),
+    hw: (rs.body?.hx ?? rs.width / 2), hl: Math.max(rs.body?.z1 ?? rs.length / 2, -(rs.body?.z0 ?? -rs.length / 2)), roof: rs.height, wheelR: rs.wheels[0]?.r || 0.36,
+    kind: 'plain', mass: meta.mass, model: `hotel/${id}`, phone: false, siren: false, rs,
+    setSiren() {}, setSteer(a) { steer = -a / 0.55; },
+    update(dt, speed = 0) { rs.update(dt, speed, steer); },
+  };
+  group.userData.hotel = { id, lod: 0, phone: false };
+  return car;
+}
+
 export function buildHotelCar(THREE, id0, o = {}) {
   const id = hotelCarId(id0);
   const lod = o.lod | 0, gltf = loaded.get(key(id, lod));
   if (!gltf) return null;
   const meta = HOTEL_CARS[id];
+  if (meta.wedge) return wedgeCar(THREE, id, meta, o);
+  if (meta.sheet) return sheetCar(THREE, id, meta);
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt);
   const src = meta.proc ? buildWaymo(THREE, globalThis.window.NYC, { lod, phone: phoneCars() }).group : gltf.scene.clone(true);

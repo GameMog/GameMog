@@ -2442,6 +2442,78 @@ function flowerShopBack(K, def) {
     shots: { wide: { pos: [2.4, 1.7, 2.6], look: [-0.6, 1.0, -0.8], fov: 58 }, phone: { pos: [2.2, 1.65, 2.5], look: [-0.5, 0.9, -0.6], fov: 72 } },
   });
 }
+
+// Goonstown (2 Dec, the owner): Act III opens on Jensen Wong, CEO of Mega Corp, handing Jake the keys to a purple
+// supercar. A private garage under a tower at night, low and dark as the owner's reference stills: bare concrete gone to
+// shadow, three amber pendants on long cords over the car, a backlit shelf of bottles and trophies along the back wall
+// (his bar), the city's blue through a slot window high up, and the car itself (hotel-cars.js 'jensen-wedge', the
+// Tensore in purple) in the one hard pool of light. Marks: jensen by its nose, jake across from him.
+function megaGarage(K, def) {
+  share(K);
+  const M = K.mat, w = 12, d = 11, h = 3.6;
+  const conc = K.scan('concrete', { tint: '#5A5852', rough: 0.55, tile: 2.4 });
+  K.room({ w, d, h, floor: K.std({ color: '#1C1B1A', roughness: 0.22, metalness: 0.15 }), wall: K.scan('concrete', { tint: '#6E6A62', rough: 0.85, tile: 2.0 }),
+    ceiling: K.std({ color: '#141414', roughness: 1 }), skirting: null, crown: null, panels: false, ao: 0.6 });
+  // (the columns, a painted bay line, the ceiling's beams)
+  for (const x of [-w / 2 + 1.2, w / 2 - 1.2]) for (const z of [-2.6, 2.6]) K.box(0.6, h, 0.6, conc, x, 0, z);
+  for (const x of [-2.6, 2.6]) K.box(0.08, 0.004, 5.6, K.std({ color: '#B8A878', roughness: 0.8 }), x, 0.002, -0.6, { shadow: false });
+  for (let i = -1; i <= 1; i++) K.box(w, 0.35, 0.3, K.std({ color: '#1E1E1E', roughness: 0.9 }), 0, h - 0.35, i * 3.4);
+  // (the bar along the back wall: a dark-wood counter, the shelves behind it backlit amber, bottles in silhouette)
+  { const z = -d / 2 + 0.4, wood = K.std({ color: '#2A1A10', roughness: 0.35, metalness: 0.05 });
+    K.box(4.2, 1.05, 0.6, wood, 1.2, 0, z + 0.9); K.box(4.3, 0.05, 0.7, K.std({ color: '#140C08', roughness: 0.15 }), 1.2, 1.05, z + 0.9);
+    const glow = K.std({ color: '#4A2E1A', emissive: '#FF8A3A', emissiveIntensity: 0.35 });
+    K.box(4.2, 1.6, 0.04, glow, 1.2, 1.2, z - 0.15, { shadow: false });
+    // (in front of the glow, dark louvred slats: the light comes through in lines, with depth, not a flat orange slab)
+    { const slat = K.std({ color: '#141210', roughness: 0.7, metalness: 0.3 }); for (let i = 0; i < 9; i++) K.box(4.24, 0.1, 0.03, slat, 1.2, 1.24 + i * 0.18, z - 0.1, { shadow: false }); }
+    const r = K.rng(907), glass = [K.std({ color: '#3A2410', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }), K.std({ color: '#0E2A18', roughness: 0.1, transparent: true, opacity: 0.85 }), K.std({ color: '#140C06', roughness: 0.1 })];
+    for (const y of [1.25, 1.85]) { K.box(4.2, 0.03, 0.28, K.std({ color: '#1A120C', roughness: 0.5 }), 1.2, y - 0.03, z); for (let i = 0; i < 22; i++) { const x = -0.8 + i * 0.19 + r() * 0.04, bh = 0.22 + r() * 0.12; K.cyl(0.035, 0.038, bh, glass[i % 3], x, y, z + 0.02 + r() * 0.04, { seg: 10, shadow: false }); } } }
+  // (the slot window high on the left: the city's blue hour, out of reach)
+  K.box(0.05, 0.28, 3.2, K.std({ color: '#0A1424', emissive: '#22406E', emissiveIntensity: 0.35 }), -w / 2 + 0.03, 2.95, -0.5, { shadow: false });
+  // (a violet neon line round the walls at shoulder height, the car's colour, the garage's one flourish; it lights the
+  // concrete in a long low band so the room reads behind the people)
+  { const neon = K.std({ color: '#B98CFF', emissive: '#9A5CFF', emissiveIntensity: 3.2 });
+    K.box(w - 1.2, 0.035, 0.03, neon, 0, 1.55, -d / 2 + 0.05, { shadow: false }); for (const sx of [-1, 1]) K.box(0.03, 0.035, d - 1.4, neon, sx * (w / 2 - 0.05), 1.55, 0, { shadow: false });
+    // (and on the front wall, the reverse shots' background: the neon, two caged bulkhead lamps and the dark roller door)
+    K.box(w - 1.2, 0.035, 0.03, neon, 0, 1.55, d / 2 - 0.05, { shadow: false });
+    for (const x of [-3.2, 3.2]) K.bulb(x, 2.5, d / 2 - 0.12, 0.05, '#FFB070', 7);
+    { const door = K.std({ color: '#1E1D1B', roughness: 0.6, metalness: 0.5 }); for (let i = 0; i < 12; i++) K.box(3.6, 0.2, 0.04, door, -0.4, 0.05 + i * 0.22, d / 2 - 0.06); } }
+  // (the three pendants over the car, warm)
+  for (const x of [-1.7, -0.4, 0.9]) K.pendant(x, -1.8, 2.55, h, { shadeC: '#1A1410', r: 0.24 });
+  // (a doorway on the right wall, the lift lobby's cool light spilling across the floor)
+  K.box(0.04, 2.3, 1.3, K.std({ color: '#5A6A88', emissive: '#7F98C8', emissiveIntensity: 0.55 }), w / 2 - 0.03, 0, 2.6, { shadow: false });
+  // (a leather armchair and a side table by the bar, his)
+  K.box(0.9, 0.45, 0.85, K.std({ color: '#3A1E12', roughness: 0.5 }), -2.8, 0, -3.6, { r: 0.06 }); K.box(0.9, 0.5, 0.18, K.std({ color: '#3A1E12', roughness: 0.5 }), -2.8, 0.45, -3.95, { r: 0.05 });
+  K.cyl(0.25, 0.25, 0.55, K.std({ color: '#120C08', roughness: 0.3 }), -1.95, 0, -3.6, { seg: 20 });
+  // (the car: built at run time, the wedge's own body in purple; added when it is there)
+  import('./vehicles/hotel-cars.js').then((H) => H.preloadHotelCars(['jensen-wedge']).then(() => {
+    const c = H.buildHotelCar(THREE, 'jensen-wedge'); if (!c) return;
+    c.group.position.set(-0.4, 0, -1.8); c.group.rotation.y = 0.42; K.group.add(c.group);
+    K.blob(-0.4, -1.8, 2.3, 5.0, 0.6, 0.42);
+  })).catch((e) => console.warn('[storyrun] garage car', e));
+  return {
+    sky: '#05070C', env: 0.18, envNight: 0.12,
+    // (a scene's own haze, def.haze: the beams and rims read in it)
+    ...(Number.isFinite(def.haze) ? { fog: { color: '#120E20', density: def.haze } } : {}),
+    light: { sun: false, hemi: 1.0, hemiK: 0.5, sky: '#24314A', ground: '#0C0A08', rects: 0,
+      points: [[-1.7, 2.4, -1.8], [-0.4, 2.4, -1.8], [0.9, 2.4, -1.8]].map((at) => ({ at, k: 12, color: '#FFB060', dist: 8 })).concat([{ at: [1.2, 1.6, -d / 2 + 0.9], k: 4, color: '#FF9A48', dist: 5 }, { at: [-3.4, 1.8, -3.2], k: 6, color: '#FFB470', dist: 5 },
+        { at: [0, 1.6, -d / 2 + 0.4], k: 5, color: '#9A6CFF', dist: 7 }, { at: [-w / 2 + 0.4, 1.6, 0], k: 4, color: '#9A6CFF', dist: 6 }, { at: [w / 2 - 0.4, 1.6, 0], k: 4, color: '#9A6CFF', dist: 6 }]),
+      spots: [{ at: [0.4, h - 0.1, -0.2], to: [-0.4, 0.4, -1.8], k: 46, color: '#FFC890', angle: 0.6, pen: 0.8, dist: 9, shadow: true },
+        // (a warm wash down the back wall behind the bar and the columns, so the room reads past the people's shoulders)
+        { at: [1.2, h - 0.2, -d / 2 + 2.2], to: [1.2, 0.8, -d / 2], k: 22, color: '#FFA860', angle: 0.9, pen: 1, dist: 7 },
+        { at: [-4.6, h - 0.2, 1.8], to: [-5.6, 0.6, 1.8], k: 12, color: '#FFB878', angle: 1.0, pen: 1, dist: 6 },
+        // (the doorway's spill, and a hard rim on the car's far flank so its purple reads against the dark)
+        { at: [w / 2 - 0.3, 2.0, 2.6], to: [0, 0, 1.6], k: 18, color: '#A8C0F0', angle: 0.7, pen: 0.9, dist: 9 },
+        { at: [-4.2, 2.6, -4.4], to: [-0.4, 0.6, -1.8], k: 30, color: '#C9A0FF', angle: 0.5, pen: 0.7, dist: 9 },
+        // (the front wall washed from its two bulkheads, warm, falling off to the floor)
+        { at: [-3.2, 2.4, d / 2 - 0.4], to: [-3.2, 0.4, d / 2 - 0.1], k: 14, color: '#FFB070', angle: 0.9, pen: 1, dist: 5 },
+        { at: [3.2, 2.4, d / 2 - 0.4], to: [3.2, 0.4, d / 2 - 0.1], k: 14, color: '#FFB070', angle: 0.9, pen: 1, dist: 5 },
+        // (a scene's own extra lamps, def.spots: a key on someone for a frame of its own)
+        ...(Array.isArray(def.spots) ? def.spots : [])] },
+    fill: 0.8, rim: 2.2,
+    marks: { car: [-0.4, 0.8, -1.8], bar: [1.2, 1.1, -d / 2 + 1.2] },
+    shots: { wide: { pos: [3.6, 1.6, 3.4], look: [-0.2, 0.8, -0.8], fov: 50 }, phone: { pos: [3.2, 1.7, 3.6], look: [-0.2, 0.9, -0.8], fov: 70 } },
+  };
+}
 export const HW_ROOMS = {
   'hotel-lobby': hotelLobby, 'hotel-elevator': hotelElevator, 'hotel-hallway-14': hotelHallway14, 'room-1412': room1412,
   'reyes-market': reyesMarket, 'noodle-counter': noodleCounter, 'city-hall-rotunda': cityHallRotunda, 'glass-house-reception': glassHouseReception,
@@ -2450,6 +2522,8 @@ export const HW_ROOMS = {
   'flower-shop-back': flowerShopBack, 'hospital-corridor': hospitalCorridor,
   // (hwsr places-3)
   'park-office': parkOffice, 'cold-storage-floor': coldStorageFloor,
+  // (Goonstown)
+  'mega-garage': megaGarage,
 };
 // (the sky at a phase, for anyone drawing a window of their own)
 export { phaseSky };

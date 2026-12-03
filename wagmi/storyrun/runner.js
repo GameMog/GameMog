@@ -935,6 +935,15 @@ export function createRunner(ctx) {
       return;
     }
     const r = d.radius || 3, pt = footAt(p, 'walk'), obj = parts(d.objective || `Walk to **${p.name}**.`);
+    // (Goonstown, the owner 2 Dec: "no walking anywhere". A world with cine.noWalk cuts every walk: a dip to black, and he
+    // is there)
+    if (def0.cine?.noWalk) {
+      M.log.push(['walk-cut', p.name || d.to]);
+      await ui.fade(1, 0.25);
+      try { if (inCar()) putPlayer(p, 'walk'); putAt(W, { dan: [pt.x, pt.z, W.person?.heading || 0] }); app.cameraSystem.resetForTeleport?.(); } catch (err) { console.warn('[storyrun] walk cut', err); }
+      await delay(0.2, t); ui.fade(0, 0.35);
+      return;
+    }
     mustReach(pt.x, pt.z, 'person', d, p);
     gps.objective(obj, { x: pt.x, z: pt.z, name: p.name });
     const ring = createMarker(THREE, app.scene, { color: '#FFC93C', radius: Math.max(1.2, r * 0.6), height: d.beam ? 6 : 1.1, alpha: 0.22 }); ring.at(pt.x, groundY(pt.x, pt.z), pt.z);
@@ -1052,6 +1061,12 @@ export function createRunner(ctx) {
     // (hwsr cinema s6: a search held on a set (`stay`): the street is not on screen, so he is stood at its spot at once
     // and the hold plays over the set's frame; M13's office and floor)
     if (d.stay && linger) try { putAt(W, { dan: [hx + 0.5, hz, W.person?.heading || 0] }); } catch (err) { console.warn('[storyrun] stay search', err); }
+    // (Goonstown, cine.noWalk: no walk to the spot either; he is stood at it under a dip to black, only the hold is played)
+    else if (def0.cine?.noWalk && Math.hypot(P.position.x - hx, P.position.z - hz) > reach * 0.8) {
+      await ui.fade(1, 0.2);
+      try { if (inCar()) putPlayer({ x: hx, z: hz, name: p.name }, 'walk'); putAt(W, { dan: [hx + 0.6, hz, Math.atan2(-0.6, 0)] }); app.cameraSystem.resetForTeleport?.(); } catch (err) { console.warn('[storyrun] search cut', err); }
+      await delay(0.15, t); ui.fade(0, 0.3);
+    }
     // (the test drive: a spot no player can reach fails the mission: reach.js)
     mustReach(hx, hz, 'person', d, p, { label: d.label });
     // (the route and the blip lead to that same spot: they went to the place's lane point, up to 7 m off the corner's
@@ -1397,7 +1412,7 @@ export function createRunner(ctx) {
   // is driven through), and let go after
   let setRun = null;
   const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
-  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null;
+  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null;
   // (a point where a lens is worked out, for a playtest's probe: a head in the set or on the street, hw-beats.mjs --probe)
   W.hwPoint = (ref) => { try { return camPt(ref); } catch { return null; } };
   // (round 2: no street or ride lens within the near plane + HEAD_ROOM of a shown head, the cast's and the hero's own:

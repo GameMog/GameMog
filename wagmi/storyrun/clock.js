@@ -131,6 +131,16 @@ function skyOf(p, sky) {
 }
 // the sun's real elevation over San Francisco in late June (degrees): latitude 37.77, declination 23.4, solar noon 13:12
 // PDT. 08:00 23, 12:30 73, 16:40 44, 17:07 38, 18:06 27, 18:48 19, 19:22 12, 20:35 -1, 22:30 -22
+// (Goonstown, the owner 2 Dec: "never a flat noon": a world in the cutscene grade (cinegrade.js) plays its daylight hours
+// in the evening's light. 06:00-18:45 is lit as 18:55-20:55 (the golden hour into the sunset: long shadows, a deep sky,
+// the windows and streetlights coming on), 18:45-21:15 as 20:55-21:40 (the blue hour), the night as it is. The clock, the
+// countdown and every story time stay what they say; only the light moves)
+export function goonHour(hour) {
+  const h = ((hour % 24) + 24) % 24;
+  if (h >= 6 && h < 18.75) return 18.92 + ((h - 6) / 12.75) * 2.0;
+  if (h >= 18.75 && h < 21.15) return 20.92 + ((h - 18.75) / 2.4) * 0.73;
+  return h;
+}
 export function sunElev(hour) {
   const H = ((((hour % 24) + 24) % 24) - 13.2) * 15 * (Math.PI / 180), lat = 37.77 * (Math.PI / 180), dec = 23.4 * (Math.PI / 180);
   return (Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) * 180) / Math.PI;
@@ -312,7 +322,8 @@ export function createClock(W, { unlock = UNLOCK, evenings = null } = {}) {
   function apply(force = false) {
     const ls = L(), P = PRE();
     if (!ls || !P) return false;
-    const { day, hour } = dayHour(C.T), at = { sky: C.sky, day, evenings: C.evenings };
+    const { day, hour: hour0 } = dayHour(C.T), at = { sky: C.sky, day, evenings: C.evenings };
+    const hour = W.cineGrade ? goonHour(hour0) : hour0;
     const p = lookAt(hour, at), V = window.NYC?.THREE?.Vector3;
     const pre = P.clock || (P.clock = { id: 'clock', name: 'Clock' });
     // (the sky's tint and horizon glow white and none unless a world's evening is on: the preset's keys outlive a frame)
@@ -336,7 +347,7 @@ export function createClock(W, { unlock = UNLOCK, evenings = null } = {}) {
     const fog = W.hwInSet?.() ? 'clear' : fogAt(hour, C.fog);
     if (fog !== lastFog || force) { lastFog = fog; try { ls.setFogPreset(fog); } catch {} }
     if (ls.uMarineInland) ls.uMarineInland.value = marineInland(hour);
-    const k = trafficAt(hour), TS = W.app.trafficSystem;
+    const k = trafficAt(hour0), TS = W.app.trafficSystem;
     if (TS?.setDensity && (force || Math.abs(k - lastTraffic) >= TRAFFIC_STEP) && !TS.abandoned) { lastTraffic = k; try { TS.setDensity(k); if (TS.setPeds && TS.peds) TS.setPeds(TS.peds.length * Math.min(1, 0.25 + k)); } catch {} }
     return true;
   }

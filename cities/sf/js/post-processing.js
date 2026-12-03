@@ -1,7 +1,7 @@
 (function () {
 // Scene-linear color grading and lens bloom, composed in the existing final render pass.
 const { THREE } = window.NYC;
-const { Fn, uniform, float, vec2, vec3, vec4, dot, mix, min, max, pow, smoothstep, length, screenUV, screenSize, If, normalize, exp, acos, clamp, sin, abs, time } = window.NYC.TSL;
+const { Fn, uniform, float, vec2, vec3, vec4, dot, mix, min, max, pow, smoothstep, length, screenUV, screenSize, If, normalize, exp, acos, clamp, sin, abs, time, fract } = window.NYC.TSL;
 const { bloom } = window.NYC.PostFX;
 
 // Exposure and white balance belong to the camera, independently of the physical lighting presets.
@@ -41,6 +41,12 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   const dryGreens = uniform(0);
   // (and the deepest shadows lifted a little toward a warm haze, so a street in shade stays readable: 0 none)
   const shadowLift = uniform(0);
+  // (a world's cutscene grade, wagmi/storyrun/cinegrade.js: 0 the street's look as ever .. 1 the full grade, eased in
+  // while a cutscene, a set or a call is on screen. Goonstown's 'underworld': low key, the blacks crushed and the mids
+  // lifted, teal in the shadows against warm practicals, a heavier vignette, more bloom off the lamps. Its strengths are
+  // uniforms of their own so a world can tune them; at 0 nothing below changes)
+  const cine = uniform(0);
+  const cineExposure = uniform(0.6), cineToe = uniform(0.03), cineLift = uniform(0.24), cineSplit = uniform(1.35), cineVignette = uniform(0.55), cineBloom = uniform(0.9);
   const fogEnabled = uniform(1);
   const inverseProjection = uniform(camera.projectionMatrixInverse);
   const cameraWorld = uniform(camera.matrixWorld);
@@ -106,7 +112,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   bloomPass.setResolutionScale(0.5);
 
   const outputNode = Fn(() => {
-    const color = exposed.add(bloomPass.rgb).toVar();
+    const color = exposed.add(bloomPass.rgb.mul(float(1).add(cineBloom.mul(cine)))).toVar();
     If(dryGreens.greaterThan(0.001), () => {
       // how much greener than its red and blue a colour is; that much of it turned toward straw
       const rb = max(color.r, color.b), excess = max(color.g.sub(rb), 0.0);
@@ -132,6 +138,29 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
     const chroma = max(max(color.r, color.g), color.b).sub(min(min(color.r, color.g), color.b));
     const vibrance = float(0.10).mul(float(1).sub(chroma.div(max(max(max(color.r, color.g), color.b), 0.0001))));
     color.assign(max(mix(vec3(gray), color, saturation.add(vibrance)), vec3(0)));
+    // (the cutscene grade, cine > 0: cinegrade.js)
+    If(cine.greaterThan(0.001), () => {
+      const W3 = vec3(0.2126, 0.7152, 0.0722);
+      color.mulAssign(mix(float(1), cineExposure, cine));
+      const l0 = max(dot(color, W3), 0.0);
+      // (the toe: a deep shadow pressed toward black, a mid-tone barely touched)
+      color.mulAssign(mix(float(1), l0.div(l0.add(cineToe)), cine));
+      const l1 = max(dot(color, W3), 0.0);
+      // (the mids lifted, the faces and the lamps' pools readable; neither the blacks nor the highlights)
+      const mid = smoothstep(0.012, 0.08, l1).mul(float(1).sub(smoothstep(0.35, 1.6, l1)));
+      color.mulAssign(float(1).add(mid.mul(cineLift).mul(cine)));
+      const l2 = max(dot(color, W3), 0.0);
+      // (teal shadows, amber highlights: the warm practicals against a cool dusk)
+      const sh = float(1).sub(smoothstep(0.02, 0.3, l2)), hi = smoothstep(0.25, 1.3, l2);
+      const tone = mix(mix(vec3(1), vec3(0.82, 0.98, 1.16), sh), vec3(1.18, 1.0, 0.76), hi);
+      color.mulAssign(mix(vec3(1), tone, cineSplit.mul(cine)));
+      // (the shadows a little less coloured, the lit skin and lamps as they are)
+      const g2 = dot(color, W3);
+      color.assign(mix(color, mix(vec3(g2), color, 0.8), sh.mul(cine)));
+      // (a fine film grain, moving every frame, strongest in the mids: one film's stock in every scene)
+      const gn = fract(sin(dot(screenUV.mul(screenSize).add(fract(time.mul(13.17)).mul(91.7)), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5);
+      color.mulAssign(float(1).add(gn.mul(0.07).mul(cine).mul(float(1).sub(hi.mul(0.6)))));
+    });
     // (the crater's light over the grade, so it keeps its red: a deep red glow laid over, the rim's molten orange added)
     If(CRATER.at.w.greaterThan(0.001), () => {
       color.assign(mix(color, vec3(1.1, 0.07, 0.015), craterLight.x.mul(0.88)));
@@ -141,7 +170,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
     // Normalize by the corner radius so the lens falloff remains subtle in portrait and landscape.
     const aspect = screenSize.x.div(screenSize.y);
     const radius = length(screenUV.sub(0.5).mul(vec2(aspect, 1))).div(length(vec2(aspect, 1).mul(0.5)));
-    const vignette = float(1).sub(smoothstep(0.35, 1.0, radius).mul(vignetteAmount));
+    const vignette = float(1).sub(smoothstep(mix(float(0.35), float(0.22), cine), 1.0, radius).mul(vignetteAmount.add(cineVignette.mul(cine))));
     return vec4(color.mul(vignette), 1.0);
   })();
 
@@ -159,7 +188,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   }
 
   applyPreset('golden');
-  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split };
+  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split, cine, cineExposure, cineToe, cineLift, cineSplit, cineVignette, cineBloom };
 }
 
 Object.assign(window.NYC, { createPostProcessing });
