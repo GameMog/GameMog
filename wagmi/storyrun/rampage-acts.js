@@ -36,7 +36,7 @@ import { createAggressor } from './aggressor.js';
 import { buildStorefront, placeStorefront, findFrontage, createPaperBurst } from './storefront-smash.js';
 import { dressKastell, roofThump } from './kastell.js';
 import { seatIn, unseatFrom } from './robotaxi.js';
-import { createGunner, gunshot } from './gunner.js';
+import { createGunner, gunshot, gunFx } from './gunner.js';
 import { wear } from './wardrobe.js';
 import { armTo } from '../mission/m3-set.js';
 import { preloadHotelCars } from './vehicles/hotel-cars.js';
@@ -114,7 +114,7 @@ export async function runActRampage(R, d0, t) {
   // (V2.2, a class fix: a raised or bent arm opened the gap between the jacket's sleeve and the glove, skin showing at the
   // forearm (Jay's wave, Duke at the sill). Each of the crew a cloth GAUNTLET over each forearm, elbow to wrist, on the
   // forearm bone itself (so it moves with the arm, no lag), in their jacket's dark; taken off with the step)
-  for (const [who, f] of Object.entries(figs)) { if (WOMEN.has(who)) continue; for (const g of forearmCuffs(f)) cleanups.push(() => g.removeFromParent()); }
+  for (const [who, f] of Object.entries(figs)) { if (WOMEN.has(who)) continue; for (const g of forearmCuffs(f, undefined, { full: !!cast.gunner && who === R.castName(cast.gunner) })) cleanups.push(() => g.removeFromParent()); }
   W.rampage.figs = () => ({ ...figs, ...(passenger ? { [R.castName(d.passenger)]: passenger } : {}) });
   const jayF = figs[R.castName('Jay')], gunF = cast.gunner ? figs[R.castName(cast.gunner)] : null;
   // (the roof taps: Jay's hand out onto the roof, twice)
@@ -141,6 +141,8 @@ export async function runActRampage(R, d0, t) {
   const shots = fitCutin(stage.shots, stage.fit || undefined);
   // (V2.2 R2: the cut-in's first frames of each lens stalled 1-2 s apiece (its new storefronts, the crew, the neon met for
   // the first time), so its 6 s showed about one; each lens is met once first behind a black beat, then the cut-in plays)
+  // (C3.4: the scene's gunfire bits (smoke, brass) made before the warm pass, so a gunner made later never stalls on them)
+  try { gunFx(R); } catch {}
   await warmShots(R, shots, t, note);
   stage.t0 = performance.now();
   // (each shot's lines said as it comes up: a line's `at` is its shot's id; the shot now on W.rampage.shotId)
@@ -291,8 +293,9 @@ async function seatPassenger(R, who) {
 }
 
 // the forearm cuffs: a tapered cloth tube on each lowerarm bone from just above the elbow to just past the wrist, sized in
-// world metres
-export function forearmCuffs(f, color = '#121316') {
+// world metres. full: the upper arm's whole length too, shoulder to elbow (C3.4: the shooter's arms up at the gun opened the
+// jacket's seam under the arm, a pale patch: covered the same way)
+export function forearmCuffs(f, color = '#121316', { full = false } = {}) {
   const out = [], B = f?.bones; if (!B) return out;
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0 });
   for (const s of ['L', 'R']) {
@@ -306,7 +309,7 @@ export function forearmCuffs(f, color = '#121316') {
     el.add(g); out.push(g);
     // (and the elbow from above: the bend opens the sleeve there too: the upper arm's lower half)
     const up = B['upperarm01_' + s]; if (up) { const k2 = up.getWorldScale(new THREE.Vector3()).x || 1, e = up.worldToLocal(el.getWorldPosition(new THREE.Vector3())), l2 = e.length();
-      if (l2 > 1e-6) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.062 / k2, 0.056 / k2, l2 * 0.55, 10, 1, true), mat); h.name = 'rampage-cuff'; h.castShadow = true; h.frustumCulled = false; h.position.copy(e).multiplyScalar(0.8); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), e.clone().normalize()); up.add(h); out.push(h); } }
+      if (l2 > 1e-6) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.062 / k2, (full ? 0.072 : 0.056) / k2, l2 * (full ? 1.02 : 0.55), 10, 1, true), mat); h.name = 'rampage-cuff'; h.castShadow = true; h.frustumCulled = false; h.position.copy(e).multiplyScalar(full ? 0.5 : 0.8); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), e.clone().normalize()); up.add(h); out.push(h); } }
   }
   return out;
 }
@@ -353,7 +356,7 @@ const STAGERS = {
     // (Duke's gun: the SMG out of his window, the shots at the glass; the car it reads its side from is the Kastell)
     const dukeCar = { position: new THREE.Vector3(), heading: 0 };
     const syncDuke = () => { dukeCar.position.set(lead.x, lead.y || 0, lead.z); dukeCar.heading = lead.h; };
-    const gun = gunF ? createGunner(R, { fig: gunF, car: dukeCar, chase: () => null, side: 'R', who: 'Duke', auto: false, hp: 0, phone, weapon: 'smg', light: muzzleL, lightK: phone ? 3.5 : 4.5, flashScale: 0.55 }) : null;
+    const gun = gunF ? createGunner(R, { fig: gunF, car: dukeCar, chase: () => null, side: 'R', who: 'Duke', auto: false, hp: 0, phone, weapon: 'smg', light: muzzleL, lightK: phone ? 3.2 : 4, flashScale: 0.55, lean: 0.5 }) : null;
     if (gun) cleanups.push(() => gun.stop());
     // (Duke all black under the blue hour's lifted grade: his knit, his jacket, his gloves and his body read mid-grey, a
     // smooth dummy; his materials taken down to a true black for the cut-in, the knit's normal map kept and roughened so
@@ -367,7 +370,7 @@ const STAGERS = {
     const fireAt = (sh) => {
       if (sh.hit) return; sh.hit = true;
       const p = aimOf(sh); syncDuke();
-      if (gun) gun.burst(p, phone ? 5 : 7, 0.07); else gunshot(W, { gain: 0.9, room: false });
+      if (gun) gun.burst(p, phone ? 5 : 7, 0.07, { kind: 'glass' }); else gunshot(W, { gain: 0.9, room: false });
       // (the first rounds star the pane; it goes a beat later, in and out onto the pavement)
       setTimeout(() => { try { const q = sh.st.group.worldToLocal(new THREE.Vector3(p.x, p.y, p.z)); sh.st.crack(q.x, q.y); } catch {} duck(sh); }, 80);
       setTimeout(() => { try { sh.st.smash(W, { dir: [sh.n.x, sh.n.z], phone, speed: 6 }); } catch {} }, 330);
@@ -495,7 +498,7 @@ const STAGERS = {
       cleanups.push(back); return back; };
     // (V2.2, the lead: never through the door's metal. Each body raised to the window's height (dy) and only its head and
     // shoulder past the opening: a small roll out, almost no slide sideways)
-    const unlean = [leanOf(jayF, () => jayLean, 0.25, -0.2, 0.03, 0.05, 0.14), leanOf(gunF, () => dukeLean, -0.45, 0.2, -0.02, 0.85, 0.22)];
+    const unlean = [leanOf(jayF, () => jayLean, 0.25, -0.2, 0.03, 0.05, 0.14), leanOf(gunF, () => dukeLean, -0.3, 0, -0.06, 0.22, 0.42)];
     if (jayF) { const p0 = jayF.post; jayF.post = (dt) => { try { p0?.(dt); } catch {} if (jayLean < 0.02 || !jayF.bones) return; try { const B = jayF.bones, sh = B[ARMS[0] + 'L']; if (!sh) return; lead.group.updateMatrixWorld(true); // (his elbow on the sill, the forearm up outside it, a lazy wave: the hand not far out, so the sleeve is not stretched off the glove)
           const out = V().set(hw + 0.32, 1.78 + Math.sin(performance.now() / 150) * 0.05, 0.25 + Math.sin(performance.now() / 210) * 0.04), pole = V().set(hw + 0.2, 1.2, -0.05); lead.group.localToWorld(out); lead.group.localToWorld(pole); armTo(B, 'L', out, pole, jayLean, ARMS); } catch {} }; cleanups.push(() => { jayF.post = p0; }); }
     // (her sunglasses off for her line: the body's own sunglasses mesh hidden through the beat, back when she sits)
