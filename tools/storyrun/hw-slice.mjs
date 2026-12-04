@@ -122,7 +122,7 @@ async function harvest(all = false) {
   if (got.mem) VMEM.push(got.mem);
   for (const id of got.played || []) PLAYED.add(id);
 }
-const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [];
+const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [], LIPS = [], LIPMISS = [];
 // (the clock the run has reached, 'D1 18:20': logged at every step's start and beat (hw-beats.mjs takes the step starts)
 const CLOCK = `(() => { const C = window.WAGMI && WAGMI.hwClock; if (!C) return null; const { day, hour } = C.dayHour(); const h = Math.floor(hour), m = Math.floor((hour - h) * 60); return 'D' + day + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); })()`;
 async function shot(beat) {
@@ -356,6 +356,9 @@ for (const mid of ORDER) {
   // (C3.1.1, the owner's owl heads: a head seen past 50 degrees off its chest in this mission's scenes (face.js W.neckOver)
   // fails the play: listed here and in the summary, the exit code 3)
   try { const nv = await ev('JSON.stringify((window.WAGMI && WAGMI.neckOver) || [])'); const L = JSON.parse(nv || '[]'); if (L.length) { NECKOVER.push(...L.map((x) => ({ mission: mid, ...x }))); log({ mission: mid, neckOver: L.slice(0, 20) }); } await ev('window.WAGMI && (WAGMI.neckOver = [])'); } catch {}
+  // (C3.1.1, the owner: "nobody speaking, lips weren't moving": each recorded line whose speaker is seen (face.js W.lipSeen)
+  // must open their mouth (0.08 at least) somewhere in it; a line that never did fails the play)
+  try { const lv = await ev('JSON.stringify(window.WAGMI && WAGMI.lipSeen ? [...WAGMI.lipSeen.values()] : [])'); const L = JSON.parse(lv || '[]'); const miss = L.filter((x) => x.n > 12 && x.max < 0.08); LIPS.push(...L.map((x) => ({ mission: mid, ...x }))); if (miss.length) { LIPMISS.push(...miss.map((x) => ({ mission: mid, ...x }))); log({ mission: mid, lipMiss: miss.slice(0, 20) }); } await ev('window.WAGMI && (WAGMI.lipSeen = new Map())'); } catch {}
   if (!done) log({ mission: mid, notDone: true, at: lastStep });
 }
 await harvest(true);
@@ -374,5 +377,6 @@ log({ uiChecks: true, phone, callWindowOverLaterScene: CALLOVER.length, callOver
     p95MaxMs: S2.length ? Math.max(...S2.map((x) => x.p95Ms)) : null, freezes: S2.flatMap((x) => x.freezes), drawsMax: S2.length ? Math.max(...S2.map((x) => x.drawsMax || 0)) : null }); }
 log({ summary: true, phone, errorKinds: [...seenErr].map(([k, n]) => [k, n]).slice(0, 30), shots: shots.map((f) => path.basename(f)), steps: steps.length, heapAfterGcMaxMB: Math.max(...heaps), heapAfterGcMinMB: Math.min(...heaps), drawsMax: Math.max(...draws), frameMedianMs: p50, frameP95Ms: p95 });
 log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, y) => y.deg - x.deg).slice(0, 10) });
+log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();
-process.exit(NECKOVER.length ? 3 : 0);
+process.exit(NECKOVER.length || LIPMISS.length ? 3 : 0);

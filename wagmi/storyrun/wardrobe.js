@@ -1190,7 +1190,11 @@ export function dyeCloth(inner, list) {
     if (!d || typeof d.mat !== 'string') continue; let re; try { re = new RegExp(d.mat); } catch { continue; }
     inner.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || !re.test(m.name || '') || m.userData?.dyed) continue;
       if (typeof d.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(d.color)) m.color?.set(d.color);
-      m.roughness = Math.max(m.roughness ?? 0.8, d.rough ?? 0.9); if (m.specularIntensity != null) m.specularIntensity = Math.min(m.specularIntensity, 0.35);
+      if (d.rough !== false) m.roughness = Math.max(m.roughness ?? 0.8, d.rough ?? 0.9); if (m.specularIntensity != null) m.specularIntensity = Math.min(m.specularIntensity, 0.35);
+      // (C3.1.1, the owner: Mandi must GLOW in her white fur, never orange in a warm room: a cloth's `glow`, a cool white light
+      // of its own (emissive, 0..0.4) and its `sheen` (a fur's soft bright edge) where the material has one)
+      if (Number.isFinite(d.glow) && m.emissive) { m.emissive.set(typeof d.glowColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(d.glowColor) ? d.glowColor : '#E4ECFF'); m.emissiveIntensity = Math.max(0, Math.min(0.4, d.glow)); if (m.map && 'emissiveMap' in m && !m.emissiveMap) m.emissiveMap = m.map; }
+      if (Number.isFinite(d.sheen) && 'sheen' in m) { m.sheen = Math.max(0, Math.min(1, d.sheen)); if (m.sheenColor) m.sheenColor.set('#F4F7FF'); }
       m.userData = { ...m.userData, dyed: true, ...(typeof d.fabric === 'string' ? { fabric: d.fabric } : {}) }; m.needsUpdate = true; n++; } });
   }
   return n;

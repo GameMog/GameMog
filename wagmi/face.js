@@ -581,6 +581,10 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       // (a line said on mute, on a video call: nobody hears it, their mouth still moves with it)
       const raw = v ? (v.muted ? chatter(t) : v.level) : o.talking && (!au || !rec) ? chatter(t) : 0;
       const mouth = L.mouth(raw, dt); L.slow += (mouth - L.slow) * (1 - Math.exp(-dt / 0.18));
+      // (C3.1.1, the owner: "nobody speaking, lips weren't moving". What a play checks: each recorded line's speaker, seen,
+      // and how far their mouth opened over it (W.lipSeen; tools/storyrun/hw-slice.mjs fails a line whose mouth never moved))
+      face.mouthNow = mouth;
+      if (v && W.cutscene && face.shown?.()) { const M2 = (W.lipSeen ||= new Map()), k = `${speaker}|${v.text}`, e = M2.get(k) || { who: speaker, text: String(v.text || '').slice(0, 50), max: 0, raw: 0, n: 0 }; e.max = Math.max(e.max, mouth); e.raw = Math.max(e.raw, raw); e.n++; M2.set(k, e); }
       face.jaw(mouth * open);
       // blinks: every 2-6 s, now and then two together; 60 ms down, held 30 ms, 90 ms up
       let b = 0;

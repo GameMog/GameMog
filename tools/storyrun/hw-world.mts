@@ -63,9 +63,18 @@ if (T2) {
   // shaded alike). HotelWeek/cast/t2/build/t2b)
   for (const k of ['dana', 'victor']) if (BODY_OF[k] === `${k}-t2` && existsSync(path.join(BODIES, `${k}-t2b.glb`))) BODY_OF[k] = `${k}-t2b`;
 }
+// (C3.1.1, the owner: Insp. Park "the HEAD IS MISSING ... a dark blob with a bun and a thin black stick for a neck" on live
+// C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
+// tools/storyrun/hw-castgate.mjs). Back on her last good body, the forged park, until a new head passes the gate. --park-t2: as C3.1)
+if (!a.includes('--park-t2') && BODY_OF.park === 'park-t2' && existsSync(path.join(BODIES, 'park.glb'))) BODY_OF.park = 'park';
 // (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
 // her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
-if (BODY_OF.mandi === 'mandi' && existsSync(path.join(BODIES, 'mandi-coatfix.glb'))) BODY_OF.mandi = 'mandi-coatfix';
+// (C3.1.1, the owner: "Mandi needs serious work ... her character looks awful": the coat reweight (C3) and the collar fold
+// (C2.1) had shredded the white fur into shards. Mandi back on Mandi's Revenge's own body, exactly (a5142e0d..., its phone
+// copy 50ae010f...: cast/mandi/c21/pre, as cast/bodies/mandi-mr); her face kept clear of the sleeves by the engine
+// (cast.js talkLow and restIdle), never the coat. --coatfix: C3's)
+if (a.includes('--coatfix')) { if (BODY_OF.mandi === 'mandi' && existsSync(path.join(BODIES, 'mandi-coatfix.glb'))) BODY_OF.mandi = 'mandi-coatfix'; }
+else if (existsSync(path.join(BODIES, 'mandi-mr.glb')) && existsSync(path.join(BODIES, 'mandi-mr-phone.glb'))) BODY_OF.mandi = 'mandi-mr';
 // (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
 // (w2) approved; --no-ship: the t2 faces as C3.1)
 if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
@@ -121,7 +130,9 @@ const DOUG_Q3 = a.includes('--q3-doug') ? path.join(BODIES, '..', 'metahuman', '
 // wool, not rubber: cast/standard/tools/dougfix.mjs -> out/doug-s2q2*.glb. --s2q1-doug: round 1's)
 // (C3.1, the owner: "Doug needs to get to Jake's level": doug-c31, the s2q2 pack with its eyes, lashes, teeth and mouth
 // shapes brought to Jake's q3 recipe (HotelWeek/cast/standard/tools/dougc31.mjs); --s2q2-doug for the pack before it)
-const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' };
+// (C3.2, the owner: Doug's eyes open (the lids up 1.5-2.5 mm, the eye's shadow layer lighter: iris and catchlight read) and
+// the mouth's corners lifted at rest, his own pack: cast/standard/tools/dougc32.mjs -> doug-c32; --c31-doug: C3.1's)
+const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : a.includes('--c31-doug') ? { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' } : { 'doug.glb': 'doug-c32.glb', 'doug-phone.glb': 'doug-c32-phone.glb' };
 const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // (s2 round 1: Price on the standard human too, as the story has him: "navy suit, no tie, the tan of a man who sails on
 // weekdays" (his sheet's accent had made a red striped tie, his skin light and cool). Re-forged from his standard sheet
@@ -309,7 +320,9 @@ const MKT = { victor: [0.12, -1.05], jake: [1.3, -1.74], dougDown: [1.55, -0.42]
 const masked = ['balaclava', 'gloves'];
 // (Goonstown Phase C, the Goon Squad in their own gear: the quilted black puffer (wardrobe.js 'puffer'), the balaclava with
 // each man's painted grin, work gloves: 'sweat' Mercer, 'flat' Kessler, 'tread' Boyd, 'grin' Duke)
-const GOON = (grin: string) => ['puffer', `balaclava-${grin}`, 'gloves'];
+// (C3.1.1, the owner: the goons' "crazy white strip on the mouth is unnecessary": every Goon Squad balaclava a plain black knit
+// one, the eye and mouth holes only, no painted grin, nothing lit. --grins: as C3)
+const GOON = (grin: string) => ['puffer', a.includes('--grins') ? `balaclava-${grin}` : 'balaclava', 'gloves'];
 const MANDI = nameOf('mandi'), DUKE = nameOf('duke');
 const customers = (down: boolean) => [
   { who: 'Mother', at: MKT.mother, face: down ? 'Kessler' : DOUG, pose: 'crouch', hug: 'Toddler' },
@@ -1046,9 +1059,7 @@ const S6_CINEMA: Record<string, any> = {
   'M13/dock-1': { kerb: S6_KERB, cars: S6_TAXIS(false), reshoot: [S6_DOCK_J] },
   // (C3.2, the owner: Rocky in the white knit balaclava on the pallet, then the mask off ("pulls the white balaclava off,
   // and shakes out a braided black ponytail") for her lines and the fight with Mandi: unmasked from "Mandi Reyes." on)
-  'M13/rocky': { acts: { 0: [{ who: 'Rocky', wear: ['balaclava-knit-white', 'gloves'] }], 4: [{ who: 'Rocky', wear: ['gloves'] }],
-    11: [{ who: MANDI, play: 'cross' }, { who: 'Rocky', play: 'hitHead' }] } },
-  'M13/rocky-1': { acts: { 0: [{ who: 'Rocky', wear: ['gloves'] }] } },
+  'M13/rocky': { acts: { 11: [{ who: MANDI, play: 'cross' }, { who: 'Rocky', play: 'hitHead' }] } },
   // M13/door: Ruiz round at Jake's open door on the pavement, the taxis still across the gate
   'M13/door': { kerb: { hero: { along: 0.2, out: 0.5, face: S6_RUIZ }, people: { [S6_RUIZ]: { along: -0.95, out: 0.45, face: 'player' } } }, cars: S6_TAXIS(false),
     reshoot: [{ cam: K(-5.0, -4.6, 1.75), look: K(-0.4, 0.8, 1.4), fov: 40, dur: 2.6, port: { cam: K(-4.4, -4.2, 1.75), look: K(-0.4, 0.8, 1.4), fov: 52 } },
@@ -1580,9 +1591,9 @@ for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
 // (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
 // cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
-// (C3.2, the owner: the white knit balaclava is the crew's default in action (Whiteout, Stitch: worn always, with work
-// gloves); Rocky (approved by the owner) is unmasked more freely: her mask per beat (M13's dock, S6_CINEMA 'M13/rocky'))
-for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w3', ['balaclava-knit-white', 'gloves']], ['w2', ['gloves']]] as const) { const C = world.cast[nameOf(id)]; if (C && !a.includes('--no-crew-masks')) C.wearing = [...wear]; }
+// (C3.2, the owner's Story v2: the women NEVER unmask until Doug and the police catch them in early Act III: the white knit
+// balaclava and work gloves always, Rocky's too, the M13 dock included)
+for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w2', ['balaclava-knit-white', 'gloves']], ['w3', ['balaclava-knit-white', 'gloves']]] as const) { const C = world.cast[nameOf(id)]; if (C && !a.includes('--no-crew-masks')) C.wearing = [...wear]; }
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
 // body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
@@ -1670,11 +1681,14 @@ if (!a.includes('--splay') && !a.includes('--hunch') && world.cast.Jake) world.c
 if (world.cast['Lucy Navarro']) world.cast['Lucy Navarro'].callPose = 'idle';
 // (C3.2, the owner: Jake on calls with white earbuds in both ears, no phone in his hand: runner.js def.heroEarbuds)
 (world as any).heroEarbuds = true;
+// (C3.1.1, the owner: Mandi must GLOW in her white fur, a clean cool white even in a warm room: her coat's own cool light
+// and a fur's sheen (wardrobe.js dyeCloth glow / sheen), its roughness as it is)
+{ const Mm = world.cast[MANDI]; if (Mm && !a.includes('--coatfix')) Mm.cloth = [...(Mm.cloth || []).filter((x: any) => x.mat !== '^coat$'), { mat: '^coat$', glow: 0.16, sheen: 0.6, rough: false }]; }
 if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), open: 0.3, smile: 0, lids: 0.06 };
 // (C3.1.1, the owner's 18:30 close-up of Det. Doug: heavy-lidded, squinting, the mouth's corners drooping. His lids no
 // longer follow his look down (the default 0.3 shut them half way at every glance at the floor), the corners lifted to a
 // resting set (a small smile's corners, not a grin), the jaw's cap a little lower for his rounder lines)
-{ const D = world.cast[nameOf('doug')]; if (D) D.face = { ...(D.face || {}), lids: 0.04, smile: 0.14, open: 0.42, wake: 0.35 }; }
+{ const D = world.cast[nameOf('doug')]; if (D) D.face = { ...(D.face || {}), lids: 0.04, smile: a.includes('--c31-doug') ? 0.14 : 0.06, open: 0.42, wake: a.includes('--c31-doug') ? 0.35 : 0.15 }; } // (C3.2: doug-c32 carries its own lift, the knobs eased)
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)
 for (const m of world.missions) for (const st of m.steps) if (st.type === 'vcall' && Array.isArray(st.people)) for (const p of st.people) if (/room 1412/i.test(p.sub || '')) p.office = 'room1412';
