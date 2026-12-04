@@ -2175,6 +2175,7 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb && !(w === 'Mandi' && /^(curb8|florist)/.test(sid))) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
   { const sh = st('M13', 'dock2')?.shots?.[1]; if (sh && who(sh) === 'Mandi') set(sh, MANDI_MED); }
   { const sh = st('M09', 'fuse')?.shots?.[2]; if (sh && who(sh) === 'Mandi') set(sh, MANDI_MED); }
+  for (const i of [1, 3]) { const sh = st('M09', 'fuse')?.shots?.[i]; if (sh && who(sh) === 'Jake') { set(sh, one('Jake', 0.55)); sh.cam.right = 0.3; } } // (upright now, her coat stood at the edge of Jake's lines: a single on him, off her side)
   // (C3.4, the owner: "Mandi's arms inside her coat for the curb shots": every shot of her kerb scenes a 'caped' stance
   // (cast.js heroStance); her hands on her hips everywhere else)
   for (const [mid, sid] of [['M05', 'curb'], ['M08', 'curb8'], ['M09', 'florist'], ['M09', 'florist-1']]) for (const sh of st(mid, sid)?.shots || []) sh.stance = 'caped';
