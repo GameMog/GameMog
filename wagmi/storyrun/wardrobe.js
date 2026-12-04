@@ -18,7 +18,7 @@
 //                                               up the back of the hand, side toward the thumb
 //   onHead(fig, obj, [side, up, fwd], [rx, ry, rz])  a thing worn on the head (the face's own frame, eyes level)
 import * as THREE from 'three/webgpu';
-import { attribute, smoothstep, mix, texture, vec3 } from 'three/tsl';
+import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { faceFit, eyePoints, metresPer, bindPoints, sweep } from './eyewear.js';
@@ -214,7 +214,8 @@ function balaclava(fig, style = null) {
   const hole = (p) => {
     let h = 9;
     for (const e of F.eyes) if (p.z > e.c.z - 0.018) { const ew = style ? 0.84 : 1, dx = (p.x - e.c.x) / (MASK.eye[0] * ew), dy = (p.y - e.c.y - 0.0015) / (MASK.eye[1] * ew); h = Math.min(h, Math.hypot(dx, dy)); }
-    if (!style && p.z > F.mouth.z - 0.035) { const dx = p.x / MASK.mouth[0], dy = (p.y - F.mouth.y + 0.001) / MASK.mouth[1]; h = Math.min(h, Math.hypot(dx, dy)); }
+    // (the black goon's mouth a narrow slit, as the owner's reference: the lips just seen in its shadow, no round 'O')
+    if (!style && p.z > F.mouth.z - 0.035) { const dx = p.x / (black ? 0.021 : MASK.mouth[0]), dy = (p.y - F.mouth.y + 0.001) / (black ? 0.0058 : MASK.mouth[1]); h = Math.min(h, Math.hypot(dx, dy)); }
     return h;
   };
   const cx = F.mid.x, cz = F.mid.z, NU = white ? WHITE_KNIT.NU : 16;
@@ -243,7 +244,7 @@ function balaclava(fig, style = null) {
   if (!parts.length) return null;
   const { map, nrm } = knitMaps(white);
   const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: black ? 0.35 : 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : black ? '#1C1C20' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
-  if (black) mat.color.set('#2A2A2E');
+  if (black) { mat.color.set('#2A2A2E'); mat.emissiveNode = coolRim(0.32); }
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -325,7 +326,10 @@ function earbuds(fig, big = 1) {
 // rims; an original prop, no maker's mark), a compact SMG two-handed at the chest on a sling across it. No watch, no belt
 // hardware, no grey or olive. Worn as 'all-black', 'goggles', 'gun-sling' (the strap; the gun in the hands is the set's
 // prop 'smg') or 'slung-smg' (the strap with the gun hanging on it, the hands free: a street scene's fight))
-const GOON_BLACK = /^(clothes|puffer|puffer-hem|puffer-collar|cap|tee|cargos|jacket|hoodie|trousers|top|work-boots|work-boots-soles|work-boots-collar|work-boots-lining|work-boots-laces|work-boots-eyelets|boots|shoes|belt.*|gloves)$/;
+const GOON_BLACK = /^(clothes|puffer|puffer-shell|puffer-hem|puffer-collar|cap|tee|cargos|jacket|hoodie|trousers|top|work-boots|work-boots-soles|work-boots-collar|work-boots-lining|work-boots-laces|work-boots-eyelets|boots|shoes|belt.*|gloves)$/;
+// (C3.3, the lead: a masked man at night read as a pure black silhouette: a cool rim of his own on the black kit (the title's
+// goon rim), strongest at the glancing edges, so the head, the shoulders and the goggles' line read in the dark)
+function coolRim(k = 0.5) { const nv = max(float(0), dot(normalView, positionViewDirection)); return materialEmissive.add(vec3(0.42, 0.55, 0.85).mul(pow(float(1).sub(nv), 3.0)).mul(k)); }
 function allBlack(fig) {
   // (the materials are looked up each time it is put on: a forged body's cloth is finished (polish.js) after it is first
   // built, a node material with its own colour node, which a material's colour alone no longer reaches)
@@ -336,9 +340,9 @@ function allBlack(fig) {
   const black = (m) => (/boots|shoes/.test(m.name) ? vec3(0.006, 0.006, 0.0065) : vec3(0.0075, 0.0075, 0.0085));
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; if (v) find(); for (const [m, was] of mats) {
     if (v && !was.on) { was.c = m.color.clone(); was.r = m.roughness; was.n = m.colorNode || null; was.s = m.sheenColor?.clone?.();
-      m.color.set(/boots|shoes/.test(m.name) ? '#0B0B0C' : '#0E0E10'); if (m.isNodeMaterial) m.colorNode = black(m);
+      m.color.set(/boots|shoes/.test(m.name) ? '#0B0B0C' : '#0E0E10'); if (m.isNodeMaterial) m.colorNode = black(m); was.e = m.emissiveNode || null; m.emissiveNode = coolRim(0.2);
       m.roughness = Math.max(was.r ?? 0.8, /boots|shoes/.test(m.name) ? 0.55 : 0.85); if (m.sheenColor) m.sheenColor.set('#1A1A1E'); was.on = true; }
-    else if (!v && was.on) { m.color.copy(was.c); m.colorNode = was.n; if (was.r != null) m.roughness = was.r; if (was.s && m.sheenColor) m.sheenColor.copy(was.s); was.on = false; }
+    else if (!v && was.on) { m.color.copy(was.c); m.colorNode = was.n; m.emissiveNode = was.e || null; if (was.r != null) m.roughness = was.r; if (was.s && m.sheenColor) m.sheenColor.copy(was.s); was.on = false; }
     m.needsUpdate = true; } }, configurable: true });
   return o;
 }
