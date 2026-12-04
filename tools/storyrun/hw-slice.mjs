@@ -426,6 +426,9 @@ log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, 
 // mouthSeen): a line whose mouth a garment covered in more than half of its samples fails)
 const MOUTH = LIPS.filter((x) => (x.samples || 0) >= 2), MOUTHMISS = MOUTH.filter((x) => (x.cov || 0) / x.samples > 0.5);
 log({ mouthCheck: true, phone, linesSampled: MOUTH.length, covered: MOUTHMISS.length, coveredLines: MOUTHMISS.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, cov: x.cov, of: x.samples, by: x.by })) });
+// (C3.4, the owner: the face never obstructed: the eyes' and the nose's lines as the mouth's (face.js mouthSeen faceCov))
+const FACEMISS = MOUTH.filter((x) => (x.faceCov || 0) / x.samples > 0.5);
+log({ faceCheck: true, phone, linesSampled: MOUTH.length, covered: FACEMISS.length, coveredLines: FACEMISS.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, cov: x.faceCov, of: x.samples, by: x.faceBy })) });
 const SPKL = [...SPK.values()].filter((x) => x.n >= 3), SPKOFF = SPKL.filter((x) => x.on / x.n < SPEAKER.on), SPKDARK = SPKL.filter((x) => x.lum != null && x.lum < SPEAKER.lum);
 log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.length, dark: SPKDARK.length, offLines: SPKOFF.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, on: x.on, of: x.n, notInScene: x.missing || 0, shots: [...x.shots] })),
   darkLines: SPKDARK.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, lum: x.lum, shot: x.litShot })), lumMin: SPKL.filter((x) => x.lum != null).map((x) => x.lum).sort((a, b) => a - b).slice(0, 5) });

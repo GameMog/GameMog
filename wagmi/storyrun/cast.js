@@ -479,7 +479,7 @@ function trimSleeves(inner, mode) {
       let lw = 0, uw = 0, tot = 0, lb = -1, lbw = 0, ub = -1, ubw = 0;
       for (let k = 0; k < 4; k++) { const w = SW.getComponent(v, k), bi2 = SI.getComponent(v, k), n = bones[bi2]?.name || ''; tot += w; if (LOW.test(n)) { lw += w; if (w > lbw) { lbw = w; lb = bi2; } } else if (UP.test(n)) { uw += w; if (w > ubw) { ubw = w; ub = bi2; } } }
       if (!(tot > 0)) continue; lw /= tot; uw /= tot;
-      const kl = sm(0.04, 0.3, lw), ku = mode === 'none' ? sm(0.08, 0.4, uw + lw) : sm(0.3, 0.8, uw) * 0.3;
+      const kl = sm(0.02, 0.18, lw), ku = mode === 'none' ? sm(0.05, 0.3, uw + lw) : sm(0.3, 0.8, uw) * 0.3;
       const k = Math.max(kl, ku), b = kl >= ku ? lb : ub; if (!(k > 0.001) || b < 0) continue;
       // (onto the arm's own line inside it: below the elbow the forearm's (the elbow to the wrist), above it the upper arm's
       // (the shoulder to the elbow), on the vertex's side; a hand's bones never (their line leaves the arm))
@@ -489,7 +489,7 @@ function trimSleeves(inner, mode) {
       p.fromBufferAttribute(P, v).applyMatrix4(bm);
       seg.subVectors(at[a1], at[a0]); const L2 = seg.lengthSq(); if (!(L2 > 1e-10)) continue;
       const t = Math.min(1, Math.max(0, t0.subVectors(p, at[a0]).dot(seg) / L2)); q.copy(at[a0]).addScaledVector(seg, t);
-      p.lerp(q, k); p.applyMatrix4(bi); P.setXYZ(v, p.x, p.y, p.z); moved++; if (k > 0.985) gone[v] = 1;
+      p.lerp(q, k); p.applyMatrix4(bi); P.setXYZ(v, p.x, p.y, p.z); moved++; if (k > 0.9) gone[v] = 1;
     }
     // (and the triangles wholly gathered onto the line inside the arm not drawn: nothing of them to see, and their slivers
     // flickered through the skin)

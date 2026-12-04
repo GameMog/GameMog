@@ -717,5 +717,11 @@ function mouthSeen(W, who, e) {
     const o = cam.getWorldPosition(new V()), d = m.clone().sub(o), dist = d.length(); if (dist > 12) return; d.normalize();
     _mr.rc.set(o, d); _mr.rc.far = dist + 0.05; const hits = _mr.rc.intersectObject(f.root, true).filter((h) => h.object.visible);
     e.samples = (e.samples || 0) + 1; const h = hits[0]; if (!h) return; const nm = String(h.object.material?.name || h.object.name || '');
-    if (h.distance < dist - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|balaclava|mask)/i.test(nm)) { e.cov = (e.cov || 0) + 1; e.by = nm; } } catch {}
+    if (h.distance < dist - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|balaclava|mask)/i.test(nm)) { e.cov = (e.cov || 0) + 1; e.by = nm; }
+    // (C3.4, the owner: "her face is never obstructed": the eyes' line and the nose too, each a ray as the mouth's; a sample
+    // counts when anything that is not the face (a collar, a sleeve, a hand) stands in front of either)
+    let fc = null; for (const up of [0.068, 0.035]) { const t = m.clone(); t.y += up; const d2 = t.clone().sub(o), L = d2.length(); d2.normalize(); _mr.rc.set(o, d2); _mr.rc.far = L + 0.05;
+      const h2 = _mr.rc.intersectObject(f.root, true).filter((x) => x.object.visible)[0]; const n2 = String(h2?.object.material?.name || h2?.object.name || '');
+      if (h2 && h2.distance < L - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|sunglasses|balaclava|mask|hairScan|scalp|cards)/i.test(n2)) fc = n2; }
+    if (fc) { e.faceCov = (e.faceCov || 0) + 1; e.faceBy = fc; } } catch {}
 }
