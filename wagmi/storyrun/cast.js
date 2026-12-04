@@ -121,7 +121,12 @@ export function createCast(W, world) {
       f.variant = c.variant || '';
       live.set(name, f); order.push(name);
       // (past MAX the one used longest ago goes, one a call's pooled office holds (pin) only when every other is held)
-      while (order.length > MAX) { let k = order.findIndex((n) => !pins.get(n)); if (k < 0) k = 0; const old = order.splice(k, 1)[0]; live.get(old)?.dispose(); live.delete(old); }
+      // (C3.1.1, the owner at the hearing: "nobody speaking, lips weren't moving". A set of fifteen (the hearing, the party)
+      // went over MAX, and the oldest bodies, the speakers already standing in the set, were let go: their faces dropped
+      // (no lips) while the set kept drawing them. A body still in use (seen, or carried into a set's scene) is never let go;
+      // over MAX with none free, the cast stays over until one is)
+      const inUse = (n) => { const g = live.get(n); return !!g && (g.root.visible || (g.root.parent && g.root.parent !== scene)); };
+      while (order.length > MAX) { const k = order.findIndex((n) => !pins.get(n) && !inUse(n)); if (k < 0) break; const old = order.splice(k, 1)[0]; live.get(old)?.dispose(); live.delete(old); }
       if (at) f.at(at.x, at.z, at.heading ?? 0);
       // (a world may stand someone a little shorter or taller: its cast's `scale`, 0.7 to 1.15; a stand-in teenager)
       if (typeof c.scale === 'number' && c.scale >= 0.7 && c.scale <= 1.15) f.root.scale.setScalar(c.scale);
