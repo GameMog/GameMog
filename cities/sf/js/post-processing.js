@@ -154,8 +154,17 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
       const l2 = max(dot(color, W3), 0.0);
       // (teal shadows, amber highlights: the warm practicals against a cool dusk)
       const sh = float(1).sub(smoothstep(0.02, 0.3, l2)), hi = smoothstep(0.25, 1.3, l2);
-      const tone = mix(mix(vec3(1), vec3(0.82, 0.98, 1.16), sh), vec3(1.18, 1.0, 0.76), hi);
+      // (C3.3, the owner's one grade: the shadows a cool blue, not the teal-green that read as a green cast in the store; the
+      // warm only on what has colour of its own (a lamp, a sign, skin), a white kept white: Mandi's fur glows white, never
+      // orange, and a clean white key reads white on a face. A near-white (little chroma) takes a tenth of the amber)
+      const cmx = max(max(color.r, color.g), color.b), cmn = min(min(color.r, color.g), color.b), sat = cmx.sub(cmn).div(max(cmx, 0.0001));
+      const warmHi = mix(vec3(1.05, 1.0, 0.95), vec3(1.16, 1.0, 0.8), smoothstep(0.12, 0.45, sat));
+      const tone = mix(mix(vec3(1), vec3(0.86, 0.93, 1.13), sh), warmHi, hi);
       color.mulAssign(mix(vec3(1), tone, cineSplit.mul(cine)));
+      // (and a shoulder on the brightest: a sunlit window, a car's lettering, a lit sign roll off to a bright white instead
+      // of a flat blown patch (the owner's yellow building and the crash's POLICE))
+      const lh = max(dot(color, W3), 0.0001), over = max(lh.sub(0.85), 0.0);
+      color.mulAssign(mix(float(1), min(float(0.85).add(over.div(float(1).add(over.mul(1.6)))).div(lh), float(1)), cine));
       // (the shadows a little less coloured, the lit skin and lamps as they are)
       const g2 = dot(color, W3);
       color.assign(mix(color, mix(vec3(g2), color, 0.8), sh.mul(cine)));

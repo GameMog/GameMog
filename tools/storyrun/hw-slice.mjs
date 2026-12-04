@@ -138,16 +138,20 @@ async function speakerSample(mid) {
     const sb = document.querySelector('#wg .wg-sub'); if (!sb || sb.classList.contains('hide')) return null;
     const b = sb.querySelector('b'), lab = b ? b.textContent.trim() : '', who = W.shotNow.who; if (!who) return null;
     const text = sb.textContent.trim().slice(lab.length).trim().slice(0, 60); const L = W.voice && W.voice.left ? W.voice.left() : 0;
-    const f = W.hwFrame(); const me = (f.people || []).find((q) => q.name === who); if (!me) return { who, text, away: true };
-    const h = me.head, on = !!h && Math.abs(h[0]) < 0.95 && Math.abs(h[1]) < 0.95 && me.z > 0;
+    const f = W.hwFrame(); const me = (f.people || []).find((q) => q.name === who);
+    // (not in the scene: a voice on a phone, a radio, a TV or a car's speaker, or someone with no body, is not looked for; anyone
+    // else missing from the scene is a line off the picture (M11 rain1: Jay's line with Jay not in the scene at all))
+    if (!me) { const c = W.pack?.def?.cast?.[who], L2 = W.voice?.line?.(who, sb.textContent.trim().slice(lab.length).trim()), fx = (W.voice?.fxOf?.(who)) ?? (L2 && L2.fx) ?? null;
+      return (!c || !(c.glb || c.model) || fx) ? { who, text, away: true } : { who, text, on: false, missing: true, shot: W.shotNow.step + '#' + W.shotNow.si }; }
+    const h = me.head, on = !!h && Number.isFinite(h[0]) && Number.isFinite(h[1]) && h[0] > 0.02 && h[0] < 0.98 && h[1] > 0.03 && h[1] < 0.97 && me.z > 0; // (framing.js: x, y in 0..1 of the picture, y down)
     return { who, text, on, head: h, toLens: me.toLens, left: +L.toFixed(2), shot: W.shotNow.step + '#' + W.shotNow.si }; })()`);
   if (!r || r.err || r.away) return;
   const k = `${r.who}|${r.text}`, e = SPK.get(k) || { mission: mid, who: r.who, text: r.text, n: 0, on: 0, shots: new Set() };
-  e.n++; if (r.on) e.on++; e.shots.add(r.shot); SPK.set(k, e);
+  e.n++; if (r.on) e.on++; if (r.missing) e.missing = (e.missing || 0) + 1; e.shots.add(r.shot); SPK.set(k, e);
   // (the light on the head, once a line, a moment in and while on the picture)
   if (r.on && e.lum == null && e.n >= 2 && sharpLib) {
     try { const sh = await within(page.send('Page.captureScreenshot', { format: 'png' }), 8000, 'spkshot'); const buf = Buffer.from(sh.data, 'base64');
-      const md = await sharpLib(buf).metadata(), W2 = md.width, H2 = md.height, cx = Math.round((r.head[0] + 1) / 2 * W2), cy = Math.round((1 - r.head[1]) / 2 * H2);
+      const md = await sharpLib(buf).metadata(), W2 = md.width, H2 = md.height, cx = Math.round(r.head[0] * W2), cy = Math.round(r.head[1] * H2);
       const bw = Math.max(8, Math.round(W2 * 0.035)), bh = Math.max(8, Math.round(H2 * 0.05)), left = Math.max(0, Math.min(W2 - bw * 2, cx - bw)), top = Math.max(0, Math.min(H2 - bh * 2, cy - bh));
       const px = await sharpLib(buf).extract({ left, top, width: bw * 2, height: bh * 2 }).raw().toBuffer({ resolveWithObject: true }); const c = px.info.channels, Y = [];
       for (let i = 0; i < px.data.length; i += c) Y.push(0.2126 * px.data[i] + 0.7152 * px.data[i + 1] + 0.0722 * px.data[i + 2]);
@@ -166,7 +170,11 @@ async function shot(beat) {
   const fr = await ev(FRAME); if (Array.isArray(problems) && fr?.problems?.length) problems.push(...fr.problems);
   // (C2.2: a set scene on the screen must be drawn by the set's own pass: its frame count rising over half a second.
   // The M05 hearing room went out mid-scene for every player on a tier drop while the run's lines carried on and passed)
-  try { const d0 = await ev('WAGMI.hwInSet && WAGMI.hwInSet() && window.WAGMI.sets ? WAGMI.sets.drawn : null'); if (d0 != null) { await sleep(500); const d1 = await ev('window.WAGMI.sets ? WAGMI.sets.drawn : null'); if (d1 != null && d1 <= d0 && Array.isArray(problems)) { problems.push('set scene not drawn (the city through its lens)'); SETMISS.push(beat); } } } catch {}
+  // (C3.3, the m11-shop flag traced: since C3.2 the next scene's set is built and made active while the step before it
+  // still runs on the street (runner.js set-ahead), so hwInSet() was true with no lens given to the set yet (sets.js
+  // frameCam null): the street was rightly on the screen and the check read it as a set not drawn. A set counts as on
+  // the screen only once it has a lens (or the call grid is up); the flag carries the set's debug for a trace)
+  try { const d0 = await ev('WAGMI.hwInSet && WAGMI.hwInSet() && window.WAGMI.sets && (WAGMI.sets.debug.frameCam || WAGMI.sets.debug.grid) ? WAGMI.sets.drawn : null'); if (d0 != null) { await sleep(500); const d1 = await ev('window.WAGMI.sets ? WAGMI.sets.drawn : null'); if (d1 != null && d1 <= d0 && Array.isArray(problems)) { const dbg = await ev('JSON.stringify(WAGMI.sets.debug)'); problems.push(`set scene not drawn (the city through its lens) ${dbg}`); SETMISS.push(beat); } } } catch {}
   if (Array.isArray(problems) && problems.length) PROBLEMS.push({ beat, problems });
   try { await within(page.shot(f), 15000, 'shot'); shots.push(f); log({ shot: path.basename(f), beat, clock, problems, frame: fr && fr.speaker ? { speaker: fr.speaker, people: fr.people } : null }); } catch (e) { log({ shotErr: String(e) }); }
 }
@@ -414,7 +422,7 @@ log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, 
 const MOUTH = LIPS.filter((x) => (x.samples || 0) >= 2), MOUTHMISS = MOUTH.filter((x) => (x.cov || 0) / x.samples > 0.5);
 log({ mouthCheck: true, phone, linesSampled: MOUTH.length, covered: MOUTHMISS.length, coveredLines: MOUTHMISS.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, cov: x.cov, of: x.samples, by: x.by })) });
 const SPKL = [...SPK.values()].filter((x) => x.n >= 2), SPKOFF = SPKL.filter((x) => x.on / x.n < SPEAKER.on), SPKDARK = SPKL.filter((x) => x.lum != null && x.lum < SPEAKER.lum);
-log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.length, dark: SPKDARK.length, offLines: SPKOFF.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, on: x.on, of: x.n, shots: [...x.shots] })),
+log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.length, dark: SPKDARK.length, offLines: SPKOFF.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, on: x.on, of: x.n, notInScene: x.missing || 0, shots: [...x.shots] })),
   darkLines: SPKDARK.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, lum: x.lum, shot: x.litShot })), lumMin: SPKL.filter((x) => x.lum != null).map((x) => x.lum).sort((a, b) => a - b).slice(0, 5) });
 log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();

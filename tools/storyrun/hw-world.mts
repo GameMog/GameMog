@@ -2067,6 +2067,54 @@ if (!a.includes('--no-pace')) for (const m of world.missions) for (const st of m
 if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.isArray(o)) { o.forEach(walk); return; } if (!o || typeof o !== 'object') return;
   if (typeof o.car === 'string' && /^hotel\/doug-(interceptor|coupe)$/.test(o.car)) o.car = 'hotel/doug-black'; for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
   walk(world.missions); if ((world as any).opening) walk((world as any).opening); }
+// (C3.3, the lead: M11 rain1's "He was supposed to come out in plastic." framed on Jake: Jay was never in the scene. The
+// story's Boyd is played by Jay (THE WHEEL), but M11's kerbs, a lens's `rel` and an npc's `who` still said 'Boyd', a name
+// no cast member answers to, so nobody stood there and the lens fell back to the player. Every 'Boyd' the world still
+// carries is the cast's own name for him)
+{ const jay = nameOf('boyd'); if (jay && jay !== 'Boyd' && !world.cast.Boyd) { const ren = (o: any): any => { if (Array.isArray(o)) return o.map(ren); if (!o || typeof o !== 'object') return o === 'Boyd' ? jay : o;
+    const out: any = {}; for (const [k, v] of Object.entries(o)) out[k === 'Boyd' ? jay : k] = ren(v); return out; };
+  world.missions = world.missions.map((m: any) => ({ ...m, steps: ren(m.steps) })); } }
+// (C3.3, the speaker check's finds (the plays now fail a line whose speaker is in the scene and not on the picture): each
+// line on its own speaker. M05's ward: after Victor's two lines in a row the fixed reverses ran a line out of phase, so
+// Victor's last four lines there and Jake's two were on the other man's lens (into victor-1); the kerb's "Whose car is
+// this?" on the car; M13's dock: Ruiz's "The robot cars?" and Jake's answer on the phone's insert; M08's kerb and M09's
+// florist: Mandi's lines over the shoulder (frame 'ots') with her head off the picture, a single on her now)
+{ const st = (mid: string, sid: string) => world.missions.find((m: any) => m.id === mid)?.steps.find((x: any) => x.id === sid);
+  const lensOf = (sh: any) => { const o: any = {}; for (const k of ['cam', 'look', 'fov', 'port', 'frame']) if (sh[k] !== undefined) o[k] = JSON.parse(JSON.stringify(sh[k])); return o; };
+  const set = (sh: any, lens: any) => { if (!sh) return; for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at', 'to', 'lookTo', 'frame']) delete sh[k]; Object.assign(sh, JSON.parse(JSON.stringify(lens))); };
+  const who = (sh: any) => (Array.isArray(sh?.sub) ? sh.sub[0] : sh?.say?.who) || null;
+  const vic = st('M05', 'victor'), vic1 = st('M05', 'victor-1');
+  if (vic?.shots?.length >= 12 && who(vic.shots[1]) === 'Victor' && who(vic.shots[2]) === 'Jake') {
+    const L = { Victor: lensOf(vic.shots[1]), Jake: lensOf(vic.shots[2]) };
+    for (const sh of [...vic.shots.slice(8), ...(vic1?.shots || []).slice(0, 3)]) { const w = who(sh); if (L[w as 'Victor' | 'Jake']) set(sh, L[w as 'Victor' | 'Jake']); }
+  }
+  const curb = st('M05', 'curb'); if (curb?.shots?.[10] && who(curb.shots[10]) === 'Jake' && curb.shots[8] && who(curb.shots[8]) === 'Jake') set(curb.shots[10], lensOf(curb.shots[8]));
+  const dock = st('M13', 'dock'); if (dock?.shots?.length >= 10 && who(dock.shots[3]) === 'Ruiz' && who(dock.shots[2]) === 'Jake') { set(dock.shots[8], lensOf(dock.shots[3])); set(dock.shots[9], lensOf(dock.shots[2])); }
+  for (const [mid, sid] of [['M08', 'curb8'], ['M09', 'florist']]) for (const sh of st(mid, sid)?.shots || []) if (who(sh) === 'Mandi' && sh.frame === 'ots') sh.frame = 'single';
+}
+// (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the
+// robbery, Kessler and Duke at the kerb and in the yard) ALL BLACK head to boots (wardrobe.js 'all-black': the clothes,
+// the puffer, the cap and the boots dyed black while worn), the plain black balaclava with its mouth opening, round dark
+// goggles over the eye holes, the compact SMG on a sling: at the robbery in both hands at the chest (the set's prop 'smg',
+// two-handed, elbows bent, square to the people they hold), on the street hanging on the sling (hands free). No watch, no
+// belt hardware. The women keep their white balaclavas. --old-goons leaves them as C3.2 had them)
+if (!a.includes('--old-goons')) {
+  const MEN = new Set(['Mercer', 'Kessler', 'Duke', 'Masked man']);
+  const goon = (wear: string[], held: boolean) => { const w = new Set(wear); const masked = w.has('balaclava');
+    return ['all-black', ...(w.has('puffer') ? ['puffer'] : []), ...(masked ? ['balaclava', 'goggles'] : []), 'gloves', held ? 'gun-sling' : 'slung-smg']; };
+  const fix = (o: any): void => { if (Array.isArray(o)) { o.forEach(fix); return; } if (!o || typeof o !== 'object') return;
+    if (typeof o.who === 'string' && MEN.has(o.who) && Array.isArray(o.wear) && (o.wear.includes('balaclava') || o.wear.includes('puffer'))) o.wear = goon(o.wear, o.prop === 'smg' || o.prop === 'pistol');
+    for (const v of Object.values(o)) if (v && typeof v === 'object') fix(v); };
+  for (const m of world.missions) if (['M02', 'M05', 'M06'].includes(m.id)) fix(m.steps);
+  // (the stick-up: both men with the SMG in both hands at the chest, the muzzle on who they hold: Mercer on Victor at the
+  // counter, Kessler over the people on the floor; the right hand on the grip, the left on the foregrip, elbows bent and in)
+  const rob = world.missions.find((m: any) => m.id === 'M02')?.steps.find((x: any) => x.id === 'robbery');
+  for (const p of rob?.set?.people || []) if (p.who === 'Mercer' || p.who === 'Kessler') {
+    p.prop = 'smg'; p.wear = goon(p.wear || ['balaclava'], true);
+    p.hand = { side: 'R', at: [0.1, 1.17, 0.3], pole: [0.55, 0.9, -0.3], k: 1 };
+    p.hands = [{ side: 'L', at: [0.02, 1.13, 0.47], pole: [-0.5, 0.85, -0.2], k: 1 }];
+  }
+}
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,

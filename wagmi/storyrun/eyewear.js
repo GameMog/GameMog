@@ -42,7 +42,7 @@ export function eyewearOf(c) {
 
 // the points of every skinned mesh drawn with a material matching re, in the skeleton's bind space (each primitive's own
 // points that its triangles use: a phone copy's primitives keep a longer list than they draw)
-function bindPoints(root, re) {
+export function bindPoints(root, re) {
   const out = [];
   root.traverse((o) => {
     if (!o.isSkinnedMesh || !re.test(o.material?.name || '')) return;
@@ -137,7 +137,7 @@ export function faceFit(root) {
 /* ----------------------------------------------------------------------- the solids -- */
 // a solid swept along a path: a section of width w (across, in the plane the path turns in) and height h, its corners
 // rounded (k: 0 a box, 1 an ellipse), smooth normals round it. pts: [x, y, z][]; w, h: a number or (t: 0..1) => number
-function sweep(pts, w, h, { seg = 10, k = 0.7, closed = false, up = V(0, 1, 0) } = {}) {
+export function sweep(pts, w, h, { seg = 10, k = 0.7, closed = false, up = V(0, 1, 0) } = {}) {
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), closed, 'centripetal');
   const n = Math.max(8, Math.round(curve.getLength() / 0.003)), F = curve.computeFrenetFrames(n, closed);
   const pos = [], nor = [], idx = [], W = typeof w === 'function' ? w : () => w, Hh = typeof h === 'function' ? h : () => h;

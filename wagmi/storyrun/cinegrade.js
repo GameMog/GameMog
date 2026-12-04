@@ -17,12 +17,14 @@
 // (each set's practical accent inside the one family (the owner, 2 Dec: "mood somewhat consistent throughout", the
 // accent colour the only thing that changes): a coloured practical glow in the room's far corner, motivated by its neon,
 // lamp, sconce or sign, and the window's cool city light from the other side. Room ids: rooms-hw.js, rooms.js)
+// (C3.3, the owner: no per-scene colour casts (the store's green, the ward's cyan): every room's accent in the warm
+// family of the approved interiors; the noodle counter's and the florist's neon pinks kept, as neon accents)
 export const ACCENTS = {
   'hotel-lobby': '#FFB347', 'hotel-hallway-14': '#FF9E4A', 'hotel-elevator': '#FFB347', 'room-1412': '#FF9E4A', 'office-room1412': '#FF9E4A',
-  'reyes-market': '#FF2A3C', 'noodle-counter': '#FF3D6A', 'body-shop-booth': '#FF3A2A', 'flower-shop-back': '#FF4F7A', bakery: '#FFA24A',
+  'reyes-market': '#FFA048', 'noodle-counter': '#FF3D6A', 'body-shop-booth': '#FF9A40', 'flower-shop-back': '#FF4F7A', bakery: '#FFA24A',
   'park-office': '#FFAA55', 'office-exec': '#FFAA55', 'bank-office': '#FFAA55', 'fidi-restaurant': '#FFB066', 'jake-kitchen': '#FFB070',
-  'city-hall-rotunda': '#FFC170', 'hospital-room': '#4FE3E0', 'hospital-corridor': '#4FE3E0', 'cold-storage-office': '#FF9A30', 'cold-storage-floor': '#FF9A30',
-  'glass-house-reception': '#FF9A40', 'mega-garage': '#9A5CFF', pizzeria: '#FF3D3D', garage: '#FF9A30', hideout: '#FF3D3D', apartment: '#FFAA55',
+  'city-hall-rotunda': '#FFC170', 'hospital-room': '#FFB070', 'hospital-corridor': '#FFB070', 'cold-storage-office': '#FF9A30', 'cold-storage-floor': '#FF9A30',
+  'glass-house-reception': '#FF9A40', 'mega-garage': '#FF9A40', pizzeria: '#FF8A40', garage: '#FF9A30', hideout: '#FF8A40', apartment: '#FFAA55',
 };
 export const CINE_GRADES = {
   underworld: {
@@ -51,14 +53,22 @@ export const CINE_GRADES = {
     // (one key and one rim for every face in every set: a warm neutral key (skin natural, never orange) against a cool rim
     // that separates them from the dark; a thin haze so the practicals and beams bloom)
     // (play: the same grade, toned down so a drive stays readable; 1 in a cutscene)
-    play: 0.45,
-    key: '#FFDDB8', rimColor: '#A4C0FF', haze: '#0C1018', hazeDensity: 0.012,
+    // (C3.3, the owner: ONE consistent grade across the whole game, play and driving included: the street at most of the
+    // grade too (contrasty and cinematic in the day, not flat or pastel), and the key on a face a clean white, not amber)
+    play: 0.85,
+    // (C3.3, the owner's daytime: the full grade over a sunlit street read as an amber haze (its bloom off the sky and the
+    // warm tint on every bright thing), flat and pastel. On the street by day (not in a set) the grade's day face: no bloom
+    // haze, deeper blacks (the toe), the mids barely lifted, a lighter split, the exposure near the street's own: hard sun and
+    // deep shadow, contrasty. It turns into the night face with the city's own dusk (its windows' glow); a set is always the
+    // night face (the approved interiors))
+    day: { exposure: 0.9, toe: 0.035, lift: 0.1, split: 0.55, vignette: 0.3, bloom: 0, floor: 0.002 },
+    key: '#FFF1E4', rimColor: '#A4C0FF', haze: '#0C1018', hazeDensity: 0.012,
   },
 };
 
 // (r58's grade as it was, for one load only (?cinegrade=underworld58): the key art's v4 frame was made in it, and a patch
 // rendered for it (the supercar's nose without its pods) has to match it to the pixel. No world asks for it)
-CINE_GRADES.underworld58 = { ...CINE_GRADES.underworld, post: { exposure: 0.6, toe: 0.03, lift: 0.24, split: 1.35, vignette: 0.55, bloom: 0.9, floor: 0 }, rig: null, street: null, sharp: 0,
+CINE_GRADES.underworld58 = { ...CINE_GRADES.underworld, day: null, post: { exposure: 0.6, toe: 0.03, lift: 0.24, split: 1.35, vignette: 0.55, bloom: 0.9, floor: 0 }, rig: null, street: null, sharp: 0,
   viewsNight: 0.42, viewsGolden: 0.42, viewsDusk: 0.35 };
 
 const pick = () => { try { return new URLSearchParams(location.search).get('cinegrade'); } catch { return null; } };
@@ -93,9 +103,13 @@ export function installCineGrade(W, name0) {
     const C = W.app?.postFX?.colorGrade;
     if (C?.cine) {
       C.cine.value = k;
-      const P = G.post;
-      C.cineExposure.value = P.exposure; C.cineToe.value = P.toe; C.cineLift.value = P.lift; C.cineSplit.value = P.split; C.cineVignette.value = P.vignette; C.cineBloom.value = P.bloom;
-      if (C.cineFloor) C.cineFloor.value = P.floor ?? 0;
+      const P = G.post, D = G.day;
+      // (how much night: the city's window glow, as the hero car's light reads it (crash/herolight.js); a set always night)
+      const gl = window.NYC?.cityUniforms?.uInteriorGlow?.value, nn = Number.isFinite(gl) ? Math.min(1, Math.max(0, (gl - 0.6) / 0.55)) : 1;
+      const n = !D || W.hwInSet?.() ? 1 : nn * nn * (3 - 2 * nn), mx = (k2) => (D ? D[k2] + (P[k2] - D[k2]) * n : P[k2]);
+      W.cineNight = n;
+      C.cineExposure.value = mx('exposure'); C.cineToe.value = mx('toe'); C.cineLift.value = mx('lift'); C.cineSplit.value = mx('split'); C.cineVignette.value = mx('vignette'); C.cineBloom.value = mx('bloom');
+      if (C.cineFloor) C.cineFloor.value = D ? (D.floor ?? 0) + ((P.floor ?? 0) - (D.floor ?? 0)) * n : P.floor ?? 0;
     }
     W.cineK = k;
     requestAnimationFrame(tick);

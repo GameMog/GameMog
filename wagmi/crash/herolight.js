@@ -136,7 +136,9 @@ export function installHeroLight(W) {
     let lit = 0; for (const b of bars) { if (!b.visible) continue; lit++; const m = b.material; if (!car.siren && m) { const want = hero ? 0.55 * U.night.value : 0; if (m.emissiveIntensity < want || m.__c21) { m.emissiveIntensity = want; m.__c21 = want > 0; } } }
     // (the lift: a police car's livery (it has a bar) half as much again: its white panels are the ones that went black)
     const off = /[?&]herolift=0\b/.test(location.search);
-    L.lift.value = hero && !off ? U.night.value * (bars.length ? 0.2 : 0.1) : 0; L.sheen.value = hero && !off ? U.night.value * (bars.length ? 0.22 : 0.15) : 0;
+    // (C3.3: the street at 0.85 of the cutscene grade now (cinegrade.js play), so the lift up with it: the owner, the police
+    // car must not read too dark at night)
+    L.lift.value = hero && !off ? U.night.value * (bars.length ? 0.34 : 0.16) : 0; L.sheen.value = hero && !off ? U.night.value * (bars.length ? 0.3 : 0.2) : 0;
     U2.bar.value = hero && lit ? 1 : 0; for (const [q] of spills) q.visible = hero && lit > 0 && !car.siren;
     // (the road cards at the road: the car's body rides on its springs, the ground does not)
     if (hero && base) ground.position.y = (car.groundY ?? base.position.y) - base.position.y;

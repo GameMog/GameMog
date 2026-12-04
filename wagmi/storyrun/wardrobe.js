@@ -21,7 +21,7 @@ import * as THREE from 'three/webgpu';
 import { attribute, smoothstep, mix, texture, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { faceFit, eyePoints, metresPer } from './eyewear.js';
+import { faceFit, eyePoints, metresPer, bindPoints, sweep } from './eyewear.js';
 import { dvr } from './dvr.js';
 import { armTo } from '../mission/m3-set.js';
 
@@ -315,7 +315,96 @@ function earbuds(fig, big = 1) {
   return m;
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
+/* ------------------------------------------------------- the robbery goon's look (C3.3) -- */
+// (the owner's reference for the robbery's men (REFERENCE-115, with his corrections, 3 Dec): ALL BLACK head to boots, the
+// plain black knit balaclava with its mouth opening, round dark goggles over the eye holes (welding / steampunk: metal
+// rims; an original prop, no maker's mark), a compact SMG two-handed at the chest on a sling across it. No watch, no belt
+// hardware, no grey or olive. Worn as 'all-black', 'goggles', 'gun-sling' (the strap; the gun in the hands is the set's
+// prop 'smg') or 'slung-smg' (the strap with the gun hanging on it, the hands free: a street scene's fight))
+const GOON_BLACK = /^(clothes|puffer|puffer-hem|puffer-collar|cap|tee|cargos|jacket|hoodie|trousers|top|work-boots|work-boots-soles|work-boots-collar|work-boots-lining|work-boots-laces|work-boots-eyelets|boots|shoes|belt.*|gloves)$/;
+function allBlack(fig) {
+  // (the materials are looked up each time it is put on: a forged body's cloth is finished (polish.js) after it is first
+  // built, a node material with its own colour node, which a material's colour alone no longer reaches)
+  const mats = new Map();
+  const find = () => fig.root.traverse((o) => { if (!o.isMesh || o.name === 'all-black') return; for (const m of [].concat(o.material)) if (m && GOON_BLACK.test(m.name || '') && m.color && !mats.has(m)) mats.set(m, { c: m.color.clone(), r: m.roughness, s: m.sheenColor?.clone?.(), n: m.colorNode || null, on: false }); });
+  find(); if (!mats.size) return null;
+  const o = new THREE.Object3D(); o.name = 'all-black';
+  const black = (m) => (/boots|shoes/.test(m.name) ? vec3(0.006, 0.006, 0.0065) : vec3(0.0075, 0.0075, 0.0085));
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; if (v) find(); for (const [m, was] of mats) {
+    if (v && !was.on) { was.c = m.color.clone(); was.r = m.roughness; was.n = m.colorNode || null; was.s = m.sheenColor?.clone?.();
+      m.color.set(/boots|shoes/.test(m.name) ? '#0B0B0C' : '#0E0E10'); if (m.isNodeMaterial) m.colorNode = black(m);
+      m.roughness = Math.max(was.r ?? 0.8, /boots|shoes/.test(m.name) ? 0.55 : 0.85); if (m.sheenColor) m.sheenColor.set('#1A1A1E'); was.on = true; }
+    else if (!v && was.on) { m.color.copy(was.c); m.colorNode = was.n; if (was.r != null) m.roughness = was.r; if (was.s && m.sheenColor) m.sheenColor.copy(was.s); was.on = false; }
+    m.needsUpdate = true; } }, configurable: true });
+  return o;
+}
+function goggles(fig) {
+  const F = faceFit(fig.root); if (!F) return null;
+  const g = new THREE.Group(); g.name = 'goggles';
+  const metal = new THREE.MeshStandardMaterial({ color: '#4A4743', metalness: 0.85, roughness: 0.32 }), black = new THREE.MeshStandardMaterial({ color: '#0C0C0D', roughness: 0.7 });
+  const lens = new THREE.MeshPhysicalMaterial({ color: '#07080A', metalness: 0.1, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 });
+  const zE = F.zE, R = 0.0215, out = 0.0175;
+  for (const p of [F.pL, F.pR]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.002, out, 24, 1, true), black); cup.rotation.x = Math.PI / 2; cup.position.set(p.x, p.y, zE + out / 2 - 0.002); g.add(cup);
+    const back = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0015, 0.0024, 6, 24), black); back.position.set(p.x, p.y, zE - 0.002); g.add(back);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0005, 0.0032, 8, 28), metal); rim.position.set(p.x, p.y, zE + out - 0.002); g.add(rim);
+    const ln = new THREE.Mesh(new THREE.CircleGeometry(R, 28), lens); ln.position.set(p.x, p.y, zE + out - 0.0035); g.add(ln);
+    // (the rim's screws, four round it)
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k * Math.PI) / 2, sc = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 6, 4), metal); sc.position.set(p.x + Math.cos(a) * (R + 0.0005), p.y + Math.sin(a) * (R + 0.0005), zE + out - 0.0005); g.add(sc); }
+  }
+  // (the bridge: a short bent bar between the cups, over the nose)
+  const bx = Math.abs(F.pL.x - F.pR.x) / 2 - R, by = (F.pL.y + F.pR.y) / 2;
+  g.add(new THREE.Mesh(sweep([[-bx - 0.002, by + 0.004, zE + 0.006], [0, by + 0.009, zE + 0.012], [bx + 0.002, by + 0.004, zE + 0.006]], 0.005, 0.003, { k: 0.4 }), metal));
+  // (the strap round the head at the eyes' height, over the knit: from each cup's side back round the skull)
+  const w = Math.max(F.widest(F.S, -0.02, 0.03, zE - 0.12, zE - 0.03), 0.07) + 0.008, zc = zE - 0.095, az = 0.11;
+  const pts = []; for (let i = 0; i <= 28; i++) { const t = 0.62 + (i / 28) * (2 * Math.PI - 1.24); pts.push([Math.sin(t) * w, by + 0.004 + 0.01 * Math.cos(t), zc + az * Math.cos(t)]); }
+  const strap = sweep(pts, 0.004, 0.022, { k: 0.3, up: V(0, 1, 0) });
+  g.add(new THREE.Mesh(strap, black));
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+  g.matrixAutoUpdate = false; g.matrix.copy(F.toHead);
+  F.sk.bones[F.hi].add(g); g.updateMatrixWorld(true);
+  return g;
+}
+// (the sling: a black webbing strap from the back of the left shoulder over it and diagonally down the front of the chest to
+// the right hip, round the back again; built on the torso's own surface in the bind pose and carried by the chest's bone)
+function torsoFrame(fig) {
+  let sk = null, bm = null; fig.root.traverse((o) => { if (!sk && o.isSkinnedMesh && o.skeleton && /^(clothes|tee|puffer|top|shirt|jacket|hoodie)/.test(o.material?.name || '')) { sk = o.skeleton; bm = o; } });
+  if (!sk) return null;
+  const bi = (n) => sk.bones.findIndex((b) => b.name === n), bp = (i) => V().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert());
+  const iS = bi('spine04') >= 0 ? bi('spine04') : bi('spine03'), iL = bi('shoulder01_L'), iR = bi('shoulder01_R'), iH = bi('root') >= 0 ? bi('root') : bi('pelvis_R');
+  if (iS < 0 || iL < 0 || iR < 0 || iH < 0) return null;
+  const pts = bindPoints(fig.root, /^(clothes|tee|puffer|puffer-shell|top|shirt|jacket|hoodie)/);
+  if (pts.length < 50) return null;
+  const L = bp(iL), Rr = bp(iR), H = bp(iH), head = bi('head') >= 0 ? bp(bi('head')) : null, eyes = bindPoints(fig.root, /^eyes/);
+  const fz = eyes.length && head ? Math.sign(eyes.reduce((a, p) => a + p.z, 0) / eyes.length - head.z) || 1 : 1;
+  const surf = (x, y, front) => { let z = front ? -Infinity : Infinity; for (const p of pts) if (Math.abs(p.x - x) < 0.035 && Math.abs(p.y - y) < 0.035) z = front ? Math.max(z, p.z * fz) : Math.min(z, p.z * fz); return Number.isFinite(z) ? z * fz : null; };
+  return { sk, iS, L, R: Rr, H, fz, surf };
+}
+function gunSling(fig, slung = false) {
+  const T = torsoFrame(fig); if (!T) return null;
+  const { L, R, H, fz, surf } = T, side = Math.sign(L.x - R.x) || 1, yS = L.y + 0.02, yH = H.y + 0.06;
+  const xs = (t, a, b) => a + (b - a) * t, front = [], backP = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10, x = xs(t, L.x - side * 0.03, R.x + side * 0.02), y = xs(t, yS - 0.03, yH); const z = surf(x, y, true); if (z != null) front.push([x, y, z + fz * 0.012]); }
+  for (let i = 10; i >= 0; i--) { const t = i / 10, x = xs(t, L.x - side * 0.02, R.x + side * 0.04), y = xs(t, yS - 0.02, yH); const z = surf(x, y, false); if (z != null) backP.push([x, y, z - fz * 0.012]); }
+  if (front.length < 6 || backP.length < 6) return null;
+  const top = [L.x - side * 0.01, yS + 0.075, (front[0][2] + backP[backP.length - 1][2]) / 2], low = [R.x + side * 0.1, yH - 0.01, (front[front.length - 1][2] + backP[0][2]) / 2];
+  const loop = [top, ...front, low, ...backP];
+  const blk = new THREE.MeshStandardMaterial({ color: '#0D0D0E', roughness: 0.8 }); blk.name = 'gun-sling';
+  const g = new THREE.Group(); g.name = slung ? 'slung-smg' : 'gun-sling';
+  g.add(new THREE.Mesh(sweep(loop, 0.034, 0.004, { closed: true, k: 0.25, up: V(0, 0, fz) }), blk));
+  if (slung) {
+    // (the gun hanging on it at the chest, the muzzle down and across toward the left hip, the grip to the right hand)
+    const gun = thing('smg'), i = Math.round(front.length * 0.62), at = V(...front[Math.min(front.length - 1, i)]);
+    at.z += fz * 0.045;
+    gun.position.copy(at); gun.rotation.set(fz > 0 ? 1.15 : -1.15, 0, side * 0.55); g.add(gun);
+  }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  g.matrixAutoUpdate = false; g.matrix.copy(T.sk.boneInverses[T.iS]);
+  T.sk.bones[T.iS].add(g); g.updateMatrixWorld(true);
+  return g;
+}
+
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'slung-smg': (fig) => gunSling(fig, true) };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
@@ -403,6 +492,31 @@ export function thing(kind) {
     for (const sx of [1, -1]) { const p = add(new THREE.BoxGeometry(0.0012, 0.07, 0.04), stip, sx * 0.0142, -0.012, -0.012); p.rotation.x = -rake; }
     const mag = add(new THREE.BoxGeometry(0.03, 0.007, 0.054), poly, 0, -0.072, -0.03); mag.rotation.x = -rake;
     g.userData.grip = true;
+  } else if (kind === 'smg') {
+    // (C3.3, the robbery's compact SMG, modelled here in code (our own work, no maker's mark): a squared receiver with its
+    // top rail and a low sight, a short barrel in a ventilated shroud and a thread cap, the magazine in front of the
+    // trigger guard, a vertical foregrip, the stock folded along the left side, sling loops front and back. Black polymer
+    // and dark steel. Origin in the palm at the pistol grip's middle; the barrel along +z, the top +y)
+    const poly = std({ color: '#121315', roughness: 0.62 }), steel = std({ color: '#2B2D31', metalness: 0.75, roughness: 0.34 }), dark = std({ color: '#050506', roughness: 0.85 });
+    add(new RoundedBoxGeometry(0.046, 0.062, 0.25, 2, 0.006), steel, 0, 0.068, 0.07);
+    add(new THREE.BoxGeometry(0.02, 0.008, 0.2), dark, 0, 0.103, 0.07);
+    for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(0.022, 0.004, 0.006), steel, 0, 0.109, -0.015 + i * 0.022);
+    add(new THREE.BoxGeometry(0.016, 0.022, 0.03), steel, 0, 0.12, 0.0);
+    add(new THREE.CylinderGeometry(0.019, 0.019, 0.1, 14), poly, 0, 0.066, 0.24, Math.PI / 2);
+    for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.04, 0.006, 0.012), dark, 0, 0.083, 0.205 + i * 0.022);
+    add(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 12), steel, 0, 0.066, 0.305, Math.PI / 2);
+    add(new THREE.CylinderGeometry(0.0055, 0.0055, 0.031, 10), dark, 0, 0.066, 0.3055, Math.PI / 2);
+    const grip = add(new RoundedBoxGeometry(0.03, 0.105, 0.042, 2, 0.006), poly, 0, -0.018, -0.005); grip.rotation.x = -0.28;
+    const guard = add(new THREE.TorusGeometry(0.02, 0.003, 6, 16, Math.PI), poly, 0, 0.036, 0.035, 0, Math.PI / 2, Math.PI); guard.scale.set(1, 0.9, 1.2);
+    add(new THREE.BoxGeometry(0.004, 0.016, 0.005), steel, 0, 0.03, 0.032, -0.2);
+    const mag = add(new RoundedBoxGeometry(0.026, 0.15, 0.036, 2, 0.004), dark, 0, -0.035, 0.095); mag.rotation.x = 0.12;
+    add(new THREE.CylinderGeometry(0.013, 0.015, 0.085, 12), poly, 0, 0.0, 0.2);
+    for (const [y, z] of [[0.05, -0.07], [0.08, 0.12]]) add(new THREE.BoxGeometry(0.03, 0.04, 0.012), steel, 0, 0, 0).position.set(-0.027, y, z);
+    for (const y of [0.05, 0.09]) add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.2, 8), steel, -0.028, y, 0.03, Math.PI / 2);
+    add(new THREE.BoxGeometry(0.008, 0.05, 0.012), poly, -0.028, 0.07, 0.135);
+    add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), steel, 0.025, 0.07, -0.05, 0, Math.PI / 2, 0);
+    add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), steel, 0.025, 0.07, 0.17, 0, Math.PI / 2, 0);
+    g.userData.grip = true; g.userData.len = 0.31;
   } else if (kind === 'towel') {
     // (a dish towel folded in four: a white pad, the red stripes of its edge showing at the fold)
     const cloth = std({ color: '#F2EEE4', roughness: 1 }), red = std({ color: '#B23A3A', roughness: 1 }), wet = std({ color: '#5A1414', roughness: 0.35 });

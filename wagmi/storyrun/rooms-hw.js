@@ -1224,7 +1224,9 @@ function reyesMarket(K, def) {
   const holdup = def.rig === 'hold-up' && !shut;
   const rig = holdup ? {
     points: [{ at: [3.2, 2.05, -1.45], k: 0.9, color: '#FF2A30', dist: 2.6 }],
-    spots: [{ at: [0.2, 2.45, -3.95], to: [3.6, 0.6, -2.3], k: 16, color: '#F4F6FF', angle: 0.6, pen: 0.2, dist: 7, shadow: true }],
+    // (C3.3, the owner: the store in the game's one look, no green or cyan cast: the key a clean warm white, the tubes' and
+    // the room's light warm practicals, the grade's balance neutral)
+    spots: [{ at: [0.2, 2.45, -3.95], to: [3.6, 0.6, -2.3], k: 16, color: '#FFEBD6', angle: 0.6, pen: 0.2, dist: 7, shadow: true }],
   } : null;
   return out(ph, {
     // (graded for the lens: the white tile and the cream walls under the tubes and a golden sun had the frame blown out
@@ -1237,9 +1239,9 @@ function reyesMarket(K, def) {
     // hour's sun low through the front glass (a raking warm patch across the floor, long shadows off the produce); the
     // tile matte enough not to throw the key back; the people's key down (it pooled on the tile under Jake); the OPEN
     // neon's red on the glass and the sill)
-    grade: holdup ? { exposure: 0.78, contrast: 1.26, saturation: 1.02, split: 1.0, bloom: 0.16, balance: [0.95, 1.0, 1.06] } : { exposure: ph.mood === 'night' ? 0.92 : 0.84, contrast: 1.16, saturation: 1.08, split: 1.0, bloom: 0.16 },
+    grade: holdup ? { exposure: 0.8, contrast: 1.26, saturation: 1.02, split: 1.0, bloom: 0.16, balance: [1.03, 1.0, 0.95] } : { exposure: ph.mood === 'night' ? 0.92 : 0.84, contrast: 1.16, saturation: 1.08, split: 1.0, bloom: 0.16 },
     light: { sun: { from: [-5.5, 3.6, -14], to: [0, 0, 0], ext: 7, kScale: ph.phase === 'golden' ? 1.25 : 0.8 }, hemiScale: holdup ? 0.3 : 0.62, windowK: shut ? 0.25 : holdup ? 0.5 : ph.phase === 'golden' ? 0.95 : 0.6,
-      points: [-1.6, 0, 1.6].map((x) => ({ at: [x, h - 0.35, 0.6], k: 1.55 * k * (holdup ? 0.55 : 1), color: '#E6EEFF', dist: 4.6 })).concat([{ at: [-0.2, 2.55, d / 2 - 1.6], k: 0.8 * k * (holdup ? 0.5 : 1), color: '#DCEEFF', dist: 3.6 }, { at: [2.4, 2.2, -1.4], k: 0.6 * k * (holdup ? 0.5 : 1), color: '#FFE8C8', dist: 3.2 }],
+      points: [-1.6, 0, 1.6].map((x) => ({ at: [x, h - 0.35, 0.6], k: 1.55 * k * (holdup ? 0.55 : 1), color: holdup ? '#FFDDB4' : '#E6EEFF', dist: 4.6 })).concat([{ at: [-0.2, 2.55, d / 2 - 1.6], k: 0.8 * k * (holdup ? 0.5 : 1), color: '#DCEEFF', dist: 3.6 }, { at: [2.4, 2.2, -1.4], k: 0.6 * k * (holdup ? 0.5 : 1), color: '#FFE8C8', dist: 3.2 }],
         shut ? [] : [{ at: [-2.6, 1.5, -d / 2 + 0.35], k: 0.45, color: '#FF3A4A', dist: 1.8 }], rig ? rig.points : [],
         // (round 3, 09: the door's sconce lit nothing and the front of the shop fell to a grey box behind Doug: the sconce's
         // own warm pool on the door and on whoever stands in it, and the front's ceiling light carried on to the door wall,
