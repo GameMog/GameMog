@@ -701,7 +701,9 @@ export function mouthPoint(f) {
     const n = eyes.geometry.attributes.position.count, step = Math.max(1, Math.floor(n / 64)), c = new THREE.Vector3(), t = new THREE.Vector3(); let k = 0;
     eyes.updateMatrixWorld(true);
     for (let i = 0; i < n; i += step) { if (eyes.getVertexPosition) eyes.getVertexPosition(i, t); else t.fromBufferAttribute(eyes.geometry.attributes.position, i); c.add(eyes.localToWorld(t)); k++; }
-    if (k) return c.divideScalar(k).addScaledVector(hu, -0.07).addScaledVector(fw, 0.01);
+    // (C3.4: down the world's up from the eyes and out along the body's own facing: a head bone's own axes differ by rig and
+    // put the point on a collar (Hoang, Junie, Ruiz read covered in C3.3's first plays))
+    if (k) { const W0 = V(0, 1, 0), bf = new THREE.Vector3(0, 0, 1).applyQuaternion(f.root.getWorldQuaternion(new THREE.Quaternion())); bf.y = 0; if (bf.lengthSq() > 1e-6) bf.normalize(); return c.divideScalar(k).addScaledVector(W0, -0.068).addScaledVector(bf, 0.012); }
   }
   return hb.getWorldPosition(new THREE.Vector3()).addScaledVector(fw, 0.085).addScaledVector(hu, -0.06);
 }
@@ -710,8 +712,7 @@ function mouthSeen(W, who, e) {
     const V = cam.position.constructor; if (!_mr.rc) _mr.rc = new THREE.Raycaster();
     // (C3.3: the eye-based mouthPoint is the cast gate's (a body stood square to its lens); in a scene the head's own axes vary
     // by rig and it read collars and hoods as covering mouths that were clear (Hoang, Junie, Ruiz), so the plays keep C3.2's point)
-    const hp = hb.getWorldPosition(new V()), q = hb.getWorldQuaternion(new cam.quaternion.constructor()), fw = new V(0, 0, 1).applyQuaternion(q);
-    const hu = new V(0, 1, 0).applyQuaternion(q), m = hp.clone().addScaledVector(fw, 0.085).addScaledVector(hu, -0.06); // (the head's own down: a body lying down too)
+    const m = mouthPoint(f); if (!m) return; // (C3.4: the lips themselves, from the eyes down the world's up (mouthPoint); C3.2's point sat on the chin, under a collar)
     let masked = false; f.root.traverse((x) => { if (x.isMesh && x.visible && /balaclava|mask/i.test(x.material?.name || x.name || '')) masked = true; }); if (masked || f.lying) return; // (a masked speaker's mouth is under the mask; a body laid on its back is seen from above, its chin over its blanket)
     const o = cam.getWorldPosition(new V()), d = m.clone().sub(o), dist = d.length(); if (dist > 12) return; d.normalize();
     _mr.rc.set(o, d); _mr.rc.far = dist + 0.05; const hits = _mr.rc.intersectObject(f.root, true).filter((h) => h.object.visible);

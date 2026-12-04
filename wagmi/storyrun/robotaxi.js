@@ -171,7 +171,9 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       try { armTo(B, 'L', L, pl, 1, ARMS); armTo(B, 'R', Rr, pr, 1, ARMS); orientHand(B, 'L', up, fw); orientHand(B, 'R', up, fw); } catch {} }; }
   return f;
 }
-export function unseatFrom(R, f) { if (!f) return; try { tuck(f.root, false); } catch {} try { f.post = null; R.app.scene.attach(f.root); if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
+// (C3.4: a body the story already stood up in the street (taken out of the car: cast.js spawn) is not the car's to put away:
+// the parked car leaving later hid Mandi mid-scene at M09's florist)
+export function unseatFrom(R, f) { if (!f) return; if (f.root?.parent?.isScene && f.root.visible && !f.root.userData.seatedIn) return; try { tuck(f.root, false); } catch {} try { f.post = null; R.app.scene.attach(f.root); if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
 
 // ---------------------------------------------------------------------------------------- the empty car drives off --
 // the car left at the kerb by a ride (W.hwTaxi: { obj, lamps, half }) drives off empty (Mission 02: he ends the trip from

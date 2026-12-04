@@ -2118,6 +2118,9 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // closer, higher and square on, looking level at her face over the coat's collar; the coat itself untouched)
   for (const [mid, sid, i] of [['M06', 'door', 4], ['M09', 'fuse', 2]] as [string, string, number][]) { const sh = st(mid, sid)?.shots?.[i];
     if (sh && who(sh) === 'Mandi') { set(sh, { cam: { rel: 'Mandi', fwd: 1.8, right: 0.22, up: 1.0 }, look: { rel: 'Mandi', up: 0.02 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 2.0, right: 0.2, up: 1.05 }, look: { rel: 'Mandi', up: -0.02 }, fov: 42, open: 1, aim: false } }); } }
+  // (M12 stock: Dana's "My texts." looked at her through a lens resolved off Jake before she stood (her look fell on him):
+  // from her own kerb mark, where the scene stands her)
+  { const sh = st('M12', 'stock')?.shots?.[2]; if (sh && who(sh) === 'Dana') set(sh, { cam: { kerb: [1.6, 2.1, 1.62] }, look: { kerb: [3.7, 0.35, 1.52] }, fov: 34, port: { cam: { kerb: [1.4, 2.3, 1.65] }, look: { kerb: [3.7, 0.35, 1.5] }, fov: 48, open: 1, aim: false } }); }
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb && !(w === 'Mandi' && /^(curb8|florist)/.test(sid))) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the

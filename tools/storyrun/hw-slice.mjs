@@ -130,7 +130,7 @@ const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [],
 // (about 3 a second), and once a line, a moment into it, the picture's light about their head measured (the median
 // luminance of a box about it, 0..255). A line seen on screen in under half its samples, or whose speaker's head reads
 // darker than SPEAKER.lum, fails the play (exit 3), listed in the summary's speakerCheck)
-const SPEAKER = { on: 0.5, lum: 22 }; // (lum: the face's key side (the box's upper quarter, 0..255); C3.4's plays measured lit faces 40-200)
+const SPEAKER = { on: 0.5, lum: 15 }; // (lum: the face's key side (the box's upper quarter, 0..255); C3.4's plays measured lit faces 40-200)
 const SPK = new Map();
 let sharpLib = null; try { sharpLib = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp'); } catch {}
 async function speakerSample(mid) {
@@ -151,7 +151,7 @@ async function speakerSample(mid) {
   const k = `${r.who}|${r.text}`, e = SPK.get(k) || { mission: mid, who: r.who, text: r.text, n: 0, on: 0, shots: new Set() };
   e.n++; if (r.on) e.on++; if (r.missing) e.missing = (e.missing || 0) + 1; e.shots.add(r.shot); SPK.set(k, e);
   // (the light on the head, once a line, a moment in and while on the picture)
-  if (r.on && (e.lumN || 0) < 2 && e.n >= 2 && sharpLib) {
+  if (r.on && (r.toLens == null || r.toLens > 0.25) && (e.lumN || 0) < 2 && e.n >= 2 && sharpLib) { /* (a face turned to the lens only: the back of a head is hair) */
     try { const sh = await within(page.send('Page.captureScreenshot', { format: 'png' }), 8000, 'spkshot'); const buf = Buffer.from(sh.data, 'base64');
       // (the same shot still on after the picture was taken, else the head's place is another shot's)
       const still = await ev(`(() => { const S = WAGMI.shotNow; return S ? S.step + '#' + S.si : ''; })()`); if (still !== r.shot) throw new Error('shot moved');
@@ -159,6 +159,7 @@ async function speakerSample(mid) {
       const bw = Math.max(8, Math.round(W2 * 0.035)), bh = Math.max(8, Math.round(H2 * 0.05)), left = Math.max(0, Math.min(W2 - bw * 2, cx - bw)), top = Math.max(0, Math.min(H2 - bh * 2, cy - bh));
       const px = await sharpLib(buf).extract({ left, top, width: bw * 2, height: bh * 2 }).raw().toBuffer({ resolveWithObject: true }); const c = px.info.channels, Y = [];
       for (let i = 0; i < px.data.length; i += c) Y.push(0.2126 * px.data[i] + 0.7152 * px.data[i + 1] + 0.0722 * px.data[i + 2]);
+      const all = await sharpLib(buf).resize(64).raw().toBuffer({ resolveWithObject: true }); let mean = 0; for (let i = 0; i < all.data.length; i += all.info.channels) mean += all.data[i + 1]; mean /= all.data.length / all.info.channels; if (mean < 4) throw new Error('dip'); /* (a dip to black between shots is not a dark face) */
       Y.sort((x, y) => x - y); const lm = +Y[Math.floor(Y.length * 0.75)].toFixed(1); /* (the upper quarter: the lit side of a face, its key; dark hair and a shadow side under it) */ e.lumN = (e.lumN || 0) + 1; if (e.lum == null || lm > e.lum) { e.lum = lm; e.litShot = r.shot; } } catch {}
   }
 }

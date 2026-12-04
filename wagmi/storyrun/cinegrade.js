@@ -39,7 +39,9 @@ export const CINE_GRADES = {
     rig: { close: [2.5, 0.98, 4.0], set: [3.0, 1.2, 2.0], play: [1, 1, 1], keyYaw: 55, hair: 0.45,
       // (C2.1, the owner's Act I: a speaking face in a cutscene or a call never near black: a soft frontal key from the
       // lens (charlight.js front) in a cutscene and a set, on the people only; the rooms and streets stay dark)
-      front: { close: 0.9, set: 1.2 } },
+      // (C3.4, the speaker check's light gated: the soft frontal key on faces up (Jake's face read 5-9 of 255 in the ward,
+      // the bakery and at the dock); the rooms and streets as they were)
+      front: { close: 1.5, set: 1.9 } },
     // (a street cutscene's key on the face it looks at (runner.js keyLight) stronger: the face modelled by a lamp)
     street: { key: 2.6 },
     // (the picture at the screen's own density on a computer, up to 2x (main.js NYC.setSharp); ?sharp=0 | 1 | 2 for one load)
