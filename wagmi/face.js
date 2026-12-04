@@ -560,7 +560,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
     set(o) {
       Object.assign(fs, o); const b = clamp(fs.blink, 0, 1);
       if (BK) { BK.blink(b); BK.brow(clamp(fs.brow, 0, 1)); BK.look(fs.lookX, fs.lookY); return; }
-      setM('blink', Math.min(1, b * 2)); setM('blink2', Math.max(0, b * 2 - 1)); setM('brow', clamp(fs.brow, 0, 1)); setM('lookX', clamp(fs.lookX, -1, 1)); setM('lookY', clamp(fs.lookY, -1, 1)); setM('tense', clamp(fs.tense, 0, 1));
+      setM('blink', Math.min(1, b * 2)); setM('blink2', Math.max(0, b * 2 - 1)); setM('brow', clamp(fs.brow, 0, 1)); setM('lookX', clamp(fs.lookX, -1, 1)); setM('lookY', clamp(fs.lookY, -1, 1)); setM('tense', clamp(fs.tense, 0, 2));
     },
     // the head turned toward a world point by k of the way (plus yaw / pitch / roll of its own), the eyes on `eyes` (the
     // same point by default) for the rest
@@ -621,8 +621,9 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       if (W.cutscene && ok) { const r = Math.abs(relYaw()); if (r > HEAD_FAIL) { const L2 = (W.neckOver ||= []); if (L2.length < 200) L2.push({ who: speaker, deg: Math.round(r * 57.3), shot: W.shotNow ? `${W.shotNow.step}#${W.shotNow.si}` : null }); } }
       // (C3.1.1, the owner on Det. Doug's heavy-lidded squint: a face's `wake`, its brows held up that much at rest, the eyes opened)
       // (face.tenseHold, 0..1: a mouth held set through a whole scene, the lips pressed, no brows raised with it (Goonstown
-      // Act II: Dana on the women's calls, composed and furious))
-      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: Math.max(L.brow, wakeK), lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: Math.max(L.tense || 0, clamp(face.tenseHold || 0, 0, 1)) });
+      // Act II: Dana on the women's calls, composed and furious); past 1 the morph pushed further (to 2), for a face whose
+      // own rest mouth turns up (Dana's: a faint smile left at 1, the lead 4 Dec))
+      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: Math.max(L.brow, wakeK), lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: Math.max(L.tense || 0, clamp(face.tenseHold || 0, 0, 2)) });
       // (a baked face: its smile (a warm line's grin, the resting one) and the lips' shapes with the words)
       if (BK) BK.frame({ dt, mouth, how: v?.how || o.how || null, talking: !!v || !!o.talking, text: v?.text || o.text || '', t: v ? v.t : 0, dur: v ? v.dur : 0 });
       return { mouth, blink: b, gaze: L.gaze, brow: L.brow };

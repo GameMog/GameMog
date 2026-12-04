@@ -379,7 +379,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       if ('prop' in a) { if (P.prop) { P.prop.removeFromParent(); P.prop = null; } if (a.prop) P.prop = propOf(S, a.prop); }
       if ('hidden' in a) P.hidden = !!a.hidden; if ('look' in a) { P.look = a.look; P.autoLook = false; }
       if ('press' in a) P.press = a.press || null;
-      if ('noTalk' in a) P.noTalk = !!a.noTalk; if ('tilt' in a) P.tilt = Number.isFinite(a.tilt) ? a.tilt : 0;
+      if ('noTalk' in a) P.noTalk = !!a.noTalk; if ('tilt' in a) P.tilt = Number.isFinite(a.tilt) ? a.tilt : 0; if ('lean' in a) P.lean = Number.isFinite(a.lean) ? a.lean : 0;
       if ('wear' in a) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.wear = [].concat(a.wear || []); for (const k of P.wear) wear(P.fig, k, true); }
       if (a.pose === 'phone' && !('look' in a)) { P.look = 'prop'; P.autoLook = true; }
       if ('hug' in a && a.hug) P.hugT0 = null;
@@ -572,6 +572,13 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     }
     // (a hand to a point of their own: [right, up, fwd] from their feet, the elbow down and out; a phone held to look at;
     // `hands`: both, each its own { side, at, k, pole } (round 2: Doug's at his belt, thumbs hooked, elbows out))
+    // (lean: the body's weight leaned toward one side, rad (+ toward their right), at the low and middle spine, before any
+    // hand is put anywhere (the 1412 wall beat: his weight into the palm on the wall). Never spine04: the cast's breath
+    // (cast.js breathe) writes it after this pass, so turnOnce would not find its own write and the lean would pile up
+    // frame on frame (seen 4 Dec: the body folded to the floor in two seconds)
+    if (P.lean && !P.kneel && P.pose !== 'lie') { const h = P.fig.root.rotation.y, ax = V(Math.sin(h), 0, Math.cos(h)), fr = thisFrame();
+      for (const [n, k] of [['spine05', 0.55], ['spine03', 0.45]]) { const b = B[n]; if (b) turnOnce(b, new THREE.Quaternion().setFromAxisAngle(ax, P.lean * k), fr); }
+      P.fig.root.updateMatrixWorld(true); }
     const reachOwn = (H) => {
       const side = H.side || 'R', [hr, hu, hf] = H.at || [0.12, 1.12, 0.32], h = P.h || 0, sx = side === 'R' ? -1 : 1;
       const o = P.fig.root.position, po = H.pole || [0.6 * -sx, 0.6, 0];
@@ -586,7 +593,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       try { armTo(B, side, t, pole, H.k ?? 1, MH_ARM); } catch {}
       if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), H.flat ? 1 : 0.85); } catch {}
       // (flat: the fingers straight out and the thumb open, a palm pressed flat on something (the 1412 wall))
-      if (H.flat) grip(B, side, 0, { thumb: 0, index: 0 });
+      if (H.flat) flatHand(B, side, H.spread ?? 1);
     };
     if (P.hand && !(P.hug && !P.walk) && !P.press) reachOwn(P.hand);
     if (P.hands && !(P.hug && !P.walk) && !P.press && !P.kneel) for (const H of P.hands) reachOwn(H);
@@ -608,6 +615,16 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // to attention with the arms hanging dead straight (Pell, owner: "stiff arms"): the hands come together in front, one
   // over the other's wrist, low, the elbows easy and a little out, drifting with the breath; it eases out as they start
   // to talk (their talk clip's hands) and back in after. The hero's double is left to his clip (the arms check)
+  // (a palm pressed flat on something (the 1412 wall, the owner 4 Dec: "his PALM pressed flat, fingers spread"): every
+  // finger straight (the rig's fingers rest unturned: straight out of the palm), the thumb open, the fingers fanned a
+  // little about the palm's normal (the index to the thumb's side, the little finger away), by `spread`)
+  function flatHand(B, side, spread = 1) {
+    for (let f = 1; f <= 5; f++) for (let j = 1; j <= 3; j++) { const b = B[`finger${f}-${j}_${side}`]; if (b) { b.quaternion.identity(); b.userData.hwWrote = null; b.userData.hwFrame = -1; } }
+    const F = handFrame(B, side); if (!F) return;
+    const fr = thisFrame(), sg = Math.sign(V().crossVectors(F.up, F.fwd).dot(F.side)) || 1;
+    for (const [f, a] of [[2, 0.13], [3, 0.03], [4, -0.07], [5, -0.17]]) { const b = B[`finger${f}-1_${side}`]; if (b) turnOnce(b, new THREE.Quaternion().setFromAxisAngle(F.up, a * sg * spread), fr); }
+    const t = B[`finger1-1_${side}`]; if (t) turnOnce(t, new THREE.Quaternion().setFromAxisAngle(F.up, 0.22 * sg * spread), fr);
+  }
   const _c = V(), _d = V();
   function rest(S, P) {
     const B = P.fig.bones, t = S.clock || 0, dt = Math.min(0.1, Math.max(0, t - (P.restT ?? t))); P.restT = t;

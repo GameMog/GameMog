@@ -16,14 +16,17 @@ import { runTaunt } from './taunt.js';
 // THE WALL BEAT's staging in the bought 1412 (rooms-hw.js room1412Bought: the shared wall's face at x 3.08, the bed's
 // headboard on it from z -0.6 to 1.75, its nightstands at z -0.9 and 1.95, the window's curtains at z -1.83): Jake at the
 // strip of the shared wall between the window and the near nightstand, facing along the wall (+z), his LEFT palm flat on
-// it at shoulder height (the fingers up and spread, the back of the hand to the room), his head leaned to it. The lens:
+// it by his head (the elbow bent and down, the fingers up and spread, the back of the hand to the room), his weight
+// leaned into it (lean), his head tilted to it, the eyes down along the wall (listening, not looking). The lens:
 // from the room's side over the bed, then, on his line, pushed in to a profile three-quarter (his head about 45 degrees
 // off the lens). [x, z] marks; cams [from, to]
 export const WALLBEAT = Object.freeze({
-  at: [2.62, -1.5], face: 10, side: 'L', hand: [-0.42, 1.4, 0.38], pole: [-0.15, 0.85, -0.3], palm: [[0.1, 1, 0.12], [-1, 0, 0]], tilt: -0.2,
-  listen: [3.08, 1.62, -1.25], lineLook: [3.08, 1.64, -0.8],
+  at: [2.58, -1.5], face: 10, side: 'L', hand: [-0.43, 1.56, 0.24], pole: [-0.3, 0.75, -0.2], palm: [[0.12, 1, 0.18], [-1, 0, 0]], tilt: -0.3, lean: -0.08,
+  listen: [2.86, 1.22, 0.35], lineLook: [2.92, 1.5, 0.05],
   wallCam: [[1.7, 1.66, -0.2], [1.86, 1.64, -0.46]], wallLook: [2.84, 1.5, -1.38], wallTall: [[1.55, 1.72, -0.05], [1.72, 1.69, -0.32]],
-  lineCam: [[2.12, 1.65, -0.27], [2.3, 1.64, -0.68]], lineTall: [[2.0, 1.67, -0.1], [2.2, 1.65, -0.55]], lineAim: [2.62, 1.6, -1.42], push: 5,
+  // (on a phone held upright the line's lens is further back, wider and aimed between his face and the palm, so the
+  // narrow frame holds both: 0.65 m across at the aim; the landscape push stays on his face)
+  lineCam: [[2.12, 1.65, -0.27], [2.3, 1.64, -0.68]], lineTall: [[2.22, 1.64, 0.02], [2.32, 1.63, -0.21]], tallAim: [2.86, 1.6, -1.45], tallFov: [56, 50], lineAim: [2.62, 1.6, -1.42], push: 5,
   glow: [2.68, 1.4, -1.12], glowI: 0.5, key: [2.1, 1.95, -0.65], keyI: 1.6,
 });
 
@@ -64,7 +67,7 @@ export async function runWallChime(R, d, t) {
   const lights = [];
   try { const sc = R.setScene?.(); if (sc) for (const [c, at, dist] of [['#BFD3FF', WB.glow, 1.1], ['#FFE2C8', WB.key, 2.6]]) { const L = new THREE.PointLight(c, 0, dist, 2); L.position.set(...at); L.castShadow = false; sc.add(L); lights.push(L); } } catch {}
   const lightUp = (k, secs) => { const t0 = performance.now(), from = lights.map((L) => L.intensity), to = [WB.glowI * k, WB.keyI * k]; const step = () => { const u = Math.min(1, (performance.now() - t0) / 1000 / secs); lights.forEach((L, i) => { L.intensity = from[i] + (to[i] - from[i]) * u; }); if (u < 1 && st.wall.state !== 'done') requestAnimationFrame(step); }; step(); };
-  const atWall = (lookAt, tilt) => { try { R.setAct?.([{ who: 'Jake', at: WB.at, face: WB.face, noTalk: true, tilt, look: lookAt, hand: { side: WB.side, at: WB.hand, pole: WB.pole, palm: WB.palm, flat: true } }]); } catch {} };
+  const atWall = (lookAt, tilt) => { try { R.setAct?.([{ who: 'Jake', at: WB.at, face: WB.face, noTalk: true, tilt, lean: WB.lean, look: lookAt, hand: { side: WB.side, at: WB.hand, pole: WB.pole, palm: WB.palm, flat: true } }]); } catch {} };
   const onWall = () => {
     st.wall.heard = 2; st.wall.state = 'heard'; st.wall.t = performance.now();
     try { R.setAct?.([{ who: 'Jake', look: wall, noTalk: true }]); } catch {}
@@ -87,7 +90,7 @@ export async function runWallChime(R, d, t) {
     st.wall.shot = 'line';
     atWall(WB.lineLook, WB.tilt * 0.5);
     lightUp(1, 1.2);
-    if (tall()) move(WB.lineTall[0], WB.lineTall[1], WB.lineAim, WB.lineAim, 40, 33, WB.push); else move(WB.lineCam[0], WB.lineCam[1], WB.lineAim, WB.lineAim, 34, 26, WB.push);
+    if (tall()) move(WB.lineTall[0], WB.lineTall[1], WB.tallAim, WB.tallAim, WB.tallFov[0], WB.tallFov[1], WB.push); else move(WB.lineCam[0], WB.lineCam[1], WB.lineAim, WB.lineAim, 34, 26, WB.push);
     // (no subtitles by default (the owner): hidden as on the calls, unless the player turned them on)
     const noSubs = !document.body.classList.contains('a2-nosubs'); document.body.classList.add('a2-nosubs');
     try { const ls = d.after || []; for (let i = 0; i < ls.length; i++) { if (i === ls.length - 1) { dark(); st.wall.dark = +(performance.now() / 1000).toFixed(2); } await R.sayLine(R.castName(ls[i].who) || ls[i].who, ls[i].text, t, {}); } if (!ls.length) dark(); }
@@ -100,7 +103,7 @@ export async function runWallChime(R, d, t) {
   mv++;
   for (const L of lights) L.removeFromParent();
   for (const [f, sm] of unsmile) try { f.baked.smileTo(sm); } catch {}
-  try { R.setAct?.([{ who: 'Jake', noTalk: false, tilt: 0, hand: null }]); } catch {}
+  try { R.setAct?.([{ who: 'Jake', noTalk: false, tilt: 0, lean: 0, hand: null }]); } catch {}
   // 4. (Act III, M11, only: reveal true) the other side of the wall. Never in Act II: 1413 is seen only through the
   // FaceTime there (ACT2-STAGING-NOTES section 3), and never Dana's face
   if (d.reveal === true) {

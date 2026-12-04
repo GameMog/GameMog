@@ -514,6 +514,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   // (a feed's person's own extras, `video.people[who]`: a thing in their hands (`prop`: Dana's tea cup on the women's calls),
   // something worn (`wear`), their pose; nothing else of theirs)
   const extrasOf = (o, who) => { const e = o.people && typeof o.people === 'object' ? o.people[who] : null; if (!e || typeof e !== 'object') return {}; const out = {}; if (typeof e.prop === 'string') out.prop = e.prop; if (Array.isArray(e.wear)) out.wear = e.wear.filter((k) => typeof k === 'string'); if (typeof e.pose === 'string') out.pose = e.pose; return out; };
+  const PROP_FADE = [0.2, 0.3];
   const feedDef = (video, who) => { const o = video && typeof video === 'object' ? video : {}; const office = OFFICE_LOOKS.includes(o.office) ? o.office : 'exec'; return { room: 'office-' + office, light: o.light || null, people: [{ who, at: [0, 0], face: 0, ...poseOf(who), look: 'lens', ...extrasOf(o, who) }] }; };
   // a feed's office built and compiled ahead (a call waiting's, while it rings): the switch to it is then a cut, with no
   // frames held for its pipelines while the caller card fades (W1's two seconds of card and feed both up, 18 Nov)
@@ -525,7 +526,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   // (overSet: drawn while a room is held on screen as the call's own scene (runner.js STEPS.call in a set, a linger): its
   // W.cutscene is on, which otherwise hides the picture for a cutscene over the street)
   // (slot: a second picture at once, its own target (taunt.js's three-way FaceTime); cls: a class on its frame)
-  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false, overSet = false, label = null, onFig = null, big = null, slot = null, cls = null } = {}) {
+  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false, overSet = false, label = null, onFig = null, onShown = null, big = null, slot = null, cls = null } = {}) {
     const S = setsOf(), o = video && typeof video === 'object' ? video : {};
     if (!styled) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); styled = true; }
     const el = document.createElement('div'); el.className = 'wg-vfeed';
@@ -560,6 +561,9 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       const LV = new THREE.Vector3(), look0 = fig.face ? fig.face.look : undefined, share0 = fig.face?.headShare;
       fig.gazeAlways = true; if (fig.face) { fig.face.look = () => (cam ? LV.set(cam.pos[0], cam.pos[1], cam.pos[2]) : null); fig.face.headOn = true; fig.face.headShare = 0.85; }
       unlook = () => { fig.gazeAlways = false; if (fig.face) { if (look0 !== undefined) fig.face.look = look0; fig.face.headShare = share0; } };
+      // (a caller holding something (Dana's tea, the lead 4 Dec: the cup floated before her hands were round it): the
+      // picture comes up from black once the pose has had its first frames, as a phone's camera does, PROP_FADE [hold, in] s)
+      const fadeIn = !!extrasOf(o, who).prop; let onT = -1;
       let t0 = now(), aimed = 0, lastF = now();
       const frame = () => {
         raf = requestAnimationFrame(frame);
@@ -577,8 +581,10 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
         if (!FD) Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
         el.classList.toggle('on', on);
         el.classList.toggle('live', on && document.querySelector('#wg .wg-sub:not(.hide)')?.dataset.who === who);
-        if (slot) { if (on) S.feed({ id, rect: r, cam, blur: !!o.blur, ...(B ? { radius: 26 } : {}) }, slot); else if (was) S.feed(null, slot); }
-        else if (on) { S.feed(FD ? { id, rect: r, cam, blur: !!o.blur, radius: FD.radius() } : { id, rect: r, cam, blur: !!o.blur, ...(B ? { radius: 26 } : {}) }); feedOwner = id; } else if (was && feedOwner === id) { S.feed(null); feedOwner = null; }
+        if (on && onT < 0) { onT = now(); try { onShown?.(); } catch {} }
+        const dim = fadeIn && onT >= 0 ? (1 - Math.min(1, Math.max(0, (now() - onT - PROP_FADE[0]) / PROP_FADE[1]))) / 0.85 : 0;
+        if (slot) { if (on) S.feed({ id, rect: r, cam, blur: !!o.blur, dim, ...(B ? { radius: 26 } : {}) }, slot); else if (was) S.feed(null, slot); }
+        else if (on) { S.feed(FD ? { id, rect: r, cam, blur: !!o.blur, dim, radius: FD.radius() } : { id, rect: r, cam, blur: !!o.blur, dim, ...(B ? { radius: 26 } : {}) }); feedOwner = id; } else if (was && feedOwner === id) { S.feed(null); feedOwner = null; }
         if (FOLD && (FD ? on : false) !== (FOLD.__a2was ?? was)) { FOLD.live(FD ? on : false); FOLD.__a2was = FD ? on : false; }
         if (on !== was && !(cardOff && !on)) feedShown(id, on);
         // (the call's status from the caller card, when the card is this caller's: Incoming call, On call, Call waiting)

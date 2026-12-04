@@ -89,7 +89,9 @@ export async function runTaunt(R, d0, t) {
     const touch = document.body.classList.contains('touch-enabled'), w = Math.round(Math.min(touch ? 160 : 240, innerWidth * 0.26)), h = Math.round(w * 0.62), x = innerWidth - w - (touch ? 10 : 18), y0 = touch ? 70 : 86;
     return [x, y0 + k * (h + 6), w, h];
   };
-  const feedFor = (face, id, k = -1) => vc?.feed(videoOf(face), face, () => !ended && (TW ? TW.tiles.includes(face) : cur === face), R.tokOf ? R.tokOf(R.M()?.tok) : t, id, () => true, { cardOff: true, label: from, overSet: !!d.overSet, big: d.overSet ? null : TW ? twRect(k) : bigRect, ...(TW ? { slot: k === 0 ? null : 'feed2', cls: k === 0 ? 'a2-tw a2-top' : 'a2-tw a2-bot' } : {}), onFig: (fig) => { if (face === danaName) { danaFig = fig; const u = danaOnCall(W, fig); if (u) undo.push(u); return; } if (!masked(W, fig, face)) { noMask.add(face); if (cur === face) { const wf = faceOf(face); cur = wf; st.taunt.face = wf; pend.push(feedFor(wf, feedId(wf))); } } } }).catch((e) => console.warn('[taunt] feed', e));
+  // (the dev record of each picture's way up: when it was asked for (st.taunt.asked) and when it was first on the screen
+  // (st.taunt.shown [face, s into the call, s after it was asked]): the 'Dana tile late' check)
+  const feedFor = (face, id, k = -1) => ((st.taunt.asked ||= {})[face] = performance.now(), vc?.feed(videoOf(face), face, () => !ended && (TW ? TW.tiles.includes(face) : cur === face), R.tokOf ? R.tokOf(R.M()?.tok) : t, id, () => true, { cardOff: true, label: from, overSet: !!d.overSet, big: d.overSet ? null : TW ? twRect(k) : bigRect, ...(TW ? { slot: k === 0 ? null : 'feed2', cls: k === 0 ? 'a2-tw a2-top' : 'a2-tw a2-bot' } : {}), onShown: () => { const sh = (st.taunt.shown ||= []); if (sh.length < 24) sh.push([face, +((performance.now() - (st.taunt.t0 || performance.now())) / 1000).toFixed(2), +(((performance.now() - (st.taunt.asked?.[face] ?? performance.now())) / 1000)).toFixed(2)]); }, onFig: (fig) => { if (face === danaName) { danaFig = fig; const u = danaOnCall(W, fig); if (u) undo.push(u); return; } if (!masked(W, fig, face)) { noMask.add(face); if (cur === face) { const wf = faceOf(face); cur = wf; st.taunt.face = wf; pend.push(feedFor(wf, feedId(wf))); } } } }).catch((e) => console.warn('[taunt] feed', e)));
   const pend = [];
   let timer = null;
   try {
@@ -180,17 +182,25 @@ function masked(W, fig, who) {
 // (Dana on the women's calls (the lead, 4 Dec): composed and furious, straight down the lens (vcall.js feed turns her head
 // to the webcam), her mouth set (face.js tenseHold), no smirk; a soft key on her face from the lens's side, as a phone's
 // screen and a lamp would give; her own hair (cast.js hairUnder: the approved under-layer, never the helmet))
-export const DANA_CALL = Object.freeze({ tense: 1, key: { color: '#FFE9D6', intensity: 2.2, distance: 2.2, decay: 2, at: [0.18, 0.12, 0.55] } });
+export const DANA_CALL = Object.freeze({ tense: 1.75, eyes: { rough: 0.32, coat: 0.04, env: 0.35, color: '#D9D2CB' }, key: { color: '#FFE9D6', intensity: 2.2, distance: 2.2, decay: 2, at: [0.18, 0.12, 0.55] } });
 function danaOnCall(W, fig) {
   if (!fig?.root) return null;
   if (fig.face) { fig.face.tenseHold = DANA_CALL.tense; if (fig.face.baked?.smileTo) try { fig.face.baked.smileTo(0); } catch {} }
-  const sc = fig.root.parent; if (!sc) return null;
+  // (her eyes (the lead, 4 Dec: pale, washed out, glowing): the wet coat's sky reflection had spread over the whole eye and
+  // the cast's grey tint flattened the hazel iris. On the call: less of the sky on them, the coat sharp (one small wet
+  // highlight), the sclera a touch lighter so the iris reads against it; given back after)
+  const eyeBack = [], E = DANA_CALL.eyes;
+  fig.root.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && /^eyes/.test(m.name || '') && !eyeBack.some((x) => x[0] === m)) {
+    eyeBack.push([m, m.roughness, m.clearcoatRoughness, m.envMapIntensity, m.color?.clone()]);
+    m.roughness = E.rough; if ('clearcoatRoughness' in m) m.clearcoatRoughness = E.coat; m.envMapIntensity = E.env; m.color?.set(E.color); } });
+  const eyesBack = () => { for (const [m, r, c, e, col] of eyeBack) { m.roughness = r; if (c !== undefined) m.clearcoatRoughness = c; m.envMapIntensity = e; if (col) m.color.copy(col); } };
+  const sc = fig.root.parent; if (!sc) { return eyesBack; }
   const K = DANA_CALL.key, L = new THREE.PointLight(K.color, K.intensity, K.distance, K.decay); L.name = 'dana-key'; L.castShadow = false;
   const h = fig.heading ?? fig.root.rotation.y, head = fig.head ? fig.head(new THREE.Vector3()) : fig.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
   const fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h);
   L.position.set(head.x + fx * K.at[2] + rx * K.at[0], head.y + K.at[1], head.z + fz * K.at[2] + rz * K.at[0]); sc.add(L);
   (W.act2.keys ||= []).push(L);
-  return () => { L.removeFromParent(); if (fig.face) fig.face.tenseHold = 0; };
+  return () => { L.removeFromParent(); eyesBack(); if (fig.face) fig.face.tenseHold = 0; };
 }
 const DEVLINES = /[?&]devlines=1\b/.test(globalThis.location?.search || '');
 function devTag(l) {

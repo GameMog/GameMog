@@ -310,8 +310,10 @@ function smoothOut(S, F, hole) {
 // (the owner's model reference, 4 Dec: the Female Goon Squad's faces PAINTED, not masked: matte white over her own features,
 // ears and neck too (the paint's edge under the beanie and the collar), her real eyes in dark smoky sunken sockets, the lips
 // near black. No grin, no glow. The skin's own material, per point: `fp` = [paint (the head's and the neck's weight), socket,
-// lips]; her eyes, lashes and teeth as they are; the brows painted out. Worn as 'face-paint')
-export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.025, 0.018], socketIn: 0.8, socketOut: 1.9, socketK: 1, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
+// lips]; her eyes, lashes and teeth as they are; the brows painted out. Worn as 'face-paint'. (Round 5, the lead: the
+// sockets had read as a raccoon's band across the face: now dark only at the lids, smoked out to about an eye's width
+// round it, as the reference's)
+export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: 0.9, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
 function facePaint(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
@@ -725,7 +727,7 @@ function woolMat() {
 // the jacket over the top: the top garments' triangles on the torso and the arms (and the hips, for a coat or a belted
 // jacket) as a loose shell, open in a V at the front from the collarbones to the waist; its lapels and its collar on the
 // chest's bone. -> [meshes]
-const JACKET = { off: 0.017, loose: 0.012, vTop: 0.1, vBot: 0.03, lapel: 0.065, collarH: 0.07, collarR: 0.095 };
+const JACKET = { edge: 0.3, off: 0.017, loose: 0.012, vTop: 0.1, vBot: 0.03, lapel: 0.065, collarH: 0.07, collarR: 0.095 };
 function jacket(fig, cut) {
   const hips = cut !== 'moto', out = [];
   const BONES = hips ? /^(spine0\d|clavicle_[LR]|shoulder01_[LR]|upperarm0\d_[LR]|lowerarm0\d_[LR]|root|pelvis_[LR])$/ : /^(spine0[2-5]|clavicle_[LR]|shoulder01_[LR]|upperarm0\d_[LR]|lowerarm0\d_[LR])$/;
@@ -739,12 +741,16 @@ function jacket(fig, cut) {
     // out toward a plane just behind that line, so the jacket drapes)
     let apexZ = -Infinity, apexY = top; { const P0 = o.geometry.attributes.position; for (let v = 0; v < P0.count; v++) { const y = P0.getY(v), x = P0.getX(v), z = P0.getZ(v); if (y > bot - 0.12 && y < top && Math.abs(x - cx) < 0.15 && z > apexZ) { apexZ = z; apexY = y; } } }
     const drape = (p, q) => (q.z > 0.3 && p.y < apexY + 0.02 && p.y > rt.y - 0.1 && Number.isFinite(apexZ) ? Math.max(0, apexZ - 0.035 - p.z) * 0.85 * q.z : 0);
-    const S = shellOf([o], (n) => BONES.test(n), { min: 0.5,
+    // (its edges at the neck and the shoulders' tops cut per pixel too (the lead, 4 Dec: saw-toothed shoulder edges on the
+    // phone): triangles down to JACKET.edge of the jacket's bones kept, and cut where that weight, drawn across each one,
+    // crosses a half: one smooth line, not the body's triangles' teeth)
+    const wj = weightOn(o, (n) => BONES.test(n));
+    const S = shellOf([o], (n) => BONES.test(n), { min: JACKET.edge,
       off: (v, p, q, w) => { const torso = 1 - sstep(0.12, 0.22, Math.abs(p.x - cx)), ax = Math.abs(p.x - cx), vh = vHalf(p.y);
         // (the lapels: the cloth beside the V rolled back on itself, standing proud of the chest, widest at the top)
         const lap = cut === 'moto' ? 0.6 : 1, onLapel = p.z > fz && p.y > bot && p.y < top + 0.02 ? (1 - sstep(vh + JACKET.lapel * lap * (0.3 + 0.7 * sstep(bot, top, p.y)), vh + JACKET.lapel * lap * (0.3 + 0.7 * sstep(bot, top, p.y)) + 0.012, ax)) * sstep(vh - 0.002, vh + 0.006, ax) : 0;
         return JACKET.off + JACKET.loose * torso * sstep(rt.y - 0.05, sp.y, p.y) + 0.013 * onLapel + drape(p, q); },
-      extra: { attrs: { cut: 1 }, fill: (i, v, p, q, ex) => { ex.cut[i] = p.z > fz + 0.02 && p.y > bot - 0.02 && p.y < top + 0.08 ? Math.abs(p.x - cx) - vHalf(p.y) : 1; } } });
+      extra: { attrs: { cut: 1 }, fill: (i, v, p, q, ex) => { ex.cut[i] = Math.min(p.z > fz + 0.02 && p.y > bot - 0.02 && p.y < top + 0.08 ? Math.abs(p.x - cx) - vHalf(p.y) : 1, (wj[v] - 0.5) * 0.05); } } });
     if (!S) return;
     // (the V's edge cut per pixel (its distance from the edge, the material's alpha test): a clean line, not the garment's triangles)
     const C = S.g.attributes.cut, keep = []; for (let t = 0; t < C.count; t += 3) if (C.getX(t) > 0 || C.getX(t + 1) > 0 || C.getX(t + 2) > 0) keep.push(t, t + 1, t + 2);
@@ -772,7 +778,10 @@ function jacket(fig, cut) {
 // (the beanie: a black rib-knit cap over the mask's crown, from the brow line round to the nape, snug, slouched a little
 // at the back, its cuff turned up (thicker, the rib upright); built over the same head as the mask, on the head's bones,
 // standing off it further than the mask does, so the mask never comes through)
-const BEANIE = { off: 0.015, cuff: 0.009, cuffH: 0.042, slouch: 0.032, crown: 0.016, front: 0.024, back: -0.09 };
+// (round 5, the lead: it read as a flat cap (the slouch pushed out at the back only, under a low crown): now a knit
+// watch cap's dome, the crown well up off the head (rising from the temples, `top`), the slouch carried up and back
+// over the crown's back, so the cap rounds over and droops a little behind)
+const BEANIE = { off: 0.015, cuff: 0.009, cuffH: 0.042, slouch: 0.026, crown: 0.036, top: [0.035, 0.135], front: 0.024, back: -0.09 };
 function beanie(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
@@ -784,7 +793,7 @@ function beanie(fig) {
   for (const grp of skinGroups(skins)) {
     const S = shellOf(grp, (n) => /^(head|neck03)$/.test(n), {
       min: 0.5,
-      off: (v, p) => { const e = p.y - edge(p), top = sstep(F.ey + 0.05, F.ey + 0.12, p.y), backK = sstep(F.front - 0.08, F.front - 0.2, p.z);
+      off: (v, p) => { const e = p.y - edge(p), top = sstep(F.ey + BEANIE.top[0], F.ey + BEANIE.top[1], p.y), backK = sstep(F.front - 0.06, F.front - 0.17, p.z);
         return BEANIE.off + BEANIE.cuff * (1 - sstep(BEANIE.cuffH - 0.004, BEANIE.cuffH + 0.002, e)) + BEANIE.slouch * top * backK + BEANIE.crown * top; },
       extra: { attrs: { cap: 1 }, fill: (i, v, p, q, ex) => { ex.cap[i] = p.y - edge(p); } },
     });
