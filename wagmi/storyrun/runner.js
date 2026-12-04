@@ -2547,7 +2547,10 @@ export function createRunner(ctx) {
   // (round 2, 12: barefoot took her feet away (the forge leaves no feet under the shoes: ragged jean hems over nothing) and
   // the pencil lay flat across her crown like a halo; she keeps her sneakers, the pencil is gone, and her free hand is on
   // her hip: a guarded doorway, not a mannequin's splayed hand)
-  const FRONTS = { 'jake-house': { at: 'Dana', seed: 1482, door: 0.6, barefoot: false, hair: null, hip: 'R' } };
+  // (C3.2, the owner: "at the door her pose twists badly: hand behind her hip, torso bent, head cocked". The hand on the hip
+  // reached behind her waist past the leaf and pulled the chest round with it: gone, her free arm hangs in her own idle; the
+  // hand on the jamb stays)
+  const FRONTS = { 'jake-house': { at: 'Dana', seed: 1482, door: 0.6, barefoot: false, hair: null, hip: null } };
   // (hwsr places-3: o.buildOnly builds the front at o.from (a mission that starts at the house: M14's start, double-back
   // and departure) without anyone at its door, in the car or not)
   async function stageFront(d, o = {}) {

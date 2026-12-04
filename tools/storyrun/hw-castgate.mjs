@@ -23,6 +23,8 @@ const flag = (k) => a.includes('--' + k);
 const BASE = opt('base', 'http://127.0.0.1:6434'), OUT = path.resolve(opt('out', '.')), PHONE = flag('phone');
 const WORLD = opt('world', '/tools/storyrun/test-packs/hotel-week/world.json');
 const ONLY = opt('only', null)?.split(',');
+// (C3.2, the owner on Dana's hair "a ragged helmet or hood from behind": --back adds a shot from behind (for review, not gated))
+const BACK = flag('back');
 const MASKED = new Set((opt('masked', 'Kessler,Mercer,Whiteout,Stitch,Masked man') || '').split(','));
 const sharp = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp');
 export const HEAD = { diff: 10, lum: 18, skin: 0.06 }; // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
@@ -85,7 +87,7 @@ for (const who of cast) {
     window.__castAt = [p.x, p.y + 0.06, p.z, f.heading || 0]; window.__castFace = !!f.face; return 'ok'; })()`);
   if (r !== 'ok') { rows.push({ who, ok: false, why: String(r) }); log({ who, ok: false, why: r }); continue; }
   const res = { who };
-  for (const [tag, ang] of [['front', 0], ['q', 0.75]]) {
+  for (const [tag, ang] of [['front', 0], ['q', 0.75], ...(BACK ? [['back', Math.PI]] : [])]) {
     await ev(`(() => { const [x, y, z, h] = window.__castAt, a = h + ${ang}; window.__fc = { pos: [x + Math.sin(a) * 1.0, y + 0.02, z + Math.cos(a) * 1.0], at: [x, y - 0.02, z], fov: 32 }; return 1; })()`);
     await sleep(1400);
     const f1 = path.join(OUT, `cast-${who.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-${tag}.png`); await page.shot(f1);
@@ -108,7 +110,7 @@ const bad = rows.filter((x) => !x.ok);
 writeFileSync(path.join(OUT, `castgate${PHONE ? '-phone' : ''}.json`), JSON.stringify({ phone: PHONE, head: HEAD, rows }, null, 1));
 const img = (w, t) => `cast-${w.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-${t}.png`;
 writeFileSync(path.join(OUT, `sheet${PHONE ? '-phone' : ''}.html`), `<!doctype html><meta charset=utf-8><title>Goonstown cast gate${PHONE ? ' (phone)' : ''}</title><style>body{background:#111;color:#ddd;font:13px system-ui}div{display:inline-block;margin:6px;vertical-align:top}img{width:320px;display:block}.bad{outline:3px solid #e33}</style>` +
-  rows.map((x) => `<div class="${x.ok ? '' : 'bad'}"><b>${x.who}</b> ${x.ok ? 'ok' : (x.fails || [x.why]).join('; ')}<img src="${img(x.who, 'front')}"><img src="${img(x.who, 'q')}"></div>`).join(''));
+  rows.map((x) => `<div class="${x.ok ? '' : 'bad'}"><b>${x.who}</b> ${x.ok ? 'ok' : (x.fails || [x.why]).join('; ')}<img src="${img(x.who, 'front')}"><img src="${img(x.who, 'q')}">${BACK ? `<img src="${img(x.who, 'back')}">` : ''}</div>`).join(''));
 log({ castgateDone: true, phone: PHONE, members: rows.length, failed: bad.map((x) => `${x.who}: ${(x.fails || [x.why]).join('; ')}`) });
 page.close();
 process.exit(bad.length ? 2 : 0);

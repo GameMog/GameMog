@@ -1962,6 +1962,13 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
+// (C3.2, the owner on Dana: "her hair reads as a ragged helmet or hood from behind; the eyes look glowing or white". Her
+// groom's crown is one smooth cap under the strands, glossy (rough 0.75, its own specular): from behind, under a key, a lit
+// shell. The hair a matte, a shade darker (the cap sinks into the strands); the eyes' whites a shade down and their gloss off
+// (rough 0.2: a hot glint on the whole eye in the grade's key). --no-c32-dana: as C3.1)
+if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.cloth ||= []).push(
+  { mat: '^hair$', color: '#7A6A60', rough: 0.95 },
+  { mat: '^eyes$', color: '#B4ACA4', rough: 0.55 });
 // (C3.2, the owner: "cut the dead air everywhere or make it very brief". In the paced world a fight you only have to
 // survive lasts at most 15 s (M08's Mercer 25, M11's rain 30), and a favour you hold at most 6 s (M03's envelope, 10);
 // the long drives are cut by the engine (hw-drive.js QUIET_CUT). --no-pace: as written)
@@ -1980,7 +1987,7 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   // (the empty grey frame itself: bisected in the engine, it is Park spawned at the water's edge (s51-npc): with her in the
   // scene no frame is drawn at all, whatever the lens or what else is hidden (the edge, before her, draws). She has no line
   // and is in none of these singles: she is left out of the beat, the tablet's act with her)
-  { const m13 = world.missions.find((m: any) => m.id === 'M13'); if (m13) { const i = m13.steps.findIndex((x: any) => x.id === 's51-npc' && x.who === 'Park'); if (i >= 0) m13.steps.splice(i, 1);
+  if (a.includes('--no-park-knees')) { const m13 = world.missions.find((m: any) => m.id === 'M13'); if (m13) { const i = m13.steps.findIndex((x: any) => x.id === 's51-npc' && x.who === 'Park'); if (i >= 0) m13.steps.splice(i, 1);
     const k0 = step('M13', 'knees')?.shots?.[0]; if (k0 && Array.isArray(k0.act)) { k0.act = k0.act.filter((x: any) => x.who !== 'Park'); if (!k0.act.length) delete k0.act; } } }
   // M13 knees: an empty grey frame (the lens out over the water, under its surface): Doug on his knees from his side and
   // above, Jake over Doug's shoulder from behind him, both lenses on the quay
@@ -1991,6 +1998,10 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   for (const i of [0, 1, 2]) put('M13', 'door2', i, single('player', { fwd: 1.6, right: -0.9, fov: 36 }));
   // M13 dock2: "I got him" and Ruiz's "Sir!" were two backs through the fence: Victor and Ruiz from in front, inside it
   for (const i of [1, 4]) put('M13', 'dock2', i, single('Victor', { fwd: 1.2, right: -0.75, look: -0.15, fov: 42 }));
+  // M06 door (D3 20:06, the owner: "Jake in a black void with one blue light"): the reverse on Jake was a lens inside the
+  // doorway, against the porch lamp's halo, the house's dark hall behind him (no set missing: every set drew). Jake from in
+  // front, out on the porch, the street and its lit houses behind him
+  for (const i of [2, 4]) put('M06', 'door', i, single('player', { fwd: 1.6, right: -0.75, up: 0.05 }));
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back
   put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });
