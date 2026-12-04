@@ -3100,6 +3100,14 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C311_FROM, { story: true, bodies: HW_C311_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown C3.1.2 (HW_C312_FROM: what 2026-12-03-goonstown-c311 sealed), for the owner's review of the women:
+    // the crew on their ship bodies (Whiteout, Rocky, Stitch) and Lucy's, the white knit balaclava the crew's default,
+    // Rocky unmasked at the dock for her lines and Mandi's fight. LINK ONLY as it was.
+    id: '2026-12-03-goonstown-c312',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C312_FROM, { story: true, bodies: HW_C312_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3407,6 +3415,9 @@ export const HW_C31_BODIES = ['glb:dana-t2b', 'phone:dana-t2b', 'glb:doug', 'pho
 export const HW_C311_FROM = '8f4b13495f1b6bc8e42f83f827088f18a39a0d9247ca9ef18b9fa85f468bd8b8';
 // (Mandi back on Mandi's Revenge's own body, Park on her forged one: files the server has had since C1/C2, named anew)
 export const HW_C311_BODIES = ['glb:mandi-mr', 'phone:mandi-mr']; // (Park's forged body is already the draft's own file, unchanged)
+// (Goonstown C3.1.2: from C3.1.1's world; the women's ship bodies)
+export const HW_C312_FROM = '90e91968868fe7f5d06f1a90be0d9e99582f103e55f96e29889ba4ee9319c307';
+export const HW_C312_BODIES = ['lucy-ship', 'w1-ship', 'w2-ship', 'w3-ship'].flatMap((f) => [`glb:${f}`, `phone:${f}`]);
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
