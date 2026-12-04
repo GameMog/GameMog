@@ -452,9 +452,10 @@ function heroStance(f) {
   tg.copy(sR).addScaledVector(up, -0.47).addScaledVector(right, 0.06).addScaledVector(fwd, 0.015);
   pole.copy(sR).addScaledVector(right, 0.4).addScaledVector(up, -0.22).addScaledVector(fwd, -0.16);
   try { armTo(B, 'R', tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
-  // (the left arm down at her side, a little out and behind the line of the body: the sleeve hangs beside her, not across)
-  tg.copy(sL).addScaledVector(up, -0.6).addScaledVector(right, -0.09).addScaledVector(fwd, -0.07);
-  pole.copy(sL).addScaledVector(right, -0.14).addScaledVector(up, -0.3).addScaledVector(fwd, -0.22);
+  // (and the left hand on the left hip the same, the elbow out and back: with both elbows out the coat's fronts are held
+  // open off her body (they hang from her arms), so it frames her and never falls across her top (the lead, 4 Dec))
+  tg.copy(sL).addScaledVector(up, -0.47).addScaledVector(right, -0.06).addScaledVector(fwd, 0.015);
+  pole.copy(sL).addScaledVector(right, -0.4).addScaledVector(up, -0.22).addScaledVector(fwd, -0.16);
   try { armTo(B, 'L', tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
 }
 function trimSleeves(inner, mode) {

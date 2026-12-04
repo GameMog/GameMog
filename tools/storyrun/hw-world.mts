@@ -2133,7 +2133,9 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]],
     // (C3.4, the owner: faces lit. The speaker check read Jake's face 3-15 of 255 on these lines: lenses from over him or behind
     // him, his dark hair on the picture, his face to the floor. A single from in front of him on each)
-    ['M02', 'aisle', [3, 5]], ['M02', 'towel', [3, 5]], ['M02', 'doug', [4, 9, 11]], ['M04', 'lunch', [3, 10]], ['M04', 'lunch-1', [1]], ['M05', 'victor', [4, 6, 9, 11]], ['M05', 'victor-1', [3, 5, 7]], ['M07', 'bakery', [2, 6, 8, 10]]];
+    ['M02', 'aisle', [3, 5]], ['M02', 'towel', [3, 5]], ['M02', 'doug', [4, 9, 11]], ['M04', 'lunch', [3, 10]], ['M04', 'lunch-1', [1]], ['M05', 'victor', [4, 6, 9, 11]], ['M05', 'victor-1', [3, 5, 7]], ['M07', 'bakery', [2, 6, 8, 10]],
+    // (C3.4, the lead: Jake's yard line had Mandi's coat as a white mass cut by the frame's edge: a single on him)
+    ['M06', 'yard', [6]]];
   // (M06: Mandi's two lines from the kerb lens read her mouth under her collar in 5 of 7 samples: the lens higher, looking down)
   for (const sid of ['door', 'yard']) for (const sh of st('M06', sid)?.shots || []) if (who(sh) === 'Mandi' && sh.cam?.rel === 'Mandi' && sh.cam.up >= 0.5) { sh.cam.up = 0.78; if (sh.look?.rel === 'Mandi') sh.look.up = -0.08; }
   // (C3.4: the two lines the mouth check still read under her collar (M06 "getaway driver", M09 fuse "Her client."): the lens
@@ -2148,7 +2150,11 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // seen by eye in the beat stills: the collar's left side over her lips from a lens above her). Lenses only: from her right,
   // a little lower, still on a long lens)
   for (const [mid, sid, i] of [['M05', 'curb', 9], ['M05', 'curb', 11], ['M06', 'door', 4]] as [string, string, number][]) { const sh = st(mid, sid)?.shots?.[i];
-    if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: -1.25, up: 0.02 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.4, right: -1.3, up: 0.05 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } }); }
+    if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.4, right: 0.3, up: 0.04 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.6, right: 0.3, up: 0.06 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } });
+      // (C3.4, the owner's bar (R2's Polk at dusk): on the kerb her lower half fell in the hotel wall's shadow. The key
+      // warmer and stronger, and a magenta sign's rim behind her: she reads off the dark street like the R2 frame)
+      if (sh && who(sh) === 'Mandi' && mid === 'M06') set(sh, { cam: { rel: 'Mandi', fwd: 3.4, right: 0.9, up: 0.0 }, look: { rel: 'Mandi', up: -0.32 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 3.6, right: 0.8, up: 0.04 }, look: { rel: 'Mandi', up: -0.3 }, fov: 40, open: 1, aim: false } }); // (C3.4 ship, the lead: the door's close single read as a white shoulder mass; a medium on her, round to her right where she looks (Ruiz), her top in the picture)
+      if (sh && who(sh) === 'Mandi' && mid === 'M05') { sh.cam.right = -1.1; sh.warm = true; sh.keyK = 1.3; sh.neon = { color: '#FF3FD0', k: 14, side: 0.5 }; } } // (the kerb: her head turned to Jake, on her left: the lens round to that side, her eyes to it) // (C3.4 final: square on her, a hair to her left: from her right the collar's side stood across her mouth)
   // (C3.4, the owner: her face never obstructed. Her coat's collar stands high about her chin, and a lens above her head
   // looking down sees the collar's fronts across her mouth and cheeks: every lens on her (off her own place) at her eye
   // level or a little under it, looking level or a little down at her; the long-lens pass below keeps them tight)

@@ -1422,7 +1422,18 @@ export function createRunner(ctx) {
   // the lens and the face, 0.5 m from a close-up's face and straight on: seven times the light, a flat pale mask.) In
   // the scene from the start at 0 (no material rebuilt when a cutscene starts), up only while a cutscene runs
   const keyL = new THREE.PointLight('#FFE6CC', 0, 4.5, 2); app.scene.add(keyL);
-  const keyOff = () => { keyL.intensity = 0; };
+  // (C3.4, the owner's bar (an R2 frame at dusk: neon over a wet street, the subject readable): a shot's neon, a coloured
+  // practical behind its subject and to one side, a sign's rim on the hair and the shoulder. Only in a world that has one
+  // (one light more for every lit material), put in the scene from the start at 0 like the key)
+  const rimL = (def0.missions || []).some((m) => (m?.steps || []).some((st) => (st?.shots || []).some((x) => x?.neon))) ? new THREE.PointLight('#FF3FD0', 0, 3.5, 2) : null;
+  if (rimL) app.scene.add(rimL);
+  function neonLight(p, l, ne) {
+    if (!rimL) return; if (!ne) { rimL.intensity = 0; return; }
+    const dx = l[0] - p[0], dz = l[2] - p[2], h = Math.hypot(dx, dz) || 1, fx = dx / h, fz = dz / h, sd = ne.side ?? 0.8;
+    rimL.position.set(l[0] + fx * 1.1 - fz * sd, l[1] + 0.45, l[2] + fz * 1.1 + fx * sd);
+    rimL.color.set(ne.color || '#FF3FD0'); rimL.intensity = ne.k ?? 5; rimL.distance = 3.5;
+  }
+  const keyOff = () => { keyL.intensity = 0; if (rimL) rimL.intensity = 0; };
   // (a close-up, the lens within CLOSE m of what it looks at: the city's screen-space reflections off for the shot. The
   // glass behind a face, a bus's windows, a shop front, would 'reflect' the face itself from the screen, stretched
   // and striped: VR, 5 Nov, 'a ghost in the bus window'. The reflection's strength is a uniform: nothing is rebuilt)
@@ -2119,7 +2130,7 @@ export function createRunner(ctx) {
             if (!opening && LENS_RULE && s.clear !== false && !(pl && s.port?.clear === false)) { const c = clearStep(clearSt, p, l, pl ? pl.fov : fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
             D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
             if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
-            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
+            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; neonLight(p, l, s.neon); } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
             if (!beat) stepSkip();
             // (its lines said, and the beat before the next shot's first line: a reply lands as the line ends)
             // (the last line's own pause and post were waited out in playTurns already: not again here)
