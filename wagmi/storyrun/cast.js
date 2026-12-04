@@ -304,10 +304,12 @@ export function createCast(W, world) {
     FOOTLOCK.swayK = still ? 0.3 : 1;
     // (and the hero's own body standing in a scene (his idle on the street, a call on foot): the same, while a scene plays)
     try { const Q = W.dan, hs = still && !!W.cutscene; if (Q?.act) for (const n of ['idle', 'shift']) { const a = Q.clips?.includes(n) ? Q.act(n) : null; if (a && (hs || a.__still)) { const want = hs ? STILL : 1; if (a.timeScale !== want) a.timeScale = want; a.__still = hs; } } } catch {}
+    // (C3.2, the owner: Victor shot must LIE FLAT and STILL: a body laid on the floor (f.lying, sets.js lie) gets none of
+    // this (no slowed idle, no breath, no fidget, no head turn, no talk gesture, no rest idle): its mixer and its set's pose only)
     // (the weight shift so slowed, a breath in its place: the chest's slow rise and fall, ~0.7 degrees over 4.2 s, after
     // the clip (breathe(), below))
-    for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
-    for (const f of [...live.values(), ...doubles.values()]) if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions && !f.lying) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
+    for (const f of [...live.values(), ...doubles.values()]) if (f.lying && !f.hold) try { f.update(dt); f.post?.(dt); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -364,7 +366,8 @@ const _tw = new THREE.Vector3(), _ts = new THREE.Vector3(), _te = new THREE.Vect
 // (C3: a body left with nothing playing (a fight's one-shot clip ran out and was let go: Mandi after the kerb fight held
 // the last frame of a kick for the rest of the scene, both fur sleeves up over her face) eases back into its own idle)
 function restIdle(f) {
-  if (!f.mixer || !f.idleClip || f.hold || f.held) return;
+  // (C3.2: a body laid on the floor (sets.js lie: f.lying) holds its frame; never eased back into a standing idle)
+  if (!f.mixer || !f.idleClip || f.hold || f.held || f.lying) return;
   for (const a of f.mixer._actions) if (a.isRunning() && a.getEffectiveWeight() > 0.02) return;
   const a = f.mixer.clipAction(f.idleClip); a.reset(); a.setEffectiveWeight(1); a.fadeIn(0.4); a.play();
 }

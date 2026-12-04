@@ -66,6 +66,15 @@ if (T2) {
 // (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
 // her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
 if (BODY_OF.mandi === 'mandi' && existsSync(path.join(BODIES, 'mandi-coatfix.glb'))) BODY_OF.mandi = 'mandi-coatfix';
+// (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
+// (w2) approved; --no-ship: the t2 faces as C3.1)
+if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
+// (C3.2, the owner: Victor much slimmer (victor-c32: torso, belly and arms taken in, his head byte-identical) and the
+// cast-wide sweep of the clothes' shoulder seams (rosa, park, priya, brandt: the forge women's tee welded, its glossy seam
+// band refilled, the cloth off the skin in every pose): HotelWeek/cast/c32/MAP-c32.json. --no-c32-bodies: C3.1's)
+{ const mf = path.join(BODIES, '..', 'c32', 'MAP-c32.json');
+  if (!a.includes('--no-c32-bodies') && existsSync(mf)) { const MAP = JSON.parse(readFileSync(mf, 'utf8'));
+    for (const [k, v] of Object.entries(BODY_OF)) { const n = MAP[v]; if (typeof n === 'string' && existsSync(path.join(BODIES, `${n}.glb`)) && existsSync(path.join(BODIES, `${n}-phone.glb`))) BODY_OF[k] = n; } } }
 // the story's cars on the cast crew's models
 // (30 Nov, the owner: Doug drives the purchased marked interceptor from Mission 02 on; Ruiz keeps the white-and-navy
 // patrol car, so the two read apart when both are on screen in Mission 12; the robotaxi is the Waymo, hotel-cars.js)
@@ -262,7 +271,9 @@ if (!a.includes('--no-hangs')) { const hf = path.join(path.dirname(new URL(impor
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     // (C3.1: a t2/t2b/t3 face on the same body keeps that body's own fitted hang: dana-t2b is dana's clothes and arms)
-    const hk = f && (H[f] ? f : H[f.replace(/-t[23]b?$/, '')] ? f.replace(/-t[23]b?$/, '') : null);
+    // (C3.2: and a -c32 or -ship body keeps its base's hang: park-t2-c32 -> park-t2 -> park)
+    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23]b?$/, '');
+    const hk = f && (H[f] ? f : H[f.replace(/-(c32|ship)$/, '')] ? f.replace(/-(c32|ship)$/, '') : H[base(f)] ? base(f) : null);
     if (hk && typeof H[hk] === 'object') c.hang = H[hk]; } }
 // (a ride's talk by the speaker's name, as the gate gives a cutscene's lines: toRunnerPack leaves a robotaxi's and a police
 // ride's talk on cast ids, so the Waymo's lines were captioned DRIFTLINE, its old id)
@@ -1032,6 +1043,11 @@ const S6_CINEMA: Record<string, any> = {
     acts: { 8: [{ who: 'player', carry: 'phone' }], 9: S6_SHOW, 11: [{ who: 'player', carry: null }] },
     reshoot: [S6_DOCK_WIDE, S6_DOCK_R, S6_DOCK_J, S6_DOCK_R, S6_DOCK_J, S6_DOCK_R, S6_DOCK_J, S6_DOCK_J, S6_PHONE_IN, S6_PHONE_IN, S6_TAXI_LONG, S6_DOCK_R] },
   'M13/dock-1': { kerb: S6_KERB, cars: S6_TAXIS(false), reshoot: [S6_DOCK_J] },
+  // (C3.2, the owner: Rocky in the white knit balaclava on the pallet, then the mask off ("pulls the white balaclava off,
+  // and shakes out a braided black ponytail") for her lines and the fight with Mandi: unmasked from "Mandi Reyes." on)
+  'M13/rocky': { acts: { 0: [{ who: 'Rocky', wear: ['balaclava-knit-white', 'gloves'] }], 4: [{ who: 'Rocky', wear: ['gloves'] }],
+    11: [{ who: MANDI, play: 'cross' }, { who: 'Rocky', play: 'hitHead' }] } },
+  'M13/rocky-1': { acts: { 0: [{ who: 'Rocky', wear: ['gloves'] }] } },
   // M13/door: Ruiz round at Jake's open door on the pavement, the taxis still across the gate
   'M13/door': { kerb: { hero: { along: 0.2, out: 0.5, face: S6_RUIZ }, people: { [S6_RUIZ]: { along: -0.95, out: 0.45, face: 'player' } } }, cars: S6_TAXIS(false),
     reshoot: [{ cam: K(-5.0, -4.6, 1.75), look: K(-0.4, 0.8, 1.4), fov: 40, dur: 2.6, port: { cam: K(-4.4, -4.2, 1.75), look: K(-0.4, 0.8, 1.4), fov: 52 } },
@@ -1563,6 +1579,9 @@ for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
 // (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
 // cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
+// (C3.2, the owner: the white knit balaclava is the crew's default in action (Whiteout, Stitch: worn always, with work
+// gloves); Rocky (approved by the owner) is unmasked more freely: her mask per beat (M13's dock, S6_CINEMA 'M13/rocky'))
+for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w3', ['balaclava-knit-white', 'gloves']], ['w2', ['gloves']]] as const) { const C = world.cast[nameOf(id)]; if (C && !a.includes('--no-crew-masks')) C.wearing = [...wear]; }
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
 // body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
@@ -1838,6 +1857,8 @@ if (!a.includes('--no-voice')) {
     for (const m of raw.acts.flatMap((x: any) => x.missions)) walk(m.steps, 's', m.id);
     // (a line the walk does not reach, a voicemail's: the gate's own)
     for (const l of plan.lines as any[]) if (!seen.has(`${l.who}\u0000${l.text}`)) { seen.add(`${l.who}\u0000${l.text}`); lines.push({ id: l.id, who: l.who, text: l.text, clip: l.clip, ...(phone.has(l.id) ? { fx: 'phone' } : {}) }); }
+    // (C3.2: --clips-out <file>: every spoken line's id, speaker, words and clip name, for a voice overlay's new lines)
+    if (opt('clips-out', '')) writeFileSync(opt('clips-out', ''), JSON.stringify(lines, null, 0));
     const clips: Record<string, { secs: number }> = {};
     const missing: any[] = [];
     for (const l of lines) { const c = man[l.clip]; if (c && c.secs > 0 && existsSync(path.join(VOICE, `${l.clip}.ogg`))) clips[l.clip] = { secs: c.secs, ...((c as any).acoustic ? { acoustic: (c as any).acoustic } : {}) }; else missing.push(l); }
@@ -1910,6 +1931,47 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
+// (C3.2, the owner: "cut the dead air everywhere or make it very brief". In the paced world a fight you only have to
+// survive lasts at most 15 s (M08's Mercer 25, M11's rain 30), and a favour you hold at most 6 s (M03's envelope, 10);
+// the long drives are cut by the engine (hw-drive.js QUIET_CUT). --no-pace: as written)
+// (C3.2, the owner's six framing beats (C3's act2 stills): each shot's lens written per shot (the draw-time body guard,
+// lensguard.js bodyRoom, stays opt-in): a single from in front of the one talking, off the line to whoever faces them, the
+// head and shoulders whole in the frame; the phone's tall frame the same lens a little wider
+{ const step = (mid: string, sid: string) => world.missions.find((m: any) => m.id === mid)?.steps.find((x: any) => x.id === sid);
+  const single = (who: string, o: { fwd?: number, right?: number, up?: number, fov?: number, look?: number } = {}) => {
+    const cam = { rel: who, fwd: o.fwd ?? 1.5, right: o.right ?? 0.7, up: o.up ?? 0.02 }, look = { rel: who, up: o.look ?? -0.1 };
+    return { cam, look, fov: o.fov ?? 34, port: { cam, look: { ...look, up: (o.look ?? -0.1) - 0.04 }, fov: (o.fov ?? 34) + 12, open: 1, aim: false } }; };
+  const put = (mid: string, sid: string, i: number, lens: any) => { const sh = step(mid, sid)?.shots?.[i]; if (sh) { for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at', 'to', 'lookTo']) delete sh[k]; Object.assign(sh, lens); } };
+  // M11 rain1: Jay's "supposed to come out in plastic" was the back of Jake's head (the lens behind him): Jay from in front, on
+  // the side away from Kessler; Kessler's line the same way
+  put('M11', 'rain1', 1, single('Boyd', { fwd: 1.3, right: 0.7 }));
+  put('M11', 'rain1', 2, single('Kessler', { fwd: 1.3, right: -0.7 }));
+  // (the empty grey frame itself: bisected in the engine, it is Park spawned at the water's edge (s51-npc): with her in the
+  // scene no frame is drawn at all, whatever the lens or what else is hidden (the edge, before her, draws). She has no line
+  // and is in none of these singles: she is left out of the beat, the tablet's act with her)
+  { const m13 = world.missions.find((m: any) => m.id === 'M13'); if (m13) { const i = m13.steps.findIndex((x: any) => x.id === 's51-npc' && x.who === 'Park'); if (i >= 0) m13.steps.splice(i, 1);
+    const k0 = step('M13', 'knees')?.shots?.[0]; if (k0 && Array.isArray(k0.act)) { k0.act = k0.act.filter((x: any) => x.who !== 'Park'); if (!k0.act.length) delete k0.act; } } }
+  // M13 knees: an empty grey frame (the lens out over the water, under its surface): Doug on his knees from his side and
+  // above, Jake over Doug's shoulder from behind him, both lenses on the quay
+  const kn = step('M13', 'knees'); if (kn) kn.shots.forEach((s: any, i: number) => { const doug = /Det\. Doug/.test(JSON.stringify(s.sub || s.say || '')); put('M13', 'knees', i, doug ? single('Det. Doug', { fwd: 0.55, right: 1.45, up: 0.75, look: -0.1, fov: 38 }) : { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.08 }, fov: 34, port: { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.12 }, fov: 46, open: 1, aim: false } }); });
+  // M13 edge: Jake behind the lens and heads off the edge: the same singles, both standing
+  const ed = step('M13', 'edge'); if (ed) ed.shots.forEach((s: any, i: number) => { if (!i) return; const doug = /Det\. Doug/.test(JSON.stringify(s.sub || s.say || '')); put('M13', 'edge', i, doug ? single('Det. Doug', { fwd: 1.6, right: -0.8 }) : single('player', { fwd: 1.6, right: 0.8 })); });
+  // M13 door2: Jake at the side door, his head cut by the top edge (the lens a foot from his chin): a single further out
+  for (const i of [0, 1, 2]) put('M13', 'door2', i, single('player', { fwd: 1.6, right: -0.9, fov: 36 }));
+  // M13 dock2: "I got him" and Ruiz's "Sir!" were two backs through the fence: Victor and Ruiz from in front, inside it
+  for (const i of [1, 4]) put('M13', 'dock2', i, single('Victor', { fwd: 1.2, right: -0.75, look: -0.15, fov: 42 }));
+  // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
+  // both faces, the lens between them on the dash looking back
+  put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });
+}
+// (C3.2, the owner: Victor shot, down on the floor from the gunshot on: in the robbery's last shot ("What did you do?")
+// he is down behind the counter where he stood (sets.js lie), not standing at it as the shot's men run)
+{ const r = world.missions.find((m: any) => m.id === 'M02')?.steps.find((x: any) => x.id === 'robbery'); const sh = r?.shots;
+  if (sh && sh.length >= 7 && /What did you do/.test(JSON.stringify(sh[6]))) sh[6].act = [...[].concat(sh[6].act || []), { who: 'Victor', at: [2.9, -0.8], face: 0, pose: 'lie' }]; }
+if (!a.includes('--no-pace')) for (const m of world.missions) for (const st of m.steps) {
+  if (st.type === 'fight' && st.win === 'survive' && Number(st.timer) > 15) st.timer = 15;
+  if (st.type === 'favor' && Number(st.secs) > 6) st.secs = 6;
+}
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,

@@ -236,7 +236,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       f.face.look = P.look === 'lens' ? S.cam : P.look === 'prop' ? (P.prop || null) : O ? () => O.fig.face?.eyes?.(V()) || O.fig.head(V()) : null;
       // (C3.1, the owner's eye contact: in a set the head comes round too, not only the eyes: a good half of the turn to
       // whom they talk to (face.tick: the one talking, the one they answer), the phone in their hand, or the lens)
-      f.face.headOn = true; f.face.headShare = 0.6;
+      f.face.headOn = P.pose === 'lie' ? false : true; f.face.headShare = P.pose === 'lie' ? 0 : 0.6; // (C3.2: on the floor the head stays down)
     }
   }
   // a clip crossfaded in (fade s), the first one from a random point of its loop (people standing together are not in
@@ -284,7 +284,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (down on one knee, or crouched: idle's upper body over legs bent here, arms())
     P.kneel = P.pose === 'kneel' || P.pose === 'crouch' ? P.pose : null;
     // (down on a knee or on the floor: the feet are not planted on the ground by the foot lock, cast.js)
-    f.noPlant = !!P.kneel || P.pose === 'lie';
+    f.noPlant = !!P.kneel || P.pose === 'lie'; f.lying = P.pose === 'lie';
     phoneOf(P);
     // (sitting from a walk, crossfaded: the hips measured on the sitting clip at its full weight, then the walk put back
     // and faded into it. Measured mid-fade they were the standing hips, and the body went 0.4 m down into the seat: ST3,
@@ -407,9 +407,33 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // on their back on the floor (Mission 02: Victor, shot, between the shelves): the body laid back about its feet (its
   // heading the way the feet point from the head), lifted by the depth of the back so nothing goes into the floor, the
   // idle's breathing on it; the head turned to whoever they look at by the face (face.js)
-  const LIE = { lift: 0.118, tilt: -PI / 2 + 0.035 };
+  const LIE = { lift: 0.118, back: 0.1, tilt: -PI / 2 + 0.035 };
+  // (C3.2, the owner: "When he's shot he must LIE FLAT ON THE FLOOR, settled and STILL ... no kneeling or half-sitting, no
+  // floating, no clipping, no idle motion". On his back: the legs out straight from the hips (their bind pose: the idle's
+  // stance knees had read as kneeling), the root tilted flat, the back's bones at LIE.back over the floor measured each
+  // time (a fixed lift floated a slim body and sank a heavy one), the head on the floor (no head turn: f.lying stops the
+  // cast's gaze, breath, fidget and rest idle, cast.js), the eyes still free to look)
+  const LEGS = /^(upperleg0[12]|lowerleg0[12]|foot|toe\d?)_[LR]$|^(upperleg|lowerleg|thigh|calf|shin|foot)/i;
+  function bindLegs(f) {
+    if (f.lieBind) return f.lieBind;
+    let sk = null; f.root.traverse((o) => { if (!sk && o.isSkinnedMesh && o.skeleton) sk = o.skeleton; });
+    const B = f.bones || {}, out = new Map(); if (!sk) return (f.lieBind = out);
+    const keep = sk.bones.map((b) => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+    try { sk.pose(); for (const b of sk.bones) if (LEGS.test(b.name) || Object.entries(B).some(([n, x]) => x === b && LEGS.test(n))) out.set(b, b.quaternion.clone()); }
+    finally { for (const [b, p, q, s] of keep) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } }
+    return (f.lieBind = out);
+  }
   function lie(P) {
-    const o = P.fig.root; o.rotation.order = 'YXZ'; o.rotation.set(LIE.tilt, P.h || 0, 0); o.position.y = (P.y || 0) + (P.lift ?? LIE.lift); o.updateMatrixWorld(true);
+    const f = P.fig, o = f.root; f.lying = true;
+    for (const [b, q] of bindLegs(f)) b.quaternion.copy(q);
+    o.rotation.order = 'YXZ'; o.rotation.set(LIE.tilt, P.h || 0, 0); o.position.y = (P.y || 0); o.updateMatrixWorld(true);
+    if (P.lift != null) { o.position.y += P.lift; o.updateMatrixWorld(true); }
+    else {
+      const B = f.bones || {}; let lo = Infinity;
+      for (const n of ['root', 'pelvis', 'spine01', 'spine02', 'spine03', 'spine04', 'spine05']) { const b = B[n]; if (b) { b.getWorldPosition(_v); lo = Math.min(lo, _v.y); } }
+      o.position.y += Number.isFinite(lo) ? LIE.back - (lo - (P.y || 0)) : LIE.lift; o.updateMatrixWorld(true);
+    }
+    if (f.face) { f.face.headOn = false; f.face.headShare = 0; }
   }
   // both hands pressed down hard on someone down on the floor (the dish towel on Victor's wound, Mission 02): leaning in
   // from the hips toward them, the hands one over the other on the folded towel laid on their chest under the shoulder
@@ -1206,7 +1230,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
-      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
+      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; fig.lying = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();
       // (the set's own geometry, materials and drawn textures let go; the library's scans and the shared city layers

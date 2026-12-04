@@ -40,6 +40,7 @@ import { createJuice } from './juice.js';
 import { lineUp } from './talkfirst.js';
 import { ownsSub, lineBusy, PASS_HOLD } from './subs.js';
 import { createGuide, propOf, reword, PROP_RIDES } from './guide.js';
+import { nearestRoad } from './hw-drive-s4.js'; import { QUIET_CUT } from './hw-drive.js';
 import { createAction, clearLens, lensOnPerson, readable, speakerLens, bodyOn, FAR, SWUNG } from './action.js';
 import { gazeAim, gazeStep, neckLimit } from './cast.js';
 // (C3.1, the owner's pace: a world whose voice asks for it (voice.pace) holds a wordless shot at most PACE_HOLD s, a fade at most PACE_FADE s)
@@ -219,12 +220,18 @@ export function createRunner(ctx) {
   // (how a line is said, on its subtitle for the speaker's face: face.js reads it with the words, a tense line's brows up
   // and no resting smile, the characters crew 30 Nov: Jake's 911 call wore the avocado joke's half-smile)
   const subHow = (how) => { try { const el = document.querySelector('#wg .wg-sub'); if (el) el.dataset.how = how || ''; } catch {} };
+  // (C3.2: the floor, read by mission/calls.js: a car-phone call never starts its next line over one of the runner's)
+  W.floorBusy = () => saying > 0;
   async function say(who, text, t, { secs = null, phone = false, radio = null, ...beat } = {}) {
     text = tokens(text);
     // (a recorded line still playing, a car-phone call's or the last step's, is heard out first, up to 6 s; not the
     // line before, written to be cut into (its cut, or a trail-off): this one cuts in over it)
     const cutIn = !!lastSaid && (now() - lastEnd) / 1000 < 0.5 && cutInto(lastSaid);
     if (!cutIn && W.voice?.left?.() > 0.08) { const t0 = now(); await wait(() => !(W.voice.left() > 0.08) || now() - t0 > 6000, t); }
+    // (C3.2, the owner: "Gone silent how?" cut off by Ruiz's radio. No speaker ever starts over another's line: a car-phone
+    // call's line up (W.calls.talking, its clip may not have started yet), or another of the runner's own lines still
+    // saying (a drive's talk beside a step's), is heard out first, up to 10 s; then the hand-over gap)
+    if (!cutIn && (W.calls?.talking || saying > 0)) { const t0 = now(); await wait(() => (!W.calls?.talking && saying <= 0 && !(W.voice?.left?.() > 0.08)) || now() - t0 > 10000, t); lastEnd = Math.max(lastEnd, now() - 1); }
     const L = { who, text, ...beatOf(beat) };
     { const since = (now() - lastEnd) / 1000, g = lastSaid && since < 1.5 ? gapAfter(lastSaid, { ...L, overlap: false }) - since : L.pre || 0; if (g > 0.02) await delay(g, t); }
     const rec = W.voice?.dur?.(who, text) || 0, voiced = VOICED(who, text);
@@ -890,7 +897,25 @@ export function createRunner(ctx) {
       if (near && dist(q, p.x, p.z) < (near.within || 300)) { const n = near; near = null; SCENES[n.dress](W).catch((e) => console.warn('[storyrun] dress', n.dress, e)); }
       return false;
     }, t).catch(() => {});
-    try { await goTo(p, d, t, { objective: d.objective || `${rideWord('go', 'Drive')} to **${p.name}**.` }); } finally { blipOn = false; if (bl) gps.unblip('tag'); }
+    // (C3.2: the player's own drive is never cut or teleported (driving is gameplay). Only a non-interactive autopilot leg
+    // (d.autopilot: true) in a paced world may be cut after QUIET_CUT s with nothing said, as hw-drive.js drive() does)
+    let skipRest = false, quietAt = now(), jumping = false, qTick = null;
+    const qOk = PACED() && d.autopilot === true && !bl && !areas.length && !d.dressNear && d.quiet !== false && (() => { try { return new URLSearchParams(location.search).get('quietcut') !== '0'; } catch { return true; } })();
+    if (qOk) qTick = setInterval(() => {
+      if (skipRest || jumping || !inCar()) { quietAt = now(); return; }
+      if (saying > 0 || !!W.calls?.talking || (W.voice?.left?.() || 0) > 0.05 || !!W.voice?.synthOn) { quietAt = now(); return; }
+      if (now() - quietAt < QUIET_CUT * 1000 || dist(car.position, p.x, p.z) < 140) return;
+      jumping = true;
+      (async () => {
+        try { await ui.fade(1, 0.3); } catch {}
+        try { const nr = nearestRoad(app, p) || { x: p.x, z: p.z, heading: car.heading }; const from = { x: car.position.x, z: car.position.z };
+          putPlayer({ x: nr.x, z: nr.z, heading: nr.heading ?? car.heading, name: 'here' }, 'car'); car.speed = 0; car.vx = car.vz = car.slipV = 0; skipRest = true;
+          M?.log.push(['quiet-cut', d.id || null, Math.round(Math.hypot(from.x - nr.x, from.z - nr.z))]); } catch (e) { console.warn('[storyrun] quiet cut', e); }
+        try { await ui.fade(0, 0.4); } catch {}
+        jumping = false;
+      })();
+    }, 250);
+    try { await goTo(p, d, t, { objective: d.objective || `${rideWord('go', 'Drive')} to **${p.name}**.`, until: () => skipRest }); } finally { blipOn = false; if (bl) gps.unblip('tag'); if (qTick) clearInterval(qTick); }
     M.timer.add(d.bonus || 0);
     if (d.stopTimer) M.timer.stop(d.stopTimer === true ? null : d.stopTimer);
     if (d.flag) M.state.flags[flagName(d.flag)] = true;

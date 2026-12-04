@@ -36,6 +36,8 @@ import { markOf, nearestRoad, safetyOn, createSafety, createProximity, startFogh
 export { driverObjective, legsOf, viaDone };
 
 const TAXI_MODEL = 'driftline-robotaxi';
+// (C3.2: a paced world's drive with nothing said this long is cut to its kerb: drive() quietTick)
+export const QUIET_CUT = 5;
 // Boost as usual (the owner: "playable as usual with boosts"): a worn class with none (a crossover, a cruiser, Jake's
 // hatch) is given Mog City's push. Also the runner's own drive and tail steps in Hotel Week (Mission 04's tail, 14's drives).
 export function boostFor(car) {
@@ -497,6 +499,9 @@ export function createHwDrive(R) {
       if (dot && d.dot.until === i) dotOff();
       if (!late && arriving(o)) { late = true; await R.wait(() => gone || nearEnd, t).catch(() => {}); if (gone) break; }
       if (o.pause) await R.delay(o.pause, t).catch(() => {});
+      // (C3.2, the owner: no speaker cuts a line. A car-phone call talking in this drive (M12: Park's call as Ruiz pulls
+      // away) is heard out before the drive's own talk goes on, 20 s at most)
+      { const t0 = R.now(); await R.wait(() => gone || !(W.calls?.talking || W.calls?.state?.()?.state === 'talk' && W.calls?.live) || R.now() - t0 > 20000, t).catch(() => {}); if (gone) break; }
       if (safety) safety.line(o.text);
       talkBusy = true;
       await R.sayLine(R.castName(o.who || (police ? d.driver : voice)) || o.who, o.text, t, { ...(o.how ? { how: o.how } : {}), ...(o.pre != null ? { pre: o.pre } : {}) }).catch(() => {});
@@ -564,17 +569,46 @@ export function createHwDrive(R) {
       }
       clearKerbs();
     }, 500) : null;
+    // (C3.2, the owner: "cut the dead air everywhere ... a high-octane experience", and the coordinator's rule: a drive the
+    // player drives is gameplay and is NEVER cut or teleported (the crash beats live there; its silences are filled with
+    // talk, radio and banter instead). Only a non-interactive autopilot ride (d.autopilot: true, no input), in a paced world,
+    // with every line said and nothing pending, not a chase or a set piece, may be cut after QUIET_CUT s of nothing: a dip
+    // to black and the car at the kerb ahead of its last stop. ?quietcut=0 keeps every metre)
+    let skipRest = false, quietAt = R.now(), jumping = false;
+    const pacedDrive = !!W.pack?.def?.voice?.pace && d.autopilot === true && !d.chaser && !d.setpiece && !(d.during || []).length && !stops.length && d.quiet !== false && (() => { try { return new URLSearchParams(location.search).get('quietcut') !== '0'; } catch { return true; } })();
+    const quietTick = pacedDrive ? setInterval(() => {
+      if (gone || skipRest || jumping || S.state !== 'driving') return;
+      const busy = talkBusy || !talkOver || !!W.calls?.talking || (W.voice?.left?.() || 0) > 0.05 || !!W.voice?.synthOn;
+      if (busy) { quietAt = R.now(); return; }
+      if (R.now() - quietAt < QUIET_CUT * 1000) return;
+      const c = car.position; if (Math.hypot(c.x - dest.x, c.z - dest.z) < 140) return;
+      jumping = true;
+      (async () => {
+        try { await ui.fade(1, 0.3); } catch {}
+        try {
+          if (!gone) {
+            const nr = nearestRoad(app, dest) || { x: dest.x, z: dest.z, heading: car.heading };
+            R.putPlayer({ x: nr.x, z: nr.z, heading: nr.heading ?? car.heading, name: 'here' }, 'car');
+            car.speed = 0; car.vx = car.vz = car.slipV = 0; car.angularVel = 0; nearEnd = true; legK = legs.length;
+            skipRest = true; R.M()?.log.push(['hw-quiet-cut', d.id || null, Math.round(Math.hypot(c.x - nr.x, c.z - nr.z))]);
+          }
+        } catch (e) { console.warn('[hw-drive] quiet cut', e); }
+        try { await ui.fade(0, 0.4); } catch {}
+        jumping = false;
+      })();
+    }, 250) : null;
     try {
       for (let k = 0; k < legs.length; k++) {
+        if (skipRest) { end = { dest }; break; }
         const L = legs[k], next = legs[k + 1]?.p || null; legK = k;
         if (L.via) {
           await R.goTo(L.p, { type: d.type, id: d.id, radius: 40, stop: false, card: false }, t, { objective, needsCar: true, name: L.p.name,
-            until: () => { if (caught) throw new R.Fail(R.tokens(d.why || `${d.chaser} caught you.`), 'caught'); return viaDone(R.me(), L.p, next); } });
+            until: () => { if (caught) throw new R.Fail(R.tokens(d.why || `${d.chaser} caught you.`), 'caught'); return skipRest || viaDone(R.me(), L.p, next); } });
           continue;
         }
         const last = !!L.last;
         await R.goTo(L.p, { type: d.type, id: d.id, radius: d.radius || (last ? 12 : 10), stopSpeed: 4, card: false }, t, { objective, needsCar: true, name: L.stop ? L.stop.name : (d.toName || L.p.name),
-          until: () => { if (caught) throw new R.Fail(R.tokens(d.why || `${d.chaser} caught you.`), 'caught'); if (last) nearEnd = Math.hypot(R.me().x - L.p.x, R.me().z - L.p.z) < 70; return false; } });
+          until: () => { if (caught) throw new R.Fail(R.tokens(d.why || `${d.chaser} caught you.`), 'caught'); if (skipRest) return true; if (last) nearEnd = Math.hypot(R.me().x - L.p.x, R.me().z - L.p.z) < 70; return false; } });
         if (L.stop) {
           say('stop'); audio.cue('chime'); R.ui.place?.(L.stop.name, taxi ? BRAND : '', 2.5); if (L.stop.set) R.applySet(L.stop.set);
           if (L.stop.exit) { end = { stop: L.stop }; break; }
@@ -594,7 +628,7 @@ export function createHwDrive(R) {
       const callPending = () => !!(d.setpiece && W.storyEvents?.screen && (d.during || []).some((x) => x && x.on === 'screen') && !W.storyEvents['screen:done']);
       await R.wait(() => { car.speed *= 0.9; return (talkOver && !callPending()) || R.now() - t1 > (callPending() ? 90000 : 45000); }, t);
     } finally {
-      gone = true; S.state = null; document.body.classList.remove('hw-driving'); if (dot) dot.remove();
+      gone = true; S.state = null; document.body.classList.remove('hw-driving'); if (dot) dot.remove(); if (quietTick) clearInterval(quietTick);
       if (kerbTick) clearInterval(kerbTick);
       if (zones.length) try { const cur = TSk.__rects || []; TSk.hold(cur.filter((r) => !zones.includes(r))); } catch {}
       if (police) { W.carF = carF0; W.hwNoExit = false; }

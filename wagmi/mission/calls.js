@@ -866,6 +866,8 @@ export function createCalls(W) {
       return;
     }
     if (t < C.gapEnd) return;
+    // (C3.2: never over a line the story is saying (a drive's talk, a step's line: W.floorBusy, storyrun/runner.js))
+    if (W.floorBusy?.()) { C.gapEnd = t + 120; return; }
     // (finishing after its step, and another call wants the line: hung up after the line it was saying)
     if (C.finishing && C.yieldNow) { end(C, true); return; }
     // out of the car: on hold after 1.5 s, a pause line once he's been talked to
