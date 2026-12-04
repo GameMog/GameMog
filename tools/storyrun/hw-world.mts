@@ -2112,6 +2112,8 @@ if (!a.includes('--old-goons')) {
   for (const p of rob?.set?.people || []) if (p.who === 'Mercer' || p.who === 'Kessler') {
     p.prop = 'smg'; p.wear = goon(p.wear || ['balaclava'], true);
     p.hand = { side: 'R', at: [0.1, 1.17, 0.3], pole: [0.55, 0.9, -0.3], k: 1 };
+    // (Mercer's singles from a little higher: the old man crouched in the aisle had his bald head across the frame's foot)
+    if (p.who === 'Mercer') for (const sh of rob.shots || []) if (sh.cam?.rel === 'Mercer') { sh.cam.up = 0.32; if (sh.look?.rel === 'Mercer') sh.look.up = 0.02; }
     p.hands = [{ side: 'L', at: [0.02, 1.13, 0.47], pole: [-0.5, 0.85, -0.2], k: 1 }];
   }
 }
