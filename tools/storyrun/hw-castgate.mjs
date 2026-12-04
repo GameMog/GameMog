@@ -12,6 +12,14 @@
 // on one page). Exit 2 when any member fails. One headless Chrome at a time.
 //   node tools/storyrun/hw-castgate.mjs --base http://127.0.0.1:6434 --out <dir> [--phone] [--only Park,Rosa] [--port 9590]
 //        [--sharp <a node_modules dir with sharp>] [--world /tools/storyrun/test-packs/hotel-week/world.json]
+// (C3.3, the lead found Jay's mouth under a black blob in the C3.2 gate's own still, a pass it had passed) also:
+//   - mouth clear: the mouth's place on the head (as the plays' mouth check takes it, face.js mouthSeen) projected into the
+//     front shot; a window about it must not be mostly near-black while the face is lit (HEAD.blob; Jay's puffer shell over
+//     his teeth read 61 % near black, his mouth fixed 12 %), and no
+//     piece that is not the face (a garment, a shell) may lie between the lens and the mouth (a ray, as mouthSeen casts);
+//     masked members are exempt.
+//   --fast: one page for the whole cast (each member hidden after its shots), the waits shortened; a member that fails is
+//     shot again on a fresh page before it counts (about three times faster than a fresh page each).
 import { launch } from './hw-probe.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,10 +32,10 @@ const BASE = opt('base', 'http://127.0.0.1:6434'), OUT = path.resolve(opt('out',
 const WORLD = opt('world', '/tools/storyrun/test-packs/hotel-week/world.json');
 const ONLY = opt('only', null)?.split(',');
 // (C3.2, the owner on Dana's hair "a ragged helmet or hood from behind": --back adds a shot from behind (for review, not gated))
-const BACK = flag('back');
+const BACK = flag('back'), FAST = flag('fast');
 const MASKED = new Set((opt('masked', 'Kessler,Mercer,Whiteout,Stitch,Masked man') || '').split(','));
 const sharp = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp');
-export const HEAD = { diff: 10, lum: 18, skin: 0.06 }; // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
+export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.35 }; // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (o) => console.log(JSON.stringify(o));
@@ -56,7 +64,7 @@ const names = (await ev(`JSON.stringify(Object.keys(WAGMI.pack?.def?.cast || {})
 const cast = JSON.parse(typeof names === 'string' ? names : '[]').filter((n) => !ONLY || ONLY.includes(n));
 log({ castgate: true, phone: PHONE, members: cast.length });
 
-async function stats(file, ref) {
+async function stats(file, ref, mouth = null) {
   const img = sharp(file), md = await img.metadata(), W = md.width, H = md.height;
   // (the head's box: the frame's middle, a quarter of its width and a third of its height)
   const box = { left: Math.round(W * 0.375), top: Math.round(H * 0.3), width: Math.round(W * 0.25), height: Math.round(H * 0.34) };
@@ -69,13 +77,24 @@ async function stats(file, ref) {
       if (d > 18) { changed++; lumCh += y; if (r > g && g >= b * 0.85 && r - b > 12 && y > 30) skin++; } }
     lum += y;
   }
-  return { diff: +(diff / n).toFixed(1), changed: +(changed / n).toFixed(3), lum: +(lumCh / Math.max(1, changed)).toFixed(1), skin: +(skin / Math.max(1, changed)).toFixed(3), lumAll: +(lum / n).toFixed(1) };
+  // (the mouth's window: 3.2 % of the width by 2.4 % of the height about it; the share of its pixels near black (luminance
+  // under 16) where the face about it is lit (the cheeks' band beside it over 35): a black patch over the mouth)
+  let blob = null;
+  if (mouth && mouth.x > 0.05 && mouth.x < 0.95 && mouth.y > 0.05 && mouth.y < 0.95) {
+    const ww = Math.round(W * 0.032), wh = Math.round(H * 0.024), mx = Math.round(mouth.x * W), my = Math.round(mouth.y * H);
+    const win = await sharp(file).extract({ left: mx - ww, top: my - wh, width: ww * 2, height: wh * 2 }).raw().toBuffer({ resolveWithObject: true });
+    const band = await sharp(file).extract({ left: mx - ww * 3, top: my - wh * 3, width: ww * 6, height: wh * 2 }).raw().toBuffer({ resolveWithObject: true });
+    const L = (b) => { const c = b.info.channels, o = []; for (let i = 0; i < b.data.length; i += c) o.push(0.2126 * b.data[i] + 0.7152 * b.data[i + 1] + 0.0722 * b.data[i + 2]); return o; };
+    const lw = L(win), lb = L(band); lb.sort((x, y) => x - y);
+    blob = { dark: +(lw.filter((y) => y < 16).length / lw.length).toFixed(3), around: +lb[lb.length >> 1].toFixed(1) };
+  }
+  return { diff: +(diff / n).toFixed(1), blob, changed: +(changed / n).toFixed(3), lum: +(lumCh / Math.max(1, changed)).toFixed(1), skin: +(skin / Math.max(1, changed)).toFixed(3), lumAll: +(lum / n).toFixed(1) };
 }
 
 const rows = [];
 let first = true;
 for (const who of cast) {
-  if (!first) await fresh(); first = false;
+  if (!first && !FAST) await fresh(); first = false;
   const r = await ev(`(async () => { const C = WAGMI.storyCast; for (const n of Object.keys(WAGMI.pack.def.cast)) { try { C.hide(n); } catch {} }
     // (on the street in front of the player, where the play camera looks: 2.5 m on from him, turned back to face the lens)
     window.__fc = null; await new Promise((r) => setTimeout(r, 300));
@@ -89,15 +108,25 @@ for (const who of cast) {
   const res = { who };
   for (const [tag, ang] of [['front', 0], ['q', 0.75], ...(BACK ? [['back', Math.PI]] : [])]) {
     await ev(`(() => { const [x, y, z, h] = window.__castAt, a = h + ${ang}; window.__fc = { pos: [x + Math.sin(a) * 1.0, y + 0.02, z + Math.cos(a) * 1.0], at: [x, y - 0.02, z], fov: 32 }; return 1; })()`);
-    await sleep(1400);
+    await sleep(FAST ? 900 : 1400);
+    if (tag === 'front') res.mouth = await ev(`(async () => { const f = WAGMI.storyCast.get(${JSON.stringify(who)}), hb = f?.bones?.head, cam = __NYC_APP.cameraSystem.camera; if (!hb) return null;
+      const V = cam.position.constructor; cam.updateMatrixWorld(true); const m = WAGMI.mouthPoint ? WAGMI.mouthPoint(f) : null; if (!m) return null;
+      const o = cam.getWorldPosition(new V()), d = m.clone().sub(o), dist = d.length(); d.normalize();
+      const s = m.clone().project(cam); let by = null;
+      try { const THREE = await import('three/webgpu'); if (THREE?.Raycaster) { const r = new THREE.Raycaster(o, d, 0, dist + 0.05); const h = r.intersectObject(f.root, true).filter((x) => x.object.visible)[0];
+        const nm = String(h?.object.material?.name || h?.object.name || ''); if (h && h.distance < dist - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|balaclava|mask)/i.test(nm)) by = nm; } } catch {}
+      return { x: (s.x + 1) / 2, y: (1 - s.y) / 2, by }; })()`);
+    if (res.mouth?.err) res.mouth = null;
     const f1 = path.join(OUT, `cast-${who.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-${tag}.png`); await page.shot(f1);
     await ev(`(() => { const f = WAGMI.storyCast.get(${JSON.stringify(who)}); if (f) f.root.visible = false; return 1; })()`); await sleep(500);
     const f0 = path.join(OUT, `.empty-${tag}.png`); await page.shot(f0);
     await ev(`(() => { const f = WAGMI.storyCast.get(${JSON.stringify(who)}); if (f) f.root.visible = true; return 1; })()`);
-    res[tag] = await stats(f1, f0);
+    res[tag] = await stats(f1, f0, tag === 'front' ? res.mouth : null);
   }
   const fr = res.front, q = res.q, masked = MASKED.has(who);
   const fails = []; res.face = (await ev('window.__castFace')) === true; if (!res.face) fails.push('no talking face built (the mouth cannot move)');
+  if (!masked && fr.blob && fr.lum > 30 && fr.blob.dark > HEAD.blob) fails.push(`front: a dark blob over the mouth (${Math.round(fr.blob.dark * 100)} % near black, the face ${fr.lum})`);
+  if (!masked && res.mouth?.by) fails.push(`front: ${res.mouth.by} in front of the mouth`);
   for (const [t, s] of [['front', fr], ['q', q]]) {
     if (s.diff < HEAD.diff) fails.push(`${t}: no head drawn (diff ${s.diff})`);
     else if (s.lum < HEAD.lum) fails.push(`${t}: black head (lum ${s.lum})`);

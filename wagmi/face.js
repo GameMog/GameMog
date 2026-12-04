@@ -666,6 +666,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
     baked: BK,
   };
   (W.faces || (W.faces = new Set())).add(face);
+  if (W && !W.mouthPoint) W.mouthPoint = mouthPoint; // (the cast gate's, tools/storyrun/hw-castgate.mjs)
   // (the game's: the Suits' mouths run in the same loop)
   if (!SU.W && W?.app) { SU.W = W; W.suitMouths = SU.list; }
   if (ok && runs && typeof requestAnimationFrame !== 'undefined') auto.add(face);
@@ -688,11 +689,26 @@ export function dropFace(W, face) { auto.delete(face); W.faces?.delete(face); }
 // meets first. e.cov counts the samples a garment (not skin, teeth, lips, hair, glasses) stood in front of the mouth, e.by
 // the garment; tools/storyrun/hw-slice.mjs mouthCheck fails a line covered in most of its samples)
 const _mr = { rc: null, a: null, b: null };
+// (C3.3: where the mouth is, from the eyes: the head bone's own point sat at the jaw on some rigs (the 6 cm under it was the
+// chin or the collar on a forged body), so the check and the cast gate looked at the chin. The middle of the eyes as drawn
+// (each eye's vertices skinned and morphed, sampled), 7 cm down the head's own up and 1 cm out: the lips; null when a body
+// has no eyes, and the head bone's point then, as before)
+export function mouthPoint(f) {
+  const hb = f?.bones?.head; if (!hb) return null;
+  const q = hb.getWorldQuaternion(new THREE.Quaternion()), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(q), hu = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  let eyes = null; f.root.traverse((o) => { if (!eyes && o.isMesh && o.visible !== false && /^eyes?$/i.test(o.material?.name || '')) eyes = o; });
+  if (eyes && eyes.geometry?.attributes?.position) {
+    const n = eyes.geometry.attributes.position.count, step = Math.max(1, Math.floor(n / 64)), c = new THREE.Vector3(), t = new THREE.Vector3(); let k = 0;
+    eyes.updateMatrixWorld(true);
+    for (let i = 0; i < n; i += step) { if (eyes.getVertexPosition) eyes.getVertexPosition(i, t); else t.fromBufferAttribute(eyes.geometry.attributes.position, i); c.add(eyes.localToWorld(t)); k++; }
+    if (k) return c.divideScalar(k).addScaledVector(hu, -0.07).addScaledVector(fw, 0.01);
+  }
+  return hb.getWorldPosition(new THREE.Vector3()).addScaledVector(fw, 0.085).addScaledVector(hu, -0.06);
+}
 function mouthSeen(W, who, e) {
   try { const app = window.__NYC_APP, cam = app?.cameraSystem?.camera, f = W.storyCast?.get?.(who), hb = f?.bones?.head; if (!cam || !hb || !f.root?.visible) return;
     const V = cam.position.constructor; if (!_mr.rc) _mr.rc = new THREE.Raycaster();
-    const hp = hb.getWorldPosition(new V()), q = hb.getWorldQuaternion(new cam.quaternion.constructor()), fw = new V(0, 0, 1).applyQuaternion(q);
-    const hu = new V(0, 1, 0).applyQuaternion(q), m = hp.clone().addScaledVector(fw, 0.085).addScaledVector(hu, -0.06); // (the head's own down: a body lying down too)
+    const m = mouthPoint(f); if (!m) return; // (C3.3: from the eyes, the lips themselves; the head's own down: a body lying down too)
     let masked = false; f.root.traverse((x) => { if (x.isMesh && x.visible && /balaclava|mask/i.test(x.material?.name || x.name || '')) masked = true; }); if (masked || f.lying) return; // (a masked speaker's mouth is under the mask; a body laid on its back is seen from above, its chin over its blanket)
     const o = cam.getWorldPosition(new V()), d = m.clone().sub(o), dist = d.length(); if (dist > 12) return; d.normalize();
     _mr.rc.set(o, d); _mr.rc.far = dist + 0.05; const hits = _mr.rc.intersectObject(f.root, true).filter((h) => h.object.visible);

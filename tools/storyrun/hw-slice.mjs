@@ -23,6 +23,7 @@ import { CHECK, FRAME } from './hw-check.mjs';
 import { setOf } from './hw-sets.mjs';
 import { mkdirSync, openSync, closeSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -123,6 +124,36 @@ async function harvest(all = false) {
   for (const id of got.played || []) PLAYED.add(id);
 }
 const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [], LIPS = [], LIPMISS = [];
+// (C3.3, the lead: M11 rain1's "He was supposed to come out in plastic." was Jay's line framed on Jake. The speaker check,
+// game-wide: while a line is said in a cutscene by someone who is in the scene (a voice on a phone, a radio or a call is
+// not), their head must be on the picture (runner.js W.hwFrame, the lens as drawn) and lit: sampled each pass of the loop
+// (about 3 a second), and once a line, a moment into it, the picture's light about their head measured (the median
+// luminance of a box about it, 0..255). A line seen on screen in under half its samples, or whose speaker's head reads
+// darker than SPEAKER.lum, fails the play (exit 3), listed in the summary's speakerCheck)
+const SPEAKER = { on: 0.5, lum: 20 };
+const SPK = new Map();
+let sharpLib = null; try { sharpLib = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp'); } catch {}
+async function speakerSample(mid) {
+  const r = await ev(`(() => { const W = window.WAGMI; if (!W || !W.cutscene || !W.hwFrame || !W.shotNow || W.shotNow.pov) return null;
+    const sb = document.querySelector('#wg .wg-sub'); if (!sb || sb.classList.contains('hide')) return null;
+    const b = sb.querySelector('b'), lab = b ? b.textContent.trim() : '', who = W.shotNow.who; if (!who) return null;
+    const text = sb.textContent.trim().slice(lab.length).trim().slice(0, 60); const L = W.voice && W.voice.left ? W.voice.left() : 0;
+    const f = W.hwFrame(); const me = (f.people || []).find((q) => q.name === who); if (!me) return { who, text, away: true };
+    const h = me.head, on = !!h && Math.abs(h[0]) < 0.95 && Math.abs(h[1]) < 0.95 && me.z > 0;
+    return { who, text, on, head: h, toLens: me.toLens, left: +L.toFixed(2), shot: W.shotNow.step + '#' + W.shotNow.si }; })()`);
+  if (!r || r.err || r.away) return;
+  const k = `${r.who}|${r.text}`, e = SPK.get(k) || { mission: mid, who: r.who, text: r.text, n: 0, on: 0, shots: new Set() };
+  e.n++; if (r.on) e.on++; e.shots.add(r.shot); SPK.set(k, e);
+  // (the light on the head, once a line, a moment in and while on the picture)
+  if (r.on && e.lum == null && e.n >= 2 && sharpLib) {
+    try { const sh = await within(page.send('Page.captureScreenshot', { format: 'png' }), 8000, 'spkshot'); const buf = Buffer.from(sh.data, 'base64');
+      const md = await sharpLib(buf).metadata(), W2 = md.width, H2 = md.height, cx = Math.round((r.head[0] + 1) / 2 * W2), cy = Math.round((1 - r.head[1]) / 2 * H2);
+      const bw = Math.max(8, Math.round(W2 * 0.035)), bh = Math.max(8, Math.round(H2 * 0.05)), left = Math.max(0, Math.min(W2 - bw * 2, cx - bw)), top = Math.max(0, Math.min(H2 - bh * 2, cy - bh));
+      const px = await sharpLib(buf).extract({ left, top, width: bw * 2, height: bh * 2 }).raw().toBuffer({ resolveWithObject: true }); const c = px.info.channels, Y = [];
+      for (let i = 0; i < px.data.length; i += c) Y.push(0.2126 * px.data[i] + 0.7152 * px.data[i + 1] + 0.0722 * px.data[i + 2]);
+      Y.sort((x, y) => x - y); e.lum = +Y[Y.length >> 1].toFixed(1); e.litShot = r.shot; } catch {}
+  }
+}
 // (the clock the run has reached, 'D1 18:20': logged at every step's start and beat (hw-beats.mjs takes the step starts)
 const CLOCK = `(() => { const C = window.WAGMI && WAGMI.hwClock; if (!C) return null; const { day, hour } = C.dayHour(); const h = Math.floor(hour), m = Math.floor((hour - h) * 60); return 'D' + day + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); })()`;
 async function shot(beat) {
@@ -223,6 +254,7 @@ for (const mid of ORDER) {
     if (Date.now() - lastStats > +opt('every', 30) * 1000) { lastStats = Date.now(); await stats(`${mid}:${s.phase}`); }
     const r = s.run;
     // (the call window never over a later scene: checked every pass while a cutscene plays, round 2)
+    if (s.cine && r && r.type !== 'vcall') await speakerSample(s.mission || mid);
     if (s.cine && r && r.type !== 'vcall') { const w = await ev(`(() => { const v = (e) => { if (!e) return false; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } const q = e.getBoundingClientRect(); return q.width > 2 && q.height > 2; }; return [...document.querySelectorAll('#wg .wg-vc, #wg .wg-vfeed.on, #wg .wg-fold.on.scene')].filter(v).map((e) => e.className); })()`); if (Array.isArray(w) && w.length) { CALLOVER.push({ mission: s.mission, step: r.id, type: r.type, w }); log({ callOver: w, step: r.id }); } }
     if (s.mission !== mid) continue;
     const stepKey = r ? `${r.i}:${r.type}:${r.id}` : null;
@@ -381,6 +413,9 @@ log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, 
 // mouthSeen): a line whose mouth a garment covered in more than half of its samples fails)
 const MOUTH = LIPS.filter((x) => (x.samples || 0) >= 2), MOUTHMISS = MOUTH.filter((x) => (x.cov || 0) / x.samples > 0.5);
 log({ mouthCheck: true, phone, linesSampled: MOUTH.length, covered: MOUTHMISS.length, coveredLines: MOUTHMISS.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, cov: x.cov, of: x.samples, by: x.by })) });
+const SPKL = [...SPK.values()].filter((x) => x.n >= 2), SPKOFF = SPKL.filter((x) => x.on / x.n < SPEAKER.on), SPKDARK = SPKL.filter((x) => x.lum != null && x.lum < SPEAKER.lum);
+log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.length, dark: SPKDARK.length, offLines: SPKOFF.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, on: x.on, of: x.n, shots: [...x.shots] })),
+  darkLines: SPKDARK.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, lum: x.lum, shot: x.litShot })), lumMin: SPKL.filter((x) => x.lum != null).map((x) => x.lum).sort((a, b) => a - b).slice(0, 5) });
 log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();
-process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length ? 3 : 0);
+process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length || SPKOFF.length || SPKDARK.length ? 3 : 0);

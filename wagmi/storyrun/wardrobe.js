@@ -712,7 +712,9 @@ function raincoat(fig) { return clothShell(fig, (n) => /^(spine0\d|clavicle_[LR]
 // (never a pad), a stand collar from the neck's base, the stitch lines darker; each point's normal tilted with the loft's
 // slope so the light picks out every baffle. Matte black nylon with a little sheen. Worn as 'puffer')
 const PUFF = { pitch: 0.078, base: 0.011, loft: 0.012, collar: 0.006, drop: 0.042, waist: 0.022, gather: 0.008 };
-const TOPS = /^(puffer|western(?!-(buttons|buckle|belt))|hoodie|jacket|shirt|top|tee|uniform|suit)/, UNDER = /^(insignia|belt-gear|western-buttons|western-buckle|western-belt|badge)/;
+// (C3.3, Jay's black mouth: 'tee' also matched the head's 'teeth', so the puffer built a black shell over his teeth, in
+// front of his lips and chin: the tee only, never the teeth)
+const TOPS = /^(puffer|western(?!-(buttons|buckle|belt))|hoodie|jacket|shirt|top|tee(?!th)|uniform|suit)/, UNDER = /^(insignia|belt-gear|western-buttons|western-buckle|western-belt|badge)/;
 function puffer(fig) {
   // (over the body's own top: a forged body keeps no skin under its clothes, so the top's own pieces are the form; the
   // top's shoulder is taken down to the body's line (the forged shell stands out square there), each piece's points
