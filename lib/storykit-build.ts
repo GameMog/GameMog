@@ -9,7 +9,7 @@ import { isBlocked } from './names';
 import { STORY_HERO_MAX, STORY_HERO_MODELS } from './storykit-site';
 import { MODELS, seeds as castSeeds, recordedClip, recordedLines } from '../storykit/pack/registry.ts';
 import { PLACES, CAM_POINTS, CITY_NAME, MOGCITY_BUILDS, buildsFor, type CityId } from '../storykit/pack/cities.ts';
-import { ANCHORS, MOGCITY_SCENES, CREATE_HELD, OPENING, HERO_CARS } from '../storykit/pack/schema.mjs';
+import { ANCHORS, MOGCITY_SCENES, CREATE_HELD, CREATE_HELD_OFFICES, OPENING, HERO_CARS } from '../storykit/pack/schema.mjs';
 import { KOKORO_VOICES, COLOUR_VOICES, lintVoiceBlock, voiceKey, clipBase } from '../storykit/voices/voice-design.js';
 import { realNameProblems as sheetBrandProblems } from '../storykit/vehicles/sheet.js';
 import { fitCastWardrobes } from './storykit-wardrobe';
@@ -590,6 +590,10 @@ export function builderProblems(pack: PackV2, input: StorykitInput, meta?: Story
   if (!input.mog) {
     const used = [...new Set(all.flatMap((m: PackV2) => kinds(m.steps)).map((x: PackV2) => x?.type).filter((k: string) => stubs.has(k)))];
     if (used.length) out.push(`${used.map((k) => `'${k}'`).join(', ')}: a Create does not write ${used.length > 1 ? 'these' : 'this'} yet (${[...stubs].join(', ')}; BUILDER.md, What a Create does not write yet). Write the story without ${used.length > 1 ? 'them' : 'it'}: a person rides along in the story's words and calls, a deadline is a timer, a lookout is a fight or a chase.`);
+    // (an office held back from Create: the women's hideout, Goonstown's own (CREATE_HELD_OFFICES))
+    const held = new Set(CREATE_HELD_OFFICES as string[]), heldUsed = new Set<string>();
+    JSON.stringify(all, (k, v) => { if (k === 'office' && typeof v === 'string' && held.has(v)) heldUsed.add(v); return v; });
+    if (heldUsed.size) out.push(`office ${[...heldUsed].map((o) => `'${o}'`).join(', ')}: a Create does not put anyone there (GameMog's own worlds only); pick another office.`);
     // (a title naming Mog City, a Create's or a Mog's, is the gate's: storykit/pack/gate.ts rule 11)
     const hero = (pack.cast ?? []).find((c: PackV2) => c?.id === pack.hero);
     if (hero?.model !== 'mogcity/dan' && all.some((m: PackV2) => kinds(m.steps).some((x: PackV2) => x?.type === 'scene'))) out.push('A scene step plays Mog City\'s own set pieces with its own people, so only a story whose hero is Dan (mogcity/dan) writes one: write this story\'s own cutscenes instead.');

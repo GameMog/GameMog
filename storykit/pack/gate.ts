@@ -1072,6 +1072,22 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
     if (s.type === 'beat' && o.shot) o.shot = shots([o.shot])[0];
     if (s.type === 'fight') { o.enemies = s.enemies.map(name); if (o.barks) o.barks = o.barks.map((l: Json) => ({ ...l, who: name(l.who) })); }
     // (Goonstown V2.1: the rampage's crew, passenger and lines by display name; its `then` a step as any)
+    // (Goonstown V2.2 Act II: every line in a taunt, a goose chase (its stops' radio, puzzle items, branches, nested taunts,
+    // rampages and fights) and the wall beat by display name; the record goal's lines and the bark pools too)
+    const ln = (l: Json) => (l && typeof l === 'object' && typeof l.who === 'string' ? { ...l, who: name(l.who) } : l);
+    const lns = (a: Json) => (Array.isArray(a) ? a.map(ln) : a);
+    const taunt = (t: Json) => (t && typeof t === 'object' ? { ...t, ...(t.lines ? { lines: lns(t.lines) } : {}), ...(t.rule?.timeout ? { rule: { ...t.rule, timeout: lns(t.rule.timeout) } } : {}) } : t);
+    const item = (it: Json) => (it?.taunt ? { ...it, taunt: taunt(it.taunt) } : ln(it));
+    const items = (a: Json) => (Array.isArray(a) ? a.map(item) : a);
+    const ramp = (r: Json) => { if (!r || typeof r !== 'object') return r; const x = { ...r }; if (x.crew) x.crew = x.crew.map(name); if (x.passenger) x.passenger = name(x.passenger); if (x.gunner) x.gunner = name(x.gunner); if (x.lines) x.lines = lns(x.lines);
+      if (x.barks) x.barks = Object.fromEntries(Object.entries(x.barks as Record<string, Json>).map(([k, v]) => [k, lns(v)])); if (x.record) x.record = { ...x.record, success: lns(x.record.success), fail: lns(x.record.fail) }; return x; };
+    const stop = (p: Json): Json => { if (!p || typeof p !== 'object') return p; const x = { ...p }; if (x.radio) x.radio = lns(x.radio); if (x.after) x.after = lns(x.after); if (x.taunt) x.taunt = taunt(x.taunt); if (x.rampage) x.rampage = ramp(x.rampage); if (x.fight?.enemies) x.fight = { ...x.fight, enemies: x.fight.enemies.map(name) };
+      if (x.puzzle) { const z = { ...x.puzzle }; if (z.taunt) z.taunt = taunt(z.taunt); for (const k of ['rightLine', 'wrongLine']) if (z[k]) z[k] = ln(z[k]); for (const k of ['after', 'join']) if (z[k]) z[k] = items(z[k]); if (z.branch) z.branch = { A: items(z.branch.A), B: items(z.branch.B) }; x.puzzle = z; }
+      if (x.byBranch) x.byBranch = Object.fromEntries(Object.entries(x.byBranch as Record<string, Json>).map(([k, v]) => [k, stop(v)])); return x; };
+    if (s.type === 'taunt') Object.assign(o, taunt(o));
+    if (s.type === 'goosechase' && Array.isArray(o.stops)) o.stops = o.stops.map(stop);
+    if (s.type === 'wallchime') { if (o.lines) o.lines = lns(o.lines); if (o.after) o.after = lns(o.after); if (o.who) o.who = name(o.who); if (o.jake) o.jake = name(o.jake); }
+    if (s.type === 'rampage') { if (o.gunner) o.gunner = name(o.gunner); if (o.barks) o.barks = ramp({ barks: o.barks }).barks; if (o.record) o.record = ramp({ record: o.record }).record; }
     if (s.type === 'rampage') { if (o.crew) o.crew = o.crew.map(name); if (o.passenger) o.passenger = name(o.passenger); if (o.lines) o.lines = o.lines.map((l: Json) => ({ ...l, who: name(l.who) })); if (o.outcomes) o.outcomes = Object.fromEntries(Object.entries(o.outcomes as Record<string, Json>).map(([k, v]) => [k, v?.line ? { ...v, line: { ...v.line, who: name(v.line.who) } } : v])); if (o.then) o.then = step(o.then); }
     if (s.type === 'actEnd' && o.quote?.by) o.quote = { ...o.quote, by: name(o.quote.by) };
     // (a video call: people and speakers by display name, the hero as 'player'; lines as the runner reads them)

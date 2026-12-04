@@ -2710,6 +2710,847 @@
     }
    }
   },
+  "tauntLine": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "who",
+    "text"
+   ],
+   "properties": {
+    "who": {
+     "$ref": "#/$defs/castRef"
+    },
+    "text": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "radio": {
+     "type": "boolean"
+    },
+    "phone": {
+     "type": "boolean"
+    }
+   }
+  },
+  "tauntCall": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "caller": {
+     "enum": [
+      "w1",
+      "w2",
+      "w3",
+      "Whiteout",
+      "Rocky",
+      "Stitch"
+     ]
+    },
+    "who": {
+     "enum": [
+      "Whiteout",
+      "Rocky",
+      "Stitch"
+     ]
+    },
+    "reader": {
+     "enum": [
+      "Whiteout",
+      "Rocky",
+      "Stitch"
+     ]
+    },
+    "from": {
+     "type": "string",
+     "maxLength": 32
+    },
+    "order": {
+     "enum": [
+      "lines"
+     ]
+    },
+    "lines": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/tauntLine"
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "rule": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "text"
+     ],
+     "properties": {
+      "text": {
+       "type": "string",
+       "maxLength": 300
+      },
+      "secs": {
+       "type": "number",
+       "minimum": 20,
+       "maximum": 600
+      },
+      "timer": {
+       "type": "number",
+       "minimum": 20,
+       "maximum": 600
+      },
+      "label": {
+       "type": "string",
+       "maxLength": 24
+      },
+      "flag": {
+       "$ref": "#/$defs/flag"
+      },
+      "timeout": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/tauntLine"
+       },
+       "minItems": 0,
+       "maxItems": 4
+      }
+     }
+    },
+    "dana": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "text"
+     ],
+     "properties": {
+      "text": {
+       "type": "string",
+       "maxLength": 300
+      },
+      "clue": {
+       "enum": [
+        "avocado",
+        "thirteen",
+        "buildings",
+        "bed",
+        "chime"
+       ]
+      },
+      "points": {
+       "type": "string",
+       "maxLength": 64
+      }
+     }
+    },
+    "danaLine": {
+     "oneOf": [
+      {
+       "type": "string",
+       "maxLength": 300
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string",
+         "maxLength": 300
+        }
+       }
+      }
+     ]
+    },
+    "danaFace": {
+     "type": "boolean"
+    },
+    "clues": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "chime",
+         "piano",
+         "corridor",
+         "door"
+        ]
+       },
+       "at": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 120
+       },
+       "gain": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.12
+       },
+       "text": {
+        "type": "string",
+        "maxLength": 80
+       }
+      }
+     },
+     "minItems": 0,
+     "maxItems": 6
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "chime",
+       "piano-miss",
+       "ocampo",
+       "door",
+       "none"
+      ]
+     },
+     "minItems": 0,
+     "maxItems": 4
+    },
+    "office": {
+     "enum": [
+      "exec",
+      "startup",
+      "backstage",
+      "boardroom",
+      "kitchen",
+      "study",
+      "van",
+      "greenroom",
+      "truck",
+      "diner",
+      "lot",
+      "green",
+      "car",
+      "house",
+      "hideout"
+     ]
+    },
+    "light": {
+     "enum": [
+      "day",
+      "golden",
+      "night"
+     ]
+    },
+    "ring": {
+     "type": "number",
+     "minimum": 1.2,
+     "maximum": 4
+    },
+    "big": {
+     "type": "boolean"
+    },
+    "bigSecs": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 30
+    },
+    "overSet": {
+     "type": "boolean"
+    },
+    "set": {
+     "$ref": "#/$defs/set"
+    }
+   }
+  },
+  "gooseItem": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/tauntLine"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "taunt"
+     ],
+     "properties": {
+      "taunt": {
+       "$ref": "#/$defs/tauntCall"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "register"
+     ],
+     "properties": {
+      "register": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string",
+         "maxLength": 120
+        },
+        "secs": {
+         "type": "number",
+         "minimum": 1,
+         "maximum": 8
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "deadline"
+     ],
+     "properties": {
+      "deadline": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "secs"
+       ],
+       "properties": {
+        "secs": {
+         "type": "number",
+         "minimum": 20,
+         "maximum": 1800
+        },
+        "flag": {
+         "$ref": "#/$defs/flag"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "goosePuzzle": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "options"
+   ],
+   "properties": {
+    "prompt": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "timeout": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 60
+    },
+    "words": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 24
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "taunt": {
+     "$ref": "#/$defs/tauntCall"
+    },
+    "options": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "text",
+       "from"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "maxLength": 80
+       },
+       "to": {
+        "$ref": "#/$defs/placeRef"
+       },
+       "from": {
+        "enum": [
+         "doug",
+         "dana"
+        ]
+       }
+      }
+     },
+     "minItems": 2,
+     "maxItems": 4
+    },
+    "rightLine": {
+     "$ref": "#/$defs/tauntLine"
+    },
+    "wrongLine": {
+     "$ref": "#/$defs/tauntLine"
+    },
+    "replay": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [],
+     "properties": {
+      "words": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 24
+       },
+       "minItems": 0,
+       "maxItems": 8
+      },
+      "need": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 24
+       },
+       "minItems": 0,
+       "maxItems": 4
+      },
+      "secs": {
+       "type": "number",
+       "minimum": 4,
+       "maximum": 30
+      },
+      "wordSecs": {
+       "type": "number",
+       "minimum": 0.2,
+       "maximum": 2
+      },
+      "lead": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 4
+      },
+      "chimeAfter": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 3
+      },
+      "gain": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 0.2
+      }
+     },
+     "description": "M09.puzzle: the recorded call replayed, its word chips and the SOUND chip (the chime: tapped sets chimeFound)"
+    },
+    "after": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/gooseItem"
+     },
+     "minItems": 0,
+     "maxItems": 16
+    },
+    "branch": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "A",
+      "B"
+     ],
+     "properties": {
+      "A": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/gooseItem"
+       },
+       "minItems": 0,
+       "maxItems": 24
+      },
+      "B": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/gooseItem"
+       },
+       "minItems": 0,
+       "maxItems": 24
+      }
+     }
+    },
+    "join": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/gooseItem"
+     },
+     "minItems": 0,
+     "maxItems": 12
+    }
+   }
+  },
+  "gooseStopOver": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/slug"
+    },
+    "to": {
+     "$ref": "#/$defs/placeRef"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "play": {
+     "enum": [
+      "timed",
+      "chase",
+      "rescue",
+      "fight",
+      "intercept",
+      "puzzle"
+     ]
+    },
+    "lead": {
+     "enum": [
+      "doug",
+      "dana"
+     ]
+    },
+    "wrong": {
+     "type": "boolean"
+    },
+    "radio": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/tauntLine"
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "secs": {
+     "type": "number",
+     "minimum": 20,
+     "maximum": 240
+    },
+    "drive": {
+     "type": "boolean"
+    },
+    "objective": {
+     "$ref": "#/$defs/objective"
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 3,
+     "maximum": 60
+    },
+    "stopAtEnd": {
+     "type": "boolean"
+    },
+    "rampage": {
+     "type": "object",
+     "additionalProperties": true,
+     "required": [],
+     "properties": {}
+    },
+    "fight": {
+     "type": "object",
+     "additionalProperties": true,
+     "required": [],
+     "properties": {}
+    },
+    "puzzle": {
+     "$ref": "#/$defs/goosePuzzle"
+    },
+    "taunt": {
+     "$ref": "#/$defs/tauntCall"
+    },
+    "tauntAt": {
+     "enum": [
+      "before",
+      "after"
+     ]
+    },
+    "card": {
+     "oneOf": [
+      {
+       "const": false
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "reveal": {
+         "type": "boolean"
+        },
+        "at": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "on": {
+         "enum": [
+          "kerb",
+          "hood",
+          "ground"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "news": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "newsLine": {
+     "type": "boolean"
+    },
+    "anchor": {
+     "oneOf": [
+      {
+       "type": "string",
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "after": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/tauntLine"
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "outcomes": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+       "flags": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 48
+        },
+        "minItems": 0,
+        "maxItems": 8
+       },
+       "meters": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": -10,
+         "maximum": 10
+        },
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     "required": [],
+     "properties": {}
+    }
+   },
+   "description": "laid over a goose-chase stop once M09.puzzle's branch is known (A: the chime found)"
+  },
+  "gooseStop": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "play"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/slug"
+    },
+    "to": {
+     "$ref": "#/$defs/placeRef"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "play": {
+     "enum": [
+      "timed",
+      "chase",
+      "rescue",
+      "fight",
+      "intercept",
+      "puzzle"
+     ]
+    },
+    "lead": {
+     "enum": [
+      "doug",
+      "dana"
+     ]
+    },
+    "wrong": {
+     "type": "boolean"
+    },
+    "radio": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/tauntLine"
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "secs": {
+     "type": "number",
+     "minimum": 20,
+     "maximum": 240
+    },
+    "drive": {
+     "type": "boolean"
+    },
+    "objective": {
+     "$ref": "#/$defs/objective"
+    },
+    "radius": {
+     "type": "number",
+     "minimum": 3,
+     "maximum": 60
+    },
+    "stopAtEnd": {
+     "type": "boolean"
+    },
+    "rampage": {
+     "type": "object",
+     "additionalProperties": true,
+     "required": [],
+     "properties": {}
+    },
+    "fight": {
+     "type": "object",
+     "additionalProperties": true,
+     "required": [],
+     "properties": {}
+    },
+    "puzzle": {
+     "$ref": "#/$defs/goosePuzzle"
+    },
+    "taunt": {
+     "$ref": "#/$defs/tauntCall"
+    },
+    "tauntAt": {
+     "enum": [
+      "before",
+      "after"
+     ]
+    },
+    "card": {
+     "oneOf": [
+      {
+       "const": false
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "reveal": {
+         "type": "boolean"
+        },
+        "at": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "on": {
+         "enum": [
+          "kerb",
+          "hood",
+          "ground"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "news": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "newsLine": {
+     "type": "boolean"
+    },
+    "anchor": {
+     "oneOf": [
+      {
+       "type": "string",
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "after": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/tauntLine"
+     },
+     "minItems": 0,
+     "maxItems": 8
+    },
+    "outcomes": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+       "flags": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 48
+        },
+        "minItems": 0,
+        "maxItems": 8
+       },
+       "meters": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": -10,
+         "maximum": 10
+        },
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     "required": [],
+     "properties": {}
+    },
+    "byBranch": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [],
+     "properties": {
+      "A": {
+       "$ref": "#/$defs/gooseStopOver"
+      },
+      "B": {
+       "$ref": "#/$defs/gooseStopOver"
+      }
+     }
+    }
+   }
+  },
   "sayLine": {
    "type": "object",
    "additionalProperties": false,
@@ -4320,7 +5161,8 @@
           "lot",
           "green",
           "car",
-          "house"
+          "house",
+          "hideout"
          ]
         },
         "blur": {
@@ -6565,7 +7407,8 @@
            "lot",
            "green",
            "car",
-           "house"
+           "house",
+           "hideout"
           ],
           "description": "the office they sit in: exec (a corner office, the skyline), startup (an open-plan loft), backstage (a stage manager's room), boardroom (the long table), kitchen (a home kitchen), study (walnut and books, Mr. Big's), van (a broadcast van's back), greenroom (an arena's green room); away from a desk: truck (a food truck's kitchen), diner (a diner booth), lot (a lot out back, a loading dock), green (a lawn by a station, a bench), car (a car's front seat), house (row one of an arena's seats). The tile's sub says where they are, so it names the office drawn behind them"
          },
@@ -12643,14 +13486,32 @@
         "hijack",
         "atm",
         "pileup",
-        "bait"
+        "bait",
+        "polk"
        ]
       },
       "car": {
        "enum": [
         "kastell",
-        "goon-blue"
+        "goon-blue",
+        "ironbay",
+        "white-car",
+        "gray-van"
        ]
+      },
+      "cars": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "kastell",
+         "goon-blue",
+         "ironbay",
+         "white-car",
+         "gray-van"
+        ]
+       },
+       "minItems": 1,
+       "maxItems": 3
       },
       "switchTo": {
        "oneOf": [
@@ -12682,12 +13543,16 @@
       "passenger": {
        "$ref": "#/$defs/castRef"
       },
+      "gunner": {
+       "$ref": "#/$defs/castRef"
+      },
       "goal": {
        "enum": [
         "chase",
         "intercept",
         "protect",
-        "coverChase"
+        "coverChase",
+        "record"
        ]
       },
       "cap": {
@@ -12697,6 +13562,26 @@
       },
       "objective": {
        "$ref": "#/$defs/objective"
+      },
+      "profile": {
+       "enum": [
+        "jay",
+        "women"
+       ]
+      },
+      "heat": {
+       "type": "boolean"
+      },
+      "keepHeat": {
+       "type": "boolean"
+      },
+      "keepSet": {
+       "type": "boolean"
+      },
+      "pace": {
+       "type": "number",
+       "minimum": 4,
+       "maximum": 20
       },
       "lines": {
        "type": "array",
@@ -12723,13 +13608,9 @@
             "maximum": 240
            },
            {
-            "enum": [
-             "start",
-             "smash",
-             "mouth",
-             "switch",
-             "end"
-            ]
+            "type": "string",
+            "maxLength": 24,
+            "pattern": "^[a-z][a-z0-9-]{0,23}$"
            }
           ]
          },
@@ -12739,7 +13620,111 @@
         }
        },
        "minItems": 0,
-       "maxItems": 24
+       "maxItems": 40
+      },
+      "barks": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "who",
+          "text"
+         ],
+         "properties": {
+          "who": {
+           "$ref": "#/$defs/castRef"
+          },
+          "text": {
+           "type": "string",
+           "maxLength": 300
+          },
+          "radio": {
+           "type": "boolean"
+          }
+         }
+        },
+        "minItems": 0,
+        "maxItems": 8
+       },
+       "required": [],
+       "properties": {},
+       "description": "the event's bark pools by name: far, near, heat (COVER and HEAT), recHold, recBreak (the record meter)"
+      },
+      "record": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "secs": {
+         "type": "number",
+         "minimum": 3,
+         "maximum": 30
+        },
+        "side": {
+         "enum": [
+          "passenger",
+          "driver",
+          "either"
+         ]
+        },
+        "flag": {
+         "$ref": "#/$defs/flag"
+        },
+        "success": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "who",
+           "text"
+          ],
+          "properties": {
+           "who": {
+            "$ref": "#/$defs/castRef"
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 300
+           },
+           "radio": {
+            "type": "boolean"
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 6
+        },
+        "fail": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "who",
+           "text"
+          ],
+          "properties": {
+           "who": {
+            "$ref": "#/$defs/castRef"
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 300
+           },
+           "radio": {
+            "type": "boolean"
+           }
+          }
+         },
+         "minItems": 0,
+         "maxItems": 6
+        }
+       },
+       "description": "M07.polk's record goal: hold alongside the crew car's side for a cumulative secs while the passenger films; flag (polkClip) on success"
       },
       "outcomes": {
        "type": "object",
@@ -12808,6 +13793,645 @@
          "const": "pursuit"
         }
        }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type"
+     ],
+     "properties": {
+      "type": {
+       "const": "taunt"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 600,
+       "description": "a side step only (during, do): seconds in"
+      },
+      "after": {
+       "$ref": "#/$defs/set"
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate",
+        "screen"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "caller": {
+       "enum": [
+        "w1",
+        "w2",
+        "w3",
+        "Whiteout",
+        "Rocky",
+        "Stitch"
+       ]
+      },
+      "who": {
+       "enum": [
+        "Whiteout",
+        "Rocky",
+        "Stitch"
+       ]
+      },
+      "reader": {
+       "enum": [
+        "Whiteout",
+        "Rocky",
+        "Stitch"
+       ]
+      },
+      "from": {
+       "type": "string",
+       "maxLength": 32
+      },
+      "order": {
+       "enum": [
+        "lines"
+       ]
+      },
+      "lines": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/tauntLine"
+       },
+       "minItems": 0,
+       "maxItems": 8
+      },
+      "rule": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "secs": {
+         "type": "number",
+         "minimum": 20,
+         "maximum": 600
+        },
+        "timer": {
+         "type": "number",
+         "minimum": 20,
+         "maximum": 600
+        },
+        "label": {
+         "type": "string",
+         "maxLength": 24
+        },
+        "flag": {
+         "$ref": "#/$defs/flag"
+        },
+        "timeout": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/tauntLine"
+         },
+         "minItems": 0,
+         "maxItems": 4
+        }
+       }
+      },
+      "dana": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "clue": {
+         "enum": [
+          "avocado",
+          "thirteen",
+          "buildings",
+          "bed",
+          "chime"
+         ]
+        },
+        "points": {
+         "type": "string",
+         "maxLength": 64
+        }
+       }
+      },
+      "danaLine": {
+       "oneOf": [
+        {
+         "type": "string",
+         "maxLength": 300
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "text"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "maxLength": 300
+          }
+         }
+        }
+       ]
+      },
+      "danaFace": {
+       "type": "boolean"
+      },
+      "clues": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "chime",
+           "piano",
+           "corridor",
+           "door"
+          ]
+         },
+         "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+         },
+         "gain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.12
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 80
+         }
+        }
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "layers": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "chime",
+         "piano-miss",
+         "ocampo",
+         "door",
+         "none"
+        ]
+       },
+       "minItems": 0,
+       "maxItems": 4
+      },
+      "office": {
+       "enum": [
+        "exec",
+        "startup",
+        "backstage",
+        "boardroom",
+        "kitchen",
+        "study",
+        "van",
+        "greenroom",
+        "truck",
+        "diner",
+        "lot",
+        "green",
+        "car",
+        "house",
+        "hideout"
+       ]
+      },
+      "light": {
+       "enum": [
+        "day",
+        "golden",
+        "night"
+       ]
+      },
+      "ring": {
+       "type": "number",
+       "minimum": 1.2,
+       "maximum": 4
+      },
+      "big": {
+       "type": "boolean"
+      },
+      "bigSecs": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 30
+      },
+      "overSet": {
+       "type": "boolean"
+      },
+      "set": {
+       "$ref": "#/$defs/set"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "stops"
+     ],
+     "properties": {
+      "type": {
+       "const": "goosechase"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 600,
+       "description": "a side step only (during, do): seconds in"
+      },
+      "after": {
+       "$ref": "#/$defs/set"
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate",
+        "screen"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "stops": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/gooseStop"
+       },
+       "minItems": 1,
+       "maxItems": 8
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type"
+     ],
+     "properties": {
+      "type": {
+       "const": "card"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/placeRef"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       ]
+      },
+      "after": {
+       "$ref": "#/$defs/set"
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "kerb",
+        "hood",
+        "ground"
+       ]
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "y": {
+       "type": "number",
+       "minimum": -2,
+       "maximum": 5
+      },
+      "reveal": {
+       "type": "boolean"
+      },
+      "out": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "keep": {
+       "type": "boolean"
+      },
+      "note": {
+       "type": "string",
+       "maxLength": 120
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type"
+     ],
+     "properties": {
+      "type": {
+       "const": "wallchime"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 30
+      },
+      "after": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/tauntLine"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate",
+        "screen"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "time": {
+       "type": "string",
+       "maxLength": 8,
+       "pattern": "^\\d{2}:\\d{2}$"
+      },
+      "day": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 9
+      },
+      "who": {
+       "$ref": "#/$defs/castRef"
+      },
+      "lines": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/tauntLine"
+       },
+       "minItems": 0,
+       "maxItems": 8
+      },
+      "black": {
+       "type": "boolean"
+      },
+      "hold": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "jake": {
+       "$ref": "#/$defs/castRef"
+      },
+      "night": {
+       "type": "boolean"
+      },
+      "reveal": {
+       "type": "boolean"
       }
      }
     }

@@ -78,7 +78,10 @@ export const STEP_KINDS = ['drive', 'stops', 'walk', 'pursuit', 'timer', 'call',
   // (Hotel Week, 30 Nov: the four engines and the passenger seat; HotelWeek/BRIEF.md "The step contract")
   'countdown', 'time', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore',
   // (Goonstown Story V2.1: the Goon Squad rampage; Mog City wagmi/storyrun/rampage.js, its fields rampage-rules.js)
-  'rampage'];
+  'rampage',
+  // (Goonstown Story V2.2, Act II: the women's taunt call, Doug's goose chase, the avocado calling card, the chime through
+  // 1412's wall; Mog City wagmi/storyrun/taunt.js, goosechase.js, avocado.js, act2.js, their fields act2-rules.js)
+  'taunt', 'goosechase', 'card', 'wallchime'];
 // Hotel Week's step kinds (the story crew writes them, Mog City's runner plays them: HotelWeek/BRIEF.md "The step
 // contract"). countdown: the launch countdown on the hero's phone; time: the world's clock moved on (the sky, the light,
 // the traffic and the street lamps follow it); robotaxi: a Waymo ride, DRIVEN by the player at the wheel (the owner, 30
@@ -104,10 +107,22 @@ export const MOGCITY_STUBS = ['patrol', 'wallet'];
 // (passenger rides, comfort, convoy, an ally's car, roadblocks, stealth) held for GameMog's own showcase worlds first.
 // lib/storykit-build.ts drops them from its worked example and sends a Create that writes one back
 // (a roadblock was held too, until 14 Nov: a Create writes one now, a gauntlet in a chase, BUILDER.md Set pieces)
-export const CREATE_HELD = [...MOGCITY_STUBS, 'passenger', 'comfort', 'convoy', 'ally', 'stealth', 'car', 'bridge', ...HOTEL_STEPS, 'rampage'];
-// (Goonstown Story V2.1, STORY-V2-OUTLINE section 3: the rampage's acts and goals, as Mog City's rampage-rules.js has them)
-export const RAMPAGE_ACTS = ['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait'];
-export const RAMPAGE_GOALS = ['chase', 'intercept', 'protect', 'coverChase'];
+export const ACT2_STEPS = ['taunt', 'goosechase', 'card', 'wallchime'];
+export const CREATE_HELD = [...MOGCITY_STUBS, 'passenger', 'comfort', 'convoy', 'ally', 'stealth', 'car', 'bridge', ...HOTEL_STEPS, 'rampage', ...ACT2_STEPS];
+// (Goonstown Story V2.1, STORY-V2-OUTLINE section 3: the rampage's acts and goals, as Mog City's rampage-rules.js has them;
+// V2.2: polk, M07.polk's chase of the women's Kastell, and its record goal: hold alongside while Mandi films, polkClip)
+export const RAMPAGE_ACTS = ['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait', 'polk'];
+export const RAMPAGE_GOALS = ['chase', 'intercept', 'protect', 'coverChase', 'record'];
+export const RAMPAGE_CARS = ['kastell', 'goon-blue', 'ironbay', 'white-car', 'gray-van'];
+// (Goonstown V2.2 Act II, Mog City act2-rules.js: the women on the calls (callers w1 Whiteout, w2 Rocky, w3 Stitch), the
+// clue layers, the goose chase's kinds of stop, Dana's clues; an office a Create may not put anyone in (the women's
+// hideout, 1413: GameMog's own Goonstown only))
+export const TAUNT_CALLERS = ['w1', 'w2', 'w3', 'Whiteout', 'Rocky', 'Stitch'];
+export const TAUNT_LAYERS = ['chime', 'piano-miss', 'ocampo', 'door', 'none'];
+export const CLUE_KINDS = ['chime', 'piano', 'corridor', 'door'];
+export const GOOSE_PLAYS = ['timed', 'chase', 'rescue', 'fight', 'intercept', 'puzzle'];
+export const DANA_CLUES = ['avocado', 'thirteen', 'buildings', 'bed', 'chime'];
+export const CREATE_HELD_OFFICES = ['hideout'];
 // the cast registry (public/storykit/cast/registry.json): shipped, hand-polished people (a GLB with its own clips and face,
 // its recorded lines), voice-only people with recorded lines, and pets. storykit/cast/README.md
 export const CAST_MODELS = Object.entries(REGISTRY.models).filter(([, m]) => m.kind !== 'pet').map(([k]) => k);
@@ -143,7 +158,9 @@ export const SHOWCASE_PACKS = ['pickup-time', 'jensen-heist', 'mandis-revenge', 
 // a video call (Mog City wagmi/storyrun/vcall.js, 18 Nov): every conversation can be one: each person in an office of
 // their own, head and shoulders on their webcam, in a call's layout (tiles, names, the one talking lit, subtitles), with
 // the call's own life between the lines (VCALL_EVENTS). gate.ts vcallProblems holds its rules
-export const VCALL_OFFICES = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house'];
+// (hideout, Goonstown V2.2: the women's room (Clift 1413 seen on Dana's phone: white walls, a headboard corner), Mog City
+// offices.js; held back from Create, CREATE_HELD_OFFICES, and never a set's room: SET_ROOMS has its own hideout)
+export const VCALL_OFFICES = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house', 'hideout'];
 export const VCALL_EVENTS = ['mute', 'unmute', 'join', 'drop', 'freeze', 'unfreeze', 'share', 'unshare', 'blur', 'unblur', 'hand', 'wait'];
 export const VCALL_CAMS = ['close', 'wide', 'low'];
 export const VCALL = { people: [2, 6], items: 40, events: 24 };
@@ -188,7 +205,7 @@ const camRef = R('camRef');
 export const HW_ROOMS = ['hotel-lobby', 'hotel-elevator', 'hotel-hallway-14', 'room-1412', 'reyes-market', 'noodle-counter', 'city-hall-rotunda',
   'glass-house-reception', 'hospital-room', 'bakery', 'jake-kitchen', 'body-shop-booth', 'cold-storage-office'];
 export const SET_ROOMS = ['bank-office', 'school', 'hideout', 'pizzeria', 'apartment', 'garage', 'steps', 'park', 'lobby', 'plaza', 'alley', 'stage',
-  ...VCALL_OFFICES.map((o) => 'office-' + o), ...HW_ROOMS];
+  ...VCALL_OFFICES.filter((o) => o !== 'hideout').map((o) => 'office-' + o), ...HW_ROOMS];
 // Hotel Week's interiors (Mog City wagmi/storyrun/rooms.js, the places crew): a set's `interior` names the room it
 // wants; an engine that has not got that room draws the set's `room`, which is always one of SET_ROOMS (the fallback)
 export const HW_INTERIORS = ['hotel-room', 'hotel-lobby', 'hotel-bar', 'hotel-corridor', 'market', 'flower-shop', 'noodle-counter',
@@ -264,6 +281,32 @@ const TALK_LINE = O({ who: R('castRef'), text: R('speech'), secs: N(0.5, 20), ..
   shoot: { ...B, description: 'Goonstown: the passenger gunner fires once as the line ends (a ride with a gunner)' },
   after: E(['crest', 'jump', 'landed', 'wreck', 'gate'], { description: "Goonstown C2: the line waits for its ride's set-piece moment" }),
   screen: S(48, { description: "Goonstown C2: the car's screen changes to these words as the line ends (a close insert on it)" }) }, ['who', 'text']);
+// (Goonstown V2.2 Act II: a taunt's fields, its lines, the goose chase's stop; the nested rampage and fight are the
+// steps' own fields, checked by Mog City's pack check (act2-rules.js gooseErrors))
+const TAUNT_LINE = R('tauntLine');
+const TAUNT_FIELDS = { caller: E(TAUNT_CALLERS), who: E(['Whiteout', 'Rocky', 'Stitch']), reader: E(['Whiteout', 'Rocky', 'Stitch']), from: S(32), order: E(['lines']),
+  lines: A(TAUNT_LINE, 8), rule: O({ text: S(300), secs: N(20, 600), timer: N(20, 600), label: S(24), flag: R('flag'), timeout: A(TAUNT_LINE, 4) }, ['text']),
+  dana: O({ text: S(300), clue: E(DANA_CLUES), points: S(64) }, ['text']), danaLine: ONE(S(300), O({ text: S(300) }, ['text'])), danaFace: B,
+  clues: A(O({ kind: E(CLUE_KINDS), at: N(0, 120), gain: N(0, 0.12), text: S(80) }, ['kind']), 6), layers: A(E(TAUNT_LAYERS), 4),
+  office: E(VCALL_OFFICES), light: E(['day', 'golden', 'night']), ring: N(1.2, 4), big: B, bigSecs: N(0, 30), overSet: B, set: R('set') };
+const GOOSE_OPEN = O({}, [], { additionalProperties: true });
+const GOOSE_STOP_FIELDS = { id: R('slug'), to: R('placeRef'), name: S(64), play: E(GOOSE_PLAYS), lead: E(['doug', 'dana']), wrong: B, radio: A(TAUNT_LINE, 8), secs: N(20, 240), drive: B,
+  objective: R('objective'), radius: N(3, 60), stopAtEnd: B, rampage: GOOSE_OPEN, fight: GOOSE_OPEN, puzzle: R('goosePuzzle'),
+  taunt: R('tauntCall'), tauntAt: E(['before', 'after']), card: ONE({ const: false }, O({ reveal: B, at: R('placeRef'), on: E(['kerb', 'hood', 'ground']) })),
+  news: S(120), newsLine: B, anchor: ONE(S(300), { type: 'null' }), after: A(TAUNT_LINE, 8),
+  outcomes: O({}, [], { additionalProperties: O({ flags: A(S(48), 8), meters: O({}, [], { additionalProperties: N(-10, 10) }) }) }) };
+// (the $defs of Act II's steps)
+const ACT2_DEFS = {
+  tauntLine: O({ who: R('castRef'), text: S(300), radio: B, phone: B }, ['who', 'text']),
+  tauntCall: O(TAUNT_FIELDS),
+  gooseItem: ONE(R('tauntLine'), O({ taunt: R('tauntCall') }, ['taunt']), O({ register: O({ text: S(120), secs: N(1, 8) }, ['text']) }, ['register']), O({ deadline: O({ secs: N(20, 1800), flag: R('flag') }, ['secs']) }, ['deadline'])),
+  goosePuzzle: O({ prompt: S(80), timeout: N(0, 60), words: A(S(24), 8), taunt: R('tauntCall'),
+    options: A(O({ text: S(80), to: R('placeRef'), from: E(['doug', 'dana']) }, ['text', 'from']), 4, 2), rightLine: R('tauntLine'), wrongLine: R('tauntLine'),
+    replay: O({ words: A(S(24), 8), need: A(S(24), 4), secs: N(4, 30), wordSecs: N(0.2, 2), lead: N(0, 4), chimeAfter: N(0, 3), gain: N(0, 0.2) }, [], { description: 'M09.puzzle: the recorded call replayed, its word chips and the SOUND chip (the chime: tapped sets chimeFound)' }),
+    after: A(R('gooseItem'), 16), branch: O({ A: A(R('gooseItem'), 24), B: A(R('gooseItem'), 24) }, ['A', 'B']), join: A(R('gooseItem'), 12) }, ['options']),
+  gooseStopOver: O(GOOSE_STOP_FIELDS, [], { description: "laid over a goose-chase stop once M09.puzzle's branch is known (A: the chime found)" }),
+  gooseStop: O({ ...GOOSE_STOP_FIELDS, byBranch: O({ A: R('gooseStopOver'), B: R('gooseStopOver') }) }, ['play']),
+};
 const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 'roadblock', 'cutscene', 'call', 'say', 'search', 'transition', 'robotaxi', 'ridealong'], {
   drive: step('drive', { to: ONE(R('placeRef'), A(R('placeRef'), 6, 1)), radius: N(3, 60), stop: B, objective: R('objective'), bonus: N(0, 600), flag: R('flag'), uTurns: B, snap: B,
     stopTimer: ONE(B, R('slug'), { description: "on arrival, stop a running timer by its name (true: every one): the clock beaten" }) }, ['to']),
@@ -545,11 +588,33 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
   // crew's car (kastell); switchTo: the getaway they ditch it for when it is crashed (goon-blue, the blue Oaktown coupe;
   // false: none); lines at s into the event or at a moment (start, smash, mouth, switch, end); outcomes by name: flags and
   // meter costs; then: a pursuit played after it (the heat on the hero)
-  rampage: step('rampage', { anchor: S(64), act: E(RAMPAGE_ACTS), car: E(['kastell', 'goon-blue']), switchTo: ONE(E(['kastell', 'goon-blue']), { const: false }),
-    crew: A(R('castRef'), 4, 1), playAs: E(['jake', 'doug']), passenger: R('castRef'), goal: E(RAMPAGE_GOALS), cap: N(20, 240), objective: R('objective'),
-    lines: A(O({ who: R('castRef'), text: S(300), at: ONE(N(0, 240), E(['start', 'smash', 'mouth', 'switch', 'end'])), radio: B }, ['who', 'text']), 24),
+  // (V2.2: Act II's acts, R2-R5 and M07.polk: cars, the crew's cars in order (the lead first: R4's Ironbay truck and the
+  // grey van); profile, the AI the lead drives by (jay: the aggressor; women: the phantom, lawful and uncatchable); gunner,
+  // the passenger who shoots (Mandi); heat, Jake wanted (the HEAT meter); barks, the event's pools by name (far, near,
+  // heat; recHold, recBreak: the record meter's); record, M07.polk's goal (a cumulative secs alongside the crew car's side
+  // while Mandi films; flag set on success (polkClip), the success and fail lines); a line's `at` may be the cut-in's
+  // shot by its id (glass, hi, fog, ram, market, chain, rip, train, wash ...))
+  rampage: step('rampage', { anchor: S(64), act: E(RAMPAGE_ACTS), car: E(RAMPAGE_CARS), cars: A(E(RAMPAGE_CARS), 3, 1), switchTo: ONE(E(['kastell', 'goon-blue']), { const: false }),
+    crew: A(R('castRef'), 4, 1), playAs: E(['jake', 'doug']), passenger: R('castRef'), gunner: R('castRef'), goal: E(RAMPAGE_GOALS), cap: N(20, 240), objective: R('objective'),
+    profile: E(['jay', 'women']), heat: B, keepHeat: B, keepSet: B, pace: N(4, 20),
+    lines: A(O({ who: R('castRef'), text: S(300), at: ONE(N(0, 240), S(24, { pattern: '^[a-z][a-z0-9-]{0,23}$' })), radio: B }, ['who', 'text']), 40),
+    barks: O({}, [], { additionalProperties: A(O({ who: R('castRef'), text: S(300), radio: B }, ['who', 'text']), 8), description: 'the event\'s bark pools by name: far, near, heat (COVER and HEAT), recHold, recBreak (the record meter)' }),
+    record: O({ secs: N(3, 30), side: E(['passenger', 'driver', 'either']), flag: R('flag'),
+      success: A(O({ who: R('castRef'), text: S(300), radio: B }, ['who', 'text']), 6), fail: A(O({ who: R('castRef'), text: S(300), radio: B }, ['who', 'text']), 6) }, [], { description: "M07.polk's record goal: hold alongside the crew car's side for a cumulative secs while the passenger films; flag (polkClip) on success" }),
     outcomes: O({}, [], { additionalProperties: O({ flags: A(S(48), 8), meters: O({}, [], { additionalProperties: N(-10, 10) }), line: O({ who: R('castRef'), text: S(300) }, ['who', 'text']) }) }),
-    afterMouth: N(0, 10), keepStore: B, then: O({ type: { const: 'pursuit' } }, ['type'], { additionalProperties: true }) }, ['anchor', 'act'])
+    afterMouth: N(0, 10), keepStore: B, then: O({ type: { const: 'pursuit' } }, ['type'], { additionalProperties: true }) }, ['anchor', 'act']),
+  // ── Goonstown V2.2 Act II (ACT2_STEPS; Mog City act2-rules.js; held back from Create) ──
+  // the women's taunt call: a FaceTime from Dana's phone taken over the screen, the women masked; the caller's lines, the
+  // rule read aloud and its timer (fail-forward: a flag), Dana's ONE line, the faint clue layers under it (never under her)
+  taunt: step('taunt', TAUNT_FIELDS),
+  // Doug's goose chase: stops, each its own play (GOOSE_PLAYS), Doug's lead (wrong on purpose: the news flag) or Dana's
+  // clue; a puzzle stop's replay (the chime tapped: chimeFound, BRANCH A; missed: BRANCH B) and its branch items; the
+  // avocado calling card at each; fail-forward
+  goosechase: step('goosechase', { stops: A(R('gooseStop'), 8, 1) }, ['stops']),
+  // the avocado calling card at a place (on the kerb, a hood, the ground), its low close reveal
+  card: step('card', { at: ONE(R('placeRef'), A(N(-100000, 100000), 2, 2)), on: E(['kerb', 'hood', 'ground']), y: N(-2, 5), reveal: B, out: A(N(-1, 1), 2, 2), keep: B, note: S(120) }),
+  // the chime through 1412's wall: the FaceTime in the dark room, the chime on the phone and then through the wall
+  wallchime: step('wallchime', { time: S(8, { pattern: '^\\d{2}:\\d{2}$' }), day: N(1, 9), who: R('castRef'), lines: A(TAUNT_LINE, 8), at: N(0, 30), after: A(TAUNT_LINE, 6), black: B, hold: N(0, 10), jake: R('castRef'), night: B, reveal: B }),
 });
 
 
@@ -730,6 +795,7 @@ export const SCHEMA = {
     line: S(160),
     speech: S(200, { description: 'a spoken line (voiced; a subtitle until its clip is ready)' }),
     spoken: O({ who: R('castRef'), text: R('speech'), secs: N(0.5, 20), ...DLV }, ['who', 'text']),
+    ...ACT2_DEFS,
     sayLine: O({ who: R('castRef'), text: R('speech'), ...DLV }, ['who', 'text']),
     cond: ONE(S(120), O({ all: A({ $ref: '#/$defs/cond' }, 6, 1) }, ['all']), O({ any: A({ $ref: '#/$defs/cond' }, 6, 1) }, ['any']), O({ not: { $ref: '#/$defs/cond' } }, ['not'])),
     value: ONE(N(0, 3600), O({ base: N(0, 3600), add: A(O({ if: R('cond'), n: N(-3600, 3600) }, ['if', 'n']), 6), min: N(0, 3600), max: N(0, 3600) }, ['base'])),
