@@ -2091,6 +2091,11 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   const curb = st('M05', 'curb'); if (curb?.shots?.[10] && who(curb.shots[10]) === 'Jake' && curb.shots[8] && who(curb.shots[8]) === 'Jake') set(curb.shots[10], lensOf(curb.shots[8]));
   const dock = st('M13', 'dock'); if (dock?.shots?.length >= 10 && who(dock.shots[3]) === 'Ruiz' && who(dock.shots[2]) === 'Jake') { set(dock.shots[8], lensOf(dock.shots[3])); set(dock.shots[9], lensOf(dock.shots[2])); }
   for (const [mid, sid] of [['M08', 'curb8'], ['M09', 'florist']]) for (const sh of st(mid, sid)?.shots || []) if (who(sh) === 'Mandi' && sh.frame === 'ots') sh.frame = 'single';
+  // (the plays' speaker check on C3.3's own run: these lines' heads were off the picture (over a shoulder, on the listener):
+  // each a single from in front of its speaker, a little to the side)
+  const one = (w: string, right: number) => { const cam = { rel: w, fwd: 1.45, right, up: 0.02 }, look = { rel: w, up: -0.1 }; return { cam, look, fov: 36, port: { cam, look: { ...look, up: -0.14 }, fov: 48, open: 1, aim: false } }; };
+  const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]]];
+  for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the
 // robbery, Kessler and Duke at the kerb and in the yard) ALL BLACK head to boots (wardrobe.js 'all-black': the clothes,
