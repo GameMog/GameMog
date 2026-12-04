@@ -2041,7 +2041,9 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder 
   // (the plays' mouthCheck: Mandi's coat over her mouth on two over-the-shoulder lines (M06 yard "What happened Thursday?",
   // M09 fuse "Her client."): a raised single on her, her face over the collar)
   { const mandiUp = single('Mandi', { fwd: 2.4, right: 0.55, up: 0.55, look: -0.15, fov: 34 });
-    put('M06', 'yard', 5, mandiUp); put('M09', 'fuse', 2, mandiUp); }
+    put('M06', 'yard', 5, mandiUp); put('M09', 'fuse', 2, mandiUp);
+    // (their `frame: 'ots'` outranks a written lens: taken off these two so the raised single is what plays)
+    for (const [m, st, i] of [['M06', 'yard', 5], ['M09', 'fuse', 2]]) { const sh = step(m, st)?.shots?.[i]; if (sh) delete sh.frame; } }
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back
   put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });
