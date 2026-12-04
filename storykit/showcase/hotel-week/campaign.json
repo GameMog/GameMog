@@ -747,6 +747,22 @@
      "kind": "ride"
     },
     {
+     "id": "M03.todock",
+     "title": "Mostly",
+     "clock": "09:20",
+     "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M03.topolk",
+     "title": "The route",
+     "clock": "09:32",
+     "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
      "id": "M03.lineup",
      "title": "Not him",
      "clock": "11:45",
@@ -2013,6 +2029,14 @@
      "light": "rain-morning",
      "where": "room-1412",
      "kind": "call"
+    },
+    {
+     "id": "M11.taxi",
+     "title": "Voicemail",
+     "clock": "10:40",
+     "light": "rain",
+     "where": "robotaxi",
+     "kind": "taxi"
     },
     {
      "id": "M11.watch",

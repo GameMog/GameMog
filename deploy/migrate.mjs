@@ -3108,6 +3108,17 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C312_FROM, { story: true, bodies: HW_C312_BODIES, voices: true }),
   },
+  {
+    // 3 Dec, Goonstown C3.2 (HW_C32_FROM: what 2026-12-03-goonstown-c312 sealed): the owner's notes. Victor much slimmer
+    // (victor-c32) and flat and still on the floor once he is shot; the shoulder seams of the
+    // forge women's tee fixed in the cloth (rosa, priya, brandt -c32), Ocampo's shirt whole (ocampo-c32); M01's call with nine new lines, re-performed
+    // whole, and the dead-air fills (the drives talked through, the voicemail, the radio on Folsom), a shorter fight you
+    // only survive; the six framing beats per shot. LINK ONLY as it was. (Mog City C3.2 carries the engine's half: the
+    // quiet cut on a long silent drive, no speaker over another's line, the body on the floor held still)
+    id: '2026-12-03-goonstown-c32',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C32_FROM, { story: true, bodies: HW_C32_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3418,6 +3429,9 @@ export const HW_C311_BODIES = ['glb:mandi-mr', 'phone:mandi-mr']; // (Park's for
 // (Goonstown C3.1.2: from C3.1.1's world; the women's ship bodies)
 export const HW_C312_FROM = '90e91968868fe7f5d06f1a90be0d9e99582f103e55f96e29889ba4ee9319c307';
 export const HW_C312_BODIES = ['lucy-ship', 'w1-ship', 'w2-ship', 'w3-ship'].flatMap((f) => [`glb:${f}`, `phone:${f}`]);
+// (Goonstown C3.2: from C3.1.2's world; Victor slimmer, the forge women's tee's shoulder seams, Ocampo's shirt, Doug's face)
+export const HW_C32_FROM = 'f1f5876a5c3fbb8a2314afe3f92f227b2598076031f63616edbcedc8bbc0a061'; // (C3.1.2's world)
+export const HW_C32_BODIES = ['brandt-c32', 'ocampo-c32', 'priya-c32', 'rosa-c32', 'victor-c32'].flatMap((f) => [`glb:${f}`, `phone:${f}`]);
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

@@ -48,18 +48,27 @@ scene('M01.dana', { title: 'The errand', clock: '16:52', light: 'afternoon', whe
 JAKE: Room fourteen-twelve. Gaming suite.
 DANA*: Did you unpack the {PS} before your clothes?
 JAKE*: The {PS} doesn't wrinkle.
+DANA: You have a view at least?
+JAKE: Union Square. Fourteenth floor. I can see a man selling roses out of a bucket.
+DANA/tease: So, nature.
 DANA*: My mother sent me your post. Half the comments say you're a legend. The other half say you're cheating on me.
 JAKE*: Thirteen years, Dana.
++ And you said, and I quote, "go, before you start narrating the trailers to me."
+DANA: You narrated the trailers to me. In bed.
 DANA*: I know. I was there for nine of them. You get your week. But I sat through every launch, every board meeting and every "five more minutes."
 + The least you can do is buy vegetables before you disappear.
 // She is teasing him to tell him the truth: she has been patient for a decade, and she is about to need him. She will not say so.
 JAKE*: Name them.
 DANA*: Broccoli, tomatoes, peppers and avocados. Reyes Market, in the Tenderloin. It's six blocks from your fancy hotel.
 JAKE*: And then?
+DANA: And then you go back to your hotel and your game, and I don't hear about it until Wednesday.
+JAKE: Tuesday. I'll call Tuesday.
 DANA*: Just leave them on the doorstep. You don't even have to come inside.
 ~ 0.7
 JAKE: Okay. That's a strange thing to say to your husband.
 DANA/warm: It's a strange week.
+JAKE: Strange how? Strange like your mother's staying over?
+DANA/warm: Strange like I'll tell you when you're home. Not before.
 JAKE: Is everything...
 DANA/tease: Avocados, Jake. Ripe, not soft. Squeeze them the way you'd check on a sleeping baby.
 JAKE: I've never checked on a sleeping baby.
@@ -82,6 +91,9 @@ JAKE/deadpan: Take your time. I have a hundred and fifty-one hours.
 JAKE: "Is this a cry for help." It's a cry for a week, Kevin.
 > Civic Center. The City Hall dome, gold leaf on grey stone, enormous in the windshield. Jake ducks to look up at it.
 JAKE/warm: Look at that. You could launch a game in there.
+> His phone lights up on his knee: a news alert. LAUNCH WEEK: LINES ALREADY AROUND THE BLOCK AT THE MARKET STREET STORE.
+JAKE: Not me. I'm already inside.
+// (C3.2, the owner's dead air: the fill for the long quiet before the Tenderloin.)
 > Then the Tenderloin. The car slows for a man crossing against the light with all his belongings in a shopping cart. The robotaxi waits for him, perfectly patient. Jake stops scrolling.
 ~ 1.2
 // No line for four seconds. The city does the work. He is a decent man, and he has never looked at this block from this close.
@@ -324,6 +336,22 @@ DOUG*: Scoot over. Pull it around the block for me. Relax, you're with me.
 DOUG*: Look at you. Ten and two. You play driving games?
 JAKE*: I play everything.
 DOUG*: It shows.
+`);
+
+// (C3.2, the owner's dead air: the two drives between the favours, talked through)
+scene('M03.todock', { title: 'Mostly', clock: '09:20', light: 'morning', where: 'doug-car', kind: 'ride' }, `
+> Doug drives south along the water. Jake has the envelope's weight still in his hands.
+DOUG: What do you even do in it, drive around?
+JAKE: Mostly.
+DOUG: Huh. Get paid for that, I'd be a millionaire.
+`);
+
+scene('M03.topolk', { title: 'The route', clock: '09:32', light: 'morning', where: 'doug-car', kind: 'ride' }, `
+> Back up through the city. Jake watches the streets go by and says nothing.
+DOUG: You're quiet.
+JAKE: I'm memorizing the route.
+DOUG: Don't.
+// Doug hears it for what it is: a witness at work.
 `);
 
 scene('M03.lineup', { title: 'Not him', clock: '11:45', light: 'noon', where: 'station', kind: 'street' }, `

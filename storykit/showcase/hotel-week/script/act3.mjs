@@ -21,6 +21,12 @@ JAKE: Okay. I'll bring a pen.
 // "Okay" is what Jake says before he disagrees. He brings a pen, and a watch.
 `);
 
+// (C3.2, the owner's dead air: the Waymo to Park's office, a voicemail on the way)
+scene('M11.taxi', { title: 'Voicemail', clock: '10:40', light: 'rain', where: 'robotaxi', kind: 'taxi' }, `
+> In the back of the Waymo, rain on the glass, Jake calls Dana. It goes to voicemail.
+JAKE/hushed: It's me. I'm fine. Don't watch the news.
+`);
+
 scene('M11.watch', { title: 'His wrist', clock: '11:00', light: 'rain', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `
 > Park plans a controlled meeting. Jake will carry no wire. His cellular watch will hold an open call to her recorder, under her authorization. A borrowed office above the clinic on Post Street, rain sheeting down the glass, a tech fitting the watch to his wrist.
 PARK*: He's old school. He'll take your phone. He won't think about your wrist.
@@ -153,6 +159,7 @@ RUIZ: Yes, sir.
 JAKE: Stop calling me sir, Mateo, I'm a suspect!
 RUIZ: Yes, sir.
 > The white car comes up on the right, level with them, and drops back behind Jay's push-bar car as if it is letting him through a door.
+WHITEOUT/urgent: (on the radio) Left on Folsom. Left!
 STITCH: (on the radio) Jay. Arrows.
 JAY: (on the radio) Lights. Lane. Gone.
 WHITEOUT: (on the radio) It's one-way, Jay. I read signs. I don't die for Jay's math.
