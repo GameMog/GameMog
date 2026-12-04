@@ -3093,11 +3093,12 @@ export const MIGRATIONS = [
   {
     // 3 Dec, Goonstown C3.1.1 (HW_C311_FROM: what 2026-12-03-goonstown-c31 sealed), the owner's live notes, the hotfix: the
     // robbery's gunshot heard on its cut and M10's two shots (a shot's `bang`), Det. Doug's face at rest (lids, mouth
-    // corners, brows: cast face). No new files. LINK ONLY as it was. (Mog City C3.1.1 carries the engine's half: Jake
+    // corners, brows: cast face), Mandi on Mandi's Revenge's own body with her coat's cool glow, Park on her forged body
+    // (park-t2's head is never drawn), the goons' balaclavas plain black. LINK ONLY as it was. (Mog City C3.1.1 carries the engine's half: Jake
     // still and grounded over Victor, Doug's crouch, the gunshot sound, the countdown only while driving)
     id: '2026-12-03-goonstown-c311',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C311_FROM, { story: true, bodies: [], voices: true }),
+    run: (db, path) => hwSealRecord(db, path, HW_C311_FROM, { story: true, bodies: HW_C311_BODIES, voices: true }),
   },
 ];
 
@@ -3404,6 +3405,8 @@ export const HW_C31_FROM = '790d2f6117dd2f25af81375ce49db248c5918647ea1e1291c0df
 export const HW_C31_BODIES = ['glb:dana-t2b', 'phone:dana-t2b', 'glb:doug', 'phone:doug', 'glb:victor-t2b', 'phone:victor-t2b'];
 // (Goonstown C3.1.1: from C3.1's world; no new files)
 export const HW_C311_FROM = '8f4b13495f1b6bc8e42f83f827088f18a39a0d9247ca9ef18b9fa85f468bd8b8';
+// (Mandi back on Mandi's Revenge's own body, Park on her forged one: files the server has had since C1/C2, named anew)
+export const HW_C311_BODIES = ['glb:mandi-mr', 'phone:mandi-mr']; // (Park's forged body is already the draft's own file, unchanged)
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
