@@ -406,13 +406,15 @@ function slipOf(f, dt, top) {
 // talk to, within GAZE.yaw of the way the body faces and GAZE.pitch up or down, eased in and out (GAZE.ease /s); the
 // neck takes GAZE.neck of the turn, the head the rest. Every forged body is on Dan's rig, whose head bone faces +Z; a rig
 // whose head's +Z is not ahead of its body (a native body of another make) is left as its clip has it.
-export const GAZE = { yaw: 1.15, pitch: 0.32, weight: 0.88, neck: 0.45, ease: 3.5 };
+// (C3.1.1, the owner's owl heads: the cast's gaze at most 45 degrees round (r54 had 52; 1.15 rad with a face's own turn on
+// top went past 90); further round, the body turns to the one it looks at (gazeStep). NECK the same limit, more of it the spine's)
+export const GAZE = { yaw: 0.785, pitch: 0.32, weight: 0.88, neck: 0.45, ease: 3.5, turn: 1.4 };
 // (hwfix2, 1 Dec, the owner: "det doug neck turns like an owl ... necks always connected". However the head got there (a
 // clip's look over the shoulder, the gaze above, a set's look), it is never turned more than NECK.yaw from the way the
 // chest faces: past that the upper back takes NECK.spine of the rest, as a person turns, and the head is brought back
 // to the limit. Every body, every frame, after everything else that turns the head. A rig whose head's +Z is not ahead
 // (gazeStep's test) is left alone)
-export const NECK = { yaw: 0.9, spine: 0.5, spineMax: 0.4 };
+export const NECK = { yaw: 0.785, spine: 0.6, spineMax: 0.55 };
 const _nv = [0, 1, 2].map(() => new THREE.Vector3()), _nq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 export function neckLimit(f) {
   const B = f.bones, hb = B?.head, ch = B?.spine05 || B?.spine04 || B?.spine03; if (!hb || !ch || f._nOff) return;
@@ -455,7 +457,11 @@ export function gazeStep(f, dt) {
   const h = f.root.rotation.y;
   // (the rig's own way, once: the head's +Z ahead of the body, or this body is left alone)
   if (f._gok == null) { const z = _gv[1].set(0, 0, 1).applyQuaternion(hq); const n = Math.hypot(z.x, z.z) || 1; f._gok = (z.x * Math.sin(h) + z.z * Math.cos(h)) / n > 0.2; if (!f._gok) { f.noGaze = true; return; } }
-  const [yaw, pitch] = gazeAim(hp, P, h);
+  // (C3.1.1: someone further round than the neck goes is faced: the whole body turns toward them, a little each frame (not
+  // a body down on a knee, seated or laid down, nor one walking))
+  { const raw = wrapA(Math.atan2(P.x - hp.x, P.z - hp.z) - h), over = Math.abs(raw) - GAZE.yaw;
+    if (over > 0.02 && f._gw > 0.5 && !f.noPlant && !f.posed && !f.seat?.on) { const dh = Math.sign(raw) * Math.min(over, dt * GAZE.turn); f.root.rotation.y += dh; f.heading = f.root.rotation.y; f.root.updateMatrixWorld(true); } }
+  const [yaw, pitch] = gazeAim(hp, P, f.root.rotation.y);
   const d = _gv[1].set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   const up = _gv[2].set(0, 1, 0).addScaledVector(d, -d.y).normalize(), x = _gv[3].crossVectors(up, d).normalize();
   const want_ = _gq[1].setFromRotationMatrix(_gm.makeBasis(x, up, d));

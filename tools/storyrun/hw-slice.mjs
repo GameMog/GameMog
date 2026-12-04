@@ -122,7 +122,7 @@ async function harvest(all = false) {
   if (got.mem) VMEM.push(got.mem);
   for (const id of got.played || []) PLAYED.add(id);
 }
-const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [];
+const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [];
 // (the clock the run has reached, 'D1 18:20': logged at every step's start and beat (hw-beats.mjs takes the step starts)
 const CLOCK = `(() => { const C = window.WAGMI && WAGMI.hwClock; if (!C) return null; const { day, hour } = C.dayHour(); const h = Math.floor(hour), m = Math.floor((hour - h) * 60); return 'D' + day + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); })()`;
 async function shot(beat) {
@@ -353,6 +353,9 @@ for (const mid of ORDER) {
   }
   await still();
   await stats(`${mid}:end`);
+  // (C3.1.1, the owner's owl heads: a head seen past 50 degrees off its chest in this mission's scenes (face.js W.neckOver)
+  // fails the play: listed here and in the summary, the exit code 3)
+  try { const nv = await ev('JSON.stringify((window.WAGMI && WAGMI.neckOver) || [])'); const L = JSON.parse(nv || '[]'); if (L.length) { NECKOVER.push(...L.map((x) => ({ mission: mid, ...x }))); log({ mission: mid, neckOver: L.slice(0, 20) }); } await ev('window.WAGMI && (WAGMI.neckOver = [])'); } catch {}
   if (!done) log({ mission: mid, notDone: true, at: lastStep });
 }
 await harvest(true);
@@ -370,5 +373,6 @@ log({ uiChecks: true, phone, callWindowOverLaterScene: CALLOVER.length, callOver
   log({ sampler: true, mode: FOLD ? 'fold-emulation 597x718 dpr3 cpu/' + opt('throttle', 4) : phone ? 'phone-emulation' : 'desktop', samples: S2.length, fpsMin: S2.length ? Math.min(...S2.map((x) => x.fps)) : null,
     p95MaxMs: S2.length ? Math.max(...S2.map((x) => x.p95Ms)) : null, freezes: S2.flatMap((x) => x.freezes), drawsMax: S2.length ? Math.max(...S2.map((x) => x.drawsMax || 0)) : null }); }
 log({ summary: true, phone, errorKinds: [...seenErr].map(([k, n]) => [k, n]).slice(0, 30), shots: shots.map((f) => path.basename(f)), steps: steps.length, heapAfterGcMaxMB: Math.max(...heaps), heapAfterGcMinMB: Math.min(...heaps), drawsMax: Math.max(...draws), frameMedianMs: p50, frameP95Ms: p95 });
+log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, y) => y.deg - x.deg).slice(0, 10) });
 page.close();
-process.exit(0);
+process.exit(NECKOVER.length ? 3 : 0);

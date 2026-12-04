@@ -497,6 +497,8 @@ function bakedEyesMid(baked, skinM) {
   }
   return n > 8 ? c.multiplyScalar(1 / n) : null;
 }
+// (C3.1.1: a head at most 45 degrees off its chest; a play fails a head seen past 50 (W.neckOver, tools/storyrun/hw-slice.mjs))
+export const HEAD_MAX = 0.785, HEAD_FAIL = 0.873;
 export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false, lids = null, wake = 0 } = {}) {
   // (a body with its face's morphs baked in (eyeBlinkLeft, jawOpen, the visemes...: docs/FACE-CONTRACT.md) keeps them
   // and is driven by them; any other has its own made from the geometry, as before)
@@ -525,8 +527,22 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
   const turnHead = (yaw, pitch, roll = 0) => {
     headM(); const ax = (x, y, z) => _a.set(x, y, z).transformDirection(Mh);
     _qa.setFromAxisAngle(ax(0, 1, 0), yaw); _qb.setFromAxisAngle(ax(1, 0, 0), -pitch); _qa.multiply(_qb); _qb.setFromAxisAngle(ax(0, 0, 1), roll); _qa.multiply(_qb);
-    turnWorld(bones.head, _qa.clone()); hq1 = bones.head.quaternion.clone();
+    turnWorld(bones.head, _qa.clone());
+    // (C3.1.1, the owner: "OWL HEADS ... unacceptable" (a head turned almost backwards over the shoulder, the chest to the
+    // lens). The head never more than HEAD_MAX off the chest, whatever turned it (this face, the cast's gaze before it): the
+    // rest of the look is the eyes', and a body that must look further round turns (cast.js gazeStep))
+    const r = relYaw(); if (Math.abs(r) > HEAD_MAX) turnWorld(bones.head, _qa.setFromAxisAngle(_wy, -Math.sign(r) * (Math.abs(r) - HEAD_MAX)));
+    hq1 = bones.head.quaternion.clone();
   };
+  // (the head's yaw off the chest's, in the world, both by their bind frames' forward (+z): + to their left)
+  const chestB = bones.spine05 || bones.spine04 || bones.spine03, chestIx = chestB && skinM ? skinM.skeleton.bones.indexOf(chestB) : -1, Mc = new THREE.Matrix4(), _hz = V(), _cz = V(), _wy = V(0, 1, 0);
+  function relYaw() {
+    if (chestIx < 0) return 0;
+    chestB.updateWorldMatrix(true, false); Mc.multiplyMatrices(chestB.matrixWorld, skinM.skeleton.boneInverses[chestIx]).multiply(skinM.bindMatrix);
+    _hz.set(0, 0, 1).transformDirection(headM()); _cz.set(0, 0, 1).transformDirection(Mc);
+    if (Math.hypot(_hz.x, _hz.z) < 0.3 || Math.hypot(_cz.x, _cz.z) < 0.3) return 0;
+    const a = Math.atan2(_hz.x, _hz.z) - Math.atan2(_cz.x, _cz.z); return Math.atan2(Math.sin(a), Math.cos(a));
+  }
   // a target to a world point now (a point, an Object3D: its head bone or itself, a function returning either)
   const _t = V();
   const pointOf = (x) => { if (typeof x === 'function') x = x(); if (!x) return null; if (x.isVector3) return x; if (x.userData?.face) return x.userData.face.eyes(_t); if (x.isObject3D) return x.getWorldPosition(_t); if (Array.isArray(x)) return _t.set(x[0], x[1], x[2]); return null; };
@@ -597,6 +613,8 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       if (talking && TENSE[how]) { L.tense = TENSE[how]; L.tenseT = t; } else if (L.tense && t - (L.tenseT || 0) > 1.2) L.tense = Math.max(0, L.tense - dt);
       L.brow += (Math.max((q ? 0.75 : 0) + (t - L.browT < 0.5 ? 0.45 : 0), L.tense || 0) - L.brow) * (1 - Math.exp(-dt / 0.12));
       // (looking down, the lids come down with the eyes)
+      // (C3.1.1: what a play checks: a head past HEAD_FAIL off its chest in a scene, whoever turned it)
+      if (W.cutscene && ok) { const r = Math.abs(relYaw()); if (r > HEAD_FAIL) { const L2 = (W.neckOver ||= []); if (L2.length < 200) L2.push({ who: speaker, deg: Math.round(r * 57.3), shot: W.shotNow ? `${W.shotNow.step}#${W.shotNow.si}` : null }); } }
       // (C3.1.1, the owner on Det. Doug's heavy-lidded squint: a face's `wake`, its brows held up that much at rest, the eyes opened)
       face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: Math.max(L.brow, wakeK), lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: L.tense || 0 });
       // (a baked face: its smile (a warm line's grin, the resting one) and the lips' shapes with the words)
