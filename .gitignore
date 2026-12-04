@@ -11,3 +11,6 @@ tools/vehicles/node_modules
 
 # Goonstown V2.1: the local R1 demo world (tools/storyrun/rampage-demo.mjs: symlinks to private bodies and voices)
 tools/storyrun/test-packs/goonstown-r1/
+
+# Goonstown V2.2: the local Act II demo world (tools/storyrun/act2-demo.mjs: symlinks to private bodies and voices)
+tools/storyrun/test-packs/goonstown-act2/

@@ -56,6 +56,8 @@ export const RAMPAGE_SITES = {
 };
 
 export async function runRampage(R, d0, t) {
+  // (Act II's acts, R2-R5 and the white car: their own sites and cut-ins, rampage-acts.js)
+  if (!RAMPAGE_SITES[d0?.anchor]) { const { runActRampage } = await import('./rampage-acts.js'); return runActRampage(R, d0, t); }
   const d = normRampage(d0);
   const { W, app } = R, cm = app.controllerManager, car = W.car, scene = app.scene;
   const site = RAMPAGE_SITES[d.anchor];
@@ -104,6 +106,9 @@ export async function runRampage(R, d0, t) {
   const Pk = chase.car(0), Pc = cModel ? chase.car(1) : null;
   if (!Pk) { chase.stop(); return { outcome: null }; }
   Pk.spare = true; Pk.hp = 1e6; Pk.scriptPose = true;
+  // (the HARD RULE for the crowd's side of it (V2.2): the crew's cars registered with the street, so the people on foot dodge
+  // them and are kept outside their bodies as round Dan's car: wagmi/street addMover)
+  const unmovers = [Pk, ...(Pc ? [Pc] : [])].map((P) => moverOf(W, P)).filter(Boolean);
   // (a set piece's car is never respawned round him by the chase's far rule (pursuit step: farT > 5 s): its script holds it)
   const hold = (P) => { P.farT = -1e6; };
   const K = dressKastell(THREE, Pk, { phone }) || { stage: 0, hit() {}, flat() {}, fail() {}, marks: {}, setStage() {} };
@@ -429,6 +434,7 @@ export async function runRampage(R, d0, t) {
   for (const f of Object.values(figs)) try { giveGaze(f); unseatFrom(R, f); } catch {}
   if (passenger) try { giveGaze(passenger); unseatFrom(R, passenger); } catch {}
   try { chase.stop(); } catch {}
+  for (const u of unmovers) try { u(); } catch {}
   document.body.classList.remove('rampage-on');
   W.rampage.state = 'done';
   if (d.keepStore !== true) setTimeout(() => { try { store.dispose(); } catch {} try { scene.getObjectByName('rampage-pole')?.removeFromParent(); } catch {} }, 20000);
@@ -437,11 +443,16 @@ export async function runRampage(R, d0, t) {
   return { outcome: out.key, flags: out.flags, stats };
 }
 
+/** a crew car registered with the street's crowd (a story car on a script: kept clear of, dodged) -> remove() */
+export function moverOf(W, P) {
+  if (!P || !W.street?.addMover) return null;
+  return W.street.addMover(() => (P.gone || P.group?.visible === false ? null : { x: P.x, z: P.z, h: P.h, speed: P.speed || 0, hx: P.hw || 1, z0: -(P.hl || 2.4), z1: P.hl || 2.4 }));
+}
 // (the crew and the passenger keep their heads to the clip's way in the cut-ins: the runner's shot gaze would turn every
 // cast member's head to the hero (48 m behind them) up to the neck's limit. Given back when they leave the car)
-function noGaze(f) { try { Object.defineProperty(f, 'gaze', { configurable: true, get: () => null, set: () => {} }); } catch {} }
-function giveGaze(f) { try { delete f.gaze; f.gaze = null; } catch {} }
-function unglass(g) {
+export function noGaze(f) { try { Object.defineProperty(f, 'gaze', { configurable: true, get: () => null, set: () => {} }); } catch {} }
+export function giveGaze(f) { try { delete f.gaze; f.gaze = null; } catch {} }
+export function unglass(g) {
   if (!g?.traverse) return;
   g.traverse((o) => {
     if (!o.isMesh || !o.material) return;
@@ -452,12 +463,12 @@ function unglass(g) {
 // the pursuit's HEAT meter is not this event's (Jake is not wanted in a rampage unless its `then` says so); the clock is
 // never over a cut-in (body.wg-cine: the runner's own cutscene class)
 const DEVLINES = /[?&]devlines=1\b/.test(globalThis.location?.search || '');
-function devTag(l) {
+export function devTag(l) {
   if (!DEVLINES || !l) return;
   let el = document.getElementById('rampage-devline'); if (!el) { el = document.createElement('div'); el.id = 'rampage-devline'; document.body.appendChild(el); }
   el.textContent = `DEV · ${l.who}: ${l.text}`; el.style.opacity = '1'; clearTimeout(devTag.t); devTag.t = setTimeout(() => { el.style.opacity = '0'; }, 3500);
 }
-function installCss() {
+export function installCss() {
   if (document.getElementById('rampage-css')) return;
   const st = document.createElement('style'); st.id = 'rampage-css';
   st.textContent = 'body.rampage-on:not(.wg-subs) #wg .wg-sub { visibility: hidden !important; } #rampage-devline { position: fixed; left: 12px; bottom: 12px; z-index: 70; font: 600 11px system-ui, sans-serif; color: #FFD27A; background: rgba(0,0,0,.6); padding: 3px 7px; border-radius: 4px; pointer-events: none; opacity: 0; transition: opacity .3s; max-width: 40vw; } body.rampage-on #wg-heat { display: none !important; } body.wg-cine .sr-countdown, body.wg-cine .hw-countdown, body.wg-cine #hw-countdown, body.wg-cine .wg-countdown { opacity: 0 !important; }';

@@ -159,10 +159,12 @@ function faceIn(skins, inner) {
   const f = skins[0].geometry.userData.face;
   let eyes = f?.eyes?.map((e) => ({ c: e.c.clone(), r: e.r }));
   if (!eyes || eyes.length < 2) {
-    let em = null; inner.traverse((o) => { if (!em && o.isSkinnedMesh && /^eyes/.test(o.material?.name || '')) em = o; });
-    if (!em) return null;
-    const P = em.geometry.attributes.position, L = [], R = [];
-    for (const v of new Set(em.geometry.index.array)) { const p = V().fromBufferAttribute(P, v); (p.x >= 0 ? L : R).push(p); }
+    // (every eye mesh: a MakeHuman head (Rocky's w2 body, Goonstown Act II) has each eye a mesh of its own, mh-eyeLeft and
+    // mh-eyeRight; the first alone had both eyes on one side, no face found, and her white mask never built)
+    const ems = []; inner.traverse((o) => { if (o.isSkinnedMesh && /^eyes/.test(o.material?.name || '') && o.geometry?.index) ems.push(o); });
+    if (!ems.length) return null;
+    const L = [], R = [];
+    for (const em of ems) { const P = em.geometry.attributes.position; for (const v of new Set(em.geometry.index.array)) { const p = V().fromBufferAttribute(P, v); (p.x >= 0 ? L : R).push(p); } }
     const avg = (a) => a.reduce((s, p) => s.add(p), V()).multiplyScalar(1 / a.length);
     if (!L.length || !R.length) return null;
     eyes = [{ c: avg(L), r: 0.012 }, { c: avg(R), r: 0.012 }];

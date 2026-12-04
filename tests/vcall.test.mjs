@@ -126,8 +126,8 @@ test('a picture\'s render target: css size times the dpr, capped, never under 16
 test('the offices: one room per look, each with a seat, and the step kind is the runner\'s', async () => {
   const src = fs.readFileSync(new URL('../wagmi/storyrun/offices.js', import.meta.url), 'utf8');
   for (const k of OFFICE_LOOKS) assert.match(src, new RegExp(`^function ${k}\\(K, def\\)`, 'm'), `no office ${k}`);
-  assert.match(src, /export const LOOKS = \['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house'\]/);
-  assert.deepEqual(OFFICE_LOOKS, ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house']);
+  assert.match(src, /export const LOOKS = \['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house', 'hideout'\]/);
+  assert.deepEqual(OFFICE_LOOKS, ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house', 'hideout']);
   globalThis.location ??= new URL('http://127.0.0.1:4981/?pack=x');
   const { STEP_KINDS } = await import('../wagmi/storyrun/pack.js');
   assert.ok(STEP_KINDS.has('vcall'));

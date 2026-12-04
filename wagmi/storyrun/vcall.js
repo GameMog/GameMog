@@ -521,13 +521,15 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   async function prefetch(video, who, id = 'vfeed2') { try { const S = setsOf(); S.adopt?.(poolKey(video, who), id); await S.prepare({ [id]: feedDef(video, who) }, { tile: true, hold: false }); } catch (err) { console.warn('[storyrun] vcall prefetch', err); } }
   // (overSet: drawn while a room is held on screen as the call's own scene (runner.js STEPS.call in a set, a linger): its
   // W.cutscene is on, which otherwise hides the picture for a cutscene over the street)
-  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false, overSet = false } = {}) {
+  async function feed(video, who, live, t, id = 'vfeed', shown = () => true, { cardOff = false, overSet = false, label = null, onFig = null, big = null } = {}) {
     const S = setsOf(), o = video && typeof video === 'object' ? video : {};
     if (!styled) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); styled = true; }
     const el = document.createElement('div'); el.className = 'wg-vfeed';
     // (on a world's foldable phone the phone is the picture: this one kept out of sight, and out of the street's way)
     if (FOLD) el.className = 'wg-vfeed-fold';
-    el.innerHTML = `<div class="nm"><i></i><span>${esc(who)}</span><small></small></div>`;
+    // (label: the name the call shows, not the face's: Goonstown Act II's taunt calls come from Dana's phone, a masked
+    // woman on its camera, taunt.js)
+    el.innerHTML = `<div class="nm"><i></i><span>${esc(label || who)}</span><small></small></div>`;
     const stEl = el.querySelector('small'), norm = (x) => String(x || '').trim().toLowerCase();
     (document.getElementById('wg') || document.body).appendChild(el);
     let raf = 0, fig = null, was = false;
@@ -542,6 +544,8 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
       try { const k = poolKey(video, who), w = S.whenPooled?.(k); if (w) { try { await w; } catch {} } S.adopt?.(k, id); await S.prepare({ [id]: feedDef(video, who) }, { tile: true, hold: false }); } catch (err) { console.warn('[storyrun] vcall feed', err); }
       const st = S.set(id), P = st && [...st.people.values()][0]; if (!P?.fig) return;
       fig = P.fig; let cam = null, wc = null;
+      // (onFig: the caller's figure dressed for the call before it is seen: the women's masks, taunt.js)
+      try { onFig?.(fig); } catch (err) { console.warn('[storyrun] vcall onFig', err); }
       const V = new THREE.Vector3();
       const aim = () => { st.scene.updateMatrixWorld(true); wc = webcam(eyesOf(fig, V), 'close', faceH(fig)); cam = wc.base; };
       aim(); fig.gaze = () => (cam ? { x: cam.pos[0], y: cam.pos[1], z: cam.pos[2] } : null); st.inGrid = true;
@@ -552,24 +556,29 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
         { const tt = now(), dt = Math.min(0.05, Math.max(0, tt - lastF)); lastF = tt; if (wc) cam = wc.at(eyesOf(fig, V), dt); }
         const touch = document.body.classList.contains('touch-enabled'), w = Math.round(Math.min(touch ? 200 : 320, innerWidth * 0.3)), h = Math.round((w * 9) / 16);
         // (on a world's foldable phone (fold.js): drawn into its inner screen's picture, once it has opened)
-        const fr = FOLD ? FOLD.rect() : null;
-        const r = FOLD ? fr : [innerWidth - w - (touch ? 10 : 18), touch ? 70 : 86, w, h], on = (!W.cutscene || (overSet && !!S.active)) && live() && shown() && !!S.set(id) && !!r;
-        if (!FOLD) Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: w + 'px', height: h + 'px' });
+        // (big: the call taken over the screen (Goonstown's taunt calls, taunt.js): its own rect, [x, y, w, h], the phone's
+        // frame drawn round it and the city dimmed outside it; the foldable phone left out while it is big)
+        const B = big ? big() : null, FD = B ? null : FOLD;
+        const fr = FD ? FD.rect() : null;
+        const r = B || (FD ? fr : [innerWidth - w - (touch ? 10 : 18), touch ? 70 : 86, w, h]), on = (!W.cutscene || (overSet && !!S.active)) && live() && shown() && !!S.set(id) && !!r;
+        el.classList.toggle('a2-big', !!B);
+        if (B && el.className.includes('wg-vfeed-fold')) el.className = 'wg-vfeed a2-big';
+        if (!FD) Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
         el.classList.toggle('on', on);
         el.classList.toggle('live', on && document.querySelector('#wg .wg-sub:not(.hide)')?.dataset.who === who);
-        if (on) { S.feed(FOLD ? { id, rect: r, cam, blur: !!o.blur, radius: FOLD.radius() } : { id, rect: r, cam, blur: !!o.blur }); feedOwner = id; } else if (was && feedOwner === id) { S.feed(null); feedOwner = null; }
-        if (FOLD && on !== was) FOLD.live(on);
+        if (on) { S.feed(FD ? { id, rect: r, cam, blur: !!o.blur, radius: FD.radius() } : { id, rect: r, cam, blur: !!o.blur, ...(B ? { radius: 26 } : {}) }); feedOwner = id; } else if (was && feedOwner === id) { S.feed(null); feedOwner = null; }
+        if (FOLD && (FD ? on : false) !== (FOLD.__a2was ?? was)) { FOLD.live(FD ? on : false); FOLD.__a2was = FD ? on : false; }
         if (on !== was && !(cardOff && !on)) feedShown(id, on);
         // (the call's status from the caller card, when the card is this caller's: Incoming call, On call, Call waiting)
         // (another caller's card while this one is up: a call waiting, said on this one's name tag, the card being hidden)
         if (on) { const c = document.querySelector('#wg .wg-caller'), cn = c && c.classList.contains('on') ? c.querySelector('.n')?.textContent || '' : '', cs = c?.querySelector('.s')?.textContent || '';
-          const st = !cn ? '' : norm(cn) === norm(who) ? cs : /waiting/i.test(cs) ? `${cs} · ${cn}` : ''; if (stEl.textContent !== st) stEl.textContent = st; }
+          const st = !cn ? '' : norm(cn) === norm(label || who) ? cs : /waiting/i.test(cs) ? `${cs} · ${cn}` : ''; if (stEl.textContent !== st) stEl.textContent = st; }
         was = on;
       };
       raf = requestAnimationFrame(frame);
       await wait(() => !live(), t).catch(() => {});
     } finally {
-      feeds--; feedShown(id, false); if (FOLD && was) FOLD.live(false); if (FOLD && overSet) FOLD.keepOpen?.(false);
+      feeds--; feedShown(id, false); if (FOLD && was) FOLD.live(false); if (FOLD) FOLD.__a2was = undefined; if (FOLD && overSet) FOLD.keepOpen?.(false);
       cancelAnimationFrame(raf); if (feedOwner === id || !feeds) { S.feed(null); feedOwner = null; } el.remove();
       if (fig) fig.gaze = null;
       // (its office let go, unless a scene has the sets now or another feed still runs: the held call's)

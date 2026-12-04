@@ -21,7 +21,7 @@ import { bankersLamp, mug, folders, penPot, outdoors, tree } from './rooms.js';
 import { torsoGeo } from './stage-room.js';
 
 const PI = Math.PI;
-export const LOOKS = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house'];
+export const LOOKS = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house', 'hideout'];
 // where they sit: the seat's height (sets.js puts the hips on it) and the chair's place
 export const SEAT = { at: [0, 0], y: 0.5 };
 
@@ -567,6 +567,41 @@ function house(K, def) {
   };
 }
 
-export const OFFICES = { exec, startup, backstage, boardroom, kitchen, study, van, greenroom, truck, diner, lot, green, car, house };
+// (Goonstown Act II, the women's taunt calls: HIDEOUT, the room they call from: a hotel room with its curtains drawn, the
+// story's Clift (Room 1413, though nothing on screen says so): a tufted headboard's edge behind them, plain warm-white walls,
+// a bedside lamp's warm pool, an art print, the room-service tray on the side table with ONE AVOCADO on it (the calling
+// card, and a clue), the writing desk's edge under the frame. No clock, no window, no lettering: the room only gives
+// itself away to a man who has slept in its twin for a week)
+function hideout(K, def) {
+  const M = K.mat, w = 4.6, d = 4.2, h = 2.8;
+  // (plain warm-white walls, ACT2-STAGING-NOTES 2 rule 4: masks, gloved hands, the bed's edge, a headboard corner, plain walls)
+  const paper = K.surf(SURF.paint('#ECE6DA', 401), [2, 2], { roughness: 0.88 });
+  K.room({ w, d, h, floor: K.surf(SURF.carpet('#3A2C2A', 403), [4, 4], { roughness: 1 }), wall: paper, skirting: K.std({ color: '#E8E0D0', roughness: 0.5 }), crown: K.std({ color: '#E8E0D0', roughness: 0.5 }), panels: false, lightsAt: [] });
+  // (the bed behind them: the headboard against the back wall, tufted velvet, the pillows' tops, the duvet's edge)
+  const velvet = K.std({ color: '#5B4A3A', roughness: 0.92 }), linen = K.std({ color: '#ECE6DA', roughness: 0.95 });
+  K.box(2.2, 1.35, 0.14, velvet, 0.25, 0.0, -d / 2 + 0.09, { r: 0.04 });
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) K.cyl(0.018, 0.018, 0.02, K.std({ color: '#3A2E24', roughness: 0.6 }), -0.6 + i * 0.57, 0.62 + j * 0.3, -d / 2 + 0.165, { rx: PI / 2, seg: 8, shadow: false });
+  K.box(2.1, 0.5, 1.6, linen, 0.25, 0.0, -d / 2 + 0.95, { r: 0.08 });
+  for (const x of [-0.25, 0.75]) K.box(0.7, 0.2, 0.36, linen, x, 0.5, -d / 2 + 0.34, { r: 0.08 });
+  // (the bedside table to the left with its lamp, warm; the room-service tray on it: a cloche, a napkin, ONE avocado)
+  const walnut = K.std({ color: '#3B2416', roughness: 0.45 });
+  K.box(0.5, 0.6, 0.42, walnut, -1.35, 0, -d / 2 + 0.3);
+  K.cyl(0.07, 0.09, 0.34, K.std({ color: '#C8B48A', roughness: 0.3, metalness: 0.6 }), -1.45, 0.6, -d / 2 + 0.28, { seg: 16 });
+  K.cyl(0.13, 0.19, 0.26, K.std({ color: '#F2E2C2', emissive: '#FFCF8A', emissiveIntensity: 0.9, roughness: 0.9, side: THREE.DoubleSide }), -1.45, 0.94, -d / 2 + 0.28, { seg: 24, shadow: false });
+  K.box(0.42, 0.02, 0.3, M.steel, -1.25, 0.6, -d / 2 + 0.32);
+  { const av = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), K.std({ color: '#2F3D1C', roughness: 0.75 })); av.scale.set(1, 1.35, 1); av.position.set(-1.18, 0.66, -d / 2 + 0.34); av.castShadow = true; av.name = 'hideout-avocado'; K.group.add(av); }
+  // (the curtains drawn on the right wall, heavy; an art print over the bed's far side)
+  const drape = K.std({ color: '#4A1E22', roughness: 0.95 });
+  for (let i = 0; i < 7; i++) K.cyl(0.07, 0.07, 2.5, drape, w / 2 - 0.12, 0.05, -1.2 + i * 0.16, { seg: 8, shadow: false });
+  K.frame(painting(405, ['#2A3A3A', '#C9B892', '#7A3A2A', '#E6DCC8']), 0.62, 0.48, 1.45, 1.75, -d / 2 + 0.03, 0, M.brass);
+  station(K, { chair: K.std({ color: '#6A1F26', roughness: 0.7 }), desk: walnut, top: K.std({ color: '#2A1A10', roughness: 0.3 }), things: false });
+  return {
+    light: { sun: false, hemi: 0.7, hemiK: 0.8, sky: '#5A5040', ground: '#1E1814',
+      points: [screenLight(1.25, '#E2E8FF'), { at: [-1.45, 1.05, -d / 2 + 0.4], k: 2.6, color: '#FFC27A', dist: 4.2 }, { at: [0.4, 2.4, -0.8], k: 1.3, color: '#FFE2BC', dist: 4.5 }, { at: [1.6, 2.3, -0.4], k: 0.8, color: '#FFD9A6', dist: 3.5 }] },
+    marks: { tray: [-1.25, 0.62, -d / 2 + 0.32] }, seat: SEAT, key: 1.7, env: 0.24,
+  };
+}
+
+export const OFFICES = { exec, startup, backstage, boardroom, kitchen, study, van, greenroom, truck, diner, lot, green, car, house, hideout };
 // (the rooms' table names: a set's room 'office-exec' ... sets.js builds these too)
 export const OFFICE_ROOMS = Object.fromEntries(LOOKS.map((k) => ['office-' + k, OFFICES[k]]));

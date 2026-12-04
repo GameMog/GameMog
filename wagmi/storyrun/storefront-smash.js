@@ -20,12 +20,13 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
 // the sign: gold leaf on black, a thin gold rule round it; the trade under the name
-function signTex(name, sub) {
+function signTex(name, sub, neon = null) {
   const [c, x] = cv(1024, 160);
   x.fillStyle = '#0B0A09'; x.fillRect(0, 0, 1024, 160);
   x.strokeStyle = '#B08A3E'; x.lineWidth = 3; x.strokeRect(10, 10, 1004, 140);
   const g = x.createLinearGradient(0, 30, 0, 120); g.addColorStop(0, '#F3DFA2'); g.addColorStop(0.5, '#C9A24F'); g.addColorStop(1, '#8C6A2A');
-  x.fillStyle = g; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (neon) { x.strokeStyle = neon; x.shadowColor = neon; x.shadowBlur = 18; }
+  x.fillStyle = neon || g; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.font = '600 74px Georgia, "Times New Roman", serif'; x.fillText(String(name).toUpperCase(), 512, 66, 960);
   x.font = '500 26px Georgia, "Times New Roman", serif'; x.fillStyle = '#C9A24F'; x.fillText(String(sub).toUpperCase().split('').join(' '), 512, 124, 900);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
@@ -37,13 +38,15 @@ function velvetTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jewelers', night = false, width = 10, depth = 2.4 } = {}) {
+// (Act II's R2 drive-by: `neon` a sign's tube colour (Polk's magenta and teal at dusk) and the back wall's glow in it; `cases`
+// false: a shop with no jeweller's cases, an empty lit floor behind the glass)
+export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jewelers', night = false, width = 10, depth = 2.4, neon = null, cases: withCases = true } = {}) {
   const g = new THREE.Group(); g.name = 'rampage-storefront';
   const M = {
     stone: new THREE.MeshStandardMaterial({ color: '#2A2724', roughness: 0.62, metalness: 0.05 }),
     brass: new THREE.MeshStandardMaterial({ color: '#A8843C', roughness: 0.32, metalness: 0.85 }),
     floor: new THREE.MeshStandardMaterial({ color: '#D9D2C4', roughness: 0.25, metalness: 0.05 }),
-    wall: new THREE.MeshStandardMaterial({ color: '#3B2E26', roughness: 0.8, emissive: '#7A4A26', emissiveIntensity: night ? 1.1 : 0.85 }),
+    wall: new THREE.MeshStandardMaterial({ color: '#3B2E26', roughness: 0.8, emissive: neon || '#7A4A26', emissiveIntensity: neon ? 0.55 : night ? 1.1 : 0.85 }),
     case: new THREE.MeshStandardMaterial({ color: '#15110E', roughness: 0.4, metalness: 0.2 }),
     caseTop: new THREE.MeshStandardMaterial({ color: '#C9D6DC', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }),
     caseLight: new THREE.MeshStandardMaterial({ color: '#FFF2D8', emissive: '#FFE8C0', emissiveIntensity: 3.2, roughness: 1 }),
@@ -67,7 +70,7 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
   box(W, 0.55, 0.32, 0, 0.275, 0.05, M.stone);
   box(W, 0.18, 0.34, 0, 3.32, 0.06, M.brass);
   box(W + 0.3, 1.2, 0.4, 0, 4.0, 0.08, M.stone);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.78, W * 0.78 * 160 / 1024), (() => { const t = signTex(name, sub); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#FFFFFF', emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3 }); })());
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.78, W * 0.78 * 160 / 1024), (() => { const t = signTex(name, sub, neon); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#FFFFFF', emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3 }); })());
   sign.position.set(0, 4.0, 0.29); g.add(sign);
   // the windows: A (the big one, x -4.8..0.5: the pane the Kastell goes through), B beside the door
   const A = { x0: -W / 2 + 0.4, x1: 0.5 }, Bw = { x0: 2.3, x1: W / 2 - 0.4 }, y0 = 0.55, y1 = 3.23;
@@ -95,7 +98,7 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
   };
   // (window A's middle is the car's way in: a 2.1 m body from x -3.1 to -1.0, its rear 1.5 m in. A case each side of it
   // and one behind it; Duke's trays are the near side's (the car's right) and the one behind)
-  caseAt(-4.2, -Math.min(0.9, D - 0.55)); caseAt(0.0, -Math.min(0.9, D - 0.55)); if (D >= 2.3) caseAt(-2.05, -(D - 0.35)); caseAt(3.4, -Math.min(0.9, D - 0.55));
+  if (withCases) caseAt(-4.2, -Math.min(0.9, D - 0.55)); if (withCases) caseAt(0.0, -Math.min(0.9, D - 0.55)); if (withCases && D >= 2.3) caseAt(-2.05, -(D - 0.35)); if (withCases) caseAt(3.4, -Math.min(0.9, D - 0.55));
   g.updateMatrixWorld(true);
   // (the window's light spilling onto the pavement in front of it: a soft warm pool, unlit, additive (the grade's practicals)
   { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(128, 0, 8, 128, 0, 150); gr.addColorStop(0, 'rgba(255,200,130,0.85)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 128);

@@ -613,7 +613,8 @@ function hotelHallway14(K, def) {
   const doorM = K.std({ color: '#4A2E1C', roughness: 0.4 }), plates = [];
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
     const z = -7.8 + i * 4.4 + (s > 0 ? 1.0 : 0), num = 1401 + i * 4 + (s > 0 ? 3 : 0) + (s > 0 && i === 2 ? 0 : 0);
-    const room = s > 0 ? [1404, 1408, 1412, 1416][i] : [1403, 1407, 1411, 1415][i];
+    // (Goonstown Act II, def.r1413: the door past 1412 toward the lift is 1413, next door, the same wall: room1413)
+    const room = s > 0 ? [1404, 1408, 1412, def.r1413 ? 1413 : 1416][i] : [1403, 1407, 1411, 1415][i];
     const G = K.grp(s * (w / 2 - 0.02), 0, z, s > 0 ? -PI / 2 : PI / 2); G.add(K.door(0, 0, 0, doorM, { w: 0.95, h: 2.15 }));
     K.box(0.2, 0.08, 0.01, glowMat(K, sign(K, String(room), { w: 256, h: 96, bg: '#B68A3E', fg: '#1A1410', font: '700 72px Georgia, serif' }), 0.15, { metalness: 0.6, roughness: 0.3 }), 0, 1.55, 0.06, { parent: G, shadow: false });
     K.box(0.05, 0.1, 0.02, K.std({ color: '#151515', emissive: '#3AC85A', emissiveIntensity: 0.8 }), 0.33, 1.08, 0.08, { parent: G, shadow: false });
@@ -2522,8 +2523,58 @@ function megaGarage(K, def) {
     shots: { wide: { pos: [3.6, 1.6, 3.4], look: [-0.2, 0.8, -0.8], fov: 50 }, phone: { pos: [3.2, 1.7, 3.6], look: [-0.2, 0.9, -0.8], fov: 70 } },
   };
 }
+
+// Room 1413 (Goonstown Act II, the OWNER ANSWERS of 4 Dec, C): next door to 1412, the same corridor, the SAME WALL: 1412's
+// mirror, its bed's headboard against the wall it shares with his (its left, x -w/2), the curtains drawn day and night.
+// Where the women keep Dana for the crew: she sits in the armchair by the drawn window, a blanket round her shoulders,
+// water and the room-service tray beside her, unharmed and unrestrained (she is pregnant: nothing on screen hurts her);
+// the phone they call him on stands on a little tripod on the desk, facing her chair (every FaceTime came from here); the
+// tray's avocados in a bowl (one fewer every stop). The women's marks by the window and the door. No clock anywhere.
+//   marks: dana (her chair), wall (the shared wall's middle, this side), tripod, door, window, w1, w2
+function room1413(K, def) {
+  share(K);
+  const ph = phaseOf(def, K), M = K.mat, w = 5.4, d = 6.4, h = 2.8;
+  const wall = K.surf(SURF.paper('#E3D8C2', '#BFAE8C', 1413, false), [3, 1.4], { roughness: 0.9 }), walnut = K.std({ color: '#4A2E1C', roughness: 0.38 });
+  K.room({ w, d, h, floor: K.surf(hotelCarpet('#3A3A4A', '#8C7A5A', 1415), [3, 3], { roughness: 1 }), wall, ceiling: M.white, skirting: walnut, crown: M.offwhite, wainscot: null,
+    holes: [{ wall: 'back', x: -0.2, y: 0.45, w: 3.2, h: 2.05 }], panels: false, ao: 0.42 });
+  // (the window behind drawn curtains: only a seam of the city's light between them)
+  timeWindow(K, ph, { x: -0.2, z: -d / 2, y: 0.45, w: 3.2, h: 2.05, seed: 1413, out: 10, high: true, curtains: '#4A1E22', frameM: M.offwhite, mullions: 2, reveal: K.std({ color: '#E6DCC8', roughness: 0.9 }) });
+  const drape = K.std({ color: '#4A1E22', roughness: 0.95 });
+  for (let i = 0; i < 18; i++) if (Math.abs(i - 9) > 0) K.cyl(0.085, 0.085, 2.6, drape, -1.75 + i * 0.19, 0.05, -d / 2 + 0.2, { seg: 8, shadow: false });
+  // the bed against the SHARED wall (left): headboard on the wall, linen, the throw
+  const bed = K.grp(-w / 2 + 1.15, 0, 1.25, PI / 2), linen = K.std({ color: '#F4F1EA', roughness: 0.95 });
+  K.box(2.0, 0.3, 2.1, walnut, 0, 0.05, 0, { parent: bed }); K.box(1.96, 0.28, 2.06, linen, 0, 0.35, 0, { parent: bed, r: 0.06 });
+  K.box(2.15, 1.25, 0.1, K.std({ color: '#3A3A4A', roughness: 0.95 }), 0, 0, -1.07, { parent: bed, r: 0.03 });
+  for (const s of [-1, 1]) K.box(0.62, 0.16, 0.38, linen, s * 0.48, 0.62, -0.78, { parent: bed, r: 0.07 });
+  K.box(2.0, 0.05, 0.6, K.std({ color: '#6E5A4A', roughness: 0.95 }), 0, 0.62, 0.62, { parent: bed, r: 0.02 });
+  // the armchair by the window (her chair), a side table: the glass of water, the tray, the bowl of avocados
+  K.armchair(1.55, -2.0, -0.5, K.std({ color: '#7A6A58', roughness: 0.95 })); K.blob(1.55, -2.0, 1.1, 1.1, 0.45);
+  K.box(0.5, 0.58, 0.5, walnut, 2.25, 0, -1.25);
+  K.cyl(0.035, 0.03, 0.12, K.std({ color: '#DDEAF0', roughness: 0.05, transparent: true, opacity: 0.45 }), 2.12, 0.58, -1.18, { seg: 14 });
+  K.box(0.38, 0.02, 0.28, M.steel, 2.32, 0.58, -1.35);
+  { const bowl = K.cyl(0.11, 0.07, 0.06, K.std({ color: '#F2EEE6', roughness: 0.3 }), 2.32, 0.6, -1.35, { seg: 20 }); void bowl;
+    for (const [dx, dz, ry] of [[-0.03, 0.01, 0.3], [0.035, -0.02, 1.4]]) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), K.std({ color: '#2F3D1C', roughness: 0.75 })); a.scale.set(1, 1.35, 1); a.position.set(2.32 + dx, 0.68, -1.35 + dz); a.rotation.z = ry; a.castShadow = true; K.group.add(a); } }
+  K.floorLamp(2.4, -2.75, 1.55); K.bulb(2.4, 1.42, -2.75, 0.03, '#FFD49A', 5);
+  // the desk on the right wall, the phone on its little tripod facing her chair (the calls' camera); a ring light, off
+  const desk = K.grp(w / 2 - 0.42, 0, 0.6, -PI / 2);
+  desk.add(K.desk(0, 0, 0, 1.4, 0.6, walnut, { pedestals: false }));
+  { const T = K.grp(-0.2, 0.765, 0.05, 0.6, desk), blk = K.std({ color: '#151515', roughness: 0.5 });
+    for (let i = 0; i < 3; i++) { const l = K.cyl(0.004, 0.004, 0.2, blk, Math.sin(i * 2.1) * 0.05, 0.08, Math.cos(i * 2.1) * 0.05, { parent: T, seg: 6 }); l.rotation.z = Math.sin(i * 2.1) * 0.35; l.rotation.x = -Math.cos(i * 2.1) * 0.35; }
+    K.box(0.08, 0.16, 0.009, blk, 0, 0.26, 0, { parent: T, r: 0.008 }); K.box(0.072, 0.15, 0.002, K.std({ color: '#0B1420', emissive: '#7FA8D8', emissiveIntensity: 0.5 }), 0, 0.26, 0.006, { parent: T, shadow: false }); }
+  K.officeChair(w / 2 - 1.05, 0.7, -PI / 2 - 0.3, K.std({ color: '#5A4A3A', roughness: 0.6 }));
+  // the door (+z), its chain hanging; the DO NOT DISTURB sign on the corridor side
+  K.door(0.9, d / 2 - 0.02, PI, walnut, { w: 0.95, h: 2.15 });
+  return out(ph, {
+    light: { windowK: 0.25, rects: 1,
+      points: [{ at: [2.4, 1.45, -2.75], k: 1.5, color: '#FFD49A', dist: 4.5 }, { at: [0, h - 0.3, 0.8], k: 0.55, color: '#FFE2B8', dist: 5 }, { at: [w / 2 - 0.6, 1.1, 0.6], k: 0.25, color: '#9FC2FF', dist: 2 }] },
+    key: 1.3,
+    marks: { dana: [1.55, 0, -2.0], wall: [-w / 2 + 0.05, 1.3, 0.4], tripod: [w / 2 - 0.47, 1.0, 0.8], door: [0.9, 1.1, d / 2], window: [-0.2, 1.5, -d / 2], w1: [-0.9, 0, -1.6], w2: [0.6, 0, 2.2] },
+    shots: { wide: { pos: [-1.3, 1.65, 2.7], look: [1.2, 0.95, -1.8], fov: 56 }, dana: { pos: [0.4, 1.12, -0.7], look: [1.55, 0.95, -2.0], fov: 40 }, wall: { pos: [1.4, 1.5, 0.6], look: [-w / 2, 1.3, 0.9], fov: 50 } },
+  });
+}
+
 export const HW_ROOMS = {
-  'hotel-lobby': hotelLobby, 'hotel-elevator': hotelElevator, 'hotel-hallway-14': hotelHallway14, 'room-1412': room1412,
+  'hotel-lobby': hotelLobby, 'hotel-elevator': hotelElevator, 'hotel-hallway-14': hotelHallway14, 'room-1412': room1412, 'room-1413': room1413,
   'reyes-market': reyesMarket, 'noodle-counter': noodleCounter, 'city-hall-rotunda': cityHallRotunda, 'glass-house-reception': glassHouseReception,
   'office-room1412': room1412Office, 'hospital-room': hospitalRoom, bakery, 'jake-kitchen': jakeKitchen, 'body-shop-booth': bodyShopBooth, 'cold-storage-office': coldStorageOffice, 'fidi-restaurant': fidiRestaurant,
   // (hwsr places-2)

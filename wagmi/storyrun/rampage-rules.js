@@ -16,7 +16,7 @@ export const GOALS = Object.freeze(['chase', 'intercept', 'protect', 'coverChase
 export const PLAY_AS = Object.freeze(['jake', 'doug']);
 // (the crew's cars: the Kastell, and the getaway the crew switches to when it is crashed (the owner's amendment 3, 3 Dec:
 // an Oaktown coupe in BLUE, that model's debut))
-export const CREW_CARS = Object.freeze({ kastell: 'hotel/kastell', 'goon-blue': 'hotel/goon-blue' });
+export const CREW_CARS = Object.freeze({ kastell: 'hotel/kastell', 'goon-blue': 'hotel/goon-blue', ironbay: 'hotel/ironbay', 'white-car': 'hotel/white-car', 'gray-van': 'hotel/gray-van' });
 export const RAMPAGE_DEFAULTS = Object.freeze({ car: 'kastell', switchTo: 'goon-blue', crew: Object.freeze(['Jay', 'Duke']), playAs: 'jake', goal: 'chase', cap: 90 });
 // the cut-in at the anchor: 3 to 6 s in all, no walking, the countdown clock hidden while it is up
 export const CUTIN = Object.freeze({ min: 3, max: 6 });

@@ -115,7 +115,7 @@ test('a route: length, points along it, the nearest place on it, and its sides',
 
 test('the engine hooks: the step kind is known to the pack check, the runner plays it, the crew cars are story cars', () => {
   const pack = readFileSync(new URL('../wagmi/storyrun/pack.js', import.meta.url), 'utf8');
-  assert.match(pack, /'rampage'\]\);/); assert.match(pack, /rampageErrors\(s\)/);
+  assert.match(pack, /'rampage'[,\]]/); assert.match(pack, /rampageErrors\(s\)/);
   const runner = readFileSync(new URL('../wagmi/storyrun/runner.js', import.meta.url), 'utf8');
   assert.match(runner, /STEPS\.rampage = async/);
   const cars = readFileSync(new URL('../wagmi/storyrun/vehicles/hotel-cars.js', import.meta.url), 'utf8');

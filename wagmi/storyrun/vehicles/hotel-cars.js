@@ -102,6 +102,24 @@ export const HOTEL_CARS = Object.freeze({
     paint: { base: '#0F2E8A', finish: 'gloss', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
     interior: { seat: '#141414', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
     handling: { pace: 0.3, pull: 0.5, grip: -0.2, weight: 0.3, turnIn: -0.1, brakes: -0.2, character: 'tail-happy' }, abilities: ['boost'], plate: 'GN 2X' } },
+  // (Goonstown Act II, R4 "The Ironbay Hijack": an armoured cash truck, IRONBAY ARMORED (an invented company), a high-roof box
+  // van in a security livery, steel grey over a dark green, a bull bar; the crew drive off in it with the Kastell as escort)
+  'ironbay': { noun: 'armoured truck', label: 'Armoured Truck', cls: 'van', group: 'service', mass: 4.2, sheet: {
+    v: 1, id: 'hotel.ironbay', label: 'Ironbay Armored', noun: 'truck', family: 'car4', class: 'van', era: 2015, condition: 'tired',
+    body: { rear: 'box', doors: 2, roof: 'high', trim: 'black' },
+    face: { lamps: 'square', grille: 'horizontal-bars', bumper: 'bull-bar', fog: true },
+    paint: { base: '#8C918C', finish: 'satin', second: '#25362C', split: 'lower', stripes: 'none', livery: { kind: 'security', text: 'IRONBAY ARMORED', number: 'IB27' } },
+    sound: { engine: 'diesel', character: 0.3 } } },
+  // (Goonstown Act II: the WOMEN'S WHITE CAR (the crew's two-car signature with the black Kastell). ACT2-STAGING-NOTES 5: it
+  // must not read like Mandi's white MEGA 7: a long, low white estate with blacked-out glass, a cold white LED bar across
+  // the front, near-silent (electric); no badge)
+  'white-car': { noun: 'estate', label: 'White Estate', cls: 'wagon', group: 'everyday', mass: 1.8, electric: true, sheet: {
+    v: 1, id: 'hotel.white-car', label: 'The White Car', noun: 'wagon', family: 'car4', class: 'wagon', era: 2022, condition: 'showroom',
+    proportions: { length: 0.4, rideHeight: -0.4 },
+    body: { rear: 'wagon', doors: 4, roof: 'fixed', trim: 'black' },
+    face: { lamps: 'slim-led', grille: 'closed-ev', bumper: 'body', fog: false },
+    paint: { base: '#F4F4F1', finish: 'gloss', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
+    sound: { engine: 'ev', character: -0.8 }, abilities: ['boost'], plate: 'WH1TE' } },
 });
 
 // (an old name that now builds another car: the robotaxi is the Waymo unless ?hwtaxi=driftline)

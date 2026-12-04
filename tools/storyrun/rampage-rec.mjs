@@ -158,8 +158,10 @@ while (Date.now() - T0 < SECS * 1000) {
     const k = s.shot.si;
     if (k === 0 && into > 1.3 && !seen.switch.has(0)) { seen.switch.add(0); await shot('switch-crash'); }
     if (k === 1 && into > 0.9 && !seen.switch.has(1)) { seen.switch.add(1); await shot('switch-ditch'); } if (k === 1 && into > 1.9 && !seen.switch.has('1b')) { seen.switch.add('1b'); await shot('switch-ditch-away'); }
-    if (k === 2 && into > 0.8 && !seen.switch.has(2)) { seen.switch.add(2); await shot('switch-away'); }
+    // (the switch's cut-in is two shots (crash, ditch): 'away' is the coupe pulling off past the lens, late in the second)
+    if ((k === 2 && into > 0.8) || (k === 1 && into > 2.55)) if (!seen.switch.has(2)) { seen.switch.add(2); await shot('switch-away'); }
   }
+  if ((s.state === 'outcome' || s.state === 'done') && swT && !seen.switch.has(2)) { seen.switch.add(2); await shot('switch-away'); }
   if (s.state === 'done' || s.outcome) { if (!outcomeT) { outcomeT = Date.now(); await sleep(1500); await shot('outcome'); } if (Date.now() - outcomeT > 4000) break; }
   if (Date.now() - (summary.hb || 0) > 10000) { summary.hb = Date.now(); log({ hb: s.state, dist: s.dist, band: s.band, agg: s.agg && { s: s.agg.s, of: s.agg.of, v: s.agg.v, rams: s.agg.rams, swipes: s.agg.swipes, shoves: s.agg.shoves, dodges: s.agg.dodges, pedStops: s.agg.pedStops, minPed: s.agg.minPed, taps: s.agg.taps }, heap: s.heap, log: s.log }); }
 }

@@ -1,0 +1,213 @@
+// Mog City story runner: GOONSTOWN ACT II's rules (Story V2, OWNER AMENDMENTS 2 "THE WOMEN IN WHITE TAKE DANA" and the
+// OWNER ANSWERS of 4 Dec). Plain functions, no three.js and no DOM, so node --test runs them (tests/goonstown-act2.test.mjs):
+//   - the TAUNT CALL (taunt.js): a FaceTime from Dana's own phone, a white three-hole balaclava filling the screen (Whiteout,
+//     Rocky or Stitch), Whiteout reading a RULE and a TIMER aloud (the timer HUD runs), then Dana's ONE line (her hidden
+//     clue), the CLUE LAYERS under it all (the Clift's elevator chime, the lobby piano's one wrong note, Ocampo's voice in
+//     a corridor), no subtitles by default
+//       { type: 'taunt', id, who: 'Rocky', reader: 'Whiteout', from: 'Dana', office: 'hideout', light,
+//         lines: [{ who, text }], rule: { text, secs, label, flag }, dana: { text, clue, points }, clues: [{ kind, at, gain }] }
+//   - DOUG'S RADIO DIRECTIONS, the GOOSE CHASE (goosechase.js): a run of stops, each its own kind of play (PLAYS), Doug's
+//     lead or Dana's clue (lead), wrong on purpose (wrong: the news "Hotel Guy seen at ..." flag), the avocado calling
+//     card at each, fail-forward (every outcome is flags, nothing fails)
+//       { type: 'goosechase', id, stops: [{ id, to, name, play, lead, wrong, radio: [{ who, text }], secs, rampage, fight,
+//         puzzle: { prompt, words, options: [{ text, to, from: 'dana' | 'doug' }], timeout }, taunt, card, news, outcomes }] }
+//   - CLIFT ROOM 1413's beat (wallchime): the elevator chime heard twice, through the phone, then through the wall (later,
+//     muffled, low-passed): WALL
+//   - the HEAT and COVER HUD's model: icons only on a phone (no text over the city): hudModel
+// Nothing here is a real person's or brand's: the hotel is the story's Clift (its own invented lobby), the armoured truck
+// Ironbay Armored, the credit union Bayline.
+
+export const WOMEN = Object.freeze(['Whiteout', 'Rocky', 'Stitch']);
+// (their look on every call: the cast's own white three-hole knit balaclava (wardrobe.js 'balaclava-knit-white'), never
+// off before Act III's capture (OWNER AMENDMENTS 1))
+export const WOMEN_KIT = Object.freeze(['balaclava-knit-white', 'gloves']);
+export const CLUE_KINDS = Object.freeze(['chime', 'piano', 'corridor', 'door']);
+// (ACT2-STAGING-NOTES section 2's layer names, and its caller ids: w1 Whiteout, w2 Rocky, w3 Stitch)
+export const LAYER_ALIAS = Object.freeze({ chime: 'chime', 'piano-miss': 'piano', piano: 'piano', ocampo: 'corridor', corridor: 'corridor', door: 'door' });
+export const CALLER_ALIAS = Object.freeze({ w1: 'Whiteout', w2: 'Rocky', w3: 'Stitch', whiteout: 'Whiteout', rocky: 'Rocky', stitch: 'Stitch' });
+const womanOf = (v) => (WOMEN.includes(v) ? v : CALLER_ALIAS[String(v || '').toLowerCase()] || null);
+// Dana's clues: things only Jake knows (the outline's list) and where each points
+export const DANA_CLUES = Object.freeze({
+  avocado: 'the grocery run (M01): the avocados',
+  thirteen: '"thirteen more years" (the ultrasound)',
+  buildings: 'her filings: "four buildings"',
+  bed: '"the bed\'s too soft, like yours" (a hotel bed: the Clift)',
+  chime: 'the Clift elevator\'s chime behind her',
+});
+export const PLAYS = Object.freeze(['timed', 'chase', 'rescue', 'fight', 'intercept', 'puzzle']);
+export const LEADS = Object.freeze(['doug', 'dana']);
+export const TAUNT_DEFAULTS = Object.freeze({ who: 'Rocky', reader: 'Whiteout', from: 'Dana', office: 'hideout', ring: 2.5 });
+// the timer a rule sets: 20 s to 4 min, read aloud and shown (icon + seconds)
+export const TIMER = Object.freeze({ min: 20, max: 240 });
+// the clue layers' levels: faint, about -24 dB under the dialogue (ACT2-STAGING-NOTES B: mixed so they can be missed; gain
+// of the voice bus, 0.063 is -24 dB); never louder than LOUDEST. Never under Dana's own words (before or after them)
+export const CLUE_GAIN = Object.freeze({ chime: 0.075, piano: 0.06, corridor: 0.06, door: 0.07, loudest: 0.12 });
+// THE BEAT in 1412 (ACT2-STAGING-NOTES flag L's fallback): the chime through the phone (band-passed), then the same chime
+// through the wall `delay` s later, low-passed at `lowpass` Hz, `gain` of the phone's, panned toward the wall (`pan`)
+export const WALL = Object.freeze({ delay: 0.4, lowpass: 520, gain: 0.8, phoneLowpass: 3400, pan: -0.6, phoneGain: 0.16 });
+
+const isStr = (v, n = 64) => typeof v === 'string' && v.length > 0 && v.length <= n;
+const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lineOk = (l) => l && isStr(l.who, 32) && isStr(l.text, 300);
+
+/** the pack check's words for a `taunt` step: [] when it is good */
+export function tauntErrors(s) {
+  const e = [];
+  if (!s || typeof s !== 'object' || s.type !== 'taunt') return e;
+  if (s.who != null && !womanOf(s.who)) e.push(`taunt who: one of ${WOMEN.join(', ')} (masked)`);
+  if (s.caller != null && !womanOf(s.caller)) e.push('taunt caller: w1 | w2 | w3');
+  if (s.reader != null && !womanOf(s.reader)) e.push(`taunt reader: one of ${WOMEN.join(', ')}`);
+  if (s.from != null && !isStr(s.from, 32)) e.push('taunt from: the caller id (a name)');
+  if (s.lines != null && !(Array.isArray(s.lines) && s.lines.length <= 8 && s.lines.every(lineOk))) e.push('taunt lines: up to 8 [{ who, text }]');
+  if (s.rule != null) {
+    if (!s.rule || !isStr(s.rule.text, 300)) e.push('taunt rule: { text, secs }');
+    else if ((s.rule.secs ?? s.rule.timer) != null && !num(s.rule.secs ?? s.rule.timer, TIMER.min, 600)) e.push(`taunt rule secs: ${TIMER.min}-600`);
+  }
+  if (s.dana != null && !(s.dana && isStr(s.dana.text, 300))) e.push('taunt dana: { text } (her ONE line)');
+  if (s.dana?.clue != null && !DANA_CLUES[s.dana.clue]) e.push(`taunt dana clue: one of ${Object.keys(DANA_CLUES).join(', ')}`);
+  if (s.clues != null && !(Array.isArray(s.clues) && s.clues.every((c) => c && CLUE_KINDS.includes(c.kind) && (c.at == null || num(c.at, 0, 120)) && (c.gain == null || num(c.gain, 0, CLUE_GAIN.loudest))))) e.push(`taunt clues: [{ kind: ${CLUE_KINDS.join(' | ')}, at: s, gain <= ${CLUE_GAIN.loudest} }]`);
+  if (s.layers != null && !(Array.isArray(s.layers) && s.layers.every((k) => k === 'none' || LAYER_ALIAS[k]))) e.push('taunt layers: chime | piano-miss | ocampo | door | none');
+  return e;
+}
+
+/** a taunt with its defaults: the runner reads only this. The women's lines, then the rule (read by the reader), then
+ *  Dana's one line; the clue layers by default one of each, spread over the call */
+export function normTaunt(s = {}) {
+  const d = { ...TAUNT_DEFAULTS, ...s };
+  // (the staging notes' fields as well: caller (w1 | w2 | w3), danaLine, rule.timer, layers)
+  d.who = womanOf(s.caller) || womanOf(s.who) || TAUNT_DEFAULTS.who;
+  d.reader = womanOf(s.reader) || 'Whiteout';
+  d.lines = Array.isArray(s.lines) ? s.lines.filter(lineOk).slice(0, 8).map((l) => ({ ...l, who: womanOf(l.who) || l.who })) : [];
+  const rule = s.rule && isStr(s.rule.text, 300) ? s.rule : null, rsecs = rule ? (rule.secs ?? rule.timer) : null;
+  d.rule = rule ? { ...rule, secs: num(rsecs, TIMER.min, 600) ? rsecs : null } : null;
+  const dl = s.dana || (s.danaLine ? (typeof s.danaLine === 'string' ? { text: s.danaLine } : s.danaLine) : null);
+  d.dana = dl && isStr(dl.text, 300) ? { who: 'Dana', ...dl } : null;
+  const fromLayers = Array.isArray(s.layers) ? s.layers.filter((k) => LAYER_ALIAS[k]).map((k, i) => ({ kind: LAYER_ALIAS[k], at: 1.0 + i * 3.2 })) : null;
+  d.clues = (Array.isArray(s.clues) ? s.clues : fromLayers || [{ kind: 'chime', at: 1.2 }, { kind: 'piano', at: 4.0 }, { kind: 'corridor', at: 7.5 }])
+    .filter((c) => c && CLUE_KINDS.includes(c.kind)).map((c) => ({ kind: c.kind, at: num(c.at, 0, 120) ? c.at : 1, gain: clamp(num(c.gain, 0, 1) ? c.gain : CLUE_GAIN[c.kind], 0, CLUE_GAIN.loudest), ...(c.text ? { text: c.text } : {}) }));
+  return d;
+}
+
+/** the call's script in order: [{ who, text, part: 'taunt' | 'rule' | 'dana', feed: the face on the screen }]. The rule is
+ *  read by the reader (Whiteout reads every sign). Dana's line: the phone turned to her (the lead, 4 Dec: Dana on the bed,
+ *  plain hotel walls, a headboard corner; seated, unharmed); danaFace: false keeps the mask up instead (the staging notes'
+ *  "never a face"). The women's own faces never: always masked. A step in the screenplay's order (`order: 'lines'`) keeps
+ *  each row where it stands, the rule and Dana's line found among them */
+export function tauntScript(d) {
+  const out = [];
+  if (d.order === 'lines') {
+    for (const l of d.lines) {
+      const part = l.who === 'Dana' ? 'dana' : /^rule\b/i.test(l.text) && d.rule && l.text === d.rule.text ? 'rule' : 'taunt';
+      out.push({ who: l.who, text: l.text, part, feed: part === 'dana' && d.danaFace !== false ? 'Dana' : WOMEN.includes(l.who) ? l.who : d.who, ...(part === 'rule' ? { secs: d.rule.secs } : {}) });
+    }
+    return out;
+  }
+  for (const l of d.lines) out.push({ who: l.who, text: l.text, part: 'taunt', feed: WOMEN.includes(l.who) ? l.who : d.who });
+  if (d.rule) out.push({ who: d.reader, text: d.rule.text, part: 'rule', feed: d.reader, secs: d.rule.secs });
+  if (d.dana) out.push({ who: 'Dana', text: d.dana.text, part: 'dana', feed: d.danaFace === false ? d.who : 'Dana', clue: d.dana.clue || null });
+  return out;
+}
+
+/** the timer HUD's words: seconds as m:ss, or s under a minute; `urgent` in the last 30 s (it pulses and ticks) */
+export const URGENT = 30;
+export function timerText(secs) { const s = Math.max(0, Math.ceil(secs)); return { text: s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s), urgent: s <= URGENT }; }
+
+// ------------------------------------------------------------------------------------------------ the goose chase
+/** the pack check's words for a `goosechase` step */
+export function gooseErrors(s) {
+  const e = [];
+  if (!s || typeof s !== 'object' || s.type !== 'goosechase') return e;
+  if (!Array.isArray(s.stops) || s.stops.length < 1 || s.stops.length > 8) { e.push('goosechase stops: 1-8'); return e; }
+  s.stops.forEach((p, i) => {
+    const at = `goosechase stop ${i}`;
+    if (!p || typeof p !== 'object') { e.push(`${at}: an object`); return; }
+    if (!PLAYS.includes(p.play)) e.push(`${at} play: one of ${PLAYS.join(', ')}`);
+    if (p.lead != null && !LEADS.includes(p.lead)) e.push(`${at} lead: doug | dana`);
+    if (p.play !== 'puzzle' && p.to == null && !p.rampage) e.push(`${at}: a place (to) or a rampage`);
+    if (p.play === 'timed' && p.secs != null && !num(p.secs, TIMER.min, TIMER.max)) e.push(`${at} secs: ${TIMER.min}-${TIMER.max}`);
+    if ((p.play === 'chase' || p.play === 'rescue' || p.play === 'intercept') && !(p.rampage && typeof p.rampage === 'object')) e.push(`${at}: its rampage step`);
+    if (p.play === 'fight' && !(p.fight && typeof p.fight === 'object')) e.push(`${at}: its fight step`);
+    if (p.play === 'puzzle') {
+      const z = p.puzzle;
+      if (!z || !Array.isArray(z.options) || z.options.length < 2 || z.options.length > 4) e.push(`${at} puzzle: 2-4 options`);
+      else {
+        if (z.options.filter((o) => o?.from === 'dana').length !== 1) e.push(`${at} puzzle: exactly one option is Dana's clue (from: 'dana')`);
+        if (!z.options.some((o) => o?.from === 'doug')) e.push(`${at} puzzle: Doug's wrong lead among the options (from: 'doug')`);
+        if (!z.options.every((o) => o && isStr(o.text, 80))) e.push(`${at} puzzle options: { text, to, from }`);
+      }
+    }
+    if (p.radio != null && !(Array.isArray(p.radio) && p.radio.every(lineOk))) e.push(`${at} radio: [{ who, text }]`);
+    if (p.news != null && !isStr(p.news, 120)) e.push(`${at} news: a headline`);
+  });
+  return e;
+}
+/** a stop with its defaults: Doug's lead unless it is a puzzle (Dana's words against his); a wrong lead's news line */
+export function normStop(p = {}, i = 0) {
+  const d = { ...p };
+  d.id = isStr(p.id, 32) ? p.id : `stop${i + 1}`;
+  d.play = PLAYS.includes(p.play) ? p.play : 'timed';
+  d.lead = LEADS.includes(p.lead) ? p.lead : d.play === 'puzzle' ? 'dana' : 'doug';
+  d.wrong = p.wrong === true;
+  d.radio = Array.isArray(p.radio) ? p.radio.filter(lineOk) : [];
+  d.card = p.card === false ? false : { reveal: true, ...(p.card && typeof p.card === 'object' ? p.card : {}) };
+  d.outcomes = p.outcomes && typeof p.outcomes === 'object' ? p.outcomes : {};
+  return d;
+}
+const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+/** the flag a wrong lead leaves: the news has Hotel Guy at the scene ("Hotel Guy seen at <place>"), just after a rampage */
+export const newsFlag = (place) => `news_hotel_guy_seen_${slug(place) || 'scene'}`;
+export const newsLine = (place) => `Hotel Guy seen at ${String(place || 'the scene').replace(/^the /i, 'the ')}`;
+/** a puzzle call's pick: right when it is Dana's clue's place (her words), wrong when it is Doug's lead.
+ *  -> { right, from, to, flags } (fail-forward: a wrong pick is a cost, the chase goes on) */
+export function puzzlePick(z, i) {
+  const o = z?.options?.[i] || null;
+  const dana = (z?.options || []).find((x) => x?.from === 'dana') || null;
+  const right = !!o && o.from === 'dana';
+  const id = slug(z?.id || 'puzzle');
+  return { right, from: o?.from || null, to: right ? o.to : (o?.to ?? dana?.to ?? null), flags: [right ? `${id}_heard_dana` : `${id}_followed_doug`, ...(right ? [] : ['doug_lead_followed'])] };
+}
+/** a stop's outcome: its flags and the chase's tally (the Act II engine: Dana's clues and Doug's directions never agree;
+ *  the player starts to notice: `trust` goes down with each wrong lead he drove) */
+export function stopOutcome(stop, result = {}) {
+  const key = result.key || 'done', o = stop.outcomes?.[key] || {};
+  const flags = [`goose:${stop.id}:${key}`, ...(Array.isArray(o.flags) ? o.flags : [])];
+  if (stop.wrong) flags.push(newsFlag(stop.news || stop.name || stop.id), 'doug_wrong_lead');
+  if (result.late) flags.push(`goose:${stop.id}:late`);
+  const meters = { ...(o.meters || {}) };
+  if (stop.wrong) meters.doug = (meters.doug || 0) - 1;
+  return { key, flags, meters, news: stop.wrong ? newsLine(stop.news || stop.name) : null };
+}
+
+// ------------------------------------------------------------------------------------------------ the HUD
+export const HEAT = Object.freeze({ max: 5, crash: 0.35, near: 0.08, nearR: 60, cool: 0.04 });
+/** HEAT: police attention when Jake is wanted; crashes and time near the scene raise it, distance lets it cool.
+ *  S { v }; -> the level 0..HEAT.max (whole pips) */
+export function heatStep(S, { dt = 1 / 60, crash = 0, nearScene = false } = {}) {
+  S.v = clamp((S.v || 0) + crash * HEAT.crash + (nearScene ? HEAT.near * dt : -HEAT.cool * dt), 0, HEAT.max);
+  return Math.floor(S.v + 1e-6);
+}
+/** the HUD's model: what each meter shows. Icons only on a phone (no text over the city); a desktop may add its short word.
+ *  in: { phone, heat: 0..5 | null, cover: { state: 'in' | 'near' | 'far', k: 0..1 (place in the band) } | null,
+ *        timer: { left } | null } */
+export function hudModel({ phone = false, heat = null, cover = null, timer = null } = {}) {
+  const items = [];
+  if (timer && Number.isFinite(timer.left)) { const t = timerText(timer.left); items.push({ id: 'timer', icon: 'stopwatch', value: t.text, urgent: t.urgent, word: null }); }
+  if (heat != null) items.push({ id: 'heat', icon: 'siren', pips: clamp(Math.round(heat), 0, HEAT.max), of: HEAT.max, word: phone ? null : 'HEAT' });
+  if (cover) items.push({ id: 'cover', icon: 'eye', state: cover.state, k: clamp(cover.k ?? 0.5, 0, 1), word: phone ? null : cover.state === 'in' ? 'COVER' : cover.state === 'near' ? 'TOO CLOSE' : 'TOO FAR' });
+  return { phone, items, text: items.some((x) => x.word) };
+}
+/** COVER's place in its band, 0 (on top of them) .. 1 (too far), for the band icon */
+export const coverK = (dist, band = { near: 25, far: 90 }) => clamp((dist - band.near * 0.5) / (band.far * 1.15 - band.near * 0.5), 0, 1);
+
+// ------------------------------------------------------------------------------------------------ the calling card
+/** the avocado's reveal: a push-in on it (from `back` m out to `close`), a beat held (dread), 2.2-3.2 s in all */
+export const CARD = Object.freeze({ back: 3.4, close: 0.75, dur: 2.6, hold: 0.7, fovFrom: 42, fovTo: 30 });
+export function cardShots(at, out, { up = 1.15, back = CARD.back, close = CARD.close, dur = CARD.dur } = {}) {
+  const [x, y, z] = at, [ox, oz] = out;
+  const cam = (k, h) => [x + ox * k, y + h, z + oz * k];
+  return [
+    { id: 'card-push', dur: +(dur * 0.72).toFixed(2), cam: cam(back, up), to: cam(close + 0.4, 0.42), look: [x, y + 0.04, z], fov: CARD.fovFrom, fovTo: CARD.fovTo },
+    { id: 'card-hold', dur: +(dur * 0.28 + CARD.hold).toFixed(2), cam: cam(close, 0.32), look: [x, y + 0.03, z], fov: CARD.fovTo },
+  ];
+}
