@@ -109,9 +109,10 @@ test('hooks: the runner\'s steps, the pack\'s kinds, the street\'s movers, the 1
   for (const f of ['rampage-acts.js', 'avocado.js', 'act2.js', 'taunt.js', 'goosechase.js']) assert.doesNotMatch(src(`wagmi/storyrun/${f}`), /name = '[^']*(fire|flame|blaze|explo)/i);
 });
 
-test('the women\'s look: the mask, the beanie, the gloves, then each her own cut of leather; nobody else wears it', async () => {
-  const { womenKit, WOMEN_LOOK } = await import('../wagmi/storyrun/act2-rules.js');
-  assert.deepEqual(womenKit('Whiteout'), ['balaclava-knit-white', 'beanie', 'gloves', 'leather-long']);
+test('the women\'s look: the face paint, the beanie, the gloves, then each her own cut of leather; nobody else wears it; no world mask on them', async () => {
+  const { womenKit, WOMEN_LOOK, NOT_ON_WOMEN } = await import('../wagmi/storyrun/act2-rules.js');
+  assert.deepEqual(womenKit('Whiteout'), ['face-paint', 'beanie', 'gloves', 'leather-long']);
+  assert.ok(NOT_ON_WOMEN.test('balaclava-knit-white') && !NOT_ON_WOMEN.test('gloves'));
   assert.deepEqual(womenKit('Rocky').slice(-1), ['leather-moto']);
   assert.deepEqual(womenKit('Stitch').slice(-1), ['leather-belted']);
   assert.equal(new Set(Object.values(WOMEN_LOOK)).size, 3, 'each silhouette distinct');

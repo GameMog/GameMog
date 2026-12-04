@@ -64,6 +64,8 @@ export function visemeAt(text, k) {
 // read open at any look and the lids never fall over the eye's highlight)
 export const LOOK_DOWN_MH = 0.55, LID_OPEN_MH = 0.35;
 export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false, mh = false } = {}) {
+  // (a MakeHuman head's meshes are named mh-*: mh-head, mh-eyeLeft (wardrobe.js; not the MetaHuman `mh` above))
+  const mkh = meshes.some((m) => /^mh-/.test(m.name || ''));
   smile = stern ? smile : Math.max(REST_SMILE, smile || 0);
   const idx = new Map();
   for (const m of meshes) for (const [k, i] of Object.entries(m.morphTargetDictionary)) if (ALL.has(k)) (idx.get(k) || idx.set(k, []).get(k)).push([m, i]);
@@ -81,7 +83,10 @@ export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false,
     // the eyes: x toward their left (-1 .. 1), y up; a body without the look morphs keeps them still (dark glasses)
     look(x, y) {
       x = clamp(x, -1, 1); y = clamp(y, -1, 1);
-      set('eyeLookOutLeft', Math.max(0, x)); set('eyeLookInRight', Math.max(0, x)); set('eyeLookInLeft', Math.max(0, -x)); set('eyeLookOutRight', Math.max(0, -x));
+      // (a MakeHuman head (Goonstown's Rocky and Stitch): its right eye's In and Out shapes are the other way round (measured on
+      // the frame, a look held to one side): as the ARKit names had it the two eyes went apart, never together on the target)
+      if (mkh) { set('eyeLookOutLeft', Math.max(0, x)); set('eyeLookOutRight', Math.max(0, x)); set('eyeLookInLeft', Math.max(0, -x)); set('eyeLookInRight', Math.max(0, -x)); }
+      else { set('eyeLookOutLeft', Math.max(0, x)); set('eyeLookInRight', Math.max(0, x)); set('eyeLookInLeft', Math.max(0, -x)); set('eyeLookOutRight', Math.max(0, -x)); }
       const dn = Math.max(0, -y) * (mh ? LOOK_DOWN_MH : 1); S.down = mh ? Math.max(0, -y) : 0;
       set('eyeLookUpLeft', Math.max(0, y)); set('eyeLookUpRight', Math.max(0, y)); set('eyeLookDownLeft', dn); set('eyeLookDownRight', dn);
     },

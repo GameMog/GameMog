@@ -16,6 +16,15 @@ export function createNightLit(W, dressing = {}) {
   if (!ls || !U?.uInteriorGlow || ls.__nightLit) return null;
   ls.__nightLit = true;
   const night = () => sstep(0.6, 1.4, U.uInteriorGlow.value);
+  // (the sky's environment bake (a cube camera through PMREM) run while a set is being compiled for the city's frame (sets.js
+  // prepare: the scene pass's MRT held on the renderer over its compile's awaits): the sky drawn into the cube with the
+  // pass's MRT, none of whose outputs the cube's target has, and WebGPU refused its shader ("structures must have at least
+  // one member", the Act II wall beat's phone error; the desktop too at a night 'time' step beside a set). The bake drawn
+  // with no MRT, the renderer's put back after it)
+  if (typeof ls.bakeEnvironmentMap === 'function' && !ls.__bakeNoMRT) {
+    ls.__bakeNoMRT = true; const bk0 = ls.bakeEnvironmentMap.bind(ls), r = app.renderer;
+    ls.bakeEnvironmentMap = (...a) => { const m0 = r?.getMRT ? r.getMRT() : null; if (m0) r.setMRT(null); try { return bk0(...a); } finally { if (m0) r.setMRT(m0); } };
+  }
   const ap0 = ls.applyPreset.bind(ls);
   ls.applyPreset = (id, force = false) => {
     const same = !force && ls.activePresetId === id && ls.envRenderTarget !== null;

@@ -166,21 +166,21 @@ async function jakeBeat(R, t) {
   await R.shots([{ id: 'taunt-jake', dur: 1.3, cam, look: head, to: [cam[0] - (cam[0] - head[0]) * 0.12, cam[1], cam[2] - (cam[2] - head[2]) * 0.12], fov: 30 }], t);
   W.act2.taunt.beat = null;
 }
-// (the women stay masked on every call (OWNER AMENDMENTS 1): the approved smooth white three-hole mask, the black knit
-// beanie over it, the gloves and her own cut of black leather (act2-rules.js womenKit), put on the call's figure whatever its
-// office's pool built it with. Rocky's and Stitch's MakeHuman heads (mh-head) wear the same mask, fitted to their own
-// eyes and mouth (wardrobe.js faceIn): each woman shows herself on her calls, no stand-in)
-// (a body whose mask cannot be built is never shown unmasked: hidden, and the call's picture goes to Whiteout's -> false)
+// (the women stay hidden on every call (OWNER AMENDMENTS 1; the owner's model reference, 4 Dec): the white face paint, the
+// black knit beanie, the gloves and her own cut of black leather (act2-rules.js womenKit), put on the call's figure whatever
+// its office's pool built it with; a paint on the skin, so Rocky's and Stitch's MakeHuman heads wear it as Whiteout's does,
+// each woman herself on her calls)
+// (a body whose paint cannot be put on is never shown bare-faced: hidden, and the call's picture goes to Whiteout's -> false)
 function masked(W, fig, who) {
   if (!WOMEN.includes(who) || !fig) return true;
   for (const k of womenKit(who)) try { W.wardrobe?.wear?.(fig, k, true); } catch {}
-  if (fig.wardrobe && !fig.wardrobe['balaclava-knit-white']) { fig.root.visible = false; (W.act2.maskless ||= []).push(who); return false; }
+  if (fig.wardrobe && !fig.wardrobe['face-paint']) { fig.root.visible = false; (W.act2.maskless ||= []).push(who); return false; }
   return true;
 }
 // (Dana on the women's calls (the lead, 4 Dec): composed and furious, straight down the lens (vcall.js feed turns her head
 // to the webcam), her mouth set (face.js tenseHold), no smirk; a soft key on her face from the lens's side, as a phone's
 // screen and a lamp would give; her own hair (cast.js hairUnder: the approved under-layer, never the helmet))
-export const DANA_CALL = Object.freeze({ tense: 0.8, key: { color: '#FFE9D6', intensity: 2.2, distance: 2.2, decay: 2, at: [0.18, 0.12, 0.55] } });
+export const DANA_CALL = Object.freeze({ tense: 1, key: { color: '#FFE9D6', intensity: 2.2, distance: 2.2, decay: 2, at: [0.18, 0.12, 0.55] } });
 function danaOnCall(W, fig) {
   if (!fig?.root) return null;
   if (fig.face) { fig.face.tenseHold = DANA_CALL.tense; if (fig.face.baked?.smileTo) try { fig.face.baked.smileTo(0); } catch {} }

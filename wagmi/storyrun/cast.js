@@ -31,7 +31,7 @@ import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses, faceFit } from './eyewear.js';
 const _head = new THREE.Vector3();
-import { womenKit } from './act2-rules.js';
+import { womenKit, NOT_ON_WOMEN } from './act2-rules.js';
 import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn, turnOnce, thisFrame } from './wardrobe.js';
 
 // (8: a set's cutscene stands up to seven at once, the hero's double besides: sets.js)
@@ -120,7 +120,8 @@ export function createCast(W, world) {
       if (!f) return null;
       // (hwsr characters: a world's cast entry may wear something on every appearance, `wearing: [kind]` (`wear` is the hero's own, pack.js WEARS) (wardrobe.js MAKERS:
       // Park's grey raincoat), shown before the first frame; a set's or a scene's own `wear` is kept apart from it)
-      if (Array.isArray(c.wearing)) { f.alwaysWear = c.wearing.filter((k) => typeof k === 'string'); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
+      // (the Female Goon Squad's own kit (cast.kitOf) in place of the world's masks: their faces painted now, not masked)
+      if (Array.isArray(c.wearing)) { const own = (cast.kitOf?.(name) || []).length > 0; f.alwaysWear = c.wearing.filter((k) => typeof k === 'string' && !(own && NOT_ON_WOMEN.test(k))); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
       // (Goonstown Act II, the owner, 4 Dec: the Female Goon Squad wherever they are stood, the same look as on their calls:
       // the mask, the beanie, the gloves and her own cut of black leather (act2-rules.js womenKit))
       { const kit = (cast.kitOf?.(name) || []).filter((k) => !(f.alwaysWear || []).includes(k)); if (kit.length) { f.alwaysWear = [...(f.alwaysWear || []), ...kit]; for (const k of kit) try { wearOn(f, k, true); } catch {} } }

@@ -767,7 +767,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (P.prop.userData.twoHand) {
       const sL = B.upperarm01_L, sR = B.upperarm01_R; if (!sL || !sR) return;
       const a = sL.getWorldPosition(V()), b = sR.getWorldPosition(V()), mid = a.clone().add(b).multiplyScalar(0.5), across = V().subVectors(a, b); across.y = 0; across.normalize();
-      const h = P.h ?? P.fig.root.rotation.y, fwd = V(Math.sin(h), 0, Math.cos(h)), up = V(0, 1, 0), at = mid.clone().addScaledVector(up, -0.24).addScaledVector(fwd, 0.25);
+      const h = P.h ?? P.fig.root.rotation.y, fwd = V(Math.sin(h), 0, Math.cos(h)), up = V(0, 1, 0), at = mid.clone().addScaledVector(up, -0.15).addScaledVector(fwd, 0.24);
       for (const [s, k] of [['L', 1], ['R', -1]]) {
         const t = at.clone().addScaledVector(across, k * 0.05).addScaledVector(fwd, -0.035), pole = (k > 0 ? a : b).clone().addScaledVector(up, -0.35).addScaledVector(across, k * 0.22).addScaledVector(fwd, -0.05);
         try { armTo(B, s, t, pole, 1, MH_ARM); } catch {}

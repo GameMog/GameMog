@@ -86,7 +86,7 @@ const A2T = {
 if (!takingFace.length) A2T.steps[2] = { type: 'taunt', id: 'a2t-call', caller: 'w2', from: 'Dana', lines: [PH('Rocky', 'Hi, Hotel.')], rule: { text: '[placeholder] Rule one. No badges.', timer: 360 }, dana: { text: '[placeholder] Tell him I am fine.' }, layers: ['chime', 'ocampo'] };
 
 // ------------------------------------------------------------------ A2G: the goose chase, three stops
-const puzzleFace = scene('M09.puzzle').filter((r) => r.channel === 'facetime');
+const puzzleFace = scene('M09.puzzle').filter((r) => r.channel === 'facetime' && +r.order <= 6);
 const A2G = {
   id: 'A2G', title: 'Channel Nine', vehicle: 'lucy-sedan', start: '@a2-goose', time: 'D4 10:40', clock: { day: 4, start: '10:40', end: '11:40', light: 'morning' }, card: 'slam', city: 'San Francisco',
   stakes: 'Every lead is his. Every clue is hers.', passLine: "That's yours, not his.",
@@ -141,7 +141,7 @@ const A2Z = { id: 'A2Z', title: 'Rule Five', vehicle: 'lucy-sedan', start: '@a2-
 // ------------------------------------------------------------------ A2L: the women's look in person (a dev still set: the three in 1413)
 const A2L = { id: 'A2L', title: 'The Look', vehicle: null, start: { '@': 'halcyon', mode: 'walk' }, time: 'D5 03:00', clock: { day: 5, start: '03:00', end: '03:10', light: 'night' }, card: 'slam', city: 'San Francisco', hidden: true,
   steps: [{ type: 'time', at: 'D5 03:00', blend: 0, light: 'night', id: 'a2l-time' },
-    { type: 'cutscene', id: 'a2l-look', set: { room: 'room-1413', time: '03:00', day: 5, people: [{ who: 'Whiteout', at: [-0.7, 0.2], face: 20, pose: 'idle' }, { who: 'Rocky', at: [0.25, 0.35], face: 0, pose: 'idle' }, { who: 'Stitch', at: [1.2, 0.2], face: 340, pose: 'idle' }] },
+    { type: 'cutscene', id: 'a2l-look', set: { room: 'room-1413', time: '03:00', day: 5, people: [{ who: 'Whiteout', at: [-0.7, 0.2], face: 20, pose: 'idle', look: 'lens' }, { who: 'Rocky', at: [0.25, 0.35], face: 0, pose: 'idle', look: 'lens', prop: 'smg' }, { who: 'Stitch', at: [1.2, 0.2], face: 340, pose: 'idle', look: 'lens' }] },
       shots: [{ id: 'a2l-full', cam: [0.25, 1.2, 4.4], look: [0.25, 0.95, 0.25], fov: 44, dur: 4 }, { id: 'a2l-heads', cam: [0.25, 1.62, 1.9], look: [0.25, 1.55, 0.25], fov: 40, dur: 4 },
         { id: 'a2l-w1', cam: [-0.55, 1.6, 1.0], look: [-0.7, 1.58, 0.2], fov: 32, dur: 3 }, { id: 'a2l-w2', cam: [0.3, 1.58, 1.15], look: [0.25, 1.55, 0.35], fov: 32, dur: 3 }, { id: 'a2l-w3', cam: [1.05, 1.6, 1.0], look: [1.2, 1.57, 0.2], fov: 32, dur: 3 },
         { id: 'a2l-back', cam: [0.25, 1.4, -2.2], look: [0.25, 1.0, 0.25], fov: 48, dur: 3 }] }] };

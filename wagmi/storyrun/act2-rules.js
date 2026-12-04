@@ -18,14 +18,17 @@
 // Ironbay Armored, the credit union Bayline.
 
 export const WOMEN = Object.freeze(['Whiteout', 'Rocky', 'Stitch']);
-// (their look on every call and in person: the cast's own smooth white three-hole mask (wardrobe.js 'balaclava-knit-white'),
-// never off before Act III's capture (OWNER AMENDMENTS 1); the owner, 4 Dec: a black knit BEANIE over it and FULL BLACK
-// LEATHER, each silhouette her own (WOMEN_LOOK: Whiteout the long coat, Rocky the cropped moto jacket, Stitch the belted
+// (their look on every call and in person (the owner's model reference, 4 Dec, superseding the white mask shell): WHITE FACE
+// PAINT over her own features, her real eyes in dark smoky sockets, the lips near black (wardrobe.js 'face-paint'), her
+// identity hidden until Act III's capture (OWNER AMENDMENTS 1); a black ribbed knit BEANIE pulled low, a worn black
+// LEATHER jacket with its collar over a dark knit turtleneck, each silhouette her own (WOMEN_LOOK: Whiteout the long coat, Rocky the cropped moto jacket, Stitch the belted
 // jacket). The gloves before the leather, so they are leather too)
-export const WOMEN_KIT = Object.freeze(['balaclava-knit-white', 'beanie', 'gloves']);
+export const WOMEN_KIT = Object.freeze(['face-paint', 'beanie', 'gloves']);
 export const WOMEN_LOOK = Object.freeze({ Whiteout: 'leather-long', Rocky: 'leather-moto', Stitch: 'leather-belted' });
 /** a woman's whole kit, in the order it is put on: [] for anyone else */
 export const womenKit = (who) => (WOMEN.includes(who) ? [...WOMEN_KIT, WOMEN_LOOK[who]] : []);
+// (a world's own masks on them (its cast `wearing`: the C3 white knit balaclava) left off: the paint is their face now)
+export const NOT_ON_WOMEN = /^balaclava/;
 export const CLUE_KINDS = Object.freeze(['chime', 'piano', 'corridor', 'door', 'hum']);
 // (ACT2-STAGING-NOTES section 2's layer names, and its caller ids: w1 Whiteout, w2 Rocky, w3 Stitch)
 export const LAYER_ALIAS = Object.freeze({ chime: 'chime', 'piano-miss': 'piano', piano: 'piano', ocampo: 'corridor', corridor: 'corridor', door: 'door' });
