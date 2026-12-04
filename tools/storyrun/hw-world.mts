@@ -67,6 +67,9 @@ if (T2) {
 // C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
 // tools/storyrun/hw-castgate.mjs). Back on her last good body, the forged park, until a new head passes the gate. --park-t2: as C3.1)
 if (!a.includes('--park-t2') && BODY_OF.park === 'park-t2' && existsSync(path.join(BODIES, 'park.glb'))) BODY_OF.park = 'park';
+// (C3.1.2, the owner's review of the women: the crew on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy,
+// HASHES-ship.txt), Rocky (w2) approved; --no-ship: the t2 faces as C3.1)
+if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
 // (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
 // her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
 // (C3.1.1, the owner: "Mandi needs serious work ... her character looks awful": the coat reweight (C3) and the collar fold
@@ -271,7 +274,9 @@ if (!a.includes('--no-hangs')) { const hf = path.join(path.dirname(new URL(impor
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     // (C3.1: a t2/t2b/t3 face on the same body keeps that body's own fitted hang: dana-t2b is dana's clothes and arms)
-    const hk = f && (H[f] ? f : H[f.replace(/-t[23]b?$/, '')] ? f.replace(/-t[23]b?$/, '') : null);
+    // (C3.1.2: and a -ship body keeps its base's hang: lucy-ship -> lucy)
+    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23]b?$/, '');
+    const hk = f && (H[f] ? f : H[f.replace(/-(c32|ship)$/, '')] ? f.replace(/-(c32|ship)$/, '') : H[base(f)] ? base(f) : null);
     if (hk && typeof H[hk] === 'object') c.hang = H[hk]; } }
 // (a ride's talk by the speaker's name, as the gate gives a cutscene's lines: toRunnerPack leaves a robotaxi's and a police
 // ride's talk on cast ids, so the Waymo's lines were captioned DRIFTLINE, its old id)
@@ -1043,6 +1048,10 @@ const S6_CINEMA: Record<string, any> = {
     acts: { 8: [{ who: 'player', carry: 'phone' }], 9: S6_SHOW, 11: [{ who: 'player', carry: null }] },
     reshoot: [S6_DOCK_WIDE, S6_DOCK_R, S6_DOCK_J, S6_DOCK_R, S6_DOCK_J, S6_DOCK_R, S6_DOCK_J, S6_DOCK_J, S6_PHONE_IN, S6_PHONE_IN, S6_TAXI_LONG, S6_DOCK_R] },
   'M13/dock-1': { kerb: S6_KERB, cars: S6_TAXIS(false), reshoot: [S6_DOCK_J] },
+  // (C3.1.2: Rocky in the white knit balaclava on the pallet, then the mask off for her lines and the fight with Mandi)
+  'M13/rocky': { acts: { 0: [{ who: 'Rocky', wear: ['balaclava-knit-white', 'gloves'] }], 4: [{ who: 'Rocky', wear: ['gloves'] }],
+    11: [{ who: MANDI, play: 'cross' }, { who: 'Rocky', play: 'hitHead' }] } },
+  'M13/rocky-1': { acts: { 0: [{ who: 'Rocky', wear: ['gloves'] }] } },
   // M13/door: Ruiz round at Jake's open door on the pavement, the taxis still across the gate
   'M13/door': { kerb: { hero: { along: 0.2, out: 0.5, face: S6_RUIZ }, people: { [S6_RUIZ]: { along: -0.95, out: 0.45, face: 'player' } } }, cars: S6_TAXIS(false),
     reshoot: [{ cam: K(-5.0, -4.6, 1.75), look: K(-0.4, 0.8, 1.4), fov: 40, dur: 2.6, port: { cam: K(-4.4, -4.2, 1.75), look: K(-0.4, 0.8, 1.4), fov: 52 } },
@@ -1574,6 +1583,9 @@ for (const [nm, c] of Object.entries(extraCast)) if (!world.cast[nm]) world.cast
 if (world.cast.Park) world.cast.Park.wearing = ['raincoat'];
 // (C3 faces, --t2-faces: Jay as THE WHEEL leads the crew unmasked: the quilted puffer over his tee, work gloves, the
 // cargos dyed near-black; the crew w1-w3 in the puffer and gloves, the white knit three-hole balaclava worn per beat)
+// (C3.1.2: the white knit balaclava the crew's default in action (Whiteout, Stitch: worn always, with work gloves); Rocky
+// (approved by the owner) unmasked more freely: her mask per beat (M13's dock, S6_CINEMA 'M13/rocky'))
+for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w3', ['balaclava-knit-white', 'gloves']], ['w2', ['gloves']]] as const) { const C = world.cast[nameOf(id)]; if (C && !a.includes('--no-crew-masks')) C.wearing = [...wear]; }
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
 // body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
