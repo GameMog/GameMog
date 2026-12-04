@@ -397,7 +397,7 @@ const mission = (id, o) => {
       sayStep(F[8]), sayStep(F[9]), sayStep(F[10]),
       rel({ doug: 2 }),
       clock('11:45', 'noon', 0),
-      { type: 'ridealong', id: 'to-station', driver: 'doug', car: 'doug-car', route: ['@station'], talk: [], objective: '**Drive** to the station' },
+      { type: 'ridealong', id: 'to-station', driver: 'doug', car: 'doug-car', route: ['@station'], talk: TALK(lines('M03.tostation')), objective: '**Drive** to the station' },
       ...streetScene('lineup', 'M03.lineup', { people: [HERO, 'doug', 'teo', 'boyd'], from: 0, to: 1, keep: true }),
       { type: 'choice', prompt: 'That him?', who: 'doug', timeout: 15, default: 0, options: [{ text: 'No.' }, { text: 'Not even close.' }] },
       ...streetScene('lineup2', 'M03.lineup', { people: [HERO, 'doug', 'teo', 'boyd'], from: 2, first: false }),
@@ -589,7 +589,7 @@ const mission = (id, o) => {
       { type: 'search', at: '@post-clinic', label: 'give blood', secs: 3, prop: false, objective: '**Give blood** at the clinic', checkpoint: true },
       callStep('M09.dana', 'dana', { pickup: true }),
       rel({ dana: 1, park: 1 }),
-      { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: [], objective: '**Take** Jake back to Reyes Market: you are Mandi' },
+      { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: TALK(lines('M09.tomarket')), objective: '**Take** Jake back to Reyes Market: you are Mandi' },
       // (Goonstown C2: the grille, T1 (Mandi is Victor's granddaughter), the van at the corner of Ellis)
       ...streetScene('florist', 'M09.market', { people: [HERO, 'mandi', 'rosa'] }),
       // (the owner's rule, the mood dark and cinematic throughout: the chase under a storm-grey sky, the marine layer rolling
@@ -694,7 +694,7 @@ const mission = (id, o) => {
       { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
       ...setScene('booth', 'M11.booth', { interior: 'paint-booth', people: [HERO, 'junie', 'auntie', 'sal'] }),
       ...streetScene('rain1', 'M11.rain', { people: [HERO, 'kessler', 'boyd'], from: 0, to: 2, keep: true }),
-      { type: 'fight', enemies: ['kessler', 'boyd'], arena: '@body-shop', win: 'survive', timer: 30, rules: 'full', hp: 70, objective: '**Survive** until help comes', why: 'They came for him in the rain.', sting: 'hit', checkpoint: true },
+      { type: 'fight', enemies: ['kessler', 'boyd'], arena: '@body-shop', win: 'survive', timer: 30, rules: 'full', hp: 70, barks: lines('M11.rainfight').map((l, i) => ({ ...l, at: [1.2, 5.5, 8.5][i] ?? 10 + i * 3 })), objective: '**Survive** until help comes', why: 'They came for him in the rain.', sting: 'hit', checkpoint: true },
       ...streetScene('ruiz11', 'M11.rain', { people: [HERO, 'ruiz', 'kessler', 'boyd'], from: 2, first: false }),
       rel({ ruiz: 3, doug: -5 }),
     ] });
@@ -766,7 +766,7 @@ const mission = (id, o) => {
       { type: 'npc', who: 'doug', remove: 'doug' },
       clock('19:50', 'violent-dusk', 0),
       ...streetScene('edge', 'M13.edge', { people: [HERO, 'doug'], keep: true }),
-      { type: 'fight', enemies: ['doug'], arena: '@water-edge', win: 'ko-all', rules: 'full', hp: 70, objective: '**Defeat Doug** without killing him', why: 'Doug was the stronger man. Jake has to last.', checkpoint: true, sting: 'hit' },
+      { type: 'fight', enemies: ['doug'], arena: '@water-edge', win: 'ko-all', rules: 'full', hp: 70, climax: true, barks: lines('M13.fight').map((l, i) => ({ ...l, at: [0.6, 5, 10, 15, 21, 27][i] ?? 30 + i * 5 })), objective: '**Defeat Doug** without killing him', why: 'Doug was the stronger man. Jake has to last.', checkpoint: true, sting: 'hit' },
       ...streetScene('knees', 'M13.knees', { people: [HERO, 'doug', 'park', 'ruiz', 'dana'], first: false }),
       rel({ dana: 2 }),
     ] });

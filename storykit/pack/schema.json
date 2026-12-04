@@ -9956,6 +9956,76 @@
       "why": {
        "$ref": "#/$defs/line"
       },
+      "barks": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "who",
+         "text",
+         "at"
+        ],
+        "properties": {
+         "who": {
+          "$ref": "#/$defs/castRef"
+         },
+         "text": {
+          "$ref": "#/$defs/speech"
+         },
+         "how": {
+          "enum": [
+           "warm",
+           "tease",
+           "deadpan",
+           "urgent",
+           "angry",
+           "shout",
+           "scared",
+           "hushed",
+           "hesitant",
+           "sad",
+           "smug"
+          ],
+          "description": "how it is said: warm, tease, deadpan, urgent, angry, shout, scared, hushed, hesitant, sad, smug"
+         },
+         "pre": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat before the line, seconds (the sincere pivot after a joke: 0.6 to 0.8)"
+         },
+         "post": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "an authored beat after the line, seconds (after a reveal: 0.8 to 1.2)"
+         },
+         "overlap": {
+          "type": "boolean",
+          "description": "a reply of 4 words or fewer that may start just before the last line ends (a cut-in)"
+         },
+         "cut": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.95,
+          "description": "an interruption: the next speaker cuts in once this share of the line is said ('The more you buy, the more you...' / 'Stop.'); the next line is the one that interrupts"
+         },
+         "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "description": "seconds into the fight"
+         }
+        }
+       },
+       "minItems": 0,
+       "maxItems": 12,
+       "description": "Goonstown C3.4: lines said during the fight at their second (a taunt, a grunt of a line)"
+      },
+      "climax": {
+       "type": "boolean"
+      },
       "sting": {
        "$ref": "#/$defs/sting"
       },

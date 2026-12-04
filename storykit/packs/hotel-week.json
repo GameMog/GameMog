@@ -7158,6 +7158,16 @@
         {
          "who": "doug",
          "text": "Kid. That's the whole job."
+        },
+        {
+         "who": "jake",
+         "text": "What's at the waterfront?",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "doug",
+         "text": "A door. You'll see."
         }
        ],
        "objective": "**Drive** to the waterfront"
@@ -7278,7 +7288,31 @@
        "route": [
         "@station"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "doug",
+         "text": "Station's next. Patrol picked up a kid for your robbery."
+        },
+        {
+         "who": "jake",
+         "text": "Already?"
+        },
+        {
+         "who": "doug",
+         "text": "Look him over. Take your time. Then tell me it's him."
+        },
+        {
+         "who": "jake",
+         "text": "And if it isn't?",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "doug",
+         "text": "Then tell me that too."
+        }
+       ],
        "objective": "**Drive** to the station"
       },
       {
@@ -12942,7 +12976,27 @@
        "route": [
         "@reyes-market"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "jake",
+         "text": "You drive like you're angry at the road."
+        },
+        {
+         "who": "mandi",
+         "text": "I'm angry at everything. The road's just closest.",
+         "how": "deadpan"
+        },
+        {
+         "who": "jake",
+         "text": "Where are we going?",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "mandi",
+         "text": "My grandfather's store. Somebody there still owes me a hug."
+        }
+       ],
        "objective": "**Take** Jake back to Reyes Market: you are Mandi"
       },
       {
@@ -13278,6 +13332,39 @@
          "text": "Don't say \"we\" like a man who's going home tonight.",
          "how": "hushed",
          "screen": "Partner access · Office of the Chief · Live"
+        },
+        {
+         "who": "jake",
+         "text": "Your friend's client sounds like he narrates nature documentaries.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "mandi",
+         "text": "He narrates this city. Slow down. Gate's coming up.",
+         "how": "deadpan"
+        },
+        {
+         "who": "jake",
+         "text": "What's in that van, Mandi? Really.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "mandi",
+         "text": "My grandfather's handwriting. Enough of it to bury a chief.",
+         "how": "hushed"
+        },
+        {
+         "who": "jake",
+         "text": "Then we get it back.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "mandi",
+         "text": "There's that \"we\" again.",
+         "how": "deadpan"
         }
        ],
        "during": [
@@ -15916,6 +16003,24 @@
        "timer": 30,
        "rules": "full",
        "hp": 70,
+       "barks": [
+        {
+         "who": "boyd",
+         "text": "Stay down, Hotel. It's easier.",
+         "at": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "Easier for who?",
+         "how": "urgent",
+         "at": 5.5
+        },
+        {
+         "who": "boyd",
+         "text": "For me.",
+         "at": 8.5
+        }
+       ],
        "objective": "**Survive** until help comes",
        "why": "They came for him in the rain.",
        "sting": "hit",
@@ -17138,6 +17243,41 @@
          "text": "I'm coming home Saturday. A real promise. Not a Tuesday one.",
          "pre": 1.2,
          "pause": 1.2
+        },
+        {
+         "who": "ruiz",
+         "text": "Sir. Who's Dana?",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "My wife. She thinks I'm at a gaming convention."
+        },
+        {
+         "who": "ruiz",
+         "text": "You are kind of at a gaming convention, sir."
+        },
+        {
+         "who": "jake",
+         "text": "Eyes on the road, Mateo.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "ruiz",
+         "text": "Yes, sir."
+        },
+        {
+         "who": "ruiz",
+         "text": "That's the truck. Cold storage, reefer running.",
+         "how": "urgent",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "Then we're not late. Yet."
         }
        ],
        "objective": "**Take** the patrol car to the waterfront",
@@ -17993,6 +18133,43 @@
        "win": "ko-all",
        "rules": "full",
        "hp": 70,
+       "climax": true,
+       "barks": [
+        {
+         "who": "doug",
+         "text": "Come on, Hotel Guy. Show me thirteen years.",
+         "how": "angry",
+         "at": 0.6
+        },
+        {
+         "who": "jake",
+         "text": "I never played the fighting games, Doug!",
+         "how": "urgent",
+         "at": 5
+        },
+        {
+         "who": "doug",
+         "text": "You're still standing. That's new.",
+         "at": 10
+        },
+        {
+         "who": "jake",
+         "text": "I learned from a cop.",
+         "at": 15
+        },
+        {
+         "who": "doug",
+         "text": "Then you learned how to lose!",
+         "how": "angry",
+         "at": 21
+        },
+        {
+         "who": "jake",
+         "text": "Not tonight!",
+         "how": "shout",
+         "at": 27
+        }
+       ],
        "objective": "**Defeat Doug** without killing him",
        "why": "Doug was the stronger man. Jake has to last.",
        "checkpoint": true,

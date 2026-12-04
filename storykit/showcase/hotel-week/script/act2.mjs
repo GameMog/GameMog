@@ -575,7 +575,27 @@ JAKE: My chat is always here.
 MANDI: (watching the van vanish into the pier) Piers. A hundred buildings with no windows.
 JAKE: We'll find him.
 MANDI/hushed: Don't say "we" like a man who's going home tonight.
+// (C3.4, the dead air: after the call to Navarro, the last of the drive down to the gate talked through)
+~ 3
+JAKE: Your friend's client sounds like he narrates nature documentaries.
+MANDI/deadpan: He narrates this city. Slow down. Gate's coming up.
+~ 4
+JAKE: What's in that van, Mandi? Really.
+MANDI/hushed: My grandfather's handwriting. Enough of it to bury a chief.
+~ 4
+JAKE: Then we get it back.
+MANDI/deadpan: There's that "we" again.
 > The car's screen flickers. A banner they have never seen slides up: PARTNER ACCESS · OFFICE OF THE CHIEF · LIVE.
+`);
+
+// (C3.4, the dead air: the ride back to Reyes Market, Mandi at the wheel)
+scene('M09.tomarket', { title: 'Closest', clock: '11:20', light: 'overcast', where: 'lucy-sedan', kind: 'ride' }, `
+> Mandi drives Lucy's car back to the Tenderloin, one hand on the wheel, Jake holding the door handle.
+JAKE: You drive like you're angry at the road.
+MANDI/deadpan: I'm angry at everything. The road's just closest.
+~ 4
+JAKE: Where are we going?
+MANDI: My grandfather's store. Somebody there still owes me a hug.
 `);
 
 scene('M09.navarro', { title: 'Navarro', clock: '11:52', light: 'overcast', where: 'port-gate', kind: 'call' }, `

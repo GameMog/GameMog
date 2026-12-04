@@ -280,6 +280,17 @@ JAKE: Dana. It's me. Don't call back, I can't pick up.
 JAKE: If you see me on the news tonight, I'm the one without the badge.
 ~ 3.5
 JAKE: I'm coming home Saturday. A real promise. Not a Tuesday one.
+// (C3.4: and Ruiz, the rest of the drive)
+~ 3
+RUIZ: Sir. Who's Dana?
+JAKE: My wife. She thinks I'm at a gaming convention.
+RUIZ: You are kind of at a gaming convention, sir.
+~ 4
+JAKE: Eyes on the road, Mateo.
+RUIZ: Yes, sir.
+~ 4
+RUIZ/urgent: That's the truck. Cold storage, reefer running.
+JAKE: Then we're not late. Yet.
 // "Tuesday. I'll call Tuesday." (Mission 01) is answered.
 `);
 
@@ -385,6 +396,23 @@ DOUG/hushed: Hotel Guy.
 // Jake could stay behind the patrol car with the team two minutes out. Doug wants the book, Doug has a gun, and Victor is between them. Jake walks away from Victor, out along the open dock toward the water, where Doug can see the jacket. Doug follows.
 RUIZ/urgent: Sir! Where are you going?
 JAKE: Get him warm, Mateo!
+`);
+
+// (C3.4, the climax: the fight at the water's edge talked through, each line at its second (gen.mjs FIGHT_AT))
+scene('M13.fight', { title: 'Thirteen years', clock: '20:02', light: 'violent-dusk', where: 'water-edge', kind: 'fight' }, `
+DOUG/angry: Come on, Hotel Guy. Show me thirteen years.
+JAKE/urgent: I never played the fighting games, Doug!
+DOUG: You're still standing. That's new.
+JAKE: I learned from a cop.
+DOUG/angry: Then you learned how to lose!
+JAKE/shout: Not tonight!
+`);
+
+// (C3.4: the rain fight at the body shop talked through)
+scene('M11.rainfight', { title: 'Easier', clock: '21:40', light: 'rain-night', where: 'body-shop', kind: 'fight' }, `
+JAY: Stay down, Hotel. It's easier.
+JAKE/urgent: Easier for who?
+JAY: For me.
 `);
 
 scene('M13.edge', { title: 'The water\'s edge', clock: '20:00', light: 'violent-dusk', where: 'water-edge', kind: 'street' }, `

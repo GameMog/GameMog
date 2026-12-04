@@ -724,6 +724,7 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
           need.set('fight', at); place(s.arena, `${at}.arena`, 'any');
           s.enemies.forEach((e: Json, j: number) => { who(e, `${at}.enemies[${j}]`, true); if (e === pack.hero) refuse(`${at}.enemies[${j}]: "${e}" is the hero, the one fighting.`); });
           if (s.win === 'survive' && !s.timer) refuse(`${at}: a survive fight needs a timer (how long to hold on).`);
+          (s.barks || []).forEach((l: Json, j: number) => { who(l.who, `${at}.barks[${j}].who`); line(`${lid}.b${j}`, l.who, l.text, l); });
           break;
         case 'actEnd': checkCard(s, at); break;
       }
@@ -1069,7 +1070,7 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
     if (s.type === 'cutscene' && s.set) o.set = setOf(s.set);
     if (s.type === 'cutscene') o.shots = shots(s.shots).map(cutShot);
     if (s.type === 'beat' && o.shot) o.shot = shots([o.shot])[0];
-    if (s.type === 'fight') o.enemies = s.enemies.map(name);
+    if (s.type === 'fight') { o.enemies = s.enemies.map(name); if (o.barks) o.barks = o.barks.map((l: Json) => ({ ...l, who: name(l.who) })); }
     if (s.type === 'actEnd' && o.quote?.by) o.quote = { ...o.quote, by: name(o.quote.by) };
     // (a video call: people and speakers by display name, the hero as 'player'; lines as the runner reads them)
     if (s.type === 'vcall') {

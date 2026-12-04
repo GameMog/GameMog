@@ -347,6 +347,9 @@ DOUG: Huh. Get paid for that, I'd be a millionaire.
 ~ 3.5
 JAKE: You'd hate it. It's mostly waiting for a door to open.
 DOUG: Kid. That's the whole job.
+~ 5
+JAKE: What's at the waterfront?
+DOUG: A door. You'll see.
 // (C3.3, the dead air: the waterfront drive talked through to the dock; the door is the favour waiting for them)
 `);
 
@@ -369,6 +372,17 @@ DOUG: You're quiet.
 JAKE: I'm memorizing the route.
 DOUG: Don't.
 // Doug hears it for what it is: a witness at work.
+`);
+
+// (C3.4, the dead air: the drive to the station before the line-up)
+scene('M03.tostation', { title: 'Then tell me that', clock: '11:35', light: 'noon', where: 'doug-car', kind: 'ride' }, `
+> Doug drives back across town. The radio mutters a code; he turns it down.
+DOUG: Station's next. Patrol picked up a kid for your robbery.
+JAKE: Already?
+DOUG: Look him over. Take your time. Then tell me it's him.
+~ 4
+JAKE/hushed: And if it isn't?
+DOUG: Then tell me that too.
 `);
 
 scene('M03.lineup', { title: 'Not him', clock: '11:45', light: 'noon', where: 'station', kind: 'street' }, `

@@ -430,7 +430,11 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
     win: E(['ko-all', 'survive'], { description: 'ko-all: every man put down for good; survive: on his feet when the timer runs out' }),
     timer: N(10, 300, { description: 'seconds: ko-all within it (else failed), or how long to hold on (survive needs it)' }),
     rules: E(['lesson', 'full'], { description: 'lesson: forgiving, one man at a time, plain blows; full (default): feints, red kicks, a guessed counter whiffs' }),
-    hp: N(40, 400, { description: "the hero's health (100)" }), objective: R('objective'), why: R('line')
+    hp: N(40, 400, { description: "the hero's health (100)" }), objective: R('objective'), why: R('line'),
+    // (Goonstown C3.4: a fight played as a climax: lines said in the middle of it at their second (never over each other),
+    // and the climax's grammar: a slow-motion beat on each big hit and the last, the camera punched in on the blow)
+    barks: A(O({ who: R('castRef'), text: R('speech'), ...DLV, at: N(0, 300, { description: 'seconds into the fight' }) }, ['who', 'text', 'at']), 12, 0, { description: 'Goonstown C3.4: lines said during the fight at their second (a taunt, a grunt of a line)' }),
+    climax: B
   }, ['enemies', 'arena', 'win']),
   // a text message on the phone (Mog City's DMs): from a cast member, or a name ("Unknown number"); read, never voiced
   dm: step('dm', { from: R('castRef'), name: S(40), text: S(280), secs: N(2, 20), wait: B }, ['text']),
