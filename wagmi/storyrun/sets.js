@@ -584,7 +584,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       else { t = V(o.x + Math.sin(h) * hf + Math.cos(h) * hr * -1, o.y + hu, o.z + Math.cos(h) * hf - Math.sin(h) * hr * -1);
         pole = V(o.x + Math.sin(h) * po[2] + Math.cos(h) * po[0] * -1, o.y + po[1], o.z + Math.cos(h) * po[2] - Math.sin(h) * po[0] * -1); }
       try { armTo(B, side, t, pole, H.k ?? 1, MH_ARM); } catch {}
-      if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), 0.85); } catch {}
+      if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), H.flat ? 1 : 0.85); } catch {}
+      // (flat: the fingers straight out and the thumb open, a palm pressed flat on something (the 1412 wall))
+      if (H.flat) grip(B, side, 0, { thumb: 0, index: 0 });
     };
     if (P.hand && !(P.hug && !P.walk) && !P.press) reachOwn(P.hand);
     if (P.hands && !(P.hug && !P.walk) && !P.press && !P.kneel) for (const H of P.hands) reachOwn(H);

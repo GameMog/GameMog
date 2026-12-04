@@ -200,7 +200,8 @@ function devTag(l) {
 }
 // (the call going dark: its picture black under its frame, the name tag kept (the wall beat: on his line))
 function darkFeeds(on) {
-  for (const el of document.querySelectorAll('#wg .wg-vfeed, #wg .wg-vfeed-fold')) {
+  // (the foldable phone's picture too (a call over a set, the wall beat): its inner screen's video)
+  for (const el of document.querySelectorAll('#wg .wg-vfeed, #wg .wg-vfeed-fold, .wg-fold .vid')) {
     let b = el.querySelector('.a2-blk'); if (!b && on) { b = document.createElement('div'); b.className = 'a2-blk'; el.prepend(b); }
     if (b) b.classList.toggle('on', !!on);
   }

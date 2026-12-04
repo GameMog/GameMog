@@ -124,7 +124,9 @@ export function createCast(W, world) {
       if (Array.isArray(c.wearing)) { const own = (cast.kitOf?.(name) || []).length > 0; f.alwaysWear = c.wearing.filter((k) => typeof k === 'string' && !(own && NOT_ON_WOMEN.test(k))); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
       // (Goonstown Act II, the owner, 4 Dec: the Female Goon Squad wherever they are stood, the same look as on their calls:
       // the mask, the beanie, the gloves and her own cut of black leather (act2-rules.js womenKit))
-      { const kit = (cast.kitOf?.(name) || []).filter((k) => !(f.alwaysWear || []).includes(k)); if (kit.length) { f.alwaysWear = [...(f.alwaysWear || []), ...kit]; for (const k of kit) try { wearOn(f, k, true); } catch {} } }
+      { const kit = (cast.kitOf?.(name) || []).filter((k) => !(f.alwaysWear || []).includes(k)); if (kit.length) { f.alwaysWear = [...(f.alwaysWear || []), ...kit]; for (const k of kit) try { wearOn(f, k, true); } catch {} }
+        // (menace (the owner's reference): the head a little down, the mouth flat and set, no resting smile)
+        if ((cast.kitOf?.(name) || []).length) { f.chin = -0.09; if (f.face) { f.face.tenseHold = 0.6; try { f.face.baked?.smileTo?.(0); } catch {} } } }
       f.variant = c.variant || '';
       live.set(name, f); order.push(name);
       // (past MAX the one used longest ago goes, one a call's pooled office holds (pin) only when every other is held)

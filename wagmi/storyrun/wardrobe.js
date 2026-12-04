@@ -18,7 +18,7 @@
 //                                               up the back of the hand, side toward the thumb
 //   onHead(fig, obj, [side, up, fwd], [rx, ry, rz])  a thing worn on the head (the face's own frame, eyes level)
 import * as THREE from 'three/webgpu';
-import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, Fn, uv, cross, sign, abs, normalize, positionView, normalViewGeometry, normalMap, sin } from 'three/tsl';
+import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, Fn, uv, cross, sign, abs, normalize, positionView, normalViewGeometry, normalMap, sin, normalWorld } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { faceFit, eyePoints, metresPer, bindPoints, sweep } from './eyewear.js';
@@ -311,7 +311,7 @@ function smoothOut(S, F, hole) {
 // ears and neck too (the paint's edge under the beanie and the collar), her real eyes in dark smoky sunken sockets, the lips
 // near black. No grin, no glow. The skin's own material, per point: `fp` = [paint (the head's and the neck's weight), socket,
 // lips]; her eyes, lashes and teeth as they are; the brows painted out. Worn as 'face-paint')
-export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.03, 0.022], socketIn: 0.7, socketOut: 1.75, socketK: 0.93, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
+export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.025, 0.018], socketIn: 0.8, socketOut: 1.9, socketK: 1, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
 function facePaint(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
@@ -334,7 +334,10 @@ function facePaint(fig) {
       pm = m0.isNodeMaterial ? m0.clone() : Object.assign(new THREE.MeshStandardNodeMaterial(), { map: m0.map || null, color: m0.color?.clone?.() || new THREE.Color('#ffffff'), roughness: m0.roughness ?? 0.6 });
       const fp = attribute('fp', 'vec3'), base = m0.colorNode || (m0.map ? texture(m0.map).rgb.mul(vec3(m0.color.r, m0.color.g, m0.color.b)) : vec3(m0.color?.r ?? 1, m0.color?.g ?? 1, m0.color?.b ?? 1));
       const paint = fp.x, sock = fp.y.mul(PAINT.socketK).mul(paint), lip = fp.z.mul(paint);
-      const c1 = mix(vec3(base.rgb ?? base), vec3(...PAINT.white), paint);
+      // (menace, the owner's reference: the paint lit hard from above, as a single overhead key would, its downward faces
+      // (under the brows, the nose, the lips, the jaw) falling into shadow on the paint itself)
+      const top = smoothstep(-0.55, 0.65, normalWorld.y).mul(0.55).add(0.45);
+      const c1 = mix(vec3(base.rgb ?? base), vec3(...PAINT.white).mul(top), paint);
       pm.colorNode = mix(mix(c1, vec3(...PAINT.dark), sock), vec3(...PAINT.lipsCol), lip);
       pm.roughnessNode = mix(mix(m0.roughnessNode || float(m0.roughness ?? 0.6), float(PAINT.rough), paint), float(0.5), lip);
       if ('emissiveNode' in pm) pm.emissiveNode = null; if (pm.emissive) pm.emissive.set('#000000');
@@ -626,12 +629,12 @@ function skirt(fig, { drop = 0.42, flare = 0.05, front = 0.16, back = 0.06, name
   const y0 = hemY + rise, y1 = Math.max(kneeY - 0.02, hemY - drop);
   // (the outline round the hips' middle at each height: the farthest cloth point in each of 48 directions)
   const cx = (J.upperleg01_L.x + J.upperleg01_R.x) / 2, cz = hips.z, NA = 48;
-  fig.root.traverse((o) => { if (!o.isSkinnedMesh || !/^(clothes|moto|moto-hem|trousers|jacket)$/.test(o.material?.name || o.userData.was || '')) return; const P = o.geometry.attributes.position; for (let v = 0; v < P.count; v += 1) { const y = P.getY(v); if (y < y1 - 0.05 || y > y0 + 0.05) continue; pts.push([P.getX(v), y, P.getZ(v)]); } });
+  fig.root.traverse((o) => { if (!o.isSkinnedMesh || o.name === 'jacket' || !/^(clothes|moto|moto-hem|trousers|jacket)$/.test(o.material?.name || o.userData.was || '')) return; const P = o.geometry.attributes.position; for (let v = 0; v < P.count; v += 1) { const y = P.getY(v); if (y < y1 - 0.05 || y > y0 + 0.05) continue; pts.push([P.getX(v), y, P.getZ(v)]); } });
   if (pts.length < 50) return null;
   const NR = 9, rad = []; let topR = null;
   for (let r = 0; r <= NR; r++) {
     const t = r / NR, y = y0 + (y1 - y0) * t, ring = new Float32Array(NA);
-    for (const [x, py, z] of pts) { if (Math.abs(py - y) > 0.04) continue; const a = Math.atan2(x - cx, z - cz), i = ((Math.round(a / (2 * Math.PI) * NA) % NA) + NA) % NA, d = Math.hypot(x - cx, z - cz); if (d > ring[i]) ring[i] = d; }
+    for (const [x, py, z] of pts) { if (Math.abs(py - y) > 0.04) continue; const a = Math.atan2(x - cx, z - cz), i = ((Math.round(a / (2 * Math.PI) * NA) % NA) + NA) % NA, d = Math.hypot(x - cx, z - cz); if (d > ring[i] && d < 0.21) ring[i] = d; }
     for (let it = 0; it < 2; it++) for (let i = 0; i < NA; i++) if (!ring[i]) ring[i] = Math.max(ring[(i + 1) % NA], ring[(i + NA - 1) % NA]);
     const sm = ring.map((_, i) => (ring[(i + NA - 1) % NA] + 2 * ring[i] + ring[(i + 1) % NA]) / 4);
     if (!topR) topR = sm;
@@ -675,13 +678,16 @@ function standCollar(fig) {
   const B = fig.bones, n1 = B?.neck01, hd = B?.head; if (!n1 || !hd) return null;
   fig.root.updateMatrixWorld(true);
   const a = n1.getWorldPosition(V()), b = hd.getWorldPosition(V()), len = a.distanceTo(b); if (!(len > 0.03 && len < 0.3)) return null;
-  const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig), r = 0.061, h = len * 0.42 + 0.02;
+  const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig), r = 0.061, h = len * 0.47 + 0.02;
   const pts = [new THREE.Vector2(r * 1.55, -0.085), new THREE.Vector2(r * 1.3, -0.05), new THREE.Vector2(r * 1.08, -0.01), new THREE.Vector2(r * 1.0, h * 0.6), new THREE.Vector2(r * 1.02, h), new THREE.Vector2(r * 1.06, h + 0.004)];
   const geo = new THREE.LatheGeometry(pts, 32); geo.scale(1, 1, 0.96);
   // (the owner's reference: a dark knit turtleneck under the jacket, up over the paint's edge)
   const { map, nrm } = knitMaps(false); const m = new THREE.MeshStandardNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(1.3, 1.3), color: '#4A4A52', roughness: 1, metalness: 0, side: THREE.DoubleSide }); m.emissiveNode = coolRim(0.25); m.name = 'turtleneck';
   const U = geo.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * 14, U.getY(i) * 3);
   const g = new THREE.Group(); g.name = 'turtleneck'; const mesh = new THREE.Mesh(geo, m); mesh.position.set(0, -0.012, 0.028); mesh.castShadow = false; mesh.frustumCulled = false; g.add(mesh);
+  // (its top rolled over: a soft knit roll round the neck under the jaw, no cut edge)
+  { const tg = new THREE.TorusGeometry(r * 1.04, 0.011, 10, 40); tg.rotateX(Math.PI / 2); tg.scale(1, 1, 0.96); const U2 = tg.attributes.uv; for (let i = 0; i < U2.count; i++) U2.setXY(i, U2.getX(i) * 14, U2.getY(i) * 2);
+    const roll = new THREE.Mesh(tg, m); roll.position.set(0, -0.012 + h - 0.004, 0.028); roll.castShadow = false; roll.frustumCulled = false; g.add(roll); }
   const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize();
   g.matrix.makeBasis(x, up, z); g.quaternion.setFromRotationMatrix(g.matrix); g.position.copy(a);
   return onBone(fig, 'neck01', g);
@@ -766,12 +772,14 @@ function jacket(fig, cut) {
 // (the beanie: a black rib-knit cap over the mask's crown, from the brow line round to the nape, snug, slouched a little
 // at the back, its cuff turned up (thicker, the rib upright); built over the same head as the mask, on the head's bones,
 // standing off it further than the mask does, so the mask never comes through)
-const BEANIE = { off: 0.015, cuff: 0.009, cuffH: 0.042, slouch: 0.04, crown: 0.022, front: 0.024, back: -0.09 };
+const BEANIE = { off: 0.015, cuff: 0.009, cuffH: 0.042, slouch: 0.032, crown: 0.016, front: 0.024, back: -0.09 };
 function beanie(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
   // (the cap's edge: at the brow in front, down to the nape at the back)
-  const edge = (p) => { const k = sstep(F.front - 0.02, F.front - 0.17, p.z); return F.ey + BEANIE.front + (BEANIE.back - BEANIE.front) * k; };
+  // (the ears out under it, painted: the edge lifted over each ear, so the knit never follows the ear's own shape)
+  const edge = (p) => { const k = sstep(F.front - 0.02, F.front - 0.17, p.z), ax = Math.abs(p.x - F.mid.x), ear = sstep(0.056, 0.068, ax) * sstep(F.front - 0.03, F.front - 0.07, p.z) * (1 - sstep(F.front - 0.15, F.front - 0.19, p.z));
+    return F.ey + BEANIE.front + (BEANIE.back - BEANIE.front) * k + ear * (F.ey + 0.04 - (F.ey + BEANIE.front + (BEANIE.back - BEANIE.front) * k)); };
   const parts = [];
   for (const grp of skinGroups(skins)) {
     const S = shellOf(grp, (n) => /^(head|neck03)$/.test(n), {

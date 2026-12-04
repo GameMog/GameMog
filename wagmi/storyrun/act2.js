@@ -20,7 +20,7 @@ import { runTaunt } from './taunt.js';
 // from the room's side over the bed, then, on his line, pushed in to a profile three-quarter (his head about 45 degrees
 // off the lens). [x, z] marks; cams [from, to]
 export const WALLBEAT = Object.freeze({
-  at: [2.62, -1.45], face: 0, side: 'L', hand: [-0.4, 1.4, 0.1], pole: [-0.15, 0.85, -0.3], palm: [[0, 1, 0.18], [-1, 0, 0]], tilt: -0.2,
+  at: [2.62, -1.5], face: 10, side: 'L', hand: [-0.42, 1.4, 0.38], pole: [-0.15, 0.85, -0.3], palm: [[0.1, 1, 0.12], [-1, 0, 0]], tilt: -0.2,
   listen: [3.08, 1.62, -1.25], lineLook: [3.08, 1.64, -0.8],
   wallCam: [[1.7, 1.66, -0.2], [1.86, 1.64, -0.46]], wallLook: [2.84, 1.5, -1.38], wallTall: [[1.55, 1.72, -0.05], [1.72, 1.69, -0.32]],
   lineCam: [[2.12, 1.65, -0.27], [2.3, 1.64, -0.68]], lineTall: [[2.0, 1.67, -0.1], [2.2, 1.65, -0.55]], lineAim: [2.62, 1.6, -1.42], push: 5,
@@ -57,14 +57,14 @@ export async function runWallChime(R, d, t) {
   // 3. THE BEAT (the lead, 4 Dec: it must read in the frame, chilling): the second chime lands and his head comes round to
   // the wall: (a) a close on his face from the wall's side, the TV's blue on him, as he turns to it; (b) he is AT THE WALL
   // (the lead's second pass, 4 Dec): the shared wall by the window, past the bed's nightstand (WALLBEAT.at), his palm flat
-  // against it, the fingers spread, his head leaned to it, listening; no talk gesture on him from here (noTalk)
+  // against it, the fingers spread, his head leaned to it (ahead of the framed print there, never on it), listening; no talk gesture on him from here (noTalk)
   const WB = { ...WALLBEAT, ...(d.wallBeat || {}) };
   // (the lights for his line, in the room from the start at nothing, so the push never waits for a pipeline: the phone's
   // cool glow from under his face and a soft warm key from the lens's side)
   const lights = [];
   try { const sc = R.setScene?.(); if (sc) for (const [c, at, dist] of [['#BFD3FF', WB.glow, 1.1], ['#FFE2C8', WB.key, 2.6]]) { const L = new THREE.PointLight(c, 0, dist, 2); L.position.set(...at); L.castShadow = false; sc.add(L); lights.push(L); } } catch {}
   const lightUp = (k, secs) => { const t0 = performance.now(), from = lights.map((L) => L.intensity), to = [WB.glowI * k, WB.keyI * k]; const step = () => { const u = Math.min(1, (performance.now() - t0) / 1000 / secs); lights.forEach((L, i) => { L.intensity = from[i] + (to[i] - from[i]) * u; }); if (u < 1 && st.wall.state !== 'done') requestAnimationFrame(step); }; step(); };
-  const atWall = (lookAt, tilt) => { try { R.setAct?.([{ who: 'Jake', at: WB.at, face: WB.face, noTalk: true, tilt, look: lookAt, hand: { side: WB.side, at: WB.hand, pole: WB.pole, palm: WB.palm } }]); } catch {} };
+  const atWall = (lookAt, tilt) => { try { R.setAct?.([{ who: 'Jake', at: WB.at, face: WB.face, noTalk: true, tilt, look: lookAt, hand: { side: WB.side, at: WB.hand, pole: WB.pole, palm: WB.palm, flat: true } }]); } catch {} };
   const onWall = () => {
     st.wall.heard = 2; st.wall.state = 'heard'; st.wall.t = performance.now();
     try { R.setAct?.([{ who: 'Jake', look: wall, noTalk: true }]); } catch {}
