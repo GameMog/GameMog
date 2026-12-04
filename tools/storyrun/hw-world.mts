@@ -1968,7 +1968,7 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
     if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
 // (C3.2, the owner's standing rule: the coat never covers Mandi's face. Her head carried a little up out of the fur's tall
 // collar everywhere (cast.js chinUp), her mouth clear on every line; the plays check it (hw-slice mouthCheck))
-if (world.cast.Mandi && !a.includes('--no-chin')) world.cast.Mandi.chin = 0.14;
+if (world.cast.Mandi && !a.includes('--no-chin')) world.cast.Mandi.chin = 0.22;
 // (C3.2 plays: her hair flagged as strand cards (hairCards) cost a 5.5 s shader stall on her first scene and 11-16 s silences in
 // M06: not flagged; the under-layer is what fixed the crown)
 // (C3.2, the owner on Dana: "her hair reads as a ragged helmet or hood from behind; the eyes look glowing or white". Her
@@ -2025,7 +2025,7 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder 
     if (k > 0) { m6.steps.splice(k, 0, { type: 'npc', who: 'Mandi', at: { rel: 'player', right: -2.2, fwd: -3.0 }, id: 'c32-mandi-door' });
       const dd = m6.steps[k + 1]; dd.cars = [{ car: 'hotel/mc-roadster', name: 'lucy car', color: '#F2F2EE', right: -2.6, fwd: -4.4, yaw: 90 }];
       m6.steps.splice(k + 2, 0, { type: 'npc', who: 'Mandi', remove: 'mandi', id: 'c32-mandi-door-off' }); }
-    put('M06', 'door', 4, single('Mandi', { fwd: 2.4, right: 0.7, up: 0.38, look: -0.22, fov: 36 })); }
+    put('M06', 'door', 4, single('Mandi', { fwd: 2.4, right: 0.6, up: 0.55, look: -0.15, fov: 36 })); }
   // M05 (D3 08:02-08:06, the coordinator for the owner: Mandi "full body, glowing white, face clear"): her lines in the lobby
   // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
   // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
@@ -2040,7 +2040,7 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder 
     const fur = step('M05', 'fur'); for (const p of fur?.set?.people || []) if (p.who === 'Mandi') delete p.pose; }
   // (the plays' mouthCheck: Mandi's coat over her mouth on two over-the-shoulder lines (M06 yard "What happened Thursday?",
   // M09 fuse "Her client."): a raised single on her, her face over the collar)
-  { const mandiUp = single('Mandi', { fwd: 2.3, right: 0.6, up: 0.32, look: -0.22, fov: 34 });
+  { const mandiUp = single('Mandi', { fwd: 2.4, right: 0.55, up: 0.55, look: -0.15, fov: 34 });
     put('M06', 'yard', 5, mandiUp); put('M09', 'fuse', 2, mandiUp); }
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back
