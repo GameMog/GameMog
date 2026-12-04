@@ -75,6 +75,11 @@ if (!a.includes('--park-t2') && BODY_OF.park === 'park-t2' && existsSync(path.jo
 // (cast.js talkLow and restIdle), never the coat. --coatfix: C3's)
 if (a.includes('--coatfix')) { if (BODY_OF.mandi === 'mandi' && existsSync(path.join(BODIES, 'mandi-coatfix.glb'))) BODY_OF.mandi = 'mandi-coatfix'; }
 else if (existsSync(path.join(BODIES, 'mandi-mr.glb')) && existsSync(path.join(BODIES, 'mandi-mr-phone.glb'))) BODY_OF.mandi = 'mandi-mr';
+// (C3.4, the owner: "white huge sleeves are unnecessary": Mandi's Revenge's body with the coat made sleeveless, authored
+// (HotelWeek/cast/mandi/c34/sleeveless.mjs: each sleeve clipped at a straight armhole across the upper arm, only the coat's
+// triangles close about the arm and carried by its bones; the body panels, the collar, the fur and the rest of the file as
+// they were), as cast/bodies/mandi-c34 (+ its phone copy, the site's phone diet). --mandi-mr-coat: the sleeved coat)
+if (!a.includes('--mandi-mr-coat') && !a.includes('--coatfix') && existsSync(path.join(BODIES, 'mandi-c34.glb')) && existsSync(path.join(BODIES, 'mandi-c34-phone.glb'))) BODY_OF.mandi = 'mandi-c34';
 // (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
 // (w2) approved; --no-ship: the t2 faces as C3.1)
 if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
@@ -2042,7 +2047,7 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder 
   // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
   // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
   // the lens at her chest looking at her middle: head to boots, the face over the collar
-  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', a.includes('--c33-mandi') ? { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 } : { fwd: 3.4, right: 0.9, up: 0.12, look: -0.42, fov: 38 }); // (C3.4: at her eye level and a little to her side, not from above: from above her collar stood in front of her chin)
+  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 }); // (C3.4: at her eye level and a little to her side, not from above: from above her collar stood in front of her chin)
     for (const sid of ['fur', 'curb']) { const st = step('M05', sid); if (st) st.shots.forEach((sh: any, i: number) => { const who = (sh.sub || [])[0] || sh.say?.who; if (who !== 'Mandi') return; const cute = sid === 'curb' && /^Cute/.test(String((sh.sub || [])[1] || ''));
       if (cute) { put('M05', sid, i, { cam: { kerb: [-1.45, 0.05, 1.62] }, look: { kerb: [-2.4, 0.4, 1.47] }, fov: 30, port: { cam: { kerb: [-1.35, 0.0, 1.65] }, look: { kerb: [-2.4, 0.4, 1.42] }, fov: 46, open: 1, aim: false } }); return; }
       put('M05', sid, i, sid === 'fur' ? mandiLobby : mandiFull); }); }
@@ -2119,7 +2124,9 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
     // (her lines from beside Jake, the lens's place taken from him (he faces her on the kerb), looking at her: her own heading
     // is the car's she left, and an over-the-shoulder or a lens off her own front saw her back)
     (sc.shots || []).forEach((sh: any) => { if (who(sh) !== 'Mandi') return; for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at', 'to', 'lookTo', 'frame']) delete sh[k];
-      Object.assign(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: 0.45, up: 0.05 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.5, right: 0.4, up: 0.08 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } }); // (C3.4, the lead: from in front of her, a little to her side: from beside Jake the lens saw the back of her head) });
+      Object.assign(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: 0.45, up: 0.05 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.5, right: 0.4, up: 0.08 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } });
+      // (C3.4, the lead: from in front of her, a little to her side: from beside Jake the lens saw the back of her head)
+    });
   }
   // (Mandi's lines at M08's kerb and M09's florist are left as C3.2 had them: she is not in those scenes' picture at all (the
   // ride before them is played as Mandi), a staging fix for C3.4, listed)
@@ -2142,6 +2149,11 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // a little lower, still on a long lens)
   for (const [mid, sid, i] of [['M05', 'curb', 9], ['M05', 'curb', 11], ['M06', 'door', 4]] as [string, string, number][]) { const sh = st(mid, sid)?.shots?.[i];
     if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: -1.25, up: 0.02 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.4, right: -1.3, up: 0.05 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } }); }
+  // (C3.4, the owner: her face never obstructed. Her coat's collar stands high about her chin, and a lens above her head
+  // looking down sees the collar's fronts across her mouth and cheeks: every lens on her (off her own place) at her eye
+  // level or a little under it, looking level or a little down at her; the long-lens pass below keeps them tight)
+  { const lv = (L: any) => { const c = L?.cam; if (!c || c.rel !== 'Mandi' || !(c.up > 0.12)) return; c.up = 0.06; if (L.look?.rel === 'Mandi' && L.look.up != null && L.look.up > -0.5) L.look.up = Math.min(L.look.up, -0.08); };
+    for (const m of world.missions) for (const x of m.steps) for (const sh of x.shots || []) if (who(sh) === 'Mandi') { lv(sh); if (sh.port) lv(sh.port); } }
   // (C3.4, the lead: Mandi's beats as hero shots. A close single on her (its lens off her, under 3 m) on a longer lens: the
   // field of view at most 24 degrees on a computer (about an 85 mm), 34 on a phone, the lens drawn back along its own line
   // so she fills the frame as before (at most 3.4 m off, a room's wall behind); never a wide lens near her face)
@@ -2176,13 +2188,15 @@ if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi
   // face-lift-neutral (wardrobe.js) stay available, unused)
   M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])];
   // (the owner: "the sleeves are blocking her beautiful body": her arms never in front of her (cast.js heroStance))
-  M.stance = 'hero';
+  // (C3.4: heroStance and the sleeves' gather (cast.js) kept, off: in the lobby the hip hand and the gathered sleeve opened the
+  // coat's side panel; the coat's sleeves need authoring, not a runtime fix)
+  if (!a.includes('--no-mandi-stance')) M.stance = 'hero'; // (with the sleeveless coat (mandi-c34) the stance is clean)
   // (the owner, 4 Dec: "white huge sleeves are unnecessary": the coat's sleeves gathered into her arms at load, the sleeve ending at the elbow, the forearms bare (cast.js trimSleeves; 'none', to the shoulder, crumpled the shoulder's fur, the GLB untouched))
-  M.sleeves = 'short';
+  if (a.includes('--mandi-sleeves')) M.sleeves = 'short';
   // (the coat's tall collar: with no lift at all the plays read it over her mouth on seven lines (M05, M08, M09, M13), seen by
   // eye at M05's kerb. The owner's standing rule, the coat never covers her face: her head carried up a little, about half
   // C3.3's (0.22), a knob and never the coat)
-  M.chin = 0.2; } // (C3.4, the owner: her face never obstructed; with her sleeves gone and her arms down the collar rose round her chin at 0.12)
+  M.chin = 0.25; } // (C3.4, the owner: her face never obstructed; with her sleeves gone and her arms down the collar rose round her chin at 0.12)
 // (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask": his body's skin matched to his scanned
 // head's at the neck (cast.js neckMatch, polish.js matchNeck); --c33-doug: as C3.3)
 if (world.cast[nameOf('doug')] && !a.includes('--c33-doug')) world.cast[nameOf('doug')].neckMatch = true;
