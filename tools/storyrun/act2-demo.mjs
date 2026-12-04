@@ -100,7 +100,7 @@ const A2G = {
       // (2) the puzzle call: Dana's words against Doug's Pier Fourteen; the drive left to the next mission in the demo
       { id: 'puzzle', play: 'puzzle', lead: 'dana', drive: false, radio: [],
         puzzle: { prompt: 'Where is she?', timeout: 20,
-          taunt: puzzleFace.length ? { caller: 'w1', from: 'Dana', order: 'lines', lines: puzzleFace.map(line), layers: ['chime'], office: 'hideout', light: 'day' } : null,
+          taunt: puzzleFace.length ? { caller: 'w1', from: 'Dana', order: 'lines', lines: puzzleFace.map(line), layers: ['chime'], office: 'hideout', light: 'day', danaTimed: true, cutaway: { lines: picks('M09.puzzle', [7, 8, 9]) } } : null,
           options: [{ text: 'Pier Fourteen', to: '@a2-pier14', from: 'doug' }, { text: 'Fourteenth and Mission', to: '@a2-14-mission', from: 'dana' }],
           rightLine: pick('M09.puzzle', 18), wrongLine: pick('M09.puzzle', 14) },
         card: false },
@@ -126,6 +126,25 @@ const A2W = {
   ],
 };
 
+// ------------------------------------------------------------------ A2P: rule two's THREE-WAY FaceTime (M07.polk)
+// (Whiteout's tile from the Kastell's driver seat, Dana's from 1413, both up the whole call; the chase is the other builder's)
+const polkFace = scene('M07.polk').filter((r) => r.channel === 'facetime' && +r.order <= 10).map(line);
+const A2P = { id: 'A2P', title: 'Rule Two', vehicle: 'lucy-sedan', start: '@a2-taunt', time: 'D4 10:30', clock: { day: 4, start: '10:30', end: '10:40', light: 'morning' }, card: 'slam', city: 'San Francisco', hidden: true,
+  steps: [{ type: 'time', at: 'D4 10:30', blend: 0, light: 'morning', id: 'a2p-time' },
+    { type: 'taunt', id: 'a2p-call', caller: 'w1', from: 'Dana', order: 'lines', lines: polkFace.length ? polkFace : [PH('Whiteout', 'Rule two.'), { who: 'Dana', text: "[placeholder] The bed's too soft." }], layers: ['chime'], office: 'hideout', light: 'day',
+      threeWay: { tiles: ['Whiteout', 'Dana'], offices: { Whiteout: 'car', Dana: 'hideout' } } }] };
+// ------------------------------------------------------------------ A2Z: the puzzle call alone (M09.puzzle: Dana-timed chime, the 1413 cutaway)
+const A2Z = { id: 'A2Z', title: 'Rule Five', vehicle: 'lucy-sedan', start: '@a2-taunt', time: 'D5 12:05', clock: { day: 5, start: '12:05', end: '12:15', light: 'day' }, card: 'slam', city: 'San Francisco', hidden: true,
+  steps: [{ type: 'time', at: 'D5 12:05', blend: 0, light: 'day', id: 'a2z-time' },
+    { type: 'taunt', id: 'a2z-call', caller: 'w1', from: 'Dana', order: 'lines', lines: puzzleFace.length ? puzzleFace.map(line) : [PH('Whiteout', 'Dana. One.'), { who: 'Dana', text: '[placeholder] I am counting.' }], layers: ['chime'], office: 'hideout', light: 'day', danaTimed: true,
+      cutaway: { lines: picks('M09.puzzle', [7, 8, 9]) } }] };
+// ------------------------------------------------------------------ A2L: the women's look in person (a dev still set: the three in 1413)
+const A2L = { id: 'A2L', title: 'The Look', vehicle: null, start: { '@': 'halcyon', mode: 'walk' }, time: 'D5 03:00', clock: { day: 5, start: '03:00', end: '03:10', light: 'night' }, card: 'slam', city: 'San Francisco', hidden: true,
+  steps: [{ type: 'time', at: 'D5 03:00', blend: 0, light: 'night', id: 'a2l-time' },
+    { type: 'cutscene', id: 'a2l-look', set: { room: 'room-1413', time: '03:00', day: 5, people: [{ who: 'Whiteout', at: [-0.7, 0.2], face: 20, pose: 'idle' }, { who: 'Rocky', at: [0.25, 0.35], face: 0, pose: 'idle' }, { who: 'Stitch', at: [1.2, 0.2], face: 340, pose: 'idle' }] },
+      shots: [{ id: 'a2l-full', cam: [0.25, 1.2, 4.4], look: [0.25, 0.95, 0.25], fov: 44, dur: 4 }, { id: 'a2l-heads', cam: [0.25, 1.62, 1.9], look: [0.25, 1.55, 0.25], fov: 40, dur: 4 },
+        { id: 'a2l-w1', cam: [-0.55, 1.6, 1.0], look: [-0.7, 1.58, 0.2], fov: 32, dur: 3 }, { id: 'a2l-w2', cam: [0.3, 1.58, 1.15], look: [0.25, 1.55, 0.35], fov: 32, dur: 3 }, { id: 'a2l-w3', cam: [1.05, 1.6, 1.0], look: [1.2, 1.57, 0.2], fov: 32, dur: 3 },
+        { id: 'a2l-back', cam: [0.25, 1.4, -2.2], look: [0.25, 1.0, 0.25], fov: 48, dur: 3 }] }] };
 // ------------------------------------------------------------------ R2-R5
 const R = (id, key, extra) => {
   const s = ACT_SITES[key];
@@ -157,7 +176,7 @@ const A2C = { id: 'A2C', title: 'The Card', vehicle: 'lucy-sedan', start: '@a2-t
   steps: [{ type: 'time', at: 'D4 22:40', blend: 0, light: 'night', id: 'a2c-time' }, { type: 'card', id: 'a2c-card', reveal: true }, { type: 'card', id: 'a2c-card2', reveal: true }] };
 
 // ------------------------------------------------------------------ into the world
-const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C];
+const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C, A2P, A2Z, A2L];
 for (const m of ADD) for (const s of m.steps) if (s.type === 'say' && !s.text) throw new Error(`empty line ${m.id} ${s.id}`);
 world.missions = world.missions.filter((m) => !ADD.some((x) => x.id === m.id));
 const i6 = world.missions.findIndex((m) => m.id === 'M06');
@@ -187,7 +206,29 @@ if (existsSync(VMAN) && world.voice) {
   const to = path.join(OUT, 'voice-a2'); try { if (lstatSync(to)) unlinkSync(to); } catch {}
   symlinkSync(path.join(vdir, 'clips-v2'), to);
 }
-console.log(JSON.stringify({ voiceA2: voiced }));
+// (the lead, 4 Dec: the voice pass COMPLETE: after Act II's, Act I's new lines (manifest-v2-act1.json: a line the world has by its
+// words takes the new clip; one it has not is added) and the revoices (manifest-v2-revoice.json: each in place of the clip it
+// `was`), all from the same clips folder (voice-a2/))
+let voiced1 = 0, revoiced = 0;
+if (existsSync(VMAN) && world.voice) {
+  const V = world.voice, vdir = path.dirname(VMAN), norm = (x) => String(x || '').trim().toLowerCase();
+  const urlOf = (c) => `voice-a2/${c.file.replace(/^.*?clips-v2\//, '')}`, cap = (x) => String(x || '').replace(/^./, (m) => m.toUpperCase());
+  const M1 = path.join(vdir, 'manifest-v2-act1.json'), MR = path.join(vdir, 'manifest-v2-revoice.json');
+  if (existsSync(M1)) for (const [key, c] of Object.entries(JSON.parse(readFileSync(M1, 'utf8')).clips || {})) {
+    if (!c?.file || !existsSync(path.join(vdir, c.file)) || !c.text) continue;
+    const id = `a2v1-${key}`; V.clips[id] = { secs: c.secs || 0, url: urlOf(c), ...(c.channel === 'phone' ? { acoustic: 'phone' } : {}) };
+    const had = V.lines.filter((l) => l && norm(l.text) === norm(c.text));
+    if (had.length) for (const l of had) l.clip = id; else V.lines.push({ id, who: CAST[c.who] || cap(c.character || c.who), text: c.text, clip: id });
+    voiced1++;
+  }
+  if (existsSync(MR)) for (const [key, c] of Object.entries(JSON.parse(readFileSync(MR, 'utf8')).clips || {})) {
+    if (!c?.file || !existsSync(path.join(vdir, c.file))) continue;
+    const id = `a2r-${key}`; V.clips[id] = { secs: c.secs || 0, url: urlOf(c), ...(c.channel === 'phone' ? { acoustic: 'phone' } : V.clips[c.was]?.acoustic ? { acoustic: V.clips[c.was].acoustic } : {}) };
+    let n = 0; for (const l of V.lines) if (l && ((c.was && l.clip === c.was) || (!c.was && norm(l.text) === norm(c.text)))) { l.clip = id; n++; }
+    if (n) revoiced++;
+  }
+}
+console.log(JSON.stringify({ voiceA2: voiced, voiceA1: voiced1, revoiced }));
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const src = path.dirname(FROM);
 for (const k of ['bodies', 'voice', 'title']) {

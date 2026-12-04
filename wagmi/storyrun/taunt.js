@@ -13,7 +13,8 @@
 // No subtitles by default (body.a2-nosubs hides them unless the player turned them on: body.wg-subs). Jake on a call wears
 // his white earbuds, no phone in his hand (the world's heroEarbuds: runner.js STEPS.call's own rule).
 //   step: act2-rules.js normTaunt;  runTaunt(R, d, t) -> { rule, timer, clues, script }
-import { normTaunt, tauntScript, WOMEN, WOMEN_KIT } from './act2-rules.js';
+import * as THREE from 'three/webgpu';
+import { normTaunt, tauntScript, WOMEN, womenKit, DANA_TIMED, danaTimedPlan } from './act2-rules.js';
 import { act2Hud } from './act2-hud.js';
 import { clueAudio } from './clue-audio.js';
 
@@ -24,12 +25,21 @@ export async function runTaunt(R, d0, t) {
   const st = W.act2 = { ...(W.act2 || {}), taunt: { id: d.id || null, state: 'ring', face: null, script: script.map((l) => [l.part, l.who]), lines: 0, clues: [], from: d.from } };
   installCss();
   const from = R.castName(d.from) || d.from;
-  const video = { office: d.office || 'hideout', light: d.light || 'night' };
+  // (Dana's tea cup in both hands on her tile (vcall.js feedDef's per-person extras))
+  const video = { office: d.office || 'hideout', light: d.light || 'night', people: { [R.castName('Dana') || 'Dana']: { prop: d.danaProp === false ? undefined : d.danaProp || 'teacup' } } };
   const vc = R.vcall?.();
+  // (THE THREE-WAY (M07.polk): two tiles up together for the whole call, each from its own place: Whiteout's from inside
+  // the Kastell ('car'), Dana's from 1413 ('hideout'); d.threeWay = { tiles: [who, who], offices: { who: office } })
+  const TW = d.threeWay && Array.isArray(d.threeWay.tiles) && d.threeWay.tiles.length === 2 ? { tiles: d.threeWay.tiles.map((w) => R.castName(w) || w), offices: d.threeWay.offices || {} } : null;
+  const videoOf = (face) => { const o = TW?.offices?.[face] || TW?.offices?.[Object.keys(TW?.offices || {}).find((k) => (R.castName(k) || k) === face)]; return o ? { ...video, office: o } : video; };
   // (both faces' rooms built while it rings: the woman's and Dana's, the same room)
-  const faces = [...new Set(script.map((l) => R.castName(l.feed) || l.feed))];
+  const faces = [...new Set([...(TW ? TW.tiles : []), ...script.map((l) => R.castName(l.feed) || l.feed)])];
   const feedId = (f) => { const i = faces.indexOf(f); return i === 0 ? 'vfeed' : i > 0 ? `vfeed${i + 1}` : 'vfeed9'; };
-  try { for (const f of faces) vc?.prefetch?.(video, f, feedId(f)); } catch {}
+  try { for (const f of faces) vc?.prefetch?.(videoOf(f), f, feedId(f)); } catch {}
+  // (M09.puzzle's Dana-timed chime: where her pause and her line fall in the script, act2-rules.js danaTimedPlan)
+  const DT = d.danaTimed ? danaTimedPlan(script) : null, DTO = { ...DANA_TIMED, ...(typeof d.danaTimed === 'object' ? d.danaTimed : {}) };
+  const danaName = R.castName('Dana') || 'Dana';
+  if (DT) { st.taunt.timed = { cue: DT.cue, dana: DT.dana }; for (const i of DT.off) script[i] = { ...script[i], feed: danaName, off: true }; }
   // 1. the ring: a FaceTime from Dana
   await R.delay(0.2, t);
   try { sfx.play('ring', { gain: 0.16, times: 2 }); } catch {}
@@ -63,18 +73,31 @@ export async function runTaunt(R, d0, t) {
   if (d.wall) timers.push(setTimeout(() => { if (st.taunt.state !== 'talk') return; C.wallChime(); st.taunt.wall = +(performance.now() / 1000).toFixed(2); st.taunt.clues.push(['chime', 'phone+wall']); try { d.wall.on?.(); } catch {} }, (d.wall.at || 2) * 1000));
   // (never under Dana's own words: a layer due while she talks waits until she has finished, ACT2-STAGING-NOTES 2 rule 3)
   const layer = (c) => { if (st.taunt.state !== 'talk') return; if (st.taunt.dana) { timers.push(setTimeout(() => layer(c), 600)); return; } const len = C.play(c.kind, { gain: c.gain, via: 'phone' }); st.taunt.clues.push([c.kind, +c.gain.toFixed(3), len != null, +((performance.now() - st.taunt.t0) / 1000).toFixed(2)]); };
-  for (const c of d.wall ? [] : d.clues) timers.push(setTimeout(() => layer(c), c.at * 1000));
+  // (a Dana-timed call keeps its chime for her gap: no faint one before it)
+  for (const c of d.wall ? [] : DT ? d.clues.filter((c) => c.kind !== 'chime') : d.clues) timers.push(setTimeout(() => layer(c), c.at * 1000));
   // 2-3. the lines, each on its face's feed: the feed of the face talking is live, the other let go
   let cur = null, ended = false;
   const noMask = new Set();
   const faceOf = (f) => (noMask.has(f) ? (R.castName('Whiteout') || 'Whiteout') : f);
-  const feedFor = (face, id) => vc?.feed(video, face, () => !ended && cur === face, R.tokOf ? R.tokOf(R.M()?.tok) : t, id, () => true, { cardOff: true, label: from, overSet: !!d.overSet, big: d.overSet ? null : bigRect, onFig: (fig) => { if (!masked(W, fig, face)) { noMask.add(face); if (cur === face) { const wf = faceOf(face); cur = wf; st.taunt.face = wf; pend.push(feedFor(wf, feedId(wf))); } } } }).catch((e) => console.warn('[taunt] feed', e));
+  const undo = []; let danaFig = null;
+  // (the three-way's two tiles: the big phone's picture split, the woman's on top, Dana's under it; small and stacked in the
+  // corner once it has gone small at the wheel)
+  const twRect = (k) => () => {
+    const B = bigRect ? bigRect() : null;
+    if (B) { const [x, y, w, h] = B, g = 6, hh = Math.round((h - g) / 2); return k === 0 ? [x, y, w, hh] : [x, y + hh + g, w, h - hh - g]; }
+    if (st.taunt.state !== 'talk') return null;
+    const touch = document.body.classList.contains('touch-enabled'), w = Math.round(Math.min(touch ? 160 : 240, innerWidth * 0.26)), h = Math.round(w * 0.62), x = innerWidth - w - (touch ? 10 : 18), y0 = touch ? 70 : 86;
+    return [x, y0 + k * (h + 6), w, h];
+  };
+  const feedFor = (face, id, k = -1) => vc?.feed(videoOf(face), face, () => !ended && (TW ? TW.tiles.includes(face) : cur === face), R.tokOf ? R.tokOf(R.M()?.tok) : t, id, () => true, { cardOff: true, label: from, overSet: !!d.overSet, big: d.overSet ? null : TW ? twRect(k) : bigRect, ...(TW ? { slot: k === 0 ? null : 'feed2', cls: k === 0 ? 'a2-tw a2-top' : 'a2-tw a2-bot' } : {}), onFig: (fig) => { if (face === danaName) { danaFig = fig; const u = danaOnCall(W, fig); if (u) undo.push(u); return; } if (!masked(W, fig, face)) { noMask.add(face); if (cur === face) { const wf = faceOf(face); cur = wf; st.taunt.face = wf; pend.push(feedFor(wf, feedId(wf))); } } } }).catch((e) => console.warn('[taunt] feed', e));
   const pend = [];
   let timer = null;
   try {
-    for (const l of script) {
+    if (TW) { TW.tiles.forEach((f, k) => pend.push(feedFor(f, feedId(f), k))); st.taunt.threeWay = [...TW.tiles]; cur = TW.tiles[0]; st.taunt.face = cur; await R.delay(0.6, t); }
+    for (let li = 0; li < script.length; li++) {
+      const l = script[li];
       const face = faceOf(R.castName(l.feed) || l.feed);
-      if (face !== cur) { cur = face; st.taunt.face = face; pend.push(feedFor(face, feedId(face))); await R.delay(cur && st.taunt.lines ? 0.35 : 0.6, t); }
+      if (!TW && face !== cur) { cur = face; st.taunt.face = face; pend.push(feedFor(face, feedId(face))); await R.delay(cur && st.taunt.lines ? 0.35 : 0.6, t); }
       if (l.part === 'rule' && l.secs) {
         // (the rule read aloud: the clock starts as she reads it)
         timer = { secs: l.secs, label: d.rule.label || null, flag: d.rule.flag || `taunt_${d.id || 'rule'}_late`, t0: performance.now() };
@@ -86,17 +109,47 @@ export async function runTaunt(R, d0, t) {
       await R.sayLine(R.castName(l.who) || l.who, l.text, t, { phone: 'video' });
       if (st.taunt.dana) st.taunt.danaEnd = +((performance.now() - st.taunt.t0) / 1000).toFixed(2);
       st.taunt.dana = false; st.taunt.lines++;
+      // (Dana-timed: after the line that hands it to her, her picture, and she makes them wait: her eyes past the lens to the
+      // door, the elevator's hum climbing under the silence)
+      if (DT && li === DT.cue) {
+        cur = danaName; st.taunt.face = danaName; pend.push(feedFor(danaName, feedId(danaName)));
+        await R.delay(0.35, t);
+        const look0 = danaFig?.face?.look, door = new THREE.Vector3();
+        if (danaFig?.face) { const h = danaFig.heading ?? danaFig.root.rotation.y, hp = danaFig.head(new THREE.Vector3()); door.set(hp.x + Math.sin(h) * 1.6 + Math.cos(h) * 1.1, hp.y + 0.05, hp.z + Math.cos(h) * 1.6 - Math.sin(h) * 1.1); danaFig.face.look = door; danaFig.gazeAlways = false; }
+        C.play('hum', { gain: DTO.hum, via: 'phone', len: DTO.humLen }); st.taunt.hum = +((performance.now() - st.taunt.t0) / 1000).toFixed(2);
+        await R.delay(DTO.pause, t);
+        if (danaFig?.face) { danaFig.face.look = look0; danaFig.gazeAlways = true; }
+        st.taunt.pause = +((performance.now() - st.taunt.t0) / 1000 - st.taunt.hum).toFixed(2);
+        continue;
+      }
+      // (...and after "...I'm counting", the chime, clean, in the gap she left: nothing said over it)
+      if (DT && li === DT.dana) {
+        // (scheduled off her clip's END (the lead: M09.puzzle.5 is 4.25 s with short gaps in it): her voice finished playing,
+        // not only its known length waited, then `after` s, so the chime is never inside the clip)
+        { const t0 = performance.now(); while ((W.voice?.left?.() || 0) > 0.03 && performance.now() - t0 < 3000) await R.delay(0.03, t); }
+        st.taunt.danaEnd = +((performance.now() - st.taunt.t0) / 1000).toFixed(2); st.taunt.danaClip = +(W.voice?.dur?.(R.castName(l.who) || l.who, l.text) || 0).toFixed(2);
+        await R.delay(DTO.after, t);
+        C.play('chime', { gain: DTO.gain, via: 'phone' }); st.taunt.cleanChime = { at: +((performance.now() - st.taunt.t0) / 1000).toFixed(2), afterDana: +((performance.now() - st.taunt.t0) / 1000 - st.taunt.danaEnd).toFixed(2) }; st.taunt.clues.push(['chime', DTO.gain, true, st.taunt.cleanChime.at, 'clean']);
+        await R.delay(DTO.gap, t);
+        continue;
+      }
       await R.delay(l.part === 'dana' ? 0.5 : 0.25, t);
     }
+    // (the call's tail, before it hangs up: the wall beat's line said over it, the picture going dark on it, act2.js)
+    if (typeof d.tail === 'function') await d.tail({ dark: () => darkFeeds(true) });
   } finally {
     ended = true; st.taunt.state = 'done';
+    for (const u of undo) try { u(); } catch {}
     for (const x of timers) clearTimeout(x);
     ui.caller(null); try { sfx.play('hangup', { gain: 0.12 }); } catch {}
     if (onFoot) try { W.wardrobe?.wear?.(heroFig(), 'earbuds-call', false); } catch {}
     document.body.classList.remove('a2-takeover'); if (!hadNoSubs) document.body.classList.remove('a2-nosubs');
   }
   await Promise.race([Promise.all(pend), new Promise((r) => setTimeout(r, 1500))]);
+  darkFeeds(false);
   if (d.set) try { R.applySet(d.set); } catch {}
+  // (M09.puzzle: the PLAYER-ONLY CUTAWAY inside 1413 once the call is over (Jake never sees it): act2.js runCutaway)
+  if (d.cutaway) try { const { runCutaway } = await import('./act2.js'); await runCutaway(R, d.cutaway, t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[taunt] cutaway', e); }
   return { rule: d.rule?.text || null, timer, clues: st.taunt.clues, script: st.taunt.script };
 }
 
@@ -113,25 +166,44 @@ async function jakeBeat(R, t) {
   await R.shots([{ id: 'taunt-jake', dur: 1.3, cam, look: head, to: [cam[0] - (cam[0] - head[0]) * 0.12, cam[1], cam[2] - (cam[2] - head[2]) * 0.12], fov: 30 }], t);
   W.act2.taunt.beat = null;
 }
-// (the women stay masked on every call (OWNER AMENDMENTS 1): their white three-hole balaclava and gloves put on the call's
-// figure whatever its office's pool built it with)
-// (a body whose mask cannot be built is never shown unmasked: hidden, and the call's picture goes to Whiteout's -> false.
-// The owner, 4 Dec: the mask on the calls is the one Whiteout's body wears (smooth white, defined eye holes, the dark mouth
-// hole, the black glossy suit); a MakeHuman head (Rocky's w2 body: mh-head) wears it as a rounder bald mannequin head,
-// "not as good": such a body is not shown on a call either, the picture is Whiteout's (the voice stays the speaker's))
+// (the women stay masked on every call (OWNER AMENDMENTS 1): the approved smooth white three-hole mask, the black knit
+// beanie over it, the gloves and her own cut of black leather (act2-rules.js womenKit), put on the call's figure whatever its
+// office's pool built it with. Rocky's and Stitch's MakeHuman heads (mh-head) wear the same mask, fitted to their own
+// eyes and mouth (wardrobe.js faceIn): each woman shows herself on her calls, no stand-in)
+// (a body whose mask cannot be built is never shown unmasked: hidden, and the call's picture goes to Whiteout's -> false)
 function masked(W, fig, who) {
   if (!WOMEN.includes(who) || !fig) return true;
-  let mh = false; fig.root.traverse((o) => { if (o.isMesh && o.name === 'mh-head') mh = true; });
-  if (mh && who !== 'Whiteout') { fig.root.visible = false; (W.act2.maskless ||= []).push(who + ':mh'); return false; }
-  for (const k of WOMEN_KIT) try { W.wardrobe?.wear?.(fig, k, true); } catch {}
+  for (const k of womenKit(who)) try { W.wardrobe?.wear?.(fig, k, true); } catch {}
   if (fig.wardrobe && !fig.wardrobe['balaclava-knit-white']) { fig.root.visible = false; (W.act2.maskless ||= []).push(who); return false; }
   return true;
+}
+// (Dana on the women's calls (the lead, 4 Dec): composed and furious, straight down the lens (vcall.js feed turns her head
+// to the webcam), her mouth set (face.js tenseHold), no smirk; a soft key on her face from the lens's side, as a phone's
+// screen and a lamp would give; her own hair (cast.js hairUnder: the approved under-layer, never the helmet))
+export const DANA_CALL = Object.freeze({ tense: 0.8, key: { color: '#FFE9D6', intensity: 2.2, distance: 2.2, decay: 2, at: [0.18, 0.12, 0.55] } });
+function danaOnCall(W, fig) {
+  if (!fig?.root) return null;
+  if (fig.face) { fig.face.tenseHold = DANA_CALL.tense; if (fig.face.baked?.smileTo) try { fig.face.baked.smileTo(0); } catch {} }
+  const sc = fig.root.parent; if (!sc) return null;
+  const K = DANA_CALL.key, L = new THREE.PointLight(K.color, K.intensity, K.distance, K.decay); L.name = 'dana-key'; L.castShadow = false;
+  const h = fig.heading ?? fig.root.rotation.y, head = fig.head ? fig.head(new THREE.Vector3()) : fig.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+  const fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h);
+  L.position.set(head.x + fx * K.at[2] + rx * K.at[0], head.y + K.at[1], head.z + fz * K.at[2] + rz * K.at[0]); sc.add(L);
+  (W.act2.keys ||= []).push(L);
+  return () => { L.removeFromParent(); if (fig.face) fig.face.tenseHold = 0; };
 }
 const DEVLINES = /[?&]devlines=1\b/.test(globalThis.location?.search || '');
 function devTag(l) {
   if (!DEVLINES || !l) return;
   let el = document.getElementById('rampage-devline'); if (!el) { el = document.createElement('div'); el.id = 'rampage-devline'; Object.assign(el.style, { position: 'fixed', left: '12px', bottom: '12px', zIndex: 70, font: "600 11px system-ui, sans-serif", color: '#FFD27A', background: 'rgba(0,0,0,.6)', padding: '3px 7px', borderRadius: '4px', pointerEvents: 'none', maxWidth: '40vw', transition: 'opacity .3s' }); document.body.appendChild(el); }
   el.textContent = `DEV · ${l.who}: ${l.text}`; el.style.opacity = '1'; clearTimeout(devTag.t); devTag.t = setTimeout(() => { el.style.opacity = '0'; }, 3500);
+}
+// (the call going dark: its picture black under its frame, the name tag kept (the wall beat: on his line))
+function darkFeeds(on) {
+  for (const el of document.querySelectorAll('#wg .wg-vfeed, #wg .wg-vfeed-fold')) {
+    let b = el.querySelector('.a2-blk'); if (!b && on) { b = document.createElement('div'); b.className = 'a2-blk'; el.prepend(b); }
+    if (b) b.classList.toggle('on', !!on);
+  }
 }
 function installCss() {
   if (document.getElementById('a2-css')) return;
@@ -145,6 +217,10 @@ function installCss() {
     + ' #wg .wg-vfeed.a2-big::after { content: ""; position: absolute; inset: 0; border-radius: 26px; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.05) 1px 3px), radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); mix-blend-mode: overlay; animation: a2grain .18s steps(2) infinite; }'
     + ' @keyframes a2grain { 0% { transform: translate(0,0); } 50% { transform: translate(-1px,1px); } 100% { transform: translate(1px,0); } }'
     + ' #wg .wg-vfeed.a2-big .nm { left: 50%; top: 26px; bottom: auto; transform: translateX(-50%); font-size: 18px; padding: 5px 12px 6px; }'
-    + ' body.a2-takeover #wg .wg-caller, body.a2-takeover .wg-fold { opacity: 0 !important; }';
+    + ' body.a2-takeover #wg .wg-caller, body.a2-takeover .wg-fold { opacity: 0 !important; }'
+    // (the three-way: two pictures in the one phone, the woman's over Dana's, the notch on the top one only)
+    + ' #wg .wg-vfeed.a2-big.a2-top { border-radius: 28px 28px 8px 8px; } #wg .wg-vfeed.a2-big.a2-bot { border-radius: 8px 8px 28px 28px; } #wg .wg-vfeed.a2-big.a2-bot::before { display: none; } #wg .wg-vfeed.a2-bot .nm { display: none; }'
+    // (dark: the picture gone to black, as a call's does when they cut the camera)
+    + ' #wg .wg-vfeed .nm { z-index: 2; } #wg .a2-blk { position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: 0; transition: opacity .5s; z-index: 1; } #wg .a2-blk.on { opacity: 1; }';
   document.head.appendChild(st);
 }

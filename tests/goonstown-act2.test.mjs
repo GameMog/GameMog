@@ -108,3 +108,26 @@ test('hooks: the runner\'s steps, the pack\'s kinds, the street\'s movers, the 1
   // (no fire, ever: nothing of the act's own is named so)
   for (const f of ['rampage-acts.js', 'avocado.js', 'act2.js', 'taunt.js', 'goosechase.js']) assert.doesNotMatch(src(`wagmi/storyrun/${f}`), /name = '[^']*(fire|flame|blaze|explo)/i);
 });
+
+test('the women\'s look: the mask, the beanie, the gloves, then each her own cut of leather; nobody else wears it', async () => {
+  const { womenKit, WOMEN_LOOK } = await import('../wagmi/storyrun/act2-rules.js');
+  assert.deepEqual(womenKit('Whiteout'), ['balaclava-knit-white', 'beanie', 'gloves', 'leather-long']);
+  assert.deepEqual(womenKit('Rocky').slice(-1), ['leather-moto']);
+  assert.deepEqual(womenKit('Stitch').slice(-1), ['leather-belted']);
+  assert.equal(new Set(Object.values(WOMEN_LOOK)).size, 3, 'each silhouette distinct');
+  assert.deepEqual(womenKit('Dana'), []);
+  assert.ok(womenKit('Rocky').indexOf('gloves') < womenKit('Rocky').indexOf('leather-moto'), 'the gloves before the leather, so they are leather too');
+});
+
+test('M09.puzzle\'s Dana-timed beat: the pause after "Dana. One.", Rocky\'s line off her picture, the chime after her line', async () => {
+  const { danaTimedPlan, DANA_TIMED, CLUE_GAIN } = await import('../wagmi/storyrun/act2-rules.js');
+  const d = normTaunt({ type: 'taunt', caller: 'w1', order: 'lines', lines: [
+    { who: 'Whiteout', text: 'Rule five. No rule.' }, { who: 'Rocky', text: "She's never done that before." },
+    { who: 'Whiteout', text: "Dana's going to tell you where she is. Listen carefully. Dana. One." }, { who: 'Rocky', text: 'Today, Dana.' },
+    { who: 'Dana', text: "Fourteen weeks, Jake. Thirteen more years. I'm counting." }, { who: 'Whiteout', text: 'Bye, Hotel.' }] });
+  const P = danaTimedPlan(tauntScript(d));
+  assert.deepEqual(P, { cue: 2, dana: 4, off: [3] });
+  assert.ok(DANA_TIMED.pause >= 2 && DANA_TIMED.after >= 0.2 && DANA_TIMED.after <= 0.5 && DANA_TIMED.gap >= 1.2);
+  assert.ok(DANA_TIMED.gain <= CLUE_GAIN.loudest && DANA_TIMED.gain > CLUE_GAIN.chime, 'the clearest chime of the act');
+  assert.equal(danaTimedPlan(tauntScript(normTaunt({ type: 'taunt', lines: [{ who: 'Rocky', text: 'Hi, Hotel.' }] }))), null);
+});

@@ -18,10 +18,15 @@
 // Ironbay Armored, the credit union Bayline.
 
 export const WOMEN = Object.freeze(['Whiteout', 'Rocky', 'Stitch']);
-// (their look on every call: the cast's own white three-hole knit balaclava (wardrobe.js 'balaclava-knit-white'), never
-// off before Act III's capture (OWNER AMENDMENTS 1))
-export const WOMEN_KIT = Object.freeze(['balaclava-knit-white', 'gloves']);
-export const CLUE_KINDS = Object.freeze(['chime', 'piano', 'corridor', 'door']);
+// (their look on every call and in person: the cast's own smooth white three-hole mask (wardrobe.js 'balaclava-knit-white'),
+// never off before Act III's capture (OWNER AMENDMENTS 1); the owner, 4 Dec: a black knit BEANIE over it and FULL BLACK
+// LEATHER, each silhouette her own (WOMEN_LOOK: Whiteout the long coat, Rocky the cropped moto jacket, Stitch the belted
+// jacket). The gloves before the leather, so they are leather too)
+export const WOMEN_KIT = Object.freeze(['balaclava-knit-white', 'beanie', 'gloves']);
+export const WOMEN_LOOK = Object.freeze({ Whiteout: 'leather-long', Rocky: 'leather-moto', Stitch: 'leather-belted' });
+/** a woman's whole kit, in the order it is put on: [] for anyone else */
+export const womenKit = (who) => (WOMEN.includes(who) ? [...WOMEN_KIT, WOMEN_LOOK[who]] : []);
+export const CLUE_KINDS = Object.freeze(['chime', 'piano', 'corridor', 'door', 'hum']);
 // (ACT2-STAGING-NOTES section 2's layer names, and its caller ids: w1 Whiteout, w2 Rocky, w3 Stitch)
 export const LAYER_ALIAS = Object.freeze({ chime: 'chime', 'piano-miss': 'piano', piano: 'piano', ocampo: 'corridor', corridor: 'corridor', door: 'door' });
 export const CALLER_ALIAS = Object.freeze({ w1: 'Whiteout', w2: 'Rocky', w3: 'Stitch', whiteout: 'Whiteout', rocky: 'Rocky', stitch: 'Stitch' });
@@ -41,7 +46,19 @@ export const TAUNT_DEFAULTS = Object.freeze({ who: 'Rocky', reader: 'Whiteout', 
 export const TIMER = Object.freeze({ min: 20, max: 240 });
 // the clue layers' levels: faint, about -24 dB under the dialogue (ACT2-STAGING-NOTES B: mixed so they can be missed; gain
 // of the voice bus, 0.063 is -24 dB); never louder than LOUDEST. Never under Dana's own words (before or after them)
-export const CLUE_GAIN = Object.freeze({ chime: 0.075, piano: 0.06, corridor: 0.06, door: 0.07, loudest: 0.12 });
+export const CLUE_GAIN = Object.freeze({ chime: 0.075, piano: 0.06, corridor: 0.06, door: 0.07, hum: 0.05, loudest: 0.12 });
+// M09.puzzle's DANA-TIMED CHIME (ACT2-STAGING-NOTES N3, the screenplay's "Dana's victory"): after Whiteout's "Dana. One."
+// Dana makes them wait (`pause` s, her eyes past the lens toward the door, the elevator's hum climbing under it), Rocky's
+// "Today, Dana." off, then her line; `after` s after "...I'm counting" the chime, CLEAN (the act's clearest: `gain`), with
+// nothing said over it for `gap` s. `cue`: the line that hands it to her
+export const DANA_TIMED = Object.freeze({ cue: /\bDana\. One\.\s*$/, pause: 2.0, after: 0.3, gap: 1.6, gain: 0.12, hum: 0.05, humLen: 2.6 });
+/** where a call's Dana-timed beat falls in its script: { cue (the index of the line that hands it to her), dana (her line's
+ *  index), off: [the lines between, said off her picture] } | null */
+export function danaTimedPlan(script, cue = DANA_TIMED.cue) {
+  const c = script.findIndex((l) => l.part !== 'dana' && cue.test(l.text)); if (c < 0) return null;
+  const dn = script.findIndex((l, i) => i > c && l.part === 'dana'); if (dn < 0) return null;
+  return { cue: c, dana: dn, off: script.slice(c + 1, dn).map((_, k) => c + 1 + k) };
+}
 // THE BEAT in 1412 (ACT2-STAGING-NOTES flag L's fallback): the chime through the phone (band-passed), then the same chime
 // through the wall `delay` s later, low-passed at `lowpass` Hz, `gain` of the phone's, panned toward the wall (`pan`)
 export const WALL = Object.freeze({ delay: 0.4, lowpass: 520, gain: 0.8, phoneLowpass: 3400, pan: -0.6, phoneGain: 0.16 });

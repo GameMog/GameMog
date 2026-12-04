@@ -613,7 +613,7 @@ export function createRunner(ctx) {
       // (Goonstown Act II: the taunt calls' feeds (vcall.js), the goose chase's choices and the 1413 set)
       vcall: () => vcallOf(), colorOf, tokOf, choose: (c, t) => choose(c, t), steps: STEPS,
       cutscene: (s, t) => STEPS.cutscene(s, t),
-      setFrame: (f) => setRun?.frame?.(f), setAct: (l) => setRun?.act?.(l), setActive: () => !!setRun?.active,
+      setFrame: (f) => setRun?.frame?.(f), setAct: (l) => setRun?.act?.(l), setActive: () => !!setRun?.active, setScene: () => setRun?.active?.scene || null,
     };
     W.wardrobe = wardrobe; // (the hero's carried things: wardrobe.js heroCarry)
     hwW = createHotelWeek(hwParts); hwTaxi = createHwDrive(hwParts);

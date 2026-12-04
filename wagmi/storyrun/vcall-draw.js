@@ -21,6 +21,7 @@ const FEED_MAX = 720;
 
 export function createGrid(W) {
   const app = W.app, renderer = app.renderer;
+  const feeds2 = new Map();
   let tiles = null, feedOn = null, frameNo = 0, bgColor = new THREE.Color('#0E1014');
   const comp = new THREE.Scene(); comp.name = 'storyrun-vcall';
   comp.background = bgColor;
@@ -156,25 +157,31 @@ export function createGrid(W) {
     // picture over the street, top right, its rounded corners; drawn before the city's frame, the picture a quad in the
     // city's scene placed in clip space where its rect is (so it goes through the city's own passes with the street, the
     // street keeps drawing, and it is there from every camera: chase, in the cabin, a side view)
-    feed(f) {
-      feedOn = f || null;
-      if (!f) { const r = R.get('feed'); if (r) r.mesh.removeFromParent(); }
+    // (slot: a second picture at once (Goonstown Act II's three-way FaceTime: Whiteout's tile and Dana's), its own target;
+    // 'feed' is the one a call has always used)
+    feed(f, slot = 'feed') {
+      if (f) feeds2.set(slot, f); else feeds2.delete(slot);
+      feedOn = feeds2.get('feed') || null;
+      if (!f) { const r = R.get(slot); if (r) r.mesh.removeFromParent(); }
     },
-    get feedOn() { return !!feedOn; },
+    get feedOn() { return feeds2.size > 0; },
     // (into: the scene this frame draws, when it is not the city's: a set held on screen (a call taken in Room 1412,
     // sets.js), whose frame would otherwise go over the picture and leave the phone's screen showing the room through it)
     drawFeed(sets, into = null) {
-      const f = feedOn, S = sets.get(f.id); if (!S) return;
-      const r = rtOf('feed', { alpha: true }), [, , w, h] = f.rect;
-      r.mesh.visible = true; size(r, w, h, true); r.U.size.value.set(w, h); r.U.rad.value = f.radius ?? 10; r.U.blur.value = f.blur ? 1 : 0; r.U.dim.value = 0;
-      if ((frameNo++ & 1) === 0 || !r.drawn) shoot(S, { cam: f.cam, rect: f.rect, blur: f.blur }, r);
-      renderer.setRenderTarget(null);
-      // (where the rect is on the screen, in clip space: no lens's place, aim or field of view in it)
-      const cv = renderer.domElement, W0 = cv.clientWidth || innerWidth, H0 = cv.clientHeight || innerHeight;
-      const c = feedClip(f.rect, W0, H0);
-      r.cc.set(c.cx, c.cy); r.U.cc.value.copy(r.cc); r.U.cs.value.set(c.sx, c.sy);
-      const host = into || app.scene; r.mesh.userData.keep = true;
-      if (r.mesh.parent !== host) host.add(r.mesh);
+      // (each feed up (one, or the three-way's two), its picture into its own target, put where its rect is on the screen)
+      for (const [slot, f] of feeds2) {
+        const S = sets.get(f.id); if (!S) continue;
+        const r = rtOf(slot, { alpha: true }), [, , w, h] = f.rect;
+        r.mesh.visible = true; size(r, w, h, true); r.U.size.value.set(w, h); r.U.rad.value = f.radius ?? 10; r.U.blur.value = f.blur ? 1 : 0; r.U.dim.value = 0;
+        r.n = (r.n || 0) + 1; if ((r.n & 1) === 1 || !r.drawn) shoot(S, { cam: f.cam, rect: f.rect, blur: f.blur }, r);
+        renderer.setRenderTarget(null);
+        // (where the rect is on the screen, in clip space: no lens's place, aim or field of view in it)
+        const cv = renderer.domElement, W0 = cv.clientWidth || innerWidth, H0 = cv.clientHeight || innerHeight;
+        const c = feedClip(f.rect, W0, H0);
+        r.cc.set(c.cx, c.cy); r.U.cc.value.copy(r.cc); r.U.cs.value.set(c.sx, c.sy);
+        const host = into || app.scene; r.mesh.userData.keep = true;
+        if (r.mesh.parent !== host) host.add(r.mesh);
+      }
     },
     // (targets like a tile's, its picture and its blurred office, for a set's pipelines compiled ahead: sets.js prepare
     // { tile }; the format and samples are what a pipeline is built for, not the size)
