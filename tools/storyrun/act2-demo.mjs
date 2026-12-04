@@ -139,13 +139,16 @@ const R = (id, key, extra) => {
 };
 const timedL = (id, map) => Object.entries(map).map(([n, at]) => pick(id, +n, { at })).filter(Boolean);
 const barks = { far: picks('ACT2.barks', [1, 2, 10]), near: picks('ACT2.barks', [6, 7]), heat: picks('ACT2.barks', [3, 4]) };
-const R2 = R('R2', 'polk-clay', { title: 'Polk Street Drive-By', time: 'D3 17:25', clock: { day: 3, start: '17:25', end: '17:50', light: 'golden' }, stakes: 'Past due. Every one.', passLine: 'That\'s my car.',
+// (V2.2: the screenplay's 18:40, dusk neon: the light past the sun, the sky deep, the neon reading)
+const R2 = R('R2', 'polk-clay', { title: 'Polk Street Drive-By', time: 'D3 18:40', clock: { day: 3, start: '18:40', end: '19:05', light: 'dusk-neon' }, stakes: 'Past due. Every one.', passLine: 'That\'s my car.',
   steps: [{ type: 'rampage', id: 'r2', anchor: 'polk-clay', act: 'driveby', car: 'kastell', switchTo: false, crew: ['Jay', 'Duke'], playAs: 'jake', passenger: 'Mandi', gunner: 'Mandi', goal: 'intercept', cap: 90,
-    lines: [...timedL('R2.polk', { 5: 'glass', 12: 'hi' }), ...timedL('R2.polk', { 1: 1, 6: 4.5, 7: 8, 8: 12, 9: 16, 10: 20, 11: 23, 13: 28, 15: 32, 16: 35, 17: 40, 18: 43 })],
+    // (V2.2: Duke's line on his punch-in, Jay's on his lean, Mandi's S4 line on her face in the glass: the cut-in's lenses)
+    lines: [...timedL('R2.polk', { 5: 'duke', 12: 'hi', 13: 'mands' }), ...timedL('R2.polk', { 1: 1, 6: 4.5, 7: 8, 8: 12, 9: 16, 10: 20, 11: 23, 15: 32, 16: 35, 17: 40, 18: 43 })],
     outcomes: { stopped: { flags: ['r2_stopped'] }, escaped: { flags: ['r2_escaped', 'm06_late_dinner'] } } }, ...sayAll(picks('R2.polk', [19, 20, 21, 22, 23, 24]), 'r2-after')] });
-const R3 = R('R3', 'embarcadero-ferry', { title: 'Embarcadero Ram', time: 'D4 08:20', clock: { day: 4, start: '08:20', end: '08:50', light: 'morning' }, stakes: 'Box him before the market.', passLine: 'It\'s ripe. It\'s perfect.',
+const R3 = R('R3', 'embarcadero-ferry', { title: 'Embarcadero Ram', time: 'D4 08:20', clock: { day: 4, start: '08:20', end: '08:50', light: 'morning', sky: 'fog', fog: 'marine' }, stakes: 'Box him before the market.', passLine: 'It\'s ripe. It\'s perfect.',
   steps: [{ type: 'rampage', id: 'r3', anchor: 'embarcadero-ferry', act: 'ram', car: 'kastell', switchTo: false, crew: ['Rocky', 'Duke'], playAs: 'jake', passenger: 'Mandi', goal: 'protect', cap: 90,
-    lines: [...timedL('R3.ram', { 1: 'fog', 2: 'ram', 4: 'market' }), ...timedL('R3.ram', { 3: 0.4, 5: 2, 6: 6, 7: 10, 8: 14, 9: 18, 10: 22, 11: 28 })],
+    // (V2.2: Rocky's line on her lens, Duke's two on his and on the stalls)
+    lines: [...timedL('R3.ram', { 1: 'rocky', 2: 'duke', 4: 'stalls' }), ...timedL('R3.ram', { 3: 0.4, 5: 2, 6: 6, 7: 10, 8: 14, 9: 18, 10: 22, 11: 28 })],
     outcomes: { boxed: { flags: ['r3_boxed'] }, through: { flags: ['r3_through'] } } }, ...sayAll(picks('R3.ram', [12]), 'r3-after'),
   { type: 'card', id: 'r3-card', reveal: true }, ...sayAll(picks('R3.ram', [13, 14, 15, 16, 17]), 'r3-card-after')] });
 const R4 = R('R4', 'fourth-brannan', { title: 'The Ironbay Hijack', vehicle: 'doug-car', time: 'D4 16:35', clock: { day: 4, start: '16:35', end: '17:05', light: 'golden' }, stakes: 'Be seen. Don\'t catch them.', passLine: 'Trains don\'t stop for me.',

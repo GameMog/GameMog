@@ -40,13 +40,14 @@ function velvetTex() {
 
 // (Act II's R2 drive-by: `neon` a sign's tube colour (Polk's magenta and teal at dusk) and the back wall's glow in it; `cases`
 // false: a shop with no jeweller's cases, an empty lit floor behind the glass)
-export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jewelers', night = false, width = 10, depth = 2.4, neon = null, cases: withCases = true } = {}) {
+export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jewelers', night = false, width = 10, depth = 2.4, neon = null, cases: withCases = true, pastDue = false } = {}) {
   const g = new THREE.Group(); g.name = 'rampage-storefront';
   const M = {
     stone: new THREE.MeshStandardMaterial({ color: '#2A2724', roughness: 0.62, metalness: 0.05 }),
     brass: new THREE.MeshStandardMaterial({ color: '#A8843C', roughness: 0.32, metalness: 0.85 }),
     floor: new THREE.MeshStandardMaterial({ color: '#D9D2C4', roughness: 0.25, metalness: 0.05 }),
-    wall: new THREE.MeshStandardMaterial({ color: '#3B2E26', roughness: 0.8, emissive: neon || '#7A4A26', emissiveIntensity: neon ? 0.55 : night ? 1.1 : 0.85 }),
+    // (a neon shop's walls warm, the neon's colour only a cast in them: a flat slab of the tube's colour read as a block of paint)
+    wall: new THREE.MeshStandardMaterial({ color: '#3B2E26', roughness: 0.8, emissive: neon ? new THREE.Color('#7A4A26').lerp(new THREE.Color(neon), 0.3) : '#7A4A26', emissiveIntensity: neon ? 0.42 : night ? 1.1 : 0.85 }),
     case: new THREE.MeshStandardMaterial({ color: '#15110E', roughness: 0.4, metalness: 0.2 }),
     caseTop: new THREE.MeshStandardMaterial({ color: '#C9D6DC', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }),
     caseLight: new THREE.MeshStandardMaterial({ color: '#FFF2D8', emissive: '#FFE8C0', emissiveIntensity: 3.2, roughness: 1 }),
@@ -75,6 +76,8 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
   // the windows: A (the big one, x -4.8..0.5: the pane the Kastell goes through), B beside the door
   const A = { x0: -W / 2 + 0.4, x1: 0.5 }, Bw = { x0: 2.3, x1: W / 2 - 0.4 }, y0 = 0.55, y1 = 3.23;
   const pane = (s) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(s.x1 - s.x0, y1 - y0), M.glass); p.position.set((s.x0 + s.x1) / 2, (y0 + y1) / 2, 0.06); p.renderOrder = 2; g.add(p); return p; };
+  // (V2.2: at night a pane you can see (the street's light on it), so its going reads)
+  if (night) { M.glass.opacity = 0.34; M.glass.emissive = new THREE.Color('#9FB6C4'); M.glass.emissiveIntensity = 0.12; }
   const paneA = pane(A), paneB = pane(Bw);
   // the door: a brass-framed glass door between the windows
   box(1.4, 2.7, 0.05, 1.4, 1.35 + 0.55, 0.02, M.glass); box(1.4, 0.08, 0.08, 1.4, 3.18, 0.04, M.brass);
@@ -101,19 +104,56 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
   if (withCases) caseAt(-4.2, -Math.min(0.9, D - 0.55)); if (withCases) caseAt(0.0, -Math.min(0.9, D - 0.55)); if (withCases && D >= 2.3) caseAt(-2.05, -(D - 0.35)); if (withCases) caseAt(3.4, -Math.min(0.9, D - 0.55));
   g.updateMatrixWorld(true);
   // (the window's light spilling onto the pavement in front of it: a soft warm pool, unlit, additive (the grade's practicals)
-  { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(128, 0, 8, 128, 0, 150); gr.addColorStop(0, 'rgba(255,200,130,0.85)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 128);
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(128, 0, 8, 128, 0, 150); const hx = /^#[0-9a-f]{6}$/i.test(neon || '') ? neon.slice(1) : null, rgb = hx ? [0, 2, 4].map((i) => parseInt(hx.slice(i, i + 2), 16)).join(',') : null; gr.addColorStop(0, rgb ? `rgba(${rgb},0.8)` : 'rgba(255,200,130,0.85)'); gr.addColorStop(1, rgb ? `rgba(${rgb},0)` : 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.95, 4.2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }));
     pool.rotation.x = -Math.PI / 2; pool.position.set(-0.6, 0.03, 2.15); pool.renderOrder = 3; pool.name = 'rampage-spill'; g.add(pool); }
-  const F = { group: g, M, trays, cases, window: { x: (A.x0 + A.x1) / 2, w: A.x1 - A.x0, y0, y1 }, paneA, paneB, depth: D, width: W, smashed: false, shards: null };
+  // (V2.2 R2, Polk at dusk: REAL NEON. A tube round the sign and one along window A's head, an OPEN script in window B, all
+  // bright enough for the grade's bloom; the spill on the pavement in the tube's colour; the PAST DUE notice taped inside
+  // the door's glass (the screenplay's three shops))
+  if (neon) {
+    const tube = new THREE.MeshStandardMaterial({ color: neon, emissive: neon, emissiveIntensity: 7.5, roughness: 0.4 });
+    const sw = W * 0.78 + 0.2, sh = W * 0.78 * 160 / 1024 + 0.2;
+    for (const [w, h, x, y] of [[sw, 0.05, 0, 4.0 + sh / 2], [sw, 0.05, 0, 4.0 - sh / 2], [0.05, sh, -sw / 2, 4.0], [0.05, sh, sw / 2, 4.0]]) { const o = box(w, h, 0.05, x, y, 0.33, tube); o.castShadow = false; o.name = 'rampage-neon'; }
+    { const o = box(A.x1 - A.x0 - 0.2, 0.045, 0.045, (A.x0 + A.x1) / 2, y1 - 0.12, -0.12, tube); o.castShadow = false; o.name = 'rampage-neon'; }
+    const [c, x] = cv(256, 96); x.clearRect(0, 0, 256, 96); x.strokeStyle = neon; x.shadowColor = neon; x.shadowBlur = 14; x.lineWidth = 7; x.font = 'italic 700 60px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText('Open', 128, 50); x.lineWidth = 3; x.strokeStyle = '#FFFFFF'; x.strokeText('Open', 128, 50);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const open = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.49), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(2.2, 2.2, 2.2) }));
+    open.position.set((Bw.x0 + Bw.x1) / 2, 2.2, -0.1); open.name = 'rampage-neon-open'; g.add(open);
+  }
+  if (pastDue) {
+    const [c, x] = cv(128, 160); x.fillStyle = '#F4F1E8'; x.fillRect(0, 0, 128, 160); x.fillStyle = '#B3121B'; x.font = '900 30px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('PAST', 64, 42); x.fillText('DUE', 64, 76);
+    x.fillStyle = '#333'; for (let i = 0; i < 6; i++) x.fillRect(16, 96 + i * 10, 96 - (i % 3) * 14, 3); x.fillStyle = 'rgba(200,190,150,0.55)'; x.fillRect(44, 0, 40, 9);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.425), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#FFFFFF', emissiveMap: t, emissiveIntensity: 0.35 }));
+    note.position.set(1.4, 1.75, 0.0); note.name = 'rampage-pastdue'; g.add(note);
+    // (and one in window A's corner, on the glass)
+    const n2 = note.clone(); n2.position.set(A.x1 - 0.4, 2.6, 0.04); n2.rotation.z = 0.05; paneA.add(n2); n2.position.set(A.x1 - 0.4 - (A.x0 + A.x1) / 2, 2.6 - (y0 + y1) / 2, -0.02);
+  }
+  const F = { group: g, M, trays, cases, window: { x: (A.x0 + A.x1) / 2, w: A.x1 - A.x0, y0, y1 }, paneA, paneB, depth: D, width: W, smashed: false, shards: null, neon };
+  // ---- the crack (V2.2): the first rounds star the pane (white web lines on it) a beat before it goes, at (lx, ly) in window A
+  F.crack = (lx = null, ly = null) => {
+    if (F.smashed || F.cracked) return; F.cracked = true;
+    const [c, x] = cv(512, 384), cx = lx == null ? 256 : clamp((lx - A.x0) / (A.x1 - A.x0), 0.1, 0.9) * 512, cy = ly == null ? 200 : clamp(1 - (ly - y0) / (y1 - y0), 0.1, 0.9) * 384;
+    x.clearRect(0, 0, 512, 384); x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineWidth = 2.2;
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + rnd(-0.15, 0.15); let px = cx, py = cy; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) { const r = rnd(30, 70); px += Math.cos(a + rnd(-0.3, 0.3)) * r; py += Math.sin(a + rnd(-0.3, 0.3)) * r; x.lineTo(px, py); } x.stroke(); }
+    for (const r of [22, 48, 85]) { x.beginPath(); for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI * 2; const rr = r * rnd(0.8, 1.2); i ? x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.stroke(); }
+    x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const web = new THREE.Mesh(new THREE.PlaneGeometry(A.x1 - A.x0, y1 - y0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(1.6, 1.6, 1.6) }));
+    web.position.set(0, 0, 0.01); web.renderOrder = 3; paneA.add(web); F.web = web;
+  };
   // ---- the smash
   F.smash = (W3, { dir = [0, -1], phone = false, speed = 6 } = {}) => {
     if (F.smashed) return; F.smashed = true; paneA.visible = false;
     g.updateMatrixWorld(true);
-    const n = phone ? 60 : 160, geo = new THREE.BufferGeometry();
+    const n = phone ? 90 : 240, geo = new THREE.BufferGeometry();
     // (a shard: a thin sliver of a triangle)
     geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.09, 0, 0, 0.11, 0.02, 0, 0, 0.16, 0, -0.09, 0, 0.004, 0.11, 0.02, 0.004, 0, 0.16, 0.004], 3)); geo.setIndex([0, 1, 2, 3, 5, 4]); geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ color: '#CFE0E8', roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false });
+    // (V2.2: read on a lens in a second: bigger slivers that catch the street's light (a faint glow of their own at dusk))
+    // (V2.2, glass not paper: clear and hard, a clearcoat and an iridescent edge catching the street's light; no transmission
+    // (a transmissive glass sends WebGPU's scene pass back mid-frame), so clarity is its low opacity and its sharp specular)
+    const mat = new THREE.MeshPhysicalMaterial({ color: '#E4F2F8', roughness: 0.02, metalness: 0.15, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, iridescence: 0.6, iridescenceIOR: 1.5, envMapIntensity: 2.2, emissive: '#9FC4D8', emissiveIntensity: night ? 0.12 : 0.04 });
     const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.name = 'rampage-shards'; W3.app.scene.add(im);
     const live = [], _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
     const wd = new THREE.Vector3(dir[0], 0, dir[1]).normalize();
@@ -121,7 +161,7 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
       const lx = rnd(A.x0, A.x1), ly = rnd(y0, y1); _p.set(lx, ly, 0.06).applyMatrix4(g.matrixWorld);
       // (most go the blow's way (in), a share out onto the pavement, all of them down)
       const out = Math.random() < 0.3 ? -1 : 1, sp = rnd(1.5, 4.5) * (0.6 + speed / 12);
-      live.push({ x: _p.x, y: _p.y, z: _p.z, vx: wd.x * sp * out + rnd(-1.4, 1.4), vy: rnd(-0.5, 2.2), vz: wd.z * sp * out + rnd(-1.4, 1.4), rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), w: rnd(-12, 12), s: rnd(0.4, 1.3), rest: false, gy: null });
+      live.push({ x: _p.x, y: _p.y, z: _p.z, vx: wd.x * sp * out + rnd(-1.4, 1.4), vy: rnd(-0.5, 2.2), vz: wd.z * sp * out + rnd(-1.4, 1.4), rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), w: rnd(-12, 12), s: rnd(0.45, 1.5), rest: false, gy: null });
     }
     const ground = (x, z) => { const y = W3.app.controllerManager.getGroundHeight?.(x, z, 'person'); return Number.isFinite(y) ? y : 0; };
     F.shards = { im, live, update(dt) {

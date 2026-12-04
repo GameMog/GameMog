@@ -113,7 +113,7 @@ function span(hour) {
 }
 // a day's own light on top (master prompt section 8): 'overcast' (Day Five's hangover), 'storm' (Day Six's rain),
 // 'clear' (Day Seven's calm night), 'haze'; anything else, the hour's own
-export const SKIES = ['overcast', 'storm', 'clear', 'haze'];
+export const SKIES = ['overcast', 'storm', 'clear', 'haze', 'fog'];
 // (a colour taken toward a storm's grey-blue at its own brightness, by k)
 const stormHex = (c, k) => { const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255, l = 0.2126 * r + 0.7152 * g + 0.0722 * b; const t = [l * 0.9, l * 0.98, l * 1.12].map((v) => Math.min(255, Math.round(v))); return mixHex(c, (t[0] << 16) | (t[1] << 8) | t[2], k); };
 function skyOf(p, sky) {
@@ -125,6 +125,14 @@ function skyOf(p, sky) {
   if (sky === 'storm') return { ...p, sunIntensity: p.sunIntensity * 0.1, sunColor: stormHex(p.sunColor, 0.75), skyTop: stormHex(p.skyTop, 0.6), skyHorizon: stormHex(p.skyHorizon, 0.7), fogColor: stormHex(p.fogColor, 0.7),
     cloudCoverage: 0.96, cloudDensity: 0.9, hemiIntensity: p.hemiIntensity * 0.9, hemiSky: stormHex(p.hemiSky, 0.5), fogDensity: p.fogDensity * 1.7, roadWetness: Math.max(p.roadWetness, 0.55), skyExposure: p.skyExposure * 0.7,
     mieDirectionalG: p.mieDirectionalG * 0.4, mieCoefficient: p.mieCoefficient * 0.3, turbidity: p.turbidity + 3 };
+  // (Goonstown V2.2, R3's morning fog, the lead: "far too dark. Make real morning fog: soft, bright grey". The sun all but
+  // gone behind it (no hard shadows, no low gold), the light all sky: a bright grey dome and a bright grey ground bounce,
+  // the air a pale grey that eats the far blocks; whatever the hour's light was (goonHour's evening) under it)
+  // (the 'sun' a high soft source behind the deck: lit from above, the street's asphalt and the plaza read grey, not black;
+  // its shadows short and faint)
+  if (sky === 'fog') return { ...p, sunDir: (() => { const hz = Math.hypot(p.sunDir?.[0] || 0, p.sunDir?.[2] || 0) || 1, e = 62 * Math.PI / 180; return [((p.sunDir?.[0] || 0) / hz) * Math.cos(e), Math.sin(e), ((p.sunDir?.[2] || 1) / hz) * Math.cos(e)]; })(), sunIntensity: Math.max(p.sunIntensity * 0.4, 1.6), sunColor: 0xe8e6e0, skyTop: 0xb4bcc2, skyHorizon: 0xd8dcde, fogColor: 0xcfd4d7, hemiSky: 0xdfe4e7, hemiGround: 0xc2beb5, roadWetness: 0.03,
+    hemiIntensity: Math.max(p.hemiIntensity * 2.2, 3.2), fogDensity: Math.max(p.fogDensity * 3.2, 0.0011), cloudCoverage: 1, cloudDensity: 1, skyExposure: Math.max(p.skyExposure, 0.15) * 1.1,
+    mieDirectionalG: p.mieDirectionalG * 0.35, mieCoefficient: p.mieCoefficient * 0.4, turbidity: p.turbidity + 4, envIntensity: Math.max(p.envIntensity, 0.62) * 1.2, canyonBounce: Math.max(p.canyonBounce, 0.6), interiorGlow: Math.min(p.interiorGlow, 0.5), nightFactor: 0 };
   if (sky === 'clear') return { ...p, cloudCoverage: p.cloudCoverage * 0.45, cloudDensity: p.cloudDensity * 0.6, fogDensity: p.fogDensity * 0.7 };
   if (sky === 'haze') return { ...p, fogDensity: p.fogDensity * 1.5, turbidity: p.turbidity + 1.5 };
   return p;
@@ -237,6 +245,8 @@ export function gradeAt(hour, { sky = null, day = null, evenings = null, evenHou
   const E = eveningAt(evenHour ?? hour, day, evenings, sky);
   if (E) { for (const n of ['exposure', 'contrast', 'saturation', 'bloom', 'threshold']) g[n] += (E.grade[n] - g[n]) * E.w; g.balance = g.balance.map((v, j) => v + (E.grade.balance[j] - v) * E.w); }
   if (sky === 'overcast' || sky === 'storm') { g.saturation *= 0.88; g.contrast *= 0.96; g.balance = [g.balance[0] * 0.985, g.balance[1], g.balance[2] * 1.02]; }
+  // (fog: lifted, soft and nearly neutral: the evening grade's warmth taken out, its contrast down)
+  if (sky === 'fog') { g.exposure *= 1.12; g.saturation *= 0.82; g.contrast *= 0.9; g.balance = g.balance.map((v) => 1 + (v - 1) * 0.25); }
   return g;
 }
 // the nearest of the city's presets, for whatever asks for one by name (a night mission's weather, the runner's fades)

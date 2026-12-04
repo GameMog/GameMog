@@ -126,7 +126,8 @@ const SAMPLE = `(() => {
   const recEl = document.getElementById('a2-rec'), rec = recEl && recEl.classList.contains('on') ? { phone: recEl.classList.contains('phone'), text: (recEl.textContent || '').trim(), state: recEl.className } : null;
   const replay = A.replay ? { state: A.replay.state, chime: A.replay.chime, tapped: A.replay.tapped, heardAt: A.replay.heardAt } : null;
   const reg = A.register || null;
-  return { ready: true, m: W.mission && W.mission.id, cine, rec, recState: R && R.rec || null, replay, reg, branch: A.goose && A.goose.branch || null, cutin: !!W.cutin, shotId: R && R.shotId, rstate: R && R.state, act: R && R.act, dist: R && R.dist, band: R && R.band, heat: R && R.heat,
+  const drNow = Dr && Dr.shot && Dr.last ? Dr.last.name : null;
+  return { ready: true, m: W.mission && W.mission.id, cine, drNow, rec, recState: R && R.rec || null, replay, reg, branch: A.goose && A.goose.branch || null, cutin: !!W.cutin, shotId: R && R.shotId, rstate: R && R.state, act: R && R.act, dist: R && R.dist, band: R && R.band, heat: R && R.heat,
     agg: R && R.aggressor ? R.aggressor.stats() : null, outcome: R && R.outcome ? R.outcome.key : null, rstats: R && R.stats ? { act2: R.stats.act2, movers: R.stats.movers, mandi: R.stats.mandi, gunner: R.stats.gunner, cutin: R.stats.cutin } : null,
     taunt: A.taunt ? { state: A.taunt.state, face: A.taunt.face, lines: A.taunt.lines, clues: A.taunt.clues, dana: A.taunt.dana, danaAt: A.taunt.danaAt, danaEnd: A.taunt.danaEnd, wall: A.taunt.wall } : null,
     goose: A.goose ? { i: A.goose.i, stop: A.goose.stop, state: A.goose.state, puzzle: A.goose.puzzle, news: A.goose.news, flags: A.goose.flags.slice(-8), result: A.goose.result || null } : null,
@@ -146,6 +147,7 @@ await ev(`(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('
 await page.send('Page.navigate', { url });
 log({ url, phone });
 let recSeen = [], branchSeen = null, mega7 = null;
+const drT = {};
 let lastShotId = null, shotIdT = 0, driveT = 0, installed = false, last = null, heapReady = null, heapPeak = 0, fireMax = 0, subsOnCall = 0, clockInCut = [], neckMax = {}, minAgg = null, feedNames = new Set(), hudSeen = new Set(), endT = 0, evT = 0, hb = 0;
 const clips = [];
 while (Date.now() - T0 < SECS * 1000) {
@@ -181,6 +183,8 @@ while (Date.now() - T0 < SECS * 1000) {
   if (s.replay && s.replay.state === 'play') { await shot('replay'); if (s.replay.chime) await shot('replay-chime-tapped'); if (!casts['replay'] && !castOn) await castStart('replay'); }
   if (castOn === 'replay' && !(s.replay && s.replay.state === 'play')) clips.push(await castStop());
   if (s.branch) branchSeen = s.branch;
+  // (V2.2: the event's own lenses, the crash director's punch-in on Duke's shot and the alongside: a still of each, once)
+  if (s.rstate === 'event' && (s.drNow === 'duke-fire' || s.drNow === 'alongside')) { if (!drT[s.drNow]) drT[s.drNow] = Date.now(); else if (Date.now() - drT[s.drNow] > 350) await shot(`event-${s.act}-${s.drNow}`); }
   if (s.rstate === 'event') { if (!evT) evT = Date.now(); const el = (Date.now() - evT) / 1000; if (el > 5) await shot(`event-${s.act}-1`); if (el > 16) await shot(`event-${s.act}-2`); if (el > 30) await shot(`event-${s.act}-3`); }
   if (s.rstate === 'done' || s.outcome) await shot(`outcome-${s.act}`);
   if (Date.now() - hb > 10000) { hb = Date.now(); log({ hb: s.m, phase: s.rstate || (s.taunt && s.taunt.state) || (s.goose && s.goose.state) || (s.wall && s.wall.state), dist: s.dist, band: s.band, heat: s.heat, gap: s.gap, gapAt: s.gapAt, pushes: s.pushes, heap: s.heap, goose: s.goose && { stop: s.goose.stop, state: s.goose.state, news: s.goose.news }, agg: s.agg && { v: s.agg.v, s: s.agg.s, of: s.agg.of, minPed: s.agg.minPed, rams: s.agg.rams } }); }

@@ -134,7 +134,7 @@ export async function runActRampage(R, d0, t) {
   // ---------------------------------------------------------------- the act's own cut-in
   W.rampage.state = 'cutin';
   const stage = await STAGERS[act]({ R, W, d, site, route, sAt, cars, lead, escort, K, Pk, figs, carOf, seatsOf, jayF, gunF, place, fr, hAt, ground, hold, phone, note, tapTwice, speak, sayAt, clearCrowd, cleanups, passenger });
-  const shots = fitCutin(stage.shots);
+  const shots = fitCutin(stage.shots, stage.fit || undefined);
   // (V2.2 R2: the cut-in's first frames of each lens stalled 1-2 s apiece (its new storefronts, the crew, the neon met for
   // the first time), so its 6 s showed about one; each lens is met once first behind a black beat, then the cut-in plays)
   await warmShots(R, shots, t, note);
@@ -147,7 +147,7 @@ export async function runActRampage(R, d0, t) {
     try { stage.script?.(Q, dt, u); } catch (e) { console.warn('[rampage] act script', e); } try { Q.update?.(dt, Q.speed); } catch {} };
   cutOn(W, true);
   try { await R.shots(shots, t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[rampage] cut-in', e); }
-  try { stage.finish?.(); } catch (e) { console.warn('[rampage] act finish', e); }
+  try { await stage.finish?.(); } catch (e) { console.warn('[rampage] act finish', e); }
   cutOn(W, false);
   note('cutin-done', +((performance.now() - stage.t0) / 1000).toFixed(2));
   // ---------------------------------------------------------------- the event: the aggressor ahead of him
@@ -170,8 +170,17 @@ export async function runActRampage(R, d0, t) {
   chase.on('hit', ({ speed, car: P }) => { const i = cars.indexOf(P); if (i >= 0 && Ks[i]) { const st = Ks[i].hit(P.x, P.z, speed); note('hit', Math.round(speed), st); } });
   // (Duke at the shooter window: tyres and property only, every shot heard; Mandi beside Jake: the Kastell's tyres)
   const proxyCar = { position: V(), heading: 0 };
-  let gunner = null, mandi = null, mandiHits = 0;
-  if (gunF && act !== 'ram') try { gunner = createGunner(R, { fig: gunF, car: proxyCar, chase: () => ({ view: () => ({ cars: [{ i: 99, x: car.position.x + Math.sin(car.heading) * 1.4 + Math.cos(car.heading) * 0.9, z: car.position.z + Math.cos(car.heading) * 1.4 - Math.sin(car.heading) * 0.9, wrecked: false }] }) }), side: 'R', who: R.castName(cast.gunner), auto: true, every: phone ? 3.0 : 2.2, max: 10, range: 38, hp: 0, phone, flashScale: 0.95 }); } catch (e) { console.warn('[rampage] gunner', e); }
+  let gunner = null, mandi = null, mandiHits = 0, punchT = -1e9, alongT = -1e9, alongN = 0;
+  // (the director's side for a lens on the Kastell's right (Duke's window): its right in his car's frame)
+  const punchSide = () => { const h = car.heading, rx = -Math.cos(h), rz = Math.sin(h), kx = -Math.cos(Pk.h), kz = Math.sin(Pk.h); return rx * kx + rz * kz >= 0 ? 1 : -1; };
+  if (gunF && act !== 'ram') try { gunner = createGunner(R, { fig: gunF, car: proxyCar, chase: () => ({ view: () => ({ cars: [{ i: 99, x: car.position.x + Math.sin(car.heading) * 1.4 + Math.cos(car.heading) * 0.9, z: car.position.z + Math.cos(car.heading) * 1.4 - Math.sin(car.heading) * 0.9, wrecked: false }] }) }), side: 'R', who: R.castName(cast.gunner), auto: true, every: phone ? 3.0 : 2.2, max: 10, range: 38, hp: 0, phone, flashScale: 0.95,
+    // (V2.2: Duke's SMG and the muzzle's own light (made before the cut-in); the first shot of the event and one in every
+    // 9 s after it a PUNCH-IN: the crash director's close lens beside his window, at the game's own pace)
+    weapon: cast.gunner === 'Duke' ? 'smg' : 'pistol', light: stage.muzzle || null, lightK: phone ? 26 : 36,
+    onFire: () => { const nowT = performance.now(); if (nowT - punchT < 9000) return; punchT = nowT; try { // (the lens close beside his window's way: a point 1.3 m out from its right side where the Kastell will be in ~0.5 s,
+    // the director's low wheel lens beside that, so the car and Duke come through the frame close, at the game's pace)
+    const sp = Math.max(4, Math.abs(Pk.speed || 0)), fx = Math.sin(Pk.h), fz = Math.cos(Pk.h), rx = -Math.cos(Pk.h), rz = Math.sin(Pk.h), ah = sp * 0.5;
+    const r = W.crash?.director?.cue?.({ name: 'duke-fire', subject: { x: Pk.x + fx * ah + rx * 1.4, z: Pk.z + fz * ah + rz * 1.4 }, track: Pk, side: punchSide(), shots: ['wheel', 'low34', 'side'], target: 1, hold: 1.2, len: 1.2 }); note('punch-in', r || null); } catch {} } }); } catch (e) { console.warn('[rampage] gunner', e); }
   if (passenger && d.gunner) try { mandi = createGunner(R, { fig: passenger, car, chase: () => ({ view: () => ({ cars: [{ i: 0, x: Pk.x, z: Pk.z, wrecked: false }] }), shoot: (i) => { if (i !== 0) return null; const c = ['FL', 'FR', 'BL', 'BR'][mandiHits % 4]; mandiHits++; try { K.flat(c); } catch {} note('mandi-flat', c); return { wrecked: false }; } }), side: 'R', who: R.castName(d.gunner), auto: true, every: phone ? 2.8 : 2.2, max: 14, range: 40, hp: 0, phone }); } catch (e) { console.warn('[rampage] mandi', e); }
   const syncProxy = () => { proxyCar.position.set(Pk.x, Pk.y || 0, Pk.z); proxyCar.heading = Pk.h; };
   const hud = act2Hud(W);
@@ -196,6 +205,10 @@ export async function runActRampage(R, d0, t) {
       while (ti < timed.length && el >= timed[ti].at) speak(timed[ti++]);
       const dist = Math.hypot(lead.x - car.position.x, lead.z - car.position.z);
       W.rampage.dist = Math.round(dist);
+      // (V2.2: ALONGSIDE: his car level with the crew's, side by side, a lens from beside the pair once (and again after
+      // 15 s): the crash director's side dolly on the two of them, at the game's own pace)
+      if (alongN < 3 && nowT - alongT > 15000 && dist < 9) { const fx = Math.sin(lead.h), fz = Math.cos(lead.h), dx = car.position.x - lead.x, dz = car.position.z - lead.z, al = dx * fx + dz * fz, la = dx * fz - dz * fx;
+        if (Math.abs(al) < 3.2 && Math.abs(la) > 1.6) { alongT = nowT; alongN++; try { const r = W.crash?.director?.cue?.({ name: 'alongside', at: { x: lead.x, z: lead.z }, track: lead, shots: ['sidewide', 'side'], target: 1, hold: 1.8, len: 1.8 }); note('alongside', r || null, Math.round(dist)); W.rampage.along = (W.rampage.along || 0) + 1; } catch {} } }
       if (d.goal === 'chase') { const c = chaseState(St, dist, dt); W.rampage.band = c.state; }
       if (crossS != null && !crossed && (lead.s || 0) > crossS + site.crossing.over && (!escort || route.nearest(escort.x, escort.z, escort.s ?? lead.s, 60) > crossS + 6)) { crossed = true; note('crossing'); return true; }
       else if (d.goal === 'coverChase') { const c = coverState(St, dist, dt); W.rampage.band = c.state; hud.cover({ state: c.state, k: coverK(dist) }); if (c.call === 'dispatch') speak(bark('far', { who: 'Dispatch', text: 'Four-David, confirm your location.', radio: true })); if (c.call === 'jay') speak(bark('near', { who: R.castName('Jay') || 'Jay', text: 'You trying to catch me, Doug?', radio: true })); }
@@ -278,99 +291,337 @@ const shot = (id, dur, cam, look, fov = 42, extra = {}) => ({ id, dur, cam, look
 
 // ------------------------------------------------------------------------------------------------ the acts' stagers
 const STAGERS = {
-  // R2: three shops' glass shot out as the Kastell crawls by, then Jay leans out
+  // R2 (V2.2 restage, the lead's bar: every lens SHOWS the act, close, readable in a second). The Kastell crawls down the
+  // right lane of Polk past three PAST DUE shops on its right; Duke out of the rear right (shooter) window with the SMG, a
+  // burst at each window: its muzzle flash on the frame, its light on his balaclava and goggles, every report heard; each
+  // shop's glass goes on screen; the people on the pavement get down. Then Jay out of his window ("Hi, Mands.") and Mandi
+  // in the street in the broken glass, glasses off, a magenta key and a teal rim: "You never could wait for a green, Jay."
+  // The Kastell's place is the script's own through the cut-in (each lens written for where it is, never guessed)
   async driveby(c) {
-    const { R, W, site, route, sAt, lead, place, fr, phone, note, sayAt, clearCrowd, cleanups, jayF, gunF, ground } = c;
-    const app = W.app, side = site.side;
+    const { R, W, d, site, route, sAt, lead, phone, note, clearCrowd, cleanups, jayF, gunF, ground, passenger } = c;
+    const app = W.app, side = site.side, kLat = site.lane, V3 = (p) => new THREE.Vector3(p[0], p[1], p[2]);
+    const across = (s, lat) => offsetAt(route, s, lat);
+    const at = (s, lat, up = 0) => { const p = across(s, lat); return [p.x, ground(p.x, p.z, 'person') + up, p.z]; };
     const shops = [];
     for (const sp of site.shops) {
-      const s = sAt + sp.ds, p = offsetAt(route, s, 0), n = { x: Math.cos(p.h) * side, z: -Math.sin(p.h) * side };
+      const s = sAt + sp.ds, p = across(s, 0), n = { x: Math.cos(p.h) * side, z: -Math.sin(p.h) * side };
       const f = findFrontage(W, { x: p.x, z: p.z, nx: n.x, nz: n.z });
       const inset = clamp(Math.max(2, f.line - f.kerb) * 0.5, 1.6, 2.4);
-      const st = buildStorefront(THREE, { name: sp.name, sub: sp.sub, night: true, width: 8, depth: inset, neon: sp.neon, cases: false });
+      const st = buildStorefront(THREE, { name: sp.name, sub: sp.sub, night: true, width: 8, depth: inset, neon: sp.neon, cases: false, pastDue: true });
       const F = { x: p.x + n.x * (f.line - inset), z: p.z + n.z * (f.line - inset) };
       placeStorefront(st, { x: F.x, z: F.z, out: Math.atan2(-n.x, -n.z), y: ground(F.x, F.z, 'person') }); st.attach(app.scene);
-      try { app.renderer?.compileAsync?.(st.group, app.cameraSystem.camera, app.scene)?.catch?.(() => {}); } catch {}
-      shops.push({ s, st, n, F, hit: false }); cleanups.push(() => st.dispose());
-      // (a PAST DUE notice taped inside the door's glass: the story's own words)
-      clearCrowd(F.x, F.z, 14);
+      shops.push({ s, st, n, F, line: f.line - inset, kerb: f.kerb, hit: false, neon: sp.neon }); cleanups.push(() => st.dispose());
+      // (the people on the pavement kept out of the shop's floor: a mover that stands still, its box the shop's)
+      { const oh = Math.atan2(-n.x, -n.z), cx = F.x + n.x * inset * 0.5, cz = F.z + n.z * inset * 0.5; const un = W.street?.addMover?.(() => ({ x: cx, z: cz, h: oh, speed: 0, hx: 4.1, z0: -inset * 0.5 - 0.1, z1: inset * 0.5 + 0.15 })); if (un) cleanups.push(un); }
+      clearCrowd(F.x, F.z, 10);
     }
-    const winW = (sh) => { const v = V().set(sh.st.window.x, (sh.st.window.y0 + sh.st.window.y1) / 2, 0.06); sh.st.group.localToWorld(v); return v; };
-    const gun = gunF ? createGunner(R, { fig: gunF, car: { position: V(), heading: 0 }, chase: () => null, side: side > 0 ? 'L' : 'R', who: 'Duke', auto: false, hp: 0, phone }) : null;
-    if (gun) c.cleanups.push(() => gun.stop());
+    const local = (sh, x, y, z) => { sh.st.group.updateMatrixWorld(true); return sh.st.group.localToWorld(new THREE.Vector3(x, y, z)); };
+    const winW = (sh) => local(sh, sh.st.window.x, (sh.st.window.y0 + sh.st.window.y1) / 2, 0.06);
+    // (the lights: made now, before the warm pass, so their pipelines are built behind the black beat and never mid-shot:
+    // each shop's neon spilling on its pavement, the muzzle's, and Mandi's magenta key and teal rim)
+    const lights = [];
+    const mkL = (col, dist) => { const L = new THREE.PointLight(col, 0, dist, 2); L.castShadow = false; L.name = 'r2-light'; app.scene.add(L); lights.push(L); return L; };
+    const neonL = shops.map((sh) => { const L = mkL(sh.neon, 8); L.position.copy(local(sh, 0, 3.2, 2.4)); L.intensity = phone ? 6 : 7; return L; });
+    // (her key white: she is the brightest white thing in the frame; the teal only a rim behind her)
+    const muzzleL = mkL('#FFC27A', 7), keyL = mkL('#FFF3E8', 5), rimL = mkL('#3CF2E8', 4);
+    cleanups.push(() => { for (const L of lights) L.removeFromParent(); });
+    c.muzzleLight = muzzleL;
+    // (Duke's gun: the SMG out of his window, the shots at the glass; the car it reads its side from is the Kastell)
+    const dukeCar = { position: new THREE.Vector3(), heading: 0 };
+    const syncDuke = () => { dukeCar.position.set(lead.x, lead.y || 0, lead.z); dukeCar.heading = lead.h; };
+    const gun = gunF ? createGunner(R, { fig: gunF, car: dukeCar, chase: () => null, side: 'R', who: 'Duke', auto: false, hp: 0, phone, weapon: 'smg', light: muzzleL, lightK: phone ? 3.5 : 4.5, flashScale: 0.55 }) : null;
+    if (gun) cleanups.push(() => gun.stop());
+    // (Duke all black under the blue hour's lifted grade: his knit, his jacket, his gloves and his body read mid-grey, a
+    // smooth dummy; his materials taken down to a true black for the cut-in, the knit's normal map kept and roughened so
+    // the weave reads; given back at its end)
+    const dukeMats = [];
+    if (gunF?.root) gunF.root.traverse((o) => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m0 = o.material, nm = (m0.name || '') + '|' + (o.name || ''); if (/eyes|teeth|lash|lens|glass/i.test(nm)) return;
+      const m = m0.clone(); if (m.color) m.color.multiplyScalar(/balaclava/i.test(nm) ? 0.55 : 0.32); if (/balaclava/i.test(nm)) { m.roughness = 1; if (m.normalScale) m.normalScale.multiplyScalar(1.8); } o.material = m; dukeMats.push([o, m0]); });
+    const dukeBack = () => { for (const [o, m0] of dukeMats) o.material = m0; dukeMats.length = 0; };
+    cleanups.push(dukeBack);
+    const aimOf = (sh) => { const w = winW(sh); return { x: w.x, y: w.y - 0.2, z: w.z }; };
     const fireAt = (sh) => {
-      sh.hit = true; const w = winW(sh);
-      try { gun?.fire?.({ i: 98, x: w.x, z: w.z }); } catch {} if (!gun) gunshot(W, { gain: 0.9, room: false });
-      setTimeout(() => { try { sh.st.smash(W, { dir: [sh.n.x, sh.n.z], phone, speed: 5 }); } catch {} }, 60);
+      if (sh.hit) return; sh.hit = true;
+      const p = aimOf(sh); syncDuke();
+      if (gun) gun.burst(p, phone ? 5 : 7, 0.07); else gunshot(W, { gain: 0.9, room: false });
+      // (the first rounds star the pane; it goes a beat later, in and out onto the pavement)
+      setTimeout(() => { try { const q = sh.st.group.worldToLocal(new THREE.Vector3(p.x, p.y, p.z)); sh.st.crack(q.x, q.y); } catch {} duck(sh); }, 80);
+      setTimeout(() => { try { sh.st.smash(W, { dir: [sh.n.x, sh.n.z], phone, speed: 6 }); } catch {} }, 330);
       note('shop', sh.st.group.name, Math.round(sh.s));
     };
-    const s0 = sAt - site.pre;
-    place(lead, s0, site.lane, null, site.crawl);
-    let jayLean = 0;
-    // (Jay leaning out to the lens: his head comes round to it, his arm out of the window, a little wave)
-    const jayLens = { p: null };
-    if (jayF) { const p0 = jayF.post; jayF.post = (dt) => { try { p0?.(dt); } catch {} if (jayLean < 0.02 || !jayF.bones) return; try { const B = jayF.bones, sh = B[ARMS[0] + 'L']; if (!sh) return; lead.group.updateMatrixWorld(true); const out = V().set((lead.hw || 1) + 0.45, 1.25 + Math.sin(performance.now() / 160) * 0.05, -0.2); lead.group.localToWorld(out); armTo(B, 'L', out, sh.getWorldPosition(V()).add(V().set(0, -0.3, 0)), jayLean, ARMS); } catch {} }; c.cleanups.push(() => { jayF.post = p0; }); }
+    // (the people near a shot window get down: off the pavement's middle toward the parked cars at the kerb, crouched,
+    // never toward the glass, never in the car's way (the street's keep-clear holds); none is ever a target)
+    const duck = (sh) => { try { const C = W.street?.crowd; let n = 0; for (const o of C?.around?.(sh.F.x, sh.F.z, 16, []) || []) {
+      const dd = Math.hypot(o.x - sh.F.x, o.z - sh.F.z);
+      // (near the glass: down flat on the pavement where they stand, head away from it, toward the kerb and its cars; a
+      // short drop, not a dive (a knock with its throw cut to 35%: no one is hit, the street's hits untouched); further: run)
+      if (dd < 9 && n < 4 && !o.body && C.knock) { n++; C.knock(o, (b) => { b.dive(-sh.n.x, -sh.n.z); b.v.multiplyScalar(0.35); b.lieFor = 1.6 + Math.random(); }); }
+      else C.scare?.(o, sh.F.x, sh.F.z, 7);
+    } if (n) C.scream?.(sh.F.x, 0, sh.F.z, 0.9); note('duck', n); } catch {} };
+    // (Mandi out of his car for her beat: stood in the broken glass before Nine Ramen (the teal at her back, Lark Nails'
+    // magenta from up the street), then back in her seat when the cut-in ends; the same body, the cast's own)
+    const mSh = shops[1] || shops[0];
+    // (in the street: off the kerb in the parking lane by Nine Ramen, turned up Polk after the Kastell; the lens before her
+    // has the street behind her, Lark Nails' magenta up it, not a lit shop's back wall)
+    const mOut = Math.max(2.4, mSh.kerb - 1.3);
+    const mP = across(mSh.s + 2.0, side * mOut), mFace = across(mSh.s, 0).h + 0.25 * side;
+    let mandi = null;
+    if (passenger) { try { unseatFrom(R, passenger); mandi = await R.cast.spawn(R.castName('Mandi') || 'Mandi', { x: mP.x, z: mP.z, heading: mFace }); if (mandi) { mandi.play?.('idle'); noGaze(mandi); } } catch (e) { console.warn('[rampage] mandi out', e); } }
+    note('mandi-out', !!mandi);
+    // (glass on the pavement round her feet: a scatter of the shards' slivers, lying flat, caught by the neon)
+    { const n = phone ? 40 : 90, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.07, 0, 0, 0.08, 0.015, 0, 0, 0.12, 0], 3)); geo.computeVertexNormals();
+      const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#D8ECF2', roughness: 0.03, metalness: 0.5, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }), n); im.name = 'r2-glass'; im.frustumCulled = false;
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = 0.3 + Math.random() * 2.2, x = mP.x + Math.sin(a) * r, z = mP.z + Math.cos(a) * r; q.setFromEuler(e.set(-Math.PI / 2 + (Math.random() - 0.5) * 0.3, Math.random() * 6.28, 0)); m4.compose(new THREE.Vector3(x, ground(x, z, 'person') + 0.012, z), q, new THREE.Vector3().setScalar(0.5 + Math.random())); im.setMatrixAt(i, m4); }
+      app.scene.add(im); cleanups.push(() => im.removeFromParent()); }
+    // ---- the plan: each lens with where the Kastell is in it (s0 at its start, v its crawl) and what happens in it
+    const S1 = shops[0], S2 = shops[1] || shops[0], S3 = shops[2] || shops[shops.length - 1];
+    const hw = lead.hw || 1;
+    // (a point in the Kastell's own frame when it is at s: lx to its left, lz ahead, up over the street)
+    const carPt = (s, lx, up, lz) => at(s + lz, kLat + lx, up);
+    // (each window's own place along the way: the car abreast of it, Duke's window level with the glass, at its burst)
+    const sWin = (sh) => { const w = winW(sh); return route.nearest(w.x, w.z, sh.s, 20); };
+    const plan = [
+      // 1. low in the parking lane past Lark Nails, looking back up Polk: the Kastell crawls at the lens, Duke out of his
+      //    window; the burst; the window on the left of the frame stars, then goes
+      { id: 'shop1', dur: 1.9, s0: sWin(S1) - 0.6 - 4.5 * 0.5, v: 4.5, fire: [S1, 0.5] },
+      // 2. the punch-in: beside his window, close and low, up at him: the SMG, the flash on the balaclava and goggles
+      { id: 'duke', dur: 1.3, s0: sWin(S2) - 0.4, v: 4.5, fire: [S2, 0.25], track: true },
+      // 3. from inside Polk Records, through its window: the Kastell outside, the burst, the glass coming in at the lens
+      { id: 'glass', dur: 1.7, s0: sWin(S3) - 0.6 - 4.5 * 0.45, v: 4.5, fire: [S3, 0.45] },
+      // 4. Jay out of his window, close from his side: "Hi, Mands."
+      { id: 'hi', dur: 1.6, s0: S3.s + 9, v: 1.0, track: true },
+      // 5. Mandi in the glass in the street, glasses off: the push in to her face
+      { id: 'mands', dur: 2.8, s0: S3.s + 14, v: 0 },
+    ];
+    let t = 0; for (const p of plan) { p.t0 = t; t += p.dur; }
+    // (a tracking lens (track: true) moves on the runner's eased keys (cine.js ease.inOut, a cubic): its car on the same
+    // curve, so the two stay locked through the shot; the others crawl at an even pace)
+    const inOut = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const carAt = (p, u) => { const r = Math.max(0, u - p.t0); return p.s0 + (p.track ? p.v * p.dur * inOut(r / p.dur) : p.v * r); };
+    const shots = [], blockers = [];
+    const hideBlockers = () => { if (!blockers.length) return; const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
+      app.scene.traverse((o) => { if (!o.isInstancedMesh || !/^(Trees_|LampPoles|LampHeads)/.test(o.name || '') || o.count > 3000) return; let ch = false;
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); for (const [x, z] of blockers) if (Math.abs(v.x - x) < 0.3 && Math.abs(v.z - z) < 0.3) { o.setMatrixAt(i, zero); ch = true; } }
+        if (ch) o.instanceMatrix.needsUpdate = true; }); };
+    { // 1
+      const p = plan[0], sF = carAt(p, p.t0 + p.fire[1] + 0.3), w = winW(S1), sW = route.nearest(w.x, w.z, S1.s, 20);
+      // (the lens in the parking lane 6 m past the window's far end, low; the look between the car and the window: both on
+      // the frame, the car on the right, the glass on the left)
+      const cam = at(Math.max(sW + 2.0, sF) + 6.5, side * (S1.kerb - 2.1), 0.55);
+      const cq = across(sF, kLat), lk = [(cq.x * 0.5 + w.x * 0.5), ground(cq.x, cq.z, 'person') + 1.3, (cq.z * 0.5 + w.z * 0.5)];
+      // (the city's tree system writes its instances again each frame: the trunks near these points zeroed every frame
+      // while this lens is up, hideBlockers in the script)
+      // (the kerb's street tree and lamp pole between this lens and the window split the frame: the city's tree instances near the line
+      // from the lens to the glass taken out for the cut-in, put back after)
+      try { const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0), ax = cam[0], az = cam[2], bx = w.x, bz = w.z, L2 = (bx - ax) ** 2 + (bz - az) ** 2;
+        app.scene.traverse((o) => { if (!o.isInstancedMesh || !/^(Trees_|LampPoles|LampHeads)/.test(o.name || '')) return; let ch = false;
+          for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); const u = clamp(((v.x - ax) * (bx - ax) + (v.z - az) * (bz - az)) / L2, 0, 1), d = Math.hypot(v.x - (ax + (bx - ax) * u), v.z - (az + (bz - az) * u)), dc = Math.hypot(v.x - ax, v.z - az);
+            if ((d < 1.6 && u > 0.05 && u < 0.98) || (dc < 9 && d < 3.5)) { blockers.push([v.x, v.z]); const keep = m4.clone(); o.setMatrixAt(i, zero); ch = true; cleanups.push(() => { try { o.setMatrixAt(i, keep); o.instanceMatrix.needsUpdate = true; } catch {} }); } }
+          if (ch) o.instanceMatrix.needsUpdate = true; }); } catch (e) { console.warn('[rampage] tree', e); }
+      // (a phone's tall frame cannot hold the window and the car side by side: from inside Lark Nails, behind the pane, out at
+      // the Kastell: the pane starring over the car and Duke's flash, then going)
+      const cl1 = local(S1, S1.st.window.x + 1.3, 1.2, -S1.st.depth + 0.4), lq = across(sF, kLat);
+      shots.push(shot('shop1', p.dur, cam, lk, 54, { keep: true, clear: false,
+        port: { cam: [cl1.x, cl1.y, cl1.z], look: [lq.x, ground(lq.x, lq.z, 'person') + 1.3, lq.z], fov: 70, open: 1, third: 0, aim: false, clear: false } }));
+    }
+    { // 2 (tracking at the crawl: the lens out from his window, a little ahead, low; up at his head out of it)
+      const p = plan[1], a = carAt(p, p.t0), b = carAt(p, p.t0 + p.dur);
+      const C = (s) => carPt(s, -(hw + 1.3), 1.5, 2.4), L = (s) => carPt(s, -(hw + 0.15), 1.45, 0.15);
+      shots.push(shot('duke', p.dur, C(a), L(a), 30, { to: C(b), lookTo: L(b), keep: true, clear: false, keyK: 0.12, // (the runner's face key off his black knit: it read as a grey dummy; the muzzle's light is his)
+
+        port: { cam: carPt(a, -(hw + 1.7), 1.5, 2.9), to: carPt(b, -(hw + 1.7), 1.5, 2.9), look: L(a), lookTo: L(b), fov: 64, aim: false, clear: false } }));
+    }
+    { // 3 (inside the shop: behind its window, low, out to the street where the Kastell passes)
+      const p = plan[2], sm = carAt(p, p.t0 + 0.8), w = S3.st.window;
+      const cl = local(S3, w.x + 1.3, 1.0, -S3.st.depth + 0.4), lk = across(sm, kLat);
+      const L = [lk.x, ground(lk.x, lk.z, 'person') + 1.3, lk.z];
+      shots.push(shot('glass', p.dur, [cl.x, cl.y, cl.z], L, 52, { keep: true, clear: false,
+        port: { cam: [cl.x, cl.y, cl.z], look: L, fov: 74, aim: false, clear: false } }));
+    }
+    { // 4 (Jay's side: square on to his door, his head out of the window at the lens)
+      const p = plan[3], a = carAt(p, p.t0), b = carAt(p, p.t0 + p.dur);
+      const C = (s) => carPt(s, hw + 1.9, 1.6, 2.1), L = (s) => carPt(s, hw - 0.1, 1.45, -0.1);
+      shots.push(shot('hi', p.dur, C(a), L(a), 44, { to: C(b), lookTo: L(b), keep: true, clear: false,
+        port: { cam: carPt(a, hw + 1.6, 1.62, 1.9), to: carPt(b, hw + 1.6, 1.62, 1.9), look: L(a), lookTo: L(b), fov: 56, aim: false, clear: false } }));
+    }
+    { // 5 (Mandi in the street in the glass: her face, the push in at her eye level)
+      // (the lens 3/4 from her front on the road's side: the shops' neon behind her, his car's headlamps up the street out of it)
+      const p = plan[4], la = mFace - side * 0.55, fx = Math.sin(la), fz = Math.cos(la), gy = ground(mP.x, mP.z, 'person');
+      // (her face from the first frame: a medium close at her eye level pushing in to a close; the glass under her heels is
+      // the shots before's, on the pavement round her)
+      const A = [mP.x + fx * 2.1, gy + 1.5, mP.z + fz * 2.1], B = [mP.x + fx * 1.2, gy + 1.58, mP.z + fz * 1.2];
+      shots.push(shot('mands', p.dur, A, [mP.x, gy + 1.47, mP.z], 34, { to: B, lookTo: [mP.x, gy + 1.57, mP.z], fovTo: 28, keep: true, clear: false, keyK: 0.6, grade: { exposure: 0.82, contrast: 1.04, saturation: 1.0 },
+        port: { cam: [mP.x + fx * 1.35, gy + 1.6, mP.z + fz * 1.35], to: [mP.x + fx * 0.9, gy + 1.62, mP.z + fz * 0.9], look: [mP.x, gy + 1.58, mP.z], lookTo: [mP.x, gy + 1.62, mP.z], fov: 44, open: 1, third: 0, aim: false, clear: false } }));
+      // (her light: the key from the lens's side and high (Lark Nails' magenta, softened to read her face); the rim behind
+      // her from Nine Ramen's teal)
+      const gx = Math.sin(mFace), gz = Math.cos(mFace), rx = Math.cos(mFace), rz = -Math.sin(mFace);
+      keyL.position.set(mP.x + gx * 1.5 + rx * 0.9 * side, gy + 2.0, mP.z + gz * 1.5 + rz * 0.9 * side);
+      rimL.position.set(mP.x - gx * 1.0 - rx * 0.7 * side, gy + 2.0, mP.z - gz * 1.0 - rz * 0.7 * side);
+    }
+    // (the Kastell at its first mark, crawling)
+    c.place(lead, plan[0].s0, kLat, null, plan[0].v);
+    // (the leans: Jay's body out toward his window (the root rolled out over its hip, his head through the opening), his
+    // arm out and up at the lens; Duke's forward to the shooter window and out of it)
+    let jayLean = 0, dukeLean = 0, said = false;
+    // (yaw: the body turned toward its window as it leans, the face out at the street; the neck is left alone)
+    const leanOf = (f, get, yaw, roll, dx, dz, dy = 0) => { if (!f) return; const r = f.root, base = r.position.clone(), rz0 = r.rotation.z, ry0 = r.rotation.y; const p0 = f.post;
+      const back = () => { f.post = p0; r.position.copy(base); r.rotation.z = rz0; r.rotation.y = ry0; };
+      f.post = (dt) => { const k = get(); r.position.set(base.x + dx * k, base.y + dy * k, base.z + dz * k); r.rotation.z = rz0 + roll * k; r.rotation.y = ry0 + yaw * k; try { p0?.(dt); } catch {} };
+      cleanups.push(back); return back; };
+    // (V2.2, the lead: never through the door's metal. Each body raised to the window's height (dy) and only its head and
+    // shoulder past the opening: a small roll out, almost no slide sideways)
+    const unlean = [leanOf(jayF, () => jayLean, 0.25, -0.2, 0.03, 0.05, 0.14), leanOf(gunF, () => dukeLean, -0.45, 0.2, -0.02, 0.85, 0.22)];
+    if (jayF) { const p0 = jayF.post; jayF.post = (dt) => { try { p0?.(dt); } catch {} if (jayLean < 0.02 || !jayF.bones) return; try { const B = jayF.bones, sh = B[ARMS[0] + 'L']; if (!sh) return; lead.group.updateMatrixWorld(true); // (his elbow on the sill, the forearm up outside it, a lazy wave: the hand not far out, so the sleeve is not stretched off the glove)
+          const out = V().set(hw + 0.32, 1.78 + Math.sin(performance.now() / 150) * 0.05, 0.25 + Math.sin(performance.now() / 210) * 0.04), pole = V().set(hw + 0.2, 1.2, -0.05); lead.group.localToWorld(out); lead.group.localToWorld(pole); armTo(B, 'L', out, pole, jayLean, ARMS); } catch {} }; cleanups.push(() => { jayF.post = p0; }); }
+    // (her sunglasses off for her line: the body's own sunglasses mesh hidden through the beat, back when she sits)
+    const shades = []; if (mandi) mandi.root.traverse((o) => { if (o.isMesh && /sunglass/i.test(o.name + '|' + (o.material?.name || ''))) shades.push(o); });
+    const fired = new Set();
     return {
-      shots: [
-        // (the neon street at dusk, low across Polk ahead of it: the first shop's window in frame, the Kastell crawling in)
-        shot('neon', 2.0, fr(sAt - 2, -site.kerb + 0.8, 0.9), fr(sAt - 15, site.kerb * 0.6, 1.4), 46),
-        // (the second window from the far pavement as it goes)
-        shot('glass', 1.9, fr(sAt + 9, -site.kerb + 0.6, 1.3), fr(sAt - 1, site.kerb + 1.0, 1.5), 40),
-        // (behind the Kastell, at Mandi's height in the MEGA 7: Jay out of his window, "Hi, Mands.")
-        shot('hi', 1.8, fr(sAt + 1, site.lane - 0.6, 1.35), fr(sAt + 13, site.lane + 0.9, 1.3), 34),
-      ],
-      script(P, dt, u) {
-        P.s = (P.s ?? s0) + site.crawl * dt; const q = offsetAt(route, P.s, site.lane); P.x = q.x; P.z = q.z; P.h = q.h; P.speed = site.crawl; P.y = ground(q.x, q.z);
-        for (const sh of shops) if (!sh.hit && P.s >= sh.s - 1.5) fireAt(sh);
-        const onHi = W.rampage.shotId === 'hi';
-        if (onHi && !this.said) { this.said = true; if (!c.d.lines.some((l) => l.at === 'hi')) c.speak({ who: 'Jay', text: ACT_CREW.driveby.line }); }
-        jayLean = onHi ? Math.min(1, jayLean + dt * 4) : 0;
+      fit: { min: 3, max: 10 },
+      muzzle: muzzleL,
+      shots,
+      script(P, dt, u0) {
+        // (the plan's clock is the lens's own: the shot on the screen (W.shotNow, since the cut-in began) and the time in it;
+        // the stage's clock ran ~0.3 s ahead of the lenses, and a tracking lens 1.2 m off the window it was written for)
+        if (this.t00 == null) this.t00 = performance.now() - u0 * 1000;
+        const sn = W.shotNow; let k = 0, u = 0;
+        if (sn && sn.n === plan.length && sn.at >= this.t00 - 5) { k = Math.min(plan.length - 1, sn.si); u = plan[k].t0 + (performance.now() - sn.at) / 1000; }
+        const p = plan[k]; W.rampage.shotId = p.id;
+        if (p.id === 'shop1') hideBlockers();
+        P.s = carAt(p, u); const q = across(P.s, kLat); P.x = q.x; P.z = q.z; P.h = q.h; P.speed = p.v; P.y = ground(q.x, q.z); syncDuke();
+        // (the lean before the burst: his arm out at the window it is for)
+        if (p.fire && gun && !fired.has(p.id)) { gun.hold(aimOf(p.fire[0]), 1.2); if (u >= p.t0 + p.fire[1]) { fired.add(p.id); fireAt(p.fire[0]); } }
+        dukeLean = p.fire ? Math.min(1, dukeLean + dt * 6) : Math.max(0, dukeLean - dt * 4);
+        // (a shop its lens did not show (a skipped lens): gone by the time the car is past it)
+        for (const sh of shops) if (!sh.hit && P.s > sh.s + 6) fireAt(sh);
+        // (the neon's light on: up as the cut-in starts; Mandi's key and rim only in her shot)
+        const onM = p.id === 'mands';
+        keyL.intensity = onM ? (phone ? 3.4 : 4.0) : 0; rimL.intensity = onM ? (phone ? 2.5 : 3) : 0;
+        for (const [i, L] of neonL.entries()) L.intensity = onM && i === 1 ? 1.2 : (phone ? 6 : 7);
+        if (onM) for (const o of shades) o.visible = false;
+        if (p.id === 'hi' && !said) { said = true; if (!d.lines.some((l) => l.at === 'hi')) c.speak({ who: 'Jay', text: ACT_CREW.driveby.line }); }
+        if (onM && !this.mSaid) { this.mSaid = true; if (!d.lines.some((l) => l.at === 'mands')) c.speak({ who: 'Mandi', text: 'You never could wait for a green, Jay.' }); }
+        jayLean = p.id === 'hi' ? Math.min(1, jayLean + dt * 5) : Math.max(0, jayLean - dt * 3);
       },
       during(P) { for (const sh of shops) if (!sh.hit && P.s >= sh.s - 1.5) fireAt(sh); jayLean = Math.max(0, jayLean - 0.05); },
-      finish() { c.tapTwice('driveby'); for (const sh of shops) if (!sh.hit && Math.abs(lead.s - sh.s) < 3) fireAt(sh); },
-      stats: () => ({ shops: shops.map((s) => s.hit) }),
+      async finish() {
+        for (const sh of shops) if (!sh.hit) fireAt(sh);
+        keyL.intensity = 0; rimL.intensity = 0; for (const o of shades) o.visible = true; dukeLean = 0; jayLean = 0;
+        for (const u of unlean) try { u?.(); } catch {}
+        try { gun?.stop(); } catch {} dukeBack();
+        c.tapTwice('driveby');
+        // (Mandi back in her seat beside him for the intercept: the same body, so her gunner is hers)
+        if (passenger) { try { const f = await seatPassenger(R, R.castName('Mandi') || 'Mandi'); if (f && f !== passenger) console.warn('[rampage] mandi reseated as another body'); if (f) noGaze(f); } catch (e) { console.warn('[rampage] mandi back', e); } }
+      },
+      stats: () => ({ shops: shops.map((s) => s.hit), mandiOut: !!mandi, duke: gun ? gun.shots : 0 }),
     };
   },
 
-  // R3: Rocky at the wheel (masked, one hand), Duke strapped in the back begging, rams the morning traffic toward the
-  // market; the stalls on the Ferry Building's plaza. The MEGA 7's blows this event are kept (keepMega7: its dents put
-  // back whenever the car is repaired as new for the rest of the game)
+  // R3 (V2.2 restage, the lead's bar). Morning fog, soft and bright (the mission's clock sky 'fog', clock.js). The Kastell
+  // comes down the Embarcadero through it at the lens; Rocky at the wheel, masked ("Farmers' market! I love a farmers'
+  // market!"); Duke strapped in the back, both hands on the grab handle ("Rocky, those are strollers."); then it goes
+  // THROUGH the market's first stalls in the curb lane: canopies, tables and crates thrown, the produce flying, the
+  // shoppers running clear (never touched: they are off its line before it gets there), and away for the market proper,
+  // the event's guard. The MEGA 7's blows this event are kept (keepMega7: its dents put back whenever the car is
+  // repaired as new for the rest of the game)
   async ram(c) {
-    const { W, site, route, sAt, lead, place, fr, phone, note, clearCrowd, cleanups, ground, R } = c;
+    const { W, site, route, sAt, lead, place, phone, note, clearCrowd, cleanups, ground, R, figs, K } = c;
     const rec = recordMega7(W);
     const app = W.app, mk = site.market, mS = route.nearest(mk.at[0], mk.at[1]);
-    const mp = offsetAt(route, mS, site.kerb + mk.back), side = 1;
+    const mp = offsetAt(route, mS, site.kerb + mk.back);
     const g = marketStalls(THREE, mk.stalls, phone); g.position.set(mp.x, ground(mp.x, mp.z, 'person'), mp.z); g.rotation.y = mp.h; app.scene.add(g); cleanups.push(() => g.removeFromParent());
-    try { app.renderer?.compileAsync?.(g, app.cameraSystem.camera, app.scene)?.catch?.(() => {}); } catch {}
-    // (it swerves for the market's kerb at the end of its run, the guard round it)
     const guardP = offsetAt(route, mS, site.kerb + 2);
-    // the Kastell at the kerb ahead, pulling out hard into the traffic
-    place(lead, sAt + 6, -site.kerb + 1.2, null, 0);
-    // (a city car in the lane just ahead to ram: the first car of the traffic near there, else none)
-    let victim = null; try { const TS = app.trafficSystem; let bd = 40; for (const v of TS?.cars || []) { if (!v.edge || v.disabled) continue; const dd = Math.hypot(v.x - lead.x, v.z - lead.z); if (dd < bd) { bd = dd; victim = v; } } } catch {}
-    note('ram-victim', !!victim);
-    let rammed = false;
+    const kLat = site.lane, hw = lead.hw || 1, hl = lead.hl || 2.4;
+    const across = (s, lat) => offsetAt(route, s, lat);
+    const at = (s, lat, up = 0) => { const p = across(s, lat); return [p.x, ground(p.x, p.z, 'person') + up, p.z]; };
+    const carPt = (s, lx, up, lz) => at(s + lz, kLat + lx, up);
+    // ---- the market's first stalls, out in the curb lane on its side of the road ahead (the act's own, thrown when hit)
+    const sSt = sAt + (site.stallsAt || 46), latS = -(site.kerb - 1.7);
+    const ST = edgeStalls(THREE, W, phone ? 2 : 3, phone);
+    { const p = across(sSt, latS); ST.group.position.set(p.x, ground(p.x, p.z, 'person'), p.z); ST.group.rotation.y = p.h - Math.PI / 2; app.scene.add(ST.group); ST.group.updateMatrixWorld(true); cleanups.push(() => ST.dispose()); }
+    // (the stalls keep the street's people out of their own footprint; their shoppers are the cast's extras, below)
+    clearCrowd(ST.group.position.x, ST.group.position.z, 18);
+    // (three shoppers at the stalls, on the pavement side of the tables: they run clear as it comes)
+    const shoppers = [];
+    for (const [i, who] of (site.shoppers || ['Noodle regular', 'Old man', 'Noodle regular 2']).slice(0, phone ? 2 : 3).entries()) {
+      const q = across(sSt + 1.2 + i * 3.6, latS - 1.6);
+      try { const f = await R.cast.spawn(who, { x: q.x, z: q.z, heading: q.h + Math.PI / 2 }); if (f) { noGaze(f); f.play?.('idle'); shoppers.push({ f, who, a: q, b: across(sSt + 3.0 + i * 4.4, latS - 4.6 - i * 0.4), t0: 0 }); } } catch (e) { console.warn('[rampage] shopper', who, e); }
+    }
+    cleanups.push(() => { for (const s of shoppers) try { R.cast.hide?.(s.who); } catch {} });
+    note('shoppers', shoppers.length);
+    // (the women's white mask: its openings dark holes (the lead: no cartoon grin). Her face under it taken to near black for
+    // the cut-in (skin, lips, teeth), so the eye holes and the mouth hole read as holes; given back at its end)
+    const faceBack = []; for (const w of ['Rocky', 'Whiteout', 'Stitch']) { const f = figs[R.castName(w)]; if (!f) continue; f.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material) && /skin|mouth|teeth|lips|brows|lash/i.test((o.material.name || '') + '|' + o.name) && !/balaclava|glove/i.test(o.material.name || '')) { const m0 = o.material, m = m0.clone(); if (m.color) m.color.multiplyScalar(0.12); o.material = m; faceBack.push([o, m0]); } }); }
+    cleanups.push(() => { for (const [o, m0] of faceBack) o.material = m0; });
+    // (Rocky turned to her open window for her line, her face out at the street)
+    const rk = figs[R.castName('Rocky')];
+    if (rk?.root) { const r = rk.root, ry0 = r.rotation.y, y0 = r.position.y, p0 = rk.post; rk.post = (dt) => { const on = W.rampage?.shotId === 'rocky' ? 1 : 0; r.rotation.y = ry0 + 0.45 * on; r.position.y = y0 + 0.06 * on; try { p0?.(dt); } catch {} }; cleanups.push(() => { rk.post = p0; r.rotation.y = ry0; r.position.y = y0; }); }
+    // ---- Duke's two hands on the grab handle over his door (his belt on: the only time), Rocky's one on the wheel
+    const dk = figs[R.castName('Duke')];
+    if (dk?.bones) { const p0 = dk.post; dk.post = (dt) => { try { p0?.(dt); } catch {} try { const B = dk.bones; lead.group.updateMatrixWorld(true);
+      const hz = (K.marks?.rear?.[2] ?? -1.07) + 0.25, top = (lead.roof || 1.95) - 0.22, shake = Math.sin(performance.now() / 55) * 0.012;
+      for (const [s, dx] of [['R', -0.03], ['L', 0.1]]) { const sh = B[ARMS[0] + s]; if (!sh) continue; const h = V().set(-hw + 0.2 + dx, top + shake, hz + (s === 'L' ? 0.12 : -0.05)); lead.group.localToWorld(h); armTo(B, s, h, sh.getWorldPosition(V()).add(V().set(0, -0.3, 0)), 1, ARMS); } } catch {} };
+      cleanups.push(() => { dk.post = p0; }); }
+    // (a soft cabin light (made now, before the warm pass): the fog's daylight through the glass, so Rocky's white knit and
+    // Duke's hands on the handle read in their close lenses)
+    const cabL = new THREE.PointLight('#EEF1F2', 0, 3.2, 2); cabL.castShadow = false; lead.group.add(cabL); cabL.position.set(0, 1.75, -0.4); cleanups.push(() => cabL.removeFromParent());
+    // ---- the plan: where the Kastell is in each lens (s0 at its start, v its speed; a tracking lens on the runner's eased keys)
+    const inOut = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const plan = [
+      // 1. low in the fog ahead of it: the Kastell coming down the Embarcadero at the lens, out of the white
+      { id: 'fog', dur: 1.9, s0: sAt - 6, v: 12 },
+      // 2. Rocky at the wheel through her open window, close, carried with it
+      { id: 'rocky', dur: 1.4, s0: sAt + 18, v: 11, track: true },
+      // 3. Duke in the back through his window: both hands on the grab handle
+      { id: 'duke', dur: 1.3, s0: sAt + 30, v: 9, track: true },
+      // 4. THROUGH the stalls: from the pavement past them, low, the Kastell coming through the canopies at the lens
+      { id: 'stalls', dur: 2.3, s0: sSt - 15, v: 12, swerve: true },
+    ];
+    let t = 0; for (const p of plan) { p.t0 = t; t += p.dur; }
+    const sOf = (p, u) => { const r = Math.max(0, u - p.t0); return p.s0 + (p.track ? p.v * p.dur * inOut(r / p.dur) : p.v * r); };
+    // (the swerve: from its lane into the curb lane through the stalls and back out, a smooth hump over the row)
+    const L0 = sSt - 6, L1 = sSt + ST.len + 4;
+    const latAt = (p, s) => { if (!p.swerve) return kLat; const k = clamp((s - L0) / (L1 - L0), 0, 1); const e = Math.sin(k * Math.PI); return kLat + (latS - kLat) * Math.min(1, e * 1.35); };
+    const shots = [];
+    { const p = plan[0], sm = sOf(p, p.t0 + 1.2);
+      shots.push(shot('fog', p.dur, at(sm + 16, kLat + 1.9, 0.55), at(sm, kLat, 1.0), 38, { keep: true, clear: false, grade: { exposure: 1.08, contrast: 0.96, saturation: 0.92 }, fog: 'marine', fogK: 2.4, hazeK: 2.4,
+        port: { cam: at(sm + 19, kLat + 1.4, 0.7), look: at(sm, kLat, 1.1), fov: 52, open: 1, third: 0.05, aim: false, clear: false } })); }
+    { const p = plan[1], a = sOf(p, p.t0), b = sOf(p, p.t0 + p.dur), C = (s) => carPt(s, hw + 0.95, 1.82, 1.25), L = (s) => carPt(s, 0.45, 1.4, 0.05);
+      shots.push(shot('rocky', p.dur, C(a), L(a), 28, { to: C(b), lookTo: L(b), keep: true, clear: false, grade: { exposure: 1.05, contrast: 0.98, saturation: 0.95 }, fog: 'marine', fogK: 2.4, hazeK: 2.4,
+        port: { cam: carPt(a, hw + 1.7, 1.5, 1.9), to: carPt(b, hw + 1.7, 1.5, 1.9), look: L(a), lookTo: L(b), fov: 50, open: 1, third: 0, aim: false, clear: false } })); }
+    { const p = plan[2], a = sOf(p, p.t0), b = sOf(p, p.t0 + p.dur), dz = (K.marks?.rear?.[2] ?? -1.07), C = (s) => carPt(s, -(hw + 1.0), 1.6, dz + 1.75), L = (s) => carPt(s, -0.35, 1.5, dz + 0.05);
+      shots.push(shot('duke', p.dur, C(a), L(a), 34, { to: C(b), lookTo: L(b), keep: true, clear: false, grade: { exposure: 1.05, contrast: 0.98, saturation: 0.95 }, fog: 'marine', fogK: 2.4, hazeK: 2.4,
+        port: { cam: carPt(a, -(hw + 1.6), 1.55, dz + 1.2), to: carPt(b, -(hw + 1.6), 1.55, dz + 1.2), look: L(a), lookTo: L(b), fov: 50, open: 1, third: 0, aim: false, clear: false } })); }
+    { const p = plan[3], cam = at(sSt + ST.len + 5.5, latS - 1.8, 0.4), look = at(sSt + 0.5, (latS + kLat) / 2, 1.75);
+      shots.push(shot('stalls', p.dur, cam, look, 48, { keep: true, clear: false, grade: { exposure: 1.06, contrast: 0.98, saturation: 0.95 }, fog: 'marine', fogK: 2.4, hazeK: 2.4,
+        port: { cam: at(sSt + ST.len + 12, latS - 1.4, 0.8), look: at(sSt + 1.0, latS + 0.6, 1.2), fov: 62, open: 1, third: 0.05, aim: false, clear: false } })); }
+    place(lead, plan[0].s0, kLat, null, plan[0].v);
+    // (the people near its way hurried off first; nobody is ever in its line)
+    let rammed = false, hitN = 0;
+    const said = {};
     return {
       guard: { x: guardP.x, z: guardP.z, r: site.guard.r },
-      shots: [
-        shot('fog', 2.1, fr(sAt + 34, site.lane - 2.5, 1.1), fr(sAt + 4, -site.kerb + 1.5, 1.0), 44),
-        shot('ram', 1.6, fr(sAt + 24, side * -site.kerb + 0.4, 0.75), fr(sAt + 13, site.lane, 0.9), 40),
-        // (the market in the fog from its stalls, the road beyond, where it is coming)
-        shot('market', 2.0, fr(mS + 6, site.kerb + mk.back + 3, 1.6), fr(mS - 40, site.lane, 1.2), 50),
-      ],
-      script(P, dt, u) {
-        if (u < 0.3) return;
-        P.s = route.nearest(P.x, P.z, P.s ?? sAt, 30);
-        const aim = offsetAt(route, P.s + 10, site.lane), wh = Math.atan2(aim.x - P.x, aim.z - P.z);
-        P.h += clamp(Math.atan2(Math.sin(wh - P.h), Math.cos(wh - P.h)), -1.6 * dt, 1.6 * dt);
-        P.speed = Math.min(16, (P.speed || 0) + 9 * dt); P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z);
-        if (victim && !rammed && Math.hypot(victim.x - P.x, victim.z - P.z) < 4.5) { rammed = true; note('ram-cut'); try { W.crash?.bank?.hit?.({ pos: [P.x, 0.8, P.z], vol: 1.0 }); W.crash?.fx?.spark?.(P.x, 0.6, P.z, Math.sin(P.h), Math.cos(P.h), phone ? 20 : 60, 8); c.K.hit(P.x, P.z, 9); } catch {} }
+      fit: { min: 3, max: 9 },
+      shots,
+      script(P, dt, u0) {
+        if (this.t00 == null) this.t00 = performance.now() - u0 * 1000;
+        const sn = W.shotNow; let k = 0, u = 0;
+        if (sn && sn.n === plan.length && sn.at >= this.t00 - 5) { k = Math.min(plan.length - 1, sn.si); u = plan[k].t0 + (performance.now() - sn.at) / 1000; }
+        const p = plan[k]; W.rampage.shotId = p.id; cabL.intensity = p.id === 'rocky' || p.id === 'duke' ? (phone ? 3 : 4) : 0;
+        const s = sOf(p, u), la = latAt(p, s), q = across(s, la), q2 = across(s + 0.5, latAt(p, s + 0.5));
+        P.s = s; P.x = q.x; P.z = q.z; P.h = Math.atan2(q2.x - q.x, q2.z - q.z); P.speed = p.v; P.y = ground(q.x, q.z);
+        // (the shoppers off its line the moment the lens is on the stalls, well before it gets there)
+        if (p.id === 'stalls') for (const sp of shoppers) { if (!sp.t0) { sp.t0 = performance.now(); try { sp.f.play?.('run') || sp.f.play?.('jog') || sp.f.play?.('walk'); } catch {} } const e = clamp((performance.now() - sp.t0) / 1100, 0, 1), x = lerp(sp.a.x, sp.b.x, e), z = lerp(sp.a.z, sp.b.z, e); sp.f.root.position.set(x, ground(x, z, 'person'), z); sp.f.root.rotation.y = Math.atan2(sp.b.x - sp.a.x, sp.b.z - sp.a.z); sp.f.heading = sp.f.root.rotation.y; }
+        const n = ST.hit(P, dt); if (n) { hitN += n; if (!rammed) { rammed = true; note('stalls-hit'); try { W.crash?.bank?.hit?.({ pos: [P.x, 0.8, P.z], vol: 1.0 }); W.crash?.jolt?.(0.25, Math.sin(P.h), Math.cos(P.h)); } catch {} try { c.K.hit(P.x, P.z, 7); } catch {} } }
+        if (p.id === 'stalls' && !said.scream) { said.scream = true; try { W.street?.crowd?.scream?.(ST.group.position.x, 0, ST.group.position.z, 1); } catch {} }
         clearCrowd(P.x + Math.sin(P.h) * 10, P.z + Math.cos(P.h) * 10, 12);
       },
       during(P) { if (Math.hypot(P.x - mp.x, P.z - mp.z) < 70) clearCrowd(mp.x, mp.z, 30); },
       onThrough() { clearCrowd(mp.x, mp.z, 30); try { R.M?.()?.log?.push(['rampage', 'market-scatter']); } catch {} },
+      finish() { cabL.intensity = 0; for (const [o, m0] of faceBack) o.material = m0; faceBack.length = 0; for (const s of shoppers) try { R.cast.hide?.(s.who); } catch {} },
       async ending() { const kept = rec.stop(); W.act2 = W.act2 || {}; W.act2.mega7 = { dents: kept }; keepMega7(W); note('mega7', kept.length); },
-      stats: () => ({ rammed, market: [Math.round(mp.x), Math.round(mp.z)], mega7: rec.n() }),
+      stats: () => ({ rammed, thrown: hitN, market: [Math.round(mp.x), Math.round(mp.z)], mega7: rec.n(), shoppers: shoppers.length }),
     };
   },
 
@@ -669,6 +920,76 @@ function marketStalls(T, n = 6, phone = false) {
   // (rotated so the row runs along the road: its local +x along the route)
   const wrap = new T.Group(); wrap.name = 'a2-market-wrap'; g.rotation.y = -Math.PI / 2; wrap.add(g);
   return wrap;
+}
+// R3's stalls in its way: n market stalls in a row (local +x along the road, +z to the pavement), each a canopy on four
+// poles, a table and four crates of produce; ST.hit(P, dt) throws whatever the car's body reaches (the pieces into the
+// scene, then ballistic: gravity, a bounce, rest), -> how many it threw this frame; the produce off a thrown crate or
+// table flies with it (instanced, <= 360)
+function edgeStalls(T, W, n = 3, phone = false) {
+  const group = new T.Group(); group.name = 'a2-edge-stalls';
+  const pole = new T.MeshStandardMaterial({ color: '#C9C9C4', roughness: 0.4, metalness: 0.6 });
+  // (their colour kept in the fog: out of the fog's blend, a little of their own light, as a near canopy reads)
+  const cloths = ['#E9E4D6', '#2F6B4A', '#B5452E'].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.9, side: T.DoubleSide, fog: false, emissive: c, emissiveIntensity: 0.12 }));
+  const wood = new T.MeshStandardMaterial({ color: '#8A6A48', roughness: 0.7 }), crateM = new T.MeshStandardMaterial({ color: '#B08C5A', roughness: 0.85 });
+  const produce = ['#D8462B', '#F0A23A', '#6EA83A', '#E9D04A', '#7A3A6A', '#C23A2E'];
+  // (V2.2, the lead: real produce, fewer and bigger: each crate one kind, its size and shape (oranges, tomatoes, lettuce
+  // heads, melons, lemons, aubergines), each piece its own scale and squash)
+  const KINDS = [['#F08A1E', 0.075, 1, 1], ['#D8331F', 0.065, 1, 0.85], ['#6FAE3A', 0.12, 1.1, 0.8], ['#B9C45A', 0.17, 1.25, 0.95], ['#F2D33B', 0.06, 1.35, 0.95], ['#4A2A55', 0.07, 1.8, 0.9]];
+  const per = phone ? 5 : 8, cap = n * 4 * per;
+  const fruit = new T.InstancedMesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshStandardMaterial({ roughness: 0.55 }), cap); fruit.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3); fruit.frustumCulled = false; fruit.name = 'a2-edge-fruit';
+  const pieces = [], F = []; const m4 = new T.Matrix4(), col = new T.Color(), v3 = new T.Vector3();
+  for (let i = 0; i < n; i++) {
+    const x = i * 4.2;
+    const can = new T.Group(); can.name = 'a2-canopy';
+    for (const [dx, dz] of [[-1.3, -1.2], [1.3, -1.2], [-1.3, 1.2], [1.3, 1.2]]) { const p = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.3, 6), pole); p.position.set(dx, 1.15, dz); can.add(p); }
+    const top = new T.Mesh(new T.ConeGeometry(2.0, 0.65, 4, 1, true), cloths[i % cloths.length]); top.position.set(0, 2.55, 0); top.rotation.y = Math.PI / 4; top.castShadow = true; can.add(top);
+    can.position.set(x, 0, 0); group.add(can); pieces.push({ o: can, r: 1.8, mass: 2.2, stall: i });
+    const tb = new T.Mesh(new T.BoxGeometry(2.5, 0.06, 0.95), wood); tb.position.set(x, 0.78, -0.55); tb.castShadow = true; group.add(tb); pieces.push({ o: tb, r: 1.2, mass: 1.5, stall: i });
+    for (let j = 0; j < 4; j++) {
+      const cr = new T.Mesh(new T.BoxGeometry(0.5, 0.22, 0.36), crateM); cr.position.set(x - 0.95 + j * 0.63, 0.92, -0.55); cr.castShadow = true; group.add(cr);
+      const P = { o: cr, r: 0.4, mass: 0.7, stall: i, fruit: [] }; pieces.push(P);
+      const KD = KINDS[(i * 4 + j) % KINDS.length], nk = KD[1] > 0.1 ? Math.ceil(per / 2) : per;
+      for (let q = 0; q < nk; q++) { const k = F.length; const r = KD[1] / 0.06 * (0.85 + Math.random() * 0.3), sc = new T.Vector3(r * KD[2], r * KD[3], r); const lp = [x - 0.95 + j * 0.63 + (Math.random() - 0.5) * 0.3, 1.03 + KD[1] * 0.9 + Math.random() * 0.04, -0.55 + (Math.random() - 0.5) * 0.2]; const qr = new T.Quaternion().setFromEuler(new T.Euler(Math.random() * 3, Math.random() * 3, 0)); F.push({ lp, w: null, v: null, rest: false, sc, q: qr }); P.fruit.push(k); m4.compose(new T.Vector3(...lp), qr, sc); fruit.setMatrixAt(k, m4); fruit.setColorAt(k, col.set(KD[0]).multiplyScalar(0.85 + Math.random() * 0.3)); }
+    }
+  }
+  fruit.count = F.length; fruit.instanceMatrix.needsUpdate = true; fruit.instanceColor.needsUpdate = true; group.add(fruit);
+  const scene = W.app.scene, gnd = (x, z) => { const y = W.app.controllerManager.getGroundHeight?.(x, z, 'person'); return Number.isFinite(y) ? y : 0; };
+  const live = [], rnd = (a, b) => a + Math.random() * (b - a);
+  let fruitLive = false, raf = 0, last = 0;
+  // (its own frame loop while anything is in the air: the pieces fly on after the cut-in)
+  const run = () => { if (raf) return; last = performance.now(); const step = () => { const t = performance.now(); ST.update((t - last) / 1000); last = t; raf = (live.some((p) => !p.rest) || fruitLive) ? requestAnimationFrame(step) : 0; }; raf = requestAnimationFrame(step); };
+  const plankG = new T.BoxGeometry(0.5, 0.05, 0.12);
+  const launch = (pc, P) => {
+    pc.thrown = true; scene.attach(pc.o);
+    // (a crate splits: its slats fly as their own pieces)
+    if (pc.fruit && !pc.split) { pc.split = true; pc.o.scale.set(1, 0.45, 1); for (let k2 = 0; k2 < 3; k2++) { const pl = new T.Mesh(plankG, crateM); pl.position.copy(pc.o.position).add(new T.Vector3(0, 0.08 * k2, 0)); scene.add(pl); const pp = { o: pl, r: 0.3, mass: 0.4, stall: -1, thrown: false }; pieces.push(pp); launch(pp, P); } }
+    const fx = Math.sin(P.h), lx = Math.cos(P.h), lz = -Math.sin(P.h), sp = Math.max(6, Math.abs(P.speed || 0));
+    const wp = pc.o.getWorldPosition(v3), side = Math.sign((wp.x - P.x) * lx + (wp.z - P.z) * lz) || 1, k = 1 / Math.sqrt(pc.mass);
+    pc.v = new T.Vector3(fx * sp * rnd(0.55, 0.95) * k + lx * side * rnd(1.5, 4) * k, rnd(2.5, 5.5) * k, Math.cos(P.h) * sp * rnd(0.55, 0.95) * k + lz * side * rnd(1.5, 4) * k);
+    pc.w = new T.Vector3(rnd(-6, 6), rnd(-4, 4), rnd(-6, 6)).multiplyScalar(k); live.push(pc); run();
+    // (the produce off it: each its own way, faster and higher than the crate)
+    group.updateMatrixWorld(true);
+    for (const pcF of pieces) if (pcF.stall === pc.stall && pcF.fruit) for (const i of pcF.fruit) { const f = F[i]; if (f.w) continue; f.w = new T.Vector3(...f.lp).applyMatrix4(group.matrixWorld); f.v = new T.Vector3(fx * sp * rnd(0.4, 1.1) + rnd(-3, 3), rnd(2, 7), Math.cos(P.h) * sp * rnd(0.4, 1.1) + rnd(-3, 3)); fruitLive = true; }
+  };
+  const ST = { group, len: (n - 1) * 4.2, pieces,
+    hit(P, dt) {
+      let n2 = 0; const ch = Math.cos(P.h), sh = Math.sin(P.h), hw = (P.hw || 1) + 0.45, hl = (P.hl || 2.4);
+      for (const pc of pieces) { if (pc.thrown) continue; const wp = pc.o.getWorldPosition(v3), dx = wp.x - P.x, dz = wp.z - P.z, lx = dx * ch - dz * sh, lz = dx * sh + dz * ch;
+        if (Math.abs(lx) < hw + pc.r * 0.5 && lz > -hl && lz < hl + 0.6 + pc.r * 0.4) { launch(pc, P); n2++; } }
+      return n2;
+    },
+    update(dt) {
+      dt = Math.min(0.05, dt || 0.016);
+      for (const pc of live) { if (pc.rest) continue; pc.v.y -= 9.8 * dt; pc.o.position.addScaledVector(pc.v, dt); pc.o.rotation.x += pc.w.x * dt; pc.o.rotation.y += pc.w.y * dt; pc.o.rotation.z += pc.w.z * dt;
+        const g = gnd(pc.o.position.x, pc.o.position.z) + 0.05; if (pc.o.position.y < g) { pc.o.position.y = g; if (Math.abs(pc.v.y) > 1.5) { pc.v.y *= -0.3; pc.v.x *= 0.55; pc.v.z *= 0.55; pc.w.multiplyScalar(0.5); } else { pc.rest = true; } } }
+      if (fruitLive) { group.updateMatrixWorld(true); const inv = new T.Matrix4().copy(group.matrixWorld).invert(); let moving = 0;
+        for (let i = 0; i < F.length; i++) { const f = F[i]; if (!f.w || f.rest) continue; moving++; f.v.y -= 9.8 * dt; f.w.addScaledVector(f.v, dt); const g = gnd(f.w.x, f.w.z) + 0.06; if (f.w.y < g) { f.w.y = g; if (Math.abs(f.v.y) > 1.2) { f.v.y *= -0.45; f.v.x *= 0.7; f.v.z *= 0.7; } else { f.v.set(f.v.x * 0.9, 0, f.v.z * 0.9); if (Math.hypot(f.v.x, f.v.z) < 0.2) f.rest = true; } }
+          if (!f.rest) f.q.multiply(new T.Quaternion().setFromEuler(new T.Euler(dt * 5, dt * 3, 0))); m4.compose(f.w, f.q, f.sc).premultiply(inv); fruit.setMatrixAt(i, m4); } // (the instances are in the group's frame: world -> group)
+        fruit.instanceMatrix.needsUpdate = true; if (!moving) fruitLive = false; }
+    },
+    dispose() { cancelAnimationFrame(raf); group.removeFromParent(); for (const pc of pieces) pc.o.removeFromParent(); },
+  };
+  return ST;
 }
 // the ATM: a steel cabinet set in a stone surround in the wall (its front +z, out to the street), a screen and keypad, the
 // credit union's fascia over it (BAYLINE CREDIT UNION: invented); torn out, the cabinet leaves a dark hole and goes where the

@@ -15,11 +15,12 @@
 // light (the hour the outline gives it), and the act's own marks.
 export const ACT_SITES = {
   // R2, POLK STREET DRIVE-BY: Day Three, dusk neon; dispatch: "shots fired, Polk and Clay. Multiple storefronts"; the Kastell
-  // down Polk from the red at Pacific, three shops PAST DUE on Halyard on its east side between Clay and Sacramento
+  // down Polk from the red at Pacific, three shops PAST DUE on its west side between Clay and Sacramento
   'polk-clay': {
-    act: 'driveby', city: 'sf', light: { at: 'D3 17:25', sky: null },
+    act: 'driveby', city: 'sf', light: { at: 'D3 18:40', sky: null },
     route: [[-1719, -700], [-1703, -602], [-1688, -503], [-1672, -406], [-1657, -308], [-1640, -206], [-1623, -100], [-1615, -49], [-1607, 3], [-1598, 55], [-1590, 107], [-1581, 160], [-1573, 210], [-1565, 262], [-1557, 314]],
-    at: [-1665, -357], side: 1, lane: -2.2, kerb: 5.6, start: { back: 46, lat: -2.2 },
+    // (V2.2: the shops on the Kastell's RIGHT, the west side: Duke's shooter window is its rear right)
+    at: [-1665, -357], side: -1, lane: -2.2, kerb: 5.6, start: { back: 46, lat: -2.2 },
     shops: [{ ds: -15, name: 'Lark Nails', sub: 'Walk-ins', neon: '#FF2BD6' }, { ds: 0, name: 'Nine Ramen', sub: 'Open Late', neon: '#21E6E0' }, { ds: 15, name: 'Polk Records', sub: 'Vinyl · Tapes', neon: '#FF2BD6' }],
     crawl: 6.0, pre: 26, end: null,
   },

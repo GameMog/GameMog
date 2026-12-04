@@ -42,19 +42,26 @@ function report(W, gain = 0.9, room = false) {
     setTimeout(() => { try { out.disconnect(); } catch {} }, room ? 1500 : 900);
   } catch {}
 }
-export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', auto = true, every = 2.4, max = 12, range = 42, hp = 34, barks = null, phone = false, flashScale = 0.34 } = {}) {
+// (V2.2 R2: `weapon` 'smg' (Duke's compact SMG, wardrobe.js thing('smg')); `light` a PointLight made BEFORE the cut-in (so its
+// pipelines are built in the warm pass, never mid-shot) that the flash drives: the muzzle lighting his balaclava and goggles;
+// G.hold(point) keeps the arm out aimed at a point; G.burst(point, n, gap) a burst of n reports at it)
+export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', auto = true, every = 2.4, max = 12, range = 42, hp = 34, barks = null, phone = false, flashScale = 0.34, weapon = 'pistol', light: light0 = null, lightK = 60, onFire = null } = {}) {
   const { W, app } = R;
   if (!fig?.root || !fig.bones) return null;
   const B = fig.bones, s = side;
-  const gun = thing('pistol'); gun.visible = false; app.scene.add(gun);
-  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff }));
-  flash.scale.setScalar(flashScale); // (V2.1: Duke's from the Kastell bigger, seen from the car behind) flash.visible = false; flash.raycast = () => {}; app.scene.add(flash);
+  const gun = thing(weapon === 'smg' ? 'smg' : 'pistol'); gun.visible = false; app.scene.add(gun);
+  const MUZ = weapon === 'smg' ? [0, 0.066, 0.33] : [0, 0.062, 0.16];
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(2.2, 2.0, 1.7) }));
+  // (V2.1: Duke's from the Kastell bigger, seen from the car behind. V2.2: the rest of this line had been inside that comment,
+  // so the flash was never in the scene: no muzzle flash on any shot)
+  flash.scale.setScalar(flashScale); flash.visible = false; flash.raycast = () => {}; flash.renderOrder = 5; app.scene.add(flash);
   // (C2: no light of its own: a light added to the scene mid-ride rebuilds every lit material's pipeline (WebGPU), a
   // stall and, in headless captures, frames lost (the C1 chase clip's 'output-msaa' errors). The flash sprite is the flash)
-  const light = null;
+  const light = light0 || null;
   const tracerGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
   const tracer = new THREE.Line(tracerGeo, new THREE.LineBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0, depthWrite: false })); tracer.frustumCulled = false; tracer.raycast = () => {}; app.scene.add(tracer);
-  let aim = 0, aimTo = null, lastShot = -1e9, shots = 0, flashT = 0, stopped = false, hits = 0;
+  let aim = 0, aimTo = null, lastShot = -1e9, shots = 0, flashT = 0, stopped = false, hits = 0, holdTo = 0, recoil = 0;
+  const SMG = weapon === 'smg';
   const now = () => performance.now();
   // the car she aims at: the nearest live one in her arc (the side of the car she sits on, and behind), in range
   function target() {
@@ -76,7 +83,7 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
   const sh = V(), dir = V(), hand = V(), pole = V(), up = V(), fw = V();
   fig.post = (dt) => {
     try { post0?.(dt); } catch {}
-    const want = aimTo && now() - lastShot < 2600 ? 1 : 0;
+    const want = aimTo && (now() - lastShot < 2600 || now() < holdTo) ? 1 : 0;
     aim += (want - aim) * Math.min(1, (dt || 0.016) * (want ? 9 : 3));
     if (aim < 0.02 || !aimTo) { gun.visible = false; return; }
     const b1 = B[ARMS[0] + s]; if (!b1) return;
@@ -85,21 +92,33 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
     dir.subVectors(aimTo, sh); dir.y = Math.max(-0.4, Math.min(0.35, dir.y / Math.max(1, dir.length()))); dir.normalize();
     // (out through the window: the reach pushed out to her side first, so the arm never goes through the door)
     const rx = -Math.cos(car.heading) * (s === 'R' ? 1 : -1), rz = Math.sin(car.heading) * (s === 'R' ? 1 : -1);
-    hand.copy(sh).addScaledVector(dir, 0.48); hand.x += rx * 0.22; hand.z += rz * 0.22; hand.y += 0.05;
+    // (V2.2, the SMG two-handed: the elbows bent, the gun up at the shoulder, the head down behind it; each shot kicks
+    // the hands back and up, recoil easing out)
+    recoil = Math.max(0, recoil - (dt || 0.016) * 9);
+    const reach = SMG ? 0.28 : 0.48, outK = SMG ? 0.1 : 0.22;
+    hand.copy(sh).addScaledVector(dir, reach - recoil * 0.06); hand.x += rx * outK; hand.z += rz * outK; hand.y += (SMG ? 0.02 : 0.05) + recoil * 0.035;
     pole.copy(sh).add(V().set(rx * 0.3, -0.35, rz * 0.3));
     armTo(B, s, hand, pole, aim, ARMS);
     up.set(0, 1, 0); fw.copy(dir);
     try { orientHand(B, s, fw, up, aim); grip(B, s, aim); } catch {}
     fig.root.updateMatrixWorld(true);
     gun.visible = aim > 0.5;
-    try { inHand(gun, B, s, { along: 'forearm', off: [0.01, 0.0, 0] }); } catch {}
+    if (!SMG) { try { inHand(gun, B, s, { along: 'forearm', off: [0.01, 0.0, 0] }); } catch {} return; }
+    // (the SMG: its grip in the shooting hand, its barrel on the target (not along the forearm: it read as held by the
+    // stock, pointing back); the other hand up on its foregrip)
+    try { B[ARMS[2] + s]?.getWorldPosition(gun.position); if (gun.parent) gun.parent.worldToLocal(gun.position); gun.up.set(0, 1, 0); gun.lookAt(aimTo.x, aimTo.y + recoil * 0.6, aimTo.z); gun.updateMatrixWorld(true);
+      const o = s === 'R' ? 'L' : 'R', b2 = B[ARMS[0] + o];
+      if (b2) { const fg = gun.localToWorld(V().set(0, -0.01, 0.15)), p2 = b2.getWorldPosition(V()).add(V().set(rx * 0.15, -0.4, rz * 0.15)); armTo(B, o, fg, p2, aim, ARMS); try { grip(B, o, aim); } catch {} }
+    } catch {}
   };
   // the frame's flash, tracer and light falling off
   let raf = 0, last = now();
   const tick = () => {
     if (stopped) return;
     const t = now(), dt = Math.min(0.05, (t - last) / 1000); last = t;
-    if (flashT > 0) { flashT -= dt; const k = Math.max(0, flashT / 0.07); flash.material.opacity = k; flash.visible = k > 0; if (light) light.intensity = 60 * k; tracer.material.opacity = Math.max(0, flashT / 0.09); }
+    if (flashT > 0) { flashT -= dt; const k = Math.max(0, flashT / 0.07); flash.material.opacity = k; flash.visible = k > 0;
+      // (V2.2: the flash sized to the screen: at least ~1/14 of the distance to the lens, so a car's length off it still reads)
+      try { const cam = app.cameraSystem?.camera; if (cam) flash.scale.setScalar(Math.max(flashScale, flash.position.distanceTo(cam.position) * 0.07) * (0.8 + Math.random() * 0.4)); } catch {} flash.material.rotation = (shots * 1.7) % 6.28; if (light) light.intensity = lightK * k; tracer.material.opacity = Math.max(0, flashT / 0.09); }
     else { flash.visible = false; if (light) light.intensity = 0; tracer.material.opacity = 0; }
     if (auto && shots < max && t - lastShot > every * 1000) { const c = target(); if (c) { aimTo = V().set(c.x, 0.5, c.z); if (aim > 0.8) fire(c); else lastShot = t - every * 1000 + 350; } }
     raf = requestAnimationFrame(tick);
@@ -108,14 +127,15 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
   function fire(c0 = null) {
     const c = c0 || target();
     if (!c) return false;
-    aimTo = V().set(c.x, 0.5, c.z);
-    lastShot = now(); shots++;
+    aimTo = V().set(c.x, c.y ?? 0.5, c.z);
+    lastShot = now(); shots++; recoil = 1;
     // (the muzzle: the pistol's front, else her hand out of the window)
-    const muzzle = V(); if (gun.visible) gun.localToWorld(muzzle.set(0, 0.062, 0.16)); else { B[ARMS[2] + s]?.getWorldPosition(muzzle); }
+    const muzzle = V(); if (gun.visible) gun.localToWorld(muzzle.set(MUZ[0], MUZ[1], MUZ[2])); else { B[ARMS[2] + s]?.getWorldPosition(muzzle); }
     flash.position.copy(muzzle); if (light) light.position.copy(muzzle); flashT = 0.09;
-    const hit = V().set(c.x + (Math.random() - 0.5) * 0.8, 0.38, c.z + (Math.random() - 0.5) * 0.8);
+    const hit = V().set(c.x + (Math.random() - 0.5) * 0.8, c.y != null ? c.y + (Math.random() - 0.5) * 0.9 : 0.38, c.z + (Math.random() - 0.5) * 0.8);
     const P = tracerGeo.attributes.position; P.setXYZ(0, muzzle.x, muzzle.y, muzzle.z); P.setXYZ(1, hit.x, hit.y, hit.z); P.needsUpdate = true;
     report(W);
+    try { onFire?.(c, muzzle); } catch {}
     try { const nx = muzzle.x - hit.x, nz = muzzle.z - hit.z, n = Math.hypot(nx, nz) || 1; W.crash?.fx?.spark?.(hit.x, hit.y, hit.z, nx / n, nz / n, 14, 5); } catch {}
     const r = chase?.()?.shoot?.(c.i, { hp });
     W.hwGunner = { shots, hits: hits + (r ? 1 : 0), wrecked: (W.hwGunner?.wrecked || 0) + (r?.wrecked ? 1 : 0) };
@@ -126,5 +146,9 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
     stopped = true; cancelAnimationFrame(raf); fig.post = post0; aim = 0;
     for (const o of [gun, flash, tracer, light]) if (o) app.scene.remove(o);
   }
-  return { fire, stop, get shots() { return shots; }, get hits() { return hits; }, get lastAt() { return lastShot; }, target };
+  // (the arm out and aimed at a world point for secs, no shot yet: the lean before a burst)
+  function hold(p, secs = 1.5) { aimTo = V().set(p.x, p.y ?? 1.2, p.z); holdTo = now() + secs * 1000; }
+  // (a burst at a world point: n reports gap s apart, each its flash, its light and its report)
+  function burst(p, n = 5, gap = 0.08) { hold(p, n * gap + 0.8); let k = 0; const one = () => { if (stopped) return; fire({ i: 98, x: p.x, z: p.z, y: p.y }); if (++k < n) setTimeout(one, gap * 1000); }; one(); }
+  return { fire, stop, hold, burst, gun, flash, get shots() { return shots; }, get hits() { return hits; }, get lastAt() { return lastShot; }, get aim() { return aim; }, target };
 }
