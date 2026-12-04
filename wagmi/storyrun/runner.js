@@ -1433,7 +1433,7 @@ export function createRunner(ctx) {
     rimL.position.set(l[0] + fx * 1.1 - fz * sd, l[1] + 0.45, l[2] + fz * 1.1 + fx * sd);
     rimL.color.set(ne.color || '#FF3FD0'); rimL.intensity = ne.k ?? 5; rimL.distance = 3.5;
   }
-  const keyOff = () => { keyL.intensity = 0; if (rimL) rimL.intensity = 0; W.hwShotStance = null; };
+  const keyOff = () => { keyL.intensity = 0; if (rimL) rimL.intensity = 0; W.hwShotStance = null; W.hwShotChin = null; };
   // (a close-up, the lens within CLOSE m of what it looks at: the city's screen-space reflections off for the shot. The
   // glass behind a face, a bus's windows, a shop front, would 'reflect' the face itself from the screen, stretched
   // and striped: VR, 5 Nov, 'a ghost in the bus window'. The reflection's strength is a uniform: nothing is rebuilt)
@@ -2130,7 +2130,7 @@ export function createRunner(ctx) {
             if (!opening && LENS_RULE && s.clear !== false && !(pl && s.port?.clear === false)) { const c = clearStep(clearSt, p, l, pl ? pl.fov : fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
             D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
             if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
-            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; neonLight(p, l, s.neon); W.hwShotStance = s.stance || null; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
+            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; neonLight(p, l, s.neon); W.hwShotStance = s.stance || null; W.hwShotChin = Number.isFinite(s.chin) ? s.chin : null; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
             if (!beat) stepSkip();
             // (its lines said, and the beat before the next shot's first line: a reply lands as the line ends)
             // (the last line's own pause and post were waited out in playTurns already: not again here)

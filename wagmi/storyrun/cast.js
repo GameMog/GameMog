@@ -446,6 +446,7 @@ const STANCE_CLIPS = /^(idle|idleLook|shift|arms|talk|argue|explain|gesture|shru
 const _hs = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 // (?stance=0: the hero stance off, for a before shot or a probe)
 const NO_STANCE = /[?&]stance=0\b/.test(globalThis.location?.search || '');
+const FORCE_CAPED = /[?&]stance=caped\b/.test(globalThis.location?.search || ''); // (?stance=caped: every hero stance caped, for a turnaround check)
 // (C3.4: a body taken out of a car's seat stood at M09's florist folded at the hips, head thrown back: the drive clip's
 // sitting pose stayed on every bone the idle does not key (the mixer writes a bone only when its value changes). Its
 // skeleton back to the rest pose and its clips started over, so the idle stands it up whole)
@@ -466,10 +467,11 @@ function heroStance(f) {
   // (C3.4, the owner: on the kerb her arms down inside the coat, worn as a cape: a shot's stance 'caped' (runner.js
   // W.hwShotStance). Each hand straight down her side, a little behind the line of her body and in to the thigh, so the
   // coat's fronts fall over arm and hand; the elbow kept back)
-  if (globalThis.WAGMI?.hwShotStance === 'caped') {
+  if (FORCE_CAPED || globalThis.WAGMI?.hwShotStance === 'caped') {
     for (const [s0, sg, side] of [[sR, 1, 'R'], [sL, -1, 'L']]) {
-      tg.copy(s0).addScaledVector(up, -0.6).addScaledVector(right, sg * -0.03).addScaledVector(fwd, -0.06);
-      pole.copy(s0).addScaledVector(up, -0.3).addScaledVector(right, sg * 0.05).addScaledVector(fwd, -0.4);
+      // (in to the thigh and a touch forward, under the coat's front panels: further back the forearm passed out through its back)
+      tg.copy(s0).addScaledVector(up, -0.6).addScaledVector(right, sg * -0.09).addScaledVector(fwd, 0.04);
+      pole.copy(s0).addScaledVector(up, -0.3).addScaledVector(right, sg * 0.12).addScaledVector(fwd, -0.25);
       try { armTo(B, side, tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
     }
     return;
@@ -561,11 +563,13 @@ const _nv = [0, 1, 2].map(() => new THREE.Vector3()), _nq = new THREE.Quaternion
 // the head a little up (f.chin, rad): about the horizontal axis across its own forward, once a frame (turnOnce), the neck a
 // third of it; not on a body laid down or posed
 export function chinUp(f) {
-  if (!f.chin || f.lying || f.posed) return; const B = f.bones, hb = B?.head; if (!hb) return;
+  if (!f.chin || f.lying || f.posed) return;
+  // (a shot's own chin (runner.js W.hwShotChin) for a body that has one: her head higher over the coat's collar on a close)
+  const chin = Number.isFinite(globalThis.WAGMI?.hwShotChin) ? globalThis.WAGMI.hwShotChin : f.chin; const B = f.bones, hb = B?.head; if (!hb) return;
   const hq = hb.getWorldQuaternion(_gq[3]), hz = _nv[1].set(0, 0, 1).applyQuaternion(hq); hz.y = 0; if (hz.lengthSq() < 0.05) return; hz.normalize();
   const ax = _gv[3].crossVectors(hz, _up).normalize(), fr = thisFrame(), nb = B.neck01 || B.neck;
-  if (nb) turnOnce(nb, _nq.setFromAxisAngle(ax, f.chin / 3), fr);
-  turnOnce(hb, _nq.setFromAxisAngle(ax, nb ? (f.chin * 2) / 3 : f.chin), fr);
+  if (nb) turnOnce(nb, _nq.setFromAxisAngle(ax, chin / 3), fr);
+  turnOnce(hb, _nq.setFromAxisAngle(ax, nb ? (chin * 2) / 3 : chin), fr);
 }
 export function neckLimit(f) {
   const B = f.bones, hb = B?.head, ch = B?.spine05 || B?.spine04 || B?.spine03; if (!hb || !ch || f._nOff) return;
