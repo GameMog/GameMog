@@ -1530,7 +1530,10 @@ function hospitalRoom(K, def) {
   // (hwfix2, the owner: Victor lies flat on it, so the head end is raised only a little, the pillow on it under his head)
   const back = K.box(0.95, 0.12, 0.7, sheet, 0, 0.75, -0.7, { parent: bed, r: 0.05 }); back.rotation.x = 0.12; back.position.y = 0.74;
   K.box(0.6, 0.12, 0.34, sheet, 0, 0.81, -0.92, { parent: bed, r: 0.06 }).rotation.x = 0.12;
-  K.box(0.98, 0.06, 1.2, K.std({ color: '#E8ECEE', roughness: 1 }), 0, 0.82, 0.35, { parent: bed, r: 0.02 });
+  // (C3.2, the owner: "the blanket not clipping": the bed's own blanket stood at 0.79-0.85, through the middle of Victor lying
+  // on the mattress (0.73) in his own quilted one: a pale band cut across him. Laid flat on the mattress, under him, its foot
+  // turned down past his feet)
+  K.box(0.98, 0.025, 1.2, K.std({ color: '#E8ECEE', roughness: 1 }), 0, 0.742, 0.35, { parent: bed, r: 0.01 });
   for (const s of [-1, 1]) { K.box(0.03, 0.22, 1.0, frame, s * 0.52, 0.75, 0.1, { parent: bed }); } K.box(1.05, 0.5, 0.05, frame, 0, 0.4, 1.06, { parent: bed });
   for (const [x, z] of [[-0.4, -0.95], [0.4, -0.95], [-0.4, 0.95], [0.4, 0.95]]) K.cyl(0.05, 0.05, 0.05, M.black, x, 0, z, { parent: bed, rx: PI / 2 });
   K.blob(-0.6, -0.2, 1.4, 2.6, 0.45);

@@ -496,7 +496,9 @@ const S3D = 'Det. Doug';
 const WARD = {
   Victor: { cam: [1.5, 1.62, 1.0], look: [-0.6, 0.97, -1.05], fov: 22, on: 'Victor', at: 'Jake', port: { cam: [1.55, 1.75, 1.2], look: [-0.5, 0.95, -0.85], fov: 46, open: 1, aim: false } },
   Jake: { cam: [-0.3, 1.42, -1.45], look: [0.95, 1.12, 0.4], fov: 36, on: 'Jake', at: 'Victor', port: { cam: [-0.35, 1.5, -1.6], look: [0.8, 1.05, 0.3], fov: 52, open: 1, aim: false } } };
-const WARD_VICTOR = { who: 'Victor', at: [-0.6, 0.55], y: 0.74, face: 0, pose: 'lie', look: 'Jake' };
+// (C3.2, the owner: "head on the pillow": on his slimmer c32 body, the sling off, his head came to rest at the pillow's far
+// end (x -0.76 against its middle at -0.6, measured): from the lens, beside it. Laid 16 cm over, the head mid-pillow)
+const WARD_VICTOR = { who: 'Victor', at: [-0.44, 0.55], y: 0.74, face: 0, pose: 'lie', look: 'Jake' };
 const WARD_WIDE = { cam: [1.55, 1.65, 2.2], look: [-0.7, 0.95, -1.2], fov: 56, dur: 2.8, port: { cam: [1.3, 1.55, 1.8], look: [-0.55, 1.0, -1.0], fov: 70, open: 1, aim: false } };
 const WARD_SUBS = ['Victor', 'Jake'];
 // the kitchen (jakeKitchen 5.8 x 5.2): Dana's lines over Jake's right shoulder, Jake's over Dana's left (one side of the
@@ -1506,8 +1508,10 @@ for (const m of world.missions) {
 // cord-glasses, blanket, sling, hivis); held: wardrobe.js thing (HWSR_THINGS: book, tablet, controller, avocado, ...))
 const S6_CHAR: Record<string, { people?: Record<string, any>, acts?: Record<number, any[]>, lens?: Record<number, any> }> = {
   // (M05: Victor on his back in the bed, his shot shoulder strapped, the blanket over him (hwfix2))
-  'M05/victor': { people: { Victor: { wear: ['sling', 'blanket'] } } },
-  'M05/victor-1': { people: { Victor: { wear: ['sling', 'blanket'] } } },
+  // (C3.2, the owner: "the blanket not clipping": the sling's strap came up through the quilt on his chest in green
+  // patches. Under the blanket it is not seen: the blanket only)
+  'M05/victor': { people: { Victor: { wear: ['blanket'] } } },
+  'M05/victor-1': { people: { Victor: { wear: ['blanket'] } } },
   // (M11: the watch fitted to Jake's left wrist from shot 2 on, Park's lines over it)
   'M11/watch': { acts: { 2: [{ who: 'Jake', wear: ['watch'] }] } },
   // (M13: Victor in the moving blanket, his reading glasses on their cord, sat on the plastic chair; at shot 3 the book
