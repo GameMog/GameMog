@@ -87,6 +87,21 @@ export const HOTEL_CARS = Object.freeze({
     paint: { base: '#0A0A0B', finish: 'gloss', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
     interior: { seat: '#141414', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
     handling: { pace: 0.3, pull: 0.5, grip: -0.1, weight: 0.35, turnIn: -0.1, brakes: -0.1, character: 'planted' }, abilities: ['boost'], plate: 'DD 1' } },
+  // (Goonstown V2.1, the rampage: the Goon Squad's KASTELL, the badge-free black off-roader (gwagon.js, Mog City's own
+  // model), as a story car the pursuit drives: its hero pass (push bar, run-flats, damage states, the shooter window) is
+  // ../kastell.js. Built at run time from the model, not a file of this folder)
+  'kastell': { noun: 'off-roader', label: 'Kastell', cls: 'suv', group: 'everyday', mass: 2.6, gwagon: true },
+  // (Goonstown V2.1, the owner's amendment 3 (3 Dec): when the crew crash the Kastell they ditch it for an Oaktown coupe in
+  // BLUE, the Oaktown model's on-screen debut (before Jake's matte black and Doug's gloss black): the Blackout's sheet in a
+  // deep gloss blue, its own plate)
+  'goon-blue': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.65, sheet: {
+    v: 1, id: 'hotel.goon-blue', label: 'The Blue Coupe', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
+    proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
+    body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
+    face: { lamps: 'round-pair', grille: 'horizontal-bars', bumper: 'chrome-blade', fog: false }, tail: { lamps: 'bars', exhaust: 'twin', plate: 'bumper' },
+    paint: { base: '#0F2E8A', finish: 'gloss', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
+    interior: { seat: '#141414', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
+    handling: { pace: 0.3, pull: 0.5, grip: -0.2, weight: 0.3, turnIn: -0.1, brakes: -0.2, character: 'tail-happy' }, abilities: ['boost'], plate: 'GN 2X' } },
 });
 
 // (an old name that now builds another car: the robotaxi is the Waymo unless ?hwtaxi=driftline)
@@ -137,6 +152,8 @@ export function preloadHotelCars(ids = Object.keys(HOTEL_CARS), { lod = 0 } = {}
     if (HOTEL_CARS[id].roadster) { const p = import('../../roadster.js').then((m) => { ROADSTER_BUILD.fn = m.buildRoadster; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].sheet) { const p = import('./build-vehicle.js').then((m) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].wedge) { const p = wedgeFill(id).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
+    // (V2.1: the Kastell, built whole by ../kastell.js (a GLB and its finish), a few kept ahead as the wedges are)
+    if (HOTEL_CARS[id].gwagon) { const THREE = globalThis.window?.NYC?.THREE; const p = import('../kastell.js').then((m) => { KASTELL_BUILD.m = m; return m.fillKastell(THREE, 2); }).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].proc) return cityParts().then((g) => { loaded.set(k, g); if (id0 !== id) loaded.set(key(id0, lod), g); return g; });
     const phone = !lod && HOTEL_CARS[id].phone && phoneCars();
     const alt = STAND_IN[id] && isPrivate(carFile(id, lod, phone)) ? STAND_IN[id] : null;
@@ -169,6 +186,8 @@ function wedgeFill(id, n = 2) {
   })().finally(() => { W.filling = null; });
   return W.filling;
 }
+// (V2.1: the Kastell's builder, ../kastell.js, once loaded)
+const KASTELL_BUILD = { m: null };
 // (Mog City's own car as a story car (mc-roadster): its seats on its anchor, its wheels by corner, its own update)
 const ROADSTER_BUILD = { fn: null };
 function roadsterCar(THREE, id, meta) {
@@ -268,6 +287,7 @@ function buildHotelCar0(THREE, id0, o = {}) {
   if (!gltf) return null;
   const meta = HOTEL_CARS[id];
   if (meta.wedge) return wedgeCar(THREE, id, meta, o);
+  if (meta.gwagon) return KASTELL_BUILD.m ? KASTELL_BUILD.m.kastellCar(THREE, id, meta) : null;
   if (meta.roadster) return roadsterCar(THREE, id, meta);
   if (meta.sheet) return sheetCar(THREE, id, meta);
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;

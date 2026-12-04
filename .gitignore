@@ -8,3 +8,6 @@ __pycache__/
 
 # the fleet build tools' own dependencies (tools/vehicles/build-fleet.mjs)
 tools/vehicles/node_modules
+
+# Goonstown V2.1: the local R1 demo world (tools/storyrun/rampage-demo.mjs: symlinks to private bodies and voices)
+tools/storyrun/test-packs/goonstown-r1/

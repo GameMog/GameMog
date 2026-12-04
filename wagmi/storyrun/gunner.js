@@ -42,13 +42,13 @@ function report(W, gain = 0.9, room = false) {
     setTimeout(() => { try { out.disconnect(); } catch {} }, room ? 1500 : 900);
   } catch {}
 }
-export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', auto = true, every = 2.4, max = 12, range = 42, hp = 34, barks = null, phone = false } = {}) {
+export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', auto = true, every = 2.4, max = 12, range = 42, hp = 34, barks = null, phone = false, flashScale = 0.34 } = {}) {
   const { W, app } = R;
   if (!fig?.root || !fig.bones) return null;
   const B = fig.bones, s = side;
   const gun = thing('pistol'); gun.visible = false; app.scene.add(gun);
   const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff }));
-  flash.scale.setScalar(0.34); flash.visible = false; flash.raycast = () => {}; app.scene.add(flash);
+  flash.scale.setScalar(flashScale); // (V2.1: Duke's from the Kastell bigger, seen from the car behind) flash.visible = false; flash.raycast = () => {}; app.scene.add(flash);
   // (C2: no light of its own: a light added to the scene mid-ride rebuilds every lit material's pipeline (WebGPU), a
   // stall and, in headless captures, frames lost (the C1 chase clip's 'output-msaa' errors). The flash sprite is the flash)
   const light = null;

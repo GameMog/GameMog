@@ -630,6 +630,8 @@ export function createRunner(ctx) {
   for (const k of ['countdown', 'time', 'favor', 'impair', 'ritual', 'feed']) STEPS[k] = (d, t) => hw().steps[k](d, t);
   // (driven: the player at the wheel, Mog City's own car view; hw-drive.js)
   STEPS.robotaxi = (d, t) => { hw(); return hwTaxi.robotaxi(d, t); };
+  // (Goonstown V2.1: the Goon Squad rampage, a cut-in at its anchor handed off to the pursuit, fail-forward: rampage.js)
+  STEPS.rampage = async (d, t) => { hw(); const { runRampage } = await importRetry(() => import('./rampage.js')); return runRampage(hwParts, d, t); };
   // (Hotel Week: the story crew's name for a police passenger ride, a ride with a driver: GameMog's gate refuses a `ride`
   // with no horse. Played as one)
   function callFace(d, who) {
