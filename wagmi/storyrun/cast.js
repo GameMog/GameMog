@@ -101,7 +101,7 @@ export function createCast(W, world) {
       // (C3.4: stood up in the street, a body a ride left seated in its parked car (Mandi after the ride she drove in M09:
       // her figure still a child of the car, 700 m off, the street's spot taken as the car's own frame) is taken out of the car
       // to the city's scene first)
-      if (live.has(name)) { const f = live.get(name); touch(name); if (at && !at.seat && f.root.parent && !f.root.parent.isScene && W.app?.scene && /^wagmi-hw|car|ride/i.test(f.root.parent.name || '')) { W.app.scene.attach(f.root); f.root.rotation.x = 0; f.root.rotation.z = 0; f.post = null; f.seatDrop = 0; try { tuck(f.root, false); } catch {} try { f.play?.("idle"); } catch {} } if (at) f.at(at.x, at.z, at.heading ?? f.heading); f.root.visible = true; return f; }
+      if (live.has(name)) { const f = live.get(name); touch(name); if (at && !at.seat && f.root.parent && !f.root.parent.isScene && W.app?.scene && /^wagmi-hw|car|ride/i.test(f.root.parent.name || '')) { W.app.scene.attach(f.root); f.root.rotation.x = 0; f.root.rotation.z = 0; f.post = null; f.seatDrop = 0; try { tuck(f.root, false); } catch {} standUp(f); try { f.play?.("idle"); } catch {} } if (at) { f.at(at.x, at.z, at.heading ?? f.heading); if (!at.seat && f.root.parent?.isScene && !f.lying) { f.root.rotation.x = 0; f.root.rotation.z = 0; } } f.root.visible = true; return f; }
       const c = entry(name);
       if (!c || c.voiceOnly || c.pet) return null;
       if (cast.isHero(name)) return null;
@@ -403,7 +403,11 @@ function breathe(f, now) {
   const a = f.mixer?._actions?.find((x) => x.isRunning() && x.getEffectiveWeight() > 0.5 && STILL_IDLE.test(x.getClip?.()?.name || ''));
   const b = a && (f.bones?.spine04 || f.bones?.spine03); if (!b) return;
   // (over the clip's own value: the mixer writes a bone only when its value changes, so last frame's breath is taken off first)
-  const u = b.userData; if (u.brWrote && b.quaternion.equals(u.brWrote)) b.quaternion.copy(u.brBase); (u.brBase ||= new THREE.Quaternion()).copy(b.quaternion);
+  // (C3.4: the neck limit's turn of this bone (turnOnce, after the breath) taken back first, so neither stacks on the other:
+  // each had kept the other's last write as its new base, and the upper back wound round further every frame Mandi looked
+  // past the limit at M09's florist, folded over and twisted)
+  const u = b.userData; if (u.hwWrote && b.quaternion.equals(u.hwWrote)) { b.quaternion.copy(u.hwBase); u.hwFrame = -1; }
+  if (u.brWrote && b.quaternion.equals(u.brWrote)) b.quaternion.copy(u.brBase); (u.brBase ||= new THREE.Quaternion()).copy(b.quaternion);
   b.quaternion.multiply(_bq.setFromAxisAngle(_bx, 0.012 * Math.sin((now / 1000) * (2 * Math.PI / 4.2) + (f.seed || 0)))); (u.brWrote ||= new THREE.Quaternion()).copy(b.quaternion);
 }
 const IDLES = /^(idle|idleLook|shift|arms|phone|phoneCall|talk|argue|shrug|suitIdle|thugIdle|drunkIdle|leanBar)$/;
@@ -440,14 +444,36 @@ function talkLow(f) {
 // behind the body's line. After the clip and the set's own arms; not while she holds something, sits, walks or fights)
 const STANCE_CLIPS = /^(idle|idleLook|shift|arms|talk|argue|explain|gesture|shrug|listen|nod|stand|think|wait)/i;
 const _hs = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+// (?stance=0: the hero stance off, for a before shot or a probe)
+const NO_STANCE = /[?&]stance=0\b/.test(globalThis.location?.search || '');
+// (C3.4: a body taken out of a car's seat stood at M09's florist folded at the hips, head thrown back: the drive clip's
+// sitting pose stayed on every bone the idle does not key (the mixer writes a bone only when its value changes). Its
+// skeleton back to the rest pose and its clips started over, so the idle stands it up whole)
+export function standUp(f) {
+  try { f.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.pose(); }); } catch {}
+  // (and the mixer's bindings dropped: it writes a bone only when the value changes, so a cached idle value would leave the
+  // rest pose's arms out)
+  try { f.mixer?.stopAllAction(); f.mixer?.uncacheRoot(f.mixer.getRoot()); f.current = null; } catch {}
+}
 function heroStance(f) {
-  if (f.stance !== 'hero' || f.held || f.hold || f.lying || !f.bones?.upperarm01_L || !f.mixer) return;
+  if (f.stance !== 'hero' || NO_STANCE || f.held || f.hold || f.lying || !f.bones?.upperarm01_L || !f.mixer) return;
   if (f.root.parent && !f.root.parent.isScene) return; // (in a car)
   if (!STANCE_CLIPS.test(topClip(f))) return;
   const B = f.bones, [sL, sR, right, fwd, up, tg, pole] = _hs;
   B.upperarm01_L.getWorldPosition(sL); B.upperarm01_R.getWorldPosition(sR);
   right.subVectors(sR, sL); right.y = 0; const w = right.length(); if (!(w > 0.15 && w < 0.7)) return; right.normalize();
   up.set(0, 1, 0); fwd.crossVectors(up, right).normalize();
+  // (C3.4, the owner: on the kerb her arms down inside the coat, worn as a cape: a shot's stance 'caped' (runner.js
+  // W.hwShotStance). Each hand straight down her side, a little behind the line of her body and in to the thigh, so the
+  // coat's fronts fall over arm and hand; the elbow kept back)
+  if (globalThis.WAGMI?.hwShotStance === 'caped') {
+    for (const [s0, sg, side] of [[sR, 1, 'R'], [sL, -1, 'L']]) {
+      tg.copy(s0).addScaledVector(up, -0.6).addScaledVector(right, sg * -0.03).addScaledVector(fwd, -0.06);
+      pole.copy(s0).addScaledVector(up, -0.3).addScaledVector(right, sg * 0.05).addScaledVector(fwd, -0.4);
+      try { armTo(B, side, tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
+    }
+    return;
+  }
   // (the right hand on the hip: down the side to the top of the pelvis, the elbow out to the side and back)
   tg.copy(sR).addScaledVector(up, -0.47).addScaledVector(right, 0.06).addScaledVector(fwd, 0.015);
   pole.copy(sR).addScaledVector(right, 0.4).addScaledVector(up, -0.22).addScaledVector(fwd, -0.16);
