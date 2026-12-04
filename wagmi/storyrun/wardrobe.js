@@ -205,6 +205,9 @@ function grinPaint(style, mx, my) {
 const WHITE_KNIT = { NU: 10, flare: 0.009, hemMin: 0.55 };
 function balaclava(fig, style = null) {
   const white = style === 'knit-white'; if (white) style = null;
+  // (C3.3, the robbery goon: 'balaclava-black', the plain knit dyed black (no grey sheen), its mouth's shade deep: no lit
+  // skin reads orange in the opening)
+  const black = style === 'black'; if (black) style = null;
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
   // (each point's ellipse distance to the nearest opening: under 1 cut away; front points only)
@@ -239,7 +242,8 @@ function balaclava(fig, style = null) {
   }
   if (!parts.length) return null;
   const { map, nrm } = knitMaps(white);
-  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
+  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: black ? 0.35 : 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : black ? '#1C1C20' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
+  if (black) mat.color.set('#2A2A2E');
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -252,7 +256,7 @@ function balaclava(fig, style = null) {
   // shadow)
   const shade = new THREE.MeshBasicNodeMaterial({ color: '#0A0706', transparent: true, depthWrite: false, side: THREE.FrontSide });
   shade.name = 'balaclava-shade';
-  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(0.35).add(style ? 0.62 : 0.45)); }
+  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(black ? 0.12 : 0.35).add(style ? 0.62 : black ? 0.84 : 0.45)); }
   // (C1, the lead: a Goon's eyes in the openings had read orange-red, lit skin round them: the opening tighter and its
   // shade deeper, so the eyes sit dark in the knit and only the eye's own small highlight catches)
   const sh = bindAll(parts.map((x) => ({ src: x.src, g: x.g })), shade, 'balaclava-shade');
@@ -404,14 +408,36 @@ function gunSling(fig, slung = false) {
   return g;
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'slung-smg': (fig) => gunSling(fig, true) };
+// (C3.3, the lead: a torn edge where Jay's jacket meets his neck (the Ocampo shard class). A scanned head on a forged
+// body is a mesh of its own whose cut at the neck is a ragged open edge; where no garment rises over it, it shows. 'neck-band':
+// the head's open edge found (its unshared edges, the highest ring of them), and, only where the garments stop short of it, a
+// close matte band round the neck from under the cut to just over it, in the top garment's dark, carried by the neck's bone)
+export function neckBand(fig) {
+  // (a black knit neck gaiter round the neck from the jacket's collar up over the head's cut: measured on the body as it
+  // stands (the neck's bones, the head's), in metres whatever the mesh's units, and carried by the neck)
+  const B = fig.bones, n1 = B?.neck01, hd = B?.head; if (!n1 || !hd) return null;
+  fig.root.updateMatrixWorld(true);
+  const a = n1.getWorldPosition(V()), b = hd.getWorldPosition(V()), len = a.distanceTo(b); if (!(len > 0.03 && len < 0.3)) return null;
+  const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig);
+  const r = 0.068, h = len * 0.72 + 0.03;
+  const g = new THREE.Group(); g.name = 'neck-band';
+  const mat = new THREE.MeshStandardMaterial({ color: '#121214', roughness: 0.88, side: THREE.DoubleSide, map: knitMaps(false).map }); mat.name = 'neck-band';
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 1.08, h, 28, 2, true), mat); tube.scale.set(1, 1, 0.92); tube.position.set(0, h / 2 - 0.035, 0.008); g.add(tube);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.006, 6, 28), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.92, 1); lip.position.set(0, h - 0.035, 0.008); g.add(lip);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+  const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize();
+  g.matrix.makeBasis(x, up, z); g.quaternion.setFromRotationMatrix(g.matrix); g.position.copy(a);
+  return onBone(fig, 'neck01', g);
+}
+
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': neckBand, 'slung-smg': (fig) => gunSling(fig, true) };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
   if (!(kind in W)) { if (!on) return null; try { W[kind] = MAKERS[kind](fig); } catch (e) { console.warn('[storyrun] wardrobe', kind, e); W[kind] = null; } }
   const m = W[kind]; if (m) m.visible = !!on;
   // (a balaclava over the head: the hair and the brows under it not drawn, nor the glasses)
-  if (String(kind).startsWith('balaclava')) fig.root.traverse((o) => { if (o.isMesh && /^(hair|hairShell|hairUnder|hairCards|brows|beard)$/.test(o.material?.name || '') || o.name === 'eyewear') { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
+  if (String(kind).startsWith('balaclava')) fig.root.traverse((o) => { if (o.isMesh && (kind === 'balaclava-black' ? /^(hair|hairShell|hairUnder|hairCards|brows|beard|cap)$/ : /^(hair|hairShell|hairUnder|hairCards|brows|beard)$/).test(o.material?.name || '') || o.name === 'eyewear') { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
   return m;
 }
 
@@ -516,7 +542,7 @@ export function thing(kind) {
     add(new THREE.BoxGeometry(0.008, 0.05, 0.012), poly, -0.028, 0.07, 0.135);
     add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), steel, 0.025, 0.07, -0.05, 0, Math.PI / 2, 0);
     add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), steel, 0.025, 0.07, 0.17, 0, Math.PI / 2, 0);
-    g.userData.grip = true; g.userData.len = 0.31;
+    g.userData.grip = true; g.userData.level = true; g.userData.len = 0.31;
   } else if (kind === 'towel') {
     // (a dish towel folded in four: a white pad, the red stripes of its edge showing at the fold)
     const cloth = std({ color: '#F2EEE4', roughness: 1 }), red = std({ color: '#B23A3A', roughness: 1 }), wet = std({ color: '#5A1414', roughness: 0.35 });

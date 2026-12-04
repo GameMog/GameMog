@@ -47,7 +47,7 @@ test("C1: the Goon Squad's puffer is built over the body's own top, the shoulder
   assert.match(w, /function puffer\(fig\)/);
   assert.match(w, /- PUFF\.drop \* shoulder - PUFF\.waist \* waist - PUFF\.gather \* hemG/);
   assert.match(w, /for \(const o of under\) o\.visible = !v;/);
-  assert.match(w, /raincoat, puffer \};/);
+  assert.match(w, /raincoat, puffer[,}]/); // (C3.3: the robbery goon's kit after it)
   // (the grins drawn large, cheek to cheek, and kept off the chin)
   assert.match(w, /const GRIN = \{ k: 1\.65, up: 0\.004 \};/);
   assert.match(w, /p\.y > F\.mouth\.y - 0\.042/);

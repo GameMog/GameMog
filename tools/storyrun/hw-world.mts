@@ -2098,23 +2098,27 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
 // goggles over the eye holes, the compact SMG on a sling: at the robbery in both hands at the chest (the set's prop 'smg',
 // two-handed, elbows bent, square to the people they hold), on the street hanging on the sling (hands free). No watch, no
 // belt hardware. The women keep their white balaclavas. --old-goons leaves them as C3.2 had them)
+// (C3.3, the lead: a torn edge where a scanned head's own mesh ends at the neck (Jay's, over his jacket): every cast member on
+// a scanned head under a dark jacket (Jay's puffer) wears the neck band, which builds only where the garments stop short of the
+// cut (wardrobe.js); a light shirt's or a tee's neck would wear it as a choker, so those stay as they are (the cast gate reads them)
+for (const c of Object.values<any>(world.cast)) if (typeof c?.glb === 'string' && /(-t2[^/]*|\/jay)\.glb$/.test(c.glb) && (c.wearing || []).includes('puffer')) c.wearing = [...new Set([...(c.wearing || []), 'neck-band'])];
 if (!a.includes('--old-goons')) {
   const MEN = new Set(['Mercer', 'Kessler', 'Duke', 'Masked man']);
-  const goon = (wear: string[], held: boolean) => { const w = new Set(wear); const masked = w.has('balaclava');
-    return ['all-black', ...(w.has('puffer') ? ['puffer'] : []), ...(masked ? ['balaclava', 'goggles'] : []), 'gloves', held ? 'gun-sling' : 'slung-smg']; };
+  const goon = (wear: string[], held: boolean) => { const w = new Set(wear); const masked = w.has('balaclava') || w.has('balaclava-black');
+    return [...(w.has('puffer') ? ['puffer'] : []), ...(masked ? ['balaclava-black', 'goggles'] : []), 'gloves', held ? 'gun-sling' : 'slung-smg', 'all-black']; };
   const fix = (o: any): void => { if (Array.isArray(o)) { o.forEach(fix); return; } if (!o || typeof o !== 'object') return;
-    if (typeof o.who === 'string' && MEN.has(o.who) && Array.isArray(o.wear) && (o.wear.includes('balaclava') || o.wear.includes('puffer'))) o.wear = goon(o.wear, o.prop === 'smg' || o.prop === 'pistol');
+    if (typeof o.who === 'string' && MEN.has(o.who) && Array.isArray(o.wear) && (o.wear.includes('balaclava') || o.wear.includes('balaclava-black') || o.wear.includes('puffer'))) o.wear = goon(o.wear, o.prop === 'smg' || o.prop === 'pistol');
     for (const v of Object.values(o)) if (v && typeof v === 'object') fix(v); };
   for (const m of world.missions) if (['M02', 'M05', 'M06'].includes(m.id)) fix(m.steps);
   // (the stick-up: both men with the SMG in both hands at the chest, the muzzle on who they hold: Mercer on Victor at the
   // counter, Kessler over the people on the floor; the right hand on the grip, the left on the foregrip, elbows bent and in)
   const rob = world.missions.find((m: any) => m.id === 'M02')?.steps.find((x: any) => x.id === 'robbery');
   for (const p of rob?.set?.people || []) if (p.who === 'Mercer' || p.who === 'Kessler') {
-    p.prop = 'smg'; p.wear = goon(p.wear || ['balaclava'], true);
-    p.hand = { side: 'R', at: [0.1, 1.17, 0.3], pole: [0.55, 0.9, -0.3], k: 1 };
+    p.prop = 'smg'; p.wear = goon(p.wear || ['balaclava'], true); p.stance = 'square';
+    p.hand = { side: 'R', at: [0.09, 1.24, 0.4], pole: [0.6, 0.78, -0.05], k: 1 };
     // (Mercer's singles from a little higher: the old man crouched in the aisle had his bald head across the frame's foot)
     if (p.who === 'Mercer') for (const sh of rob.shots || []) if (sh.cam?.rel === 'Mercer') { sh.cam.up = 0.32; if (sh.look?.rel === 'Mercer') sh.look.up = 0.02; }
-    p.hands = [{ side: 'L', at: [0.02, 1.13, 0.47], pole: [-0.5, 0.85, -0.2], k: 1 }];
+    p.hands = [{ side: 'L', at: [0.04, 1.215, 0.6], pole: [-0.6, 0.8, 0.05], k: 1 }];
   }
 }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));

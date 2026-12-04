@@ -61,7 +61,9 @@ export const CINE_GRADES = {
     // haze, deeper blacks (the toe), the mids barely lifted, a lighter split, the exposure near the street's own: hard sun and
     // deep shadow, contrasty. It turns into the night face with the city's own dusk (its windows' glow); a set is always the
     // night face (the approved interiors))
-    day: { exposure: 0.9, toe: 0.035, lift: 0.1, split: 0.55, vignette: 0.3, bloom: 0, floor: 0.002 },
+    // (the lead on the first day face: still a warm veil of sun over the street: the street's own bloom taken down by
+    // half by day (bloom -0.6: the bloom pass times 1 - 0.6 of the grade) and the blacks a little deeper)
+    day: { exposure: 0.92, toe: 0.045, lift: 0.08, split: 0.5, vignette: 0.3, bloom: -0.7, floor: -0.04 }, // (floor below 0: the veil of haze taken off, a dehaze)
     key: '#FFF1E4', rimColor: '#A4C0FF', haze: '#0C1018', hazeDensity: 0.012,
   },
 };

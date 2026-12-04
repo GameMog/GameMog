@@ -183,7 +183,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
     const radius = length(screenUV.sub(0.5).mul(vec2(aspect, 1))).div(length(vec2(aspect, 1).mul(0.5)));
     const vignette = float(1).sub(smoothstep(mix(float(0.35), float(0.22), cine), 1.0, radius).mul(vignetteAmount.add(cineVignette.mul(cine))));
     const vc = color.mul(vignette);
-    return vec4(mix(vc, vec3(cineFloor).add(vc.mul(float(1).sub(cineFloor))), cine), 1.0);
+    return vec4(max(mix(vc, vec3(cineFloor).add(vc.mul(float(1).sub(cineFloor))), cine), vec3(0)), 1.0);
   })();
 
   function applyPreset(id) {

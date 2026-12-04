@@ -53,6 +53,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   const sets = new Map(); // id -> { scene, K, room, people: Map(name -> P), lights, cam, shown }
   const moved = new Map(); // figure -> { parent, pos, rot, vis, hold }
   let active = null, hero = null, frameCam = null, warmFrames = 0;
+  const _sqP = new THREE.Quaternion(), _sqQ = new THREE.Quaternion();
 
   /* ------------------------------------------------------------ the draw -- */
   // (in place of the city's frame, as Mr. Big's study: the set's frame replaces it while a shot is in a set). Drawn
@@ -531,6 +532,16 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       for (const sd of ['L', 'R']) { const c = B['clavicle_' + sd]; if (c) turnOnce(c, new THREE.Quaternion().setFromAxisAngle(ax, 0.08), fr); }
       P.fig.root.updateMatrixWorld(true);
     }
+    // (C3.3, the owner's robbery goon: 'square', menacing, not limp: the chest and shoulders over the front foot, the head
+    // kept level. Each bone's own turn from its first frame here (kept): turnOnce's base piled the lean up frame on frame
+    // when another pass wrote the same bones after it (the men folded over), so the spine is set from that base each frame)
+    if (P.stance === 'square' && !P.kneel && !P.press && P.pose !== 'lie') {
+      const h = P.h || 0, ax = V(-Math.cos(h), 0, Math.sin(h));
+      for (const [n, k] of [['spine03', -0.06], ['spine04', -0.06], ['spine05', -0.04], ['neck01', 0.09], ['neck02', 0.07]]) { const b = B[n]; if (!b) continue;
+        const u = b.userData; if (!u.sqBase) u.sqBase = b.quaternion.clone(); b.quaternion.copy(u.sqBase);
+        b.parent.getWorldQuaternion(_sqP); _sqQ.copy(_sqP).invert().multiply(new THREE.Quaternion().setFromAxisAngle(ax, k)).multiply(_sqP); b.quaternion.premultiply(_sqQ); }
+      P.fig.root.updateMatrixWorld(true);
+    }
     // (Hotel Week standard human, 30 Nov: 'tall', the owner's "imposing" without the 'proud' arch. 'proud' bent the
     // spine back 0.24 rad and tipped the chest 11 degrees back, the belly forward: a pigeon chest, the owner's "gorilla".
     // 'tall' lifts only the head and neck a little; the chest stays as the clip has it)
@@ -739,7 +750,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   function holdProp(P) {
     const B = P.fig.bones, w = B?.wrist_R, f = B?.['finger3-1_R'], hd = B?.head; if (!w || !f || !hd) return;
     // (a pistol: the hand closed round its grip, the barrel along the forearm; a towel under a press is laid by press())
-    if (P.prop.userData.grip) { grip(B, 'R', 0.85, { index: 0.55 }); inHand(P.prop, B, 'R', { along: 'forearm', off: [-0.035, -0.012, 0] }); return; }
+    if (P.prop.userData.grip) { grip(B, 'R', 0.85, { index: 0.55 }); inHand(P.prop, B, 'R', { along: 'forearm', off: [-0.035, -0.012, 0] });
+      // (C3.3, the robbery's SMG: held level at the chest, the muzzle forward where the body faces (a little down, on the
+      // people it holds), whatever the forearm's own angle: the grip stays in the hand)
+      if (P.prop.userData.level) { const h = P.fig.root.rotation.y, z = V(Math.sin(h), -0.12, Math.cos(h)).normalize(), y = V(0, 1, 0); const x = V().crossVectors(y, z).normalize(); y.crossVectors(z, x).normalize();
+        P.prop.matrix.makeBasis(x, y, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix); P.prop.updateMatrixWorld(true); }
+      return; }
     if (P.prop.userData.laid) return;
     // (round 3, the critics' 06: the avocado pressed to his shirt over an open palm. Now cupped: the fingers and the thumb
     // closed half way round it, the fruit in the palm's hollow, its long axis along the fingers)
