@@ -244,7 +244,10 @@ function balaclava(fig, style = null) {
   if (!parts.length) return null;
   const { map, nrm } = knitMaps(white);
   const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: black ? 0.35 : 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : black ? '#1C1C20' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
-  if (black) { mat.color.set('#2A2A2E'); mat.emissiveNode = coolRim(1.3); }
+  // (C3.4, the owner: the goons' faces lit in the robbery and every shooting beat (the plays read the masked kerb men 0):
+  // besides the white kicker on its edges, a soft white key on the knit where it faces the lens, its own stitch kept (the
+  // map), so the mask reads as black wool under a light and not a hole; a white, never a colour)
+  if (black) { mat.color.set('#2A2A2E'); const nvK = max(float(0), dot(normalView, positionViewDirection)); mat.emissiveNode = coolRim(1.3).add(texture(map).rgb.mul(0.1).mul(pow(nvK, 1.5))); }
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -442,10 +445,10 @@ export function neckBand(fig, { color = '#121214', short = false } = {}) {
 // (C3.4, the owner: Jay's face too dark, Duke must read in every scene: 'face-lift', a clean key of the face's own colour
 // on the skin (strongest where the face turns to the lens, none on the edges turned away), so a face reads in the low-key
 // grade without a coloured light or a cast; taken off with the wear)
-function faceLift(fig, k = 0.32) {
-  const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh && o.visible !== false) for (const m of [].concat(o.material)) if (m && /^skin$/.test(m.name || '')) mats.add(m); });
+function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift') {
+  const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh && o.visible !== false) for (const m of [].concat(o.material)) if (m && re.test(m.name || '')) mats.add(m); });
   if (!mats.size) return null;
-  const was = new Map(), o = new THREE.Object3D(); o.name = 'face-lift';
+  const was = new Map(), o = new THREE.Object3D(); o.name = tag;
   const nv = max(float(0), dot(normalView, positionViewDirection)), lift = diffuseColor.rgb.mul(float(0.35).add(nv.mul(0.65))).mul(k);
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const m of mats) {
     if (v && !was.has(m)) { was.set(m, m.emissiveNode || null); m.emissiveNode = (m.emissiveNode || materialEmissive).add(lift); m.needsUpdate = true; }
@@ -453,7 +456,28 @@ function faceLift(fig, k = 0.32) {
   return o;
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'face-lift': (fig) => faceLift(fig), 'collar-band': (fig) => neckBand(fig, { color: '#ECECE8', short: true }), 'slung-smg': (fig) => gunSling(fig, true) };
+// (C3.4, the lead: Mandi lit as a hero in every beat. 'hero-glam': a white rim on her coat's edges turned from the lens (it
+// stands off the background: the coat the brightest thing in the frame), a warm-white rim and a sheen on her hair (it read
+// flat), and her sunglasses' lenses a gradient (the sky's light from above, a glint at their edges) instead of flat black
+// discs. White light only; the meshes as they are; taken off with the wear)
+function heroGlam(fig) {
+  const nv = max(float(0), dot(normalView, positionViewDirection)), rim = pow(float(1).sub(nv), 3.0);
+  const add = new Map([[/^coat$/, vec3(0.95, 0.95, 0.97).mul(rim).mul(0.55)],
+    [/^(hair|hairScan)$/, diffuseColor.rgb.mul(0.5).add(vec3(0.05, 0.045, 0.04)).mul(rim).mul(0.45).add(diffuseColor.rgb.mul(nv.mul(0.1)))],
+    [/^sunglasses$/, vec3(0.05, 0.055, 0.065).mul(smoothstep(-0.3, 0.9, normalView.y)).add(vec3(0.35, 0.35, 0.37).mul(pow(float(1).sub(nv), 4.0)))]]);
+  const mats = []; fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) for (const [re, n] of add) if (m && re.test(m.name || '')) mats.push([m, n]); });
+  if (!mats.length) return null;
+  const was = new Map(), o = new THREE.Object3D(); o.name = 'hero-glam';
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, n] of mats) {
+    if (v && !was.has(m)) { was.set(m, [m.emissiveNode || null, m.roughness]); m.emissiveNode = (m.emissiveNode || materialEmissive).add(n); if (/^sunglasses$/.test(m.name)) { was.get(m).push(m.metalness, m.envMapIntensity); m.roughness = 0.1; m.metalness = 0.75; m.envMapIntensity = 1.4; } m.needsUpdate = true; }
+    else if (!v && was.has(m)) { const [e, r, mt, ei] = was.get(m); m.emissiveNode = e; m.roughness = r; if (mt != null) { m.metalness = mt; m.envMapIntensity = ei; } was.delete(m); m.needsUpdate = true; } } }, configurable: true });
+  return o;
+}
+
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'face-lift': (fig) => faceLift(fig),
+  // (C3.4, the owner: "Mandi glows white", her fur as Mandi's Revenge shows it: the same lift on her coat, of the fur's own
+  // white (its texture and its folds kept: strongest where it turns to the lens), never a flat glow and never a colour)
+  'fur-lift': (fig) => faceLift(fig, 0.5, /^coat$/, 'fur-lift'), 'hero-glam': heroGlam, 'collar-band': (fig) => neckBand(fig, { color: '#ECECE8', short: true }), 'slung-smg': (fig) => gunSling(fig, true) };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});

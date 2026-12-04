@@ -977,3 +977,48 @@ function r8Skin(m) {
   n.colorNode = max(c.mul(gn).sub(Y2).mul(s).add(Y2), float(0)).mul(warm);
   return n;
 }
+
+// (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask". His head is a scanned MetaHuman head
+// (its own skin, its normal map, left as the GLB has it) on the forge's body, whose skin alone took the polish's grade
+// (skinOf: the gain, the warmth, the flush): two skins of two tones and two shadings meeting in a line round the neck.
+// A cast's `neckMatch`: the head's open edge found (its edges used by one triangle, the lowest ring of them), the two
+// skins' paint read where they meet (the head's just over the ring, the body's within 2.5 cm of it, each the median), the
+// body's skin tinted and its roughness scaled to the head's there and left on the head's own shading (not graded), so
+// the neck reads as one skin. -> { ratio, rough } or null (nothing done)
+export function matchNeck(inner) {
+  const heads = [], bodies = [];
+  inner.updateMatrixWorld(true);
+  inner.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (!m || Array.isArray(m) || m.name !== 'skin' || !m.map) return; (m.normalMap ? heads : bodies).push(o); });
+  if (!heads.length || !bodies.length) return null;
+  const H = heads.sort((a, b) => b.geometry.attributes.position.count - a.geometry.attributes.position.count)[0], g = H.geometry, idx = g.index; if (!idx) return null;
+  // (each vertex where it stands, in metres: through its bones (a scanned head's mesh is in units of its own, the body's in
+  // another), then the world)
+  const bp = (o, v, out) => { out.fromBufferAttribute(o.geometry.attributes.position, v); if (o.isSkinnedMesh) (o.applyBoneTransform || o.boneTransform).call(o, v, out); return out.applyMatrix4(o.matrixWorld); };
+  const P = g.attributes.position, N = P.count, edges = new Map();
+  for (let t = 0; t < idx.count; t += 3) for (let e = 0; e < 3; e++) { const a = idx.getX(t + e), b = idx.getX(t + ((e + 1) % 3)), k = a < b ? a * N + b : b * N + a; edges.set(k, (edges.get(k) || 0) + 1); }
+  const bnd = new Set(); for (const [k, n] of edges) if (n === 1) { bnd.add(Math.floor(k / N)); bnd.add(k % N); }
+  if (bnd.size < 12) return null;
+  const v = new THREE.Vector3(); let y0 = Infinity, y1 = -Infinity; for (let i = 0; i < N; i++) { bp(H, i, v); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  const ring = []; for (const i of bnd) { bp(H, i, v); if (v.y < y0 + (y1 - y0) * 0.3) ring.push([i, v.clone()]); }
+  if (ring.length < 8) return null;
+  const ry = ring.reduce((s, r) => s + r[1].y, 0) / ring.length;
+  // (the head's paint just over the ring (1-4 cm up the neck), the body's within 2.5 cm of the ring)
+  const hu = [], U = g.attributes.uv; if (!U) return null;
+  for (let i = 0; i < N; i += 2) { bp(H, i, v); if (v.y > ry + 0.01 && v.y < ry + 0.04) { let near = false; for (const r of ring) if (Math.hypot(v.x - r[1].x, v.z - r[1].z) < 0.03) { near = true; break; } if (near) hu.push([U.getX(i), U.getY(i)]); } }
+  const out = [];
+  for (const B of bodies) { const BU = B.geometry.attributes.uv, BP = B.geometry.attributes.position; if (!BU) continue; const bu = [];
+    for (let i = 0; i < BP.count; i++) { bp(B, i, v); if (Math.abs(v.y - ry) > 0.045) continue; for (const r of ring) if (v.distanceToSquared(r[1]) < 0.025 * 0.025) { bu.push([BU.getX(i), BU.getY(i)]); break; } }
+    out.push([B, bu]); }
+  const med = (L) => [0, 1, 2].map((c) => { const a = L.map((x) => x[c]).sort((x, y) => x - y); return a[a.length >> 1]; });
+  const hc = hu.length >= 6 ? sampleRefs(H.material.map, hu) : null; if (!hc) return null;
+  const HC = med(hc), Hr = H.material.roughnessMap ? med(sampleRefs(H.material.roughnessMap, hu) || [[0.5, 0.5, 0.5]])[1] : null;
+  let res = null;
+  for (const [B, bu] of out) { if (bu.length < 6) continue; const bc = sampleRefs(B.material.map, bu); if (!bc) continue; const BC = med(bc);
+    const ratio = HC.map((h, c) => Math.min(2.2, Math.max(0.4, (h + 0.004) / (BC[c] + 0.004))));
+    const m = B.material.clone(); m.color.multiply(new THREE.Color(...ratio));
+    const Br = m.roughnessMap ? med(sampleRefs(m.roughnessMap, bu) || [[0.5, 0.5, 0.5]])[1] : null;
+    let rough = 1; if (Hr != null && Br != null) { rough = Math.min(1.5, Math.max(0.65, Math.pow(Hr, 1 / 2.2) / Math.max(0.05, Math.pow(Br, 1 / 2.2)))); m.roughness = (m.roughness ?? 1) * rough; }
+    m.userData = { ...m.userData, polished: true, neckMatched: true }; B.material = m;
+    res = { ratio: ratio.map((x) => +x.toFixed(3)), rough: +rough.toFixed(3), ring: ring.length, head: hu.length, body: bu.length, hc: HC.map((x) => +x.toFixed(3)), bc: BC.map((x) => +x.toFixed(3)), ry: +ry.toFixed(3), y0: +y0.toFixed(3), y1: +y1.toFixed(3) }; }
+  return res;
+}

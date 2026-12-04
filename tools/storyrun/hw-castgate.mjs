@@ -33,9 +33,13 @@ const WORLD = opt('world', '/tools/storyrun/test-packs/hotel-week/world.json');
 const ONLY = opt('only', null)?.split(',');
 // (C3.2, the owner on Dana's hair "a ragged helmet or hood from behind": --back adds a shot from behind (for review, not gated))
 const BACK = flag('back'), FAST = flag('fast');
+// (C3.4, the owner: Jay, the goons and Duke lit everywhere, Det. Doug too: their face's own light gated (HEAD.face, a masked
+// face HEAD.faceMasked: black wool under a key), and Doug's neck (HEAD.seam: the colour step down the middle of his neck,
+// from his chin to his collar, in a shot of its own)
+const LIT = new Set((opt('lit', 'Jay,Duke,Det. Doug,Kessler,Mercer') || '').split(',')), SEAM = new Set((opt('seam', 'Det. Doug') || '').split(','));
 const MASKED = new Set((opt('masked', 'Kessler,Mercer,Whiteout,Stitch,Masked man') || '').split(','));
 const sharp = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp');
-export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.55 }; // (blob: Jay's puffer shell read 61 % near black; a clear mouth in evening light up to 47 %) // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
+export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.55, face: 45, faceMasked: 26, seam: 14 }; // (blob: Jay's puffer shell read 61 % near black; a clear mouth in evening light up to 47 %) // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (o) => console.log(JSON.stringify(o));
@@ -90,7 +94,33 @@ async function stats(file, ref, mouth = null) {
     const lw = L(win), lb = L(band); lb.sort((x, y) => x - y);
     blob = { dark: +(lw.filter((y) => y < 16).length / lw.length).toFixed(3), around: +lb[lb.length >> 1].toFixed(1) };
   }
-  return { diff: +(diff / n).toFixed(1), blob, changed: +(changed / n).toFixed(3), lum: +(lumCh / Math.max(1, changed)).toFixed(1), skin: +(skin / Math.max(1, changed)).toFixed(3), lumAll: +(lum / n).toFixed(1) };
+  // (C3.4, the owner: faces lit. The face's own light: the window from a little over the eyes down to the mouth, about it
+  // (from the mouth's place, as the blob's), its upper quarter's luminance (the key side; the shadow side and the hair under it))
+  let face = null;
+  if (mouth && mouth.x > 0.25 && mouth.x < 0.75 && mouth.y > 0.2 && mouth.y < 0.9) {
+    const fw = Math.round(W * (PHONE ? 0.09 : 0.045)), fh = Math.round(H * (PHONE ? 0.05 : 0.09)), mx = Math.round(mouth.x * W), my = Math.round(mouth.y * H);
+    const left = Math.max(0, Math.min(W - fw * 2, mx - fw)), top = Math.max(0, Math.min(H - fh, my - fh + Math.round(fh * 0.15)));
+    const fb = await sharp(file).extract({ left, top, width: fw * 2, height: fh }).raw().toBuffer({ resolveWithObject: true });
+    const Y = []; for (let i = 0; i < fb.data.length; i += fb.info.channels) Y.push(0.2126 * fb.data[i] + 0.7152 * fb.data[i + 1] + 0.0722 * fb.data[i + 2]);
+    Y.sort((x, y) => x - y); face = +Y[Math.floor(Y.length * 0.75)].toFixed(1);
+  }
+  return { diff: +(diff / n).toFixed(1), blob, face, changed: +(changed / n).toFixed(3), lum: +(lumCh / Math.max(1, changed)).toFixed(1), skin: +(skin / Math.max(1, changed)).toFixed(3), lumAll: +(lum / n).toFixed(1) };
+}
+
+// the neck's seam: down the middle of the frame (the lens on the neck, square on), each row's mean colour over its skin-ish
+// pixels; the largest change between the 8 rows over and the 8 under any row, where both are skin (0..255, the channels' mean)
+async function seamStep(file) {
+  const md = await sharp(file).metadata(), W = md.width, H = md.height, w = Math.round(W * 0.03), top = Math.round(H * 0.2), hh = Math.round(H * 0.7);
+  const b = await sharp(file).extract({ left: Math.round(W / 2) - w, top, width: w * 2, height: hh }).raw().toBuffer({ resolveWithObject: true }), c = b.info.channels;
+  const rows = [];
+  for (let y = 0; y < hh; y++) { let n = 0, r = 0, g = 0, bl = 0; for (let x = 0; x < w * 2; x++) { const i = (y * w * 2 + x) * c, R = b.data[i], G = b.data[i + 1], B = b.data[i + 2], L = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    if (R > G && G >= B * 0.8 && R - B > 8 && L > 15) { n++; r += R; g += G; bl += B; } }
+    rows.push(n > w ? [r / n, g / n, bl / n] : null); }
+  let step = 0, at = null;
+  for (let y = 8; y < rows.length - 8; y++) { const up = rows.slice(y - 8, y), dn = rows.slice(y, y + 8); if (up.some((x) => !x) || dn.some((x) => !x)) continue;
+    const m = (L) => [0, 1, 2].map((k) => L.reduce((s, x) => s + x[k], 0) / L.length), a = m(up), d = m(dn), st = (Math.abs(a[0] - d[0]) + Math.abs(a[1] - d[1]) + Math.abs(a[2] - d[2])) / 3;
+    if (st > step) { step = st; at = +((top + y) / H).toFixed(3); } }
+  return { step: +step.toFixed(1), at, skinRows: rows.filter(Boolean).length };
 }
 
 const rows = [];
@@ -125,10 +155,17 @@ for (const who of cast) {
     await ev(`(() => { const f = WAGMI.storyCast.get(${JSON.stringify(who)}); if (f) f.root.visible = true; return 1; })()`);
     res[tag] = await stats(f1, f0, tag === 'front' ? res.mouth : null);
   }
+  if (SEAM.has(who)) {
+    await ev(`(() => { const [x, y, z, h] = window.__castAt; window.__fc = { pos: [x + Math.sin(h) * 0.75, y - 0.12, z + Math.cos(h) * 0.75], at: [x, y - 0.16, z], fov: 30 }; return 1; })()`);
+    await sleep(FAST ? 900 : 1400);
+    const fn = path.join(OUT, `cast-${who.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-neck.png`); await page.shot(fn); res.seam = await seamStep(fn);
+  }
   const fr = res.front, q = res.q, masked = MASKED.has(who);
   const fails = []; res.face = (await ev('window.__castFace')) === true; if (!res.face) fails.push('no talking face built (the mouth cannot move)');
   if (!masked && fr.blob && fr.lum > 30 && fr.blob.dark > HEAD.blob) fails.push(`front: a dark blob over the mouth (${Math.round(fr.blob.dark * 100)} % near black, the face ${fr.lum})`);
   if (!masked && res.mouth?.by) fails.push(`front: ${res.mouth.by} in front of the mouth`);
+  if (LIT.has(who) && fr.face != null && fr.face < (masked ? HEAD.faceMasked : HEAD.face)) fails.push(`front: face not lit (${fr.face} < ${masked ? HEAD.faceMasked : HEAD.face})`);
+  if (res.seam && res.seam.step > HEAD.seam) fails.push(`neck: a seam at the neck (a step of ${res.seam.step} down its middle)`);
   for (const [t, s] of [['front', fr], ['q', q]]) {
     if (s.diff < HEAD.diff) fails.push(`${t}: no head drawn (diff ${s.diff})`);
     else if (s.lum < HEAD.lum) fails.push(`${t}: black head (lum ${s.lum})`);

@@ -23,7 +23,7 @@ import { clearOfCars } from './carclear.js';
 import { relaxArms } from '../combat/suitarms.js';
 import { unhang, DAN_CLIPS } from './pack.js';
 import { danOn, loadLoco, walkStyled, walkSpeedOf } from '../retarget.js';
-import { polishBody } from './polish.js'; import { importRetry } from '../net.js';
+import { polishBody, matchNeck } from './polish.js'; import { importRetry } from '../net.js';
 import { createFootLock, FOOTLOCK } from '../footlock.js';
 import { createShoulders } from '../shoulders.js';
 import { createSeatHold } from './seathold.js';
@@ -181,12 +181,16 @@ export function createCast(W, world) {
     // its skin graded: polish.js; Mog City's own people as they shipped)
     // (the forge's painted mask, Hotel Week's masked men (the head's own skin tinted black): the skin given back; a
     // balaclava is worn over it where the story masks them, wardrobe.js)
-    if (!nat) try { unmask(inner); } catch {}
+    // (C3.4, the owner: "Mandi must look stunning", far better in Mandi's Revenge than here on the same file. A cast's
+    // `heroPath`: the body finished exactly as a world's hero is (pack.js heroGLTF: the cover, the brows and hair, the polish,
+    // the glasses), none of the cast's own steps over it: no unmask, no dyed cloth, no chin carried up, no pose fix)
+    const hp = !nat && c.heroPath === true;
+    if (!nat && !hp) try { unmask(inner); } catch {}
     // (the skin under its clothes not drawn, so a bent limb's skin doesn't poke through the cloth: wardrobe.js coverSkin)
     if (!nat) try { inner.updateMatrixWorld(true); coverSkin(inner); coverCloth(inner); } catch (err) { console.warn('[storyrun] cover', name, err); }
     if (!nat && c.brows) try { tintBrows(inner, c.brows); } catch {}
     if (!nat && c.hair) try { tintHair(inner, c.hair); } catch {}
-    if (!nat && c.cloth) try { dyeCloth(inner, c.cloth); } catch {}
+    if (!nat && !hp && c.cloth) try { dyeCloth(inner, c.cloth); } catch {}
     // (a world's extra stood as someone else: a garment or a thing of the body's left off, by its material: `strip`)
     if (Array.isArray(c.strip)) inner.traverse((o) => { if (o.isMesh && c.strip.includes(o.material?.name)) o.visible = false; });
     // (C3.2, the owner on Dana's hair from behind, "a ragged helmet or hood": a world's `hairCards` flags the body's hair as
@@ -217,6 +221,8 @@ export function createCast(W, world) {
         if (!g.attributes.uv) um.color.copy(base);
         const U = new THREE.SkinnedMesh(ug, um); U.name = 'hair-under'; U.bind(sk.skeleton, sk.bindMatrix); U.castShadow = true; U.receiveShadow = true; U.frustumCulled = false;
         sk.parent.add(U); U.position.copy(sk.position); U.quaternion.copy(sk.quaternion); U.scale.copy(sk.scale); um.userData.polished = true; } } } catch (err) { console.warn('[storyrun] hairUnder', name, err); }
+    // (C3.4, the owner: Det. Doug "looks like he is wearing a mask": the body's skin matched to his scanned head's at the neck, polish.js matchNeck)
+    if (!nat && c.neckMatch) try { const r = matchNeck(inner); inner.userData.neckMatch = r; if (!r) console.warn('[storyrun] neckMatch: no seam found', name); } catch (err) { console.warn('[storyrun] neckMatch', name, err); }
     if (!nat) try { polishBody(inner); } catch (err) { console.warn('[storyrun] polish', name, err); }
     // (hwfix2, the owner's 20/31/33.webp: the shirt fronts under Det. Doug's, Price's and Ocampo's jackets read torn, white
     // and grey shards through the jacket's front: the shirt's shell lies within millimetres of the jacket's and the two
@@ -241,7 +247,7 @@ export function createCast(W, world) {
       // (s2q2: the body's own arm hang, a world's cast field `hang` (hw-hangs.json), read by danOn off the GLTF)
       if (!nat && c.hang && typeof c.hang === 'object') g.userData.hwHang = c.hang;
       // (hwfix3: the body's own pose fixes, a world's cast field `poseFix` ({ '*': 'hands' }: relaxed fingers), read by danOn)
-      if (!nat && c.poseFix && typeof c.poseFix === 'object') g.userData.hwPoseFix = c.poseFix;
+      if (!nat && !hp && c.poseFix && typeof c.poseFix === 'object') g.userData.hwPoseFix = c.poseFix;
       const dan = await clipsOfDan(), rt = dan && !nat ? danOn(THREE, dan, g) : null;
       if (rt) legRatio = rt.legRatio;
       // (their walk style, when their entry's walk names one: retarget.js WALK_STYLES)
@@ -283,7 +289,7 @@ export function createCast(W, world) {
       f.seat = createSeatHold(THREE, bones);
       // (C3.2, the owner's standing rule: the coat never covers Mandi's face. A cast's `chin` (rad, at most 0.25): the head
       // carried a little up out of a tall collar, every frame after the clip and the gaze (chinUp), so her mouth is clear)
-      if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin));
+      if (!hp && Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin));
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,

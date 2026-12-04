@@ -1832,6 +1832,16 @@ world.carModels = Object.fromEntries(Object.entries(CAR_OF).map(([k, v]) => [k, 
 // (Goonstown C3: M10's fog chase in Mercer's own car, the engine's story model by its id)
 world.carModels['mercer-sedan'] = 'hotel/mercer-sedan';
 
+// (C3.4, the owner's dead air: the kerb outside the clinic on Post St, Mandi and Jake before he goes in and Jake when he comes
+// out (the screenplay's M09.clinicwalk). Put in here with ids of their own, so M09's other step ids stay as they were (the
+// beats, the sets and the fixes below find them by id); --c33-clinic: as C3.3)
+if (!a.includes('--c33-clinic')) { const m9 = world.missions.find((m: any) => m.id === 'M09'), i = m9 ? m9.steps.findIndex((x: any) => x.id === 'clinic') : -1;
+  if (m9 && i >= 0 && m9.steps[i + 1]?.type === 'search' && !m9.steps.some((x: any) => x.id === 'c34-clinic-1')) {
+    const say = (n: number, who: string, text: string, how: string | null, _p: number | null) => ({ type: 'say', who, text, ...(how ? { how } : {}), wait: true, id: `c34-clinic-${n}` });
+    m9.steps.splice(i + 2, 0, say(4, 'Jake', 'She wrote the time on the label. Nine fifty-one. Big careful numbers.', null, null));
+    m9.steps.splice(i + 1, 0, say(1, 'Mandi', "Two minutes. I'm counting.", 'deadpan', 0.62), say(2, 'Jake', 'Count slow. Everybody in there has seen the news.', null, 0.6), say(3, 'Mandi', 'Then smile. Wanted men never smile.', 'deadpan', 0.44));
+  } }
+
 // (the voices: Mandi's --voice <dir> shape, HotelWeek/voice/clips: each spoken line's clip by the runtime's own name
 // (voice-design.js clipBase: <line hash>-<voice key>) with its length from that folder's manifest.json, as world.voice
 // { model, dir, cast, lines, clips } for cast.js registerVoices. The gate's plan lists the lines it voices; the ride
@@ -1892,6 +1902,8 @@ if (!a.includes('--no-voice')) {
     for (const m of raw.acts.flatMap((x: any) => x.missions)) walk(m.steps, 's', m.id);
     // (a line the walk does not reach, a voicemail's: the gate's own)
     for (const l of plan.lines as any[]) if (!seen.has(`${l.who}\u0000${l.text}`)) { seen.add(`${l.who}\u0000${l.text}`); lines.push({ id: l.id, who: l.who, text: l.text, clip: l.clip, ...(phone.has(l.id) ? { fx: 'phone' } : {}) }); }
+    // (C3.4: the clinic kerb's said steps, put in by this tool (above), voiced as the walk would have them)
+    for (const m of world.missions) for (const x of m.steps) if (x.type === 'say' && /^c34-/.test(x.id || '') && !seen.has(`${x.who}\u0000${x.text}`)) { const id = String(x.who).toLowerCase(); seen.add(`${x.who}\u0000${x.text}`); lines.push({ id: `${m.id}.${x.id}`, who: x.who, text: x.text, clip: clipBase(x.text, blocks.get(id), x.how) }); }
     // (C3.2: --clips-out <file>: every spoken line's id, speaker, words and clip name, for a voice overlay's new lines)
     if (opt('clips-out', '')) writeFileSync(opt('clips-out', ''), JSON.stringify(lines, null, 0));
     const clips: Record<string, { secs: number }> = {};
@@ -2121,6 +2133,14 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // (M12 stock: Dana's "My texts." looked at her through a lens resolved off Jake before she stood (her look fell on him):
   // from her own kerb mark, where the scene stands her)
   { const sh = st('M12', 'stock')?.shots?.[2]; if (sh && who(sh) === 'Dana') set(sh, { cam: { kerb: [1.6, 2.1, 1.62] }, look: { kerb: [3.7, 0.35, 1.52] }, fov: 34, port: { cam: { kerb: [1.4, 2.3, 1.65] }, look: { kerb: [3.7, 0.35, 1.5] }, fov: 48, open: 1, aim: false } }); }
+  // (C3.4, the lead: Mandi's beats as hero shots. A close single on her (its lens off her, under 3 m) on a longer lens: the
+  // field of view at most 24 degrees on a computer (about an 85 mm), 34 on a phone, the lens drawn back along its own line
+  // so she fills the frame as before (at most 3.4 m off, a room's wall behind); never a wide lens near her face)
+  { let n = 0; const long = (L: any, cap: number) => { const c = L?.cam; if (!c || c.rel !== 'Mandi' || !Number.isFinite(L.fov) || L.fov <= cap) return;
+      const d = Math.hypot(c.fwd || 0, c.right || 0); if (!(d > 0.3 && d < 3)) return; const k = Math.min(3.4 / d, Math.tan((L.fov * Math.PI) / 360) / Math.tan((cap * Math.PI) / 360));
+      const f2 = (2 * Math.atan(Math.tan((L.fov * Math.PI) / 360) / k) * 180) / Math.PI; c.fwd = (c.fwd || 0) * k; c.right = (c.right || 0) * k; L.fov = +f2.toFixed(1); n++; };
+    for (const m of world.missions) for (const x of m.steps) for (const sh of x.shots || []) if (who(sh) === 'Mandi') { long(sh, 24); if (sh.port) long(sh.port, 34); }
+    void n; }
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb && !(w === 'Mandi' && /^(curb8|florist)/.test(sid))) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the
@@ -2137,6 +2157,16 @@ for (const c of Object.values<any>(world.cast)) if (typeof c?.glb === 'string' &
 // Duke and Jake; Duke's idle the arms-down stand (the folded arms bunched the puffer up over his shoulders))
 for (const nm of ['Jay', 'Duke', 'Jake']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'face-lift'])]; }
 if (world.cast.Duke) world.cast.Duke.idle = 'idle';
+// (C3.4, the owner: "Mandi must look stunning, show-stopping": she looked far worse here than in Mandi's Revenge on the
+// same file. Every difference was this world's own pipeline (the cast's unmask and cover, the coat's dye: its glow, sheen
+// and capped specular flattening the fur, the chin carried up, the 'tall' pose fix). Mandi on Mandi's Revenge's hero path
+// (cast.js heroPath), the GLB untouched; --c33-mandi: as C3.3)
+if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi; M.heroPath = true; delete M.cloth; delete M.chin; delete M.poseFix;
+  // (and lit as that world's best shots have her: her fur's own white lifted toward the lens, her face's key (wardrobe.js fur-lift, face-lift))
+  M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])]; }
+// (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask": his body's skin matched to his scanned
+// head's at the neck (cast.js neckMatch, polish.js matchNeck); --c33-doug: as C3.3)
+if (world.cast[nameOf('doug')] && !a.includes('--c33-doug')) world.cast[nameOf('doug')].neckMatch = true;
 if (!a.includes('--old-goons')) {
   const MEN = new Set(['Mercer', 'Kessler', 'Duke', 'Masked man']);
   const goon = (wear: string[], held: boolean) => { const w = new Set(wear); const masked = w.has('balaclava') || w.has('balaclava-black');

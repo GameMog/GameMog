@@ -74,6 +74,9 @@ export const CINE_GRADES = {
 // rendered for it (the supercar's nose without its pods) has to match it to the pixel. No world asks for it)
 CINE_GRADES.underworld58 = { ...CINE_GRADES.underworld, day: null, post: { exposure: 0.6, toe: 0.03, lift: 0.24, split: 1.35, vignette: 0.55, bloom: 0.9, floor: 0 }, rig: null, street: null, sharp: 0,
   viewsNight: 0.42, viewsGolden: 0.42, viewsDusk: 0.35 };
+// (C3.4, the owner's key art: a still that reads as a photograph, not a painting: the underworld's look with almost no bloom
+// (no halos off the coat or the car), the blacks lifted a touch so they keep detail, no screen vignette (the still is rendered in tiles; its vignette is added after); only for ?cinegrade=keyart34)
+CINE_GRADES.keyart34 = { ...CINE_GRADES.underworld58, post: { ...CINE_GRADES.underworld58.post, bloom: 0.08, lift: 0.2, vignette: 0, toe: 0.02 } };
 
 const pick = () => { try { return new URLSearchParams(location.search).get('cinegrade'); } catch { return null; } };
 

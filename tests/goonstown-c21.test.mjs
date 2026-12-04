@@ -36,7 +36,7 @@ test('C2.1 class fixes are wired: robotaxi no boost, seated hold, frontal face k
   assert.match(g, /body\.wg-taxi #wg-drive/);
   assert.match(src('wagmi/storyrun/cast.js'), /f\.seat = createSeatHold\(THREE, bones\)/);
   assert.match(src('wagmi/storyrun/charlight.js'), /GR\?\.front\?\.\[kind\]/);
-  assert.match(src('wagmi/storyrun/cinegrade.js'), /front: \{ close: 0\.9, set: 1\.2 \}/);
+  assert.match(src('wagmi/storyrun/cinegrade.js'), /front: \{ close: 1\.5, set: 1\.9 \}/);
   assert.match(src('wagmi/crash/herolight.js'), /W\.pack\.def\?\.id === 'hotel-week'/);
   assert.match(src('wagmi/shoulders.js'), /const U = root\.parent && !root\.parent\.isScene \? seatUp\(\) : null/);
 });
