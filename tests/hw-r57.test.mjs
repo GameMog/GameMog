@@ -10,7 +10,7 @@ test('r57: tall posture, lids knob, lens rule on phones, painted views softened,
   const pf = src('wagmi/pose-fix.js');
   assert.match(pf, /const FIXES = new Set\(\['lady', 'ear', 'upright', 'hands', 'tall'\]\)/);
   assert.match(pf, /if \(kind === 'tall'\) \{ upright\(ctx\); hands\(ctx\); \}/);
-  assert.match(src('wagmi/face.js'), /lids = null \} = \{\}\)/);
+  assert.match(src('wagmi/face.js'), /lids = null(, wake = 0)? \} = \{\}\)/);
   assert.match(src('wagmi/storyrun/cast.js'), /lids: typeof fk\.lids === 'number'/);
   const rh = src('wagmi/storyrun/rooms-hw.js');
   assert.match(rh, /function soften\(c, \{ blur = 3/);
