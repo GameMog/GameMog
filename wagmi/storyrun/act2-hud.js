@@ -16,6 +16,9 @@ const CSS = `
 #a2-hud { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 22; display: flex; flex-direction: row; align-items: center; gap: 8px; pointer-events: none; font: 700 20px/1 'Barlow Condensed', system-ui, sans-serif; letter-spacing: .06em; color: #F4F1EA; }
 body.touch-enabled #a2-hud { top: 64px; gap: 6px; font-size: 17px; }
 body.wg-cine #a2-hud, body.wg-vcall #a2-hud { opacity: 0; }
+/* (over a taunt call's takeover: above the phone's frame and its dimmed city, at the top) */
+body.a2-takeover #a2-hud { top: 16px; z-index: 40; opacity: 1; }
+body.a2-takeover.touch-enabled #a2-hud { top: 10px; }
 #a2-hud .it { display: flex; align-items: center; gap: 7px; padding: 5px 9px 5px 7px; border-radius: 11px; background: rgba(8,10,14,0.58); box-shadow: 0 1px 8px rgba(0,0,0,.25); transition: color .2s, background .2s; }
 #a2-hud .it svg { flex: none; }
 #a2-hud .it small { font-size: 13px; font-weight: 600; letter-spacing: .12em; color: rgba(244,241,234,.7); }
