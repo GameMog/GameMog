@@ -111,6 +111,10 @@ export async function runActRampage(R, d0, t) {
     if (WOMEN.has(who0)) for (const k of WOMEN_KIT) try { wear(f, k, true); } catch {}
   }
   note('crew', Object.keys(figs));
+  // (V2.2, a class fix: a raised or bent arm opened the gap between the jacket's sleeve and the glove, skin showing at the
+  // forearm (Jay's wave, Duke at the sill). Each of the crew a cloth GAUNTLET over each forearm, elbow to wrist, on the
+  // forearm bone itself (so it moves with the arm, no lag), in their jacket's dark; taken off with the step)
+  for (const [who, f] of Object.entries(figs)) { if (WOMEN.has(who)) continue; for (const g of forearmCuffs(f)) cleanups.push(() => g.removeFromParent()); }
   W.rampage.figs = () => ({ ...figs, ...(passenger ? { [R.castName(d.passenger)]: passenger } : {}) });
   const jayF = figs[R.castName('Jay')], gunF = cast.gunner ? figs[R.castName(cast.gunner)] : null;
   // (the roof taps: Jay's hand out onto the roof, twice)
@@ -180,7 +184,7 @@ export async function runActRampage(R, d0, t) {
     onFire: () => { const nowT = performance.now(); if (nowT - punchT < 9000) return; punchT = nowT; try { // (the lens close beside his window's way: a point 1.3 m out from its right side where the Kastell will be in ~0.5 s,
     // the director's low wheel lens beside that, so the car and Duke come through the frame close, at the game's pace)
     const sp = Math.max(4, Math.abs(Pk.speed || 0)), fx = Math.sin(Pk.h), fz = Math.cos(Pk.h), rx = -Math.cos(Pk.h), rz = Math.sin(Pk.h), ah = sp * 0.5;
-    const r = W.crash?.director?.cue?.({ name: 'duke-fire', subject: { x: Pk.x + fx * ah + rx * 1.4, z: Pk.z + fz * ah + rz * 1.4 }, track: Pk, side: punchSide(), shots: ['wheel', 'low34', 'side'], target: 1, hold: 1.2, len: 1.2 }); note('punch-in', r || null); } catch {} } }); } catch (e) { console.warn('[rampage] gunner', e); }
+    const r = W.crash?.director?.cue?.({ name: 'duke-fire', subject: { x: Pk.x + fx * ah + rx * 2.2, z: Pk.z + fz * ah + rz * 2.2 }, track: Pk, side: punchSide(), shots: ['low34', 'side'], target: 1, hold: 1.2, len: 1.2 }); note('punch-in', r || null); } catch {} } }); } catch (e) { console.warn('[rampage] gunner', e); }
   if (passenger && d.gunner) try { mandi = createGunner(R, { fig: passenger, car, chase: () => ({ view: () => ({ cars: [{ i: 0, x: Pk.x, z: Pk.z, wrecked: false }] }), shoot: (i) => { if (i !== 0) return null; const c = ['FL', 'FR', 'BL', 'BR'][mandiHits % 4]; mandiHits++; try { K.flat(c); } catch {} note('mandi-flat', c); return { wrecked: false }; } }), side: 'R', who: R.castName(d.gunner), auto: true, every: phone ? 2.8 : 2.2, max: 14, range: 40, hp: 0, phone }); } catch (e) { console.warn('[rampage] mandi', e); }
   const syncProxy = () => { proxyCar.position.set(Pk.x, Pk.y || 0, Pk.z); proxyCar.heading = Pk.h; };
   const hud = act2Hud(W);
@@ -286,6 +290,26 @@ async function seatPassenger(R, who) {
   } catch (e) { console.warn('[rampage] passenger', e); return null; }
 }
 
+// the forearm cuffs: a tapered cloth tube on each lowerarm bone from just above the elbow to just past the wrist, sized in
+// world metres
+export function forearmCuffs(f, color = '#121316') {
+  const out = [], B = f?.bones; if (!B) return out;
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0 });
+  for (const s of ['L', 'R']) {
+    const el = B['lowerarm01_' + s], wr = B['wrist_' + s]; if (!el || !wr) continue;
+    // (the wrist in the forearm bone's own frame: a twist bone (lowerarm02) may stand between them)
+    f.root.updateMatrixWorld(true);
+    const k = el.getWorldScale(new THREE.Vector3()).x || 1, d = el.worldToLocal(wr.getWorldPosition(new THREE.Vector3())), len = d.length(); if (len < 1e-6) continue;
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(0.046 / k, 0.064 / k, len * 1.32, 10, 1, true), mat); g.name = 'rampage-cuff'; g.castShadow = true;
+    // (from a little above the elbow (its bend opens the gap there too) to just past the wrist)
+    g.position.copy(d).multiplyScalar(0.42); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); g.frustumCulled = false;
+    el.add(g); out.push(g);
+    // (and the elbow from above: the bend opens the sleeve there too: the upper arm's lower half)
+    const up = B['upperarm01_' + s]; if (up) { const k2 = up.getWorldScale(new THREE.Vector3()).x || 1, e = up.worldToLocal(el.getWorldPosition(new THREE.Vector3())), l2 = e.length();
+      if (l2 > 1e-6) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.062 / k2, 0.056 / k2, l2 * 0.55, 10, 1, true), mat); h.name = 'rampage-cuff'; h.castShadow = true; h.frustumCulled = false; h.position.copy(e).multiplyScalar(0.8); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), e.clone().normalize()); up.add(h); out.push(h); } }
+  }
+  return out;
+}
 // a lens at the route's frame: [x, y, z] at (s, lat, up)
 const shot = (id, dur, cam, look, fov = 42, extra = {}) => ({ id, dur, cam, look, fov, ...extra });
 
