@@ -2000,7 +2000,9 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairCards 
     const k0 = step('M13', 'knees')?.shots?.[0]; if (k0 && Array.isArray(k0.act)) { k0.act = k0.act.filter((x: any) => x.who !== 'Park'); if (!k0.act.length) delete k0.act; } } }
   // M13 knees: an empty grey frame (the lens out over the water, under its surface): Doug on his knees from his side and
   // above, Jake over Doug's shoulder from behind him, both lenses on the quay
-  const kn = step('M13', 'knees'); if (kn) kn.shots.forEach((s: any, i: number) => { const doug = /Det\. Doug/.test(JSON.stringify(s.sub || s.say || '')); put('M13', 'knees', i, doug ? single('Det. Doug', { fwd: 0.55, right: 1.45, up: 0.75, look: -0.1, fov: 38 }) : { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.08 }, fov: 34, port: { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.12 }, fov: 46, open: 1, aim: false } }); });
+  // (C3.2 review: with Park's head drawn again (C3.1.1) C3.1.2's own knees lenses frame Doug with the police behind him; the
+  // re-lens below read darker and emptier, so it is off: --c32-knees puts it back)
+  if (a.includes('--c32-knees')) { const kn = step('M13', 'knees'); if (kn) kn.shots.forEach((s: any, i: number) => { const doug = /Det\. Doug/.test(JSON.stringify(s.sub || s.say || '')); put('M13', 'knees', i, doug ? single('Det. Doug', { fwd: 0.55, right: 1.45, up: 0.75, look: -0.1, fov: 38 }) : { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.08 }, fov: 34, port: { cam: { rel: 'Det. Doug', fwd: -0.7, right: 0.55, up: 0.12 }, look: { rel: 'player', up: -0.12 }, fov: 46, open: 1, aim: false } }); }); }
   // M13 edge: Jake behind the lens and heads off the edge: the same singles, both standing
   const ed = step('M13', 'edge'); if (ed) ed.shots.forEach((s: any, i: number) => { if (!i) return; const doug = /Det\. Doug/.test(JSON.stringify(s.sub || s.say || '')); put('M13', 'edge', i, doug ? single('Det. Doug', { fwd: 1.6, right: -0.8 }) : single('player', { fwd: 1.6, right: 0.8 })); });
   // M13 door2: Jake at the side door, his head cut by the top edge (the lens a foot from his chin): a single further out
@@ -2028,12 +2030,16 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairCards 
   // the lens at her chest looking at her middle: head to boots, the face over the collar
   { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 });
     for (const sid of ['fur', 'curb']) { const st = step('M05', sid); if (st) st.shots.forEach((sh: any, i: number) => { const who = (sh.sub || [])[0] || sh.say?.who; if (who !== 'Mandi') return; const cute = sid === 'curb' && /^Cute/.test(String((sh.sub || [])[1] || ''));
-      if (cute) { put('M05', sid, i, { cam: { kerb: [-4.1, 0.75, 1.62] }, look: { kerb: [-2.4, 0.4, 1.45] }, fov: 30, port: { cam: { kerb: [-4.3, 0.8, 1.65] }, look: { kerb: [-2.4, 0.4, 1.4] }, fov: 46, open: 1, aim: false } }); return; }
+      if (cute) { put('M05', sid, i, { cam: { kerb: [-1.45, 0.05, 1.62] }, look: { kerb: [-2.4, 0.4, 1.47] }, fov: 30, port: { cam: { kerb: [-1.35, 0.0, 1.65] }, look: { kerb: [-2.4, 0.4, 1.42] }, fov: 46, open: 1, aim: false } }); return; }
       put('M05', sid, i, sid === 'fur' ? mandiLobby : mandiFull); }); }
     // (in the lobby her talking pose held the coat's collar up over her mouth: she stands in her own idle there, as at the kerb.
-    // "Cute.": she turns to Jake as she says it (a lens set on her before the turn saw her back; from the road her collar
-    // covered her mouth, the plays' mouthCheck): a lens fixed on the kerb on Jake's side, onto her face)
+    // "Cute.": she turns to Duke as she says it (a lens set on her before the turn saw her back; from the road and from Jake's
+    // side her collar covered her mouth, the plays' mouthCheck): a lens fixed on the kerb beside Duke, onto her face)
     const fur = step('M05', 'fur'); for (const p of fur?.set?.people || []) if (p.who === 'Mandi') delete p.pose; }
+  // (the plays' mouthCheck: Mandi's coat over her mouth on two over-the-shoulder lines (M06 yard "What happened Thursday?",
+  // M09 fuse "Her client."): a raised single on her, her face over the collar)
+  { const mandiUp = single('Mandi', { fwd: 2.3, right: 0.6, up: 0.32, look: -0.22, fov: 34 });
+    put('M06', 'yard', 5, mandiUp); put('M09', 'fuse', 2, mandiUp); }
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back
   put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });

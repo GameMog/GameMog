@@ -692,7 +692,8 @@ function mouthSeen(W, who, e) {
   try { const app = window.__NYC_APP, cam = app?.cameraSystem?.camera, f = W.storyCast?.get?.(who), hb = f?.bones?.head; if (!cam || !hb || !f.root?.visible) return;
     const V = cam.position.constructor; if (!_mr.rc) _mr.rc = new THREE.Raycaster();
     const hp = hb.getWorldPosition(new V()), q = hb.getWorldQuaternion(new cam.quaternion.constructor()), fw = new V(0, 0, 1).applyQuaternion(q);
-    const m = hp.clone().addScaledVector(fw, 0.085); m.y -= 0.06;
+    const hu = new V(0, 1, 0).applyQuaternion(q), m = hp.clone().addScaledVector(fw, 0.085).addScaledVector(hu, -0.06); // (the head's own down: a body lying down too)
+    let masked = false; f.root.traverse((x) => { if (x.isMesh && x.visible && /balaclava|mask/i.test(x.material?.name || x.name || '')) masked = true; }); if (masked) return; // (a masked speaker's mouth is under the mask)
     const o = cam.getWorldPosition(new V()), d = m.clone().sub(o), dist = d.length(); if (dist > 12) return; d.normalize();
     _mr.rc.set(o, d); _mr.rc.far = dist + 0.05; const hits = _mr.rc.intersectObject(f.root, true).filter((h) => h.object.visible);
     e.samples = (e.samples || 0) + 1; const h = hits[0]; if (!h) return; const nm = String(h.object.material?.name || h.object.name || '');
