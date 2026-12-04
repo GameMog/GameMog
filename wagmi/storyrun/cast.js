@@ -185,6 +185,11 @@ export function createCast(W, world) {
     // `heroPath`: the body finished exactly as a world's hero is (pack.js heroGLTF: the cover, the brows and hair, the polish,
     // the glasses), none of the cast's own steps over it: no unmask, no dyed cloth, no pose fix; a chin only where the world sets one)
     const hp = !nat && c.heroPath === true;
+    // (C3.4, the owner on Mandi's lobby single: "face is obstructed, white huge sleeves are unnecessary". A cast's `sleeves`:
+    // 'short' (a cut above the elbow) or 'none' (at the shoulder): the coat's triangles carried mostly by the arm's bones below
+    // that point are not drawn (its index only: the mesh, its weights and the GLB untouched, the body panels and the collar as
+    // they are; a triangle goes only when every corner of it is the arm's, so no edge is left ragged into the body))
+    if (!nat && (c.sleeves === 'short' || c.sleeves === 'none')) try { inner.userData.sleeves = trimSleeves(inner, c.sleeves); } catch (err) { console.warn('[storyrun] sleeves', name, err); }
     if (!nat && !hp) try { unmask(inner); } catch {}
     // (the skin under its clothes not drawn, so a bent limb's skin doesn't poke through the cloth: wardrobe.js coverSkin)
     if (!nat) try { inner.updateMatrixWorld(true); coverSkin(inner); coverCloth(inner); } catch (err) { console.warn('[storyrun] cover', name, err); }
@@ -290,6 +295,7 @@ export function createCast(W, world) {
       // (C3.2, the owner's standing rule: the coat never covers Mandi's face. A cast's `chin` (rad, at most 0.25): the head
       // carried a little up out of a tall collar, every frame after the clip and the gaze (chinUp), so her mouth is clear)
       if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin)); // (C3.4: on the hero path too, when the world asks: a gentler knob)
+      if (c.stance === 'hero') f.stance = 'hero';
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,
@@ -354,7 +360,7 @@ export function createCast(W, world) {
     // (the weight shift so slowed, a breath in its place: the chest's slow rise and fall, ~0.7 degrees over 4.2 s, after
     // the clip (breathe(), below))
     for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions && !f.lying && !f.posed) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
-    for (const f of [...live.values(), ...doubles.values()]) if ((f.lying || f.posed) && !f.hold) try { f.update(dt); f.feet?.restore(); f.post?.(dt); if (f.feet) f.feet.apply(dt, { idle: false, seated: true }); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); chinUp(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if ((f.lying || f.posed) && !f.hold) try { f.update(dt); f.feet?.restore(); f.post?.(dt); if (f.feet) f.feet.apply(dt, { idle: false, seated: true }); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); chinUp(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); heroStance(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -427,6 +433,70 @@ function talkLow(f) {
     e.getWorldPosition(_te); _te.y -= 0.12;
     try { armTo(B, s, _tt.set(_tw.x, line, _tw.z), _te, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
   }
+}
+// (C3.4, the owner: "Mandi needs to be perfect, the sleeves are blocking her beautiful body". A cast's `stance: 'hero'`:
+// standing, idle or talking, her arms never in front of her: the right hand on the hip, the elbow out and back so that
+// sleeve falls to the side and the coat is swept back off the body there; the left arm relaxed down at her side a little
+// behind the body's line. After the clip and the set's own arms; not while she holds something, sits, walks or fights)
+const STANCE_CLIPS = /^(idle|idleLook|shift|arms|talk|argue|explain|gesture|shrug|listen|nod|stand|think|wait)/i;
+const _hs = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function heroStance(f) {
+  if (f.stance !== 'hero' || f.held || f.hold || f.lying || !f.bones?.upperarm01_L || !f.mixer) return;
+  if (f.root.parent && !f.root.parent.isScene) return; // (in a car)
+  if (!STANCE_CLIPS.test(topClip(f))) return;
+  const B = f.bones, [sL, sR, right, fwd, up, tg, pole] = _hs;
+  B.upperarm01_L.getWorldPosition(sL); B.upperarm01_R.getWorldPosition(sR);
+  right.subVectors(sR, sL); right.y = 0; const w = right.length(); if (!(w > 0.15 && w < 0.7)) return; right.normalize();
+  up.set(0, 1, 0); fwd.crossVectors(up, right).normalize();
+  // (the right hand on the hip: down the side to the top of the pelvis, the elbow out to the side and back)
+  tg.copy(sR).addScaledVector(up, -0.47).addScaledVector(right, 0.06).addScaledVector(fwd, 0.015);
+  pole.copy(sR).addScaledVector(right, 0.4).addScaledVector(up, -0.22).addScaledVector(fwd, -0.16);
+  try { armTo(B, 'R', tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
+  // (the left arm down at her side, a little out and behind the line of the body: the sleeve hangs beside her, not across)
+  tg.copy(sL).addScaledVector(up, -0.6).addScaledVector(right, -0.09).addScaledVector(fwd, -0.07);
+  pole.copy(sL).addScaledVector(right, -0.14).addScaledVector(up, -0.3).addScaledVector(fwd, -0.22);
+  try { armTo(B, 'L', tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
+}
+function trimSleeves(inner, mode) {
+  // (the sleeve gathered in, not cut: each coat vertex carried by the forearm's bones (below the elbow) drawn onto the
+  // forearm's own line, all the way where the forearm carries it wholly, so the cuff and the lower sleeve fold away inside
+  // the bare arm and the sleeve ends at the elbow in a smooth taper; above the elbow it is slimmed (mode 'short': to 70 %,
+  // 'none': to the arm, a bare shoulder). Bind-space positions only: no triangle removed (no edge, no shard), the weights,
+  // the body panels and the collar untouched; the GLB as it is)
+  const LOW = /^(lowerarm|wrist|hand|finger|thumb|index|middle|ring|pinky|metacarpal)/i, UP = /^upperarm/i;
+  let moved = 0;
+  inner.updateMatrixWorld(true);
+  inner.traverse((o) => {
+    if (!o.isSkinnedMesh || !/^coat$/.test(o.material?.name || '') || !o.geometry.attributes.skinIndex) return;
+    const g = o.geometry.clone(), P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, sk = o.skeleton, bones = sk.bones;
+    // (each bone's place in bind space, and its child's: the segment its vertices are drawn onto)
+    const at = bones.map((b, k) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[k]).invert()));
+    const kid = bones.map((b) => { const c = b.children.find((x) => x.isBone); return c ? bones.indexOf(c) : -1; });
+    const bm = o.bindMatrix, bi = o.bindMatrixInverse, p = new THREE.Vector3(), q = new THREE.Vector3(), seg = new THREE.Vector3(), t0 = new THREE.Vector3();
+    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const idx = (n) => bones.findIndex((x) => x.name === n), gone = new Uint8Array(P.count);
+    for (let v = 0; v < P.count; v++) {
+      let lw = 0, uw = 0, tot = 0, lb = -1, lbw = 0, ub = -1, ubw = 0;
+      for (let k = 0; k < 4; k++) { const w = SW.getComponent(v, k), bi2 = SI.getComponent(v, k), n = bones[bi2]?.name || ''; tot += w; if (LOW.test(n)) { lw += w; if (w > lbw) { lbw = w; lb = bi2; } } else if (UP.test(n)) { uw += w; if (w > ubw) { ubw = w; ub = bi2; } } }
+      if (!(tot > 0)) continue; lw /= tot; uw /= tot;
+      const kl = sm(0.04, 0.3, lw), ku = mode === 'none' ? sm(0.08, 0.4, uw + lw) : sm(0.3, 0.8, uw) * 0.3;
+      const k = Math.max(kl, ku), b = kl >= ku ? lb : ub; if (!(k > 0.001) || b < 0) continue;
+      // (onto the arm's own line inside it: below the elbow the forearm's (the elbow to the wrist), above it the upper arm's
+      // (the shoulder to the elbow), on the vertex's side; a hand's bones never (their line leaves the arm))
+      const sd = /_L$/.test(bones[b].name) ? 'L' : /_R$/.test(bones[b].name) ? 'R' : null; if (!sd) continue;
+      const lower = kl >= ku, A = idx(lower ? 'lowerarm01_' + sd : 'upperarm01_' + sd), Bn = idx(lower ? 'wrist_' + sd : 'lowerarm01_' + sd);
+      if (A < 0 || Bn < 0) continue; const a0 = A, a1 = Bn;
+      p.fromBufferAttribute(P, v).applyMatrix4(bm);
+      seg.subVectors(at[a1], at[a0]); const L2 = seg.lengthSq(); if (!(L2 > 1e-10)) continue;
+      const t = Math.min(1, Math.max(0, t0.subVectors(p, at[a0]).dot(seg) / L2)); q.copy(at[a0]).addScaledVector(seg, t);
+      p.lerp(q, k); p.applyMatrix4(bi); P.setXYZ(v, p.x, p.y, p.z); moved++; if (k > 0.985) gone[v] = 1;
+    }
+    // (and the triangles wholly gathered onto the line inside the arm not drawn: nothing of them to see, and their slivers
+    // flickered through the skin)
+    if (g.index) { const I = g.index.array, keep = []; for (let i = 0; i < I.length; i += 3) if (!(gone[I[i]] && gone[I[i + 1]] && gone[I[i + 2]])) keep.push(I[i], I[i + 1], I[i + 2]); g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1)); }
+    o.geometry = g; // (its own normals kept: the fur shades as it did)
+  });
+  return { moved };
 }
 function topClip(f) {
   let best = null, w = 0;

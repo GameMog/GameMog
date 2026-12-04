@@ -2172,7 +2172,13 @@ if (world.cast.Duke) world.cast.Duke.idle = 'idle';
 // (cast.js heroPath), the GLB untouched; --c33-mandi: as C3.3)
 if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi; M.heroPath = true; delete M.cloth; delete M.chin; delete M.poseFix;
   // (and lit as that world's best shots have her: her fur's own white lifted toward the lens, her face's key (wardrobe.js fur-lift, face-lift))
+  // (the owner, on the 3-way: "C3.4 current is better base": fur-lift 0.5 and face-lift, as they were; fur-glow and
+  // face-lift-neutral (wardrobe.js) stay available, unused)
   M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])];
+  // (the owner: "the sleeves are blocking her beautiful body": her arms never in front of her (cast.js heroStance))
+  M.stance = 'hero';
+  // (the owner, 4 Dec: "white huge sleeves are unnecessary": the coat's sleeves gathered into her arms at load, a cape off bare arms (cast.js trimSleeves, the GLB untouched))
+  M.sleeves = 'none';
   // (the coat's tall collar: with no lift at all the plays read it over her mouth on seven lines (M05, M08, M09, M13), seen by
   // eye at M05's kerb. The owner's standing rule, the coat never covers her face: her head carried up a little, about half
   // C3.3's (0.22), a knob and never the coat)
