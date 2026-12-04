@@ -67,9 +67,6 @@ if (T2) {
 // C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
 // tools/storyrun/hw-castgate.mjs). Back on her last good body, the forged park, until a new head passes the gate. --park-t2: as C3.1)
 if (!a.includes('--park-t2') && BODY_OF.park === 'park-t2' && existsSync(path.join(BODIES, 'park.glb'))) BODY_OF.park = 'park';
-// (C3.1.2, the owner's review of the women: the crew on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy,
-// HASHES-ship.txt), Rocky (w2) approved; --no-ship: the t2 faces as C3.1)
-if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
 // (C3: Mandi's coat reweighted (the faces pass, 3 Dec: its front panels off her arms, so the fur no longer rises round
 // her head in an arms-up gesture; the owner's "fix it in her body so it holds in every scene"))
 // (C3.1.1, the owner: "Mandi needs serious work ... her character looks awful": the coat reweight (C3) and the collar fold
