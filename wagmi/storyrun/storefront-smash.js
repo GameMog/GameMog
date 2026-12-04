@@ -97,6 +97,11 @@ export function buildStorefront(THREE_, { name = 'Halden & Vane', sub = 'Jeweler
   // and one behind it; Duke's trays are the near side's (the car's right) and the one behind)
   caseAt(-4.2, -Math.min(0.9, D - 0.55)); caseAt(0.0, -Math.min(0.9, D - 0.55)); if (D >= 2.3) caseAt(-2.05, -(D - 0.35)); caseAt(3.4, -Math.min(0.9, D - 0.55));
   g.updateMatrixWorld(true);
+  // (the window's light spilling onto the pavement in front of it: a soft warm pool, unlit, additive (the grade's practicals)
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(128, 0, 8, 128, 0, 150); gr.addColorStop(0, 'rgba(255,200,130,0.85)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.95, 4.2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(-0.6, 0.03, 2.15); pool.renderOrder = 3; pool.name = 'rampage-spill'; g.add(pool); }
   const F = { group: g, M, trays, cases, window: { x: (A.x0 + A.x1) / 2, w: A.x1 - A.x0, y0, y1 }, paneA, paneB, depth: D, width: W, smashed: false, shards: null };
   // ---- the smash
   F.smash = (W3, { dir = [0, -1], phone = false, speed = 6 } = {}) => {

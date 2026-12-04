@@ -126,5 +126,5 @@ export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', au
     stopped = true; cancelAnimationFrame(raf); fig.post = post0; aim = 0;
     for (const o of [gun, flash, tracer, light]) if (o) app.scene.remove(o);
   }
-  return { fire, stop, get shots() { return shots; }, get hits() { return hits; }, target };
+  return { fire, stop, get shots() { return shots; }, get hits() { return hits; }, get lastAt() { return lastShot; }, target };
 }

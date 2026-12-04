@@ -77,11 +77,11 @@ export function createAggressor(R, { P, route, target, vmax = AGG.vmax, lead = A
       // its way are hurried off it: the crowd's scatter, scare and aside)
       const wide = S.blockT > 0.8 ? room + 3.5 : room;
       ped = pedDodge(loc.map((q) => (q.walk ? { ...q, clear: 0.6 } : q)), { lat: S.latWant, hw: P.hw, room: wide });
-      if (S.blockT > 0.8) try { const C = W.street?.crowd; for (const q of loc) if (q.along > -1 && q.along < 14 && Math.abs(q.lat - S.lat) < P.hw + 2.5) { C?.scare?.(q.o, P.x, P.z, 4); C?.aside?.(q.o, P.x, P.z); } } catch {}
+      if (S.blockT > 0.8) try { const C = W.street?.crowd; for (const q of loc) if (q.walk && q.along > -1 && q.along < 14 && Math.abs(q.lat - S.lat) < P.hw + 2.5) { C?.scare?.(q.o, P.x, P.z, 4); C?.aside?.(q.o, P.x, P.z); } } catch {}
       if (ped.lat !== S.latWant) { S.dodges++; note('dodge', +ped.lat.toFixed(1)); }
       if (ped.vcap < Infinity) { S.pedStops++; }
       // (those ahead of it run: the crowd's scatter)
-      try { const C = W.street?.crowd; if (C) for (const q of loc) if (q.along > -3 && q.along < 22 && Math.abs(q.lat - S.lat) < 9 && q.o.state !== 'flee' && C.scare) { C.scare(q.o, P.x - Math.sin(P.h) * 6, P.z - Math.cos(P.h) * 6); if (Math.random() < 0.3) C.scream?.(q.o.x, 0, q.o.z, 0.3); } } catch {}
+      try { const C = W.street?.crowd; if (C) for (const q of loc) if (q.walk && q.o.state !== 'cross' && q.along > -3 && q.along < 22 && Math.abs(q.lat - S.lat) < 9 && q.o.state !== 'flee' && C.scare) { C.scare(q.o, P.x - Math.sin(P.h) * 6, P.z - Math.cos(P.h) * 6); if (Math.random() < 0.3) C.scream?.(q.o.x, 0, q.o.z, 0.3); } } catch {}
       // (the traffic: the nearest car ahead in reach and no person by it is aimed at, a ram or a side-swipe; else its lane)
       if (S.mode === 'lead' || S.mode === 'run') {
         let aim = null;
@@ -114,6 +114,9 @@ export function createAggressor(R, { P, route, target, vmax = AGG.vmax, lead = A
       const dx = o.x - P.x, dz = o.z - P.z, al = dx * Math.sin(P.h) + dz * Math.cos(P.h), la = Math.abs(dx * Math.cos(P.h) - dz * Math.sin(P.h));
       const lim = P.hw + (onWalk(o) ? 0.45 : 0.9);
       if (al > 0 && al < P.hl + 2 + Math.max(0, P.speed) * 0.9 && la < lim) { vt = 0; S.lastStop = S.t; if (P.speed > 2) note('ped-stop', +al.toFixed(1)); }
+      // (and anyone in the road at its flank or corner (a crosser stepping in beside it, its tail swinging on a turn): it
+      // stands still until they are clear, rather than sweep them)
+      else if (!onWalk(o) && al > -P.hl - 1 && al <= 0 && la < P.hw + 1.2) { vt = 0; S.lastStop = S.t; S.flankStops = (S.flankStops || 0) + 1; }
     }
     // (how long people have held it up: it never drives on through them; this widens its way round, above)
     const pedHeld = vt < 0.5 && (S.lastStop === S.t || ped.vcap < 3);
@@ -186,7 +189,7 @@ export function createAggressor(R, { P, route, target, vmax = AGG.vmax, lead = A
   return {
     script, S,
     mode(m) { if (m !== S.mode) { note('mode', m); if (m === 'run' || (m === 'lead' && S.mode === 'park')) tap(m); S.mode = m; } return S.mode; },
-    stats: () => ({ mode: S.mode, s: Math.round(P.s), of: Math.round(route.len), v: +P.speed.toFixed(1), lat: +S.lat.toFixed(2), rams: S.rams, swipes: S.swipes, shoves: S.shoves, taps: S.taps, dodges: S.dodges, pedStops: S.pedStops, minPed: Number.isFinite(S.minPed) ? +S.minPed.toFixed(2) : null, minTouch: Number.isFinite(S.minTouch) ? +S.minTouch.toFixed(2) : null, wrongWay: S.wrongWay, ghosts: S.ghosts || 0, log: S.log.slice(-12) }),
+    stats: () => ({ mode: S.mode, s: Math.round(P.s), of: Math.round(route.len), v: +P.speed.toFixed(1), lat: +S.lat.toFixed(2), rams: S.rams, swipes: S.swipes, shoves: S.shoves, taps: S.taps, dodges: S.dodges, pedStops: S.pedStops, minPed: Number.isFinite(S.minPed) ? +S.minPed.toFixed(2) : null, minTouch: Number.isFinite(S.minTouch) ? +S.minTouch.toFixed(2) : null, wrongWay: S.wrongWay, ghosts: S.ghosts || 0, flankStops: S.flankStops || 0, log: S.log.slice(-12) }),
     stop() { if (P.script === script) P.script = null; },
   };
 }

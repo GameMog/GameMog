@@ -273,7 +273,8 @@ export async function runRampage(R, d0, t) {
     cars.push({ i: 99, x: car.position.x + fx * 1.4 + Math.cos(h) * 0.9, z: car.position.z + fz * 1.4 - Math.sin(h) * 0.9, wrecked: false });
     return { cars };
   } };
-  let gunner = null, gunShots = 0;
+  let gunner = null, gunShots = 0, dukeT = performance.now();
+  if (!dk) note('gunner', 'no Duke seated');
   if (dk && d.act !== 'ram') try { gunner = createGunner(R, { fig: dk, car: proxyCar, chase: () => targets, side: 'R', who: crew[1], auto: true, every: phone ? 3.0 : 2.2, max: 10, range: 38, hp: 0, phone, flashScale: 0.95 }); } catch (e) { console.warn('[rampage] gunner', e); }
   const syncProxy = () => { proxyCar.position.set(Pk.x, Pk.y || 0, Pk.z); proxyCar.heading = Pk.h; };
   const prox = d.goal === 'chase' ? createProximity(W, 'Kastell', () => (Pk.gone ? Infinity : Math.hypot(Pk.x - car.position.x, Pk.z - car.position.z))) : null;
@@ -287,6 +288,9 @@ export async function runRampage(R, d0, t) {
   try {
     await R.wait(() => {
       syncProxy();
+      // (Duke's rhythm kept whatever the body's per-frame hook does (on a phone his arm's hook may not run, so the gunner
+      // never came up to aim: 0 shots): a shot at a target in his arc each `every` s, the gunner's own fire)
+      if (gunner && performance.now() - (dukeT || 0) > (phone ? 3000 : 2200) * 1.3) { const c = gunner.target?.(); if (c && performance.now() - (gunner.lastAt || 0) > 900) { const n0 = gunner.shots; gunner.fire(c); if (gunner.shots > n0) dukeT = performance.now(); } else dukeT = performance.now() - 1500; }
       const el = (performance.now() - ev0) / 1000;
       while (ti < timed.length && el >= timed[ti].at) { speak(timed[ti++]); }
       const dist = Math.hypot(Pk.x - car.position.x, Pk.z - car.position.z);
@@ -356,16 +360,17 @@ export async function runRampage(R, d0, t) {
       P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z); P.pitch = lerp(P.pitch, -0.03, dt * 5);
       try { P.update?.(dt, P.speed); } catch {}
     };
-    const c0 = offsetAt(route, crashS + 15, site.lane + 4.0), c1 = offsetAt(route, coupeS + 7, -site.coupe.kerb + 3.4), c2 = offsetAt(route, coupeS - 12, -site.coupe.kerb + 1.6);
+    const c0 = offsetAt(route, crashS + 15, site.lane + 4.0), c1 = offsetAt(route, coupeS + 10, site.lane + 6.5), c2 = offsetAt(route, coupeS - 12, -site.coupe.kerb + 1.6);
     const gy = (p) => ground(p.x, p.z, 'person');
     const sshots = fitCutin([
       { id: 'crash', dur: 2.0, cam: [c0.x, gy(c0) + 1.1, c0.z], look: [lerp(crashAt.x, p0.x, 0.25), gy(crashAt) + 1.0, lerp(crashAt.z, p0.z, 0.25)], fov: 44 },
-      { id: 'ditch', dur: 1.8, cam: [c1.x, gy(c1) + 0.42, c1.z], look: [lerp(crashAt.x, coupeAt.x, 0.25), gy(crashAt) + 1.0, lerp(crashAt.z, coupeAt.z, 0.25)], fov: 52 },
-      { id: 'away', dur: 1.5, cam: [c2.x, gy(c2) + 1.3, c2.z], look: [coupeAt.x, gy(coupeAt) + 0.9, coupeAt.z], fov: 44 },
+      // (one composed frame, from the far lane and a little up: the wrecked Kastell, the crew running for the blue coupe, and
+      // the coupe pulling away past the lens; the street's asphalt kept to the frame's lower third)
+      { id: 'ditch', dur: 3.0, cam: [c1.x, gy(c1) + 2.1, c1.z], look: [lerp(crashAt.x, coupeAt.x, 0.5), gy(crashAt) + 0.55, lerp(crashAt.z, coupeAt.z, 0.5)], fov: 50 },
     ]);
     // (the CREW RUN for it: on the cut to the second shot they are out of the wreck at its doors, running for the blue
     // coupe in the frame (a cut-in: no walking is the player's rule); on the cut to the third they are in it and it goes)
-    const tDitch = sshots[0].dur, tAway = sshots[0].dur + sshots[1].dur;
+    const tDitch = sshots[0].dur, RUN_SECS = 1.35;
     const runners = [];
     const toW = (P, lx, lz) => { const v = V().set(lx, 0, lz); P.group.updateMatrixWorld(true); return P.group.localToWorld(v); };
     const runTick = () => {
@@ -388,11 +393,11 @@ export async function runRampage(R, d0, t) {
           f.root.visible = true; try { scene.attach(f.root); } catch {}
           const a = toW(Pk, ax, az), b = toW(coupe, bx, bz), h = Math.atan2(b.x - a.x, b.z - a.z);
           try { f.play?.('run') || f.play?.('jog') || f.play?.('walk'); } catch {}
-          runners.push({ f, a, b, h, t0: performance.now(), secs: Math.max(1.2, sshots[1].dur + 0.15) });
+          runners.push({ f, a, b, h, t0: performance.now(), secs: RUN_SECS });
         }
         requestAnimationFrame(runTick); note('crew-run', runners.length);
       }
-      if (sw.ran && !sw.moved && u >= tAway - 0.05) {
+      if (sw.ran && !sw.moved && u >= tDitch + RUN_SECS) {
         sw.moved = true; sw.seated = true; clearInterval(mover);
         try { const cs = {}; coupe.group.updateMatrixWorld(true); for (const [k, o] of Object.entries(coupe.seats || {})) if (o) { const v = o.getWorldPosition(V()); coupe.group.worldToLocal(v); cs[k] = [v.x, v.y, v.z]; }
           for (const r of runners) { try { r.f.play?.('sit'); } catch {} }
