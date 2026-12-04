@@ -2005,7 +2005,18 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.cloth ||= 
   // M06 door (D3 20:06, the owner: "Jake in a black void with one blue light"): the reverse on Jake was a lens inside the
   // doorway, against the porch lamp's halo, the house's dark hall behind him (no set missing: every set drew). Jake from in
   // front, out on the porch, the street and its lit houses behind him
-  for (const i of [2, 4]) put('M06', 'door', i, single('player', { fwd: 1.6, right: -0.75, up: 0.05 }));
+  // (Jake's reverse anchored on the house's own marks, not on him: he turns to Mandi at the kerb, and a lens set off his facing
+  // landed in the porch's posts) on the top step, clear of the lamps, the street behind him
+  { const L = { cam: { front: 'threshold', out: 1.0, along: -0.55, up: 0.95 }, look: { front: 'stairFoot', out: 1.05, along: -0.35, up: 1.5 }, fov: 36 };
+    put('M06', 'door', 2, { ...L, port: { ...L, fov: 50, open: 1, aim: false } }); }
+  // (the lead: MANDI's "He has a getaway driver, ma'am" was on Jake: she speaks "(from the car)", and neither she nor the car
+  // was at the house. She is staged at the kerb by the white car for the scene (the front stands a mission's people by the
+  // kerb: runner.js stageFront), the car parked behind Jake, and her line on her)
+  { const m6 = world.missions.find((m: any) => m.id === 'M06'); const k = m6 ? m6.steps.findIndex((x: any) => x.id === 'door') : -1;
+    if (k > 0) { m6.steps.splice(k, 0, { type: 'npc', who: 'Mandi', at: { rel: 'player', right: -2.2, fwd: -3.0 }, id: 'c32-mandi-door' });
+      const dd = m6.steps[k + 1]; dd.cars = [{ car: 'hotel/mc-roadster', name: 'lucy car', right: -2.6, fwd: -4.4, yaw: 90 }];
+      m6.steps.splice(k + 2, 0, { type: 'npc', who: 'Mandi', remove: 'mandi', id: 'c32-mandi-door-off' }); }
+    put('M06', 'door', 4, single('Mandi', { fwd: 2.6, right: 0.6, up: 0.1, look: -0.3, fov: 36 })); }
   // M05 (D3 08:02-08:06, the coordinator for the owner: Mandi "full body, glowing white, face clear"): her lines in the lobby
   // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
   // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
