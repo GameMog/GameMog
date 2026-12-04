@@ -29,7 +29,7 @@ import { createSeatHold } from './seathold.js';
 import { armTo } from '../mission/m3-set.js';
 import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
-import { eyewearOf, wearGlasses } from './eyewear.js';
+import { eyewearOf, wearGlasses, faceFit } from './eyewear.js';
 const _head = new THREE.Vector3();
 import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn, turnOnce, thisFrame } from './wardrobe.js';
 
@@ -185,6 +185,34 @@ export function createCast(W, world) {
     if (!nat && c.cloth) try { dyeCloth(inner, c.cloth); } catch {}
     // (a world's extra stood as someone else: a garment or a thing of the body's left off, by its material: `strip`)
     if (Array.isArray(c.strip)) inner.traverse((o) => { if (o.isMesh && c.strip.includes(o.material?.name)) o.visible = false; });
+    // (C3.2, the owner on Dana's hair from behind, "a ragged helmet or hood": a world's `hairCards` flags the body's hair as
+    // strand cards (polish.js flagged: Mandi's groom's route), its coverage kept, its cut hashed into strands; the mesh as it is)
+    if (!nat && c.hairCards) inner.traverse((o) => { if (o.isMesh && /^hair$/.test(o.material?.name || '')) o.material.userData = { ...o.material.userData, hair: true }; });
+    // (and `hairUnder` (a colour): a body whose groom has no under-layer (no hairUnder: Dana's cards hang from the crown's
+    // sides as a curtain, and between them her scalp shows, painted brown, smooth and lit as skin: the owner's "helmet" from
+    // behind) gets one at load, as Price's: the skin's own triangles over the scalp (behind a hairline from the brow to the
+    // nape, the ears left out; the head frame: eyewear.js faceFit), a mesh of their own on the same skeleton, drawn just over
+    // the skin (a depth offset), a matte mottled hair colour; the head's mesh as it is)
+    if (!nat && typeof c.hairUnder === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c.hairUnder)) try { const F = faceFit(inner); if (F) {
+      const skins = []; inner.traverse((o) => { if (o.isSkinnedMesh && o.material?.name === 'skin') skins.push(o); });
+      const cvs = document.createElement('canvas'); cvs.width = cvs.height = 256; const x = cvs.getContext('2d'), base = new THREE.Color(c.hairUnder);
+      let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let yy = 0; yy < 256; yy++) for (let xx = 0; xx < 256; xx += 2) { const k = 0.55 + 0.75 * rnd(); x.fillStyle = `rgb(${Math.min(255, base.r * 255 * k) | 0},${Math.min(255, base.g * 255 * k) | 0},${Math.min(255, base.b * 255 * k) | 0})`; x.fillRect(xx, yy, 2, 1); }
+      const tex = new THREE.CanvasTexture(cvs); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(14, 14); tex.colorSpace = THREE.SRGBColorSpace;
+      const q = new THREE.Vector3();
+      for (const sk of skins) { const g = sk.geometry, P = g.attributes.position, idx = g.index; if (!idx) continue;
+        const keep = new Uint8Array(P.count);
+        for (let v = 0; v < P.count; v++) { q.fromBufferAttribute(P, v).applyMatrix4(sk.bindMatrix).applyMatrix4(F.inv);
+          const back = Math.max(0, Math.min(1, (F.zE - 0.02 - q.z) / 0.17)), line = 0.065 - 0.15 * back; // (the hairline: at the brow 6.5 cm over the eyes, at the nape 8.5 cm under)
+          const ear = Math.abs(q.x) > 0.062 && q.y < 0.035 && q.z > F.zE - 0.16;
+          keep[v] = q.y > line && !ear && Math.abs(q.x) < 0.11 && q.y < 0.2 ? 1 : 0; }
+        const tri = []; for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b = idx.getX(t + 1), cc = idx.getX(t + 2); if (keep[a] && keep[b] && keep[cc]) tri.push(a, b, cc); }
+        if (tri.length < 30) continue;
+        const ug = g.clone(); ug.setIndex(tri); ug.clearGroups();
+        const um = new THREE.MeshStandardMaterial({ name: 'hairUnder', color: '#FFFFFF', map: g.attributes.uv ? tex : null, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+        if (!g.attributes.uv) um.color.copy(base);
+        const U = new THREE.SkinnedMesh(ug, um); U.name = 'hair-under'; U.bind(sk.skeleton, sk.bindMatrix); U.castShadow = true; U.receiveShadow = true; U.frustumCulled = false;
+        sk.parent.add(U); U.position.copy(sk.position); U.quaternion.copy(sk.quaternion); U.scale.copy(sk.scale); um.userData.polished = true; } } } catch (err) { console.warn('[storyrun] hairUnder', name, err); }
     if (!nat) try { polishBody(inner); } catch (err) { console.warn('[storyrun] polish', name, err); }
     // (hwfix2, the owner's 20/31/33.webp: the shirt fronts under Det. Doug's, Price's and Ocampo's jackets read torn, white
     // and grey shards through the jacket's front: the shirt's shell lies within millimetres of the jacket's and the two
