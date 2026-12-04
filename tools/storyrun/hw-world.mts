@@ -81,7 +81,8 @@ if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (ex
 // (Det. Doug's own car from Mission 10, a look-alike of the Training Day car: the stand-in coupe, hotel-cars.js 'doug-coupe')
 // (Goonstown, the owner 2 Dec: the Monte Carlo look-alike gone everywhere: Det. Doug's coupe and Jake's own car are Oaktown's
 // matte black Blackout (hotel-cars.js 'blackout'); Act III's car legs in Jensen Wong's purple supercar ('jensen-wedge'))
-export const CAR_OF: Record<string, string> = { 'doug-car': 'doug-interceptor', 'doug-coupe': 'blackout', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge', 'lucy-sedan': 'mc-roadster' };
+// (C3.2, the owner: Det. Doug's car everywhere a replica of Jake's coupe in gloss black: hotel-cars.js 'doug-black'; --old-doug-car: as C3.1)
+export const CAR_OF: Record<string, string> = { 'doug-car': a.includes('--old-doug-car') ? 'doug-interceptor' : 'doug-black', 'doug-coupe': a.includes('--old-doug-car') ? 'blackout' : 'doug-black', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge', 'lucy-sedan': 'mc-roadster' };
 
 mkdirSync(path.join(OUT, 'bodies'), { recursive: true });
 // (round 3, the owner, 30 Nov ~18:00, after playing round 2: "Jake needs a lot of work, first version was better. This
@@ -1663,6 +1664,8 @@ if (!a.includes('--splay') && !a.includes('--hunch') && world.cast.Jake) world.c
 // eyes at every line: face.js lids))
 // (Goonstown C2: Lucy takes her calls standing in her talk idle: seated, her hands came up at her chest with no desk under them)
 if (world.cast['Lucy Navarro']) world.cast['Lucy Navarro'].callPose = 'idle';
+// (C3.2, the owner: Jake on calls with white earbuds in both ears, no phone in his hand: runner.js def.heroEarbuds)
+(world as any).heroEarbuds = true;
 if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), open: 0.3, smile: 0, lids: 0.06 };
 // (C3.1.1, the owner's 18:30 close-up of Det. Doug: heavy-lidded, squinting, the mouth's corners drooping. His lids no
 // longer follow his look down (the default 0.3 shut them half way at every glance at the floor), the corners lifted to a
@@ -1726,6 +1729,12 @@ if (world.opening && world.clock) world.opening.time = 'D1 08:00';
   const dp = cs?.people?.find((p: any) => p.who === D); if (dp) dp.look = 'Hoang';
   const sh = op?.shots?.find((x: any) => x.set === 'coffee' && x.card?.who === D);
   if (sh) Object.assign(sh, { cam: { rel: D, right: 0.55, up: -0.02, fwd: 1.45 }, look: { rel: D, up: -0.06 }, fov: 30 }); }
+// (C3.2, the owner: the opening's cook "ends at the hips, floating behind the counter". Hoang's shot at the counter framed
+// from the counter's top up, a three-quarter medium from across it: his chest, hands and face, never his waist over the
+// work top's far edge, on both frames)
+{ const op = world.opening, sh = op?.shots?.find((x: any) => x.set === 'coffee' && /Hoang/.test(JSON.stringify(x.sub || x.say || '')));
+  if (sh) { for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at']) delete sh[k];
+    Object.assign(sh, { cam: { rel: 'Hoang', fwd: 2.1, right: -0.6, up: -0.04 }, look: { rel: 'Hoang', up: -0.1 }, fov: 26, port: { cam: { rel: 'Hoang', fwd: 2.1, right: -0.5, up: -0.04 }, look: { rel: 'Hoang', up: -0.14 }, fov: 36, open: 1, aim: false } }); } }
 // (hwfix2, the owner's 37/38.webp, "Det Doug in awkward position": at the lobby bar his 'leanBar' clip, stood on a
 // stool's mark, bent him 40-60 degrees over the stool, half sitting, his face in Jake's chest. Wherever a set stands
 // someone on a bar stool's mark leaning, he sits on the stool: hips on its seat (0.75 m), his back upright)
@@ -1982,6 +1991,11 @@ if (!a.includes('--no-pace')) for (const m of world.missions) for (const st of m
   if (st.type === 'fight' && st.win === 'survive' && Number(st.timer) > 15) st.timer = 15;
   if (st.type === 'favor' && Number(st.secs) > 6) st.secs = 6;
 }
+// (C3.2: and every staged car of Doug's in a scene (the interceptor at Reyes Market, the coupe at the dock, the grab's
+// kerb) is the black coupe too)
+if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.isArray(o)) { o.forEach(walk); return; } if (!o || typeof o !== 'object') return;
+  if (typeof o.car === 'string' && /^hotel\/doug-(interceptor|coupe)$/.test(o.car)) o.car = 'hotel/doug-black'; for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
+  walk(world.missions); if ((world as any).opening) walk((world as any).opening); }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,

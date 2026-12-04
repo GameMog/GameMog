@@ -3540,12 +3540,17 @@ export function createRunner(ctx) {
     let talking = true;
     // (on foot, the phone to the hero's ear while it lasts: game.js W.dan.phone)
     // (r56: a video call (the caller's face on his phone) held in front of his face, a voice call at the ear: game.js)
-    const onFoot = !inCar() && W.dan?.phone; if (onFoot) W.dan.phone(true, d.video ? 'video' : 'ear');
+    // (C3.2, the owner: no phone in Jake's hand on a call at all, the grip gone with it: a world's def.heroEarbuds puts
+    // NOTICEABLE white earbuds in both his ears instead (wardrobe.js 'earbuds-call'), his hands free and natural; the call's
+    // tile and screen as they were)
+    const buds = !!W.pack?.def?.heroEarbuds, heroFig = () => { const b = W.dan?.body; if (!b) return null; return b.isObject3D ? (b.__fig ||= { root: b }) : b; };
+    const budsOn = (on) => { const f = heroFig(); if (f) try { wardrobe.wear(f, 'earbuds-call', on); } catch {} };
+    const onFoot = !inCar() && W.dan?.phone; if (onFoot) { if (buds) budsOn(true); else W.dan.phone(true, d.video ? 'video' : 'ear'); }
     // (in a set (Room 1412: the explore lingers through Dana's call), the hero's double holds his phone out on speaker,
     // and the phone that lay lit on the bed is the one in his hand)
     const roomCall = !!(setRun?.active && setRun.people?.get(heroName)) && who !== heroName;
     const bedPhone = roomCall ? setRun.active.scene?.getObjectByName('hw-bed-phone') : null;
-    if (roomCall) { try { setRun.act([{ who: heroName, pose: 'phone', prop: 'phone' }]); } catch {} if (bedPhone) bedPhone.visible = false; }
+    if (roomCall) { try { setRun.act([buds ? { who: heroName, pose: 'idle', prop: null, wear: ['earbuds-call'] } : { who: heroName, pose: 'phone', prop: 'phone' }]); } catch {} if (bedPhone && !buds) bedPhone.visible = false; }
     // (hwfix2, 1 Dec, the owner: "I can't see Dana on the video call". A call taken in a room it built (`room`, its `lens`
     // 'hero'): the lens cut in to him on his phone, as after a look round)
     if (roomCall && d.room?.lens === 'hero' && linger) { const L = heroCallLens(); if (L) setRun.frame({ pos: L.pos, look: L.look, fov: L.fov }); }
@@ -3556,7 +3561,7 @@ export function createRunner(ctx) {
     try {
       for (const l of lines) await say(castName(l.who), l.text, t, { secs: l.secs, phone: castName(l.who) !== heroName ? (d.video ? 'video' : true) : false, ...beatIn(l) });
       if (d.choice) return await choose(d.choice, t);
-    } finally { talking = false; if (onFoot) W.dan.phone(false); if (roomCall) { try { setRun.act([{ who: heroName, pose: 'idle', prop: null }]); } catch {} if (bedPhone) bedPhone.visible = true; } ui.caller(null); sfx.play('hangup', { gain: 0.12 }); }
+    } finally { talking = false; if (onFoot) { if (buds) budsOn(false); else W.dan.phone(false); } if (roomCall) { try { setRun.act([{ who: heroName, pose: 'idle', prop: null, ...(buds ? { wear: [] } : {}) }]); } catch {} if (bedPhone) bedPhone.visible = true; } ui.caller(null); sfx.play('hangup', { gain: 0.12 }); }
   };
   // (jh-polish2 B5, opt-in per world: a world's `calls: { ringOut: 'answer' }` (Jensen Heist's) rings RING_SECS at most
   // (a pack's own `ring` shorter only, never under RING_MIN) and a ring that runs out answers itself; only X or N

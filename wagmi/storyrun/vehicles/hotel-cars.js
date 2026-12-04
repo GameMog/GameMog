@@ -76,6 +76,17 @@ export const HOTEL_CARS = Object.freeze({
   // and gloss black, its slim light line, its turbine wheels, the cyan burn of ALL ELECTRIC. No maker's name or badge)
   'mc-roadster': { noun: 'electric car', label: 'Car', cls: 'coupe', group: 'everyday', mass: 1.6, electric: true, roadster: true },
   'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1' } },
+  // (C3.2, the owner: Det. Doug's car is a replica of Jake's Oaktown coupe made ALL black, gloss where Jake's is matte, so
+  // the two read apart: the body, trim, wheels and the glass's tint black, no livery, no POLICE, nothing on the roof. It
+  // replaces the boxy patrol interceptor as his car everywhere (hw-world CAR_OF doug-car and doug-coupe))
+  'doug-black': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.7, sheet: {
+    v: 1, id: 'hotel.doug-black', label: 'The Blackout', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
+    proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
+    body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
+    face: { lamps: 'round-pair', grille: 'horizontal-bars', bumper: 'body', fog: false }, tail: { lamps: 'bars', exhaust: 'twin', plate: 'bumper' },
+    paint: { base: '#0A0A0B', finish: 'gloss', stripes: 'none', livery: null }, wheels: { style: 'five-spoke', finish: 'black', tyre: 'low-profile' },
+    interior: { seat: '#141414', material: 'leather', dash: 'analog', wheel: 'three-spoke' }, props: [], sound: { engine: 'v8-cammed', character: 0.8, gears: 4 },
+    handling: { pace: 0.3, pull: 0.5, grip: -0.1, weight: 0.35, turnIn: -0.1, brakes: -0.1, character: 'planted' }, abilities: ['boost'], plate: 'DD 1' } },
 });
 
 // (an old name that now builds another car: the robotaxi is the Waymo unless ?hwtaxi=driftline)

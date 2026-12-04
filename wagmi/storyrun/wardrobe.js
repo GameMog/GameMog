@@ -291,7 +291,7 @@ function gloves(fig) {
 // Victor, on the line to 911). Each one a glossy bud seated in the bowl of the ear with its short stem down toward the
 // lobe, fitted to the body's own ears in its bind pose (eyewear.js faceFit: the ear's outermost points behind the eyes,
 // the bowl a little in and forward of the rim's middle) and carried by the head bone. One draw for both.
-function earbuds(fig) {
+function earbuds(fig, big = 1) {
   const F = faceFit(fig.root); if (!F) return null;
   const parts = [];
   for (const [s, e] of [[1, F.earL], [-1, F.earR]]) {
@@ -302,9 +302,9 @@ function earbuds(fig) {
     const c = pts.reduce((a, p) => a.add(p), V()).multiplyScalar(1 / pts.length);
     // (the bowl: in from the rim to the ear's middle depth, a little forward toward the tragus and below the middle)
     const at = V(s * (Math.abs(c.x) + 0.002), c.y - 0.004, c.z + 0.006);
-    const bud = new THREE.SphereGeometry(0.0085, 16, 12); bud.scale(0.95, 1, 0.85); bud.translate(at.x, at.y, at.z); parts.push(bud);
+    const bud = new THREE.SphereGeometry(0.0085 * big, 16, 12); bud.scale(0.95, 1, 0.85); bud.translate(at.x, at.y, at.z); parts.push(bud);
     // (the stem: down and a little forward, out of the ear's notch)
-    const stem = new THREE.CapsuleGeometry(0.0027, 0.016, 4, 10); stem.rotateX(-0.22); stem.translate(at.x + s * 0.0015, at.y - 0.014, at.z + 0.006); parts.push(stem);
+    const stem = new THREE.CapsuleGeometry(0.0027 * big, 0.016 * big, 4, 10); stem.rotateX(-0.22); stem.translate(at.x + s * 0.0015, at.y - 0.014, at.z + 0.006); parts.push(stem);
   }
   if (!parts.length) return null;
   const g = mergeGeometries(parts.map((x) => { const y = x.index ? x.toNonIndexed() : x; for (const k of Object.keys(y.attributes)) if (k !== 'position' && k !== 'normal') y.deleteAttribute(k); return y; }), false);
@@ -315,7 +315,7 @@ function earbuds(fig) {
   return m;
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
