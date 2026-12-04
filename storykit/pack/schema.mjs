@@ -76,7 +76,9 @@ export const STEP_KINDS = ['drive', 'stops', 'walk', 'pursuit', 'timer', 'call',
   'stealth', 'patrol', 'convoy', 'trigger', 'beat', 'roadblock', 'passenger', 'npc', 'fight', 'dm', 'search', 'scene', 'tow', 'ally', 'car',
   'mount', 'ride', 'dismount', 'vcall', 'bridge',
   // (Hotel Week, 30 Nov: the four engines and the passenger seat; HotelWeek/BRIEF.md "The step contract")
-  'countdown', 'time', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore'];
+  'countdown', 'time', 'robotaxi', 'ridealong', 'favor', 'impair', 'ritual', 'feed', 'explore',
+  // (Goonstown Story V2.1: the Goon Squad rampage; Mog City wagmi/storyrun/rampage.js, its fields rampage-rules.js)
+  'rampage'];
 // Hotel Week's step kinds (the story crew writes them, Mog City's runner plays them: HotelWeek/BRIEF.md "The step
 // contract"). countdown: the launch countdown on the hero's phone; time: the world's clock moved on (the sky, the light,
 // the traffic and the street lamps follow it); robotaxi: a Waymo ride, DRIVEN by the player at the wheel (the owner, 30
@@ -102,7 +104,10 @@ export const MOGCITY_STUBS = ['patrol', 'wallet'];
 // (passenger rides, comfort, convoy, an ally's car, roadblocks, stealth) held for GameMog's own showcase worlds first.
 // lib/storykit-build.ts drops them from its worked example and sends a Create that writes one back
 // (a roadblock was held too, until 14 Nov: a Create writes one now, a gauntlet in a chase, BUILDER.md Set pieces)
-export const CREATE_HELD = [...MOGCITY_STUBS, 'passenger', 'comfort', 'convoy', 'ally', 'stealth', 'car', 'bridge', ...HOTEL_STEPS];
+export const CREATE_HELD = [...MOGCITY_STUBS, 'passenger', 'comfort', 'convoy', 'ally', 'stealth', 'car', 'bridge', ...HOTEL_STEPS, 'rampage'];
+// (Goonstown Story V2.1, STORY-V2-OUTLINE section 3: the rampage's acts and goals, as Mog City's rampage-rules.js has them)
+export const RAMPAGE_ACTS = ['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait'];
+export const RAMPAGE_GOALS = ['chase', 'intercept', 'protect', 'coverChase'];
 // the cast registry (public/storykit/cast/registry.json): shipped, hand-polished people (a GLB with its own clips and face,
 // its recorded lines), voice-only people with recorded lines, and pets. storykit/cast/README.md
 export const CAST_MODELS = Object.entries(REGISTRY.models).filter(([, m]) => m.kind !== 'pet').map(([k]) => k);
@@ -533,7 +538,18 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
   // a room's things, each looked at: a ring at the thing, its name, and the hero's line when he looks. need: looked at
   // before the step ends (no Mog City part yet: STATUS-story.md)
   explore: step('explore', { interior: E(HW_INTERIORS), items: A(O({ id: R('slug'), label: S(40), say: R('sayLine'), need: B }, ['id', 'label']), 16, 1),
-    objective: R('objective') }, ['items'])
+    objective: R('objective') }, ['items']),
+  // the Goon Squad rampage (Goonstown V2.1): a 3-6 s cut-in of the crew's act at the anchor (a Mog City site key: its
+  // geometry is the city's, wagmi/storyrun/rampage.js RAMPAGE_SITES), handed off to the pursuit (the crew's cars the
+  // pursuit's own, the Kastell on the aggressor profile), fail-forward: the outcome only sets flags and costs. car: the
+  // crew's car (kastell); switchTo: the getaway they ditch it for when it is crashed (goon-blue, the blue Oaktown coupe;
+  // false: none); lines at s into the event or at a moment (start, smash, mouth, switch, end); outcomes by name: flags and
+  // meter costs; then: a pursuit played after it (the heat on the hero)
+  rampage: step('rampage', { anchor: S(64), act: E(RAMPAGE_ACTS), car: E(['kastell', 'goon-blue']), switchTo: ONE(E(['kastell', 'goon-blue']), { const: false }),
+    crew: A(R('castRef'), 4, 1), playAs: E(['jake', 'doug']), passenger: R('castRef'), goal: E(RAMPAGE_GOALS), cap: N(20, 240), objective: R('objective'),
+    lines: A(O({ who: R('castRef'), text: S(300), at: ONE(N(0, 240), E(['start', 'smash', 'mouth', 'switch', 'end'])), radio: B }, ['who', 'text']), 24),
+    outcomes: O({}, [], { additionalProperties: O({ flags: A(S(48), 8), meters: O({}, [], { additionalProperties: N(-10, 10) }), line: O({ who: R('castRef'), text: S(300) }, ['who', 'text']) }) }),
+    afterMouth: N(0, 10), keepStore: B, then: O({ type: { const: 'pursuit' } }, ['type'], { additionalProperties: true }) }, ['anchor', 'act'])
 });
 
 

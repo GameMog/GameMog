@@ -1071,6 +1071,8 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
     if (s.type === 'cutscene') o.shots = shots(s.shots).map(cutShot);
     if (s.type === 'beat' && o.shot) o.shot = shots([o.shot])[0];
     if (s.type === 'fight') { o.enemies = s.enemies.map(name); if (o.barks) o.barks = o.barks.map((l: Json) => ({ ...l, who: name(l.who) })); }
+    // (Goonstown V2.1: the rampage's crew, passenger and lines by display name; its `then` a step as any)
+    if (s.type === 'rampage') { if (o.crew) o.crew = o.crew.map(name); if (o.passenger) o.passenger = name(o.passenger); if (o.lines) o.lines = o.lines.map((l: Json) => ({ ...l, who: name(l.who) })); if (o.outcomes) o.outcomes = Object.fromEntries(Object.entries(o.outcomes as Record<string, Json>).map(([k, v]) => [k, v?.line ? { ...v, line: { ...v.line, who: name(v.line.who) } } : v])); if (o.then) o.then = step(o.then); }
     if (s.type === 'actEnd' && o.quote?.by) o.quote = { ...o.quote, by: name(o.quote.by) };
     // (a video call: people and speakers by display name, the hero as 'player'; lines as the runner reads them)
     if (s.type === 'vcall') {

@@ -12547,6 +12547,269 @@
        "$ref": "#/$defs/objective"
       }
      }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type",
+      "anchor",
+      "act"
+     ],
+     "properties": {
+      "type": {
+       "const": "rampage"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 600,
+       "description": "a side step only (during, do): seconds in"
+      },
+      "after": {
+       "$ref": "#/$defs/set"
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate",
+        "screen"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "anchor": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "act": {
+       "enum": [
+        "smash",
+        "driveby",
+        "ram",
+        "hijack",
+        "atm",
+        "pileup",
+        "bait"
+       ]
+      },
+      "car": {
+       "enum": [
+        "kastell",
+        "goon-blue"
+       ]
+      },
+      "switchTo": {
+       "oneOf": [
+        {
+         "enum": [
+          "kastell",
+          "goon-blue"
+         ]
+        },
+        {
+         "const": false
+        }
+       ]
+      },
+      "crew": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/castRef"
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "playAs": {
+       "enum": [
+        "jake",
+        "doug"
+       ]
+      },
+      "passenger": {
+       "$ref": "#/$defs/castRef"
+      },
+      "goal": {
+       "enum": [
+        "chase",
+        "intercept",
+        "protect",
+        "coverChase"
+       ]
+      },
+      "cap": {
+       "type": "number",
+       "minimum": 20,
+       "maximum": 240
+      },
+      "objective": {
+       "$ref": "#/$defs/objective"
+      },
+      "lines": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "who",
+         "text"
+        ],
+        "properties": {
+         "who": {
+          "$ref": "#/$defs/castRef"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 300
+         },
+         "at": {
+          "oneOf": [
+           {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 240
+           },
+           {
+            "enum": [
+             "start",
+             "smash",
+             "mouth",
+             "switch",
+             "end"
+            ]
+           }
+          ]
+         },
+         "radio": {
+          "type": "boolean"
+         }
+        }
+       },
+       "minItems": 0,
+       "maxItems": 24
+      },
+      "outcomes": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "flags": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 48
+          },
+          "minItems": 0,
+          "maxItems": 8
+         },
+         "meters": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "number",
+           "minimum": -10,
+           "maximum": 10
+          },
+          "required": [],
+          "properties": {}
+         },
+         "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "who",
+           "text"
+          ],
+          "properties": {
+           "who": {
+            "$ref": "#/$defs/castRef"
+           },
+           "text": {
+            "type": "string",
+            "maxLength": 300
+           }
+          }
+         }
+        }
+       },
+       "required": [],
+       "properties": {}
+      },
+      "afterMouth": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 10
+      },
+      "keepStore": {
+       "type": "boolean"
+      },
+      "then": {
+       "type": "object",
+       "additionalProperties": true,
+       "required": [
+        "type"
+       ],
+       "properties": {
+        "type": {
+         "const": "pursuit"
+        }
+       }
+      }
+     }
     }
    ]
   }
