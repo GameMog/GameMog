@@ -3113,7 +3113,7 @@ export const MIGRATIONS = [
     // (victor-c32) and flat and still on the floor once he is shot; the shoulder seams of the
     // forge women's tee fixed in the cloth (rosa, priya, brandt -c32), Ocampo's shirt whole (ocampo-c32); M01's call with nine new lines, re-performed
     // whole, and the dead-air fills (the drives talked through, the voicemail, the radio on Folsom), a shorter fight you
-    // only survive; the six framing beats per shot. LINK ONLY as it was. (Mog City C3.2 carries the engine's half: the
+    // only survive; the six framing beats per shot; the title's key art re-rendered at 3840 (Mandi on her own body, glowing white, the goons' balaclavas plain). LINK ONLY as it was. (Mog City C3.2 carries the engine's half: the
     // quiet cut on a long silent drive, no speaker over another's line, the body on the floor held still)
     id: '2026-12-03-goonstown-c32',
     async: true,
@@ -3431,7 +3431,10 @@ export const HW_C312_FROM = '90e91968868fe7f5d06f1a90be0d9e99582f103e55f96e29889
 export const HW_C312_BODIES = ['lucy-ship', 'w1-ship', 'w2-ship', 'w3-ship'].flatMap((f) => [`glb:${f}`, `phone:${f}`]);
 // (Goonstown C3.2: from C3.1.2's world; Victor slimmer, the forge women's tee's shoulder seams, Ocampo's shirt, Doug's face)
 export const HW_C32_FROM = 'f1f5876a5c3fbb8a2314afe3f92f227b2598076031f63616edbcedc8bbc0a061'; // (C3.1.2's world)
-export const HW_C32_BODIES = ['brandt-c32', 'ocampo-c32', 'priya-c32', 'rosa-c32', 'victor-c32'].flatMap((f) => [`glb:${f}`, `phone:${f}`]);
+// (the slimmer Victor, the forge women's tee's seams, Ocampo's shirt front, Det. Doug's c32 face (doug-c32 as the doug
+// files), and the title's new 3840 key art (art:title-*.webp, private as the bodies are))
+export const HW_C32_BODIES = [...['brandt-c32', 'doug', 'ocampo-c32', 'priya-c32', 'rosa-c32', 'victor-c32'].flatMap((f) => [`glb:${f}`, `phone:${f}`]),
+  'art:title-fold.webp', 'art:title-land.webp', 'art:title-port.webp'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
