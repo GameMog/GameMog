@@ -2006,6 +2006,18 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.cloth ||= 
   // doorway, against the porch lamp's halo, the house's dark hall behind him (no set missing: every set drew). Jake from in
   // front, out on the porch, the street and its lit houses behind him
   for (const i of [2, 4]) put('M06', 'door', i, single('player', { fwd: 1.6, right: -0.75, up: 0.05 }));
+  // M05 (D3 08:02-08:06, the coordinator for the owner: Mandi "full body, glowing white, face clear"): her lines in the lobby
+  // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
+  // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
+  // the lens at her chest looking at her middle: head to boots, the face over the collar
+  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.18, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 });
+    for (const sid of ['fur', 'curb']) { const st = step('M05', sid); if (st) st.shots.forEach((sh: any, i: number) => { const who = (sh.sub || [])[0] || sh.say?.who; if (who !== 'Mandi') return; const cute = sid === 'curb' && /^Cute/.test(String((sh.sub || [])[1] || ''));
+      if (cute) { put('M05', sid, i, { cam: { kerb: [-2.3, -3.3, 1.4] }, look: { kerb: [-2.3, 0.4, 1.2] }, fov: 34, port: { cam: { kerb: [-2.3, -3.6, 1.45] }, look: { kerb: [-2.3, 0.4, 1.15] }, fov: 52, open: 1, aim: false } }); return; }
+      put('M05', sid, i, sid === 'fur' ? mandiLobby : mandiFull); }); }
+    // (in the lobby her talking pose held the coat's collar up over her mouth: she stands in her own idle there, as at the kerb.
+    // "Cute.": she turns as she says it, and a lens set on her before the turn saw her back: a lens fixed on the kerb from the
+    // road, her and Duke whole whichever way she turns, as CHAMP's)
+    const fur = step('M05', 'fur'); for (const p of fur?.set?.people || []) if (p.who === 'Mandi') delete p.pose; }
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back
   put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });
