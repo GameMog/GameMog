@@ -45,6 +45,7 @@ import { createAction, clearLens, lensOnPerson, readable, speakerLens, bodyOn, F
 import { gazeAim, gazeStep, neckLimit } from './cast.js';
 // (C3.1, the owner's pace: a world whose voice asks for it (voice.pace) holds a wordless shot at most PACE_HOLD s, a fade at most PACE_FADE s)
 const PACED = () => !!globalThis.WAGMI?.pack?.def?.voice?.pace, PACE_HOLD = 1.5, PACE_FADE = 0.4;
+const SET_AHEAD = new WeakSet(); // (C3.2: a scene's set already built ahead, runner step loop)
 import { armTo } from '../mission/m3-set.js';
 import { world as cityWorld } from '../world/index.js';
 import { createReach, reachReason } from './reach.js';
@@ -5615,6 +5616,15 @@ export function createRunner(ctx) {
       // (the step's own moment as it starts, action.js: its sting, shake, slow motion, and its camera while it runs)
       let undoFx = null; try { undoFx = action.stepFx(d); } catch (e) { console.warn('[storyrun] action', e); }
       W.score?.fire(d);
+      // (C3.2, the owner: "BLACK SCREEN for a while just before the public hearing": a set (a room of its own) was built and
+      // compiled only once its scene began, ~6 s held behind the dip to black. In a paced world the next scene's set is built
+      // while the drive, the time cut or the walk before it runs (no other set or call between), so the dip is only the fade)
+      if (W.pack?.def?.voice?.pace && /^(ridealong|robotaxi|drive|ride|time|npc|search|place|walk|favor|say)$/.test(d.type) && !setRun?.active) {
+        const sts = M.def.steps || [];
+        for (let j = M.i + 1; j < Math.min(sts.length, M.i + 6); j++) { const n = sts[j];
+          if (n?.type === 'cutscene' && n.set && typeof n.set === 'object') { if (!SET_AHEAD.has(n.set)) { SET_AHEAD.add(n.set); setsOf().prepare({ cut: n.set }, { prime: true, hold: false }).then(() => M?.log.push(['set-ahead', n.id || null])).catch((e) => console.warn('[storyrun] set ahead', e)); } break; }
+          if (n?.type === 'cutscene' || n?.type === 'call' || n?.type === 'set' || n?.type === 'vcall' || n?.type === 'explore') break; }
+      }
       // (a horse alongside the car: in the ride the step wants first, rideFor)
       const run = W.rides?.dual ? (async () => { await rideFor(d, st); return d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st); })()
         : d.ref && partOf(d.ref) && d.type !== 'call' ? runPart(d.ref, d, st) : STEPS[d.type](d, st);
