@@ -1,0 +1,210 @@
+{
+ "_note": "C3.4 key-art set: M11 'keys' step of the key-art world (goon-ka34), from goon-ka32's with the goons in the C3.3 kit and Mandi's key/rim spots. Applied over a built hotel-week world by make-world.py",
+ "cast_from": "Kessler",
+ "goons": [
+  "Goon A",
+  "Goon B",
+  "Goon C"
+ ],
+ "step": {
+  "type": "cutscene",
+  "id": "keys",
+  "set": {
+   "room": "mega-garage",
+   "light": "night",
+   "people": [
+    {
+     "who": "Mandi",
+     "at": [
+      -0.45,
+      2.6
+     ],
+     "face": 18,
+     "pose": "idle",
+     "look": "lens",
+     "prop": "pistol"
+    },
+    {
+     "who": "Goon A",
+     "wear": [
+      "balaclava-black",
+      "goggles",
+      "gloves",
+      "gun-sling",
+      "all-black"
+     ],
+     "at": [
+      -1.9,
+      0.9
+     ],
+     "face": 32,
+     "pose": "idle",
+     "look": "lens",
+     "prop": "smg"
+    },
+    {
+     "who": "Goon B",
+     "wear": [
+      "balaclava-black",
+      "goggles",
+      "gloves",
+      "gun-sling",
+      "all-black"
+     ],
+     "at": [
+      2.1,
+      1.3
+     ],
+     "face": -21,
+     "pose": "idle",
+     "look": "lens",
+     "prop": "smg"
+    },
+    {
+     "who": "Goon C",
+     "wear": [
+      "balaclava-black",
+      "goggles",
+      "gloves",
+      "gun-sling",
+      "all-black"
+     ],
+     "at": [
+      1.55,
+      0.15
+     ],
+     "face": -10,
+     "pose": "idle",
+     "look": "lens",
+     "prop": "smg"
+    }
+   ],
+   "interior": "car-garage",
+   "time": "17:20",
+   "day": 6,
+   "weather": "rain",
+   "spots": [
+    {
+     "at": [
+      0.6,
+      2.2,
+      4.6
+     ],
+     "to": [
+      -0.45,
+      1.6,
+      2.6
+     ],
+     "k": 14,
+     "color": "#FFFFFF",
+     "angle": 0.3,
+     "pen": 0.9,
+     "dist": 7
+    },
+    {
+     "at": [
+      0.4,
+      2.6,
+      -3.2
+     ],
+     "to": [
+      0.6,
+      1.75,
+      0.3
+     ],
+     "k": 200,
+     "color": "#C2A8FF",
+     "angle": 0.8,
+     "pen": 0.4,
+     "dist": 4.6
+    },
+    {
+     "at": [
+      -1.9949999999999999,
+      2.5,
+      -1.5
+     ],
+     "to": [
+      -1.9,
+      1.55,
+      0.9
+     ],
+     "k": 210,
+     "color": "#DDE6FF",
+     "angle": 0.45,
+     "pen": 0.5,
+     "dist": 5.5
+    },
+    {
+     "at": [
+      2.205,
+      2.5,
+      -1.0999999999999999
+     ],
+     "to": [
+      2.1,
+      1.55,
+      1.3
+     ],
+     "k": 210,
+     "color": "#DDE6FF",
+     "angle": 0.45,
+     "pen": 0.5,
+     "dist": 5.5
+    },
+    {
+     "at": [
+      1.6275000000000002,
+      2.5,
+      -2.25
+     ],
+     "to": [
+      1.55,
+      1.55,
+      0.15
+     ],
+     "k": 210,
+     "color": "#DDE6FF",
+     "angle": 0.45,
+     "pen": 0.5,
+     "dist": 5.5
+    },
+    {
+     "at": [
+      -1.6,
+      2.7,
+      0.9
+     ],
+     "to": [
+      -0.45,
+      1.5,
+      2.6
+     ],
+     "k": 30,
+     "color": "#F4F6FF",
+     "angle": 0.4,
+     "pen": 0.6,
+     "dist": 5
+    }
+   ],
+   "haze": 0.05
+  },
+  "shots": [
+   {
+    "cam": [
+     0.88,
+     2.3,
+     7.0
+    ],
+    "look": [
+     0.2,
+     1.35,
+     0
+    ],
+    "fov": 38,
+    "dur": 120,
+    "keep": true
+   }
+  ]
+ }
+}

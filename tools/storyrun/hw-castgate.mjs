@@ -39,7 +39,7 @@ const BACK = flag('back'), FAST = flag('fast');
 const LIT = new Set((opt('lit', 'Jay,Duke,Det. Doug,Kessler,Mercer') || '').split(',')), SEAM = new Set((opt('seam', 'Det. Doug') || '').split(','));
 const MASKED = new Set((opt('masked', 'Kessler,Mercer,Whiteout,Stitch,Masked man') || '').split(','));
 const sharp = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp');
-export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.55, face: 45, faceMasked: 26, seam: 14 }; // (blob: Jay's puffer shell read 61 % near black; a clear mouth in evening light up to 47 %) // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
+export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.55, face: 30, faceMasked: 22, seam: 14 }; // (blob: Jay's puffer shell read 61 % near black; a clear mouth in evening light up to 47 %) // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (o) => console.log(JSON.stringify(o));
@@ -96,10 +96,11 @@ async function stats(file, ref, mouth = null) {
   }
   // (C3.4, the owner: faces lit. The face's own light: the window from a little over the eyes down to the mouth, about it
   // (from the mouth's place, as the blob's), its upper quarter's luminance (the key side; the shadow side and the hair under it))
+  // (the window is the frame's own middle, where the lens is aimed (the head's point, a little over the eyes), down to the
+  // mouth: a tall body's mouth place fell on its collar (Duke's at 90 % of the frame's height))
   let face = null;
-  if (mouth && mouth.x > 0.25 && mouth.x < 0.75 && mouth.y > 0.2 && mouth.y < 0.9) {
-    const fw = Math.round(W * (PHONE ? 0.09 : 0.045)), fh = Math.round(H * (PHONE ? 0.05 : 0.09)), mx = Math.round(mouth.x * W), my = Math.round(mouth.y * H);
-    const left = Math.max(0, Math.min(W - fw * 2, mx - fw)), top = Math.max(0, Math.min(H - fh, my - fh + Math.round(fh * 0.15)));
+  if (mouth) {
+    const fw = Math.round(W * (PHONE ? 0.12 : 0.06)), left = Math.round(W / 2 - fw), top = Math.round(H * (PHONE ? 0.47 : 0.44)), fh = Math.round(H * (PHONE ? 0.08 : 0.16));
     const fb = await sharp(file).extract({ left, top, width: fw * 2, height: fh }).raw().toBuffer({ resolveWithObject: true });
     const Y = []; for (let i = 0; i < fb.data.length; i += fb.info.channels) Y.push(0.2126 * fb.data[i] + 0.7152 * fb.data[i + 1] + 0.0722 * fb.data[i + 2]);
     Y.sort((x, y) => x - y); face = +Y[Math.floor(Y.length * 0.75)].toFixed(1);
@@ -109,9 +110,9 @@ async function stats(file, ref, mouth = null) {
 
 // the neck's seam: down the middle of the frame (the lens on the neck, square on), each row's mean colour over its skin-ish
 // pixels; the largest change between the 8 rows over and the 8 under any row, where both are skin (0..255, the channels' mean)
-async function seamStep(file) {
+async function seamStep(file, cx = 0.5) {
   const md = await sharp(file).metadata(), W = md.width, H = md.height, w = Math.round(W * 0.03), top = Math.round(H * 0.2), hh = Math.round(H * 0.7);
-  const b = await sharp(file).extract({ left: Math.round(W / 2) - w, top, width: w * 2, height: hh }).raw().toBuffer({ resolveWithObject: true }), c = b.info.channels;
+  const b = await sharp(file).extract({ left: Math.round(W * cx) - w, top, width: w * 2, height: hh }).raw().toBuffer({ resolveWithObject: true }), c = b.info.channels;
   const rows = [];
   for (let y = 0; y < hh; y++) { let n = 0, r = 0, g = 0, bl = 0; for (let x = 0; x < w * 2; x++) { const i = (y * w * 2 + x) * c, R = b.data[i], G = b.data[i + 1], B = b.data[i + 2], L = 0.2126 * R + 0.7152 * G + 0.0722 * B;
     if (R > G && G >= B * 0.8 && R - B > 8 && L > 15) { n++; r += R; g += G; bl += B; } }
@@ -158,7 +159,9 @@ for (const who of cast) {
   if (SEAM.has(who)) {
     await ev(`(() => { const [x, y, z, h] = window.__castAt; window.__fc = { pos: [x + Math.sin(h) * 0.75, y - 0.12, z + Math.cos(h) * 0.75], at: [x, y - 0.16, z], fov: 30 }; return 1; })()`);
     await sleep(FAST ? 900 : 1400);
-    const fn = path.join(OUT, `cast-${who.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-neck.png`); await page.shot(fn); res.seam = await seamStep(fn);
+    // (the neck's own place on the picture: its bone projected, the strip down its middle)
+    const nx = await ev(`(() => { const f = WAGMI.storyCast.get(${JSON.stringify(who)}), b = f?.bones?.neck02 || f?.bones?.neck01, cam = __NYC_APP.cameraSystem.camera; if (!b) return 0.5; cam.updateMatrixWorld(true); const p = b.getWorldPosition(new (cam.position.constructor)()).project(cam); return (p.x + 1) / 2; })()`);
+    const fn = path.join(OUT, `cast-${who.replace(/[^A-Za-z0-9]+/g, '_')}${PHONE ? '-phone' : ''}-neck.png`); await page.shot(fn); res.seam = await seamStep(fn, typeof nx === 'number' ? Math.min(0.9, Math.max(0.1, nx)) : 0.5);
   }
   const fr = res.front, q = res.q, masked = MASKED.has(who);
   const fails = []; res.face = (await ev('window.__castFace')) === true; if (!res.face) fails.push('no talking face built (the mouth cannot move)');

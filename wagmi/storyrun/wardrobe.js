@@ -247,7 +247,7 @@ function balaclava(fig, style = null) {
   // (C3.4, the owner: the goons' faces lit in the robbery and every shooting beat (the plays read the masked kerb men 0):
   // besides the white kicker on its edges, a soft white key on the knit where it faces the lens, its own stitch kept (the
   // map), so the mask reads as black wool under a light and not a hole; a white, never a colour)
-  if (black) { mat.color.set('#2A2A2E'); const nvK = max(float(0), dot(normalView, positionViewDirection)); mat.emissiveNode = coolRim(1.3).add(texture(map).rgb.mul(0.1).mul(pow(nvK, 1.5))); }
+  if (black) { mat.color.set('#2A2A2E'); const nvK = max(float(0), dot(normalView, positionViewDirection)); mat.emissiveNode = coolRim(1.3).add(texture(map).rgb.mul(0.22).mul(pow(nvK, 1.5))); }
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -527,6 +527,20 @@ function callScreen() {
 }
 // each thing's own origin where the hand holds it: +z along the fingers (a pistol's barrel the way the forearm points),
 // +y the back of the hand
+let _towelTex = null;
+function towelTex() {
+  if (_towelTex) return _towelTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#E4DDCF'; x.fillRect(0, 0, 256, 256);
+  // (the weave: fine warm grey threads both ways)
+  for (let i = 0; i < 256; i += 2) { x.fillStyle = `rgba(120,108,92,${0.06 + 0.05 * ((i * 7) % 3) / 2})`; x.fillRect(i, 0, 1, 256); x.fillRect(0, i, 256, 1); }
+  // (the red stripes of its edge, at the fold)
+  x.fillStyle = '#A8343A'; for (const y of [18, 32, 46]) x.fillRect(0, y, 256, 6);
+  // (a small dark bloom soaking through at the middle: no gore)
+  const g = x.createRadialGradient(128, 140, 4, 128, 140, 52); g.addColorStop(0, 'rgba(92,18,20,0.85)'); g.addColorStop(0.6, 'rgba(110,26,26,0.45)'); g.addColorStop(1, 'rgba(110,26,26,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; _towelTex = t; return t;
+}
 export function thing(kind) {
   const g = new THREE.Group(); g.name = 'hw-' + kind;
   const add = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
@@ -591,13 +605,12 @@ export function thing(kind) {
     add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), steel, 0.025, 0.07, 0.17, 0, Math.PI / 2, 0);
     g.userData.grip = true; g.userData.level = true; g.userData.len = 0.31;
   } else if (kind === 'towel') {
-    // (a dish towel folded in four: a white pad, the red stripes of its edge showing at the fold)
-    const cloth = std({ color: '#F2EEE4', roughness: 1 }), red = std({ color: '#B23A3A', roughness: 1 }), wet = std({ color: '#5A1414', roughness: 0.35 });
-    add(new THREE.BoxGeometry(0.21, 0.03, 0.15), cloth);
-    for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(0.211, 0.031, 0.012), red, 0, 0, -0.05 + i * 0.035);
-    add(new THREE.BoxGeometry(0.2, 0.012, 0.14), cloth, 0.004, 0.02, 0.003, 0, 0.05);
-    // (a red-brown bloom soaking through it under the hands: dark, no gore)
-    add(new THREE.CylinderGeometry(0.045, 0.05, 0.002, 14), wet, -0.02, 0.0265, 0.01);
+    // (C3.4, the owner: "the bug is still here in Jake's hands": the towel was thin boxes laid in each other (its stripes and
+    // its top fold on its own faces), which fought in the depth buffer into white shards and paper planes round his fingers.
+    // Now one soft pad of folded cloth: a rounded block 4.5 cm thick, its weave, its red stripes at the fold and a small dark
+    // bloom at its middle painted on it (one surface, nothing to fight), a matte cotton)
+    const cloth = std({ map: towelTex(), roughness: 0.96 });
+    add(new RoundedBoxGeometry(0.2, 0.045, 0.14, 3, 0.014), cloth, 0, 0.004, 0);
   } else if (kind === 'recorder') {
     // (the market's security recorder: the places crew's DVR (dvr.js, round 3; it had been a plain black box), set as
     // heroCarry holds it: on its end, the bezel and its lights to the front, the lid outward, the cut cords hanging; its

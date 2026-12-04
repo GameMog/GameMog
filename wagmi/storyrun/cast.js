@@ -183,7 +183,7 @@ export function createCast(W, world) {
     // balaclava is worn over it where the story masks them, wardrobe.js)
     // (C3.4, the owner: "Mandi must look stunning", far better in Mandi's Revenge than here on the same file. A cast's
     // `heroPath`: the body finished exactly as a world's hero is (pack.js heroGLTF: the cover, the brows and hair, the polish,
-    // the glasses), none of the cast's own steps over it: no unmask, no dyed cloth, no chin carried up, no pose fix)
+    // the glasses), none of the cast's own steps over it: no unmask, no dyed cloth, no pose fix; a chin only where the world sets one)
     const hp = !nat && c.heroPath === true;
     if (!nat && !hp) try { unmask(inner); } catch {}
     // (the skin under its clothes not drawn, so a bent limb's skin doesn't poke through the cloth: wardrobe.js coverSkin)
@@ -289,7 +289,7 @@ export function createCast(W, world) {
       f.seat = createSeatHold(THREE, bones);
       // (C3.2, the owner's standing rule: the coat never covers Mandi's face. A cast's `chin` (rad, at most 0.25): the head
       // carried a little up out of a tall collar, every frame after the clip and the gaze (chinUp), so her mouth is clear)
-      if (!hp && Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin));
+      if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin)); // (C3.4: on the hero path too, when the world asks: a gentler knob)
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,

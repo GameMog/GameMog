@@ -2123,7 +2123,10 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   }
   // (Mandi's lines at M08's kerb and M09's florist are left as C3.2 had them: she is not in those scenes' picture at all (the
   // ride before them is played as Mandi), a staging fix for C3.4, listed)
-  const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]]];
+  const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]],
+    // (C3.4, the owner: faces lit. The speaker check read Jake's face 3-15 of 255 on these lines: lenses from over him or behind
+    // him, his dark hair on the picture, his face to the floor. A single from in front of him on each)
+    ['M02', 'aisle', [3, 5]], ['M02', 'towel', [3, 5]], ['M02', 'doug', [4, 9, 11]], ['M04', 'lunch', [3, 10]], ['M04', 'lunch-1', [1]], ['M05', 'victor', [4, 6, 9, 11]], ['M05', 'victor-1', [3, 5, 7]], ['M07', 'bakery', [2, 6, 8, 10]]];
   // (M06: Mandi's two lines from the kerb lens read her mouth under her collar in 5 of 7 samples: the lens higher, looking down)
   for (const sid of ['door', 'yard']) for (const sh of st('M06', sid)?.shots || []) if (who(sh) === 'Mandi' && sh.cam?.rel === 'Mandi' && sh.cam.up >= 0.5) { sh.cam.up = 0.78; if (sh.look?.rel === 'Mandi') sh.look.up = -0.08; }
   // (C3.4: the two lines the mouth check still read under her collar (M06 "getaway driver", M09 fuse "Her client."): the lens
@@ -2133,6 +2136,12 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // (M12 stock: Dana's "My texts." looked at her through a lens resolved off Jake before she stood (her look fell on him):
   // from her own kerb mark, where the scene stands her)
   { const sh = st('M12', 'stock')?.shots?.[2]; if (sh && who(sh) === 'Dana') set(sh, { cam: { kerb: [1.6, 2.1, 1.62] }, look: { kerb: [3.7, 0.35, 1.52] }, fov: 34, port: { cam: { kerb: [1.4, 2.3, 1.65] }, look: { kerb: [3.7, 0.35, 1.5] }, fov: 48, open: 1, aim: false } }); }
+  // (C3.4: on the hero path her head is not carried up out of the collar any more (no chin tilt), and on three lines the
+  // plays read the coat's collar over her mouth (M05's kerb "You drive..." and "My best friend's...", M06 "getaway driver";
+  // seen by eye in the beat stills: the collar's left side over her lips from a lens above her). Lenses only: from her right,
+  // a little lower, still on a long lens)
+  for (const [mid, sid, i] of [['M05', 'curb', 9], ['M05', 'curb', 11], ['M06', 'door', 4]] as [string, string, number][]) { const sh = st(mid, sid)?.shots?.[i];
+    if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: -1.25, up: 0.02 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.4, right: -1.3, up: 0.05 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } }); }
   // (C3.4, the lead: Mandi's beats as hero shots. A close single on her (its lens off her, under 3 m) on a longer lens: the
   // field of view at most 24 degrees on a computer (about an 85 mm), 34 on a phone, the lens drawn back along its own line
   // so she fills the frame as before (at most 3.4 m off, a room's wall behind); never a wide lens near her face)
@@ -2163,7 +2172,11 @@ if (world.cast.Duke) world.cast.Duke.idle = 'idle';
 // (cast.js heroPath), the GLB untouched; --c33-mandi: as C3.3)
 if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi; M.heroPath = true; delete M.cloth; delete M.chin; delete M.poseFix;
   // (and lit as that world's best shots have her: her fur's own white lifted toward the lens, her face's key (wardrobe.js fur-lift, face-lift))
-  M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])]; }
+  M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])];
+  // (the coat's tall collar: with no lift at all the plays read it over her mouth on seven lines (M05, M08, M09, M13), seen by
+  // eye at M05's kerb. The owner's standing rule, the coat never covers her face: her head carried up a little, about half
+  // C3.3's (0.22), a knob and never the coat)
+  M.chin = 0.12; }
 // (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask": his body's skin matched to his scanned
 // head's at the neck (cast.js neckMatch, polish.js matchNeck); --c33-doug: as C3.3)
 if (world.cast[nameOf('doug')] && !a.includes('--c33-doug')) world.cast[nameOf('doug')].neckMatch = true;

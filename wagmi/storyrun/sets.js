@@ -467,13 +467,19 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (the hands side by side on the towel, the heels of the hands down, a hand's width apart: stacked one over the other
     // the right hand had passed through the left forearm, round 2's 09)
     for (const [side, s] of [['L', 1], ['R', -1]]) {
-      const tg = V().copy(t).addScaledVector(V(fx, 0, fz), -0.07); tg.y += 0.05; tg.x += rx * s * -0.055; tg.z += rz * s * -0.055;
+      const tg = V().copy(t).addScaledVector(V(fx, 0, fz), -0.07); tg.y += 0.042; /* (C3.4: the palms resting on the towel's soft 4.5 cm pad, not over it) */ tg.x += rx * s * -0.055; tg.z += rz * s * -0.055;
       const shp = B['upperarm01_' + side]; if (!shp) continue; shp.getWorldPosition(_c);
       const pole = V().copy(_c).addScaledVector(V(rx, 0, rz), (side === 'R' ? 1 : -1) * 0.55); pole.y += 0.05; pole.addScaledVector(V(fx, 0, fz), -0.15);
       try { armTo(B, side, tg, pole, 1, MH_ARM); } catch {}
       // (the hand flat on the towel: the fingers on toward them and a little down, the palm down)
       try { orientHand(B, side, V(fx, -0.35, fz), V(0, 1, 0)); } catch {}
     }
+    // (C3.4, the owner's "the bug is still here in Jake's hands": the towel laid where the hands landed, not where they were
+    // aimed (a long reach fell short and the pad lay beside his palms): under both palms, between the wrists and a little on
+    // toward the fingers, turned along the line between them, its top just under the palms; never higher than where it lies)
+    if (P.towel) { const wl = B.wrist_L, wr = B.wrist_R; if (wl && wr) { P.fig.root.updateMatrixWorld(true); wl.getWorldPosition(_c); const r = wr.getWorldPosition(V());
+      const mid = V().addVectors(_c, r).multiplyScalar(0.5).addScaledVector(V(fx, 0, fz), 0.05); const y = Math.min(mid.y - 0.045, t.y - 0.006);
+      P.towel.position.set(mid.x, y, mid.z); P.towel.rotation.set(0, Math.atan2(r.x - _c.x, r.z - _c.z) + Math.PI / 2, 0); } }
   }
   function arms(S, P) {
     const B = P.fig.bones; if (!B) return;
