@@ -2133,6 +2133,10 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
 // a scanned head under a dark jacket (Jay's puffer) wears the neck band, which builds only where the garments stop short of the
 // cut (wardrobe.js); a light shirt's or a tee's neck would wear it as a choker, so those stay as they are (the cast gate reads them)
 for (const c of Object.values<any>(world.cast)) if (typeof c?.glb === 'string' && /(-t2[^/]*|\/jay)\.glb$/.test(c.glb) && (c.wearing || []).includes('puffer')) c.wearing = [...new Set([...(c.wearing || []), 'neck-band'])];
+// (C3.4, the owner's notes: Jay's face too dark, Duke must read and stand better: a face-lift (the face's own key) on Jay,
+// Duke and Jake; Duke's idle the arms-down stand (the folded arms bunched the puffer up over his shoulders))
+for (const nm of ['Jay', 'Duke', 'Jake']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'face-lift'])]; }
+if (world.cast.Duke) world.cast.Duke.idle = 'idle';
 if (!a.includes('--old-goons')) {
   const MEN = new Set(['Mercer', 'Kessler', 'Duke', 'Masked man']);
   const goon = (wear: string[], held: boolean) => { const w = new Set(wear); const masked = w.has('balaclava') || w.has('balaclava-black');
