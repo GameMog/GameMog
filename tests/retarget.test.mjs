@@ -133,8 +133,8 @@ test('on the phone on foot: the call puts the phone to the hero\'s ear (a video 
   assert.match(src('wagmi/game.js'), /Q\.phone = \(on, mode = 'ear'\) =>/);
   assert.match(src('wagmi/game.js'), /hands\.R\.to\.copy\(_ph\)\.addScaledVector\(_pf, 0\.34\)/);
   assert.match(src('wagmi/game.js'), /phoneLayer\(dt\);\n\s*Q\.post\?\.\(d, p, air\);/);
-  assert.match(src('wagmi/storyrun/runner.js'), /const onFoot = !inCar\(\) && W\.dan\?\.phone; if \(onFoot\) W\.dan\.phone\(true, d\.video \? 'video' : 'ear'\);/);
-  assert.match(src('wagmi/storyrun/runner.js'), /finally \{ talking = false; if \(onFoot\) W\.dan\.phone\(false\);/);
+  assert.match(src('wagmi/storyrun/runner.js'), /const onFoot = !inCar\(\) && W\.dan\?\.phone; if \(onFoot\) \{ if \(buds\) budsOn\(true\); else W\.dan\.phone\(true, d\.video \? 'video' : 'ear'\); \}/);
+  assert.match(src('wagmi/storyrun/runner.js'), /finally \{ talking = false; if \(onFoot\) \{ if \(buds\) budsOn\(false\); else W\.dan\.phone\(false\); \}/);
 });
 
 test('a body\'s own pose fix: Mandi\'s sheet asks for her sit and phone takes only; no other body, no other clip', async () => {

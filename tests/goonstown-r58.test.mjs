@@ -32,7 +32,7 @@ test('r58: the purple supercar and the matte Blackout are story cars; the garage
   assert.match(h, /paint: \{ base: '#141414', finish: 'matte'/);
   assert.match(src('wagmi/storyrun/rooms-hw.js'), /'mega-garage': megaGarage,/);
   const w = src('tools/storyrun/hw-world.mts');
-  assert.match(w, /'doug-coupe': 'blackout'/);
+  assert.match(w, /'doug-coupe': a\.includes\('--old-doug-car'\) \? 'blackout' : 'doug-black'/);
   assert.match(w, /'jensen-car': 'jensen-wedge'/);
 });
 
