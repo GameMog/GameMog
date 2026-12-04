@@ -140,6 +140,8 @@ export function installHeroLight(W) {
     U2.bar.value = hero && lit ? 1 : 0; for (const [q] of spills) q.visible = hero && lit > 0 && !car.siren;
     // (the road cards at the road: the car's body rides on its springs, the ground does not)
     if (hero && base) ground.position.y = (car.groundY ?? base.position.y) - base.position.y;
+    // (C3.2, the owner: the Waymo only, no red rear-light glow and no red pools behind it on the road; every other car keeps them)
+    if (/waymo/i.test(String(id || '')) || /waymo|driftline/i.test(String(car.roadster?.__worn?.id || ''))) { for (const [h] of parts.halos) h.visible = false; for (const [t] of parts.streaks) t.visible = false; for (const [q] of spills) q.visible = false; }
   };
   W.heroLight = H;
   return H;

@@ -1642,7 +1642,11 @@ if (world.cast.Jake) world.cast.Jake.brows = '#3C3430';
 // (and the 'shift' idle (Dan's hunch: head bowed into the collar, shoulders up, the arms hung forward; Mercer's gorilla
 // barrel at the hearing, 36.webp, Jake's sway in 41/42) stood down for every story person: the plain idle)
 for (const C of Object.values(world.cast) as any[]) if (C && C.idle === 'shift') C.idle = 'idle';
-if (!a.includes('--splay')) { const story = new Set(Object.values(BODY_OF).map((f) => `bodies/${f}.glb`)); for (const C of Object.values(world.cast) as any[]) if (C && story.has(C.glb)) C.poseFix = { '*': 'hands' }; }
+// (C3.2, the owner on the station lot, Jake and Det. Doug: "posture needs work ... as a class for standing conversation":
+// every story person's standing takes upright too, 'tall' (pose-fix.js upright: the trunk over the hips, neither hunched
+// nor swayed back, the chest open, the shoulders down and back, a soft elbow, the head over the spine; their hands relaxed),
+// not only Jake's (r57). --hands-only: 'hands' as C3.1)
+if (!a.includes('--splay')) { const story = new Set(Object.values(BODY_OF).map((f) => `bodies/${f}.glb`)); for (const C of Object.values(world.cast) as any[]) if (C && story.has(C.glb)) C.poseFix = { '*': a.includes('--hands-only') ? 'hands' : 'tall' }; }
 // (r57, the owner's 63.webp: Jake's profile by the Room 1412 window at Day Six's start, a hunch with the head out in front and
 // the back rounded to a pear. His standing takes upright too ('tall': pose-fix.js upright's trunk, head and shoulders, then
 // the relaxed hands), never heavier: the body is untouched. --hunch: 'hands' only, as r56)

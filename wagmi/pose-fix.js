@@ -133,12 +133,16 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
 
   // standing upright: the trunk over the hips (no more than UP_LEAN forward), the chest lifted, the head back over the
   // shoulders, the shoulders back and down, a soft bend at the elbows, the hands relaxed
-  const UP_LEAN = 0.03, UP_CHEST = 0.07, UP_HEAD = 0.015, UP_CLAV_BACK = 0.12, UP_CLAV_DOWN = 0.06, UP_ELBOW = 0.22;
+  // (C3.2, the owner's standing class: chest a little more open, the shoulders further down and back than r57's)
+const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_BACK = 0.16, UP_CLAV_DOWN = 0.08, UP_ELBOW = 0.22;
   function upright(ctx) {
     const X = V(1, 0, 0);
     if (B.neck01) {   // (the trunk: hips to the neck's base pitched back toward UP_LEAN)
       const n = wp(B.neck01).sub(wp(B.spine05)); const pitch = Math.atan2(n.z, n.y);
       if (pitch > UP_LEAN) turn(B.spine05, _q.setFromAxisAngle(X, -(pitch - UP_LEAN) * 0.8));
+      // (C3.2, the owner on the station lot: Jake "slouches with his belly pushed out": a trunk leaning BACK over hips pushed
+      // forward (the sway-back) brought up over the hips too, the shoulders over the hips, not behind them)
+      else if (pitch < -UP_BACK) turn(B.spine05, _q.setFromAxisAngle(X, -(pitch + UP_BACK) * 0.8));
     }
     if (B.spine01) turn(B.spine01, _q.setFromAxisAngle(X, -UP_CHEST));   // (chest up)
     if (B.neck01 && B.head) {   // (the head over the shoulders: its offset forward of the neck's base taken back to UP_HEAD)
