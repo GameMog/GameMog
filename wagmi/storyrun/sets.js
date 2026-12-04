@@ -284,7 +284,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (down on one knee, or crouched: idle's upper body over legs bent here, arms())
     P.kneel = P.pose === 'kneel' || P.pose === 'crouch' ? P.pose : null;
     // (down on a knee or on the floor: the feet are not planted on the ground by the foot lock, cast.js)
-    f.noPlant = !!P.kneel || P.pose === 'lie';
+    f.noPlant = !!P.kneel || P.pose === 'lie'; f.lying = P.pose === 'lie';
+    // (C3.1.1, the owner: Jake "shakes uncontrollably" over Victor, hovering and contorted. Root cause: a body posed here bone
+    // by bone each frame (kneel, press, lie: turnOnce over the clip) had the cast's C3.1 breath (spine04) and gaze (neck)
+    // written over the same bones after it, so turnOnce no longer found its own last write, kept it as the clip's pose and
+    // turned it again: the lean and the neck piled up frame on frame. f.posed: the cast leaves such a body to its set)
+    f.posed = !!P.kneel || !!P.press || P.pose === 'lie';
     phoneOf(P);
     // (sitting from a walk, crossfaded: the hips measured on the sitting clip at its full weight, then the walk put back
     // and faded into it. Measured mid-fade they were the standing hips, and the body went 0.4 m down into the seat: ST3,
@@ -302,7 +307,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     let ok = blend(P, clipOf(P), fade);
     if (!ok) ok = blend(P, 'idle', fade);
     // (on the floor: the idle held still, its weight shift would roll him side to side; the face still talks and looks)
-    if (P.action) P.action.setEffectiveTimeScale(P.pose === 'lie' ? 0 : 1);
+    // (C3.1.1: and down on a knee, crouched or pressing: held still too, grounded, no idle sway under the pose)
+    if (P.action) P.action.setEffectiveTimeScale(P.pose === 'lie' || P.kneel || P.press ? 0 : 1);
     // (sitting: his hips on the seat's mark, y the seat's height)
     if (!sat && SIT.has(P.pose) && P.seat != null && f.mixer) {
       f.root.position.set(P.x, 0, P.z); f.mixer.update(0.016); f.root.updateMatrixWorld(true);
@@ -1206,7 +1212,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
-      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
+      for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; fig.lying = false; fig.posed = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
       moved.clear();
       // (the set's own geometry, materials and drawn textures let go; the library's scans and the shared city layers

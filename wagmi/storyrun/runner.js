@@ -40,6 +40,7 @@ import { createJuice } from './juice.js';
 import { lineUp } from './talkfirst.js';
 import { ownsSub, lineBusy, PASS_HOLD } from './subs.js';
 import { createGuide, propOf, reword, PROP_RIDES } from './guide.js';
+import { gunshot } from './gunner.js';
 import { createAction, clearLens, lensOnPerson, readable, speakerLens, bodyOn, FAR, SWUNG } from './action.js';
 import { gazeAim, gazeStep, neckLimit } from './cast.js';
 // (C3.1, the owner's pace: a world whose voice asks for it (voice.pace) holds a wordless shot at most PACE_HOLD s, a fade at most PACE_FADE s)
@@ -1913,6 +1914,10 @@ export function createRunner(ctx) {
         // (the shot on screen, for a playtest's camera: hw-beats.mjs shoots a beat at the same step, shot and time on a
         // computer and a phone)
         W.shotNow = { step: opening ? 'opening' : M?.def?.steps?.[M.i]?.id || null, si, n: live.length, at: now(), who: null, subject: subjectOf(s), pov: !!s.pov, names: shotNames(s) };
+        // (C3.1.1, the owner: "we must HEAR the gunshot". The class rule: a shot on screen or implied in a cutscene is written
+        // on the shot it lands on, `bang` (true, or the seconds into the shot of each report: [0, 0.9]), and heard there: a
+        // loud sharp report with a short room tail (gunner.js gunshot), the one sound the cut keeps)
+        if (s.bang != null && s.bang !== false) for (const dl of [].concat(s.bang === true ? 0 : s.bang)) if (Number.isFinite(+dl)) setTimeout(() => { if (!local.dead) { gunshot(W, { gain: 1.0, room: true }); M?.log.push(['bang', W.shotNow?.step || null]); } }, Math.max(0, +dl) * 1000);
         // (a shot's subtitle at the top of the picture, `subPos: 'top'` (the line's words are its `sub`): what matters is at
         // its foot. 1 Dec, round 2: mission/ui.js body.wg-subtop)
         document.body.classList.toggle('wg-subtop', s.subPos === 'top');

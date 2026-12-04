@@ -24,19 +24,22 @@ function flashTexture() {
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   flashTex = new THREE.CanvasTexture(c); flashTex.colorSpace = THREE.SRGBColorSpace; return flashTex;
 }
-// the report: a sharp noise crack, a low body under it, a short tail off the walls
-function report(W, gain = 0.9) {
+// the report: a sharp noise crack, a low body under it, a short tail off the walls (room: a longer, darker tail, a shot
+// indoors or between buildings in a cutscene: C3.1.1 the owner's "we must HEAR the gunshot", runner.js shot.bang)
+export function gunshot(W, { gain = 1.0, room = true } = {}) { report(W, gain, room); }
+function report(W, gain = 0.9, room = false) {
   try {
     const A = W.audio, ctx = A?.ctx; if (!ctx) return;
     const out = ctx.createGain(); out.gain.value = gain; out.connect(A.bus?.sfx || ctx.destination);
     const t = ctx.currentTime, n = Math.floor(ctx.sampleRate * 0.5), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) { const k = i / ctx.sampleRate; d[i] = (Math.random() * 2 - 1) * (k < 0.004 ? 1 : Math.exp(-k * 38) * 0.6 + Math.exp(-k * 7) * 0.08); }
-    const src = ctx.createBufferSource(); src.buffer = b;
+    const n2 = room ? Math.floor(ctx.sampleRate * 1.1) : n, b2 = room ? ctx.createBuffer(1, n2, ctx.sampleRate) : b, d2 = room ? b2.getChannelData(0) : d;
+    for (let i = 0; i < n2; i++) { const k = i / ctx.sampleRate; d2[i] = (Math.random() * 2 - 1) * (k < 0.004 ? 1 : Math.exp(-k * 38) * 0.6 + (room ? Math.exp(-k * 4.5) * 0.16 : Math.exp(-k * 7) * 0.08)); }
+    const src = ctx.createBufferSource(); src.buffer = room ? b2 : b;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
     src.connect(hp); hp.connect(out); src.start(t);
     const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
     og.gain.setValueAtTime(0.9, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.16); o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.18);
-    setTimeout(() => { try { out.disconnect(); } catch {} }, 900);
+    setTimeout(() => { try { out.disconnect(); } catch {} }, room ? 1500 : 900);
   } catch {}
 }
 export function createGunner(R, { fig, car, chase, side = 'R', who = 'Mandi', auto = true, every = 2.4, max = 12, range = 42, hp = 34, barks = null, phone = false } = {}) {

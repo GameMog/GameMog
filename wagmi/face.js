@@ -497,7 +497,7 @@ function bakedEyesMid(baked, skinM) {
   }
   return n > 8 ? c.multiplyScalar(1 / n) : null;
 }
-export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false, lids = null } = {}) {
+export function createFace(W, { speaker, inner, bones, head = false, open = 0.5, gaze = 0.22, fix, hair = false, auto: runs = true, smile = 0, stern = false, lids = null, wake = 0 } = {}) {
   // (a body with its face's morphs baked in (eyeBlinkLeft, jawOpen, the visemes...: docs/FACE-CONTRACT.md) keeps them
   // and is driven by them; any other has its own made from the geometry, as before)
   const baked = bakedMeshes(inner), BK = baked ? createBakedFace(baked, { smile, open, stern, mh: baked.some((m) => m.material?.userData?.metahuman === true) }) : null;
@@ -506,6 +506,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
   // the floor had his eyes all but shut)
   // (r57, the owner's 40.webp: Park's eyes all but shut through the bakery talk, her lids following her look down to the
   // table: a cast's face knob `lids` (0-0.3) sets how far the lids follow for that person)
+  const wakeK = Number.isFinite(wake) ? Math.max(0, Math.min(0.6, wake)) : 0;
   const lidFollow = Number.isFinite(lids) ? Math.max(0, Math.min(0.3, lids)) : baked && baked.some((m) => m.material?.userData?.metahuman === true) ? 0 : 0.3;
   const { body, fm, morphed } = baked ? { body: baked, fm: null, morphed: [] } : morphMeshes(inner, { fix, hair });
   const setM = (k, x) => { for (const m of morphed) { const i = m.morphTargetDictionary[k]; if (i != null) m.morphTargetInfluences[i] = x; } };
@@ -596,7 +597,8 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       if (talking && TENSE[how]) { L.tense = TENSE[how]; L.tenseT = t; } else if (L.tense && t - (L.tenseT || 0) > 1.2) L.tense = Math.max(0, L.tense - dt);
       L.brow += (Math.max((q ? 0.75 : 0) + (t - L.browT < 0.5 ? 0.45 : 0), L.tense || 0) - L.brow) * (1 - Math.exp(-dt / 0.12));
       // (looking down, the lids come down with the eyes)
-      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: L.brow, lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: L.tense || 0 });
+      // (C3.1.1, the owner on Det. Doug's heavy-lidded squint: a face's `wake`, its brows held up that much at rest, the eyes opened)
+      face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: Math.max(L.brow, wakeK), lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: L.tense || 0 });
       // (a baked face: its smile (a warm line's grin, the resting one) and the lips' shapes with the words)
       if (BK) BK.frame({ dt, mouth, how: v?.how || o.how || null, talking: !!v || !!o.talking, text: v?.text || o.text || '', t: v ? v.t : 0, dur: v ? v.dur : 0 });
       return { mouth, blink: b, gaze: L.gaze, brow: L.brow };

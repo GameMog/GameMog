@@ -120,6 +120,10 @@ html.mc-phone #hw-phone .chip .cd { grid-column: 2; grid-row: 1 / span 2; font-s
 html.mc-phone body:not(.wg-cine):has(#wg .wg-fold.on:not(.scene)) #hw-phone .chip { right: auto; left: max(12px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 112px); }
 html.mc-phone body.wg-cine #hw-phone .chip { top: max(4px, env(safe-area-inset-top)); right: 50%; transform: translate(50%, -8px); }
 html.mc-phone body.wg-cine #hw-phone .chip.on { transform: translate(50%, 0); }
+/* (C3.1.1, the owner: the countdown is seen ONLY while driving: never in a cutscene, a set, a call or on foot. Its own
+   rules above still place it; these take it out of every other moment, phone and computer alike) */
+body.wg-cine #hw-phone .chip, body.wg-vcall #hw-phone .chip, body.wg-onfoot #hw-phone .chip, body.sr-chapter #hw-phone .chip,
+  body:has(#wg .wg-fold.on) #hw-phone .chip, body:has(#wg .wg-caller.on) #hw-phone .chip { opacity: 0 !important; visibility: hidden !important; }
 /* (the video call's device in the middle of the screen (fold.js .wg-fold.scene, top 28px): it sat on its bezel. A computer
    docks the pill in the top-left corner, clear of it; a phone, whose device is the screen's width, keeps the pill in the
    top bar and lets the device down under it (fold.js) */
