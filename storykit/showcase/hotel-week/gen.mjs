@@ -388,7 +388,7 @@ const mission = (id, o) => {
         drink: { prompt: 'Drink the iced coffee', dosed: false, flag: 'coffee day two' }, objective: '**Drive** through the neighborhoods' },
       ...setScene('noodle', 'M03.noodle', { interior: 'noodle-counter', people: [HERO, 'doug', 'hoang'] }),
       clock('09:10', 'morning', 0),
-      { type: 'ridealong', id: 'to-hyde', driver: 'doug', car: 'doug-car', route: ['@hyde-st'], talk: [], objective: '**Drive** to Hyde Street', checkpoint: true },
+      { type: 'ridealong', id: 'to-hyde', driver: 'doug', car: 'doug-car', route: ['@hyde-st'], talk: TALK(lines('M03.tohyde')), objective: '**Drive** to Hyde Street', checkpoint: true },
       sayStep(F[0]), favor('envelope', { secs: 10, objective: '**Hold** the envelope' }), sayStep(F[1]), sayStep(F[2]),
       { type: 'ridealong', id: 'to-dock', driver: 'doug', car: 'doug-car', route: ['@emb_bryant', '@cold-storage'], talk: TALK(lines('M03.todock')), objective: '**Drive** to the waterfront' },
       sayStep(F[3]), favor('horn', { cue: 6, objective: '**Tap the horn twice** if anyone comes out of the side door' }), sayStep(F[4]), sayStep(F[5]), sayStep(F[6]),
@@ -413,7 +413,7 @@ const mission = (id, o) => {
       countdown(u),
       ...setScene('lunch', 'M04.lunch', { interior: 'restaurant', people: [HERO, 'doug', 'price'] }),
       clock('14:40', 'afternoon', 0),
-      { type: 'ridealong', id: 'to-soma', driver: 'doug', car: 'doug-car', route: ['@soma-building'], talk: [], objective: '**Drive** to the building in SoMa' },
+      { type: 'ridealong', id: 'to-soma', driver: 'doug', car: 'doug-car', route: ['@soma-building'], talk: TALK(lines('M04.tosoma')), objective: '**Drive** to the building in SoMa' },
       ...streetScene('van', 'M04.call', { people: [HERO, 'doug'] }),
       { type: 'tail', name: 'the white van', car: 'suv', color: '#F2F2F0', route: ['@soma-building', '@harrison_8th', '@tenth_harrison', '@ramp101'], ahead: 40, speed: 20, ring: 30, spotTime: 10, lostDist: 260, lostTime: 15,
         objective: '**Stay on** the white van', checkpoint: true, cam: 'low', sting: 'screech',
@@ -521,7 +521,7 @@ const mission = (id, o) => {
       ...setScene('bakery', 'M07.bakery', { interior: 'bakery', people: [HERO, 'park'] }),
       rel({ park: 1 }),
       clock('17:00', 'golden', 0),
-      { type: 'ridealong', id: 'back', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@bakery-embarcadero', route: ['@halcyon'], driveOff: false, talk: [], objective: '**Head** back to 495 Geary' },
+      { type: 'ridealong', id: 'back', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@bakery-embarcadero', route: ['@halcyon'], driveOff: false, talk: TALK(lines('M07.back')), objective: '**Head** back to 495 Geary' },
       ...streetScene('curb', 'M07.curb', { people: [HERO, 'doug'] }),
       { type: 'ridealong', id: 'mask', driver: 'doug', car: 'doug-car', route: ['@vanness', '@broadway', '@glass-house'], talk: TALK(lines('M07.mask')),
         drink: { prompt: 'Drink the coffee', dosed: true, flag: 'coffee day four' }, objective: '**Head** to the party', checkpoint: true },
@@ -628,7 +628,7 @@ const mission = (id, o) => {
       // (Goonstown C2/C3: Mandi and Lucy's fight, on speaker through the back door, while Jake takes her keys)
       callStep('M10.navarro', 'lucy', { pickup: true }), // (C2 r2: `outgoing` is no runner feature; picked up)
       // (Goonstown C3: he drives Lucy's car to the bridge alone, the foghorn every twenty seconds; it watches the lot (T2))
-      { type: 'ridealong', id: 'bridge', driver: HERO, car: 'lucy-sedan', from: '@reyes-market', electric: true, driveOff: false, route: ['@bridge-lot'], talk: [],
+      { type: 'ridealong', id: 'bridge', driver: HERO, car: 'lucy-sedan', from: '@reyes-market', electric: true, driveOff: false, route: ['@bridge-lot'], talk: TALK(lines('M10.alone')),
         objective: '**Take** Mandi\'s car to the lot under the bridge, alone', checkpoint: true },
       clock('22:45', 'fog-sodium', 0),
       ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 5, keep: true }),
@@ -747,7 +747,7 @@ const mission = (id, o) => {
       clock('16:00', 'afternoon-hard', 0),
       ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
       clock('18:00', 'golden-hard', 0),
-      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: [], objective: '**Take** the patrol car to the waterfront', sting: 'siren' },
+      { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: TALK(lines('M13.raid')), objective: '**Take** the patrol car to the waterfront', sting: 'siren' },
       // (BRIEF 4c: the rescue. Jake goes in alone, with what he knows: the truck's cold, the robotaxis, Doug's knock, a game player's map)
       clock('19:20', 'golden-hard', 0),
       ...streetScene('dock', 'M13.dock', { people: [HERO, 'ruiz'] }),

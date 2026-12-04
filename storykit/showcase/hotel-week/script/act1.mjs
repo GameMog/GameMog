@@ -344,6 +344,23 @@ scene('M03.todock', { title: 'Mostly', clock: '09:20', light: 'morning', where: 
 DOUG: What do you even do in it, drive around?
 JAKE: Mostly.
 DOUG: Huh. Get paid for that, I'd be a millionaire.
+~ 3.5
+JAKE: You'd hate it. It's mostly waiting for a door to open.
+DOUG: Kid. That's the whole job.
+// (C3.3, the dead air: the waterfront drive talked through to the dock; the door is the favour waiting for them)
+`);
+
+// (C3.3, the owner's dead air: the drive from the noodle counter to Hyde Street, talked through)
+scene('M03.tohyde', { title: 'Like rent', clock: '09:05', light: 'morning', where: 'doug-car', kind: 'ride' }, `
+> Up the hill from the noodle counter. Hoang's "never" is still in the car with them.
+JAKE: He said never. Twice.
+DOUG: Hoang says never every Thursday. It's a ritual.
+JAKE: Like a save point.
+DOUG: Like rent.
+~ 4
+JAKE/hushed: I'm going to stop asking questions.
+DOUG: Good. You learn fast.
+// Doug's menace in four words; Jake hears it and lets it go.
 `);
 
 scene('M03.topolk', { title: 'The route', clock: '09:32', light: 'morning', where: 'doug-car', kind: 'ride' }, `
@@ -396,6 +413,16 @@ PRICE/warm: The bridge lights. Twenty-five thousand of them, and every one of th
 JAKE: You're going to keep the bridge on all night?
 PRICE: I'm going to keep everything on all night. That's what a safer city is, Jake. Nobody ever has to be in the dark. Unless...
 > He picks up his glass instead of finishing.
+`);
+
+// (C3.3, the owner's dead air: the drive from lunch to SoMa, talked through)
+scene('M04.tosoma', { title: 'A rental', clock: '14:40', light: 'afternoon', where: 'doug-car', kind: 'ride' }, `
+> Doug drives with one wrist. Lunch's check is still folded in his shirt pocket.
+JAKE: Your friend picked up the check before it came.
+DOUG: He likes to be owed.
+~ 2.5
+JAKE: Does he own you?
+DOUG: Nobody owns me, kid. I'm a rental.
 `);
 
 scene('M04.call', { title: 'Stolen property', clock: '14:40', light: 'afternoon', where: 'soma-building', kind: 'street' }, `

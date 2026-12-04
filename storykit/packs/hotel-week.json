@@ -7067,7 +7067,35 @@
        "route": [
         "@hyde-st"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "jake",
+         "text": "He said never. Twice."
+        },
+        {
+         "who": "doug",
+         "text": "Hoang says never every Thursday. It's a ritual."
+        },
+        {
+         "who": "jake",
+         "text": "Like a save point."
+        },
+        {
+         "who": "doug",
+         "text": "Like rent."
+        },
+        {
+         "who": "jake",
+         "text": "I'm going to stop asking questions.",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "doug",
+         "text": "Good. You learn fast."
+        }
+       ],
        "objective": "**Drive** to Hyde Street",
        "checkpoint": true
       },
@@ -7120,6 +7148,16 @@
         {
          "who": "doug",
          "text": "Huh. Get paid for that, I'd be a millionaire."
+        },
+        {
+         "who": "jake",
+         "text": "You'd hate it. It's mostly waiting for a door to open.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "doug",
+         "text": "Kid. That's the whole job."
         }
        ],
        "objective": "**Drive** to the waterfront"
@@ -7756,7 +7794,26 @@
        "route": [
         "@soma-building"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "jake",
+         "text": "Your friend picked up the check before it came."
+        },
+        {
+         "who": "doug",
+         "text": "He likes to be owed."
+        },
+        {
+         "who": "jake",
+         "text": "Does he own you?",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "doug",
+         "text": "Nobody owns me, kid. I'm a rental."
+        }
+       ],
        "objective": "**Drive** to the building in SoMa"
       },
       {
@@ -11327,7 +11384,32 @@
         "@halcyon"
        ],
        "driveOff": false,
-       "talk": [],
+       "talk": [
+        {
+         "who": "mandi",
+         "text": "You signal for every lane change.",
+         "how": "deadpan"
+        },
+        {
+         "who": "jake",
+         "text": "It's the law."
+        },
+        {
+         "who": "mandi",
+         "text": "It's a rumor.",
+         "how": "deadpan"
+        },
+        {
+         "who": "jake",
+         "text": "You said you don't drive.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "mandi",
+         "text": "I don't drive when I'm busy. Watching you drive is work."
+        }
+       ],
        "objective": "**Head** back to 495 Geary"
       },
       {
@@ -13907,7 +13989,27 @@
        "route": [
         "@bridge-lot"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "jake",
+         "text": "Come alone, he says. Under the bridge, he says.",
+         "how": "hushed"
+        },
+        {
+         "who": "jake",
+         "text": "Every game, this is the mission where the guy doesn't come back.",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "Okay. Save the game, Jake. Save the game.",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
+        }
+       ],
        "objective": "**Take** Mandi's car to the lot under the bridge, alone",
        "checkpoint": true
       },
@@ -17020,7 +17122,24 @@
         "@third_16",
         "@cold-storage"
        ],
-       "talk": [],
+       "talk": [
+        {
+         "who": "jake",
+         "text": "Dana. It's me. Don't call back, I can't pick up."
+        },
+        {
+         "who": "jake",
+         "text": "If you see me on the news tonight, I'm the one without the badge.",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "I'm coming home Saturday. A real promise. Not a Tuesday one.",
+         "pre": 1.2,
+         "pause": 1.2
+        }
+       ],
        "objective": "**Take** the patrol car to the waterfront",
        "sting": "siren"
       },

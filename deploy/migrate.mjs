@@ -3119,6 +3119,23 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C32_FROM, { story: true, bodies: HW_C32_BODIES, voices: true }),
   },
+  {
+    // 4 Dec, Goonstown C3.3 (HW_C33_FROM: what 2026-12-03-goonstown-c32 sealed): the lead's pass-derailers and the owner's
+    // 3 Dec notes. Jay in M11's rain scenes (the story's Boyd: the world named him by a name no cast member answered to);
+    // the robbery's men and the Act II men all black, the plain black balaclava, round dark goggles, the compact SMG on a
+    // sling (two-handed at the chest at the robbery); six rides talked through (the dead air: Hyde Street, the dock, SoMa,
+    // the hotel, the bridge, the raid), 26 new clips. LINK ONLY as it was. No private file is new (Mog City C3.3 carries
+    // the engine's half: Jay's mouth, the goon's kit, the one grade across play and scenes, the speaker check)
+    id: '2026-12-04-goonstown-c33',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C33_FROM, { story: true, bodies: HW_C33_BODIES, voices: true }),
+  },
+  {
+    // 4 Dec, Goonstown C3.3: the game's cards (cover, wide, icon) from the title's 3840 key art (C3.2's), in place of r59's
+    // (the old key art); only where the row still has r59's bytes. The three JPEGs are private files (release/private-c33-new)
+    id: '2026-12-04-goonstown-cards-c33',
+    run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C33, 'C3.3 card'),
+  },
 ];
 
 /**
@@ -3435,11 +3452,20 @@ export const HW_C32_FROM = 'f1f5876a5c3fbb8a2314afe3f92f227b2598076031f63616edbc
 // files), and the title's new 3840 key art (art:title-*.webp, private as the bodies are))
 export const HW_C32_BODIES = [...['brandt-c32', 'doug', 'ocampo-c32', 'priya-c32', 'rosa-c32', 'victor-c32'].flatMap((f) => [`glb:${f}`, `phone:${f}`]),
   'art:title-fold.webp', 'art:title-land.webp', 'art:title-port.webp'];
+// (Goonstown C3.3: from C3.2's world; no private body is new)
+export const HW_C33_FROM = '25280f6a9858303624a10dfe8ab167c61c3c21055cbc6545ba838ce6214a91f0'; // (C3.2's world)
+export const HW_C33_BODIES = [];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
   art_wide: { from: GOON_CARDS_2K.art_wide.to, to: 'a82f963727f95aaf0b3c979505091a21a2fc75592ca04c4d14abdca0f5c34d09' },
   art_icon: { from: GOON_CARDS_2K.art_icon.to, to: '6826b3b4dfe9cc22b30eb2b271abbcf77c651b0796a999e4a6f4b67dfa1a8d59' },
+};
+/** Goonstown's cards from the title's 3840 key art (2026-12-04-goonstown-cards-c33): r59's card (from) and C3.3's (to). */
+export const GOON_CARDS_C33 = {
+  cover: { from: GOON_CARDS_R59.cover.to, to: 'bdabd2df11fc538bce6a63e1ea2953bdde4fc35f306a4077936c704c1557db8a' },
+  art_wide: { from: GOON_CARDS_R59.art_wide.to, to: '9493b6cfa50b0399e4886e7c22abe6622d7cb028b0f8086bfaaf7377da70da9a' },
+  art_icon: { from: GOON_CARDS_R59.art_icon.to, to: '1e85c0f59322120a5635bee96a27c0dbeac19b842486cb7cfc455634ad042516' },
 };
 export function goonCards2k(db, path) { return goonCardSwap(db, path, GOON_CARDS_2K, '2K'); }
 /** Goonstown's card columns swapped from one set of card bytes (from) to the next (to), each only where the row still has the from bytes. */

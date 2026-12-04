@@ -272,6 +272,17 @@ STITCH: A lawyer, a hotel with a lock on the door, and for nobody to call me cha
 // Stitch flips: the crew's bookkeeper hands Park the coin ledger, the paper trail to Che that the log alone can't give.
 `);
 
+// (C3.3, the owner's dead air: Ruiz's drive to the waterfront, the siren on; Jake leaves Dana a message in his earbuds)
+scene('M13.raid', { title: 'A real promise', clock: '19:10', light: 'golden-hard', where: 'ruiz-car', kind: 'ride' }, `
+> Ruiz drives with the siren on. Jake taps his earbud: Dana's voicemail.
+JAKE: Dana. It's me. Don't call back, I can't pick up.
+~ 3
+JAKE: If you see me on the news tonight, I'm the one without the badge.
+~ 3.5
+JAKE: I'm coming home Saturday. A real promise. Not a Tuesday one.
+// "Tuesday. I'll call Tuesday." (Mission 01) is answered.
+`);
+
 scene('M13.dock', { title: 'Nothing, very patiently', clock: '19:20', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
 > Ruiz's patrol car at the end of Terry Francois, engine ticking after the long drive. The cold-storage building in the low sun: the loading dock, the gulls, the diesel, the side door with no handle on the outside. Nothing has changed since Day Two except who is looking.
 > A refrigerated truck is backed up to the dock with its back doors open and its cooling unit running. Two men in hi-vis walk fast between the truck and the building and do not carry anything.

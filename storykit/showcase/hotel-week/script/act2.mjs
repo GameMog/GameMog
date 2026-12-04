@@ -326,6 +326,17 @@ DOUG*: Mercer's in trouble. The young guy you saw at City Hall. He's about to do
 DOUG*: I stood in line twenty minutes for that.
 `);
 
+// (C3.3, the owner's dead air: the drive back to the hotel, Mandi riding with him)
+scene('M07.back', { title: 'A rumor', clock: '16:50', light: 'golden', where: 'lucy-sedan', kind: 'ride' }, `
+> Jake drives Lucy's car back up from the water. Mandi watches him, not the road.
+MANDI/deadpan: You signal for every lane change.
+JAKE: It's the law.
+MANDI/deadpan: It's a rumor.
+~ 3
+JAKE: You said you don't drive.
+MANDI: I don't drive when I'm busy. Watching you drive is work.
+`);
+
 scene('M07.mask', { title: 'Who decides', clock: '17:20', light: 'golden', where: 'doug-car', kind: 'ride' }, `
 > Tonight every drink that reaches Jake through Doug is dosed. The canon holds whatever the player chooses. Jake never knows he has taken anything until it is too late.
 > On the ride the mentor's mask slips for the first time. Doug drives slower than usual, the windows up, the radio off.
@@ -665,6 +676,16 @@ PARK: They always say alone. Wait.
 JAKE: Okay.
 // "Okay" is what Jake says before he disagrees.
 > He does not wait. Through the door, Mandi is on the phone to Lucy. He takes the keys out of the coat.
+`);
+
+// (C3.3, the owner's dead air: the drive to the lot under the bridge, alone, talked to himself)
+scene('M10.alone', { title: 'Save the game', clock: '22:35', light: 'night-fog', where: 'lucy-sedan', kind: 'ride' }, `
+> Jake drives Lucy's car out along the water toward the bridge, alone. The fog takes the city a block at a time.
+JAKE/hushed: Come alone, he says. Under the bridge, he says.
+~ 3
+JAKE/hushed: Every game, this is the mission where the guy doesn't come back.
+~ 3.5
+JAKE/hushed: Okay. Save the game, Jake. Save the game.
 `);
 
 scene('M10.bridge', { title: 'Under the bridge', clock: '22:45', light: 'fog-sodium', where: 'bridge-lot', kind: 'street' }, `
