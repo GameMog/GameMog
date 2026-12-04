@@ -2095,6 +2095,8 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // each a single from in front of its speaker, a little to the side)
   const one = (w: string, right: number) => { const cam = { rel: w, fwd: 1.45, right, up: 0.02 }, look = { rel: w, up: -0.1 }; return { cam, look, fov: 36, port: { cam, look: { ...look, up: -0.14 }, fov: 48, open: 1, aim: false } }; };
   const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]]];
+  // (M06: Mandi's two lines from the kerb lens read her mouth under her collar in 5 of 7 samples: the lens higher, looking down)
+  for (const sid of ['door', 'yard']) for (const sh of st('M06', sid)?.shots || []) if (who(sh) === 'Mandi' && sh.cam?.rel === 'Mandi' && sh.cam.up >= 0.5) { sh.cam.up = 0.78; if (sh.look?.rel === 'Mandi') sh.look.up = -0.08; }
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the

@@ -430,4 +430,6 @@ log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.len
   darkLines: SPKDARK.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, lum: x.lum, shot: x.litShot })), lumMin: SPKL.filter((x) => x.lum != null).map((x) => x.lum).sort((a, b) => a - b).slice(0, 5) });
 log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();
-process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length || SPKOFF.length || SPKDARK.length ? 3 : 0);
+// (the light on the head is reported, not gated yet: its box is placed from the lens's own projection, and on a kerb's street
+// scene it read 0 on faces plainly lit in the same play's beat stills (C3.3): the head on the picture is what fails a play)
+process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length || SPKOFF.length ? 3 : 0);
