@@ -277,6 +277,9 @@ export function createCast(W, world) {
       // (and a cast field `shoulders: [lo, hi]` keeps each collarbone that many degrees above level on the street too, not
       // only in a set (sets.js): Det. Doug's standard human, 30 Nov)
       f.seat = createSeatHold(THREE, bones);
+      // (C3.2, the owner's standing rule: the coat never covers Mandi's face. A cast's `chin` (rad, at most 0.25): the head
+      // carried a little up out of a tall collar, every frame after the clip and the gaze (chinUp), so her mouth is clear)
+      if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin));
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
       // (hwfix3, the owner's 36/41-45.webp: Dan's 'shift' take on a forged body is a hunch, the head bowed into the collar,
@@ -341,7 +344,7 @@ export function createCast(W, world) {
     // (the weight shift so slowed, a breath in its place: the chest's slow rise and fall, ~0.7 degrees over 4.2 s, after
     // the clip (breathe(), below))
     for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions && !f.lying && !f.posed) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
-    for (const f of [...live.values(), ...doubles.values()]) if ((f.lying || f.posed) && !f.hold) try { f.update(dt); f.feet?.restore(); f.post?.(dt); if (f.feet) f.feet.apply(dt, { idle: false, seated: true }); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if ((f.lying || f.posed) && !f.hold) try { f.update(dt); f.feet?.restore(); f.post?.(dt); if (f.feet) f.feet.apply(dt, { idle: false, seated: true }); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); chinUp(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];
@@ -448,6 +451,15 @@ export const GAZE = { yaw: 0.785, pitch: 0.32, weight: 0.88, neck: 0.45, ease: 3
 // (gazeStep's test) is left alone)
 export const NECK = { yaw: 0.785, spine: 0.6, spineMax: 0.55 };
 const _nv = [0, 1, 2].map(() => new THREE.Vector3()), _nq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+// the head a little up (f.chin, rad): about the horizontal axis across its own forward, once a frame (turnOnce), the neck a
+// third of it; not on a body laid down or posed
+export function chinUp(f) {
+  if (!f.chin || f.lying || f.posed) return; const B = f.bones, hb = B?.head; if (!hb) return;
+  const hq = hb.getWorldQuaternion(_gq[3]), hz = _nv[1].set(0, 0, 1).applyQuaternion(hq); hz.y = 0; if (hz.lengthSq() < 0.05) return; hz.normalize();
+  const ax = _gv[3].crossVectors(hz, _up).normalize(), fr = thisFrame(), nb = B.neck01 || B.neck;
+  if (nb) turnOnce(nb, _nq.setFromAxisAngle(ax, f.chin / 3), fr);
+  turnOnce(hb, _nq.setFromAxisAngle(ax, nb ? (f.chin * 2) / 3 : f.chin), fr);
+}
 export function neckLimit(f) {
   const B = f.bones, hb = B?.head, ch = B?.spine05 || B?.spine04 || B?.spine03; if (!hb || !ch || f._nOff) return;
   const h = f.heading ?? f.root.rotation.y, fx = Math.sin(h), fz = Math.cos(h);

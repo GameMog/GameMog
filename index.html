@@ -806,11 +806,12 @@
        third darker on a wide screen (the lockup's side), the top and bottom on an upright one) */
     /* (the stand-in, --wg-art-ph: a blurred few hundred bytes under the still from the first frame, when there is one) */
     html.wg-art.wg-t #wg-boot { background: #07070c var(--wg-art-ph, none) 50% 50% / cover no-repeat; }
-    html.wg-art.wg-t #wg-boot .wg-boot-pic { background: #07070c var(--wg-art-land) 50% 50% / cover no-repeat !important; opacity: 0; animation: none; transition: opacity 1.2s ease; transform-origin: 50% 48%; will-change: transform; }
+    html.wg-art.wg-t #wg-boot .wg-boot-pic { background: #07070c var(--wg-art-land) 50% 50% / cover no-repeat !important; opacity: 0; animation: none; transition: opacity 1.2s ease; transform-origin: 50% 48%; }
     @media (max-aspect-ratio: 6/5) { html.wg-art.wg-t #wg-boot .wg-boot-pic { background-image: var(--wg-art-fold) !important; } }
     @media (max-aspect-ratio: 3/4) { html.wg-art.wg-t #wg-boot .wg-boot-pic { background-image: var(--wg-art-port) !important; } }
     html.wg-art-in.wg-t #wg-boot .wg-boot-pic, html.wg-art-in.wg-t #wg-boot.live .wg-boot-pic { opacity: 1; animation: wgArt_push 40s cubic-bezier(.35,0,.65,1) infinite alternate; }
-    @keyframes wgArt_push { from { transform: scale(1.005); } to { transform: scale(1.075) translateY(-.6%); } }
+    /* (C3.2, the owner: the title "isn't sharp, smushy": the still (now 3840 wide) pushed in at most 2.5 %, no layer held at its first raster (will-change off), so it is drawn at the screen's own pixels) */
+    @keyframes wgArt_push { from { transform: scale(1); } to { transform: scale(1.025) translateY(-.3%); } }
     html.wg-art #wg-boot .wg-boot-bar, html.wg-art #wg-boot .wg-boot-fx, html.wg-art #wg-load { display: none !important; }
     html.wg-art.wg-t #wg-boot .wg-boot-veil { background: linear-gradient(rgba(6,6,12,.5), rgba(6,6,12,0) 42%, rgba(6,6,12,0) 62%, rgba(6,6,12,.65)); }
     html.wg-art #wg .wg-gate { background: none; }
@@ -934,7 +935,7 @@
     @media (max-aspect-ratio: 6/5) { html.wg-art.wg-t #wg-boot .wg-boot-pic { --wg-ar: .8333; } }
     @media (max-aspect-ratio: 3/4) { html.wg-art.wg-t #wg-boot .wg-boot-pic { --wg-ar: .5625; } }
     html.wg-art-in.wg-t #wg-boot .wg-boot-pic, html.wg-art-in.wg-t #wg-boot.live .wg-boot-pic { animation: wgArt_drift 40s cubic-bezier(.35,0,.65,1) infinite alternate; }
-    @keyframes wgArt_drift { from { transform: scale(1.012) translate3d(-.5%, .2%, 0); } to { transform: scale(1.07) translate3d(.6%, -.5%, 0); } }
+    @keyframes wgArt_drift { from { transform: scale(1.004) translate3d(-.3%, .1%, 0); } to { transform: scale(1.025) translate3d(.3%, -.3%, 0); } }
     #wg-boot .wg-art-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     html:not(.wg-art-in) #wg-boot .wg-art-fx { display: none; }
     #wg-boot .wg-art-fx > i { position: absolute; display: block; mix-blend-mode: screen; --c: #ffd9a0; }

@@ -1966,6 +1966,9 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
+// (C3.2, the owner's standing rule: the coat never covers Mandi's face. Her head carried a little up out of the fur's tall
+// collar everywhere (cast.js chinUp), her mouth clear on every line; the plays check it (hw-slice mouthCheck))
+if (world.cast.Mandi && !a.includes('--no-chin')) world.cast.Mandi.chin = 0.14;
 // (C3.2, the owner on Dana: "her hair reads as a ragged helmet or hood from behind; the eyes look glowing or white". Her
 // groom's crown is one smooth cap under the strands, glossy (rough 0.75, its own specular): from behind, under a key, a lit
 // shell. The hair a matte, a shade darker (the cap sinks into the strands); the eyes' whites a shade down and their gloss off
@@ -2016,20 +2019,20 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairCards 
   // kerb: runner.js stageFront), the car parked behind Jake, and her line on her)
   { const m6 = world.missions.find((m: any) => m.id === 'M06'); const k = m6 ? m6.steps.findIndex((x: any) => x.id === 'door') : -1;
     if (k > 0) { m6.steps.splice(k, 0, { type: 'npc', who: 'Mandi', at: { rel: 'player', right: -2.2, fwd: -3.0 }, id: 'c32-mandi-door' });
-      const dd = m6.steps[k + 1]; dd.cars = [{ car: 'hotel/mc-roadster', name: 'lucy car', right: -2.6, fwd: -4.4, yaw: 90 }];
+      const dd = m6.steps[k + 1]; dd.cars = [{ car: 'hotel/mc-roadster', name: 'lucy car', color: '#F2F2EE', right: -2.6, fwd: -4.4, yaw: 90 }];
       m6.steps.splice(k + 2, 0, { type: 'npc', who: 'Mandi', remove: 'mandi', id: 'c32-mandi-door-off' }); }
-    put('M06', 'door', 4, single('Mandi', { fwd: 2.6, right: 0.6, up: 0.1, look: -0.3, fov: 36 })); }
+    put('M06', 'door', 4, single('Mandi', { fwd: 2.4, right: 0.7, up: 0.38, look: -0.22, fov: 36 })); }
   // M05 (D3 08:02-08:06, the coordinator for the owner: Mandi "full body, glowing white, face clear"): her lines in the lobby
   // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
   // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
   // the lens at her chest looking at her middle: head to boots, the face over the collar
-  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.18, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 });
+  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 });
     for (const sid of ['fur', 'curb']) { const st = step('M05', sid); if (st) st.shots.forEach((sh: any, i: number) => { const who = (sh.sub || [])[0] || sh.say?.who; if (who !== 'Mandi') return; const cute = sid === 'curb' && /^Cute/.test(String((sh.sub || [])[1] || ''));
-      if (cute) { put('M05', sid, i, { cam: { kerb: [-2.3, -3.3, 1.4] }, look: { kerb: [-2.3, 0.4, 1.2] }, fov: 34, port: { cam: { kerb: [-2.3, -3.6, 1.45] }, look: { kerb: [-2.3, 0.4, 1.15] }, fov: 52, open: 1, aim: false } }); return; }
+      if (cute) { put('M05', sid, i, { cam: { kerb: [-4.1, 0.75, 1.62] }, look: { kerb: [-2.4, 0.4, 1.45] }, fov: 30, port: { cam: { kerb: [-4.3, 0.8, 1.65] }, look: { kerb: [-2.4, 0.4, 1.4] }, fov: 46, open: 1, aim: false } }); return; }
       put('M05', sid, i, sid === 'fur' ? mandiLobby : mandiFull); }); }
     // (in the lobby her talking pose held the coat's collar up over her mouth: she stands in her own idle there, as at the kerb.
-    // "Cute.": she turns as she says it, and a lens set on her before the turn saw her back: a lens fixed on the kerb from the
-    // road, her and Duke whole whichever way she turns, as CHAMP's)
+    // "Cute.": she turns to Jake as she says it (a lens set on her before the turn saw her back; from the road her collar
+    // covered her mouth, the plays' mouthCheck): a lens fixed on the kerb on Jake's side, onto her face)
     const fur = step('M05', 'fur'); for (const p of fur?.set?.people || []) if (p.who === 'Mandi') delete p.pose; }
   // M13 partners: the opening two-shot was the back of Jake's head from the driver's window: through the windscreen,
   // both faces, the lens between them on the dash looking back

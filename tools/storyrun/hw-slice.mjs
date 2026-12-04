@@ -377,6 +377,10 @@ log({ uiChecks: true, phone, callWindowOverLaterScene: CALLOVER.length, callOver
     p95MaxMs: S2.length ? Math.max(...S2.map((x) => x.p95Ms)) : null, freezes: S2.flatMap((x) => x.freezes), drawsMax: S2.length ? Math.max(...S2.map((x) => x.drawsMax || 0)) : null }); }
 log({ summary: true, phone, errorKinds: [...seenErr].map(([k, n]) => [k, n]).slice(0, 30), shots: shots.map((f) => path.basename(f)), steps: steps.length, heapAfterGcMaxMB: Math.max(...heaps), heapAfterGcMinMB: Math.min(...heaps), drawsMax: Math.max(...draws), frameMedianMs: p50, frameP95Ms: p95 });
 log({ neckCheck: true, phone, over50: NECKOVER.length, worst: NECKOVER.sort((x, y) => y.deg - x.deg).slice(0, 10) });
+// (C3.2, the owner's rule "the coat never covers Mandi's face": each voiced line's mouth, seen from the lens (face.js
+// mouthSeen): a line whose mouth a garment covered in more than half of its samples fails)
+const MOUTH = LIPS.filter((x) => (x.samples || 0) >= 2), MOUTHMISS = MOUTH.filter((x) => (x.cov || 0) / x.samples > 0.5);
+log({ mouthCheck: true, phone, linesSampled: MOUTH.length, covered: MOUTHMISS.length, coveredLines: MOUTHMISS.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, cov: x.cov, of: x.samples, by: x.by })) });
 log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();
-process.exit(NECKOVER.length || LIPMISS.length ? 3 : 0);
+process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length ? 3 : 0);
