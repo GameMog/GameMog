@@ -98,6 +98,7 @@ export async function install(W) {
   { const h = world.castOf(heroName); if (h?.wear && !h.glb) wear(W, h.wear); }
   W.gps = W.gps || createGPS(W);
   const places = createPlaces(W, def), cast = createCast(W, world), hud = createHud(ui);
+  W.storyCast = cast; // (C3.1.1: for a look from the page (the cast gate, tools/storyrun/hw-castgate.mjs), as W.sets)
   // the caller card: a forged caller's own headshot in its tile (the world's art 'head-<id>'), else Mog City's initial
   // (Jane keeps her live feed: calls.js)
   const heads = {};
