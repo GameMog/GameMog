@@ -224,7 +224,7 @@ export function createCast(W, world) {
     let face = null;
     // (a cast member's face knobs (the pack's cast face { smile, open }): a resting smile on a baked face, the jaw's cap)
     const fk = c.face && typeof c.face === 'object' ? c.face : {}, num = (v, a, b, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
-    try { face = createFace(W, { speaker: name, inner, bones, head: true, open: num(fk.open, 0.2, 0.7, 0.45), smile: num(fk.smile, 0, 0.4, 0), stern: fk.stern === true, lids: typeof fk.lids === 'number' ? num(fk.lids, 0, 0.3, 0.3) : null }); } catch (err) { console.warn('[storyrun] face', name, err.message); }
+    try { face = createFace(W, { speaker: name, inner, bones, head: true, open: num(fk.open, 0.2, 0.7, 0.45), smile: num(fk.smile, 0, 0.4, 0), stern: fk.stern === true, lids: typeof fk.lids === 'number' ? num(fk.lids, 0, 0.3, 0.3) : null, wake: num(fk.wake, 0, 0.6, 0) }); } catch (err) { console.warn('[storyrun] face', name, err.message); }
     scene.add(root);
     bodyUrls.set(name, url);
     const f = figureOf(name, root, mixer, bones, own, face, () => {
@@ -308,8 +308,8 @@ export function createCast(W, world) {
     // this (no slowed idle, no breath, no fidget, no head turn, no talk gesture, no rest idle): its mixer and its set's pose only)
     // (the weight shift so slowed, a breath in its place: the chest's slow rise and fall, ~0.7 degrees over 4.2 s, after
     // the clip (breathe(), below))
-    for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions && !f.lying) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
-    for (const f of [...live.values(), ...doubles.values()]) if (f.lying && !f.hold) try { f.update(dt); f.post?.(dt); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
+    for (const f of [...live.values(), ...doubles.values()]) if (f.mixer?._actions && !f.lying && !f.posed) for (const a of f.mixer._actions) { const n = a.getClip?.()?.name || ''; if (STILL_IDLE.test(n)) { const want = still ? STILL : 1; if (a.timeScale !== want && (still || a.__still)) { a.timeScale = want; a.__still = still; } } }
+    for (const f of [...live.values(), ...doubles.values()]) if ((f.lying || f.posed) && !f.hold) try { f.update(dt); f.feet?.restore(); f.post?.(dt); if (f.feet) f.feet.apply(dt, { idle: false, seated: true }); } catch {} else if (!f.hold) try { f.fidget?.(dt); f.update(dt); if (still) breathe(f, now); f.feet?.restore(); f.shoulders?.restore(); f.seat?.restore(); f.post?.(dt); if (f.feet) { const top = topClip(f); f.feet.apply(dt, { idle: IDLES.test(top), seated: SEATED.test(top) || !!f.noPlant }); slipOf(f, dt, top); } f.shoulders?.apply(); f.fold?.(); if (f.held) heldTick(f); gazeStep(f, dt); neckLimit(f); if (f.seat) f.seat.apply(dt, SEATED.test(topClip(f)) || !!(f.root.parent && !f.root.parent.isScene)); talkLow(f); restIdle(f); } catch {}
   })();
   // every body the cast holds, the doubles too (a probe's: the foot-slip meter)
   cast.figures = () => [...live.values(), ...doubles.values()];

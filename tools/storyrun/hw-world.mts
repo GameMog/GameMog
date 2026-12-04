@@ -1664,6 +1664,10 @@ if (!a.includes('--splay') && !a.includes('--hunch') && world.cast.Jake) world.c
 // (Goonstown C2: Lucy takes her calls standing in her talk idle: seated, her hands came up at her chest with no desk under them)
 if (world.cast['Lucy Navarro']) world.cast['Lucy Navarro'].callPose = 'idle';
 if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), open: 0.3, smile: 0, lids: 0.06 };
+// (C3.1.1, the owner's 18:30 close-up of Det. Doug: heavy-lidded, squinting, the mouth's corners drooping. His lids no
+// longer follow his look down (the default 0.3 shut them half way at every glance at the floor), the corners lifted to a
+// resting set (a small smile's corners, not a grin), the jaw's cap a little lower for his rounder lines)
+{ const D = world.cast[nameOf('doug')]; if (D) D.face = { ...(D.face || {}), lids: 0.04, smile: 0.14, open: 0.42, wake: 0.35 }; }
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)
 for (const m of world.missions) for (const st of m.steps) if (st.type === 'vcall' && Array.isArray(st.people)) for (const p of st.people) if (/room 1412/i.test(p.sub || '')) p.office = 'room1412';
@@ -1964,6 +1968,12 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
   // both faces, the lens between them on the dash looking back
   put('M13', 'partners', 0, { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.08 }, fov: 58, port: { cam: { rel: 'Det. Doug', fwd: 0.95, right: -0.36, up: 0.02 }, look: { rel: 'Det. Doug', right: -0.36, up: -0.1 }, fov: 70, aim: false } });
 }
+// (C3.1.1, the owner: "NO GUNSHOT ... we must HEAR the gunshot". Every shot fired in a cutscene is a report on the shot it
+// lands on (runner.js shot.bang): M02 the robbery's one shot, on the cut to "What did you do?"; M10 under the foghorn
+// Doug's shot into Mercer, then Mercer's own pistol fired out to sea, on the cut to "He drew.")
+{ const shotAt = (mid: string, sid: string, re: RegExp) => world.missions.find((m: any) => m.id === mid)?.steps.find((x: any) => x.id === sid)?.shots?.find((x: any) => re.test(JSON.stringify(x.sub || x.say || '')));
+  const r = shotAt('M02', 'robbery', /What did you do/); if (r) r.bang = 0;
+  const d = shotAt('M10', 'shot', /He drew\. Mateo/); if (d) d.bang = [0, 1.1]; }
 // (C3.2, the owner: Victor shot, down on the floor from the gunshot on: in the robbery's last shot ("What did you do?")
 // he is down behind the counter where he stood (sets.js lie), not standing at it as the shot's men run)
 { const r = world.missions.find((m: any) => m.id === 'M02')?.steps.find((x: any) => x.id === 'robbery'); const sh = r?.shots;
