@@ -234,7 +234,11 @@ export function createRunner(ctx) {
     // saying (a drive's talk beside a step's), is heard out first, up to 10 s; then the hand-over gap)
     if (!cutIn && (W.calls?.talking || saying > 0)) { const t0 = now(); await wait(() => (!W.calls?.talking && saying <= 0 && !(W.voice?.left?.() > 0.08)) || now() - t0 > 10000, t); lastEnd = Math.max(lastEnd, now() - 1); }
     const L = { who, text, ...beatOf(beat) };
-    { const since = (now() - lastEnd) / 1000, g = lastSaid && since < 1.5 ? gapAfter(lastSaid, { ...L, overlap: false }) - since : L.pre || 0; if (g > 0.02) await delay(g, t); }
+    // (C3.2 plays: M12's Ruiz and Park's video call both found the floor free in the same instant and spoke over each other:
+    // the floor is claimed here, before the hand-over gap, so a second speaker waits for this one)
+    if (!cutIn && saying > 0) { const t0 = now(); await wait(() => saying <= 0 || now() - t0 > 10000, t); }
+    saying++;
+    try { const since = (now() - lastEnd) / 1000, g = lastSaid && since < 1.5 ? gapAfter(lastSaid, { ...L, overlap: false }) - since : L.pre || 0; if (g > 0.02) await delay(g, t); } catch (e) { saying--; throw e; }
     const rec = W.voice?.dur?.(who, text) || 0, voiced = VOICED(who, text);
     // (a line written with a cut: held for that share of it, the next one cuts in)
     const read = Math.max(readingTime(text), secs || 0), hold = (rec > 0 ? rec : read) * (L.cut > 0 ? L.cut : 1);
@@ -244,7 +248,6 @@ export function createRunner(ctx) {
     subGen++; ui.sub(who || null, text, colorOf(who), radio ?? (phone || onAir(who))); subHow(L.how);
     mumble(who, text, hold);
     M?.log.push(['say', who, text]);
-    saying++;
     try {
       if (rec > 0 || !voiced || L.cut > 0) await delay(hold, t);
       else {

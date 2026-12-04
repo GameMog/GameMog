@@ -1969,11 +1969,13 @@ if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(i
 // (C3.2, the owner's standing rule: the coat never covers Mandi's face. Her head carried a little up out of the fur's tall
 // collar everywhere (cast.js chinUp), her mouth clear on every line; the plays check it (hw-slice mouthCheck))
 if (world.cast.Mandi && !a.includes('--no-chin')) world.cast.Mandi.chin = 0.14;
+// (C3.2 plays: her hair flagged as strand cards (hairCards) cost a 5.5 s shader stall on her first scene and 11-16 s silences in
+// M06: not flagged; the under-layer is what fixed the crown)
 // (C3.2, the owner on Dana: "her hair reads as a ragged helmet or hood from behind; the eyes look glowing or white". Her
 // groom's crown is one smooth cap under the strands, glossy (rough 0.75, its own specular): from behind, under a key, a lit
 // shell. The hair a matte, a shade darker (the cap sinks into the strands); the eyes' whites a shade down and their gloss off
 // (rough 0.2: a hot glint on the whole eye in the grade's key). --no-c32-dana: as C3.1)
-if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairCards = true, world.cast.Dana.hairUnder = '#3A2A20', (world.cast.Dana.cloth ||= [])).push(
+if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder = '#3A2A20', (world.cast.Dana.cloth ||= [])).push(
   { mat: '^hair$', color: '#86766C', rough: 0.9 },
   { mat: '^eyes$', color: '#B4ACA4', rough: 0.55 },
   // (the lead: her face read muddy after: a faint warm light of its own on her skin, a touch of key)
