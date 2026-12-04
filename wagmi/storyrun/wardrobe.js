@@ -420,16 +420,17 @@ function gunSling(fig, slung = false) {
 // body is a mesh of its own whose cut at the neck is a ragged open edge; where no garment rises over it, it shows. 'neck-band':
 // the head's open edge found (its unshared edges, the highest ring of them), and, only where the garments stop short of it, a
 // close matte band round the neck from under the cut to just over it, in the top garment's dark, carried by the neck's bone)
-export function neckBand(fig) {
+export function neckBand(fig, { color = '#121214', short = false } = {}) {
   // (a black knit neck gaiter round the neck from the jacket's collar up over the head's cut: measured on the body as it
   // stands (the neck's bones, the head's), in metres whatever the mesh's units, and carried by the neck)
   const B = fig.bones, n1 = B?.neck01, hd = B?.head; if (!n1 || !hd) return null;
   fig.root.updateMatrixWorld(true);
   const a = n1.getWorldPosition(V()), b = hd.getWorldPosition(V()), len = a.distanceTo(b); if (!(len > 0.03 && len < 0.3)) return null;
   const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig);
-  const r = 0.068, h = len * 0.72 + 0.03;
+  // (short: a shirt's collar band, white, low on the neck: a suit's open collar over a forged shirt front's ragged edge)
+  const r = short ? 0.066 : 0.068, h = short ? 0.055 : len * 0.72 + 0.03;
   const g = new THREE.Group(); g.name = 'neck-band';
-  const mat = new THREE.MeshStandardMaterial({ color: '#121214', roughness: 0.88, side: THREE.DoubleSide, map: knitMaps(false).map }); mat.name = 'neck-band';
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: short ? 0.7 : 0.88, side: THREE.DoubleSide, ...(short ? {} : { map: knitMaps(false).map }) }); mat.name = 'neck-band';
   const tube = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 1.08, h, 28, 2, true), mat); tube.scale.set(1, 1, 0.92); tube.position.set(0, h / 2 - 0.035, 0.008); g.add(tube);
   const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.006, 6, 28), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.92, 1); lip.position.set(0, h - 0.035, 0.008); g.add(lip);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
@@ -438,7 +439,7 @@ export function neckBand(fig) {
   return onBone(fig, 'neck01', g);
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': neckBand, 'slung-smg': (fig) => gunSling(fig, true) };
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'collar-band': (fig) => neckBand(fig, { color: '#ECECE8', short: true }), 'slung-smg': (fig) => gunSling(fig, true) };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});

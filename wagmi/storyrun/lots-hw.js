@@ -254,8 +254,11 @@ export function buildColdStorage({ night = false, seed = 4201, across = 0, road 
   const G = new THREE.Group(); G.name = 'hw-cold-storage'; const K = kit(G, { night }); shareStd(K);
   const M = K.mat, r = rng(seed), X0 = -24, X1 = -66, Z0 = 4.5, Z1 = 30, H = 10, LEN = X0 - X1;
   // (the insulated panel skin: white ribbed metal, a blue band, rust and grime at the foot)
-  const [c, x] = canvas(512, 512); x.fillStyle = '#E8E8E2'; x.fillRect(0, 0, 512, 512);
-  for (let px = 0; px < 512; px += 32) { x.fillStyle = 'rgba(150,154,156,0.5)'; x.fillRect(px, 0, 3, 512); x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(px + 4, 0, 2, 512); }
+  // (C3.4, the owner's flat beige by day (M03's stake-out, D2 10:05): the skin a cooler grey-white with deeper rib shadows,
+  // and over the end wall a deep steel canopy whose hard shadow falls across it in the morning sun (below): light and shade
+  // on the wall the car faces, not one flat sunlit plane)
+  const [c, x] = canvas(512, 512); x.fillStyle = '#D6DADB'; x.fillRect(0, 0, 512, 512);
+  for (let px = 0; px < 512; px += 32) { x.fillStyle = 'rgba(70,78,84,0.75)'; x.fillRect(px, 0, 5, 512); x.fillStyle = 'rgba(255,255,255,0.55)'; x.fillRect(px + 6, 0, 2, 512); }
   const gg = x.createLinearGradient(0, 380, 0, 512); gg.addColorStop(0, 'rgba(110,96,76,0)'); gg.addColorStop(1, 'rgba(110,96,76,0.35)'); x.fillStyle = gg; x.fillRect(0, 380, 512, 132);
   for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(120,100,80,${0.05 + r() * 0.08})`; x.fillRect(r() * 512, 300 + r() * 200, 2 + r() * 4, 10 + r() * 60); }
   const skin = K.tex(c); skin.wrapS = skin.wrapT = THREE.RepeatWrapping; skin.repeat.set(10, 1);
@@ -285,6 +288,10 @@ export function buildColdStorage({ night = false, seed = 4201, across = 0, road 
       const pl = K.box(0.12, 0.3, 0.006, K.std({ color: '#8A9096', roughness: 0.35, metalness: 0.7 }), 0.83, 0.7, 0.03, { parent: hinge, shadow: false }); pl.userData.keep = true; for (const y0 of [0.07, 0.87, 1.67]) { const hg = K.box(0.03, 0.12, 0.03, fr, 0.0, y0, 0.04, { parent: hinge, shadow: false }); hg.userData.keep = true; }
       G.userData.doorHinge = hinge; }
     wallPack(K, 0, 2.75, E);
+    // (the canopy over the end wall: 2.6 m deep at 3.7 m, across the wall over the door; its shadow down the wall)
+    { const stl = K.std({ color: '#3C4146', roughness: 0.55, metalness: 0.5 }), W2 = Z1 - Z0 + 0.6, zc = (Z0 + Z1) / 2 - doorZ;
+      K.box(W2, 0.16, 2.6, stl, 0, 3.7, 1.3, { parent: E }); K.box(W2, 0.32, 0.08, stl, 0, 3.62, 2.6, { parent: E });
+    }
     K.box(1.8, 0.012, 1.8, K.std({ color: '#D8B81E', roughness: 0.7 }), 0, 0.02, 1.6, { parent: E, shadow: false }); K.box(1.5, 0.014, 1.5, K.std({ color: '#9C9890', roughness: 0.9 }), 0, 0.021, 1.6, { parent: E, shadow: false });
     const st = signTex(['EXIT ONLY', 'NO ENTRY · NO HANDLE OUTSIDE'], { w: 1024, h: 300, bg: '#F4F2EC', fg: '#B0181C', font: '900 104px Arial', sub: '700 46px Arial', border: '#B0181C' });
     K.box(1.1, 0.32, 0.01, K.std({ map: K.tex(st), roughness: 0.5 }), 0, 2.35, 0.11, { parent: E, shadow: false });

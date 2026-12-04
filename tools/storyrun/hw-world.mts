@@ -2093,11 +2093,31 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // (the plays' speaker check on C3.3's own run: these lines' heads were off the picture (over a shoulder, on the listener):
   // each a single from in front of its speaker, a little to the side)
   const one = (w: string, right: number) => { const cam = { rel: w, fwd: 1.45, right, up: 0.02 }, look = { rel: w, up: -0.1 }; return { cam, look, fov: 36, port: { cam, look: { ...look, up: -0.14 }, fov: 48, open: 1, aim: false } }; };
+  // (C3.4: Mandi at M08's kerb and M09's florist. She was 700 m off: the ride before is driven by her, and her npc step found
+  // her figure where that ride had left it. Each scene now stages her on its kerb beside Jake, facing him, so she is in the
+  // picture on her own lines; her lines a single on her)
+  // (M09: she is still in Lucy's car's group from the ride she drove (a figure in a car is moved with it, not by a kerb): let go
+  // of first, as Jay is in M11 (npc remove), so the npc step after it stands her up in the street)
+  { const m9 = world.missions.find((m: any) => m.id === 'M09'); const i = m9?.steps.findIndex((x: any) => x.id === 's13-npc');
+    if (m9 && i > 0 && m9.steps[i].who === 'Mandi' && m9.steps[i - 1]?.id !== 's13a-npc') m9.steps.splice(i, 0, { type: 'npc', who: 'Mandi', remove: 'mandi', id: 's13a-npc' }); }
+  for (const [mid, sid] of [['M08', 'curb8'], ['M09', 'florist'], ['M09', 'florist-1']]) { const sc = st(mid, sid); if (!sc) continue;
+    sc.kerb = { car: false, hero: { along: 0, out: 1.3, face: 'Mandi' }, people: { Mandi: { along: 1.4, out: 1.1, face: 'player' } } };
+    // (her lines keep their own framing (over Jake's shoulder onto her): with her stood there it finds her. Each shot turns
+    // her to him (her heading had stayed the car's))
+    // (her lines from beside Jake, the lens's place taken from him (he faces her on the kerb), looking at her: her own heading
+    // is the car's she left, and an over-the-shoulder or a lens off her own front saw her back)
+    (sc.shots || []).forEach((sh: any) => { if (who(sh) !== 'Mandi') return; for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at', 'to', 'lookTo', 'frame']) delete sh[k];
+      Object.assign(sh, { cam: { rel: 'player', fwd: 0.5, right: 1.5, up: 0.1 }, look: { rel: 'Mandi', up: -0.08 }, fov: 40, port: { cam: { rel: 'player', fwd: 0.4, right: 1.6, up: 0.15 }, look: { rel: 'Mandi', up: -0.12 }, fov: 52, open: 1, aim: false } }); });
+  }
   // (Mandi's lines at M08's kerb and M09's florist are left as C3.2 had them: she is not in those scenes' picture at all (the
   // ride before them is played as Mandi), a staging fix for C3.4, listed)
   const ON: [string, string, number[]][] = [['M07', 'bakery', [5]], ['M08', 'terrace', [10]], ['M08', 'curb8', [2, 4]], ['M09', 'florist', [3, 5, 7, 8, 9, 10, 11]], ['M09', 'florist-1', [1, 2, 3, 5, 6, 7]], ['M11', 'booth', [3]], ['M13', 'bill', [3]], ['M13', 'dock2', [1]]];
   // (M06: Mandi's two lines from the kerb lens read her mouth under her collar in 5 of 7 samples: the lens higher, looking down)
   for (const sid of ['door', 'yard']) for (const sh of st('M06', sid)?.shots || []) if (who(sh) === 'Mandi' && sh.cam?.rel === 'Mandi' && sh.cam.up >= 0.5) { sh.cam.up = 0.78; if (sh.look?.rel === 'Mandi') sh.look.up = -0.08; }
+  // (C3.4: the two lines the mouth check still read under her collar (M06 "getaway driver", M09 fuse "Her client."): the lens
+  // closer, higher and square on, looking level at her face over the coat's collar; the coat itself untouched)
+  for (const [mid, sid, i] of [['M06', 'door', 4], ['M09', 'fuse', 2]] as [string, string, number][]) { const sh = st(mid, sid)?.shots?.[i];
+    if (sh && who(sh) === 'Mandi') { set(sh, { cam: { rel: 'Mandi', fwd: 1.8, right: 0.22, up: 1.0 }, look: { rel: 'Mandi', up: 0.02 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 2.0, right: 0.2, up: 1.05 }, look: { rel: 'Mandi', up: -0.02 }, fov: 42, open: 1, aim: false } }); } }
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb && !(w === 'Mandi' && /^(curb8|florist)/.test(sid))) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the

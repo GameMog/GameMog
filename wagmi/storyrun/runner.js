@@ -3713,6 +3713,8 @@ export function createRunner(ctx) {
     const H = W.horse, armK = d.arm || (d.saddle ? 'bat' : null) || M.def.steps.slice(0, M.i).reverse().find((x) => x.type === 'mount' && x.arm)?.arm;
     const arming = () => { if (H?.saddle && armK && H.mounted && !H.saddle.weapon) try { H.arm(armK); } catch {} };
     const fightSay = (lines) => { talk = true; (async () => { for (const l of lines.map(tuple)) await say(castName(l.who), l.text, M.tok); })().catch(() => {}).finally(() => { talk = false; }); };
+    const timedBarks = Array.isArray(d.barks) ? d.barks.filter((l) => l && Number.isFinite(+l.at)).map((l) => ({ ...l, at: +l.at })).sort((x, y) => x.at - y.at) : [];
+    const climaxHp = new Map(), climaxOut = new Set();
     const label = d.counter || 'DOWN';
     ui.counter(label, `0/${n}`);
     gps.objective(parts(d.objective || (d.win === 'survive' ? 'Stay on your feet.' : 'Beat them all.'), 'red'), null);
@@ -3731,7 +3733,16 @@ export function createRunner(ctx) {
           crews.push(combat.spawnCrew({ x: P.position.x + dx * kk, z: P.position.z + dz * kk, count: more.count || 1, props: false }).engage());
           total += more.count || 1; if (more.say) fightSay(more.say); more = null; return false;
         }
-        if (k !== lastK) { lastK = k; const b = d.barks?.[k]; if (b && !talk && alive > 0) fightSay([b]); }
+        if (k !== lastK) { lastK = k; const b = Array.isArray(d.barks) ? null : d.barks?.[k]; if (b && !talk && alive > 0) fightSay([b]); }
+        // (C3.4, the climax: lines at their second into the fight (a list of { who, text, at }), never over one another (a
+        // line still being said holds the next back); and with `climax`, every heavy blow on a man a beat of slow motion
+        // with the camera punched in on it, and his going down a low cinematic beat of its own)
+        { const secs0 = (now() - t0) / 1000; while (timedBarks.length && secs0 >= timedBarks[0].at && !talk) fightSay([timedBarks.shift()]); }
+        if (d.climax) for (const e of combat.enemies || []) {
+          const was = climaxHp.has(e) ? climaxHp.get(e) : e.hp; climaxHp.set(e, e.hp);
+          if (e.alive && was - e.hp >= 8) { try { combat.slowmo?.(0.42, 0.3, 0.22); combat.cam?.punch?.(1.15); } catch {} }
+          if (!e.alive && !climaxOut.has(e)) { climaxOut.add(e); try { combat.cine?.(e, 2.2, { slow: true, low: true }); } catch {} }
+        }
         ui.counter(label, `${k}/${total}`);
         for (const e of combat.enemies) if (e.alive) gps.blip('e:' + e.id, { x: e.pos.x, z: e.pos.z, kind: 'enemy' }); else gps.unblip('e:' + e.id);
         if (down) throw new Fail(tokens(d.why || `${heroName} got knocked out.`), 'ko');

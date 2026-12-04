@@ -130,7 +130,7 @@ const VMEM = [], PLAYED = new Set(), CALLOVER = [], SETMISS = [], NECKOVER = [],
 // (about 3 a second), and once a line, a moment into it, the picture's light about their head measured (the median
 // luminance of a box about it, 0..255). A line seen on screen in under half its samples, or whose speaker's head reads
 // darker than SPEAKER.lum, fails the play (exit 3), listed in the summary's speakerCheck)
-const SPEAKER = { on: 0.5, lum: 8 }; // (lum 8: a face gone to black; the grade is low key, a face in shadow reads 15-25)
+const SPEAKER = { on: 0.5, lum: 22 }; // (lum: the face's key side (the box's upper quarter, 0..255); C3.4's plays measured lit faces 40-200)
 const SPK = new Map();
 let sharpLib = null; try { sharpLib = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp'); } catch {}
 async function speakerSample(mid) {
@@ -155,11 +155,11 @@ async function speakerSample(mid) {
     try { const sh = await within(page.send('Page.captureScreenshot', { format: 'png' }), 8000, 'spkshot'); const buf = Buffer.from(sh.data, 'base64');
       // (the same shot still on after the picture was taken, else the head's place is another shot's)
       const still = await ev(`(() => { const S = WAGMI.shotNow; return S ? S.step + '#' + S.si : ''; })()`); if (still !== r.shot) throw new Error('shot moved');
-      const md = await sharpLib(buf).metadata(), W2 = md.width, H2 = md.height, cx = Math.round(r.head[0] * W2), cy = Math.round(r.head[1] * H2);
+      const md = await sharpLib(buf).metadata(), W2 = md.width, H2 = md.height, cx = Math.round(r.head[0] * W2), cy = Math.round(r.head[1] * H2 + H2 * 0.035); /* (C3.4: the head's point is the crown's (framing.js, 8 cm over the bone): the box taken down onto the face, not the hair) */
       const bw = Math.max(8, Math.round(W2 * 0.035)), bh = Math.max(8, Math.round(H2 * 0.05)), left = Math.max(0, Math.min(W2 - bw * 2, cx - bw)), top = Math.max(0, Math.min(H2 - bh * 2, cy - bh));
       const px = await sharpLib(buf).extract({ left, top, width: bw * 2, height: bh * 2 }).raw().toBuffer({ resolveWithObject: true }); const c = px.info.channels, Y = [];
       for (let i = 0; i < px.data.length; i += c) Y.push(0.2126 * px.data[i] + 0.7152 * px.data[i + 1] + 0.0722 * px.data[i + 2]);
-      Y.sort((x, y) => x - y); const lm = +Y[Y.length >> 1].toFixed(1); e.lumN = (e.lumN || 0) + 1; if (e.lum == null || lm > e.lum) { e.lum = lm; e.litShot = r.shot; } } catch {}
+      Y.sort((x, y) => x - y); const lm = +Y[Math.floor(Y.length * 0.75)].toFixed(1); /* (the upper quarter: the lit side of a face, its key; dark hair and a shadow side under it) */ e.lumN = (e.lumN || 0) + 1; if (e.lum == null || lm > e.lum) { e.lum = lm; e.litShot = r.shot; } } catch {}
   }
 }
 // (the clock the run has reached, 'D1 18:20': logged at every step's start and beat (hw-beats.mjs takes the step starts)
@@ -430,6 +430,6 @@ log({ speakerCheck: true, phone, linesSampled: SPKL.length, offFrame: SPKOFF.len
   darkLines: SPKDARK.slice(0, 30).map((x) => ({ mission: x.mission, who: x.who, text: x.text, lum: x.lum, shot: x.litShot })), lumMin: SPKL.filter((x) => x.lum != null).map((x) => x.lum).sort((a, b) => a - b).slice(0, 5) });
 log({ lipCheck: true, phone, linesSeen: LIPS.length, moved: LIPS.filter((x) => x.max >= 0.08).length, still: LIPMISS.length, stillLines: LIPMISS.slice(0, 20), strip: LIPS.slice(0, 12).map((x) => `${x.who}: max ${x.max.toFixed(2)} raw ${x.raw.toFixed(2)} n ${x.n}`) });
 page.close();
-// (the light on the head is reported, not gated yet: its box is placed from the lens's own projection, and on a kerb's street
-// scene it read 0 on faces plainly lit in the same play's beat stills (C3.3): the head on the picture is what fails a play)
-process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length || SPKOFF.length ? 3 : 0);
+// (C3.4: the light gated too: the box now on the face (it had sat on the crown's hair) and its key side read, only while the same
+// shot is still up)
+process.exit(NECKOVER.length || LIPMISS.length || MOUTHMISS.length || SPKOFF.length || SPKDARK.length ? 3 : 0);

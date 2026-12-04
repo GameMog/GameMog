@@ -14,6 +14,7 @@
 //                             registerVoices(), isHero(name), native(name) }
 //   figure: { name, root, head(v) (their eyes' world point), heading, at(x, z, h), dispose() }
 // At most MAX bodies are kept (the oldest let go past it: geometry and textures disposed).
+import { tuck } from './tuck.js';
 import * as THREE from 'three/webgpu';
 import { loadGLB, releaseGLB } from '../glb.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
@@ -97,7 +98,10 @@ export function createCast(W, world) {
       // (asked for again: the last to be let go now, jh-polish2 A4)
       // (hwsr: a body built for another mission's dress (byMission) let go, so this mission's is built)
       if (live.has(name) && (live.get(name).variant || '') !== (entry(name)?.variant || '') && !building.has(name)) cast.remove(name);
-      if (live.has(name)) { const f = live.get(name); touch(name); if (at) f.at(at.x, at.z, at.heading ?? f.heading); f.root.visible = true; return f; }
+      // (C3.4: stood up in the street, a body a ride left seated in its parked car (Mandi after the ride she drove in M09:
+      // her figure still a child of the car, 700 m off, the street's spot taken as the car's own frame) is taken out of the car
+      // to the city's scene first)
+      if (live.has(name)) { const f = live.get(name); touch(name); if (at && !at.seat && f.root.parent && !f.root.parent.isScene && W.app?.scene && /^wagmi-hw|car|ride/i.test(f.root.parent.name || '')) { W.app.scene.attach(f.root); f.root.rotation.x = 0; f.root.rotation.z = 0; f.post = null; f.seatDrop = 0; try { tuck(f.root, false); } catch {} try { f.play?.("idle"); } catch {} } if (at) f.at(at.x, at.z, at.heading ?? f.heading); f.root.visible = true; return f; }
       const c = entry(name);
       if (!c || c.voiceOnly || c.pet) return null;
       if (cast.isHero(name)) return null;
