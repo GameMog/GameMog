@@ -35,7 +35,7 @@ const ONLY = opt('only', null)?.split(',');
 const BACK = flag('back'), FAST = flag('fast');
 const MASKED = new Set((opt('masked', 'Kessler,Mercer,Whiteout,Stitch,Masked man') || '').split(','));
 const sharp = createRequire(path.join(path.resolve(opt('sharp', '../GameMog-c3/node_modules')), 'x.js'))('sharp');
-export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.35 }; // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
+export const HEAD = { diff: 10, lum: 18, skin: 0.06, blob: 0.55 }; // (blob: Jay's puffer shell read 61 % near black; a clear mouth in evening light up to 47 %) // (lum 18: a dark-skinned face in back light (Ruiz, 21) is a head, not a black one; a missing head is diff ~0)
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (o) => console.log(JSON.stringify(o));
@@ -80,7 +80,9 @@ async function stats(file, ref, mouth = null) {
   // (the mouth's window: 3.2 % of the width by 2.4 % of the height about it; the share of its pixels near black (luminance
   // under 16) where the face about it is lit (the cheeks' band beside it over 35): a black patch over the mouth)
   let blob = null;
-  if (mouth && mouth.x > 0.05 && mouth.x < 0.95 && mouth.y > 0.05 && mouth.y < 0.95) {
+  // (only where the mouth's place falls inside the head's box (eyes and mouth from the eyes' mesh can miss on a body whose
+  // eyes sit behind glasses: Victor's read 0.92, under his chin); a dark face in evening light reads 40-50 % near black there)
+  if (!PHONE && mouth && mouth.x > 0.3 && mouth.x < 0.7 && mouth.y > 0.35 && mouth.y < 0.8) { // (not on a phone: its tall frame put the place on the collar, Ruiz 0.77)
     const ww = Math.round(W * 0.032), wh = Math.round(H * 0.024), mx = Math.round(mouth.x * W), my = Math.round(mouth.y * H);
     const win = await sharp(file).extract({ left: mx - ww, top: my - wh, width: ww * 2, height: wh * 2 }).raw().toBuffer({ resolveWithObject: true });
     const band = await sharp(file).extract({ left: mx - ww * 3, top: my - wh * 3, width: ww * 6, height: wh * 2 }).raw().toBuffer({ resolveWithObject: true });

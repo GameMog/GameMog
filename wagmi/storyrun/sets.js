@@ -753,7 +753,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (P.prop.userData.grip) { grip(B, 'R', 0.85, { index: 0.55 }); inHand(P.prop, B, 'R', { along: 'forearm', off: [-0.035, -0.012, 0] });
       // (C3.3, the robbery's SMG: held level at the chest, the muzzle forward where the body faces (a little down, on the
       // people it holds), whatever the forearm's own angle: the grip stays in the hand)
-      if (P.prop.userData.level) { const h = P.fig.root.rotation.y, z = V(Math.sin(h), -0.12, Math.cos(h)).normalize(), y = V(0, 1, 0); const x = V().crossVectors(y, z).normalize(); y.crossVectors(z, x).normalize();
+      if (P.prop.userData.level) { const h = P.h ?? P.fig.root.rotation.y, z = V(Math.sin(h), -0.04, Math.cos(h)).normalize(), y = V(0, 1, 0); const x = V().crossVectors(y, z).normalize(); y.crossVectors(z, x).normalize();
         P.prop.matrix.makeBasis(x, y, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix); P.prop.updateMatrixWorld(true); }
       return; }
     if (P.prop.userData.laid) return;
