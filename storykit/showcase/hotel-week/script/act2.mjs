@@ -406,6 +406,13 @@ ROBOTAXI: A vehicle is following closely. Driving cautiously.
 JAKE: Don't drive cautiously! Drive... incautiously! Chat! Chat, tell it to drive incautiously!
 `);
 
+// (C3.4, the dead air: Mercer's struggle at the door talked through, each line at its second (gen.mjs barks))
+scene('M08.fight', { title: 'The door', clock: '20:58', light: 'dusk-bay', where: 'glass-house', kind: 'fight' }, `
+JAKE/urgent: I didn't hear anything! I was looking at the water!
+JAKE/urgent: Okay, I heard a little!
+JAKE/shout: Chat! If I die, it was the guy in the nice shoes!
+`);
+
 scene('M08.ditch', { title: 'The ditch', clock: '21:12', light: 'blue-hour', where: 'ditch', kind: 'street', note: 'the Act II bonus set piece: the robotaxi stopped at the red, Mercer on foot, Mandi\'s white car through his' }, `
 > The red light at Van Ness and Broadway. Mercer is out of his car with the gun low, walking up through his own headlights.
 MERCER/urgent: Just talk to me! Hotel Guy! I only want to talk!

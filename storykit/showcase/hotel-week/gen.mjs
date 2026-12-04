@@ -541,7 +541,7 @@ const mission = (id, o) => {
       ...setScene('terrace', 'M08.terrace', { interior: 'glass-house', people: [HERO, 'mercer', 'doug', 'price'] }),
       { type: 'search', at: '@glass-house', label: 'record on your phone', secs: 3, prop: false, objective: '**Record** what they are saying', checkpoint: true },
       ...setScene('door', 'M08.door', { interior: 'glass-house', people: [HERO, 'mercer'] }),
-      { type: 'fight', enemies: ['mercer'], arena: '@glass-house', win: 'survive', timer: 25, rules: 'lesson', hp: 100, objective: '**Survive** Mercer', why: 'Mercer caught him at the door.', sting: 'hit' },
+      { type: 'fight', enemies: ['mercer'], arena: '@glass-house', win: 'survive', timer: 25, rules: 'lesson', hp: 100, barks: lines('M08.fight').map((l, i) => ({ ...l, at: [1.5, 7.5, 14][i] ?? 18 + i * 3 })), objective: '**Survive** Mercer', why: 'Mercer caught him at the door.', sting: 'hit' },
       clock('21:08', 'blue-hour', 0),
       // (driven: Jake at the wheel of the Waymo, Mercer's car a real pursuer on him; the robotaxi app's beats (reroute, add a
       // stop, lock the doors) do not work at the wheel and are dropped for the driving: the boost and the streets)
@@ -691,7 +691,7 @@ const mission = (id, o) => {
       { type: 'ridealong', id: 'last', driver: 'doug', car: 'doug-coupe', rain: true, route: ['@market-st', '@larkin_eddy', '@civiccenter', '@under280', '@body-shop'], talk: TALK(lines('M11.ride')),
         objective: '**Take** the coupe to the body shop', checkpoint: true },
       ...setScene('shop', 'M11.shop', { interior: 'body-shop', people: [HERO, 'doug', 'auntie', 'sal', 'junie'] }),
-      { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
+      { type: 'fight', enemies: ['sal'], arena: '@body-shop', win: 'survive', timer: 12, rules: 'lesson', hp: 100, barks: lines('M11.struggle').map((l, i) => ({ ...l, at: [1, 6][i] ?? 9 })), objective: '**Struggle**', why: 'Sal walked him into the paint booth.' },
       ...setScene('booth', 'M11.booth', { interior: 'paint-booth', people: [HERO, 'junie', 'auntie', 'sal'] }),
       ...streetScene('rain1', 'M11.rain', { people: [HERO, 'kessler', 'boyd'], from: 0, to: 2, keep: true }),
       { type: 'fight', enemies: ['kessler', 'boyd'], arena: '@body-shop', win: 'survive', timer: 30, rules: 'full', hp: 70, barks: lines('M11.rainfight').map((l, i) => ({ ...l, at: [1.2, 5.5, 8.5][i] ?? 10 + i * 3 })), objective: '**Survive** until help comes', why: 'They came for him in the rain.', sting: 'hit', checkpoint: true },

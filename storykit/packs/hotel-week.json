@@ -12055,6 +12055,26 @@
        "timer": 25,
        "rules": "lesson",
        "hp": 100,
+       "barks": [
+        {
+         "who": "jake",
+         "text": "I didn't hear anything! I was looking at the water!",
+         "how": "urgent",
+         "at": 1.5
+        },
+        {
+         "who": "jake",
+         "text": "Okay, I heard a little!",
+         "how": "urgent",
+         "at": 7.5
+        },
+        {
+         "who": "jake",
+         "text": "Chat! If I die, it was the guy in the nice shoes!",
+         "how": "shout",
+         "at": 14
+        }
+       ],
        "objective": "**Survive** Mercer",
        "why": "Mercer caught him at the door.",
        "sting": "hit"
@@ -14922,6 +14942,20 @@
          "who": "jake",
          "text": "It's me. I'm fine. Don't watch the news.",
          "how": "hushed"
+        },
+        {
+         "who": "jake",
+         "text": "Chat, if you're still out there. I'm in a Waymo, in the rain, on my way to wear a wire that isn't a wire.",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
+        },
+        {
+         "who": "jake",
+         "text": "Thirteen years I waited for this week. I pictured it with more cheat codes.",
+         "how": "hushed",
+         "pre": 1.2,
+         "pause": 1.2
         }
        ],
        "objective": "**Take** the Waymo to Park's office"
@@ -15532,6 +15566,20 @@
        "timer": 12,
        "rules": "lesson",
        "hp": 100,
+       "barks": [
+        {
+         "who": "jake",
+         "text": "Big guy. Big guy! We can talk about this!",
+         "how": "urgent",
+         "at": 1
+        },
+        {
+         "who": "jake",
+         "text": "I have a reservation! People will notice I'm gone!",
+         "how": "urgent",
+         "at": 6
+        }
+       ],
        "objective": "**Struggle**",
        "why": "Sal walked him into the paint booth."
       },

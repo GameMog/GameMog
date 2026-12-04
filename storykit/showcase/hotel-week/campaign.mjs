@@ -168,7 +168,7 @@ export const UNITS = [
     drink: { coffee: 'dosed' }, safeLost: ['car'], relationship: { park: 1 } }),
   U({ id: 'M08', kind: 'mission', act: 2, day: 4, title: 'The Arrangement', countdown: '76:00:00', clock: { start: '20:00', end: '21:44' },
     lights: [['20:00', 'dusk-bay'], ['21:08', 'blue-hour']], weather: 'clear',
-    scenes: ['M08.reception', 'M08.terrace', 'M08.door', 'M08.escape', 'M08.ditch', 'M08.getaway', 'M08.curb'],
+    scenes: ['M08.reception', 'M08.terrace', 'M08.door', 'M08.fight', 'M08.escape', 'M08.ditch', 'M08.getaway', 'M08.curb'],
     objectives: [['reception', 'Attend the reception'], ['overhear', 'Overhear the terrace conversation'], ['survive', 'Survive Mercer'], ['escape', 'Escape by robotaxi'], ['ditch', 'Get in the car that commits crimes'], ['hotel', 'Reach the hotel']],
     checkpoints: [['overhear', 'in the curtain by the terrace door'], ['escape', 'in the robotaxi at the foot of the drive']],
     completion: 'Mandi drives off; Doug has Jake at the Clift curb.', recovery: 'The robotaxi never crashes and is never in a crash beat; if Mercer reaches the door, the app\'s lock holds and the chase resumes.',
@@ -205,7 +205,7 @@ export const UNITS = [
   // ═══ ACT III ═══
   U({ id: 'M11', kind: 'mission', act: 3, day: 6, title: 'No More Passenger Seat', countdown: '40:00:00', clock: { start: '08:00', end: '19:45' },
     lights: [['08:00', 'rain-morning'], ['11:00', 'rain'], ['17:50', 'rain-dusk'], ['19:00', 'rain-night']], weather: 'rain',
-    scenes: ['M11.offer', 'M11.taxi', 'M11.watch', 'M11.jensen', 'M11.grab', 'M11.ride', 'M11.shop', 'M11.booth', 'M11.rain', 'M11.rainfight'],
+    scenes: ['M11.offer', 'M11.taxi', 'M11.watch', 'M11.jensen', 'M11.grab', 'M11.ride', 'M11.shop', 'M11.struggle', 'M11.booth', 'M11.rain', 'M11.rainfight'],
     objectives: [['offer', "Hear Doug's offer"], ['watch', 'Set up the watch call with Park'], ['keys', "Take Jensen Wong's keys"], ['drive', 'Drive the purple supercar to the meeting'], ['ride', 'Survive the ride'], ['refuse', 'Refuse to sign'],
       ['booth', 'Endure the paint booth'], ['fight', 'Survive the fight until Ruiz arrives']],
     checkpoints: [['ride', "in Doug's passenger seat, the rain starting"], ['fight', 'outside the body shop, in the rain']],

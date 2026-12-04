@@ -25,6 +25,17 @@ JAKE: Okay. I'll bring a pen.
 scene('M11.taxi', { title: 'Voicemail', clock: '10:40', light: 'rain', where: 'robotaxi', kind: 'taxi' }, `
 > In the back of the Waymo, rain on the glass, Jake calls Dana. It goes to voicemail.
 JAKE/hushed: It's me. I'm fine. Don't watch the news.
+// (C3.4, the dead air: the rest of the ride, Jake to his chat)
+~ 3
+JAKE/hushed: Chat, if you're still out there. I'm in a Waymo, in the rain, on my way to wear a wire that isn't a wire.
+~ 3
+JAKE/hushed: Thirteen years I waited for this week. I pictured it with more cheat codes.
+`);
+
+// (C3.4, the dead air: Sal walks him into the paint booth, Jake talking the whole way (gen.mjs barks))
+scene('M11.struggle', { title: 'The booth', clock: '19:06', light: 'rain-night', where: 'body-shop', kind: 'fight' }, `
+JAKE/urgent: Big guy. Big guy! We can talk about this!
+JAKE/urgent: I have a reservation! People will notice I'm gone!
 `);
 
 scene('M11.watch', { title: 'His wrist', clock: '11:00', light: 'rain', where: 'post-clinic', kind: 'cut', room: 'office-exec' }, `

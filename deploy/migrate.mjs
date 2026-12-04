@@ -3137,13 +3137,15 @@ export const MIGRATIONS = [
     run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C33, 'C3.3 card'),
   },
   {
-    // 4 Dec, Goonstown C3.4 (HW_C34_FROM: what 2026-12-04-goonstown-c33 sealed): Mandi in the picture at M08's kerb and
-    // M09's florist, her collar lines clear; the dead air filled (41 new clips: the port gate, the market ride, the station,
-    // the dock, the raid with Ruiz's own new voice); the climax at the water's edge with its lines, slow motion and punch-ins,
-    // the rain fight talked through (the pack's fight barks, the gate's C3.4 schema). LINK ONLY as it was. No private file new
+    // 4 Dec, Goonstown C3.4 (HW_C34_FROM: what 2026-12-04-goonstown-c33 sealed): Mandi on Mandi's Revenge's hero path (no
+    // cover dye, no chin tilt), lit as a hero (her fur's own white, a rim, her face's key), on longer lenses close; Det. Doug's
+    // neck one skin with his head; Mandi in the picture at M08's kerb and M09's florist; the dead air filled (52 new clips:
+    // the port gate, the market ride, the station, the dock, the raid with Ruiz's own new voice, Mercer's door, the clinic
+    // kerb, the Waymo to Park, the paint booth); the climax at the water's edge with its lines, slow motion and punch-ins, the
+    // rain fight talked through (the pack's fight barks, the gate's C3.4 schema). LINK ONLY as it was. Two private files new: Mandi's sleeveless coat (HW_C34_BODIES)
     id: '2026-12-04-goonstown-c34',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C34_FROM, { story: true, bodies: [], voices: true }),
+    run: (db, path) => hwSealRecord(db, path, HW_C34_FROM, { story: true, bodies: HW_C34_BODIES, voices: true }),
   },
 ];
 
@@ -3466,6 +3468,8 @@ export const HW_C33_FROM = '25280f6a9858303624a10dfe8ab167c61c3c21055cbc6545ba83
 export const HW_C33_BODIES = [];
 // (Goonstown C3.4: from C3.3's world; no private file new)
 export const HW_C34_FROM = 'b859bd5157f65e155bf89f4fe1a0df7555362a47cb424be3441bce50b9de2913'; // (C3.3's world)
+// (Goonstown C3.4: Mandi on the sleeveless coat (mandi-c34, its phone copy): two private bodies new)
+export const HW_C34_BODIES = ['glb:mandi-c34', 'phone:mandi-c34'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
