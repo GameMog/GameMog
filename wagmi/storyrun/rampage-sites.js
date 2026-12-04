@@ -39,6 +39,9 @@ export const ACT_SITES = {
     route: [[216, 880], [353, 1016], [399, 1064], [441, 1107], [488, 1154], [557, 1223], [624, 1291], [707, 1375], [767, 1436], [856, 1520], [894, 1558], [919, 1598], [935, 1674], [942, 1764], [950, 1867], [957, 1966]],
     at: [470, 1135], side: -1, lane: -3.0, kerb: 8.2, start: { back: 52, lat: -3.0 },
     escort: { back: 13 }, pre: 0, end: null,
+    // (the end, STAGING-NOTES flag Z's fallback: the Mission Bay rail crossing past Channel, its arms down and a freight
+    // train across the street once the truck and the van are over; Doug brakes gently short of it: "Lost visual. Train.")
+    crossing: { at: [906, 1578], over: 22, stopBack: 16, train: { cars: 9, speed: 9 } },
   },
   // R5, THE ATM RIP: Day Five, overcast; a Bayline Credit Union ATM on Larkin between Post and Geary, the Kastell's winch
   'larkin-geary': {
@@ -46,6 +49,19 @@ export const ACT_SITES = {
     route: [[-1436, 137], [-1427, 187], [-1419, 239], [-1411, 291], [-1403, 342], [-1395, 395], [-1386, 445], [-1378, 498], [-1370, 549], [-1362, 601], [-1345, 704], [-1328, 807]],
     at: [-1418, 246], side: -1, lane: -2.4, kerb: 5.4, start: { back: 44, lat: -2.4 },
     atm: { chain: 5.5 }, pre: 0, end: null,
+    // (Duke and Kessler on the winch on foot beside the chain in the cut-in (ACT2-STAGING-NOTES: "on the winch like hired
+    // hands, working for her"), in the Kastell's back seats by the drag)
+    winch: [['Duke', 'rear'], ['Kessler', 'passenger']],
+  },
+  // M07.polk, RULE TWO: Day Four 10:30, overcast bright; the women in the Kastell (Whiteout driving, the 'women' phantom:
+  // every sign obeyed, uncatchable) pull out of a two-hour space on Polk below Bush and go north, Jake filming alongside;
+  // out through the car wash at the Pacific end (STAGING-NOTES flag Y's fallback: the foam, a white-out, gone).
+  // The Kastell keeps to the inside of the northbound half (lane), so there is room to hold its passenger side (its right)
+  'polk-north': {
+    act: 'polk', city: 'sf', light: { at: 'D4 10:30', sky: 'overcast' },
+    route: [[-1557, 314], [-1565, 262], [-1573, 210], [-1581, 160], [-1590, 107], [-1598, 55], [-1607, 3], [-1615, -49], [-1623, -100], [-1640, -206], [-1657, -308], [-1672, -406], [-1688, -503], [-1703, -602], [-1719, -700]],
+    at: [-1594, 80], side: -1, lane: -1.4, kerb: 5.6, start: { back: 38, lat: -1.6 },
+    wash: { back: 34, name: 'POLK AUTO SPA' }, pre: 0, end: null,
   },
   // the goose chase's CHASE stop: the women in the KASTELL (the owner, 4 Dec: the black Kastell is the women's car in Act II;
   // no separate white car), waiting at the kerb on Larkin below Geary, then away south, driven clean (the 'women' profile)
@@ -65,9 +81,14 @@ export const ACT_CREW = {
   driveby: { cars: ['kastell'], seats: [['Jay', 'driver'], ['Duke', 'rear']], gunner: 'Duke', line: 'Hi, Mands.' },
   // (ACT2-STAGING-NOTES, the cars (4 Dec): the Kastell is the women's from M06; Rocky drives it in R3 and R5, Duke along
   // wanting out; the men's grey van (Jay) escorts the Ironbay truck in R4)
-  ram: { cars: ['kastell'], seats: [['Rocky', 'driver'], ['Duke', 'passenger']], gunner: null },
-  hijack: { cars: ['ironbay', 'gray-van'], seats: [['Duke', 'driver', 0], ['Kessler', 'passenger', 0], ['Jay', 'driver', 1]], gunner: null },
-  atm: { cars: ['kastell'], seats: [['Rocky', 'driver'], ['Duke', 'rear'], ['Kessler', 'passenger']], gunner: null },
+  // (R3: Rocky at the wheel, masked; Duke strapped in the back, both hands on the grab handle, begging to get out)
+  ram: { cars: ['kastell'], seats: [['Rocky', 'driver'], ['Duke', 'rear']], gunner: null },
+  // (R4, the screenplay: Jay swaps into the truck's cab and taps its roof twice; Kessler takes the van, its escort)
+  hijack: { cars: ['ironbay', 'gray-van'], seats: [['Jay', 'driver', 0], ['Kessler', 'driver', 1]], gunner: null },
+  // (R5: Rocky at the wheel; Duke and Kessler work the winch on foot (the site's winch), then ride in the back)
+  atm: { cars: ['kastell'], seats: [['Rocky', 'driver']], gunner: null },
+  // (M07.polk: Whiteout at the wheel reading every sign, Rocky beside her; the 'women' phantom at the city's pace)
+  polk: { cars: ['kastell'], seats: [['Whiteout', 'driver'], ['Rocky', 'passenger']], gunner: null, profile: 'women' },
   // (the women's chase: Whiteout at the wheel, Rocky beside her, the Kastell on the PHANTOM profile: every sign obeyed, never
   // caught, never a ram)
   bait: { cars: ['kastell'], seats: [['Whiteout', 'driver'], ['Rocky', 'passenger']], gunner: null, line: 'Hi, Hotel.', profile: 'women' },

@@ -15,13 +15,22 @@
 //            cash blows down Larkin (storefront-smash.js createPaperBurst, <= 2k); INTERCEPT while the HEAT climbs (Jake is
 //            wanted: the HUD's siren and its pips)
 //   bait     the women's WHITE CAR at the kerb ("Hi, Hotel."), away: the goose chase's chase stop
+//   polk     M07.polk RULE TWO (overcast bright): the women's Kastell (Whiteout driving, the 'women' phantom at the city's
+//            pace) out of a two-hour space and north up Polk; RECORD: hold alongside its passenger side a cumulative 8 s
+//            while Mandi films (the record HUD; polkClip: two masks and the paper tag in a cut-in), out through the car
+//            wash either way (the foam, a white-out, gone)
+// V2.2 casting (SCREENPLAY "The cars"): R2 the men (Jay driving, Duke shooting); R3 Rocky at the wheel, Duke strapped in
+// the back begging; R4 Jay in the Ironbay truck's cab, Kessler escorting in the grey van, the player as Doug with Jake in
+// his passenger seat, ended by the Mission Bay crossing's freight train; R5 Rocky at the wheel, Duke and Kessler on the
+// winch on foot
 // THE HARD RULE: every crew car is registered with the street (rampage.js moverOf): the crowd dodges it and is kept
 // outside its body; the aggressor steers round people and stops short. No fire, no explosion. The women stay masked.
 //   runActRampage(R, d, t) -> { outcome, flags, stats }
 import * as THREE from 'three/webgpu';
-import { normRampage, fitCutin, chaseState, coverState, coverOutcome, interceptState, protectState, outcomeOf, routeLine, offsetAt, CREW_CARS } from './rampage-rules.js';
+import { normRampage, fitCutin, chaseState, coverState, coverOutcome, interceptState, protectState, recordState, outcomeOf, routeLine, offsetAt, CREW_CARS } from './rampage-rules.js';
 import { ACT_SITES, ACT_CREW } from './rampage-sites.js';
-import { heatStep, coverK } from './act2-rules.js';
+import { heatStep, coverK, WOMEN_KIT } from './act2-rules.js';
+import { recordHud, tempPlate, buildCarWash, whiteOut, buildCrossing, seatDoug, cutOn } from './rampage-extra.js';
 import { act2Hud } from './act2-hud.js';
 import { createAggressor } from './aggressor.js';
 import { buildStorefront, placeStorefront, findFrontage, createPaperBurst } from './storefront-smash.js';
@@ -38,6 +47,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const V = () => new THREE.Vector3();
 const ARMS = ['upperarm01_', 'lowerarm01_', 'wrist_'];
 const MASKED = new Set(['Duke', 'Kessler', 'Mercer']);
+// (the women: their white three-hole balaclava and gloves, never off in Act II)
+const WOMEN = new Set(['Whiteout', 'Rocky', 'Stitch']);
 const GOON_KIT = ['balaclava-black', 'goggles', 'gloves', 'all-black'];
 
 export async function runActRampage(R, d0, t) {
@@ -65,6 +76,9 @@ export async function runActRampage(R, d0, t) {
   }
   const passenger = d.passenger ? await seatPassenger(R, R.castName(d.passenger) || d.passenger) : null;
   if (passenger) noGaze(passenger);
+  // (played as Doug (R4): Doug at the wheel of his coupe, Jake beside him in the passenger seat)
+  const asDoug = d.playAs === 'doug' && !d.passenger ? await seatDoug(R, { driver: d.driver || 'Det. Doug' }).catch(() => null) : null;
+  if (asDoug) { note('as-doug', asDoug.figs.length); cleanups.push(() => {}); }
   // ---------------------------------------------------------------- the crew's cars, the pursuit's own
   const models = (d0.cars || cast.cars).map((k) => CREW_CARS[k] || k);
   try { await preloadHotelCars(models.map((m) => m.replace(/^hotel\//, ''))); } catch (e) { console.warn('[rampage] crew cars', e); }
@@ -94,6 +108,7 @@ export async function runActRampage(R, d0, t) {
     const f = await seatIn(R, P.group, who, mark, 0, seat === 'driver').catch(() => null);
     if (!f) { note('seat-missing', who); continue; }
     figs[who] = f; carOf[who] = P; noGaze(f); if (MASKED.has(who0)) for (const k of GOON_KIT) try { wear(f, k, true); } catch {}
+    if (WOMEN.has(who0)) for (const k of WOMEN_KIT) try { wear(f, k, true); } catch {}
   }
   note('crew', Object.keys(figs));
   W.rampage.figs = () => ({ ...figs, ...(passenger ? { [R.castName(d.passenger)]: passenger } : {}) });
@@ -118,8 +133,11 @@ export async function runActRampage(R, d0, t) {
   const clearCrowd = (x, z, r = 18) => { try { const C = W.street?.crowd; for (const o of C?.around?.(x, z, r, []) || []) { C.scare?.(o, x, z, 6); C.aside?.(o, x, z); } } catch {} };
   // ---------------------------------------------------------------- the act's own cut-in
   W.rampage.state = 'cutin';
-  const stage = await STAGERS[act]({ R, W, d, site, route, sAt, cars, lead, escort, K, Pk, figs, jayF, gunF, place, fr, hAt, ground, hold, phone, note, tapTwice, speak, sayAt, clearCrowd, cleanups, passenger });
+  const stage = await STAGERS[act]({ R, W, d, site, route, sAt, cars, lead, escort, K, Pk, figs, carOf, seatsOf, jayF, gunF, place, fr, hAt, ground, hold, phone, note, tapTwice, speak, sayAt, clearCrowd, cleanups, passenger });
   const shots = fitCutin(stage.shots);
+  // (V2.2 R2: the cut-in's first frames of each lens stalled 1-2 s apiece (its new storefronts, the crew, the neon met for
+  // the first time), so its 6 s showed about one; each lens is met once first behind a black beat, then the cut-in plays)
+  await warmShots(R, shots, t, note);
   stage.t0 = performance.now();
   // (each shot's lines said as it comes up: a line's `at` is its shot's id; the shot now on W.rampage.shotId)
   const cum = []; { let a = 0; for (const s of shots) { cum.push([a, s.id]); a += s.dur; } }
@@ -127,15 +145,16 @@ export async function runActRampage(R, d0, t) {
   for (const P of cars) P.script = (Q, dt) => { hold(Q); const u = (performance.now() - stage.t0) / 1000;
     if (Q === lead) { let k = 0; while (k + 1 < cum.length && u >= cum[k + 1][0]) k++; W.rampage.shotId = cum[k][1]; if (k !== shotSaid) { shotSaid = k; sayAt(cum[k][1]); } }
     try { stage.script?.(Q, dt, u); } catch (e) { console.warn('[rampage] act script', e); } try { Q.update?.(dt, Q.speed); } catch {} };
+  cutOn(W, true);
   try { await R.shots(shots, t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[rampage] cut-in', e); }
   try { stage.finish?.(); } catch (e) { console.warn('[rampage] act finish', e); }
-  W.cutin = false;
+  cutOn(W, false);
   note('cutin-done', +((performance.now() - stage.t0) / 1000).toFixed(2));
   // ---------------------------------------------------------------- the event: the aggressor ahead of him
   W.rampage.state = 'event';
   let closeT = 0;
   const profile = d0.profile || cast.profile || 'jay';
-  const agg = (profile === 'women' ? createPhantom : createAggressor)(R, { P: lead, route, target: () => car, lane: site.lane, room: Math.max(4, (site.kerb || 5.5) - 0.6), phone,
+  const agg = (profile === 'women' ? createPhantom : createAggressor)(R, { P: lead, route, target: () => car, lane: site.lane, room: Math.max(4, (site.kerb || 5.5) - 0.6), phone, pace: d.goal === 'record' ? (d.pace || 11.2) : null,
     onTap: (why) => tapTwice(why),
     onRam: (r) => {
       try { Ks[0]?.hit?.(r.x, r.z, Math.min(16, r.speed * 0.6)); } catch {} note(r.side ? 'swipe' : 'ram', Math.round(r.speed));
@@ -156,7 +175,10 @@ export async function runActRampage(R, d0, t) {
   if (passenger && d.gunner) try { mandi = createGunner(R, { fig: passenger, car, chase: () => ({ view: () => ({ cars: [{ i: 0, x: Pk.x, z: Pk.z, wrecked: false }] }), shoot: (i) => { if (i !== 0) return null; const c = ['FL', 'FR', 'BL', 'BR'][mandiHits % 4]; mandiHits++; try { K.flat(c); } catch {} note('mandi-flat', c); return { wrecked: false }; } }), side: 'R', who: R.castName(d.gunner), auto: true, every: phone ? 2.8 : 2.2, max: 14, range: 40, hp: 0, phone }); } catch (e) { console.warn('[rampage] mandi', e); }
   const syncProxy = () => { proxyCar.position.set(Pk.x, Pk.y || 0, Pk.z); proxyCar.heading = Pk.h; };
   const hud = act2Hud(W);
-  R.ui?.objective?.(R.parts ? R.parts(d.objective || ({ chase: 'Stay on the **car**.', coverChase: 'Stay with them. **Not too close.**', protect: 'Stop the **Kastell** before the market.', intercept: 'Stop the **Kastell**.' }[d.goal])) : null);
+  R.ui?.objective?.(R.parts ? R.parts(d.objective || ({ chase: 'Stay on the **car**.', coverChase: 'Stay with them. **Not too close.**', protect: 'Stop the **Kastell** before the market.', intercept: 'Stop the **Kastell**.', record: 'Get **beside** them. Hold it.' }[d.goal])) : null);
+  // (RECORD: the meter on its HUD, Mandi's barks as it fills and breaks; the crossing (R4) ends COVER by script)
+  const RS = {}, recHud = d.goal === 'record' ? recordHud() : null; let lastV = 0, recBarkT = 0;
+  const crossS = site.crossing ? route.nearest(site.crossing.at[0], site.crossing.at[1]) : null; let crossed = false;
   sayAt('start');
   const timed = d.lines.filter((l) => typeof l.at === 'number').sort((a, b) => a.at - b.at);
   const ev0 = performance.now(); let ti = 0, lastT = performance.now();
@@ -175,8 +197,19 @@ export async function runActRampage(R, d0, t) {
       const dist = Math.hypot(lead.x - car.position.x, lead.z - car.position.z);
       W.rampage.dist = Math.round(dist);
       if (d.goal === 'chase') { const c = chaseState(St, dist, dt); W.rampage.band = c.state; }
+      if (crossS != null && !crossed && (lead.s || 0) > crossS + site.crossing.over && (!escort || route.nearest(escort.x, escort.z, escort.s ?? lead.s, 60) > crossS + 6)) { crossed = true; note('crossing'); return true; }
       else if (d.goal === 'coverChase') { const c = coverState(St, dist, dt); W.rampage.band = c.state; hud.cover({ state: c.state, k: coverK(dist) }); if (c.call === 'dispatch') speak(bark('far', { who: 'Dispatch', text: 'Four-David, confirm your location.', radio: true })); if (c.call === 'jay') speak(bark('near', { who: R.castName('Jay') || 'Jay', text: 'You trying to catch me, Doug?', radio: true })); }
-      else if (d.goal === 'intercept') { const s = interceptState(St, { dist, hits: (K.hits || 0) + mandiHits, stage: K.stage || 0 }); W.rampage.band = s; if (s === 'stopped' && !stopT) { stopT = nowT; agg.mode('park'); note('stopped'); } }
+      else if (d.goal === 'intercept') { const s = interceptState(St, { dist, hits: K.hits || 0, stage: K.stage || 0, t: el }); W.rampage.band = s; if (s === 'stopped' && !stopT) { stopT = nowT; agg.mode('park'); note('stopped'); } }
+      else if (d.goal === 'record') {
+        // (his car in the Kastell's frame: ahead of its centre (along) and to its left (lat); his braking from his speed)
+        const fx = Math.sin(lead.h), fz = Math.cos(lead.h), dx = car.position.x - lead.x, dz = car.position.z - lead.z, v = car.speed || 0, decel = (lastV - v) / Math.max(dt, 1e-3); lastV = v;
+        const r = recordState(RS, { along: dx * fx + dz * fz, lat: dx * Math.cos(lead.h) - dz * Math.sin(lead.h), hwA: lead.hw || 1, hwB: 1.0, decel: dt > 0 ? decel : 0, dt, side: d.record.side, need: d.record.secs });
+        W.rampage.band = r.state; W.rampage.rec = { k: +r.k.toFixed(3), t: +(RS.t || 0).toFixed(2), breaks: RS.breaks || 0, on: !!RS.on };
+        recHud.set({ k: r.k, state: r.state, secs: RS.t || 0, need: d.record.secs });
+        if (r.call && nowT - recBarkT > 3500) { recBarkT = nowT; speak(bark(r.call === 'hold' ? 'recHold' : 'recBreak', { who: 'Mandi', text: r.call === 'hold' ? 'Hold it. Hold it. Don\'t you dare brake.' : 'Too far. Again.' })); }
+        if (r.state === 'done' && !stopT) { stopT = nowT - 2400; note('filmed', +(RS.t || 0).toFixed(1)); }
+        if (!stopT && site.wash && lead.s >= route.len - site.wash.back - 12) { stopT = nowT - 2600; note('wash-reached'); }
+      }
       else if (d.goal === 'protect') { const s = protectState(St, { distToGuard: guard ? Math.hypot(lead.x - guard.x, lead.z - guard.z) : Infinity, speed: Math.abs(lead.speed || 0), dt }); W.rampage.band = s; if ((s === 'boxed' || s === 'through') && !stopT) { stopT = nowT; note(s); if (s === 'through') try { stage.onThrough?.(); } catch {} } }
       // (HEAT: Jake wanted; his crashes and time near the scene raise it)
       if (d.heat) { const dm = W.crash?.damage?.taken ?? 0, hs = W.street?.hits || 0, crash = (dm - dmg0 > 0.004 ? 1 : 0) + (hs - hits0); dmg0 = dm; hits0 = hs; const near = Math.hypot(car.position.x - a0.x, car.position.z - a0.z) < 60 || dist < 60; W.rampage.heat = heatStep(HS, { dt, crash, nearScene: near }); hud.heat(W.rampage.heat); if (W.rampage.heat > heatLevel0 && W.rampage.heat >= 2) speak(bark('heat', { who: 'Dispatch', text: 'All units, Hotel Guy sighted. Approach with caution.', radio: true })); heatLevel0 = W.rampage.heat; }
@@ -188,14 +221,19 @@ export async function runActRampage(R, d0, t) {
   } finally { R.ui?.objective?.(null); }
   // ---------------------------------------------------------------- the outcome: flags and costs, never a fail
   W.rampage.state = 'outcome';
-  const res = d.goal === 'chase' ? (St.lost ? 'lost' : 'kept') : d.goal === 'coverChase' ? coverOutcome(St) : d.goal === 'intercept' ? (St.stopped ? 'stopped' : 'escaped') : (St.boxed ? 'boxed' : 'through');
+  const res = d.goal === 'chase' ? (St.lost ? 'lost' : 'kept') : d.goal === 'coverChase' ? coverOutcome(St) : d.goal === 'intercept' ? (St.stopped ? 'stopped' : 'escaped') : d.goal === 'record' ? (RS.done ? 'filmed' : 'missed') : (St.boxed ? 'boxed' : 'through');
   const out = outcomeOf(d, res);
   if (act === 'ram') { out.flags.push('mega7_damaged'); W.act2 = W.act2 || {}; try { W.act2.mega7 = W.crash?.damage?.state?.() || null; } catch {} }
   if (d.heat) out.flags.push(`heat_${Math.min(5, W.rampage.heat || 0)}`);
+  if (d.goal === 'record') { recHud?.hide(); out.flags.push(RS.done ? d.record.flag : `${d.record.flag}_false`); try { const st = R.M?.()?.state; if (st) { st.vars = st.vars || {}; st.vars[d.record.flag] = !!RS.done; } } catch {} }
   try { const st = R.M?.()?.state; if (st) { st.flags = st.flags || {}; for (const f of out.flags) st.flags[f] = true; for (const [m, v] of Object.entries(out.meters)) R.applySet?.({ meters: { [m]: { add: v } } }); } } catch (e) { console.warn('[rampage] outcome', e); }
   note('outcome', out.key, out.flags);
+  // (the act's own ending: polkClip's cut-in and the car wash; R4's train at the crossing)
+  W.rampage.state = 'ending';
+  try { await stage.ending?.({ res, out, RS, crossed, agg, dist: W.rampage.dist }); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[rampage] ending', e); }
+  cutOn(W, false); W.rampage.state = 'outcome';
   sayAt('end'); if (out.line) speak(out.line);
-  const stats = { ...agg.stats(), act, stage: K.stage, hits: K.hits || 0, taps: K.taps || 0, flats: [...(K.flats || [])], gunner: { shots: gunner?.shots || 0 }, mandi: { shots: mandi?.shots || 0, hits: mandiHits }, heat: W.rampage.heat ?? null, cutin: shots.map((s) => [s.id, s.dur]), movers: (W.street?.movers || []).map((m) => ({ pushes: m.pushes, dodges: m.dodges })), act2: stage.stats?.() || null };
+  const stats = { ...agg.stats(), act, rec: d.goal === 'record' ? { t: +(RS.t || 0).toFixed(2), breaks: RS.breaks || 0, done: !!RS.done } : undefined, crossed: crossS != null ? crossed : undefined, asDoug: asDoug ? asDoug.figs.length : undefined, stage: K.stage, hits: K.hits || 0, taps: K.taps || 0, flats: [...(K.flats || [])], gunner: { shots: gunner?.shots || 0 }, mandi: { shots: mandi?.shots || 0, hits: mandiHits }, heat: W.rampage.heat ?? null, cutin: shots.map((s) => [s.id, s.dur]), movers: (W.street?.movers || []).map((m) => ({ pushes: m.pushes, dodges: m.dodges })), act2: stage.stats?.() || null };
   W.rampage.stats = stats; W.rampage.outcome = out;
   // ---------------------------------------------------------------- tidy, then the hand-off (`then`)
   gunner?.stop?.(); mandi?.stop?.();
@@ -203,6 +241,7 @@ export async function runActRampage(R, d0, t) {
   for (const [f, p0] of posts) if (f) f.post = p0;
   for (const f of Object.values(figs)) try { giveGaze(f); unseatFrom(R, f); } catch {}
   if (passenger) try { giveGaze(passenger); unseatFrom(R, passenger); } catch {}
+  try { asDoug?.undo(); } catch {}
   try { chase.stop(); } catch {}
   for (const u of unmovers) try { u(); } catch {}
   document.body.classList.remove('rampage-on');
@@ -210,6 +249,17 @@ export async function runActRampage(R, d0, t) {
   setTimeout(() => { for (const c of cleanups) try { c(); } catch {} }, d.keepSet ? 1e9 : 25000);
   if (d.then && typeof d.then === 'object' && d.then.type === 'pursuit' && R.run) { note('then', 'pursuit'); await R.run(d.then, t); }
   return { outcome: out.key, flags: out.flags, stats };
+}
+
+/** each of a cut-in's lenses met once behind a black beat (its pipelines and textures made then, not mid-shot): ~0.25 s
+ *  a lens, the city held black; capped at 6 s in all */
+export async function warmShots(R, shots, t, note = () => {}) {
+  if (!shots?.length || /[?&]nowarm=1\b/.test(globalThis.location?.search || '')) return;
+  let el = document.getElementById('a2-warm'); if (!el) { el = document.createElement('div'); el.id = 'a2-warm'; Object.assign(el.style, { position: 'fixed', inset: '0', zIndex: 39, background: '#000', pointerEvents: 'none', opacity: '0', transition: 'opacity .18s' }); document.body.appendChild(el); }
+  el.style.opacity = '1'; const w0 = performance.now(), W = R.W, was = !!W.cutin, st0 = W.rampage?.state; cutOn(W, true); if (W.rampage) W.rampage.state = 'warm';
+  try { await new Promise((r) => setTimeout(r, 200)); await Promise.race([R.shots(shots.map((x) => ({ ...x, id: `warm-${x.id}`, dur: 0.25, to: undefined, lookTo: undefined, fovTo: undefined })), t), new Promise((r) => setTimeout(r, 6000))]); }
+  catch (e) { if (e && e.name === 'Fail') throw e; }
+  finally { el.style.opacity = '0'; cutOn(W, was); if (W.rampage && W.rampage.state === 'warm') W.rampage.state = st0; note('warm', +((performance.now() - w0) / 1000).toFixed(2)); }
 }
 
 // (a passenger beside him in his car: the worn model's own seat, R1's Doug; Mandi in R2)
@@ -282,9 +332,12 @@ const STAGERS = {
     };
   },
 
-  // R3: Duke at the wheel rams the morning traffic toward the market; the stalls on the Ferry Building's plaza
+  // R3: Rocky at the wheel (masked, one hand), Duke strapped in the back begging, rams the morning traffic toward the
+  // market; the stalls on the Ferry Building's plaza. The MEGA 7's blows this event are kept (keepMega7: its dents put
+  // back whenever the car is repaired as new for the rest of the game)
   async ram(c) {
     const { W, site, route, sAt, lead, place, fr, phone, note, clearCrowd, cleanups, ground, R } = c;
+    const rec = recordMega7(W);
     const app = W.app, mk = site.market, mS = route.nearest(mk.at[0], mk.at[1]);
     const mp = offsetAt(route, mS, site.kerb + mk.back), side = 1;
     const g = marketStalls(THREE, mk.stalls, phone); g.position.set(mp.x, ground(mp.x, mp.z, 'person'), mp.z); g.rotation.y = mp.h; app.scene.add(g); cleanups.push(() => g.removeFromParent());
@@ -301,7 +354,7 @@ const STAGERS = {
       guard: { x: guardP.x, z: guardP.z, r: site.guard.r },
       shots: [
         shot('fog', 2.1, fr(sAt + 34, site.lane - 2.5, 1.1), fr(sAt + 4, -site.kerb + 1.5, 1.0), 44),
-        shot('ram', 1.6, fr(sAt + 17, side * -site.kerb + 0.4, 0.75), fr(sAt + 21, site.lane, 0.8), 40),
+        shot('ram', 1.6, fr(sAt + 24, side * -site.kerb + 0.4, 0.75), fr(sAt + 13, site.lane, 0.9), 40),
         // (the market in the fog from its stalls, the road beyond, where it is coming)
         shot('market', 2.0, fr(mS + 6, site.kerb + mk.back + 3, 1.6), fr(mS - 40, site.lane, 1.2), 50),
       ],
@@ -316,15 +369,20 @@ const STAGERS = {
       },
       during(P) { if (Math.hypot(P.x - mp.x, P.z - mp.z) < 70) clearCrowd(mp.x, mp.z, 30); },
       onThrough() { clearCrowd(mp.x, mp.z, 30); try { R.M?.()?.log?.push(['rampage', 'market-scatter']); } catch {} },
-      stats: () => ({ rammed, market: [Math.round(mp.x), Math.round(mp.z)] }),
+      async ending() { const kept = rec.stop(); W.act2 = W.act2 || {}; W.act2.mega7 = { dents: kept }; keepMega7(W); note('mega7', kept.length); },
+      stats: () => ({ rammed, market: [Math.round(mp.x), Math.round(mp.z)], mega7: rec.n() }),
     };
   },
 
-  // R4: the truck boxed at the light, its crew out, driven off with the Kastell behind
+  // R4: the truck at the light, the grey van noses across its front, Jay into its cab (two taps on its roof), Kessler
+  // takes the van; both go, the van its escort; it ends at the Mission Bay crossing: the arms down, the bells, a freight
+  // train across the frame, Doug braking gently short of it ("Four-David. Lost visual. Train.")
   async hijack(c) {
-    const { site, route, sAt, lead, escort, place, fr, note, ground, tapTwice } = c;
+    const { R, W, d, site, route, sAt, lead, escort, place, fr, note, ground, tapTwice, phone, cleanups, speak, clearCrowd } = c;
     place(lead, sAt, site.lane, null, 0); // (the truck at the light)
-    if (escort) place(escort, sAt - 14, site.lane + 3.4, null, 9); // (the Kastell coming up the next lane)
+    if (escort) place(escort, sAt - 14, site.lane + 3.4, null, 9); // (the grey van coming up the next lane)
+    // (the crossing, built now and hidden until it is needed: its arms up)
+    const X = site.crossing ? (() => { const cs = route.nearest(site.crossing.at[0], site.crossing.at[1]), p = offsetAt(route, cs, 0), k = buildCrossing({ ...site.crossing.train, halfStreet: site.kerb, phone }); k.group.position.set(p.x, ground(p.x, p.z), p.z); k.group.rotation.y = p.h; /* (its +x along the track: across the street; its +z the street's way) */ k.group.visible = false; W.app.scene.add(k.group); cleanups.push(() => k.dispose()); return { s: cs, p, k }; })() : null;
     const box = offsetAt(route, sAt + 7.5, site.lane + 0.6);
     let opened = false;
     return {
@@ -346,13 +404,50 @@ const STAGERS = {
         if (u > 2.1 && !opened) { opened = true; try { P.rs?.setDoor?.('L', 1); } catch {} tapTwice('hijack'); note('truck-taken'); }
         if (u > 3.6) { try { P.rs?.setDoor?.('L', 0); } catch {} P.s = route.nearest(P.x, P.z, P.s ?? sAt, 30); const aim = offsetAt(route, P.s + 10, site.lane - 0.8), wh = Math.atan2(aim.x - P.x, aim.z - P.z); P.h += clamp(Math.atan2(Math.sin(wh - P.h), Math.cos(wh - P.h)), -1.2 * dt, 1.2 * dt); P.speed = Math.min(10, (P.speed || 0) + 3.5 * dt); P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z); }
       },
-      stats: () => ({ opened }),
+      // (the crossing: once the truck and the van are over it, the arms come down and the train comes through; he is put
+      // short of it, braking gently, and the lens on his windshield with the train filling the frame)
+      async ending({ crossed }) {
+        if (!X || !crossed) return;
+        const k = X.k, car = W.car, cm = W.app.controllerManager; k.group.visible = true; k.down(1); k.bell(true);
+        let raf = 0, last = performance.now(); const tick = () => { raf = requestAnimationFrame(tick); const nw = performance.now(); k.update(Math.min(0.05, (nw - last) / 1000)); last = nw; }; raf = requestAnimationFrame(tick); cleanups.push(() => cancelAnimationFrame(raf));
+        // (the street's people and its traffic kept off the tracks while it passes)
+        clearCrowd(X.p.x, X.p.z, 24);
+        const hidden = []; try { for (const v of W.app.trafficSystem?.cars || []) { if (Math.hypot(v.x - X.p.x, v.z - X.p.z) < 30 && v.mesh?.visible) { v.mesh.visible = false; hidden.push(v); } } } catch {}
+        cleanups.push(() => { for (const v of hidden) try { v.mesh.visible = true; } catch {} });
+        // (him: put short of the arms in his lane, rolling to a stop; his input off for the beat)
+        const sb = X.s - (site.crossing.stopBack || 16), me = offsetAt(route, sb, site.lane);
+        try { R.putPlayer?.({ x: me.x, z: me.z, heading: me.h, name: 'the Mission Bay crossing' }, 'car'); } catch {}
+        car.speed = 3.2; W.app.cameraSystem.resetForTeleport?.();
+        k.run(24); /* (already across the street when the lens comes: the locomotive past, its box cars filling the frame) */
+        cutOn(W, true);
+        const fx = Math.sin(me.h), fz = Math.cos(me.h), lx = Math.cos(me.h), lz = -Math.sin(me.h), gy = ground(me.x, me.z);
+        const at = (al, la, up) => [me.x + fx * al + lx * la, gy + up, me.z + fz * al + lz * la];
+        // (the lines over the train: Doug's radio and Jake's two, the screenplay's end, said as their shots come)
+        const trainLines = (d.lines || []).filter((l) => l.at === 'train' || l.at === 'train2');
+        const said = new Set(); const sayShot = (id) => { for (const l of trainLines) if (l.at === id && !said.has(l)) { said.add(l); speak(l); } };
+        const shots = fitCutin([
+          // (behind Doug's coupe, low: the arms down, the train filling the frame across the street)
+          shot('train', 2.6, at(-7.5, -1.4, 1.15), at(14, 0.4, 2.2), 44),
+          // (the windshield from the hood: Doug and Jake, the train's sides going by behind the glass)
+          shot('train2', 2.4, at(3.6, 0.35, 1.25), at(0.2, 0.0, 1.15), 36),
+        ]);
+        await warmShots(R, shots, R.M?.()?.tok, note);
+        const pre = performance.now(); let si = 0;
+        const brake = () => { const u = (performance.now() - pre) / 1000; if (u > shots[0].dur && si === 0) { si = 1; sayShot('train2'); } car.speed = Math.max(0, (car.speed || 0) - 1.6 / 60); try { cm.setTouchInput?.('backward', 0); } catch {} if (u < shots[0].dur + shots[1].dur + 0.2) requestAnimationFrame(brake); };
+        sayShot('train'); requestAnimationFrame(brake);
+        W.rampage.shotId = 'train';
+        try { await R.shots(shots, R.M?.()?.tok); } catch (e) { if (e && e.name === 'Fail') throw e; }
+        note('train', Math.round(k.span().nose));
+        // (the bells on a little longer, then the arms up once it has gone)
+        setTimeout(() => { k.bell(false); k.down(0); }, 6000);
+      },
+      stats: () => ({ opened, crossing: !!X }),
     };
   },
 
   // R5: the ATM on its chain, torn out of the wall; the cash down Larkin
   async atm(c) {
-    const { W, site, route, sAt, lead, place, fr, phone, note, clearCrowd, cleanups, ground, tapTwice, K } = c;
+    const { R, W, site, route, sAt, lead, place, fr, phone, note, clearCrowd, cleanups, ground, tapTwice, K, figs, carOf, seatsOf } = c;
     const app = W.app, side = site.side;
     const p = offsetAt(route, sAt, 0), n = { x: Math.cos(p.h) * side, z: -Math.sin(p.h) * side };
     const f = findFrontage(W, { x: p.x, z: p.z, nx: n.x, nz: n.z });
@@ -364,6 +459,17 @@ const STAGERS = {
     const chain = buildChain(THREE, phone ? 14 : 22); app.scene.add(chain.mesh); cleanups.push(() => chain.dispose());
     const hitch = () => { const v = V().set(0, 0.62, -(lead.hl || 2.4) - 0.15); lead.group.updateMatrixWorld(true); return lead.group.localToWorld(v); };
     const B = createPaperBurst(W, { phone }); cleanups.push(() => B.dispose());
+    // (Duke and Kessler on foot at the winch: either side of the chain behind the Kastell, facing the wall, masked; then
+    // put in its back seats as the cut goes to the drag)
+    const winch = [];
+    for (const [k, [who0, seat]] of (site.winch || []).entries()) {
+      const who = R.castName(who0) || who0, hz = hitch(), side2 = k ? -1 : 1;
+      const x = hz.x - n.x * 1.4 + Math.cos(lead.h) * side2 * 1.1, z = hz.z - n.z * 1.4 - Math.sin(lead.h) * side2 * 1.1;
+      try { const f = await R.cast.spawn(who, { x, z, heading: Math.atan2(n.x, n.z) + side2 * 0.5 }); if (f) { for (const kk of GOON_KIT) try { wear(f, kk, true); } catch {} noGaze(f); winch.push({ who, who0, seat, f }); figs[who] = f; } } catch (e) { console.warn('[rampage] winch', who, e); }
+    }
+    note('winch', winch.map((w) => w.who));
+    let boarded = false;
+    const board = () => { if (boarded) return; boarded = true; const marks = seatsOf(0); for (const w of winch) { const mark = marks[w.seat] || marks.rear || marks.passenger; if (!mark) continue; seatIn(R, lead.group, w.who, mark, 0, false).then((f) => { if (f) { figs[w.who] = f; carOf[w.who] = lead; noGaze(f); for (const kk of GOON_KIT) try { wear(f, kk, true); } catch {} } }).catch(() => {}); } note('winch-in'); };
     let ripped = false, raf = 0, last = performance.now(), dragT = 0;
     const tick = () => { raf = requestAnimationFrame(tick); const nw = performance.now(), dt = Math.min(0.05, (nw - last) / 1000); last = nw; try { B.update(dt); } catch {} try { A.update(dt, ripped ? hitch() : null, site.atm.chain, ground); } catch {} try { chain.set(hitch(), A.hook()); } catch {}
       if (ripped && Math.abs(lead.speed || 0) > 3 && (dragT -= dt) <= 0) { dragT = phone ? 0.12 : 0.06; const q = A.group.position; try { W.crash?.fx?.spark?.(q.x, q.y + 0.1, q.z, -Math.sin(lead.h), -Math.cos(lead.h), phone ? 3 : 7, 5); } catch {} } };
@@ -385,6 +491,7 @@ const STAGERS = {
         shot('drag', 1.8, fr(sAt + 34, -side * 1.5, 1.6), fr(sAt + 10, side * (site.kerb - 1.5), 0.9), 46),
       ],
       script(P, dt, u) {
+        if (W.rampage.shotId === 'drag') board();
         if (u < 1.0) return;
         if (u >= 1.0 && !this.tapped) { this.tapped = true; tapTwice('atm'); }
         if (u < 1.7) return;
@@ -394,8 +501,74 @@ const STAGERS = {
         P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z);
         const hz = hitch(); if (!ripped && Math.hypot(hz.x - wallAt.x, hz.z - wallAt.z) > site.atm.chain + 0.4) { rip(); K.hit?.(P.x, P.z, 6); }
       },
-      finish() { if (!ripped) rip(); },
-      stats: () => ({ ripped, paper: B.stats?.() || null }),
+      finish() { if (!ripped) rip(); board(); },
+      stats: () => ({ ripped, paper: B.stats?.() || null, winch: winch.map((w) => w.who) }),
+    };
+  },
+
+  // M07.polk: the women's Kastell out of a two-hour space on Polk and north at the limit, a paper tag taped in its back
+  // window; the record goal against it (runActRampage's 'record'); then polkClip's cut-in (or Mandi's "Nothing") and the
+  // car wash at the north end: the Kastell in under the brushes, the foam over his windshield, gone
+  async polk(c) {
+    const { R, W, d, site, route, sAt, lead, place, fr, phone, note, cleanups, ground, speak, clearCrowd } = c;
+    const app = W.app;
+    place(lead, sAt, site.side * (site.kerb - 1.6), null, 0);
+    const plate = tempPlate(lead); cleanups.push(() => plate.dispose());
+    // (the wash over its lane near the north end, its way along the route)
+    const wS = route.len - (site.wash?.back || 34), wp = offsetAt(route, wS, site.lane);
+    const wash = buildCarWash({ name: site.wash?.name, phone }); wash.group.position.set(wp.x, ground(wp.x, wp.z), wp.z); wash.group.rotation.y = wp.h; app.scene.add(wash.group); cleanups.push(() => wash.dispose());
+    let raf = 0, last = performance.now(); const tick = () => { raf = requestAnimationFrame(tick); const nw = performance.now(); try { wash.update(Math.min(0.05, (nw - last) / 1000)); } catch {} last = nw; }; raf = requestAnimationFrame(tick); cleanups.push(() => cancelAnimationFrame(raf));
+    try { app.renderer?.compileAsync?.(wash.group, app.cameraSystem.camera, app.scene)?.catch?.(() => {}); } catch {}
+    const say = async (lines) => { for (const l of lines || []) { devTag(l); await R.sayLine(R.castName(l.who) || l.who, l.text, R.M?.()?.tok, l.radio || l.phone ? { phone: 'video' } : {}).catch(() => {}); } };
+    return {
+      shots: [
+        // (low across Polk from the far kerb: the black Kastell in its two-hour space, signalling out)
+        shot('space', 2.0, fr(sAt + 9, -site.side * 1.2, 0.95), fr(sAt - 0.5, site.side * (site.kerb - 1.6), 1.1), 38),
+        // (behind it as it pulls out into the lane, the masks at its wheel through the back glass, the paper tag)
+        shot('out', 2.2, fr(sAt - 12, site.lane - 0.4, 1.55), fr(sAt + 8, site.lane, 1.2), 40),
+      ],
+      script(P, dt, u) {
+        if (u < 1.6) { P.speed = 0; return; }
+        P.s = route.nearest(P.x, P.z, P.s ?? sAt, 30); const aim = offsetAt(route, P.s + 9, site.lane), wh = Math.atan2(aim.x - P.x, aim.z - P.z);
+        P.h += clamp(Math.atan2(Math.sin(wh - P.h), Math.cos(wh - P.h)), -0.9 * dt, 0.9 * dt); P.speed = Math.min(7, (P.speed || 0) + 3.5 * dt);
+        P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z);
+      },
+      stats: () => ({ wash: [Math.round(wp.x), Math.round(wp.z)] }),
+      async ending({ RS }) {
+        const tok = R.M?.()?.tok;
+        // (polkClip: Mandi's clip, from her window beside its back door: the two masks, the paper tag; moving with it)
+        if (RS.done) {
+          const v = Math.max(4, lead.speed || 0), fx = Math.sin(lead.h), fz = Math.cos(lead.h), dur = 2.6;
+          // (in its own frame by its heading: its right (the passenger side) is -(cos h, -sin h))
+          const hw = lead.hw || 1, hl = lead.hl || 2.4, rx = -Math.cos(lead.h), rz = Math.sin(lead.h), gy = ground(lead.x, lead.z);
+          const loc = (right, up, ahead) => [lead.x + rx * right + fx * ahead, gy + up, lead.z + rz * right + fz * ahead];
+          const cam = loc(hw + 1.9, 1.35, -0.4), look = loc(hw * 0.35, 1.32, -hl * 0.75);
+          const mv = (p) => [p[0] + fx * v * dur, p[1], p[2] + fz * v * dur];
+          cutOn(W, true); W.rampage.shotId = 'clip';
+          const lines = say(d.record.success);
+          try { await R.shots([{ id: 'clip', dur, cam, to: mv(cam), look, lookTo: mv(look), fov: 34 }], tok); } catch (e) { if (e && e.name === 'Fail') throw e; }
+          cutOn(W, false); await lines;
+        } else await say(d.record.fail);
+        // (the car wash: the Kastell put short of it in its lane and on in under the brushes; the lens at its mouth)
+        clearCrowd(wp.x, wp.z, 20);
+        place(lead, wS - 24, site.lane, null, 6); lead.group.visible = true;
+        const hidden = []; try { for (const v of app.trafficSystem?.cars || []) { if (Math.hypot(v.x - wp.x, v.z - wp.z) < 45 && v.mesh?.visible) { v.mesh.visible = false; hidden.push(v); } } } catch {}
+        cleanups.push(() => { for (const v of hidden) try { v.mesh.visible = true; } catch {} });
+        const me = offsetAt(route, wS - 52, site.lane); try { R.putPlayer?.({ x: me.x, z: me.z, heading: me.h, name: 'Polk Street' }, 'car'); } catch {} W.car.speed = 5; W.app.cameraSystem.resetForTeleport?.();
+        lead.script = (P, dt) => { P.s = route.nearest(P.x, P.z, P.s ?? wS - 22, 30); const aim = offsetAt(route, P.s + 8, site.lane), wh = Math.atan2(aim.x - P.x, aim.z - P.z); P.h += clamp(Math.atan2(Math.sin(wh - P.h), Math.cos(wh - P.h)), -1.2 * dt, 1.2 * dt); P.speed = 5.5; P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z); try { P.update?.(dt, P.speed); } catch {} };
+        const wl = (d.lines || []).filter((l) => l.at === 'wash'); for (const l of wl) speak(l);
+        cutOn(W, true); W.rampage.shotId = 'wash';
+        // (from the far kerb behind it, the wash's mouth ahead: the black Kastell rolling in under its sign)
+        const washShot = { id: 'wash', dur: 3.0, cam: fr(wS - 31, site.lane + 4.2, 1.7), to: fr(wS - 28, site.lane + 4.0, 1.8), look: fr(wS - 16, site.lane, 1.2), lookTo: fr(wS - 6, site.lane, 1.6), fov: 42 };
+        await warmShots(R, [washShot], tok, note);
+        try { await R.shots([washShot], tok); } catch (e) { if (e && e.name === 'Fail') throw e; }
+        // (the foam over his windshield: a white-out; gone when it lifts, him out the far end)
+        const wo = whiteOut({ inS: 0.5, holdS: 2.2, outS: 0.9 });
+        await wo.held;
+        lead.group.visible = false; lead.script = (P) => { P.speed = 0; };
+        const ex = offsetAt(route, wS + 14, site.lane); try { R.putPlayer?.({ x: ex.x, z: ex.z, heading: ex.h, name: 'Polk Street' }, 'car'); } catch {} W.car.speed = 3; W.app.cameraSystem.resetForTeleport?.();
+        wo.out(); cutOn(W, false); note('wash', RS.done ? 'filmed' : 'missed');
+      },
     };
   },
 
@@ -428,7 +601,9 @@ const STAGERS = {
 // light ahead of him (a gap it rubber-bands to), and only when he closes inside `close` m does it leave him, still in its
 // lane; never a ram, never the wrong side. THE HARD RULE as the aggressor's: it stops short of anyone in its way.
 export const PHANTOM = Object.freeze({ limit: 15.6, flee: 22, gap: [34, 48], close: 14, stop: 1.1, junction: 9, accel: 4.5, brake: 7 });
-function createPhantom(R, { P, route, target, lane = 0, phone = false } = {}) {
+// `pace` (M07.polk's record goal, "She's doing twenty-five!"): it holds that speed in its lane whatever he does (he can
+// come alongside and match it; it never flees, never rams), easing only when he is far behind
+function createPhantom(R, { P, route, target, lane = 0, phone = false, pace = null } = {}) {
   const { W, app } = R, cm = app.controllerManager, TS = app.trafficSystem;
   const S = { mode: 'lead', t: 0, rams: 0, swipes: 0, shoves: 0, taps: 0, minPed: Infinity, pedStops: 0, dodges: 0, stops: 0, stopT: 0, wrongWay: 0, log: [] };
   const note = (k, v) => { S.log.push([+S.t.toFixed(2), k, v]); if (S.log.length > 40) S.log.shift(); };
@@ -445,6 +620,7 @@ function createPhantom(R, { P, route, target, lane = 0, phone = false } = {}) {
     while (nextNode < nodes.length && nodes[nextNode] < P.s + 0.5) nextNode++;
     let vt;
     if (S.mode === 'park') vt = 0;
+    else if (pace) vt = gap < -40 ? pace * 1.25 : pace;
     else if (gap < PHANTOM.close) vt = PHANTOM.flee;
     else vt = Math.max(0, Math.min(PHANTOM.limit, (me.speed || 0) * 0.9 + (gap - PHANTOM.gap[0]) * 0.35));
     if (gap > PHANTOM.gap[1] + 30) vt = Math.min(vt, 4);
@@ -547,10 +723,40 @@ function buildChain(T, n = 20) {
   };
 }
 
-/** R3's cost carried: the MEGA 7's dents (W.act2.mega7, the damage's state() at R3's end) put back on it in a later mission
- *  (a staging hook: the car is repaired as new when a mission puts it far away, wagmi/crash/damage.js) */
+/** R3's cost carried (the screenplay: "MEGA 7 damage persists for the rest of the game"): the MEGA 7's blows during R3
+ *  recorded in the car's own frame (recordMega7: each hit's speed, cost and point, through the chassis), and put back
+ *  whenever the car is repaired as new (wagmi/crash/damage.js repairs it when a mission puts it far away): keepMega7
+ *  watches for a clean car and replays them (replayMega7), its health and its record of knocks left as they were.
+ *  W.act2.mega7 = { dents: [{ sp, cost, dsp, l: [x, y, z] }] } */
+export function recordMega7(W) {
+  const D = W.crash?.damage, car = W.car, out = [];
+  if (!D?.hit || !car?.chassisPivot) return { stop: () => out, n: () => 0 };
+  const hit0 = D.hit;
+  D.hit = function (sp, x, z, cost, dsp) {
+    try { if (Number.isFinite(x) && Number.isFinite(z) && out.length < 24) { car.chassisPivot.updateMatrixWorld(true); const l = car.chassisPivot.worldToLocal(new THREE.Vector3(x, (car.position.y || 0) + 0.6, z)); out.push({ sp: +(+sp).toFixed(2), cost: Number.isFinite(cost) ? cost : null, dsp: Number.isFinite(dsp) ? dsp : null, l: [+l.x.toFixed(3), +l.y.toFixed(3), +l.z.toFixed(3)] }); } } catch {}
+    return hit0.apply(this, arguments);
+  };
+  return { stop() { if (D.hit !== hit0) D.hit = hit0; return out; }, n: () => out.length };
+}
 export function replayMega7(W, rec) {
-  const D = W.crash?.damage; if (!D || !rec) return 0;
-  let n = 0; for (const dn of rec.dents || []) { try { D.hit?.(dn.sp || 12, dn.x ?? 0, dn.z ?? 0); n++; } catch {} }
+  const D = W.crash?.damage, car = W.car; if (!D?.hit || !rec || !Array.isArray(rec.dents) || !car?.chassisPivot) return 0;
+  const keep = { health: D.health, taken: D.taken, hits: D.hits, zones: { ...D.zones }, limping: D.limping, smoking: D.smoking };
+  let n = 0; car.chassisPivot.updateMatrixWorld(true);
+  for (const dn of rec.dents) { try { const w = car.chassisPivot.localToWorld(new THREE.Vector3(...dn.l)); D.hit(dn.sp, w.x, w.z, Math.max(0.001, dn.cost ?? 0.01), dn.dsp ?? dn.sp); n++; } catch {} }
+  Object.assign(D, { health: keep.health, taken: keep.taken, hits: keep.hits, limping: keep.limping, smoking: keep.smoking }); Object.assign(D.zones, keep.zones);
   return n;
+}
+/** keep the MEGA 7's R3 dents for the session: whenever the damage reads clean (repaired) on the MEGA 7 (the worn
+ *  'lucy-sedan', Mandi's white car), its R3 dents are put back (once a repair) */
+export function keepMega7(W) {
+  if (W.__mega7Keep) return; W.__mega7Keep = true;
+  const isMega7 = () => { const st = W.car?.roadster?.__worn; return !!st?.id && /lucy|mega/i.test(String(st.id)); };
+  let lastDents = -1;
+  const tick = () => {
+    requestAnimationFrame(tick);
+    const D = W.crash?.damage, rec = W.act2?.mega7; if (!D || !rec?.dents?.length) return;
+    if (D.dents === 0 && lastDents !== 0 && isMega7() && !W.cutscene) { const n = replayMega7(W, rec); W.act2.mega7Replays = (W.act2.mega7Replays || 0) + 1; W.act2.mega7Last = n; }
+    lastDents = D.dents;
+  };
+  requestAnimationFrame(tick);
 }

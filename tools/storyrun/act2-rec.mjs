@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Goonstown Story V2.2: the ACT II demo (tools/storyrun/act2-demo.mjs's local world) recorded and checked in headless Chrome,
-// one mission a run: the taunt call (A2T), the goose chase (A2G), the chime through the wall (A2W), the rampages R2-R5.
+// one mission a run: the taunt call (A2T), the goose chase (A2G), the chime through the wall (A2W), the rampages R2-R5,
+// M07.polk's record goal (M7P) and M09.puzzle's replay and branches (M9P; --extra '&autochime=1' plays BRANCH A).
 // Stills at each beat, short webp clips (a cut-in, the call, the wall beat), and the checks:
 //   - no pedestrian contact: every crew car's (the street's movers') closest person to its body while it moves (> 0), and
 //     the aggressor's own record; the crowd's keep-clear pushes counted
@@ -45,12 +46,21 @@ async function clip(name, secs, every = 110) {
   return path.basename(outF);
 }
 
+// (a clip of a whole cut-in: the page's screencast, in the background while the beats go on (V2.2: a captured clip of
+// 2.4 s at a screenshot's pace was six frames of R2's cut-in); written as webp when it stops)
+const casts = {}; let castOn = null;
+page.on((m) => { if (m.method !== 'Page.screencastFrame') return; page.send('Page.screencastFrameAck', { sessionId: m.params.sessionId }).catch(() => {}); const c = castOn && casts[castOn]; if (!c) return; const f = path.join(c.dir, `f${String(c.n++).padStart(4, '0')}.jpg`); writeFileSync(f, Buffer.from(m.params.data, 'base64')); c.ts.push(Date.now()); });
+async function castStart(name) { if (flag('noclip') || casts[name] || castOn) return; const dir = path.join(OUT, `.cast-${tag}-${name}`); mkdirSync(dir, { recursive: true }); casts[name] = { dir, n: 0, ts: [], t0: Date.now() }; castOn = name; await page.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: phone ? 540 : 960, maxHeight: phone ? 1200 : 540, everyNthFrame: 1 }).catch(() => {}); log({ castStart: name }); }
+async function castStop() { const name = castOn; if (!name) return null; castOn = null; await page.send('Page.stopScreencast').catch(() => {}); const c = casts[name]; const files = readdirSync(c.dir).filter((f) => f.endsWith('.jpg')).sort().map((f) => path.join(c.dir, f)); const outF = path.join(OUT, `${tag}-${name}.webp`); const secs = (Date.now() - c.t0) / 1000; const ms = Math.round(secs * 1000 / Math.max(1, files.length)); let r = files.length ? spawnSync('img2webp', ['-loop', '0', '-lossy', '-q', '55', '-d', String(ms), ...files, '-o', outF], { encoding: 'utf8' }) : { status: 1 };
+  // (a phone's screencast changes its frame size as the page settles: img2webp wants one size, so the most common is kept)
+  if (r.status !== 0 && files.length) { const q = spawnSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', ...files], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || ''; const dims = {}; let cur = null; for (const ln of q.split('\n')) { if (ln.startsWith('/')) cur = ln.trim(); else if (cur && /pixel(Width|Height)/.test(ln)) dims[cur] = (dims[cur] ? dims[cur] + 'x' : '') + ln.split(':')[1].trim(); } const cnt = {}; for (const v of Object.values(dims)) cnt[v] = (cnt[v] || 0) + 1; const best = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]?.[0]; const keep = files.filter((f) => dims[f] === best); if (keep.length) r = spawnSync('img2webp', ['-loop', '0', '-lossy', '-q', '55', '-d', String(Math.round(secs * 1000 / keep.length)), ...keep, '-o', outF], { encoding: 'utf8' }); } rmSync(c.dir, { recursive: true, force: true }); log({ clip: path.basename(outF), frames: files.length, secs: +secs.toFixed(1), ok: r.status === 0 }); return r.status === 0 ? { file: path.basename(outF), frames: files.length, secs: +secs.toFixed(1) } : null; }
+
 // in the page: frame times by phase, the crew-car pedestrian gaps every frame, the rampage chase assist
 const INSTALL = `(() => {
   if (window.__a2) return true;
   const S = window.__a2 = { byPhase: {}, phase: 'load', last: performance.now(), assist: true, gap: null, gapAt: null, near: 0 };
   const W = window.WAGMI;
-  const loop = (t) => { const dt = t - S.last; S.last = t; if (dt > 0 && dt < 1000) (S.byPhase[S.phase] ||= []).push(dt);
+  const loop = (t) => { const dt = t - S.last; S.last = t; if (dt > 0 && dt < 1000) (S.byPhase[S.phase] ||= []).push(dt); else if (dt >= 1000) { S.long = S.long || {}; (S.long[S.phase] ||= []).push(Math.round(dt)); }
     // (the gap: each mover's body (no margin) to every person on foot, while it moves)
     try { const ms = W.street && W.street.movers || []; const C = W.street.crowd, TS = W.app.trafficSystem;
       for (const m of ms) { const c = m.cur; if (!c || Math.abs(c.speed) < 0.5) continue;
@@ -71,11 +81,14 @@ const INSTALL = `(() => {
     const look = Math.max(9, Math.min(22, (car.speed || 0) * 0.8 + 7)), p = rt.at(s + look);
     const want = Math.atan2(p.x - car.position.x, p.z - car.position.z), err = Math.atan2(Math.sin(want - car.heading), Math.cos(want - car.heading));
     const st = Math.max(-1, Math.min(1, err * 2.2)); cm.setTouchInput('left', st > 0 ? st : 0); cm.setTouchInput('right', st < 0 ? -st : 0);
-    const back = R.act === 'hijack' ? 45 : R.act === 'ram' ? 10 : 20;
-    const gap = (P.s == null ? 0 : P.s) - s, v = car.speed || 0, vt = Math.max(5, Math.min(32, (P.speed || 0) + (gap - back) * 0.6)) * (Math.abs(err) > 0.6 ? 0.55 : 1);
+    // (R3: into its back, the way the screenplay boxes it: 'Hit him where it's expensive')
+    const back = R.act === 'hijack' ? 45 : R.act === 'ram' ? -4 : R.act === 'polk' ? 0 : 20;
+    // (the record goal: beside its passenger side, 3.1 m to its right, matching its speed; the steering aims at that lane)
+    if (R.act === 'polk') { const q = rt.at(s + look), lat = (window.__a2lat != null ? window.__a2lat : -4.4), px = q.x + Math.cos(q.h) * lat, pz = q.z - Math.sin(q.h) * lat; const w2 = Math.atan2(px - car.position.x, pz - car.position.z), e2 = Math.atan2(Math.sin(w2 - car.heading), Math.cos(w2 - car.heading)), st2 = Math.max(-1, Math.min(1, e2 * 2.4)); cm.setTouchInput('left', st2 > 0 ? st2 : 0); cm.setTouchInput('right', st2 < 0 ? -st2 : 0); }
+    const gap = (P.s == null ? 0 : P.s) - s, v = car.speed || 0, vt = Math.max(R.act === 'polk' ? 0 : 5, Math.min(32, (P.speed || 0) + (gap - back) * (R.act === 'polk' ? 0.9 : 0.6))) * (Math.abs(err) > 0.6 ? 0.55 : 1);
     let ped = false; try { const fx = Math.sin(car.heading), fz = Math.cos(car.heading); for (const o of W.street.crowd.around(car.position.x, car.position.z, 22, [])) { const dx = o.x - car.position.x, dz = o.z - car.position.z, al = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx); if (al > 0 && al < 6 + v * 0.9 && la < 2.2) ped = true; } } catch (e) {}
     if (ped) { cm.setTouchInput('forward', 0); cm.setTouchInput('backward', 1); return; }
-    cm.setTouchInput('forward', v < vt ? 1 : 0); cm.setTouchInput('backward', v > vt + 3 ? 0.7 : 0); cm.setTouchInput('boost', 0);
+    cm.setTouchInput('forward', v < vt ? (R.act === 'polk' ? Math.min(1, (vt - v) * 0.5 + 0.15) : 1) : 0); cm.setTouchInput('backward', v > vt + (R.act === 'polk' ? 4 : 3) ? 0.7 : 0); cm.setTouchInput('boost', 0);
   };
   requestAnimationFrame(drive);
   return true;
@@ -106,16 +119,20 @@ const SAMPLE = `(() => {
   const hudEl = document.getElementById('a2-hud'); const hudShown = !!(hudEl && hudEl.children.length && vis(hudEl));
   const choice = !!document.querySelector('.wg-choice.on, #wg .wg-choice:not(.hide)');
   const cine = document.body.classList.contains('wg-cine');
+  const cut = cine || !!W.cutin;
   const clock = [...document.querySelectorAll('body *')].filter((e) => e.children.length === 0 && /^\\s*\\d{1,3}:\\d{2}(:\\d{2})?\\s*$/.test(e.textContent || '') && !(e.closest && e.closest('#a2-hud')) && vis(e)).map((e) => (e.className || '') + '|' + ((e.parentElement && e.parentElement.className) || ''));
   const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
-  S.phase = R && (R.state === 'cutin' || R.state === 'switch' || R.state === 'event') ? R.state : A.taunt && A.taunt.state === 'talk' ? 'call' : A.wall && A.wall.state !== 'done' ? 'wall' : A.goose && A.goose.state ? 'goose-' + A.goose.state : 'play';
-  return { ready: true, m: W.mission && W.mission.id, cine, shotId: R && R.shotId, rstate: R && R.state, act: R && R.act, dist: R && R.dist, band: R && R.band, heat: R && R.heat,
+  S.phase = R && (R.state === 'cutin' || R.state === 'switch' || R.state === 'event' || R.state === 'warm' || R.state === 'ending') ? R.state : A.taunt && A.taunt.state === 'talk' ? 'call' : A.wall && A.wall.state !== 'done' ? 'wall' : A.goose && A.goose.state ? 'goose-' + A.goose.state : 'play';
+  const recEl = document.getElementById('a2-rec'), rec = recEl && recEl.classList.contains('on') ? { phone: recEl.classList.contains('phone'), text: (recEl.textContent || '').trim(), state: recEl.className } : null;
+  const replay = A.replay ? { state: A.replay.state, chime: A.replay.chime, tapped: A.replay.tapped, heardAt: A.replay.heardAt } : null;
+  const reg = A.register || null;
+  return { ready: true, m: W.mission && W.mission.id, cine, rec, recState: R && R.rec || null, replay, reg, branch: A.goose && A.goose.branch || null, cutin: !!W.cutin, shotId: R && R.shotId, rstate: R && R.state, act: R && R.act, dist: R && R.dist, band: R && R.band, heat: R && R.heat,
     agg: R && R.aggressor ? R.aggressor.stats() : null, outcome: R && R.outcome ? R.outcome.key : null, rstats: R && R.stats ? { act2: R.stats.act2, movers: R.stats.movers, mandi: R.stats.mandi, gunner: R.stats.gunner, cutin: R.stats.cutin } : null,
     taunt: A.taunt ? { state: A.taunt.state, face: A.taunt.face, lines: A.taunt.lines, clues: A.taunt.clues, dana: A.taunt.dana, danaAt: A.taunt.danaAt, danaEnd: A.taunt.danaEnd, wall: A.taunt.wall } : null,
     goose: A.goose ? { i: A.goose.i, stop: A.goose.stop, state: A.goose.state, puzzle: A.goose.puzzle, news: A.goose.news, flags: A.goose.flags.slice(-8), result: A.goose.result || null } : null,
     wall: A.wall || null, cards: (A.cards || []).length, cardBeat: A.cardBeat || null, timer: A.timer ? { secs: A.timer.secs, out: !!A.timer.out } : null,
     feed, caller, subs, hud, hudShown, choice, neck, fire, drFire: Dr ? Dr.stats().fire : 'none', hits: W.street ? W.street.hits : null, heap: mem, gap: S.gap, gapAt: S.gapAt, near: S.near,
-    pushes: (W.street && W.street.movers || []).reduce((n, m) => n + (m.pushes || 0), 0), clock: cine ? clock : [], done: !!(document.querySelector('.wg-passed.on, #wg .wg-passed') && vis(document.querySelector('.wg-passed.on, #wg .wg-passed'))) };
+    pushes: (W.street && W.street.movers || []).reduce((n, m) => n + (m.pushes || 0), 0), clock: cut ? clock : [], done: !!(document.querySelector('.wg-passed.on, #wg .wg-passed') && vis(document.querySelector('.wg-passed.on, #wg .wg-passed'))) };
 })()`;
 const JUMP = `(() => { const W = window.WAGMI, Q = W.pack && W.pack.def && W.pack.def.places || {}, st = W.act2 && W.act2.goose; const md = (W.pack.def.missions || []).find((m) => m.id === (W.mission && W.mission.id)); const st0 = (md && md.steps || []).find((x) => x.type === 'goosechase'); const stop = st0 && st0.stops.find((x) => x.id === (st && st.stop)); const key = stop && String(stop.to || '').replace(/^@/, ''); const p = Q[key]; if (!p || !p.at) return { none: key };
   const [x, z, hd] = p.at, h = (hd || 0) * Math.PI / 180, c = W.car; c.position.x = x - Math.sin(h) * 6; c.position.z = z - Math.cos(h) * 6; c.heading = h; c.speed = 0; if (c.mesh) { c.mesh.position.x = c.position.x; c.mesh.position.z = c.position.z; } try { W.app.cameraSystem.resetForTeleport(); } catch (e) {} return { to: key }; })()`;
@@ -128,6 +145,7 @@ await page.send('Page.navigate', { url: BASE + '/?city=sf' }); await sleep(1200)
 await ev(`(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('mc.pack.hotel-week')) localStorage.removeItem(k); })()`);
 await page.send('Page.navigate', { url });
 log({ url, phone });
+let recSeen = [], branchSeen = null, mega7 = null;
 let lastShotId = null, shotIdT = 0, driveT = 0, installed = false, last = null, heapReady = null, heapPeak = 0, fireMax = 0, subsOnCall = 0, clockInCut = [], neckMax = {}, minAgg = null, feedNames = new Set(), hudSeen = new Set(), endT = 0, evT = 0, hb = 0;
 const clips = [];
 while (Date.now() - T0 < SECS * 1000) {
@@ -154,21 +172,34 @@ while (Date.now() - T0 < SECS * 1000) {
   if (s.cardBeat === 'on') { await shot(`card-${s.cards}`); if (s.cards === 1) clips.push(await clip('card', 2.4, phone ? 160 : 120)); }
   if (s.wall) { if (s.wall.state === 'call') await shot('wall-room-call'); if (s.wall.state === 'heard') { clips.push(await clip('wall-beat', 3.0, phone ? 160 : 120)); await shot('wall-heard'); } }
   if (s.shotId !== lastShotId) { lastShotId = s.shotId; shotIdT = Date.now(); }
-  if (s.rstate === 'cutin' && s.shotId && Date.now() - shotIdT > 650) { if (!seen.has('clip-cutin-' + s.act)) clips.push(await clip('cutin-' + s.act, 2.4, phone ? 160 : 110)); await shot(`cutin-${s.act}-${s.shotId}`); }
+  if (s.rstate === 'cutin' && !castOn && !casts['cutin-' + s.act]) await castStart('cutin-' + s.act);
+  if (s.rstate === 'ending' && s.cutin && !castOn && !casts['ending-' + s.act]) await castStart('ending-' + s.act);
+  if (castOn && ((castOn.startsWith('cutin') && s.rstate !== 'cutin') || (castOn.startsWith('ending') && s.rstate !== 'ending'))) clips.push(await castStop());
+  if ((s.rstate === 'cutin' || (s.rstate === 'ending' && s.cutin)) && s.shotId && Date.now() - shotIdT > 500) await shot(`${s.rstate}-${s.act}-${s.shotId}`);
+  if (s.rec) { recSeen.push(s.rec); if (s.recState && s.recState.k > 0.3) await shot('record-filling'); }
+  if (s.reg === 'on') await shot('register');
+  if (s.replay && s.replay.state === 'play') { await shot('replay'); if (s.replay.chime) await shot('replay-chime-tapped'); if (!casts['replay'] && !castOn) await castStart('replay'); }
+  if (castOn === 'replay' && !(s.replay && s.replay.state === 'play')) clips.push(await castStop());
+  if (s.branch) branchSeen = s.branch;
   if (s.rstate === 'event') { if (!evT) evT = Date.now(); const el = (Date.now() - evT) / 1000; if (el > 5) await shot(`event-${s.act}-1`); if (el > 16) await shot(`event-${s.act}-2`); if (el > 30) await shot(`event-${s.act}-3`); }
   if (s.rstate === 'done' || s.outcome) await shot(`outcome-${s.act}`);
   if (Date.now() - hb > 10000) { hb = Date.now(); log({ hb: s.m, phase: s.rstate || (s.taunt && s.taunt.state) || (s.goose && s.goose.state) || (s.wall && s.wall.state), dist: s.dist, band: s.band, heat: s.heat, gap: s.gap, gapAt: s.gapAt, pushes: s.pushes, heap: s.heap, goose: s.goose && { stop: s.goose.stop, state: s.goose.state, news: s.goose.news }, agg: s.agg && { v: s.agg.v, s: s.agg.s, of: s.agg.of, minPed: s.agg.minPed, rams: s.agg.rams } }); }
-  if (s.done || (MISSION.startsWith('R') && s.outcome && !endT)) { if (!endT) { endT = Date.now(); await sleep(1500); await shot('end'); } }
+  if (s.done || ((MISSION.startsWith('R') || MISSION === 'M7P') && s.outcome && s.rstate === 'done' && !endT)) { if (!endT) { endT = Date.now(); await sleep(1500); await shot('end');
+    // (R3's cost carried: the MEGA 7's dents, then the car put 120 m off (a repair as new), and its dents again)
+    if (s.act === 'ram') { mega7 = await ev(`(async () => { const W = window.WAGMI, D = W.crash.damage, c = W.car, b = { dents: D.dents, rec: (W.act2.mega7 && W.act2.mega7.dents || []).length }; c.position.x += 120; if (c.mesh) c.mesh.position.x = c.position.x; await new Promise((r) => setTimeout(r, 1500)); return { ...b, afterMoveDents: D.dents, replays: W.act2.mega7Replays || 0, health: +D.health.toFixed(2) }; })()`); log({ mega7 }); await shot('mega7-after-move'); } } }
   if (endT && Date.now() - endT > 9000) break;
 }
-const frames = await ev(FRAMES), heapEnd = await ev(HEAP);
-const summary = { tag, url, shots, clips: clips.filter(Boolean), last: last && { taunt: last.taunt, goose: last.goose, wall: last.wall, outcome: last.outcome, rstats: last.rstats, cards: last.cards }, checks: {
+if (castOn) clips.push(await castStop());
+const frames = await ev(FRAMES), heapEnd = await ev(HEAP), longFrames = await ev('(window.__a2 && window.__a2.long) || null'), rlog = await ev('(window.WAGMI.rampage && window.WAGMI.rampage.log) || null');
+const summary = { tag, url, shots, clips: clips.filter(Boolean), last: last && { taunt: last.taunt, goose: last.goose, wall: last.wall, outcome: last.outcome, rstats: last.rstats, cards: last.cards, rlog }, checks: {
   pedestrians: { crewCarMinGapToBodyWhileMoving: last ? last.gap : null, at: last ? last.gapAt : null, aggressorMinPed: minAgg, keepClearPushes: last ? last.pushes : null, ok: !last || last.gap == null || last.gap > 0 },
   fire: { drawn: fireMax, director: last ? last.drFire : null, ok: fireMax === 0 },
   neckYawMaxDeg: neckMax, neckOk: Object.values(neckMax).every((v) => v <= 45),
   clockInCutins: [...new Set(clockInCut)], clockOk: clockInCut.length === 0,
   subtitlesOnCallsFrames: subsOnCall, subsOk: subsOnCall === 0, callNameTags: [...feedNames], hudItems: [...hudSeen],
-  frames, heapMB: { atStart: heapReady, peak: heapPeak, endAfterGC: heapEnd }, errors: errs.slice(0, 30), errorsOk: errs.filter((e) => !/^warning/.test(e)).length === 0,
+  record: recSeen.length ? { phoneIconOnly: recSeen.every((r) => !r.phone || !r.text), textOnPhone: recSeen.filter((r) => r.phone && r.text).length, samples: recSeen.length, last: last && last.recState } : null,
+  branch: branchSeen, mega7,
+  frames, longFramesMs: longFrames, heapMB: { atStart: heapReady, peak: heapPeak, endAfterGC: heapEnd }, errors: errs.slice(0, 30), errorsOk: errs.filter((e) => !/^warning/.test(e)).length === 0,
 } };
 writeFileSync(path.join(OUT, `${tag}-summary.json`), JSON.stringify(summary, null, 1));
 log({ summary: path.join(OUT, `${tag}-summary.json`), checks: summary.checks });

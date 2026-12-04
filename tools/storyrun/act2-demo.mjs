@@ -10,7 +10,10 @@
 //         years" against Doug's Pier Fourteen), (3) a CHASE of the women in the Kastell (rampage act bait, the 'women' phantom profile), each with its card
 //   A2W   THE BEAT: Room 1412 at night, the FaceTime, the elevator chime through the phone and then through the wall (N5.chime)
 //   R2 R3 R4 R5   the Act II rampages (polk-clay driveby/intercept, embarcadero-ferry ram/protect, fourth-brannan hijack/
-//         coverChase, larkin-geary atm/intercept + HEAT)
+//         coverChase ended by the Mission Bay crossing's train, larkin-geary atm/intercept + HEAT)
+//   M7P   M07.polk RULE TWO: the taunt, then the women's Kastell up Polk and the RECORD goal (polkClip), the car wash
+//   M9P   M09.puzzle RULE FIVE: the puzzle call, the REPLAY (the chime: BRANCH A, Ocampo, the register, the live-screen
+//         deadline; missed: BRANCH B), both on to the laundromat at Fourteenth and Mission and its fight
 //   node tools/storyrun/act2-demo.mjs [--from <world.json>] [--csv <ACT2-LINES.csv>] [--out tools/storyrun/test-packs/goonstown-act2]
 // Play (dev only):
 //   node tools/serve.mjs 6461 127.0.0.1
@@ -61,8 +64,10 @@ world.places = { ...(world.places || {}),
   // (the goose chase: from the Embarcadero at Bryant, north to the Ferry Building's front on Doug's word)
   'a2-goose': { at: [1250, 168, -26], name: 'the Embarcadero at Bryant' },
   'a2-ferry': { ...onRoute('embarcadero-ferry', ferryS - 18, emb.lane), name: 'the Ferry Building' },
-  'a2-pier14': { '@': 'pier24', name: 'Pier Fourteen' }, 'a2-14-mission': { '@': 'mission_14', name: 'Fourteenth and Mission' },
+  'a2-pier14': { '@': 'pier24', name: 'Pier Fourteen' }, 'a2-14-mission': { at: [-1564, 2447, 0], name: 'Fourteenth and Mission' },
   'a2-taunt': { at: [-900, 210, 90], name: 'Geary St' },
+  'a2-m7p': { ...siteStart('polk-north'), name: 'Polk St at Sutter' },
+  'a2-pier45': { ...onRoute('embarcadero-ferry', 60, -6.5), name: 'the Embarcadero' },
 };
 
 // ------------------------------------------------------------------ A2T: the first taunt call (M07.taking)
@@ -140,13 +145,14 @@ const R2 = R('R2', 'polk-clay', { title: 'Polk Street Drive-By', time: 'D3 17:25
     outcomes: { stopped: { flags: ['r2_stopped'] }, escaped: { flags: ['r2_escaped', 'm06_late_dinner'] } } }, ...sayAll(picks('R2.polk', [19, 20, 21, 22, 23, 24]), 'r2-after')] });
 const R3 = R('R3', 'embarcadero-ferry', { title: 'Embarcadero Ram', time: 'D4 08:20', clock: { day: 4, start: '08:20', end: '08:50', light: 'morning' }, stakes: 'Box him before the market.', passLine: 'It\'s ripe. It\'s perfect.',
   steps: [{ type: 'rampage', id: 'r3', anchor: 'embarcadero-ferry', act: 'ram', car: 'kastell', switchTo: false, crew: ['Rocky', 'Duke'], playAs: 'jake', passenger: 'Mandi', goal: 'protect', cap: 90,
-    lines: [...timedL('R3.ram', { 1: 'fog', 2: 'ram' }), ...timedL('R3.ram', { 5: 1, 6: 4, 7: 8, 8: 12, 9: 15, 10: 20, 11: 26 })],
+    lines: [...timedL('R3.ram', { 1: 'fog', 2: 'ram', 4: 'market' }), ...timedL('R3.ram', { 3: 0.4, 5: 2, 6: 6, 7: 10, 8: 14, 9: 18, 10: 22, 11: 28 })],
     outcomes: { boxed: { flags: ['r3_boxed'] }, through: { flags: ['r3_through'] } } }, ...sayAll(picks('R3.ram', [12]), 'r3-after'),
   { type: 'card', id: 'r3-card', reveal: true }, ...sayAll(picks('R3.ram', [13, 14, 15, 16, 17]), 'r3-card-after')] });
 const R4 = R('R4', 'fourth-brannan', { title: 'The Ironbay Hijack', vehicle: 'doug-car', time: 'D4 16:35', clock: { day: 4, start: '16:35', end: '17:05', light: 'golden' }, stakes: 'Be seen. Don\'t catch them.', passLine: 'Trains don\'t stop for me.',
-  steps: [...sayAll(picks('R4.hijack', [1, 2]), 'r4-before'), { type: 'rampage', id: 'r4', anchor: 'fourth-brannan', act: 'hijack', car: 'ironbay', cars: ['ironbay', 'gray-van'], switchTo: false, crew: ['Duke', 'Kessler', 'Jay'], playAs: 'doug', goal: 'coverChase', cap: 120, barks,
-    lines: timedL('R4.hijack', { 3: 2, 4: 6, 5: 10, 6: 14, 7: 16, 8: 18, 10: 24, 12: 30, 13: 36, 14: 41, 15: 46, 16: 50, 17: 56, 18: 61, 19: 68 }),
-    outcomes: { clean: { flags: ['r4_cover_clean'] }, noticed: { flags: ['r4_cover_noticed'] }, tooClose: { flags: ['r4_cover_close'] } } }, ...sayAll(picks('R4.hijack', [21, 22, 23, 24]), 'r4-after')] });
+  steps: [...sayAll(picks('R4.hijack', [1, 2]), 'r4-before'), { type: 'rampage', id: 'r4', anchor: 'fourth-brannan', act: 'hijack', car: 'ironbay', cars: ['ironbay', 'gray-van'], switchTo: false, crew: ['Jay', 'Kessler'], playAs: 'doug', goal: 'coverChase', cap: 120,
+    barks: { far: picks('ACT2.barks', [1, 2, 10]).concat(picks('R4.hijack', [9, 20])), near: picks('ACT2.barks', [6, 7]).concat(picks('R4.hijack', [11, 21])), heat: picks('ACT2.barks', [3, 4]) },
+    lines: [...timedL('R4.hijack', { 3: 2, 4: 6, 5: 10, 6: 14, 7: 16, 8: 18, 10: 24, 12: 30, 13: 36, 14: 41, 15: 46, 16: 50, 17: 56, 18: 61, 19: 68 }), ...timedL('R4.hijack', { 22: 'train', 23: 'train2' })],
+    outcomes: { clean: { flags: ['r4_cover_clean'] }, noticed: { flags: ['r4_cover_noticed'] }, tooClose: { flags: ['r4_cover_close'] } } }, ...sayAll(picks('R4.hijack', [24]), 'r4-after')] });
 const R5 = R('R5', 'larkin-geary', { title: 'The ATM Rip', time: 'D5 13:10', clock: { day: 5, start: '13:10', end: '13:40', light: 'afternoon' }, stakes: 'Hotel Guy, at the scene.', passLine: 'I\'m trending down.',
   steps: [...sayAll(picks('R5.atm', [1]), 'r5-before'), { type: 'rampage', id: 'r5', anchor: 'larkin-geary', act: 'atm', car: 'kastell', switchTo: false, crew: ['Rocky', 'Duke', 'Kessler'], playAs: 'jake', passenger: 'Mandi', goal: 'intercept', heat: true, cap: 120, barks,
     lines: [...timedL('R5.atm', { 2: 'chain', 3: 'rip' }), ...timedL('R5.atm', { 4: 1, 5: 4, 6: 7, 7: 11, 8: 15, 9: 19, 10: 22, 11: 28, 12: 32, 13: 36 })],
@@ -157,7 +163,53 @@ const A2C = { id: 'A2C', title: 'The Card', vehicle: 'lucy-sedan', start: '@a2-t
   steps: [{ type: 'time', at: 'D4 22:40', blend: 0, light: 'night', id: 'a2c-time' }, { type: 'card', id: 'a2c-card', reveal: true }, { type: 'card', id: 'a2c-card2', reveal: true }] };
 
 // ------------------------------------------------------------------ into the world
-const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C];
+// ------------------------------------------------------------------ M7P: M07.polk, rule two and the record goal
+const polkFace = (ns) => picks('M07.polk', ns);
+const M7P = R('M7P', 'polk-north', { title: 'Rule Two', time: 'D4 10:30', clock: { day: 4, start: '10:30', end: '10:50', light: 'morning' }, stakes: 'Record. Don\'t catch.', passLine: 'Somebody always pays up front.',
+  steps: [...sayAll(polkFace([1, 2]), 'm7p-radio'),
+    { type: 'taunt', id: 'm7p-call', caller: 'w1', from: 'Dana', order: 'lines', lines: polkFace([3, 4, 7, 8, 9]), rule: { text: pick('M07.polk', 3)?.text || 'Rule two.' }, layers: ['chime'], office: 'hideout', light: 'day' },
+    { type: 'rampage', id: 'm7p', anchor: 'polk-north', act: 'polk', car: 'kastell', switchTo: false, crew: ['Whiteout', 'Rocky'], playAs: 'jake', passenger: 'Mandi', goal: 'record', cap: 120,
+      record: { secs: 8, side: 'passenger', flag: 'polkClip', success: polkFace([21, 22, 23]), fail: polkFace([24]) },
+      barks: { recHold: polkFace([20]), recBreak: polkFace([19]) },
+      lines: [...timedL('M07.polk', { 25: 'wash' }), ...timedL('M07.polk', { 10: 1, 11: 6, 12: 9, 13: 13, 15: 17, 16: 21, 17: 24, 18: 40 })],
+      outcomes: { filmed: { flags: ['m07_polk_filmed'] }, missed: { flags: ['m07_polk_missed'] } } },
+    ...sayAll(polkFace([26, 27]), 'm7p-after')] });
+if (!pick('M07.polk', 3)) M7P.steps = M7P.steps.filter((x) => x.type !== 'taunt');
+
+// ------------------------------------------------------------------ M9P: M09.puzzle, the replay and its two branches
+const pz = (n, extra = {}) => pick('M09.puzzle', n, extra);
+const asItem = (l) => (l ? { who: l.who, text: l.text, ...(l.radio ? { radio: true } : {}) } : null);
+const items = (ns, extra = {}) => ns.map((n) => asItem(pz(n, extra))).filter(Boolean);
+const M9P = { id: 'M9P', title: 'Rule Five', vehicle: 'lucy-sedan', start: '@a2-pier45', time: 'D5 12:05', clock: { day: 5, start: '12:05', end: '12:40', light: 'afternoon' }, card: 'slam', city: 'San Francisco',
+  stakes: 'She makes them wait.', passLine: 'Laundry.',
+  steps: [
+    { type: 'time', at: 'D5 12:05', blend: 0, sky: 'overcast', id: 'm9p-time' },
+    { type: 'goosechase', id: 'm9p', stops: [
+      { id: 'puzzle', play: 'puzzle', lead: 'dana', drive: false, radio: [], card: false,
+        puzzle: { prompt: 'Where is she?', timeout: 20,
+          taunt: { caller: 'w1', from: 'Dana', order: 'lines', lines: [1, 2, 3, 4, 5, 6].map((n) => pz(n)).filter(Boolean).map((l) => ({ who: l.who, text: l.text })), layers: ['chime'], office: 'hideout', light: 'day' },
+          replay: { words: ['fourteen', 'weeks', 'thirteen', 'years', 'counting'], need: ['fourteen', 'thirteen'], secs: 9 },
+          after: items([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]),
+          branch: {
+            A: [...items([20, 21, 22, 23]), { ...asItem(pz(24)), phone: true }, { register: { text: '1413 · MEGA CORP BLOCK · VIP · PRIVACY REQUESTED', secs: 3.2 } }, { ...asItem(pz(25)), phone: true }, ...items([26]),
+              { taunt: { caller: 'w1', from: 'Dana', order: 'lines', lines: [27, 28, 29].map((n) => pz(n)).filter(Boolean).map((l) => ({ who: l.who, text: l.text })), layers: ['none'], office: 'hideout', light: 'day', ring: 1.4 } },
+              { deadline: { secs: 720, flag: 'live_screen_late' } }, ...items([30, 31, 32])],
+            B: items([33, 34]),
+          },
+          join: items([35, 36, 37, 38]),
+          options: [{ text: 'Pier Fourteen', to: '@a2-pier14', from: 'doug' }, { text: 'Fourteenth and Mission', to: '@a2-14-mission', from: 'dana' }] } },
+      // (both branches: the laundromat at Fourteenth and Mission; the tablet rings before the fight, its first line the branch's)
+      { id: 'laundromat', play: 'fight', lead: 'dana', to: '@a2-14-mission', name: 'Fourteenth and Mission', radio: [], tauntAt: 'before',
+        byBranch: {
+          A: { radio: picks('M09.tomission', [7, 8]).map((l) => ({ ...l, radio: false })), taunt: { caller: 'w1', from: 'Dana', order: 'lines', lines: picks('M09.laundromat', [4, 5]).map((l) => ({ who: l.who, text: l.text })), layers: ['none'], office: 'hideout', light: 'day' } },
+          B: { taunt: { caller: 'w1', from: 'Dana', order: 'lines', lines: picks('M09.laundromat', [3, 5]).map((l) => ({ who: l.who, text: l.text })), layers: ['none'], office: 'hideout', light: 'day' } },
+        },
+        fight: { enemies: ['Duke'], arena: '@a2-14-mission', win: 'survive', timer: 12, hp: 100, objective: '**Lose slowly**', why: 'Duke caught him at the dryers.' },
+        card: { reveal: true }, after: picks('M09.laundromat', [23, 24]) },
+    ] },
+  ] };
+
+const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C, M7P, M9P];
 for (const m of ADD) for (const s of m.steps) if (s.type === 'say' && !s.text) throw new Error(`empty line ${m.id} ${s.id}`);
 world.missions = world.missions.filter((m) => !ADD.some((x) => x.id === m.id));
 const i6 = world.missions.findIndex((m) => m.id === 'M06');
@@ -169,10 +221,13 @@ for (const act of world.acts || []) if (act.order?.includes('M06')) { act.order 
 // (the story's say, unvoiced). The clips are served from voice-a2/, a link to the manifest's folder)
 const VMAN = path.resolve(opt('voice', '../HotelWeek/voice/elevenlabs/manifest-v2-act2.json'));
 let voiced = 0;
+// (and, last of all, the lead's 4 Dec: manifest-v2-act1.json (Mandi's entrance, R1.0-R1.9, D1/D2) and manifest-v2-revoice.json
+// (36 revoiced lines): the same clips-v2 folder, each keyed by its own scene; a key with no CSV row keeps its own speaker and text)
+const VMANS = [VMAN, ...['manifest-v2-act1.json', 'manifest-v2-revoice.json'].map((f) => path.join(path.dirname(VMAN), f))].filter((f) => existsSync(f));
 if (existsSync(VMAN) && world.voice) {
-  const man = JSON.parse(readFileSync(VMAN, 'utf8')), vdir = path.dirname(VMAN);
+  const vdir = path.dirname(VMAN);
   const V = world.voice; V.lines ||= []; V.clips ||= {};
-  for (const [key, c] of Object.entries(man.clips || {})) {
+  for (const mf of VMANS) for (const [key, c] of Object.entries(JSON.parse(readFileSync(mf, 'utf8')).clips || {})) {
     if (!c?.file || !existsSync(path.join(vdir, c.file))) continue;
     const sid = key.slice(0, key.lastIndexOf('.')), ord = key.slice(key.lastIndexOf('.') + 1);
     const r = rows.find((x) => x.scene_id === sid && String(+x.order) === String(+ord));

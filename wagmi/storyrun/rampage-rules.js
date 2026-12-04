@@ -1,18 +1,19 @@
 // Mog City story runner: THE GOON SQUAD RAMPAGE's rules (Goonstown Story V2.1, STORY-V2-OUTLINE section 3 "In the
 // engine"). Plain functions, no three.js, so node --test runs them (tests/goonstown-v21.test.mjs):
 //   - the `rampage` step's pack fields: rampageErrors(s) for the pack check (pack.js), normRampage(s) for the runner
-//       { anchor, act: smash|driveby|ram|hijack|atm|pileup|bait, car, crew, playAs: jake|doug,
-//         goal: chase|intercept|protect|coverChase, cap (s), outcomes, lines, then }
+//       { anchor, act: smash|driveby|ram|hijack|atm|pileup|bait|polk, car, crew, playAs: jake|doug,
+//         goal: chase|intercept|protect|coverChase|record, cap (s), outcomes, lines, then, record }
 //   - the cut-in's length (3-6 s, CUTIN), the clock hidden in a cut-in (driving only: clockShown)
-//   - the event's state by goal: chaseState (stay on it), coverState (Doug's COVER band), interceptState, protectState
+//   - the event's state by goal: chaseState (stay on it), coverState (Doug's COVER band), interceptState, protectState,
+//     recordState (M07.polk: hold alongside the Kastell's passenger side while Mandi films, a cumulative 8 s: polkClip)
 //   - fail-forward: outcomeOf(d, result) -> { key, flags, meters }: an outcome only sets flags and costs; nothing fails
 //   - the aggressor's choices (aggressor.js drives by them): leadSpeed, brakeCheck, pedDodge (the HARD RULE: it steers
 //     round people, never through them), rammable, roofTaps, stageOf (the Kastell's damage states)
 //   - a route as a polyline with its length along it: routeLine(points) -> { len, at(s), nearest(x, z, s0) }
 // No line here is a real person's or brand's: the store is Halden & Vane Jewelers, the car the Kastell (no badge).
 
-export const ACTS = Object.freeze(['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait']);
-export const GOALS = Object.freeze(['chase', 'intercept', 'protect', 'coverChase']);
+export const ACTS = Object.freeze(['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait', 'polk']);
+export const GOALS = Object.freeze(['chase', 'intercept', 'protect', 'coverChase', 'record']);
 export const PLAY_AS = Object.freeze(['jake', 'doug']);
 // (the crew's cars: the Kastell, and the getaway the crew switches to when it is crashed (the owner's amendment 3, 3 Dec:
 // an Oaktown coupe in BLUE, that model's debut))
@@ -27,12 +28,19 @@ export const BAND = Object.freeze({
   // COVER (Doug's events): inside `near` he looks like he is catching them (Jay calls), past `far` dispatch notices; `warn`
   // s outside the band before either is said; the event is clean if he stays in it until the cap
   cover: Object.freeze({ near: 25, far: 90, warn: 2.5 }),
-  // intercept: alongside or ahead within `reach` m with `hits` blows landed (or its damage stage up to `stage`)
-  intercept: Object.freeze({ reach: 8, hits: 2, stage: 2 }),
+  // intercept: alongside or ahead within `reach` m with `hits` blows landed by his car (or its damage stage up to `stage`),
+  // never before `minSecs` into the event (V2.2 R2: Mandi's tyre shots counted as blows and a test driver on its bumper
+  // ended it in 5 s; the run-flats hold (the screenplay), so her shots are not blows)
+  intercept: Object.freeze({ reach: 8, hits: 2, stage: 2, minSecs: 18 }),
+  // record (M07.polk): alongside the crew car's `side` (its passenger side: its right), the side gap (between the two
+  // bodies) under `gap` m and the centres within `along` m of each other, not braking (his decel under `brake` m/s2);
+  // a cumulative `need` s fills the meter (Mandi's clip); `breakSecs` off it after filling a little is a break (her bark)
+  record: Object.freeze({ gap: 3.0, along: 3.2, need: 8, brake: 3.5, breakSecs: 0.6 }),
   // protect: the crew's car kept off the guarded spot (`guard` m round it) until the cap, or boxed (stood still `boxed` s)
   protect: Object.freeze({ guard: 25, boxed: 2.5 }),
 });
-export const OUTCOMES = Object.freeze({ chase: ['kept', 'lost'], coverChase: ['clean', 'noticed', 'tooClose'], intercept: ['stopped', 'escaped'], protect: ['boxed', 'through'] });
+export const OUTCOMES = Object.freeze({ chase: ['kept', 'lost'], coverChase: ['clean', 'noticed', 'tooClose'], intercept: ['stopped', 'escaped'], protect: ['boxed', 'through'], record: ['filmed', 'missed'] });
+export const RECORD_SIDES = Object.freeze(['passenger', 'driver', 'either']);
 
 const isStr = (v, n = 64) => typeof v === 'string' && v.length > 0 && v.length <= n;
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -61,6 +69,17 @@ export function rampageErrors(s) {
   }
   if (s.lines != null && !(Array.isArray(s.lines) && s.lines.every((l) => l && isStr(l.who, 32) && isStr(l.text, 300) && (l.at == null || num(l.at, 0, 240) || isStr(l.at, 24))))) e.push('rampage lines: [{ who, text, at: s | mark }]');
   if (s.then != null && !(s.then && typeof s.then === 'object' && s.then.type === 'pursuit')) e.push("rampage then: a pursuit step ({ type: 'pursuit', ... })");
+  if (s.record != null) {
+    const r = s.record;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) e.push('rampage record: { secs, side, flag, success, fail }');
+    else {
+      if (r.secs != null && !num(r.secs, 3, 30)) e.push('rampage record secs: 3-30');
+      if (r.side != null && !RECORD_SIDES.includes(r.side)) e.push(`rampage record side: one of ${RECORD_SIDES.join(', ')}`);
+      if (r.flag != null && !/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/.test(r.flag)) e.push('rampage record flag: a flag name');
+      for (const k of ['success', 'fail']) if (r[k] != null && !(Array.isArray(r[k]) && r[k].length <= 6 && r[k].every((l) => l && isStr(l.who, 32) && isStr(l.text, 300)))) e.push(`rampage record ${k}: up to 6 [{ who, text }]`);
+    }
+  }
+  if (s.goal === 'record' && s.record == null) e.push('rampage goal record: its record { secs, side, flag }');
   return e;
 }
 
@@ -75,6 +94,7 @@ export function normRampage(s = {}) {
   d.cap = num(s.cap, 20, 240) ? s.cap : RAMPAGE_DEFAULTS.cap;
   d.outcomes = s.outcomes && typeof s.outcomes === 'object' ? s.outcomes : {};
   d.lines = Array.isArray(s.lines) ? s.lines : [];
+  if (d.goal === 'record' || s.record) { const r = s.record || {}; d.record = { secs: num(r.secs, 3, 30) ? r.secs : BAND.record.need, side: RECORD_SIDES.includes(r.side) ? r.side : 'passenger', flag: typeof r.flag === 'string' && r.flag ? r.flag : 'polkClip', success: Array.isArray(r.success) ? r.success : [], fail: Array.isArray(r.fail) ? r.fail : [] }; }
   return d;
 }
 
@@ -107,7 +127,22 @@ export function coverState(S, dist, dt, b = BAND.cover) {
 }
 /** the outcome for COVER's record over the event (S from coverState) */
 export const coverOutcome = (S) => ((S.jay || 0) > 0 ? 'tooClose' : (S.dispatch || 0) > 0 ? 'noticed' : 'clean');
-export function interceptState(S, { dist, hits = 0, stage = 0 }, b = BAND.intercept) { if (dist <= b.reach && (hits >= b.hits || stage >= b.stage)) S.stopped = true; return S.stopped ? 'stopped' : 'on'; }
+export function interceptState(S, { dist, hits = 0, stage = 0, t = Infinity }, b = BAND.intercept) { if (t >= (b.minSecs || 0) && dist <= b.reach && (hits >= b.hits || stage >= b.stage)) S.stopped = true; return S.stopped ? 'stopped' : 'on'; }
+/** RECORD (M07.polk): his car alongside the crew car while Mandi films through its window. In: the crew car's frame
+ *  (along: m his centre ahead of its centre; lat: m his centre to its left, + (cos h, -sin h)), the two half widths, his
+ *  decel (m/s2, + braking), dt. S carries the meter: S.t (s filmed, cumulative), S.on, S.off (s off since it was on),
+ *  S.done. -> { state: 'rec' | 'off' | 'done', k: 0..1, call: null | 'hold' (it started filling) | 'break' (it broke) } */
+export function recordState(S, { along, lat, hwA = 1, hwB = 1, decel = 0, dt = 1 / 60, side = 'passenger', need = BAND.record.need }, b = BAND.record) {
+  if (S.done) return { state: 'done', k: 1, call: null };
+  const sideOk = side === 'either' ? true : side === 'passenger' ? lat < 0 : lat > 0;
+  const gap = Math.abs(lat) - hwA - hwB;
+  const on = sideOk && gap < b.gap && gap > -0.4 && Math.abs(along) < b.along && decel < b.brake;
+  let call = null;
+  if (on) { if (!S.on && (S.t || 0) < need - 0.5) call = 'hold'; S.on = true; S.off = 0; S.t = (S.t || 0) + dt; }
+  else { if (S.on) { S.off = (S.off || 0) + dt; if (S.off >= b.breakSecs) { S.on = false; S.breaks = (S.breaks || 0) + 1; call = 'break'; } } }
+  if ((S.t || 0) >= need) { S.done = true; return { state: 'done', k: 1, call: null }; }
+  return { state: S.on ? 'rec' : 'off', k: clamp((S.t || 0) / need, 0, 1), call };
+}
 export function protectState(S, { distToGuard, speed, dt }, b = BAND.protect) {
   if (distToGuard <= b.guard) S.through = true;
   S.still = speed < 1.5 ? (S.still || 0) + dt : 0; if (S.still >= b.boxed) S.boxed = true;

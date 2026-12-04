@@ -10,8 +10,8 @@ const R1 = { type: 'rampage', id: 'r1', anchor: 'market-4th', act: 'smash', car:
 
 test('the step: R1 as the demo writes it passes the check; every outline field is checked', () => {
   assert.deepEqual(rampageErrors(R1), []);
-  assert.deepEqual(ACTS, ['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait']);
-  assert.deepEqual(GOALS, ['chase', 'intercept', 'protect', 'coverChase']);
+  assert.deepEqual(ACTS, ['smash', 'driveby', 'ram', 'hijack', 'atm', 'pileup', 'bait', 'polk']);
+  assert.deepEqual(GOALS, ['chase', 'intercept', 'protect', 'coverChase', 'record']);
   assert.ok(rampageErrors({ ...R1, act: 'arson' }).some((e) => /act/.test(e)));
   assert.ok(rampageErrors({ ...R1, goal: 'win' }).some((e) => /goal/.test(e)));
   assert.ok(rampageErrors({ ...R1, playAs: 'mandi' }).some((e) => /playAs/.test(e)));

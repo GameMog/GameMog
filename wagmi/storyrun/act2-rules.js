@@ -10,7 +10,8 @@
 //     lead or Dana's clue (lead), wrong on purpose (wrong: the news "Hotel Guy seen at ..." flag), the avocado calling
 //     card at each, fail-forward (every outcome is flags, nothing fails)
 //       { type: 'goosechase', id, stops: [{ id, to, name, play, lead, wrong, radio: [{ who, text }], secs, rampage, fight,
-//         puzzle: { prompt, words, options: [{ text, to, from: 'dana' | 'doug' }], timeout }, taunt, card, news, outcomes }] }
+//         puzzle: { prompt, words, options: [{ text, to, from: 'dana' | 'doug' }], timeout, replay: { words, need },
+//           after, branch: { A: [items], B: [items] }, join }, taunt, tauntAt, byBranch: { A, B }, card, news, outcomes }] }
 //   - CLIFT ROOM 1413's beat (wallchime): the elevator chime heard twice, through the phone, then through the wall (later,
 //     muffled, low-passed): WALL
 //   - the HEAT and COVER HUD's model: icons only on a phone (no text over the city): hudModel
@@ -137,11 +138,24 @@ export function gooseErrors(s) {
         if (!z.options.every((o) => o && isStr(o.text, 80))) e.push(`${at} puzzle options: { text, to, from }`);
       }
     }
+    if (p.play === 'puzzle' && p.puzzle) {
+      const z = p.puzzle;
+      if (z.replay != null && !(z.replay && typeof z.replay === 'object' && (z.replay.words == null || (Array.isArray(z.replay.words) && z.replay.words.length <= 8 && z.replay.words.every((w) => isStr(w, 24)))))) e.push(`${at} puzzle replay: { words, need, secs }`);
+      if (z.branch != null) {
+        if (!z.branch || typeof z.branch !== 'object' || !Array.isArray(z.branch.A) || !Array.isArray(z.branch.B)) e.push(`${at} puzzle branch: { A: [items], B: [items] }`);
+        else for (const k of ['A', 'B']) if (!z.branch[k].every(branchItemOk)) e.push(`${at} puzzle branch ${k}: items are lines { who, text }, { taunt }, { register: { text } } or { deadline: { secs } }`);
+      }
+      for (const k of ['after', 'join']) if (z[k] != null && !(Array.isArray(z[k]) && z[k].every(branchItemOk))) e.push(`${at} puzzle ${k}: items`);
+    }
+    if (p.byBranch != null && !(p.byBranch && typeof p.byBranch === 'object' && Object.keys(p.byBranch).every((k) => k === 'A' || k === 'B'))) e.push(`${at} byBranch: { A: {...}, B: {...} }`);
+    if (p.tauntAt != null && !['before', 'after'].includes(p.tauntAt)) e.push(`${at} tauntAt: before | after`);
     if (p.radio != null && !(Array.isArray(p.radio) && p.radio.every(lineOk))) e.push(`${at} radio: [{ who, text }]`);
     if (p.news != null && !isStr(p.news, 120)) e.push(`${at} news: a headline`);
   });
   return e;
 }
+// (M09.puzzle's branch items (goosechase.js runItems): a line, a call, the register cut-in, the live-screen deadline)
+const branchItemOk = (it) => !!it && typeof it === 'object' && (lineOk(it) || (it.taunt && typeof it.taunt === 'object') || (it.register && isStr(it.register.text, 120)) || (it.deadline && num(it.deadline.secs, TIMER.min, 1800)));
 /** a stop with its defaults: Doug's lead unless it is a puzzle (Dana's words against his); a wrong lead's news line */
 export function normStop(p = {}, i = 0) {
   const d = { ...p };
