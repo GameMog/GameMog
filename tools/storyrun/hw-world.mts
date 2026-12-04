@@ -2042,7 +2042,7 @@ if (!a.includes('--no-c32-dana') && world.cast.Dana) (world.cast.Dana.hairUnder 
   // and on the kerb were a head-and-shoulders lens 1.4 m off her that her own fur collar and raised hand filled (the face
   // under the coat, the glow blown out at the kerb). Every Mandi line a full single from in front, a little to her right,
   // the lens at her chest looking at her middle: head to boots, the face over the collar
-  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 });
+  { const mandiFull = single('Mandi', { fwd: 3.6, right: -0.6, up: 0.32, look: -0.3, fov: 38 }), mandiLobby = single('Mandi', a.includes('--c33-mandi') ? { fwd: 3.0, right: 0.6, up: 0.8, look: -0.35, fov: 40 } : { fwd: 3.4, right: 0.9, up: 0.12, look: -0.42, fov: 38 }); // (C3.4: at her eye level and a little to her side, not from above: from above her collar stood in front of her chin)
     for (const sid of ['fur', 'curb']) { const st = step('M05', sid); if (st) st.shots.forEach((sh: any, i: number) => { const who = (sh.sub || [])[0] || sh.say?.who; if (who !== 'Mandi') return; const cute = sid === 'curb' && /^Cute/.test(String((sh.sub || [])[1] || ''));
       if (cute) { put('M05', sid, i, { cam: { kerb: [-1.45, 0.05, 1.62] }, look: { kerb: [-2.4, 0.4, 1.47] }, fov: 30, port: { cam: { kerb: [-1.35, 0.0, 1.65] }, look: { kerb: [-2.4, 0.4, 1.42] }, fov: 46, open: 1, aim: false } }); return; }
       put('M05', sid, i, sid === 'fur' ? mandiLobby : mandiFull); }); }
@@ -2119,7 +2119,7 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
     // (her lines from beside Jake, the lens's place taken from him (he faces her on the kerb), looking at her: her own heading
     // is the car's she left, and an over-the-shoulder or a lens off her own front saw her back)
     (sc.shots || []).forEach((sh: any) => { if (who(sh) !== 'Mandi') return; for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at', 'to', 'lookTo', 'frame']) delete sh[k];
-      Object.assign(sh, { cam: { rel: 'player', fwd: 0.5, right: 1.5, up: 0.1 }, look: { rel: 'Mandi', up: -0.08 }, fov: 40, port: { cam: { rel: 'player', fwd: 0.4, right: 1.6, up: 0.15 }, look: { rel: 'Mandi', up: -0.12 }, fov: 52, open: 1, aim: false } }); });
+      Object.assign(sh, { cam: { rel: 'Mandi', fwd: 2.3, right: 0.45, up: 0.05 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.5, right: 0.4, up: 0.08 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } }); // (C3.4, the lead: from in front of her, a little to her side: from beside Jake the lens saw the back of her head) });
   }
   // (Mandi's lines at M08's kerb and M09's florist are left as C3.2 had them: she is not in those scenes' picture at all (the
   // ride before them is played as Mandi), a staging fix for C3.4, listed)
@@ -2177,12 +2177,12 @@ if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi
   M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])];
   // (the owner: "the sleeves are blocking her beautiful body": her arms never in front of her (cast.js heroStance))
   M.stance = 'hero';
-  // (the owner, 4 Dec: "white huge sleeves are unnecessary": the coat's sleeves gathered into her arms at load, a cape off bare arms (cast.js trimSleeves, the GLB untouched))
-  M.sleeves = 'none';
+  // (the owner, 4 Dec: "white huge sleeves are unnecessary": the coat's sleeves gathered into her arms at load, the sleeve ending at the elbow, the forearms bare (cast.js trimSleeves; 'none', to the shoulder, crumpled the shoulder's fur, the GLB untouched))
+  M.sleeves = 'short';
   // (the coat's tall collar: with no lift at all the plays read it over her mouth on seven lines (M05, M08, M09, M13), seen by
   // eye at M05's kerb. The owner's standing rule, the coat never covers her face: her head carried up a little, about half
   // C3.3's (0.22), a knob and never the coat)
-  M.chin = 0.12; }
+  M.chin = 0.2; } // (C3.4, the owner: her face never obstructed; with her sleeves gone and her arms down the collar rose round her chin at 0.12)
 // (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask": his body's skin matched to his scanned
 // head's at the neck (cast.js neckMatch, polish.js matchNeck); --c33-doug: as C3.3)
 if (world.cast[nameOf('doug')] && !a.includes('--c33-doug')) world.cast[nameOf('doug')].neckMatch = true;
