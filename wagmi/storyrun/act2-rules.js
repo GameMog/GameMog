@@ -201,13 +201,15 @@ export function hudModel({ phone = false, heat = null, cover = null, timer = nul
 export const coverK = (dist, band = { near: 25, far: 90 }) => clamp((dist - band.near * 0.5) / (band.far * 1.15 - band.near * 0.5), 0, 1);
 
 // ------------------------------------------------------------------------------------------------ the calling card
-/** the avocado's reveal: a push-in on it (from `back` m out to `close`), a beat held (dread), 2.2-3.2 s in all */
-export const CARD = Object.freeze({ back: 3.4, close: 0.75, dur: 2.6, hold: 0.7, fovFrom: 42, fovTo: 30 });
-export function cardShots(at, out, { up = 1.15, back = CARD.back, close = CARD.close, dur = CARD.dur } = {}) {
+/** the avocado's reveal (the lead's review, 4 Dec: the women's dread signature): a LOW, CLOSE lens, near the plate's
+ *  height, the avocado about a third of the frame's height, a slow 1.5 s push-in, then held, the note under it readable.
+ *  The avocado ~0.1 m tall: at fovTo 30 a third of the frame is ~0.55 m out (h / (2 tan 15) / 3) */
+export const CARD = Object.freeze({ back: 1.05, close: 0.55, push: 1.5, hold: 1.35, up: 0.13, upTo: 0.105, look: 0.05, fovFrom: 34, fovTo: 30 });
+export function cardShots(at, out, { up = CARD.up, back = CARD.back, close = CARD.close, push = CARD.push, hold = CARD.hold } = {}) {
   const [x, y, z] = at, [ox, oz] = out;
   const cam = (k, h) => [x + ox * k, y + h, z + oz * k];
   return [
-    { id: 'card-push', dur: +(dur * 0.72).toFixed(2), cam: cam(back, up), to: cam(close + 0.4, 0.42), look: [x, y + 0.04, z], fov: CARD.fovFrom, fovTo: CARD.fovTo },
-    { id: 'card-hold', dur: +(dur * 0.28 + CARD.hold).toFixed(2), cam: cam(close, 0.32), look: [x, y + 0.03, z], fov: CARD.fovTo },
+    { id: 'card-push', dur: push, cam: cam(back, up), to: cam(close, CARD.upTo), look: [x, y + CARD.look, z], fov: CARD.fovFrom, fovTo: CARD.fovTo },
+    { id: 'card-hold', dur: hold, cam: cam(close, CARD.upTo), look: [x, y + CARD.look, z], fov: CARD.fovTo },
   ];
 }

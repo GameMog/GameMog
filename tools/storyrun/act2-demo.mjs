@@ -152,13 +152,42 @@ const R5 = R('R5', 'larkin-geary', { title: 'The ATM Rip', time: 'D5 13:10', clo
     lines: [...timedL('R5.atm', { 2: 'chain', 3: 'rip' }), ...timedL('R5.atm', { 4: 1, 5: 4, 6: 7, 7: 11, 8: 15, 9: 19, 10: 22, 11: 28, 12: 32, 13: 36 })],
     outcomes: { stopped: { flags: ['r5_stopped'] }, escaped: { flags: ['r5_escaped'] } } }, ...sayAll(picks('R5.atm', [14, 15, 16, 17]), 'r5-after')] });
 
+// ------------------------------------------------------------------ A2C: the calling card alone (a dev check of its reveal)
+const A2C = { id: 'A2C', title: 'The Card', vehicle: 'lucy-sedan', start: '@a2-taunt', time: 'D4 22:40', clock: { day: 4, start: '22:40', end: '22:50', light: 'night' }, card: 'slam', city: 'San Francisco', hidden: true,
+  steps: [{ type: 'time', at: 'D4 22:40', blend: 0, light: 'night', id: 'a2c-time' }, { type: 'card', id: 'a2c-card', reveal: true }, { type: 'card', id: 'a2c-card2', reveal: true }] };
+
 // ------------------------------------------------------------------ into the world
-const ADD = [A2T, A2G, A2W, R2, R3, R4, R5];
+const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C];
 for (const m of ADD) for (const s of m.steps) if (s.type === 'say' && !s.text) throw new Error(`empty line ${m.id} ${s.id}`);
 world.missions = world.missions.filter((m) => !ADD.some((x) => x.id === m.id));
 const i6 = world.missions.findIndex((m) => m.id === 'M06');
 world.missions.splice(i6 + 1, 0, ...ADD);
 for (const act of world.acts || []) if (act.order?.includes('M06')) { act.order = act.order.filter((k) => !ADD.some((x) => x.id === k)); act.order.splice(act.order.indexOf('M06') + 1, 0, ...ADD.map((m) => m.id)); }
+// ------------------------------------------------------------------ the recorded Act II lines, LAST (the lead, 4 Dec)
+// (HotelWeek/voice/elevenlabs/manifest-v2-act2.json, keyed <scene_id>.<order>: each clip put on its CSV row's speaker and
+// text, as the demo says it, replacing whatever the world had for that line; a line with no clip yet stays a placeholder
+// (the story's say, unvoiced). The clips are served from voice-a2/, a link to the manifest's folder)
+const VMAN = path.resolve(opt('voice', '../HotelWeek/voice/elevenlabs/manifest-v2-act2.json'));
+let voiced = 0;
+if (existsSync(VMAN) && world.voice) {
+  const man = JSON.parse(readFileSync(VMAN, 'utf8')), vdir = path.dirname(VMAN);
+  const V = world.voice; V.lines ||= []; V.clips ||= {};
+  for (const [key, c] of Object.entries(man.clips || {})) {
+    if (!c?.file || !existsSync(path.join(vdir, c.file))) continue;
+    const sid = key.slice(0, key.lastIndexOf('.')), ord = key.slice(key.lastIndexOf('.') + 1);
+    const r = rows.find((x) => x.scene_id === sid && String(+x.order) === String(+ord));
+    const who = r ? CAST[r.speaker_castid] || r.speaker_name : CAST[c.who] || c.character || c.who, text = r ? r.text : c.text;
+    if (!who || !text) continue;
+    const id = `a2v-${key}`;
+    V.lines = V.lines.filter((l) => !(l && l.who === who && l.text === text));
+    V.lines.push({ id, who, text, clip: id });
+    V.clips[id] = { secs: c.secs || 0, url: `voice-a2/${c.file.replace(/^.*?clips-v2\//, '')}`, ...(c.channel === 'phone' ? { acoustic: 'phone' } : {}) };
+    voiced++;
+  }
+  const to = path.join(OUT, 'voice-a2'); try { if (lstatSync(to)) unlinkSync(to); } catch {}
+  symlinkSync(path.join(vdir, 'clips-v2'), to);
+}
+console.log(JSON.stringify({ voiceA2: voiced }));
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const src = path.dirname(FROM);
 for (const k of ['bodies', 'voice', 'title']) {

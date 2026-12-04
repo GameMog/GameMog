@@ -1462,7 +1462,7 @@ export function createRunner(ctx) {
   // is driven through), and let go after
   let setRun = null;
   const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
-  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null; W.hwSetIds = () => ({ ids: setRun?.ids || null, feeding: setRun?.feeding }); W.hwFeedRT = () => setRun?.feedRT?.() || null;
+  W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null; W.hwSetFrame = (f) => setRun?.frame?.(f); W.hwSetIds = () => ({ ids: setRun?.ids || null, feeding: setRun?.feeding }); W.hwFeedRT = () => setRun?.feedRT?.() || null;
   // (a point where a lens is worked out, for a playtest's probe: a head in the set or on the street, hw-beats.mjs --probe)
   W.hwPoint = (ref) => { try { return camPt(ref); } catch { return null; } };
   // (round 2: no street or ride lens within the near plane + HEAD_ROOM of a shown head, the cast's and the hero's own:
@@ -2094,6 +2094,8 @@ export function createRunner(ctx) {
             const k = Math.min(dur, (now() - t0) / 1000), still = card && k >= hold, hh = handheld(k + t0 / 1000, still ? 0 : 0.4);
             if (still && !frozen) frozen = openCard(card, dur - hold);
             let p = pos(Math.min(k, hold)), l = look(Math.min(k, hold)), fov = s.fov || fr?.fov || 40;
+            // (a lens that closes in over the shot: fovTo, eased (Goonstown's avocado card, act2-rules.js cardShots))
+            if (s.fov && Number.isFinite(s.fovTo)) { const u = Math.min(1, k / Math.max(0.01, hold)), e = u * u * (3 - 2 * u); fov = s.fov + (s.fovTo - s.fov) * e; }
             if (follow0) { const fx = P.position.x - follow0[0], fz = P.position.z - follow0[1]; p = [p[0] + fx, p[1], p[2] + fz]; l = [l[0] + fx, l[1], l[2] + fz]; }
             if (lock && !still && setRun?.active) {
               const tt = now(), m = lock.step(setRun.point({ rel: lock.who }), lockT == null ? 0 : (tt - lockT) / 1000); lockT = tt;
