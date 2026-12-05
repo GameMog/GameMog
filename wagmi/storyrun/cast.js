@@ -484,8 +484,19 @@ const FORCE_CAPED = /[?&]stance=caped\b/.test(globalThis.location?.search || '')
 // (C3.4: a body taken out of a car's seat stood at M09's florist folded at the hips, head thrown back: the drive clip's
 // sitting pose stayed on every bone the idle does not key (the mixer writes a bone only when its value changes). Its
 // skeleton back to the rest pose and its clips started over, so the idle stands it up whole)
+// (C4.1, the owner's live play: Det. Doug and Jake stood with their arms out level, sleeves stretched, in every scene after
+// a ride (M02's door, C3.4 the same). The skeleton's bind pose is not the standing body's: a forged body is posed at
+// load (pose-fix, the arm-hang levelled, the shoulders' range) and Dan's clips key its arms relative to that; the bind
+// pose put the upper arms back to the forge's T, and the idle (whose arm keys barely move) never wrote them again. So the
+// body's own standing pose is kept when it sits (snapStand) and put back when it stands, the bind pose only without one)
+export function snapStand(f) {
+  if (!f?.root || f._standSnap) return;
+  const out = []; f.root.traverse((o) => { if (o.isBone || /^armhang_[LR]$/.test(o.name)) out.push([o, o.quaternion.clone(), o.position.clone(), o.scale.clone()]); });
+  f._standSnap = out;
+}
 export function standUp(f) {
-  try { f.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.pose(); }); } catch {}
+  if (f._standSnap) { for (const [o, q, p, sc] of f._standSnap) { o.quaternion.copy(q); o.position.copy(p); o.scale.copy(sc); } f._standSnap = null; }
+  else try { f.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.pose(); }); } catch {}
   // (and the mixer's bindings dropped: it writes a bone only when the value changes, so a cached idle value would leave the
   // rest pose's arms out)
   try { f.mixer?.stopAllAction(); f.mixer?.uncacheRoot(f.mixer.getRoot()); f.current = null; } catch {}
