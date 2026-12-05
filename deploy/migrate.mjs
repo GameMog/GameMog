@@ -3171,6 +3171,17 @@ export const MIGRATIONS = [
     id: '2026-12-05-goonstown-cards-c4',
     run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C4, 'C4 card'),
   },
+  {
+    // 5 Dec, Goonstown C4.1 (HW_C41_FROM: what 2026-12-05-goonstown-c4 sealed): the owner's live play of C4 and the polish
+    // pass. The opening's noodle counter (Doug and the chef) cut: Doug met alone on Hyde Street at dawn, the same two voiced
+    // lines. Jake on a slimmer body (the belly and the tee's front taken in: HW_C41_BODIES, his two private bodies new).
+    // The pack's lenses: Doug's kerb lines at the Halcyon, the doorstep's Jake singles, the terrace, the dock's fence, the
+    // yard's opener; the robbers' SMG two-handed at the chest. LINK ONLY as it was; no new clip. Mog City C4.1 carries the
+    // engine's half (arms after a ride, riders inside the car, the women's hero shot, the lens class)
+    id: '2026-12-05-goonstown-c41',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C41_FROM, { story: true, bodies: HW_C41_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3497,6 +3508,9 @@ export const HW_C34_BODIES = ['glb:mandi-c34', 'phone:mandi-c34'];
 // (Goonstown C4: from C3.4's world; no private body new)
 export const HW_C4_FROM = 'bb39c78457c945956dfef601b74cd359208714d2dd6f5ec43606911932a0126e'; // (C3.4's world)
 export const HW_C4_BODIES = [];
+// (Goonstown C4.1: from C4's world; Jake's two bodies new (the slimmer s2q3, metahuman/q3/c41))
+export const HW_C41_FROM = 'd8e89d596d7cfdd587e9167b0d672d3752c13223c74acd88c53317b62c125fee'; // (C4's world)
+export const HW_C41_BODIES = ['glb:jake', 'phone:jake'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
