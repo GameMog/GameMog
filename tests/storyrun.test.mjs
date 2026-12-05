@@ -68,7 +68,7 @@ test('the test worlds pass the checks; bad worlds are refused', () => {
   assert.ok(bad((w) => { w.city = 'sf'; }).some((e) => /city sf/.test(e)));
   assert.ok(bad((w) => { w.storykit = 2; }).length);
   assert.ok(bad((w) => { w.car = 'tank'; }).some((e) => /car/.test(e)));
-  assert.ok(STEP_KINDS.has('scene') && STEP_KINDS.has('tow') && STEP_KINDS.has('collect') && STEP_KINDS.has('ambush') && STEP_KINDS.has('ride') && STEP_KINDS.has('vcall') && STEP_KINDS.has('bridge') && STEP_KINDS.has('prop') && STEP_KINDS.has('flotilla') && STEP_KINDS.has('rampage') && STEP_KINDS.size === 66) // (52, and Hotel Week's nine: countdown, time, favor, impair, ritual, feed, robotaxi, ridealong, explore; Goonstown's rampage, and Act II's taunt, goosechase, card, wallchime);
+  assert.ok(STEP_KINDS.has('scene') && STEP_KINDS.has('tow') && STEP_KINDS.has('collect') && STEP_KINDS.has('ambush') && STEP_KINDS.has('ride') && STEP_KINDS.has('vcall') && STEP_KINDS.has('bridge') && STEP_KINDS.has('prop') && STEP_KINDS.has('flotilla') && STEP_KINDS.has('rampage') && STEP_KINDS.size === 67) // (52, and Hotel Week's nine: countdown, time, favor, impair, ritual, feed, robotaxi, ridealong, explore; Goonstown's rampage, and Act II's taunt, goosechase, card, wallchime; C4's rescue);
   // (a mission's weather and a bridge cue are checked words: js/weather.js, cities/sf/js/bascule.js)
   assert.ok(bad((w) => { w.missions[0].weather = 'hail'; }).some((e) => /weather/.test(e)));
   assert.ok(!bad((w) => { w.missions[0].weather = 'drizzle'; }).some((e) => /weather/.test(e)));

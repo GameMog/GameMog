@@ -327,7 +327,7 @@ export function createRunner(ctx) {
     } catch {}
   };
   // (C4: a step's `from` that is a place (a ref '@x', a place key, a site), not a caller's name (a taunt's from 'Dana'))
-  const placeLike = (r) => !!r && (typeof r === 'object' || /^@/.test(String(r)) || !!places.at(r));
+  const placeLike = (r) => !!r && (typeof r === 'object' || /^@/.test(String(r)) || Object.prototype.hasOwnProperty.call(def0.places || {}, String(r)));
   const placeOf = (ref, why) => {
     const p = places.at(ref); if (p) { p.ref = ref; return p; }
     const name = typeof ref === 'string' ? ref : ref?.site ? `a ${String(ref.site.kind || ref.site).replace('_', ' ')}` : ref?.['@'];
