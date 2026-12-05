@@ -51,6 +51,8 @@ export const SPEAKERS = {
   // calls in when the men keep failing, three women in white knit balaclavas: Nia "Whiteout" Adeyemi, Roxanne "Rocky"
   // Kapoor and Wren "Stitch" Halloran)
   JAY: 'boyd', WHITEOUT: 'w1', ROCKY: 'w2', STITCH: 'w3',
+  // (Goonstown C4, Story v2: the police dispatcher on the radio, heard and never seen)
+  DISPATCH: 'dispatch',
 };
 
 export const SCENES = [];

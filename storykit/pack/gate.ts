@@ -187,7 +187,7 @@ const SPOKEN_TWO = /\b(?:(?:my|your|the|our|his|her|their|this|that)\s+(?:bike|b
 const TEXT_VERBS: [RegExp, string][] = [
   [/\bhop(?:s|ped|ping)?\b(?!\s+(?:in|into|on|onto|out|off|over to|up front|aboard)\b)/i, 'hop'],
   [/\bwheelies?\b/i, 'wheelie'], [/\bpedal(?:s|led|ling|ed|ing)?\b/i, 'pedal'], [/\b(?:ram|rams|rammed|ramming)\b/, 'ram'],
-  [/\b(?:tow|tows|towed|towing)\b(?!\s+truck)/i, 'tow'], [/\blean(?:s|ing)? into the (?:turn|corner|bend)\b/i, 'lean'],
+  [/\b(?:tow|tows|towed|towing)\b(?!\s+truck)(?!-away)/i, 'tow'], [/\blean(?:s|ing)? into the (?:turn|corner|bend)\b/i, 'lean'],
 ];
 const ANIMAL = /\b(dog|dogs|puppy|pup|hound|mutt|cat|kitten|horse|pony|parrot|hamster|rabbit|bunny)\b/i;
 const LIKENESS_KEY = /likeness|look.?alike|resembl|celebrity|based.?on|real.?(?:name|person|people)|portrait|photo|face.?ref|voice.?ref|clone|impersonat/i;

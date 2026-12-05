@@ -503,6 +503,14 @@
      "kind": "street"
     },
     {
+     "id": "M02.d1",
+     "title": "On scene",
+     "clock": "18:12",
+     "light": "golden",
+     "where": "reyes-market",
+     "kind": "street"
+    },
+    {
      "id": "M02.doug",
      "title": "Ninety seconds",
      "clock": "18:05",
@@ -747,6 +755,14 @@
      "kind": "ride"
     },
     {
+     "id": "M03.tohyde",
+     "title": "Like rent",
+     "clock": "09:05",
+     "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
      "id": "M03.todock",
      "title": "Mostly",
      "clock": "09:20",
@@ -759,6 +775,22 @@
      "title": "The route",
      "clock": "09:32",
      "light": "morning",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
+     "id": "M03.d2",
+     "title": "On paper",
+     "clock": "11:40",
+     "light": "noon",
+     "where": "polk-block",
+     "kind": "ride"
+    },
+    {
+     "id": "M03.tostation",
+     "title": "Then tell me that",
+     "clock": "11:35",
+     "light": "noon",
      "where": "doug-car",
      "kind": "ride"
     },
@@ -827,7 +859,7 @@
    "countdown": "131:00:00",
    "clock": {
     "start": "13:00",
-    "end": "15:00"
+    "end": "15:20"
    },
    "lights": [
     {
@@ -852,6 +884,14 @@
      "kind": "street"
     },
     {
+     "id": "M04.tosoma",
+     "title": "A rental",
+     "clock": "14:40",
+     "light": "afternoon",
+     "where": "doug-car",
+     "kind": "ride"
+    },
+    {
      "id": "M04.call",
      "title": "Stolen property",
      "clock": "14:40",
@@ -874,6 +914,22 @@
      "light": "afternoon",
      "where": "soma-building",
      "kind": "street"
+    },
+    {
+     "id": "M04.entrance",
+     "title": "You missed one",
+     "clock": "14:55",
+     "light": "afternoon",
+     "where": "ramp101",
+     "kind": "street"
+    },
+    {
+     "id": "M04.r1",
+     "title": "Market Street Smash",
+     "clock": "14:58",
+     "light": "afternoon",
+     "where": "market",
+     "kind": "chase"
     }
    ],
    "objectives": [
@@ -1113,10 +1169,10 @@
    "act": 2,
    "day": 3,
    "title": "Thirteen More Years",
-   "countdown": "101:00:00",
+   "countdown": "101:40:00",
    "clock": {
-    "start": "19:00",
-    "end": "20:40"
+    "start": "18:20",
+    "end": "20:50"
    },
    "lights": [
     {
@@ -1125,12 +1181,17 @@
      "time": "golden"
     },
     {
-     "at": "19:10",
+     "at": "18:40",
+     "light": "dusk",
+     "time": "twilight"
+    },
+    {
+     "at": "19:50",
      "light": "golden",
      "time": "golden"
     },
     {
-     "at": "19:50",
+     "at": "20:25",
      "light": "dusk",
      "time": "twilight"
     }
@@ -1144,6 +1205,14 @@
      "light": "golden",
      "where": "halcyon",
      "kind": "call"
+    },
+    {
+     "id": "M06.polk",
+     "title": "Polk Street Drive-By",
+     "clock": "18:40",
+     "light": "dusk",
+     "where": "polk-block",
+     "kind": "chase"
     },
     {
      "id": "M06.dinner",
@@ -1184,12 +1253,32 @@
      "light": "dusk",
      "where": "goon-yard",
      "kind": "street"
+    },
+    {
+     "id": "M06.debut",
+     "title": "I'm done sending boys",
+     "clock": "20:44",
+     "light": "dusk",
+     "where": "goon-yard",
+     "kind": "street"
+    },
+    {
+     "id": "M06.barks",
+     "title": "Barks",
+     "clock": "08:05",
+     "light": "morning",
+     "where": "halcyon",
+     "kind": "chase"
     }
    ],
    "objectives": [
     {
      "id": "home",
      "text": "Come home"
+    },
+    {
+     "id": "polk",
+     "text": "Stop the drive-by on Polk"
     },
     {
      "id": "dinner",
@@ -1218,9 +1307,13 @@
     {
      "id": "duke",
      "text": "Take Duke's mask"
+    },
+    {
+     "id": "debut",
+     "text": "Face what comes out of the dark"
     }
    ],
-   "completion": "The clip is with Park; Jake lets Doug ring out. Fade on the ultrasound: the emotional midpoint.",
+   "completion": "The clip is with Park. Jay is done sending boys: three white masks in the black Kastell, and an avocado on the white sedan's hood.",
    "evidence": {
     "add": [
      "dana-copy",
@@ -1291,20 +1384,35 @@
    "kind": "mission",
    "act": 2,
    "day": 4,
-   "title": "Officer Mercer",
-   "countdown": "86:00:00",
+   "title": "One Last Ride",
+   "countdown": "88:20:00",
    "clock": {
-    "start": "10:00",
+    "start": "07:40",
     "end": "19:40"
    },
    "lights": [
     {
-     "at": "10:00",
+     "at": "07:40",
      "light": "morning",
      "time": "midday"
     },
     {
-     "at": "17:00",
+     "at": "08:48",
+     "light": "fog-morning",
+     "time": "dawn"
+    },
+    {
+     "at": "09:12",
+     "light": "morning",
+     "time": "midday"
+    },
+    {
+     "at": "10:30",
+     "light": "overcast",
+     "time": "midday"
+    },
+    {
+     "at": "18:30",
      "light": "golden",
      "time": "golden"
     }
@@ -1312,54 +1420,150 @@
    "weather": "clear",
    "scenes": [
     {
-     "id": "M07.bakery",
-     "title": "A good identification",
-     "clock": "10:00",
+     "id": "M07.ride",
+     "title": "One last ride",
+     "clock": "07:40",
+     "light": "morning",
+     "where": "halcyon",
+     "kind": "ride"
+    },
+    {
+     "id": "M07.hijack",
+     "title": "The Ironbay Hijack",
+     "clock": "08:05",
+     "light": "morning",
+     "where": "soma-building",
+     "kind": "chase"
+    },
+    {
+     "id": "M07.taking",
+     "title": "Dana says you're late",
+     "clock": "08:40",
+     "light": "morning",
+     "where": "soma-building",
+     "kind": "call"
+    },
+    {
+     "id": "M07.leash",
+     "title": "A leash with a speaker on it",
+     "clock": "08:44",
+     "light": "morning",
+     "where": "soma-building",
+     "kind": "street"
+    },
+    {
+     "id": "M07.replay",
+     "title": "Paid twice",
+     "clock": "08:46",
+     "light": "morning",
+     "where": "soma-building",
+     "kind": "ride"
+    },
+    {
+     "id": "M07.sixmin",
+     "title": "Six minutes",
+     "clock": "08:48",
+     "light": "fog-morning",
+     "where": "soma-building",
+     "kind": "ride"
+    },
+    {
+     "id": "M07.ram",
+     "title": "Embarcadero Ram",
+     "clock": "08:56",
+     "light": "fog-morning",
+     "where": "bakery-embarcadero",
+     "kind": "chase"
+    },
+    {
+     "id": "M07.lucy",
+     "title": "The other door",
+     "clock": "09:08",
+     "light": "fog-morning",
+     "where": "bakery-embarcadero",
+     "kind": "call"
+    },
+    {
+     "id": "M07.park",
+     "title": "Ninety seconds",
+     "clock": "09:12",
      "light": "morning",
      "where": "bakery-embarcadero",
      "kind": "cut"
     },
     {
-     "id": "M07.curb",
-     "title": "One last ride",
-     "clock": "17:00",
-     "light": "golden",
-     "where": "halcyon",
-     "kind": "street"
+     "id": "M07.polk",
+     "title": "Rule two",
+     "clock": "10:30",
+     "light": "overcast",
+     "where": "polk-block",
+     "kind": "chase"
     },
     {
-     "id": "M07.mask",
-     "title": "Who decides",
-     "clock": "17:20",
+     "id": "M07.lombard",
+     "title": "Soft beds",
+     "clock": "11:20",
+     "light": "overcast",
+     "where": "polk-block",
+     "kind": "ride"
+    },
+    {
+     "id": "M07.rule3",
+     "title": "Rule three",
+     "clock": "18:30",
      "light": "golden",
-     "where": "doug-car",
+     "where": "polk-block",
+     "kind": "call"
+    },
+    {
+     "id": "M07.seacliff",
+     "title": "Same party",
+     "clock": "19:30",
+     "light": "golden",
+     "where": "glass-house",
      "kind": "ride"
     }
    ],
    "objectives": [
     {
-     "id": "identify",
-     "text": "Identify Mercer for Park"
-    },
-    {
-     "id": "warning",
-     "text": "Hear her warning"
-    },
-    {
-     "id": "meet",
-     "text": "Meet Doug outside the hotel"
-    },
-    {
      "id": "ride",
-     "text": "Ride with him"
+     "text": "Drive Doug's car: one last ride"
+    },
+    {
+     "id": "cover",
+     "text": "Stay on the armoured truck as Doug"
+    },
+    {
+     "id": "call",
+     "text": "Answer Dana's phone"
+    },
+    {
+     "id": "ferry",
+     "text": "Reach the Ferry Building in six minutes"
+    },
+    {
+     "id": "protect",
+     "text": "Box the Kastell in before the market"
+    },
+    {
+     "id": "park",
+     "text": "Meet Park"
+    },
+    {
+     "id": "record",
+     "text": "Film the women on Polk"
+    },
+    {
+     "id": "rule3",
+     "text": "Hear rule three"
     }
    ],
-   "completion": "\"Drink your coffee.\" Every drink that reaches Jake through Doug tonight is dosed; the canon holds whatever the player chose.",
+   "completion": "Dana is taken, unharmed. Rule three: the glass house, eight o'clock, drink what you're handed. Every one of Doug's leads was wrong.",
    "drink": {
     "coffee": "dosed"
    },
    "safeLost": [
-    "car"
+    "home"
    ],
    "relationship": {
     "park": 1
@@ -1415,6 +1619,14 @@
      "light": "dusk-bay",
      "where": "glass-house",
      "kind": "cut"
+    },
+    {
+     "id": "M08.fight",
+     "title": "The door",
+     "clock": "20:58",
+     "light": "dusk-bay",
+     "where": "glass-house",
+     "kind": "fight"
     },
     {
      "id": "M08.escape",
@@ -1485,7 +1697,7 @@
      "at": "in the robotaxi at the foot of the drive"
     }
    ],
-   "completion": "Mandi drives off; Doug has Jake at the Clift curb.",
+   "completion": "Jenna drives off; Doug has Jake at the Clift curb.",
    "recovery": "The robotaxi never crashes and is never in a crash beat; if Mercer reaches the door, the app's lock holds and the chase resumes.",
    "impair": {
     "level": 0.75,
@@ -1573,7 +1785,7 @@
    "countdown": "63:00:00",
    "clock": {
     "start": "09:00",
-    "end": "12:15"
+    "end": "13:00"
    },
    "lights": [
     {
@@ -1635,20 +1847,28 @@
      "kind": "ride"
     },
     {
-     "id": "M09.clinic",
-     "title": "Post Street",
-     "clock": "09:48",
-     "light": "overcast",
-     "where": "post-clinic",
-     "kind": "street"
-    },
-    {
-     "id": "M09.dana",
-     "title": "With timestamps",
+     "id": "M09.atm",
+     "title": "The ATM Rip",
      "clock": "10:15",
      "light": "overcast",
-     "where": "post-street",
+     "where": "larkin_eddy",
+     "kind": "chase"
+    },
+    {
+     "id": "M09.rule4",
+     "title": "Rule four",
+     "clock": "10:58",
+     "light": "overcast",
+     "where": "post-clinic",
      "kind": "call"
+    },
+    {
+     "id": "M09.tomarket",
+     "title": "Closest",
+     "clock": "11:20",
+     "light": "overcast",
+     "where": "lucy-sedan",
+     "kind": "ride"
     },
     {
      "id": "M09.market",
@@ -1681,6 +1901,30 @@
      "light": "overcast",
      "where": "port-gate",
      "kind": "street"
+    },
+    {
+     "id": "M09.puzzle",
+     "title": "Rule five",
+     "clock": "12:05",
+     "light": "overcast",
+     "where": "port-gate",
+     "kind": "call"
+    },
+    {
+     "id": "M09.tomission",
+     "title": "Handwriting",
+     "clock": "12:20",
+     "light": "overcast",
+     "where": "port-gate",
+     "kind": "ride"
+    },
+    {
+     "id": "M09.laundromat",
+     "title": "Rule six",
+     "clock": "12:40",
+     "light": "overcast",
+     "where": "valencia_15",
+     "kind": "fight"
     }
    ],
    "objectives": [
@@ -1701,6 +1945,10 @@
      "text": "Talk to Park and Dana"
     },
     {
+     "id": "atm",
+     "text": "Stop the ATM rip"
+    },
+    {
      "id": "market",
      "text": "Go back to Reyes Market"
     },
@@ -1715,6 +1963,14 @@
     {
      "id": "port",
      "text": "See where the van goes"
+    },
+    {
+     "id": "puzzle",
+     "text": "Work out where Dana is"
+    },
+    {
+     "id": "laundromat",
+     "text": "Go to Fourteenth and Mission"
     }
    ],
    "checkpoints": [
@@ -1727,7 +1983,7 @@
      "at": "the van pulling away on Ellis St"
     }
    ],
-   "completion": "Victor is missing; the van went into the port at Pier 45. Lucy's car answers to the Office of the Chief.",
+   "completion": "The Kastell is wrecked on Hyde; the van went into the port. Dana said Fourteenth and Mission; Doug said Pier Fourteen. Rocky won at the laundromat.",
    "newsReplay": true,
    "evidence": {
     "add": [
@@ -1754,14 +2010,19 @@
    "act": 2,
    "day": 5,
    "title": "The Men Behind the Badge",
-   "countdown": "53:00:00",
+   "countdown": "56:00:00",
    "clock": {
-    "start": "19:00",
+    "start": "16:00",
     "end": "23:20"
    },
    "lights": [
     {
-     "at": "19:00",
+     "at": "16:00",
+     "light": "overcast",
+     "time": "midday"
+    },
+    {
+     "at": "17:10",
      "light": "fog-evening",
      "time": "golden"
     },
@@ -1779,6 +2040,22 @@
    "weather": "mist",
    "scenes": [
     {
+     "id": "M10.hoang",
+     "title": "Weather",
+     "clock": "16:00",
+     "light": "overcast",
+     "where": "noodle-counter",
+     "kind": "cut"
+    },
+    {
+     "id": "M10.yard",
+     "title": "You don't drive this car",
+     "clock": "17:10",
+     "light": "fog-evening",
+     "where": "goon-yard",
+     "kind": "street"
+    },
+    {
      "id": "M10.scheme",
      "title": "The men behind the badge",
      "clock": "19:00",
@@ -1795,17 +2072,9 @@
      "kind": "street"
     },
     {
-     "id": "M10.dana",
-     "title": "A bag in the car",
-     "clock": "20:30",
-     "light": "fog-evening",
-     "where": "jake-house",
-     "kind": "call"
-    },
-    {
      "id": "M10.mercer",
      "title": "Come alone",
-     "clock": "22:00",
+     "clock": "22:24",
      "light": "night-fog",
      "where": "reyes-market",
      "kind": "call"
@@ -1813,15 +2082,23 @@
     {
      "id": "M10.navarro",
      "title": "A quarter",
-     "clock": "22:04",
+     "clock": "22:24",
      "light": "night-fog",
      "where": "reyes-market",
      "kind": "call"
     },
     {
+     "id": "M10.alone",
+     "title": "Save the game",
+     "clock": "22:26",
+     "light": "night-fog",
+     "where": "lucy-sedan",
+     "kind": "ride"
+    },
+    {
      "id": "M10.bridge",
      "title": "Under the bridge",
-     "clock": "22:45",
+     "clock": "22:36",
      "light": "fog-sodium",
      "where": "bridge-lot",
      "kind": "street"
@@ -1886,11 +2163,8 @@
      "bridge-recording"
     ]
    },
-   "safeLost": [
-    "home"
-   ],
    "state": {
-    "danaAt": "a safe place Park arranged",
+    "danaAt": "Room 1413 at the Clift, next door to 1412, held by the women",
     "robotaxiSaw": "bridge-lot (22:40 to 23:05): the shooting"
    },
    "playerKnows": "what Doug is capable of",
@@ -1909,7 +2183,7 @@
    "countdown": "46:00:00",
    "clock": {
     "start": "02:00",
-    "end": "05:40"
+    "end": "05:45"
    },
    "lights": [
     {
@@ -1948,16 +2222,24 @@
      "light": "dawn",
      "where": "halcyon",
      "kind": "cut"
+    },
+    {
+     "id": "N5.chime",
+     "title": "Fourteen-thirteen",
+     "clock": "05:40",
+     "light": "dawn",
+     "where": "room-1412",
+     "kind": "call"
     }
    ],
    "ritual": {
     "breaks": "The countdown has stopped being a treat. It is a deadline.",
-    "call": "Dana, from the safe place"
+    "call": "the women, on Dana's phone"
    },
    "objectives": [
     {
      "id": "bus",
-     "text": "Ride the night bus"
+     "text": "Walk back from the night bus"
     },
     {
      "id": "chain",
@@ -1969,10 +2251,10 @@
     },
     {
      "id": "call",
-     "text": "Answer Dana"
+     "text": "Answer the last call"
     }
    ],
-   "completion": "He sits on the floor facing the door until the window turns gray.",
+   "completion": "The elevator chime, twice: once through the phone, once through the wall. Fourteen-thirteen.",
    "evidence": {
     "add": [
      "usb-drive"
@@ -1993,12 +2275,17 @@
    "act": 3,
    "day": 6,
    "title": "No More Passenger Seat",
-   "countdown": "40:00:00",
+   "countdown": "42:00:00",
    "clock": {
-    "start": "08:00",
+    "start": "06:00",
     "end": "19:45"
    },
    "lights": [
+    {
+     "at": "06:00",
+     "light": "dawn",
+     "time": "dawn"
+    },
     {
      "at": "08:00",
      "light": "rain-morning",
@@ -2022,6 +2309,38 @@
    ],
    "weather": "rain",
    "scenes": [
+    {
+     "id": "M11.key",
+     "title": "Master key",
+     "clock": "06:02",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.next",
+     "title": "Next door",
+     "clock": "06:15",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.raid",
+     "title": "Hero of the hour",
+     "clock": "06:19",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "cut"
+    },
+    {
+     "id": "M11.curb",
+     "title": "He didn't wipe mine",
+     "clock": "06:40",
+     "light": "dawn",
+     "where": "halcyon",
+     "kind": "street"
+    },
     {
      "id": "M11.offer",
      "title": "The arrangement",
@@ -2079,6 +2398,14 @@
      "kind": "cut"
     },
     {
+     "id": "M11.struggle",
+     "title": "The booth",
+     "clock": "19:06",
+     "light": "rain-night",
+     "where": "body-shop",
+     "kind": "fight"
+    },
+    {
      "id": "M11.booth",
      "title": "Say the thing",
      "clock": "19:08",
@@ -2093,9 +2420,25 @@
      "light": "rain-night",
      "where": "body-shop",
      "kind": "street"
+    },
+    {
+     "id": "M11.rainfight",
+     "title": "Easier",
+     "clock": "21:40",
+     "light": "rain-night",
+     "where": "body-shop",
+     "kind": "fight"
     }
    ],
    "objectives": [
+    {
+     "id": "key",
+     "text": "Take Ocampo's master key"
+    },
+    {
+     "id": "rescue",
+     "text": "Get Dana out of 1413"
+    },
     {
      "id": "offer",
      "text": "Hear Doug's offer"
@@ -2130,6 +2473,10 @@
     }
    ],
    "checkpoints": [
+    {
+     "after": "rescue",
+     "at": "at the door of 1413, the cart in front of him"
+    },
     {
      "after": "ride",
      "at": "in Doug's passenger seat, the rain starting"
@@ -2179,7 +2526,7 @@
    "scenes": [
     {
      "id": "M12.missing",
-     "title": "Dana is not answering",
+     "title": "Done waiting in rooms",
      "clock": "21:00",
      "light": "rain-night",
      "where": "ruiz-car",
@@ -2213,7 +2560,7 @@
    "objectives": [
     {
      "id": "missing",
-     "text": "Learn that Dana is missing"
+     "text": "Learn that Dana has gone on the news"
     },
     {
      "id": "pursuit",
@@ -2386,6 +2733,14 @@
      "kind": "cut"
     },
     {
+     "id": "M13.raid",
+     "title": "A real promise",
+     "clock": "19:10",
+     "light": "golden-hard",
+     "where": "ruiz-car",
+     "kind": "ride"
+    },
+    {
      "id": "M13.dock",
      "title": "Nothing, very patiently",
      "clock": "19:20",
@@ -2432,6 +2787,14 @@
      "light": "violent-dusk",
      "where": "water-edge",
      "kind": "street"
+    },
+    {
+     "id": "M13.fight",
+     "title": "Thirteen years",
+     "clock": "20:02",
+     "light": "violent-dusk",
+     "where": "water-edge",
+     "kind": "fight"
     },
     {
      "id": "M13.knees",

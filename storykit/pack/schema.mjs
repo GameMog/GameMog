@@ -221,6 +221,8 @@ const setPersonProps = {
   hug: { ...R('slug'), description: 'both arms round this person (in the same set)' },
   hold: O({ who: R('slug'), side: E(['L', 'R']), their: E(['L', 'R']), k: N(0, 1) }, ['who'], { description: "a hand in this person's hand" }),
   hand: O({ side: E(['L', 'R']), at: A(N(-2, 2.5), 3, 3), k: N(0, 1) }, ['at'], { description: 'a hand to a point of their own: [right, up, fwd] m from their feet (a phone held up to look at)' }),
+  // (Goonstown C4: the capture beat: a masked person's mask, paint and beanie off for good, Mog City sets.js/wardrobe.js)
+  unmask: { type: 'boolean', description: 'takes this person\'s mask, face paint and beanie off for good (Goonstown C4, the capture)' },
   prop: E(['phone', 'walkie'], { description: 'a thing in the right hand' }), look: { ...R('slug'), description: "where their eyes go: 'lens' (into the camera), 'prop', or someone in the set" }
 };
 const setDef = O({ room: E(SET_ROOMS), interior: E(HW_INTERIORS, { description: "Hotel Week: the room it is (Mog City rooms.js); an engine without it draws `room`" }), light: E(['day', 'golden', 'night']), sign: S(40), people: A(O(setPersonProps, ['who', 'at']), 7),

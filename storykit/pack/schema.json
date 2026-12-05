@@ -775,6 +775,10 @@
            },
            "description": "a hand to a point of their own: [right, up, fwd] m from their feet (a phone held up to look at)"
           },
+          "unmask": {
+           "type": "boolean",
+           "description": "takes this person's mask, face paint and beanie off for good (Goonstown C4, the capture)"
+          },
           "prop": {
            "enum": [
             "phone",
@@ -1260,6 +1264,10 @@
             }
            },
            "description": "a hand to a point of their own: [right, up, fwd] m from their feet (a phone held up to look at)"
+          },
+          "unmask": {
+           "type": "boolean",
+           "description": "takes this person's mask, face paint and beanie off for good (Goonstown C4, the capture)"
           },
           "prop": {
            "enum": [
@@ -6180,6 +6188,10 @@
              },
              "description": "a hand to a point of their own: [right, up, fwd] m from their feet (a phone held up to look at)"
             },
+            "unmask": {
+             "type": "boolean",
+             "description": "takes this person's mask, face paint and beanie off for good (Goonstown C4, the capture)"
+            },
             "prop": {
              "enum": [
               "phone",
@@ -6825,6 +6837,10 @@
              }
             },
             "description": "a hand to a point of their own: [right, up, fwd] m from their feet (a phone held up to look at)"
+           },
+           "unmask": {
+            "type": "boolean",
+            "description": "takes this person's mask, face paint and beanie off for good (Goonstown C4, the capture)"
            },
            "prop": {
             "enum": [

@@ -5,8 +5,97 @@ import { scene } from './dsl.mjs';
 
 // ═══ DAY SIX · MONDAY · THE LAST RIDE ═══
 
+// ── Goonstown Story v2 (C4), the owner's answers of 4 Dec: Act III opens with the rescue from 1413. Jake and Jenna go next
+// door; Doug's task force storms in "on a tip", captures the women and unmasks them on camera; Doug's cover holds. Dana:
+// "He sent you everywhere else." Ocampo's guilt and the master key. Lines from the retired Act II calls reused word for word.
+scene('M11.key', { title: 'Master key', clock: '06:02', light: 'dawn', where: 'halcyon', kind: 'cut', room: 'hotel-lobby' }, `
+> Dawn, grey through the revolving door. Jake at the desk in yesterday's hoodie, a hotel towel knotted round his ribs under it. Jenna comes in behind him with two coffees and gives him neither. Ocampo, at the end of his night shift, has his crossword folded and is not doing it.
+JAKE/hushed: Fourteen-thirteen.
+OCAMPO: You asked me that yesterday.
+JAKE: You didn't answer.
+OCAMPO/sad: Nobody in a white mask books a room. A company does. Privacy requested, cash for the quiet. And I sold it to them.
+> He slides an envelope across the marble, still sealed.
+OCAMPO: "I didn't see you." I said it every night this week. I was saying it to the wrong people.
+> On top of the envelope he lays a key card with a brass stripe: MASTER.
+OCAMPO: Room service goes up at a quarter past six. They always open for room service.
+MANDI: How do you know?
+OCAMPO: They've ordered avocado toast four mornings running.
+JAKE: Ocampo...
+OCAMPO/warm: Go and get her, Mr. Fourteen-twelve. I'll watch the elevator. It's the one thing I'm good at.
+// His guilt, paid back in the only currency he has: the key and the timing. Jenna takes the coffees with her.
+`);
+
+scene('M11.next', { title: 'Next door', clock: '06:15', light: 'dawn', where: 'halcyon', kind: 'cut', room: 'hotel-corridor' }, `
+> The fourteenth floor. The room-service cart, a silver lid, and on top of the lid, one perfect avocado. Jake pushes the cart. Jenna stands flat to the wall beside 1413, out of the spyhole.
+MANDI/hushed: Knock like a waiter.
+JAKE/hushed: How does a waiter knock?
+MANDI/hushed: Like he doesn't care what's inside.
+> Two knocks. A pause. From inside, two knocks answer: the crew's joke. The chain comes off. A white three-hole balaclava in the gap, reading the card on the cart.
+WHITEOUT/deadpan: "Compliments of the house." We're not the house.
+MANDI: You are now.
+> Jenna's shoulder takes the door. The master key does the deadbolt. Inside: hotel-white walls, a corner of a headboard, Dana on the edge of the made bed with a cup of tea, and a second mask coming over the bed at Jenna with a grin in the bottom hole.
+ROCKY: Jenna! In a hallway! Like old times!
+MANDI: Old times you lost.
+> The third mask does not move. She sits by Dana with a blood-pressure cuff in her lap.
+STITCH: Nobody touches her. She's at one-twenty over eighty, and I'd like to keep her there.
+DANA: Jake.
+JAKE: Hi. I brought breakfast.
+DANA/angry: You went alone.
+JAKE: Not this time.
+> Whiteout reads the fire plan on the back of the door, flat, like a parking sign.
+WHITEOUT: Fire exit. Left. Thirty meters. Rule eleven. We leave.
+MANDI/deadpan: Rule twelve. You don't.
+// Then the elevator chime, twice, and boots on the carpet.
+`);
+
+scene('M11.raid', { title: 'Hero of the hour', clock: '06:19', light: 'dawn', where: 'halcyon', kind: 'cut', room: 'hotel-corridor' }, `
+> Boots. Long guns. The corridor fills with uniforms, a news camera behind them with its light already on, Ruiz near the back with his weapon low. Doug is first through the door, badge out, unhurried.
+DOUG/shout: Police! On the floor! Everybody on the floor!
+DOUG: Easy. Easy. Nobody's hurt. Hands where I can see them, ladies.
+JAKE: How did you...
+DOUG/warm: A tip, Hotel Guy. Anonymous. Somebody in this hotel finally did the right thing.
+> The uniforms put the three women face down on the carpet. For the camera, Doug pulls each white balaclava off himself.
+DOUG: Nia Adeyemi.
+> A shaved platinum crop. Whiteout blinks into the camera light and reads the station's call sign off it.
+WHITEOUT/deadpan: Channel Nine. Of course.
+DOUG: Roxanne Kapoor.
+> A braided black ponytail, the grin without the mask. She finds Jenna.
+ROCKY: See you around, Jenna.
+DOUG: Wren Halloran.
+> Short grey-blonde hair, reading glasses on a chain. Stitch looks only at Jake.
+STITCH/hushed: Her phone. I didn't delete it.
+DOUG: Three kidnappers, one mother safe. That's the task force. You can write that down.
+> A uniform puts a grey blanket round Dana. Jenna takes it off and puts her own white coat round Dana instead.
+MANDI: She's cold. Not stupid.
+> Dana walks out past Doug with her hand through Jake's arm. At his ear, under the camera's noise:
+DANA/hushed: He sent you everywhere else.
+JAKE/hushed: I know.
+DANA/hushed: Then prove it.
+> Whiteout is walked past Doug in cuffs. She doesn't turn her head.
+WHITEOUT/deadpan: Rule nine, Detective.
+DOUG: Get her out of here.
+// Doug's cover holds: the hero of the hour, on camera, in the hotel he sent Jake away from for two days. Only Jake hears "rule nine": always answer the detective.
+`);
+
+scene('M11.curb', { title: 'He didn\'t wipe mine', clock: '06:40', light: 'dawn', where: 'halcyon', kind: 'street' }, `
+> The Geary kerb. Three patrol cars, the news truck's mast going up, Doug in the camera light with his hand on Ruiz's shoulder. Park's grey car pulls in behind them all. She gets out with an umbrella she doesn't need yet.
+PARK: Dana. I'm taking you somewhere with a lock on the door.
+DANA: I've had a lock on the door for two days. Try again.
+PARK: Somewhere with a lock and good coffee.
+DANA: Better.
+JAKE: The video's gone, Dana. He wiped my phone. He wiped the police copy.
+DANA: He didn't wipe mine.
+> She puts her phone in Park's hand, not Jake's.
+PARK: To me. Not to anyone with a badge. To me.
+DANA: Then the coffee had better be good.
+> Across the street Doug is telling the camera about teamwork.
+MANDI/deadpan: Look at him. He's going to get a medal.
+JAKE: Then he'll have to stand still for it.
+`);
+
 scene('M11.offer', { title: 'The arrangement', clock: '08:00', light: 'rain-morning', where: 'room-1412', kind: 'call' }, `
-> By morning the whole city is looking for Hotel Guy. Rain on the window, the first June rain in years. Doug calls with an offer. His voice is the same as on Day Two. That is the worst thing about it.
+> By eight the whole city has seen Doug carry the day on the morning news, and is still looking for Hotel Guy. Rain on the window, the first June rain in years. Doug calls with an offer. His voice is the same as on Day Two. That is the worst thing about it.
+DOUG/smug: Morning, Hotel Guy. You're welcome.
 DOUG*: Here's the arrangement. Ray Mercer shot your grocer, acting alone. Last night he drew on me and I put him down.
 + You were there. You saw him draw, and with his last breath he said he was sorry about the old man.
 + You sign that and you're my hero witness again. The photos go away. The blood test gets lost.
@@ -152,12 +241,14 @@ RUIZ*: Step away from him. Step away! (to Jake) Get in. I said "he drew" once. I
 `);
 
 // ── Mission 12 ──
-scene('M12.missing', { title: 'Dana is not answering', clock: '21:00', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
-> In Ruiz's patrol car, soaked, a hand pressed to his ribs. Dana is not answering. Six calls. Eight. Park confirms it.
-PARK: Doug's remaining men tried to box in Dana's car on her way to the safe location. She got away. She's gone silent.
-JAKE: Gone silent how? What does that mean, gone silent?
-PARK: It means I don't know where she is, and I'm not going to pretend I do.
-// Jake is sure she has been taken. The player should be too.
+scene('M12.missing', { title: 'Done waiting in rooms', clock: '21:00', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
+> In Ruiz's patrol car, soaked, a hand pressed to his ribs. Dana is not answering. Six calls. Eight. Park calls him instead.
+PARK: Dana walked out of my safe room an hour ago. She left a note on the coffee.
+JAKE: What does the note say?
+PARK: "Bad coffee." And under it: "Turn on the news."
+JAKE/urgent: Doug's men are on every corner tonight, and she's going on television?
+PARK/deadpan: She said you'd say that. She said to tell you she's done waiting in rooms.
+// Not a disappearance: Dana taking control. The player should be scared for her for exactly as long as it takes her to call.
 `);
 
 scene('M12.chase', { title: 'Fog and rain', clock: '21:06', light: 'rain-night', where: 'ruiz-car', kind: 'chase' }, `
@@ -169,13 +260,11 @@ JAKE: Then he'll meet a bus. Go!
 RUIZ: Yes, sir.
 JAKE: Stop calling me sir, Mateo, I'm a suspect!
 RUIZ: Yes, sir.
-> The white car comes up on the right, level with them, and drops back behind Jay's push-bar car as if it is letting him through a door.
-WHITEOUT/urgent: (on the radio) Left on Folsom. Left!
-STITCH: (on the radio) Jay. Arrows.
-JAY: (on the radio) Lights. Lane. Gone.
-WHITEOUT: (on the radio) It's one-way, Jay. I read signs. I don't die for Jay's math.
-> Ruiz turns onto Folsom. Jay's gloved hand taps the roof twice, and he follows, the wrong way. The white car stops on the line at the corner with its hazards on, both of Whiteout's hands on the wheel.
-// The women's tension with the men, in one turn: Whiteout won't follow anyone the wrong way. The smart call, not a loss of nerve: she is the only one of them who walks away from Folsom. Jay's fate is Boyd's, unchanged (the bus).
+> A blue coupe comes up out of the rain behind Doug's last car and passes it: Jay, alone at the wheel, nobody in the back to give him orders any more.
+JAKE: Blue car. That's Jay.
+JAY: Lights. Lane. Gone.
+> Ruiz turns onto Folsom. Jay's gloved hand taps the roof twice, and he follows, the wrong way.
+// Jay alone, the women in custody since dawn: he drives like a man who has nobody left to tell him no. His fate is Boyd's, unchanged (the bus).
 `);
 
 scene('M12.dana', { title: 'The hood of my car', clock: '21:20', light: 'rain-night', where: 'ruiz-car', kind: 'call' }, `
@@ -230,8 +319,8 @@ scene('M13.morning', { title: 'The story breaks', clock: '08:00', light: 'hard-d
 > The story has broken overnight: alleged misconduct by a private security contractor and members of a police task force. Hard daylight. Every channel.
 ANCHOR: Nolan Price says tonight's contract signing will go ahead as planned, at eight p.m., and that any misconduct was the work of isolated individuals.
 // One of them conveniently dead.
-> Under the anchor, last night's footage from Folsom St: the bus, the push-bar car folded under its bumper, and on the corner a white car parked on the line with its hazards on. A woman with a platinum crop gets out with her hands already up, as calm as a valet.
-// Whiteout's fate: arrested without a scratch. She read the sign.
+> Under the anchor, last night's footage from Folsom St: the bus, a blue coupe folded under its bumper, Jay in a neck brace on a gurney.
+ANCHOR: And the task force detective who freed a pregnant woman from a downtown hotel on Monday morning has not answered his radio since midnight.
 `);
 
 scene('M13.partners', { title: 'The partnership ends', clock: '08:30', light: 'hard-day', where: 'doug-car', kind: 'cut', room: 'office-car' }, `
@@ -275,12 +364,13 @@ PARK: The team goes in at half past seven. Forty people and a warrant. You'll be
 JAKE: Okay.
 PARK/deadpan: Don't "okay" me. I've been "okayed" by you before.
 > Park's phone buzzes on the table: an unknown number. She puts it on speaker without asking anyone.
-STITCH: (on the phone) Inspector. My name is Wren Halloran. I've put forty-one stitches into men who said they fell down stairs.
+STITCH: (on the phone) Inspector. Wren Halloran. I'm in a holding cell, I get one call, and my lawyer says I'm making it to you.
+STITCH: I've put forty-one stitches into men who said they fell down stairs.
 PARK: I'm listening.
 STITCH: Every one of them got a coin after. I wrote down who, and when, and who handed it over. (beat) It isn't Doug's handwriting on the last page.
 PARK: What do you want for it?
-STITCH: A lawyer, a hotel with a lock on the door, and for nobody to call me champ ever again.
-// Stitch flips: the crew's bookkeeper hands Park the coin ledger, the paper trail to Che that the log alone can't give.
+STITCH: A deal, a cell that locks from the inside, and for nobody to call me champ ever again.
+// Stitch flips: the crew's bookkeeper, in custody since the 1413 rescue, hands Park the coin ledger, the paper trail to Che that the log alone can't give.
 `);
 
 // (C3.3, the owner's dead air: Ruiz's drive to the waterfront, the siren on; Jake leaves Dana a message in his earbuds)
@@ -328,12 +418,13 @@ JAKE: Nothing. Very patiently.
 
 scene('M13.rocky', { title: 'Round two, round one', clock: '19:26', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
 > Jenna gets out of the back of Ruiz's car. She has said nothing since the morning. The coat falls open in the wind off the water.
-> On the dock, between the truck and the side door: Duke, his mask rolled up like a beanie, cracking seeds. Behind him a woman in a white knit balaclava sits on a pallet with her elbows on her knees.
+> On the dock, between the truck and the side door: Duke, his mask rolled up like a beanie, cracking seeds. Behind him a woman sits on a pallet with her elbows on her knees: no mask any more, a braided black ponytail, a snapped zip-tie still round one wrist.
 DUKE/warm: Fur coat! Round two!
 MANDI: Cute.
 > Round two is shorter than round one. Duke ends it sitting against a forklift, zip-tied to it with his own tie, laughing.
 DUKE/warm: Worth it, champ.
-> The woman on the pallet stands up, pulls the white balaclava off, and shakes out a braided black ponytail. Rocky. She rolls her shoulders.
+> The woman on the pallet stands up and rolls her shoulders. Rocky, a day out of a transport van with a bad door.
+ROCKY: The van they put me in had a bad door.
 ROCKY: Jenna Reyes. Jay said you'd come.
 MANDI: Jay talks.
 ROCKY: Jay drives. I fight. (the grin) Everybody on the block said you were the best.
@@ -428,7 +519,10 @@ JAY: For me.
 
 scene('M13.edge', { title: 'The water\'s edge', clock: '20:00', light: 'violent-dusk', where: 'water-edge', kind: 'street' }, `
 > Doug comes for Jake alone, with no partner, no radio and no one left to call. The pursuit ends at the water's edge: the end of a pier at the industrial waterfront, the sky behind the cranes the color of a burn.
-> It is 8 p.m. On a screen somewhere, a phone in Jake's hand, a news feed: Price lifts his pen as investigators walk onto the stage. The countdown reads 04:00:00.
+> It is 8 p.m. On Junie's phone in Jake's hand, the news: Chief Che at a podium, grave and kind. Under him, Doug's own voice on the dispatch tapes, over and over: Four-David. Lost visual.
+CHE: A single rogue detective who, for one week, let one black truck terrorize our city. Tonight he answers for it.
+DOUG/hushed: Upstairs.
+> On the same feed, Price lifts his pen as investigators walk onto the stage. The countdown reads 04:00:00.
 DOUG: Give me the book, Jake.
 JAKE: Okay. No.
 DOUG*: Look at them. They'll throw a parade. Not one of them knows what it takes to keep a city from eating itself.
@@ -444,6 +538,7 @@ DOUG*: Go ahead. It's what I'd do.
 JAKE*: I know.
 > Jake drops the gun into the Bay.
 > Park and Ruiz arrive, and Ruiz puts on the handcuffs. Doug sees the bridge footage on Park's tablet.
+PARK: Price is in cuffs at his own signing. And they're pulling the Chief's car over on the Embarcadero, with Wren Halloran's ledger on the warrant.
 DOUG*: The car.
 JAKE*: You were right about it. It can't judge.
 DOUG*: No.
@@ -480,7 +575,9 @@ JAKE/warm: I trusted somebody.
 
 scene('M14.drive', { title: 'Only a place again', clock: '23:20', light: 'clear-night', where: 'jakes-car', kind: 'drive' }, `
 > The last drive is the reward. For the first time in the game Jake drives his own car, for himself, with no pursuit, no enemies and no objective but the road.
-> He passes Reyes Market, the grille down but a new hand-lettered sign taped to it: OPENING SATURDAY. City Hall, the dome lit gold. The waterfront. The restaurant where he met Price, its tables stacked. Each one is only a place again.
+> He passes Reyes Market, the grille down but a new hand-lettered sign taped to it: OPENING SATURDAY. Under it, a white coat: Jenna, with Victor's arm through hers. She turns round, pushes her sunglasses up, and smiles, the only smile of the week.
+MANDI/tease: Drive like you're angry at the road, Hotel.
+> City Hall, the dome lit gold. The waterfront. The restaurant where he met Price, its tables stacked. Each one is only a place again.
 VICTOR: (a voicemail) Avocado man. The store opens Saturday. You still owe me for the vegetables. I wrote it down.
 > A text from Park: "Statement typed. It's five lines long."
 // The fifth line. Park asked for it on Day Three.

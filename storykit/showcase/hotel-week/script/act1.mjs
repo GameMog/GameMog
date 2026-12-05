@@ -487,3 +487,50 @@ DANA: Exactly.
 > At the window Jake catches himself grinning at the city, and stops.
 // The broken part of the ritual: for the first time he wonders whether the robbery, the lunch and the bag in Doug's trunk are one story.
 `);
+
+// ═══ Goonstown Story v2 (C4): the Act I beats (STORY-V2-OUTLINE sections 2 to 4: D1, D2, Jenna's entrance, R1) ═══
+// (D1: dispatch is already talking about him; Doug "on scene" ninety seconds too early)
+scene('M02.d1', { title: 'On scene', clock: '18:12', light: 'golden', where: 'reyes-market', kind: 'street' }, `
+> Doug's dash radio, through the open door of his car on Ellis St, before anyone has called anybody.
+DISPATCH: Units responding, shots fired, Ellis and Larkin.
+DOUG: Four-David. On scene.
+// He was on scene ninety seconds too early, and the player hears it.
+`);
+
+// (D2: the fake log, typed on the car laptop between favors)
+scene('M03.d2', { title: 'On paper', clock: '11:40', light: 'noon', where: 'polk-block', kind: 'ride' }, `
+> Doug types on the car laptop: PATROL, TENDERLOIN, NO INCIDENTS.
+JAKE: That's not what happened.
+DOUG/deadpan: It's what happened on paper. Paper's the only place anything happens.
+`);
+
+// (Jenna's entrance, at the end of the paper blizzard under the freeway: the game's signature shot)
+scene('M04.entrance', { title: 'You missed one', clock: '14:55', light: 'afternoon', where: 'ramp101', kind: 'street' }, `
+> The paper is still falling. Low and close: a white stiletto heel steps down onto a wet sheet. A slow crane up through the falling paper: the open white fur coat over black, the gold chains, the sunglasses. She holds up a sheet she has picked out of the air.
+MANDI: You missed one, Detective.
+DOUG: Ma'am, this is a police matter.
+MANDI: Then log it.
+> She lowers the sunglasses with one finger and looks at Jake, not Doug, for a long two seconds.
+MANDI: Hotel.
+> She folds the sheet into her coat and walks to the white sedan. Gone.
+JAKE: Who was that?
+DOUG/deadpan: Tourist.
+JAKE: In a fur coat. In June.
+DOUG: It's San Francisco. Everybody's cold.
+`);
+
+// (R1, Market Street Smash: the Kastell's debut, Jay driving and Duke loading trays; Jake at the wheel of Doug's car, Doug
+// coaching badly on purpose; "lost visual" at the tunnel's mouth with the Kastell right in front of them (D3))
+scene('M04.r1', { title: 'Market Street Smash', clock: '14:58', light: 'afternoon', where: 'market', kind: 'chase' }, `
+DISPATCH: All units, smash and grab in progress, Market at Fourth. Halden and Vane Jewelers. Black SUV.
+DOUG: Oh, come on. In daylight?
+DOUG: Easy. Don't tailgate him, it's rude.
+JAKE/urgent: He's going the wrong way!
+DOUG: So let him. Give him the lane, Jake. Give him the whole lane.
+DOUG: Signal. You didn't signal.
+DOUG: Brake. No. Gas. Brake.
+DOUG: Four-David. Lost visual.
+JAKE: He's right there, Doug.
+DOUG/warm: Tunnel eats the radio. Happens all the time.
+`);
+
