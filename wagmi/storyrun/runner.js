@@ -55,7 +55,7 @@ import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-pla
 import { gaitPace } from '../retarget.js';
 import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest, faceLens } from './framing.js';
 import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit, EVENINGS } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
-import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import { unmaskedBefore } from './act2-rules.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
+import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import { unmaskedBefore, unmaskShots } from './act2-rules.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
 import { beatOf, gapAfter, readingTime, playTurns, DECODE, cutInto } from '../radio/turns.js'; import { reactPools, callTup, OVERLAP_IN } from './talk.js'; import { importRetry } from '../net.js';
 
 const PI = Math.PI;
@@ -2449,6 +2449,8 @@ export function createRunner(ctx) {
     }, tok).catch(() => release());
   }
   STEPS.cutscene = async (d, t) => {
+    // (Goonstown C4: an unmask a shot early, off her face; a bare face not ready for a close single seen wider: act2-rules.js)
+    if (Array.isArray(d.shots)) { const sh = unmaskShots(d.shots); if (sh !== d.shots) d = { ...d, shots: sh }; }
     await wrapSpan(t);
     if (d.bridge) bridgeCue(d.bridge); // (the M8 jump's leaves rising under the shots)
     // (a kerb scene is played on foot at the kerb: out of the car he arrived in (M04's bag after the chase, at the wheel))

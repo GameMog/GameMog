@@ -281,3 +281,26 @@ export const RESCUE = Object.freeze({
     doorCam: { cam: [-1.0, 1.7, -0.6], look: [0.9, 1.3, 2.6], fov: 50 },
     twoCam: { cam: [-0.25, 1.5, 0.35], look: [1.35, 1.0, -1.85], fov: 46 } },
 });
+
+// (C4: a cutscene's unmask played well whatever the pack's lenses: (1) an unmask moves to the shot before it when that
+// shot's lens is on someone else (the bare skin's first frame compiles off camera, not a second into her line: the M11
+// raid's 'Nia Adeyemi.' on Doug, then her face); (2) a face in RESCUE.wideFaces is never in a close single once bare (the
+// lens pulled back to a medium). Returns new shots; the pack's own are left as they are)
+const relOf = (s) => (s && s.cam && typeof s.cam === 'object' ? s.cam.rel : null);
+export function unmaskShots(shots, wide = RESCUE.wideFaces) {
+  if (!Array.isArray(shots) || !shots.some((s) => Array.isArray(s?.act) && s.act.some((a) => a?.unmask))) return shots;
+  const out = shots.map((s) => (s && typeof s === 'object' ? { ...s, ...(Array.isArray(s.act) ? { act: [...s.act] } : {}) } : s));
+  for (let i = 1; i < out.length; i++) {
+    const s = out[i]; if (!Array.isArray(s?.act)) continue;
+    const mv = s.act.filter((a) => a?.unmask && relOf(out[i - 1]) !== a.who && relOf(out[i - 1]) != null);
+    if (!mv.length) continue;
+    s.act = s.act.filter((a) => !mv.includes(a)); out[i - 1].act = [...(out[i - 1].act || []), ...mv];
+  }
+  const bare = new Set();
+  for (const s of out) {
+    for (const a of s?.act || []) if (a?.unmask) bare.add(a.who);
+    const r = relOf(s);
+    if (r && bare.has(r) && wide.includes(r) && (s.fov || 40) < 50) { s.cam = { ...s.cam, fwd: 3.2, right: 0.9, up: 0.25 }; s.fov = 52; }
+  }
+  return out;
+}
