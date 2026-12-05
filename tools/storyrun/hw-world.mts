@@ -293,7 +293,7 @@ for (const [id, f] of Object.entries(phone)) { const c = world.cast[nameOf(id)];
   const hold: Record<string, [number, number]> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   // (C3.1: a t2/t2b face on the same body keeps that body's hold: Dana's, Victor's, Ruiz's and Lucy's were lost with C3's
   // t2 faces, their collarbones back up in Dan's idle shrug: the owner's "shoulders need work", Dana at the door)
-  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23][b-f]?$/, '')], c = world.cast[nameOf(id)];
+  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/(-t[23])[b-f]$/, '$1')] || hold[String(file).replace(/-t[23][b-f]?$/, '')], c = world.cast[nameOf(id)];
     if (c && c.glb && Array.isArray(h) && h.length === 2) c.shoulders = h; } }
 // (s2q2 characters: each body's own arm hang, `hang` (wagmi/retarget.js danOn opt.hang), from hw-hangs.json by its body
 // file. One FORGED_HANG for every forged body put the fingers 5-90 % inside the hips' cloth at its idle: Jake's
