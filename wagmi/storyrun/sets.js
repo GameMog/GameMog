@@ -1092,7 +1092,11 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (C4: nobody stood behind a wall: a mark outside the room's floor (M11's raid in the hideout, Det. Doug at x -3.7 in a
     // 6.2 m room: every one of his lines a shot of wallpaper) is brought in to 0.45 m inside it. A guard, logged)
     const D = S.K?.dims;
+    // (C4.1: only a mark just past a wall (under 1.5 m: the raid's Doug at 0.6 m): one well out of the room stands on the
+    // set's own outdoor floor (the glass house's deck at x -13.5..-7.5): M08's terrace had Doug, Mercer and Price pulled in
+    // off the deck and stood in a knot at Jake's shoulder)
     if (D && D.w > 1 && D.d > 1) for (const P of list) { const hx = D.w / 2 - 0.45, hz = D.d / 2 - 0.45, x = Math.max(-hx, Math.min(hx, P.x)), z = Math.max(-hz, Math.min(hz, P.z));
+      if (Math.hypot(x - P.x, z - P.z) > 1.5) continue;
       if (x !== P.x || z !== P.z) { note('inside', S.id, why, P.name, [+P.x.toFixed(2), +P.z.toFixed(2)]); console.warn('[storyrun] set: outside the room, brought in', S.id, P.name, P.x, P.z); P.x = x; P.z = z; } }
     for (let pass = 0; pass < 3; pass++) {
       let moved = 0;

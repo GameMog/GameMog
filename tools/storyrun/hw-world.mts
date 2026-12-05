@@ -778,7 +778,14 @@ const S4_TERRACE_PEOPLE = (jakePose = 'idle', jakeLook: string | null = DOUG) =>
 // Price's, Jake soft in the slider's gap past them; Doug's over Jake's shoulder through the glass)
 const S4_T_MERCER = s4ots(S4G.tMercer, S4G.tDoug, { side: -1.05, back: 1.6 });
 const S4_T_PRICE = s4ots(S4G.tPrice, S4G.tDoug, { side: 0.75 });
-const S4_T_DOUG = { cam: [-6.12, 1.66, -2.55], look: [-10.4, 1.5, -2.35], fov: 30, port: { cam: [-5.7, 1.7, -2.4], look: [-8.8, 1.42, -2.25], fov: 46, aim: false } };
+// (C4.1: Doug's terrace lines had the lens a metre behind Jake at the slider: the back of his head filled the frame on every
+// one of them. Now off his shoulder, the line to Doug a metre clear of him)
+// (C4.1: Mercer's lines from inside by Jake's shoulder, as Doug's, keyed (the over-the-shoulder out on the deck read black);
+// the calm voice in Jake's ear on his three-quarter from inside the room, not his face filling the frame (a lens in front of
+// him stood out past the glass and was pulled in to his nose))
+const S4_T_MERCER2 = { cam: [-5.0, 1.68, -2.0], look: [-9.3, 1.55, -3.3], fov: 24, keyK: 1.3, warm: true };
+const S4_T_JAKE = { cam: [-7.35, 1.6, -0.95], look: [-7.12, 1.52, -1.85], fov: 42, keyK: 1.1, warm: true };
+const S4_T_DOUG = { cam: [-5.0, 1.68, -2.45], look: [-10.4, 1.55, -2.3], fov: 24, keyK: 1.3, warm: true, port: { cam: [-5.7, 1.7, -2.4], look: [-8.8, 1.42, -2.25], fov: 46, aim: false } };
 const S4_T_WIDE = { cam: [-5.6, 1.62, -0.4], look: [-9.9, 1.42, -2.9], fov: 48, dur: 2.8, port: { cam: [-5.6, 1.62, -0.4], look: [-9.9, 1.4, -3.0], fov: 66, aim: false } };
 // N4 and M09 marks: the lobby (desk at x 3.45), the 14th floor hall, Room 1412 (the TV on the console at x -0.83)
 const S4N = { lJake: [2.6, 2.4] as S4XZ, lOcampo: [4.3, 1.6] as S4XZ, hJake: [0.1, 4.1] as S4XZ, hDoug: [0.72, 2.0] as S4XZ, tvJake: [1.05, 0.6] as S4XZ,
@@ -809,7 +816,9 @@ const S4_CINEMA: Record<string, Record<string, any>> = {
   // S4-C2: the terrace. The three face each other on the deck, not the door; Jake inside at the slider
   'M08/terrace': {
     set: { light: 'night', people: S4_TERRACE_PEOPLE() },
-    reshoot: [S4_T_WIDE, S4_T_MERCER, S4_T_DOUG, s4single(S4G.tMercer, S4G.tDoug, -40, 1.5, 26), S4_T_PRICE, S4_T_PRICE, S4_T_DOUG, S4_T_PRICE] },
+    // (C4.1: 'I shot a grocer!' read black (its single stood in the dark past the deck's rail): Mercer's over-the-shoulder
+    // as his first line; the calm voice in Jake's ear on a medium of him, not a face filling the frame)
+    reshoot: [S4_T_WIDE, S4_T_MERCER2, S4_T_DOUG, S4_T_MERCER2, S4_T_PRICE, S4_T_PRICE, S4_T_DOUG, S4_T_PRICE, S4_T_JAKE, S4_T_JAKE, S4_T_JAKE] },
   // S4-C3: the record beat inside the set: the terrace held, Jake at the slider with his phone up, then the door. A set
   // cutscene of 3.2 s in place of the street search (structure only: no words; the step's id and checkpoint kept)
   'M08/s5-search': {
@@ -2295,6 +2304,11 @@ if (!a.includes('--old-goons')) {
 { const her = nameOf('mandi'); if (her && her.toLowerCase() !== 'mandi' && !world.cast.Mandi) { const ren = (o: any): any => { if (Array.isArray(o)) return o.map(ren); if (!o || typeof o !== 'object') return typeof o === 'string' && o.toLowerCase() === 'mandi' ? her : o;
     const out: any = {}; for (const [k, v] of Object.entries(o)) out[k.toLowerCase() === 'mandi' ? her : k] = ren(v); return out; };
   world.missions = world.missions.map((m: any) => ({ ...m, steps: ren(m.steps) })); if (world.rides) world.rides = ren(world.rides); if (world.opening) world.opening = ren(world.opening); } }
+// (C4.1, the owner's lead: Doug's three kerb lines at the halcyon (M08 curb8) were a lens in front of a man stood against the
+// building's face: cleared out of the wall to his side, Doug in profile half off the right edge. Over Jake's shoulder
+// instead, as Jenna's lines are, the street behind Doug)
+{ const D = nameOf('doug'), st = world.missions.find((m: any) => m.id === 'M08')?.steps.find((x: any) => x.id === 'curb8');
+  for (const sh of st?.shots || []) if (sh.cam?.rel === D && sh.look?.rel === D) { for (const k of ['cam', 'look', 'port', 'fov', 'clear']) delete sh[k]; Object.assign(sh, { frame: 'ots', on: 'player', at: D }); } }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,
