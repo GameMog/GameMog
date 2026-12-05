@@ -20,7 +20,7 @@ import { townLockMismatch } from '../world/town-src.js';
 import { SITE_KINDS } from '../world/common.js';
 import { isSiteRef, siteRefs, SITE_KEYS } from './places.js';
 import { RANCH_MARKS } from './ranch-plan.js';
-import { hwStepErrors } from './hotelweek.js'; import { parseClock, parseCountdown } from './clock.js';
+import { hwStepErrors } from './hotelweek.js'; import { rampageErrors } from './rampage-rules.js'; import { tauntErrors, gooseErrors } from './act2-rules.js'; import { parseClock, parseCountdown } from './clock.js';
 import { fleetPickOf } from '../fleet-picks.js'; import { fetchRetry, importRetry } from '../net.js';
 // Dan's clips without his mesh or textures, for forged bodies (tools/clips-pack.mjs)
 export const DAN_CLIPS = /[?&]danclips=0\b/.test(String(globalThis.location?.search || '')) ? 'assets/characters/dan.glb' : 'assets/anim/dan-clips.glb';
@@ -35,7 +35,10 @@ export const STEP_KINDS = new Set(['drive', 'stops', 'walk', 'pursuit', 'timer',
   'collect', 'mount', 'dismount', 'herd', 'sneak', 'flee', 'drove', 'track', 'ambush', 'ride', 'vcall', 'bridge', 'prop', 'flotilla',
   // (Hotel Week: hotelweek.js, robotaxi.js; CONTRACT.md. ridealong is a ride with a driver under the story crew's name for
   // it, GameMog's gate refusing a ride with no horse; explore, a room's things looked at one by one: runner.js)
-  'countdown', 'time', 'favor', 'impair', 'ritual', 'feed', 'robotaxi', 'ridealong', 'explore']);
+  'countdown', 'time', 'favor', 'impair', 'ritual', 'feed', 'robotaxi', 'ridealong', 'explore',
+  // (Goonstown V2.1: the Goon Squad rampage, rampage.js; its fields rampage-rules.js rampageErrors. Act II: the women's
+  // taunt call, Doug's goose chase, the avocado calling card, the 1413 wall beat: act2-rules.js)
+  'rampage', 'taunt', 'goosechase', 'card', 'wallchime']);
 // the steps that ride the horse (a world whose car is a car rides one alongside it: wagmi/game.js the two rides)
 export const HORSE_STEPS = new Set(['mount', 'ride']);
 /** A world's horse alongside its car: { label } (its `horse`, else Ranger), or null (no step rides one, or its car is the horse). */
@@ -318,6 +321,8 @@ export function check(w) {
       if (s.type === 'convoy' && s.band != null && !(Array.isArray(s.band) && s.band.length === 2 && s.band[0] < s.band[1])) bad(`${m.id} ${at}[${i}]: convoy band`);
       for (const e of creatureStep(s, w.city || 'ny')) bad(`${m.id} ${at}[${i}]: ${e}`);
       for (const e of hwStepErrors(s)) bad(`${m.id} ${at}[${i}]: ${e}`);
+      for (const e of rampageErrors(s)) bad(`${m.id} ${at}[${i}]: ${e}`);
+      for (const e of [...tauntErrors(s), ...gooseErrors(s)]) bad(`${m.id} ${at}[${i}]: ${e}`);
       if (s.type === 'ritual' && s.beats) for (const [b, l] of Object.entries(s.beats)) { if (Array.isArray(l)) { kinds(l, `${at}[${i}].beats.${b}`); shapes(l, `${at}[${i}].beats.${b}`); } }
       shapes(s.during, `${at}[${i}].during`);
     } };

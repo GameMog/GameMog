@@ -20,7 +20,7 @@
 // (C3.3, the owner: no per-scene colour casts (the store's green, the ward's cyan): every room's accent in the warm
 // family of the approved interiors; the noodle counter's and the florist's neon pinks kept, as neon accents)
 export const ACCENTS = {
-  'hotel-lobby': '#FFB347', 'hotel-hallway-14': '#FF9E4A', 'hotel-elevator': '#FFB347', 'room-1412': '#FF9E4A', 'office-room1412': '#FF9E4A',
+  'hotel-lobby': '#FFB347', 'hotel-hallway-14': '#FF9E4A', 'hotel-elevator': '#FFB347', 'room-1412': '#FF9E4A', 'room-1413': '#FF9E4A', 'office-room1412': '#FF9E4A', 'office-hideout': '#FF9E4A',
   'reyes-market': '#FFA048', 'noodle-counter': '#FF3D6A', 'body-shop-booth': '#FF9A40', 'flower-shop-back': '#FF4F7A', bakery: '#FFA24A',
   'park-office': '#FFAA55', 'office-exec': '#FFAA55', 'bank-office': '#FFAA55', 'fidi-restaurant': '#FFB066', 'jake-kitchen': '#FFB070',
   'city-hall-rotunda': '#FFC170', 'hospital-room': '#FFB070', 'hospital-corridor': '#FFB070', 'cold-storage-office': '#FF9A30', 'cold-storage-floor': '#FF9A30',

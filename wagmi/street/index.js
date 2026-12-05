@@ -27,6 +27,11 @@ export function install(W) {
     // (ms a frame it has cost since the last call)
     cost() { const r = +(cost.ms / Math.max(1, cost.n)).toFixed(3); cost.ms = 0; cost.n = 0; return r; },
     on(ev, cb) { (listeners[ev] || (listeners[ev] = [])).push(cb); return () => { listeners[ev] = listeners[ev].filter((x) => x !== cb); }; },
+    // (Goonstown V2.2: a story car driven by a script (the crew's: rampage.js), registered so the people on foot dodge it
+    // and keep clear of it as they do Dan's car, and are never run down by it: get() -> { x, z, h, speed, hx, z0, z1 } in
+    // its own frame (hx half its width, z0 its tail, z1 its nose), or null while it is off the street. -> remove())
+    addMover(get) { const m = { get, cur: null, pushes: 0, dodges: 0 }; crowd.movers.push(m); return () => { const i = crowd.movers.indexOf(m); if (i >= 0) crowd.movers.splice(i, 1); }; },
+    get movers() { return crowd.movers; },
   };
   const emit = (ev, d) => { for (const cb of listeners[ev] || []) { try { cb(d); } catch (e) { console.error('[street]', ev, e); } } };
 
@@ -193,8 +198,36 @@ export function install(W) {
     }
   }
 
+  // ------------------------------------------------------------------ the story's moving cars: dodged, kept clear of
+  // (each mover's people ahead of it, inside its time to them, are hurried off its line as Dan's car's are (a run, aside
+  // on their walk; a city walker in its way taken over and sent back to the sidewalk), never knocked down; and every
+  // frame the crowd keeps them outside its body (crowd.js keepClear))
+  function moversVsPeople() {
+    for (const m of crowd.movers) {
+      let c = null; try { c = m.get(); } catch { c = null; }
+      m.cur = c && Number.isFinite(c.x) && Number.isFinite(c.z) ? { x: c.x, z: c.z, h: c.h || 0, speed: c.speed || 0, hx: c.hx || 1, z0: c.z0 ?? -2.3, z1: c.z1 ?? 2.3 } : null;
+      c = m.cur; if (!c) continue;
+      const sp = Math.abs(c.speed), sg = Math.sign(c.speed) || 1, cs = Math.cos(c.h), sn = Math.sin(c.h);
+      const look = Math.max(5, sp * 1.6 + 3), R = look + 4;
+      const near = crowd.around(c.x, c.z, R, _mv), city = cityNear(c.x, c.z, R, _mc);
+      for (let i = 0; i < near.length + city.length; i++) {
+        const isCity = i >= near.length, q = isCity ? city[i - near.length] : near[i];
+        const ox = q.x - c.x, oz = q.z - c.z, lx = ox * cs - oz * sn, lz = ox * sn + oz * cs;
+        // (in its way: ahead of it within its look, or alongside it within 1.5 m)
+        const lo = sg > 0 ? c.z0 - 1.5 : c.z0 - look, hi = sg > 0 ? c.z1 + look : c.z1 + 1.5;
+        if (Math.abs(lx) > c.hx + 1.6 || lz > hi || lz < lo) continue;
+        if (decided.get(q) > clock - 0.6) continue;
+        decided.set(q, clock); m.dodges++;
+        if (isCity) { const p = crowd.take(q); if (p) { crowd.backOnLane(p, c.x, c.z); crowd.scare(p, c.x, c.z, 4); } else cityRun(q, c.x, c.z, 5); }
+        else { crowd.scare(q, c.x - Math.sin(c.h) * 6 * sg, c.z - Math.cos(c.h) * 6 * sg, 4); crowd.aside(q, c.x, c.z); if (sp > 4) crowd.scream(q.x, 0, q.z, 0.15); }
+      }
+    }
+  }
+  const _mv = [], _mc = [];
+
   function frame(dt, elapsed, camera) {
     clock = elapsed ?? clock + dt;
+    if (crowd.movers.length) moversVsPeople();
     carVsPeople();
     scatter(dt);
     cityCalm();

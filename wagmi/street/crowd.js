@@ -493,6 +493,33 @@ export function createCrowd(W) {
     p.flee = rand(6, 10);
   }
 
+  // ------------------------------------------------------------------ the story's moving cars: kept clear of
+  // (Goonstown V2.2, the HARD RULE: the crew's cars (the Kastell, the blue coupe, the white car, the armoured truck) drive
+  // through the crowd on a script, not as Dan's car: everyone on foot is kept outside each one's body by `MARGIN` m,
+  // every frame, before they are drawn. A walker on a lane is moved across and along their lane (so the lane does not put
+  // them back), anyone else (crossing, getting up) straight out to the nearer side. wagmi/street/index.js addMover)
+  const movers = [], MARGIN = 0.45;
+  function keepClear(p) {
+    if (p.body) return;
+    for (const m of movers) {
+      const c = m.cur; if (!c) continue;
+      const ox = p.x - c.x, oz = p.z - c.z; if (Math.abs(ox) > 8 || Math.abs(oz) > 8) continue;
+      const cs = Math.cos(c.h), sn = Math.sin(c.h);
+      const lx = ox * cs - oz * sn, lz = ox * sn + oz * cs, hx = c.hx + MARGIN + 0.3, z0 = c.z0 - MARGIN - 0.3, z1 = c.z1 + MARGIN + 0.3;
+      if (!(Math.abs(lx) < hx && lz > z0 && lz < z1)) continue;
+      // (out the nearest way: sideways, else off its nose or tail)
+      const dxs = hx - Math.abs(lx) + 0.02, dzf = z1 - lz + 0.02, dzb = lz - z0 + 0.02;
+      let nlx = lx, nlz = lz;
+      if (dxs <= Math.min(dzf, dzb)) nlx = Math.sign(lx || 1) * (hx + 0.02); else if (dzf < dzb) nlz = z1 + 0.02; else nlz = z0 - 0.02;
+      const wx = c.x + nlx * cs + nlz * sn, wz = c.z - nlx * sn + nlz * cs, px = wx - p.x, pz = wz - p.z;
+      if (p.b && (p.state === 'walk' || p.state === 'flee' || p.state === 'idle')) {
+        const S = sidesOf(p.b)[p.k];
+        p.a += px * S.ux + pz * S.uz; p.o = Math.min(4.6, Math.max(0.35, p.o + px * S.nx + pz * S.nz)); p.oT = p.home = p.o; p.clearT = 1.5;
+      }
+      p.x = wx; p.z = wz; m.pushes = (m.pushes || 0) + 1;
+    }
+  }
+
   // ------------------------------------------------------------------ a frame
   let clock = 0, jumpAt = null, enabled = true;
   const dyn = []; // (Dan and his parked car: they step round them)
@@ -537,6 +564,7 @@ export function createCrowd(W) {
         if (!p.placed) continue;
       }
       step(p, dt);
+      if (movers.length) keepClear(p);
       draw(p, dt);
     }
     // the city's people while they're down and running; handed back once out of view (the city puts them back
@@ -544,6 +572,7 @@ export function createCrowd(W) {
     for (let i = taken.length - 1; i >= 0; i--) {
       const p = taken[i];
       if (p.placed) step(p, dt);
+      if (p.placed && movers.length) keepClear(p);
       if (!p.body && !p.vis && (Math.hypot(p.x - focus.x, p.z - focus.z) > 30 || p.state === 'walk' || !p.placed)) { p.release = true; taken.splice(i, 1); continue; }
       draw(p, dt);
     }
@@ -690,7 +719,7 @@ export function createCrowd(W) {
   }
 
   return {
-    people, taken, drawn, knock, scare, aside, scream, take, backOnLane,
+    people, taken, drawn, knock, scare, aside, scream, take, backOnLane, movers, keepClear,
     update,
     hold(rects) { holds = (rects || []).slice(); },
     // (SF 2040, wagmi/apocalypse: at most this many of the crowd out, the rest put away once out of sight)

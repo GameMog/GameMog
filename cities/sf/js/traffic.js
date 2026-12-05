@@ -2343,7 +2343,10 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
     if (hasView && !visible(c.x, c.z, 18)) return;
 
     // (a town's parked car: the stand-in sooner, it stands still)
-    const near = Math.hypot(c.x - focusX, c.z - focusZ) < (c.parked ? PARKED_PROXY_DISTANCE : CAR_PROXY_DISTANCE);
+    // (Goonstown V2.2: near the player's car OR the lens: a cut-in's camera far ahead of him drew the parked cars round it
+    // as the far stand-in, a glowing capsule in close-up)
+    const proxyD = c.parked ? PARKED_PROXY_DISTANCE : CAR_PROXY_DISTANCE;
+    const near = Math.hypot(c.x - focusX, c.z - focusZ) < proxyD || (hasView && Math.hypot(c.x - camX, c.z - camZ) < proxyD);
     // (Goonstown B1: a car a world draws with its own model, c.skin (wagmi/crash/coupe-traffic.js): its body, lamps and
     // wheels are the skin's; the contact shadow and the headlamps' spots stay the city's)
     const skin = c.skin || null;

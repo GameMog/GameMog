@@ -2530,7 +2530,8 @@ function createTrafficSystem(scene, sidewalks, obstacles) {
     c.wheelSpin = (c.wheelSpin + Math.sign(rawStep) * Math.min(Math.abs(rawStep), 0.48)) % (Math.PI * 2);
     if (hasView && !visible(c.x, c.z, 18)) return;
 
-    const near = Math.hypot(c.x - focusX, c.z - focusZ) < CAR_PROXY_DISTANCE;
+    // (near the player's car OR the lens: a cutscene's camera far from him drew the cars round it as the far stand-in)
+    const near = Math.hypot(c.x - focusX, c.z - focusZ) < CAR_PROXY_DISTANCE || (hasView && Math.hypot(c.x - camX, c.z - camZ) < CAR_PROXY_DISTANCE);
     const bodyInst = near ? bodies[c.bodyType].near : bodies[c.bodyType].far;
     const slot = bodyInst.count++;
 

@@ -13,7 +13,7 @@
 //        | low), framed on the face: chin to crown face m (FACE, theirs: faceOf) a set share of the tile's height
 //   faceOf(height)      a body's face, chin to crown (m), from its height
 //   rtSize(w, h, dpr, max)   a picture's render target for a w x h css px rect at dpr: [pw, ph], its width at most max
-export const OFFICE_LOOKS = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house'];
+export const OFFICE_LOOKS = ['exec', 'startup', 'backstage', 'boardroom', 'kitchen', 'study', 'van', 'greenroom', 'truck', 'diner', 'lot', 'green', 'car', 'house', 'hideout'];
 // (a story's own rooms that a call can be taken in, built by its rooms (rooms-hw.js 'office-room1412': Hotel Week's Room 1412))
 export const ROOM_OFFICES = ['room1412'];
 export const CALL_EVENTS = ['mute', 'unmute', 'join', 'drop', 'freeze', 'unfreeze', 'share', 'unshare', 'blur', 'unblur', 'hand', 'wait'];
