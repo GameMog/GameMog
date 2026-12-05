@@ -613,7 +613,7 @@ export function createRunner(ctx) {
       // (Goonstown Act II: the taunt calls' feeds (vcall.js), the goose chase's choices and the 1413 set)
       vcall: () => vcallOf(), colorOf, tokOf, choose: (c, t) => choose(c, t), steps: STEPS,
       cutscene: (s, t) => STEPS.cutscene(s, t),
-      setFrame: (f) => setRun?.frame?.(f), setAct: (l) => setRun?.act?.(l), setActive: () => !!setRun?.active,
+      setFrame: (f) => setRun?.frame?.(f), setAct: (l) => setRun?.act?.(l), setActive: () => !!setRun?.active, setScene: () => setRun?.active?.scene || null,
     };
     W.wardrobe = wardrobe; // (the hero's carried things: wardrobe.js heroCarry)
     hwW = createHotelWeek(hwParts); hwTaxi = createHwDrive(hwParts);
@@ -1472,7 +1472,7 @@ export function createRunner(ctx) {
   // made the first time a world asks for one; on the street, the traffic is held clear round the hero for it (nobody
   // is driven through), and let go after
   let setRun = null;
-  const setsOf = () => setRun || (setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
+  const setsOf = () => setRun || (W.storySets = setRun = createSets(W, { cast, castName, heroName, idleOf: (n) => world.castOf(n)?.idle || null, shouldersOf: (n) => world.castOf(n)?.shoulders || null }));
   W.hwInSet = () => !!setRun?.drawing; W.hwSetDebug = () => setRun?.debug || null; W.hwSetScene = () => setRun?.scene || null; W.hwSetFrame = (f) => setRun?.frame?.(f); W.hwSetIds = () => ({ ids: setRun?.ids || null, feeding: setRun?.feeding }); W.hwFeedRT = () => setRun?.feedRT?.() || null;
   // (a point where a lens is worked out, for a playtest's probe: a head in the set or on the street, hw-beats.mjs --probe)
   W.hwPoint = (ref) => { try { return camPt(ref); } catch { return null; } };

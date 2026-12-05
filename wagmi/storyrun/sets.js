@@ -234,7 +234,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (where their eyes go: the lens (a look straight down it), the thing in their hand, or someone in the set)
     if (f.face) {
       const O = typeof P.look === 'string' && P.look !== 'lens' && P.look !== 'prop' ? S.people.get(P.look === 'player' ? heroName : castName(P.look) || P.look) : null;
-      f.face.look = P.look === 'lens' ? S.cam : P.look === 'prop' ? (P.prop || null) : O ? () => O.fig.face?.eyes?.(V()) || O.fig.head(V()) : null;
+      // (a point of the room, [x, y, z]: Goonstown's 1412 wall beat, his eyes on the shared wall)
+      f.face.look = P.look === 'lens' ? S.cam : P.look === 'prop' ? (P.prop || null) : Array.isArray(P.look) && P.look.length === 3 ? V(P.look[0], P.look[1], P.look[2]) : O ? () => O.fig.face?.eyes?.(V()) || O.fig.head(V()) : null;
       // (C3.1, the owner's eye contact: in a set the head comes round too, not only the eyes: a good half of the turn to
       // whom they talk to (face.tick: the one talking, the one they answer), the phone in their hand, or the lens)
       f.face.headOn = P.pose === 'lie' ? false : true; f.face.headShare = P.pose === 'lie' ? 0 : 0.6; // (C3.2: on the floor the head stays down)
@@ -323,7 +324,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     const sub = subLine(), who = sub ? String(sub.who || '').toLowerCase() : '';
     for (const P of S.people.values()) {
       if (P.walk?.going || P.fig.hold || P.hug || !P.fig.clip) continue;
-      const talking = !!who && P.name.toLowerCase() === who;
+      // (noTalk: their line said with no talk gesture, the pose kept (Goonstown's wall beat: his palm on the wall))
+      const talking = !!who && P.name.toLowerCase() === who && !P.noTalk;
       if (talking === !!P.talking) continue;
       P.talking = talking;
       const name = clipOf(P);
@@ -377,6 +379,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       if ('prop' in a) { if (P.prop) { P.prop.removeFromParent(); P.prop = null; } if (a.prop) P.prop = propOf(S, a.prop); }
       if ('hidden' in a) P.hidden = !!a.hidden; if ('look' in a) { P.look = a.look; P.autoLook = false; }
       if ('press' in a) P.press = a.press || null;
+      if ('noTalk' in a) P.noTalk = !!a.noTalk; if ('tilt' in a) P.tilt = Number.isFinite(a.tilt) ? a.tilt : 0; if ('lean' in a) P.lean = Number.isFinite(a.lean) ? a.lean : 0;
       if ('wear' in a) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.wear = [].concat(a.wear || []); for (const k of P.wear) wear(P.fig, k, true); }
       if (a.pose === 'phone' && !('look' in a)) { P.look = 'prop'; P.autoLook = true; }
       if ('hug' in a && a.hug) P.hugT0 = null;
@@ -575,6 +578,13 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     }
     // (a hand to a point of their own: [right, up, fwd] from their feet, the elbow down and out; a phone held to look at;
     // `hands`: both, each its own { side, at, k, pole } (round 2: Doug's at his belt, thumbs hooked, elbows out))
+    // (lean: the body's weight leaned toward one side, rad (+ toward their right), at the low and middle spine, before any
+    // hand is put anywhere (the 1412 wall beat: his weight into the palm on the wall). Never spine04: the cast's breath
+    // (cast.js breathe) writes it after this pass, so turnOnce would not find its own write and the lean would pile up
+    // frame on frame (seen 4 Dec: the body folded to the floor in two seconds)
+    if (P.lean && !P.kneel && P.pose !== 'lie') { const h = P.fig.root.rotation.y, ax = V(Math.sin(h), 0, Math.cos(h)), fr = thisFrame();
+      for (const [n, k] of [['spine05', 0.55], ['spine03', 0.45]]) { const b = B[n]; if (b) turnOnce(b, new THREE.Quaternion().setFromAxisAngle(ax, P.lean * k), fr); }
+      P.fig.root.updateMatrixWorld(true); }
     const reachOwn = (H) => {
       const side = H.side || 'R', [hr, hu, hf] = H.at || [0.12, 1.12, 0.32], h = P.h || 0, sx = side === 'R' ? -1 : 1;
       const o = P.fig.root.position, po = H.pole || [0.6 * -sx, 0.6, 0];
@@ -587,7 +597,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       else { t = V(o.x + Math.sin(h) * hf + Math.cos(h) * hr * -1, o.y + hu, o.z + Math.cos(h) * hf - Math.sin(h) * hr * -1);
         pole = V(o.x + Math.sin(h) * po[2] + Math.cos(h) * po[0] * -1, o.y + po[1], o.z + Math.cos(h) * po[2] - Math.sin(h) * po[0] * -1); }
       try { armTo(B, side, t, pole, H.k ?? 1, MH_ARM); } catch {}
-      if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), 0.85); } catch {}
+      if (H.palm) try { orientHand(B, side, V(...H.palm[0]).applyAxisAngle(V(0, 1, 0), h), V(...H.palm[1]).applyAxisAngle(V(0, 1, 0), h), H.flat ? 1 : 0.85); } catch {}
+      // (flat: the fingers straight out and the thumb open, a palm pressed flat on something (the 1412 wall))
+      if (H.flat) flatHand(B, side, H.spread ?? 1);
     };
     if (P.hand && !(P.hug && !P.walk) && !P.press) reachOwn(P.hand);
     if (P.hands && !(P.hug && !P.walk) && !P.press && !P.kneel) for (const H of P.hands) reachOwn(H);
@@ -595,6 +607,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (in a call's tile: the talk clip's hands kept under the chin and in close, tilehands.js)
     if (S.inGrid && !P.hand && !P.hold && !(P.hug && !P.walk)) tileArms(P);
     if (P.prop) holdProp(P);
+    // (tilt: the head leaned toward one shoulder, rad (+ toward their right), about the way they face: listening at a wall)
+    if (P.tilt && B.head) { const h = P.fig.root.rotation.y; turnOnce(B.head, new THREE.Quaternion().setFromAxisAngle(V(Math.sin(h), 0, Math.cos(h)), P.tilt), thisFrame()); }
     if (P.hold) {
       const O = S.people.get(castName(P.hold.who) || P.hold.who); if (!O) return;
       const side = P.hold.side || 'R', ob = O.fig.bones, h = ob?.[`wrist_${P.hold.their || (side === 'R' ? 'L' : 'R')}`];
@@ -607,6 +621,16 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // to attention with the arms hanging dead straight (Pell, owner: "stiff arms"): the hands come together in front, one
   // over the other's wrist, low, the elbows easy and a little out, drifting with the breath; it eases out as they start
   // to talk (their talk clip's hands) and back in after. The hero's double is left to his clip (the arms check)
+  // (a palm pressed flat on something (the 1412 wall, the owner 4 Dec: "his PALM pressed flat, fingers spread"): every
+  // finger straight (the rig's fingers rest unturned: straight out of the palm), the thumb open, the fingers fanned a
+  // little about the palm's normal (the index to the thumb's side, the little finger away), by `spread`)
+  function flatHand(B, side, spread = 1) {
+    for (let f = 1; f <= 5; f++) for (let j = 1; j <= 3; j++) { const b = B[`finger${f}-${j}_${side}`]; if (b) { b.quaternion.identity(); b.userData.hwWrote = null; b.userData.hwFrame = -1; } }
+    const F = handFrame(B, side); if (!F) return;
+    const fr = thisFrame(), sg = Math.sign(V().crossVectors(F.up, F.fwd).dot(F.side)) || 1;
+    for (const [f, a] of [[2, 0.13], [3, 0.03], [4, -0.07], [5, -0.17]]) { const b = B[`finger${f}-1_${side}`]; if (b) turnOnce(b, new THREE.Quaternion().setFromAxisAngle(F.up, a * sg * spread), fr); }
+    const t = B[`finger1-1_${side}`]; if (t) turnOnce(t, new THREE.Quaternion().setFromAxisAngle(F.up, 0.22 * sg * spread), fr);
+  }
   const _c = V(), _d = V();
   function rest(S, P) {
     const B = P.fig.bones, t = S.clock || 0, dt = Math.min(0.1, Math.max(0, t - (P.restT ?? t))); P.restT = t;
@@ -763,6 +787,22 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
         P.prop.matrix.makeBasis(x, y, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix); P.prop.updateMatrixWorld(true); }
       return; }
     if (P.prop.userData.laid) return;
+    // (Goonstown Act II, Dana's tea on the women's calls: a cup held in BOTH hands, close under the chest, the palms round
+    // its sides, the fingers forward round it, the thumbs over; the cup at the middle between the hands, upright)
+    if (P.prop.userData.twoHand) {
+      const sL = B.upperarm01_L, sR = B.upperarm01_R; if (!sL || !sR) return;
+      const a = sL.getWorldPosition(V()), b = sR.getWorldPosition(V()), mid = a.clone().add(b).multiplyScalar(0.5), across = V().subVectors(a, b); across.y = 0; across.normalize();
+      const h = P.h ?? P.fig.root.rotation.y, fwd = V(Math.sin(h), 0, Math.cos(h)), up = V(0, 1, 0), at = mid.clone().addScaledVector(up, -0.15).addScaledVector(fwd, 0.24);
+      for (const [s, k] of [['L', 1], ['R', -1]]) {
+        const t = at.clone().addScaledVector(across, k * 0.05).addScaledVector(fwd, -0.035), pole = (k > 0 ? a : b).clone().addScaledVector(up, -0.35).addScaledVector(across, k * 0.22).addScaledVector(fwd, -0.05);
+        try { armTo(B, s, t, pole, 1, MH_ARM); } catch {}
+        try { orientHand(B, s, fwd.clone().addScaledVector(across, -k * 0.55).normalize(), across.clone().multiplyScalar(k).addScaledVector(up, 0.25).normalize(), 1); } catch {}
+        grip(B, s, 0.55, { thumb: 0.6, index: 0.7 });
+      }
+      const x = V().crossVectors(up, fwd).normalize(); P.prop.matrix.makeBasis(x, up, fwd); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix); P.prop.position.copy(at).addScaledVector(up, 0.012);
+      const par = P.prop.parent; if (par && par !== P.fig.root.parent) { par.updateMatrixWorld(true); P.prop.position.applyMatrix4(new THREE.Matrix4().copy(par.matrixWorld).invert()); }
+      return;
+    }
     // (round 3, the critics' 06: the avocado pressed to his shirt over an open palm. Now cupped: the fingers and the thumb
     // closed half way round it, the fruit in the palm's hollow, its long axis along the fingers)
     if (P.prop.userData.cup) {
@@ -1212,7 +1252,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     grid(tiles, opt) { grid.set(tiles, opt); },
     get gridOn() { return grid.on; },
     // a call on the car's screen (vcall-draw.js feed): { id, rect, cam, blur } or null
-    feed(f) { grid.feed(f); },
+    feed(f, slot) { grid.feed(f, slot); },
     // a set by its id (its scene, its lens, its people: a call's webcam is framed on them)
     set: (id) => sets.get(id) || null,
     // the share of the line from a (what a lens looks at) out to b (the lens) open before the drawn set's walls, ceiling

@@ -2566,7 +2566,9 @@ function room1413(K, def) {
   K.door(0.9, d / 2 - 0.02, PI, walnut, { w: 0.95, h: 2.15 });
   return out(ph, {
     light: { windowK: 0.25, rects: 1,
-      points: [{ at: [2.4, 1.45, -2.75], k: 1.5, color: '#FFD49A', dist: 4.5 }, { at: [0, h - 0.3, 0.8], k: 0.55, color: '#FFE2B8', dist: 5 }, { at: [w / 2 - 0.6, 1.1, 0.6], k: 0.25, color: '#9FC2FF', dist: 2 }] },
+      // (Goonstown Act II, the owner's aesthetic bar: practicals that light, a cool rim of the city through the curtains' seam
+      // from behind, deep but never crushed: the warm lamp stronger, the ceiling's pool up, a cool back light by the window)
+      points: [{ at: [2.4, 1.45, -2.75], k: 2.2, color: '#FFD49A', dist: 5.5 }, { at: [0, h - 0.3, 0.8], k: 0.85, color: '#FFE2B8', dist: 5.5 }, { at: [w / 2 - 0.6, 1.1, 0.6], k: 0.4, color: '#9FC2FF', dist: 2.5 }, { at: [-0.6, 1.9, -d / 2 + 0.35], k: 1.1, color: '#86A6FF', dist: 5 }] },
     key: 1.3,
     marks: { dana: [1.55, 0, -2.0], wall: [-w / 2 + 0.05, 1.3, 0.4], tripod: [w / 2 - 0.47, 1.0, 0.8], door: [0.9, 1.1, d / 2], window: [-0.2, 1.5, -d / 2], w1: [-0.9, 0, -1.6], w2: [0.6, 0, 2.2] },
     shots: { wide: { pos: [-1.3, 1.65, 2.7], look: [1.2, 0.95, -1.8], fov: 56 }, dana: { pos: [0.4, 1.12, -0.7], look: [1.55, 0.95, -2.0], fov: 40 }, wall: { pos: [1.4, 1.5, 0.6], look: [-w / 2, 1.3, 0.9], fov: 50 } },

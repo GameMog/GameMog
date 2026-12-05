@@ -6,6 +6,7 @@
 //   corridor  a man's voice down a corridor (Ocampo, the night man: a murmur of syllables, no words, far and muffled), and
 //             a door's latch after it (a placeholder for his KEPT "How long now?" clip, 614017f6-9aa44e80, in the voice pass)
 //   door      a door's latch and thud through the room (the staging notes' door occlusion)
+//   hum       the elevator climbing the shaft (M09.puzzle's Dana-timed pause, before the clean chime)
 // And THE BEAT in 1412 (wallChime): the chime once through the phone, then again through the wall, later, low-passed and
 // lower (act2-rules.js WALL): she was next door the whole time.
 //   const C = clueAudio(W)   C.play(kind, { gain, via: 'phone' | 'wall' | 'room' })   C.wallChime()   C.stop()
@@ -94,6 +95,17 @@ export function clueAudio(W) {
       return end - t + 0.7;
     },
   };
+  // (M09.puzzle, ACT2-STAGING-NOTES N3: the elevator CLIMBING the shaft under Dana's pause: a low motor tone rising slowly,
+  // its harmonics, a cable's faint whir, swelling in and easing off as the car arrives; `len` s long)
+  MAKE.hum = (dst, t, { len = 2.4 } = {}) => {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + len * 0.35); g.gain.setValueAtTime(0.6, t + len * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; g.connect(lp); lp.connect(dst);
+    for (const [m, a, ty] of [[1, 1, 'sawtooth'], [2, 0.35, 'sine'], [3.01, 0.18, 'sine'], [12.5, 0.05, 'triangle']]) {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = ty; o.frequency.setValueAtTime(58 * m, t); o.frequency.linearRampToValueAtTime(74 * m, t + len); og.gain.value = 0.3 * a;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05); live.add(o); o.onended = () => live.delete(o);
+    }
+    return len;
+  };
   // (a door: the corridor's latch and the door's soft thud, through the room)
   MAKE.door = (dst, t) => {
     const b = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.5), ctx.sampleRate), dd = b.getChannelData(0);
@@ -102,11 +114,11 @@ export function clueAudio(W) {
     return 0.6;
   };
   /** one layer now (or `in` s from now), through `via`; -> its length (s) */
-  function play(kind, { gain = CLUE_GAIN[kind] ?? 0.1, via = 'phone', in: after = 0 } = {}) {
+  function play(kind, { gain = CLUE_GAIN[kind] ?? 0.1, via = 'phone', in: after = 0, len: L = null } = {}) {
     const mk = MAKE[kind]; if (!mk) return null;
     try { if (ctx.state === 'suspended') ctx.resume(); } catch {}
     const c = chain(via, gain), t = ctx.currentTime + 0.02 + after;
-    const len = mk(c.in, t);
+    const len = mk(c.in, t, L ? { len: L } : {});
     log.push([kind, via, +gain.toFixed(3), +(performance.now() / 1000).toFixed(2)]);
     setTimeout(() => { for (const n of c.nodes) try { n.disconnect(); } catch {} }, (after + len + 1.2) * 1000);
     return len;

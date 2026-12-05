@@ -32,6 +32,7 @@ import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses, faceFit } from './eyewear.js';
 const _head = new THREE.Vector3();
+import { womenKit, NOT_ON_WOMEN } from './act2-rules.js';
 import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn, turnOnce, thisFrame } from './wardrobe.js';
 
 // (8: a set's cutscene stands up to seven at once, the hero's double besides: sets.js)
@@ -61,6 +62,8 @@ export function createCast(W, world) {
     color(name) { const c = entry(name); return (c && c.color) || '#FFFFFF'; },
     f0(name) { const c = entry(name); if (c?.model && F0[c.model]) return F0[c.model]; const v = def.voice?.cast?.[name]?.block; const fem = v && /^[ab]f_/.test(v.base || ''); return (fem ? 205 : 118) * Math.pow(2, (v?.pitch || 0) / 12); },
     isHero: (name) => !!name && name === world.heroName,
+    // (what a cast member always wears besides their entry's `wearing`: the Female Goon Squad's kit, act2-rules.js)
+    kitOf: (name) => womenKit(name),
     native: (name) => !!entry(name)?.model,
     get: (name) => live.get(name) || null,
     // (the live cast's names: framing.js, the playtest's framing assert)
@@ -121,7 +124,13 @@ export function createCast(W, world) {
       if (!f) return null;
       // (hwsr characters: a world's cast entry may wear something on every appearance, `wearing: [kind]` (`wear` is the hero's own, pack.js WEARS) (wardrobe.js MAKERS:
       // Park's grey raincoat), shown before the first frame; a set's or a scene's own `wear` is kept apart from it)
-      if (Array.isArray(c.wearing)) { f.alwaysWear = c.wearing.filter((k) => typeof k === 'string'); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
+      // (the Female Goon Squad's own kit (cast.kitOf) in place of the world's masks: their faces painted now, not masked)
+      if (Array.isArray(c.wearing)) { const own = (cast.kitOf?.(name) || []).length > 0; f.alwaysWear = c.wearing.filter((k) => typeof k === 'string' && !(own && NOT_ON_WOMEN.test(k))); for (const k of f.alwaysWear) try { wearOn(f, k, true); } catch {} }
+      // (Goonstown Act II, the owner, 4 Dec: the Female Goon Squad wherever they are stood, the same look as on their calls:
+      // the mask, the beanie, the gloves and her own cut of black leather (act2-rules.js womenKit))
+      { const kit = (cast.kitOf?.(name) || []).filter((k) => !(f.alwaysWear || []).includes(k)); if (kit.length) { f.alwaysWear = [...(f.alwaysWear || []), ...kit]; for (const k of kit) try { wearOn(f, k, true); } catch {} }
+        // (menace (the owner's reference): the head a little down, the mouth flat and set, no resting smile)
+        if ((cast.kitOf?.(name) || []).length) { f.chin = -0.09; if (f.face) { f.face.tenseHold = 0.6; try { f.face.baked?.smileTo?.(0); } catch {} } } }
       f.variant = c.variant || '';
       live.set(name, f); order.push(name);
       // (past MAX the one used longest ago goes, one a call's pooled office holds (pin) only when every other is held)
@@ -602,7 +611,7 @@ export function gazeAim(hp, P, h) {
   return [yaw, pitch];
 }
 export function gazeStep(f, dt) {
-  const want = f.gaze && !f.noGaze && f.root.visible && globalThis.window?.WAGMI?.cutscene ? GAZE.weight : 0;
+  const want = f.gaze && !f.noGaze && f.root.visible && (globalThis.window?.WAGMI?.cutscene || f.gazeAlways) ? GAZE.weight : 0;
   f._gw = (f._gw || 0) + (want - (f._gw || 0)) * Math.min(1, dt * GAZE.ease);
   if (f._gw < 0.01 || !f.gaze) return;
   const hb = f.bones?.head, nb = f.bones?.neck01 || f.bones?.neck;

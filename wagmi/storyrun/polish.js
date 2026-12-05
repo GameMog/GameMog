@@ -274,7 +274,7 @@ function garmentSafe(n) {
 /* ------------------------------------------------------------- the rig -- */
 // (charlook, a world's `look: 'cinematic'`: charlight.js) a finished material's lighting model given the people's rig after
 // its sky light: the key at eye level, the fill and the rim (rigDirect). Its programs keyed apart from an unrigged one's
-function rigged(n) {
+export function rigged(n) {
   if (!n?.isNodeMaterial || n.userData?.rig || !charLook()) return n;
   const base = n.setupLightingModel, key0 = n.customProgramCacheKey;
   // (r59: a groom's, a brow's or a lash's share of the rig apart, RIG.hairK)

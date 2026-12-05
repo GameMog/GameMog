@@ -18,12 +18,13 @@
 //                                               up the back of the hand, side toward the thumb
 //   onHead(fig, obj, [side, up, fwd], [rx, ry, rz])  a thing worn on the head (the face's own frame, eyes level)
 import * as THREE from 'three/webgpu';
-import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, diffuseColor } from 'three/tsl';
+import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, diffuseColor, Fn, uv, cross, sign, abs, normalize, positionView, normalViewGeometry, normalMap, sin, normalWorld } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { faceFit, eyePoints, metresPer, bindPoints, sweep } from './eyewear.js';
 import { dvr } from './dvr.js';
 import { armTo } from '../mission/m3-set.js';
+import { rigged } from './polish.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -71,7 +72,7 @@ function knitMaps(white = false) {
     // (the yarn: charcoal in the grooves to a soft dark grey on the loops' crowns: mid-tones under a room's light)
     const k = 0.42 + 0.58 * h;
     // (C3, Jay's crew: 'balaclava-knit-white', a cream-white chunky rib: warm grey in the grooves to cream on the loops)
-    const r = white ? Math.round(150 + k * 92) : Math.round(16 + k * 42), g = white ? Math.round(144 + k * 90) : Math.round(16 + k * 42), b = white ? Math.round(130 + k * 86) : Math.round(18 + k * 46);
+    const r = white ? Math.round(204 + k * 38) : Math.round(16 + k * 42), g = white ? Math.round(200 + k * 38) : Math.round(16 + k * 42), b = white ? Math.round(190 + k * 37) : Math.round(18 + k * 46);
     img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
     const dx = (at(px + 1, py) - at(px - 1, py)) * 1.6, dy = (at(px, py + 1) - at(px, py - 1)) * 1.6, n = Math.hypot(dx, dy, 1);
     nimg.data[i] = Math.round((-dx / n * 0.5 + 0.5) * 255); nimg.data[i + 1] = Math.round((dy / n * 0.5 + 0.5) * 255); nimg.data[i + 2] = Math.round((1 / n * 0.5 + 0.5) * 255); nimg.data[i + 3] = 255;
@@ -171,14 +172,19 @@ function faceIn(skins, inner) {
   }
   const ey = (eyes[0].c.y + eyes[1].c.y) / 2, front = Math.max(eyes[0].c.z, eyes[1].c.z) + eyes[0].r;
   const part = f?.found?.parting?.[0], lipZ = f?.found?.lipZ;
-  const mouth = V(0, ey - (part ? part[1] / 1000 : 0.0629), front + (lipZ != null ? lipZ / 1000 : 0.025));
-  return { eyes, ey, front, mouth, mid: V((eyes[0].c.x + eyes[1].c.x) / 2, ey, front - 0.095) };
+  let mouth = V(0, ey - (part ? part[1] / 1000 : 0.0629), front + (lipZ != null ? lipZ / 1000 : 0.025));
+  // (a MakeHuman head (Rocky's and Stitch's mh-head, Goonstown Act II) has no parting found: its mouth from its own teeth,
+  // the upper teeth's lower front edge, the lips a little in front of them; the mask's mouth hole on the lips, not under them)
+  if (!part) { let T = null; inner.traverse((o) => { if (!T && o.isSkinnedMesh && /^teeth/.test(o.material?.name || '') && o.geometry?.attributes?.position) T = o; });
+    if (T) { const P = T.geometry.attributes.position; let zx = -Infinity; for (let v = 0; v < P.count; v++) zx = Math.max(zx, P.getZ(v)); let sy = 0, n = 0; for (let v = 0; v < P.count; v++) if (P.getZ(v) > zx - 0.006 && Math.abs(P.getX(v)) < 0.012) { sy += P.getY(v); n++; }
+      if (n && ey - sy / n > 0.035 && ey - sy / n < 0.09) mouth = V(0, sy / n, zx + 0.012); } }
+  return { eyes, ey, front, mouth, mid: V((eyes[0].c.x + eyes[1].c.x) / 2, ey, front - 0.095), mh: !part };
 }
 
 /* ------------------------------------------------------------------------- the balaclava -- */
 // (a three-hole knit mask: two eye openings and the mouth's, each an ellipse on the face; the knit hugs the skin at the
 // openings and at the hem, stands a few mm off it elsewhere)
-const MASK = { min: 0.25, off: 0.0042, crown: 0.0018, edge: 0.0009, eye: [0.0205, 0.0128], mouth: [0.024, 0.0125], hemW: [0.25, 0.55] };
+const MASK = { mhShade: 0.0065, mhDark: 0.74, mhFill: 8, min: 0.25, off: 0.0042, crown: 0.0018, edge: 0.0009, eye: [0.0205, 0.0128], mouth: [0.024, 0.0125], hemW: [0.25, 0.55] };
 // (Goonstown, the Goon Squad: a balaclava with a hand-painted WHITE GRIN, a different one per man (the story bible): 'grin'
 // a cartoon grin with drawn teeth (Duke), 'flat' a flat line (the Count), 'tread' a grin of tyre-tread marks (the Wheel),
 // 'sweat' a sweat-smeared grin with drips (the Sweat). The mouth is knit over and the grin painted across it, glowing a
@@ -236,6 +242,10 @@ function balaclava(fig, style = null) {
   });
   if (!S) continue;
   const g = S.g, P = g.attributes.position, U = g.attributes.uv, n = P.count;
+  // (Goonstown Act II: a MakeHuman head's face (Rocky's, Stitch's) is sculpted, its nose and lips sharp under a mask that hugs
+  // them: a white mannequin. The mask is stretched over it as the approved one is over Whiteout's: its hollows filled (each
+  // point moved out toward its neighbours' middle, never in), away from the openings' rims)
+  if (F.mh) smoothOut(S, F, hole);
   // (the knit's own wrap round the head: u by the angle round the face's vertical axis, v by height; each triangle's
   // u kept on one side of the seam at the back)
   for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); U.setXY(i, (Math.atan2(x - cx, z - cz) / (2 * Math.PI) + 0.5) * NU, y / KNIT.h); }
@@ -245,7 +255,8 @@ function balaclava(fig, style = null) {
   }
   if (!parts.length) return null;
   const { map, nrm } = knitMaps(white);
-  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: black ? 0.35 : 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : black ? '#1C1C20' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
+  // (the owner's approved white mask is SMOOTH: the white's rib a faint relief, not a chunky knit)
+  const mat = new THREE.MeshPhysicalNodeMaterial({ map, normalMap: nrm, normalScale: white ? new THREE.Vector2(0.3, 0.3) : new THREE.Vector2(0.9, 0.9), roughness: 0.93, metalness: 0, sheen: black ? 0.35 : 1, sheenColor: new THREE.Color(white ? '#FFF8EC' : black ? '#1C1C20' : '#5A5A62'), sheenRoughness: 0.55, side: THREE.DoubleSide });
   // (C3.4, the owner: the goons' faces lit in the robbery and every shooting beat (the plays read the masked kerb men 0):
   // besides the white kicker on its edges, a soft white key on the knit where it faces the lens, its own stitch kept (the
   // map), so the mask reads as black wool under a light and not a hole; a white, never a colour)
@@ -262,10 +273,16 @@ function balaclava(fig, style = null) {
   // shadow)
   const shade = new THREE.MeshBasicNodeMaterial({ color: '#0A0706', transparent: true, depthWrite: false, side: THREE.FrontSide });
   shade.name = 'balaclava-shade';
-  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(black ? 0.12 : 0.35).add(style ? 0.62 : black ? 0.84 : 0.45)); }
+  { const h = attribute('hole'); shade.opacityNode = smoothstep(0.98, 1.0, h).oneMinus().mul(smoothstep(0.15, 0.95, h).mul(black ? 0.12 : 0.35).add(style ? 0.62 : black ? 0.84 : F.mh ? MASK.mhDark : 0.45)); }
   // (C1, the lead: a Goon's eyes in the openings had read orange-red, lit skin round them: the opening tighter and its
   // shade deeper, so the eyes sit dark in the knit and only the eye's own small highlight catches)
-  const sh = bindAll(parts.map((x) => ({ src: x.src, g: x.g })), shade, 'balaclava-shade');
+  // (Goonstown Act II: a MakeHuman head's eyeballs and lips stand proud of its skin, past a shade laid a millimetre over it,
+  // and read lit through the holes (a white mannequin's face): there the shade stands off further over the openings, so
+  // they sit dark in the mask as Whiteout's do)
+  const shadeG = (g) => { if (!F.mh) return g; const c = g.clone(), P = c.attributes.position, N = c.attributes.normal, Hh = c.attributes.hole;
+    for (let i = 0; i < P.count; i++) { const k = (1 - sstep(1.0, 1.5, Hh.getX(i))) * MASK.mhShade; P.setXYZ(i, P.getX(i) + N.getX(i) * k, P.getY(i) + N.getY(i) * k, P.getZ(i) + N.getZ(i) * k); }
+    return c; };
+  const sh = bindAll(parts.map((x) => ({ src: x.src, g: shadeG(x.g) })), shade, 'balaclava-shade');
   if (!sh) return knit;
   sh.traverse((o) => { o.renderOrder = 3; o.castShadow = false; o.receiveShadow = false; });
   if (knit.isGroup) { knit.add(sh); return knit; }
@@ -273,6 +290,74 @@ function balaclava(fig, style = null) {
   return G;
 }
 
+// (the hollows of a face filled under the mask: the shell's points welded by the skin point each came from, each moved out
+// along its normal toward its neighbours' middle, MASK.mhFill rounds, the face's front only and never at an opening)
+function smoothOut(S, F, hole) {
+  const g = S.g, P = g.attributes.position, N = g.attributes.normal, tri = S.tri, n = P.count;
+  const id = new Map(); const pos = [], nor = [], w = [];
+  for (let i = 0; i < n; i++) { const v = tri[i]; if (!id.has(v)) { const k = id.size; id.set(v, k); const p = V().fromBufferAttribute(P, i); pos.push(p); nor.push(V().fromBufferAttribute(N, i));
+    w.push(p.z > F.front - 0.07 && p.y > F.mouth.y - 0.05 && p.y < F.ey + 0.05 ? sstep(1.6, 2.4, hole(p)) : 0); } }
+  const nb = pos.map(() => new Set());
+  for (let t = 0; t < n; t += 3) { const a = id.get(tri[t]), b = id.get(tri[t + 1]), c = id.get(tri[t + 2]); nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
+  const m = V(), d = V();
+  for (let it = 0; it < MASK.mhFill; it++) {
+    const out = pos.map((p) => p.clone());
+    for (let k = 0; k < pos.length; k++) { if (!(w[k] > 0) || !nb[k].size) continue; m.set(0, 0, 0); for (const j of nb[k]) m.add(pos[j]); m.multiplyScalar(1 / nb[k].size);
+      const dn = d.subVectors(m, pos[k]).dot(nor[k]); if (dn > 0) out[k].addScaledVector(nor[k], dn * 0.6 * w[k]); }
+    for (let k = 0; k < pos.length; k++) pos[k].copy(out[k]);
+  }
+  for (let i = 0; i < n; i++) { const p = pos[id.get(tri[i])]; P.setXYZ(i, p.x, p.y, p.z); }
+  P.needsUpdate = true;
+}
+/* ----------------------------------------------------- the women's face paint (Goonstown) -- */
+// (the owner's model reference, 4 Dec: the Female Goon Squad's faces PAINTED, not masked: matte white over her own features,
+// ears and neck too (the paint's edge under the beanie and the collar), her real eyes in dark smoky sunken sockets, the lips
+// near black. No grin, no glow. The skin's own material, per point: `fp` = [paint (the head's and the neck's weight), socket,
+// lips]; her eyes, lashes and teeth as they are; the brows painted out. Worn as 'face-paint'. (Round 5, the lead: the
+// sockets had read as a raccoon's band across the face: now dark only at the lids, smoked out to about an eye's width
+// round it, as the reference's)
+export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: 0.9, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
+function facePaint(fig) {
+  const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
+  const F = faceIn(skins, inner); if (!F) return null;
+  const swaps = [], mats = new Map();
+  for (const m of skins) {
+    const g = m.geometry, P = g.attributes.position;
+    if (!g.attributes.fp) {
+      const w = weightOn(m, (n) => HEAD.test(n)), a = new Float32Array(P.count * 3), p = V();
+      for (let v = 0; v < P.count; v++) {
+        p.fromBufferAttribute(P, v);
+        let so = 0; for (const e of F.eyes) if (p.z > e.c.z - 0.035) { const d = Math.hypot((p.x - e.c.x) / PAINT.socket[0], (p.y - e.c.y + 0.002) / PAINT.socket[1] * (p.y < e.c.y ? 0.85 : 1)); so = Math.max(so, 1 - sstep(PAINT.socketIn, PAINT.socketOut, d)); }
+        let li = 0; if (p.z > F.mouth.z - 0.035) { const d = Math.hypot(p.x / PAINT.lips[0], (p.y - F.mouth.y) / PAINT.lips[1]); li = 1 - sstep(PAINT.lipsIn, PAINT.lipsOut, d); }
+        a[v * 3] = sstep(PAINT.neck[0], PAINT.neck[1], w[v]); a[v * 3 + 1] = so; a[v * 3 + 2] = li;
+      }
+      g.setAttribute('fp', new THREE.BufferAttribute(a, 3));
+    }
+    const m0 = m.material; if (!m0 || Array.isArray(m0)) continue;
+    let pm = mats.get(m0);
+    if (!pm) {
+      pm = m0.isNodeMaterial ? m0.clone() : Object.assign(new THREE.MeshStandardNodeMaterial(), { map: m0.map || null, color: m0.color?.clone?.() || new THREE.Color('#ffffff'), roughness: m0.roughness ?? 0.6 });
+      const fp = attribute('fp', 'vec3'), base = m0.colorNode || (m0.map ? texture(m0.map).rgb.mul(vec3(m0.color.r, m0.color.g, m0.color.b)) : vec3(m0.color?.r ?? 1, m0.color?.g ?? 1, m0.color?.b ?? 1));
+      const paint = fp.x, sock = fp.y.mul(PAINT.socketK).mul(paint), lip = fp.z.mul(paint);
+      // (menace, the owner's reference: the paint lit hard from above, as a single overhead key would, its downward faces
+      // (under the brows, the nose, the lips, the jaw) falling into shadow on the paint itself)
+      const top = smoothstep(-0.55, 0.65, normalWorld.y).mul(0.55).add(0.45);
+      const c1 = mix(vec3(base.rgb ?? base), vec3(...PAINT.white).mul(top), paint);
+      pm.colorNode = mix(mix(c1, vec3(...PAINT.dark), sock), vec3(...PAINT.lipsCol), lip);
+      pm.roughnessNode = mix(mix(m0.roughnessNode || float(m0.roughness ?? 0.6), float(PAINT.rough), paint), float(0.5), lip);
+      if ('emissiveNode' in pm) pm.emissiveNode = null; if (pm.emissive) pm.emissive.set('#000000');
+      if ('sheen' in pm) pm.sheen = 0;
+      pm.name = 'skin'; pm.userData = { ...(m0.userData || {}), painted: true, rig: false }; rigged(pm);
+      mats.set(m0, pm);
+    }
+    swaps.push([m, m0, pm]);
+  }
+  if (!swaps.length) return null;
+  const o = new THREE.Object3D(); o.name = 'face-paint';
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, pm] of swaps) m.material = v ? pm : was;
+    fig.root.traverse((q) => { if (q.isMesh && /^(brows|beard|eyeOcclusion)$/.test(q.material?.name || '')) { if (q.userData.paintVis == null) q.userData.paintVis = q.visible; q.visible = v ? false : q.userData.paintVis; } }); }, configurable: true });
+  return o;
+}
 /* --------------------------------------------------------------------------- the gloves -- */
 const GLOVE = { min: 0.3, off: 0.0019, cuff: [0.3, 0.75] };
 function gloves(fig) {
@@ -480,6 +565,304 @@ function heroGlam(fig) {
   return o;
 }
 
+/* ------------------------------------------------- the women's look (Goonstown Act II) -- */
+// (the owner, 4 Dec: the Female Goon Squad (Whiteout, Rocky, Stitch) in FULL BLACK LEATHER: a fitted jacket with its
+// collar, trousers, gloves and boots, a black knit BEANIE over the approved smooth white three-hole mask; each silhouette
+// her own: Whiteout a long leather coat, Rocky the cropped moto jacket, Stitch a belted jacket. Tasteful, fitted, no logos.
+// The leather: near-black, roughness 0.36-0.45, a pebbled grain and creases at the elbows and the knees (a height drawn
+// per pixel, its slope turned into the normal: no tangents needed), never latex or plastic (no clearcoat); the one-sided
+// cool kicker of C3.3's goons (coolRim) so the black reads at night.
+//   wear(fig, 'leather-long' | 'leather-moto' | 'leather-belted', on)   wear(fig, 'beanie', on)
+export const LEATHER = { rough: 0.4, roughVar: 0.05, grain: 0.00035, crease: 0.0022, creasePitch: 0.026, creaseR: [0.035, 0.11], tone: [0.024, 0.02, 0.018], boots: 0.36, rim: 0.7, wear: 0.22 };
+// (what is leather on a woman of the squad: her top, the moto jacket and its collar and hem, the trousers, the gloves and
+// the boots' uppers; the boots' soles stay rubber, the laces and eyelets black)
+const LEATHER_MATS = /^(clothes|moto|moto-hem|moto-collar|jacket|trousers|top|gloves|work-boots|work-boots-collar|work-boots-lining|work-boots-laces|boots)$/;
+let _grain = null;
+// (a pebbled grain: soft cells of different sizes, a fine noise over them; height in red, 256 x 256, repeating)
+function grainMap() {
+  if (_grain) return _grain;
+  const N = 256, h = new Float32Array(N * N); let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const pts = []; for (let i = 0; i < 520; i++) pts.push([rnd() * N, rnd() * N, 2.5 + rnd() * 5]);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let d1 = 1e9, d2 = 1e9; for (const [px, py, r] of pts) { let dx = Math.abs(x - px), dy = Math.abs(y - py); dx = Math.min(dx, N - dx); dy = Math.min(dy, N - dy); const d = Math.hypot(dx, dy) / r; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    h[y * N + x] = Math.min(1, (d2 - d1) * 1.4) * 0.8 + 0.2 * rnd();
+  }
+  const d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.round(h[i] * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  _grain = new THREE.DataTexture(d, N, N); _grain.wrapS = _grain.wrapT = THREE.RepeatWrapping; _grain.generateMipmaps = true; _grain.minFilter = THREE.LinearMipmapLinearFilter; _grain.magFilter = THREE.LinearFilter; _grain.needsUpdate = true; _grain.userData.keep = true;
+  return _grain;
+}
+// (a height's slope turned into the normal, per pixel: three's bump mapping (perturbNormalArb) on any height node)
+const bumped = Fn(([h, n]) => {
+  const dx = positionView.dFdx(), dy = positionView.dFdy(), r1 = cross(dy, n), r2 = cross(n, dx), det = dot(dx, r1);
+  const g = sign(det).mul(r1.mul(h.dFdx()).add(r2.mul(h.dFdy())));
+  return normalize(abs(det).mul(n).sub(g));
+});
+// (metres of the body per unit of a mesh's uvs: polish.js's measure, the median of its edges)
+function mPerUv(g) {
+  if (g.userData.lmpu) return g.userData.lmpu;
+  const P = g.attributes.position, U = g.attributes.uv, ix = g.index?.array; if (!P || !U || !ix) return 1;
+  const r = []; for (let t = 0; t < ix.length && r.length < 3000; t += 3 * Math.max(1, Math.floor(ix.length / 3 / 3000))) { const a = ix[t], b = ix[t + 1], du = Math.hypot(U.getX(a) - U.getX(b), U.getY(a) - U.getY(b)); if (du > 1e-6) r.push(Math.hypot(P.getX(a) - P.getX(b), P.getY(a) - P.getY(b), P.getZ(a) - P.getZ(b)) / du); }
+  r.sort((x, y) => x - y); return (g.userData.lmpu = r.length ? r[r.length >> 1] : 1);
+}
+// a body's joints in a mesh's geometry space (its bind pose): name -> Vector3
+function jointsIn(mesh) {
+  const sk = mesh.skeleton, inv = new THREE.Matrix4().copy(mesh.bindMatrix).invert(), out = {};
+  sk.bones.forEach((b, i) => { out[b.name] = V().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(inv); });
+  return out;
+}
+// (each point's crease: how near it is to an elbow or a knee (1 at the joint, 0 past creaseR[1]), and where it sits along
+// the limb (m, the fold's phase, waved a little round it so the folds are not rings)) -> the geometry's 'crease' (vec2)
+function creaseOf(mesh) {
+  const g = mesh.geometry; if (g.attributes.crease) return;
+  const P = g.attributes.position, n = P.count, a = new Float32Array(n * 2);
+  let J = null; try { J = jointsIn(mesh); } catch { J = null; }
+  const pairs = J ? [['upperarm01_L', 'lowerarm01_L'], ['upperarm01_R', 'lowerarm01_R'], ['upperleg01_L', 'lowerleg01_L'], ['upperleg01_R', 'lowerleg01_R']].filter(([u, l]) => J[u] && J[l]) : [];
+  const ax = pairs.map(([u, l]) => ({ c: J[l], d: V().subVectors(J[l], J[u]).normalize(), knee: /leg/.test(l) })), p = V(), q = V();
+  for (let v = 0; v < n; v++) {
+    p.fromBufferAttribute(P, v); let best = 0, s = 0;
+    for (const A of ax) { q.subVectors(p, A.c); const al = q.dot(A.d), rad = Math.sqrt(Math.max(0, q.lengthSq() - al * al)); if (rad > 0.12) continue;
+      const w = 1 - sstep(LEATHER.creaseR[0], LEATHER.creaseR[1] * (A.knee ? 1.1 : 1), Math.abs(al + (A.knee ? 0.01 : 0.005)));
+      if (w > best) { best = w; const ang = Math.atan2(q.x - A.d.x * al, q.z - A.d.z * al); s = al + 0.007 * Math.sin(ang * 2) + 0.004 * Math.sin(ang * 3.7); } }
+    a[v * 2] = best; a[v * 2 + 1] = s;
+  }
+  g.setAttribute('crease', new THREE.BufferAttribute(a, 2));
+}
+const _leather = new Map();
+function leatherMat(kind = 'cloth', base = null) {
+  const key = kind + ':' + (base?.normalMap?.uuid || '-');
+  if (_leather.has(key)) return _leather.get(key);
+  const boots = kind === 'boots', m = new THREE.MeshPhysicalNodeMaterial({ color: '#0F0F11', roughness: boots ? LEATHER.boots : LEATHER.rough, metalness: 0, specularIntensity: 0.75, side: THREE.FrontSide });
+  const rep = attribute('lrep', 'float'), gr = texture(grainMap(), uv().mul(rep)).r, cr = attribute('crease', 'vec2');
+  const fold = sin(cr.y.mul(Math.PI * 2 / LEATHER.creasePitch)).mul(0.5).add(0.5), cw = cr.x.mul(cr.x);
+  const h = gr.mul(LEATHER.grain).add(fold.mul(cw).mul(LEATHER.crease));
+  const n0 = base?.normalMap ? normalMap(texture(base.normalMap), new THREE.Vector2(0.6, 0.6)) : normalViewGeometry;
+  m.normalNode = bumped(h, n0);
+  // (the tone: near-black, a little lighter on the grain's crowns, darker down in a fold; rougher in the folds)
+  // (worn, the owner's reference: broad scuffs a step lighter and duller where it has rubbed, the folds' crowns worn too)
+  const scuff = smoothstep(0.45, 0.95, texture(grainMap(), uv().mul(rep.mul(0.03)).add(0.37)).r.mul(texture(grainMap(), uv().mul(rep.mul(0.011)).add(0.71)).r).mul(1.6)).mul(LEATHER.wear).add(cw.mul(fold).mul(0.35));
+  m.colorNode = vec3(...LEATHER.tone).mul(gr.mul(0.3).add(0.85)).mul(float(1).sub(cw.mul(fold.oneMinus()).mul(0.25))).mul(scuff.mul(1.6).add(1));
+  m.roughnessNode = float(boots ? LEATHER.boots : LEATHER.rough - LEATHER.roughVar * 0.5).add(gr.mul(LEATHER.roughVar)).add(cw.mul(fold.oneMinus()).mul(0.03)).add(scuff.mul(0.18));
+  m.emissiveNode = coolRim(LEATHER.rim);
+  m.name = 'leather-' + kind; m.userData.leather = true;
+  // (the people's own light (charlight.js: the key at eye level, the fill, the rim), as the garments it replaces had it)
+  rigged(m);
+  _leather.set(key, m); return m;
+}
+// (a mesh dressed in it: its uv's repeat for the grain (a cell ~1.4 cm on the body) and its creases worked out once)
+function asLeather(o) {
+  const g = o.geometry; if (!g.attributes.uv) return null;
+  if (!g.attributes.lrep) { const r = mPerUv(g) / 0.09; g.setAttribute('lrep', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(r), 1)); }
+  creaseOf(o);
+  return leatherMat(/boots/.test(o.material?.name || '') ? 'boots' : 'cloth', o.material);
+}
+// a skirt from the jacket's hem down (the long coat's, the belted jacket's): rings round the hips' outline from just under
+// the hem to `drop` m below it, flared out `flare`, split by a vent at the back (and the front opening for a coat), each
+// point carried by the hips and, more toward the hem, by the thigh on its side, so it swings with the walk
+function skirt(fig, { drop = 0.42, flare = 0.05, front = 0.16, back = 0.06, name = 'coat-skirt', pad = 0.012, rise = 0.035, coat = false } = {}) {
+  let src = null, hem = null; const pts = [];
+  fig.root.traverse((o) => { if (!o.isSkinnedMesh || !o.geometry.index || o.userData.keep === false) return; const mn = o.material?.name || o.userData.was || '';
+    if (/^(moto|jacket|suit)$/.test(mn) && !src) src = o; if (/^(moto-hem|suit-hem)$/.test(mn)) hem = o; });
+  if (!src) return null;
+  const J = jointsIn(src), hips = J.root, kneeL = J.lowerleg01_L, kneeR = J.lowerleg01_R; if (!hips || !kneeL || !kneeR) return null;
+  // (the hem's height: the hem piece's middle, else the jacket's lowest points)
+  const P0 = (hem || src).geometry.attributes.position; let hy = 0, k = 0, lo = Infinity;
+  for (let v = 0; v < P0.count; v++) { const y = P0.getY(v); if (hem) { hy += y; k++; } else lo = Math.min(lo, y); }
+  const hemY = hem ? hy / k : lo, kneeY = (kneeL.y + kneeR.y) / 2;
+  const y0 = hemY + rise, y1 = Math.max(kneeY - 0.02, hemY - drop);
+  // (the outline round the hips' middle at each height: the farthest cloth point in each of 48 directions)
+  const cx = (J.upperleg01_L.x + J.upperleg01_R.x) / 2, cz = hips.z, NA = 48;
+  fig.root.traverse((o) => { if (!o.isSkinnedMesh || o.name === 'jacket' || !/^(clothes|moto|moto-hem|trousers|jacket)$/.test(o.material?.name || o.userData.was || '')) return; const P = o.geometry.attributes.position; for (let v = 0; v < P.count; v += 1) { const y = P.getY(v); if (y < y1 - 0.05 || y > y0 + 0.05) continue; pts.push([P.getX(v), y, P.getZ(v)]); } });
+  if (pts.length < 50) return null;
+  const NR = 9, rad = []; let topR = null;
+  for (let r = 0; r <= NR; r++) {
+    const t = r / NR, y = y0 + (y1 - y0) * t, ring = new Float32Array(NA);
+    for (const [x, py, z] of pts) { if (Math.abs(py - y) > 0.04) continue; const a = Math.atan2(x - cx, z - cz), i = ((Math.round(a / (2 * Math.PI) * NA) % NA) + NA) % NA, d = Math.hypot(x - cx, z - cz); if (d > ring[i] && d < 0.21) ring[i] = d; }
+    for (let it = 0; it < 2; it++) for (let i = 0; i < NA; i++) if (!ring[i]) ring[i] = Math.max(ring[(i + 1) % NA], ring[(i + NA - 1) % NA]);
+    const sm = ring.map((_, i) => (ring[(i + NA - 1) % NA] + 2 * ring[i] + ring[(i + 1) % NA]) / 4);
+    if (!topR) topR = sm;
+    rad.push(sm.map((d, i) => Math.max(d, topR[i] * (1 - 0.15 * t)) + pad + flare * t * t));
+  }
+  // (the vents: the back split from a third down, the front opening (a coat's) widening to the hem)
+  const ang = (i) => (i / NA) * 2 * Math.PI, gap = (a, t) => { const fa = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), ba = Math.PI - fa; return (front && fa < (coat ? front * (0.55 + 0.45 * t) : front * t * t)) || (back && t > 0.35 && ba < back) ; };
+  const sk = src.skeleton, bi = (n) => sk.bones.findIndex((b) => b.name === n), iRoot = bi('root'), iL = bi('upperleg01_L'), iR = bi('upperleg01_R'), sideL = Math.sign(J.upperleg01_L.x - cx) || 1;
+  const pos = [], nor = [], uvs = [], si = [], sw = [], idx = [], NC = NA + 1;
+  for (let r = 0; r <= NR; r++) { const t = r / NR, y = y0 + (y1 - y0) * t;
+    for (let c = 0; c <= NA; c++) { const i = c % NA, a = ang(c), d = rad[r][i], x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d;
+      pos.push(x, y, z); nor.push(Math.sin(a), 0, Math.cos(a)); uvs.push((a * d) / 0.09, -y / 0.09);
+      const leg = Math.min(0.85, t * 1.05), xn = Math.max(-1, Math.min(1, (x - cx) / Math.max(0.05, d) * sideL)), wl = leg * (0.5 + 0.5 * xn), wr = leg * (0.5 - 0.5 * xn);
+      si.push(iRoot, iL, iR, 0); sw.push(1 - wl - wr, wl, wr, 0); } }
+  for (let r = 0; r < NR; r++) for (let c = 0; c < NA; c++) { const tm = (r + 0.5) / NR; if (gap(ang(c + 0.5), tm)) continue; const a = r * NC + c, b = a + 1, d2 = a + NC, e = d2 + 1; idx.push(a, d2, b, b, d2, e); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx);
+  g.computeVertexNormals(); g.computeBoundingSphere();
+  g.setAttribute('lrep', new THREE.BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1)); g.setAttribute('crease', new THREE.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  const m = leatherMat('cloth').clone(); m.side = THREE.DoubleSide; m.name = 'leather-skirt'; m.userData.rig = false; rigged(m);
+  return { mesh: bindAs(src, g, m, name), hemY, y0, cx, cz, rad: rad[0], NA };
+}
+// (Stitch's belt: a band round the jacket at the waist, its buckle at the front (a plain dark steel frame, no mark))
+function beltOn(fig, S) {
+  if (!S) return null;
+  const src = S.mesh, y = S.y0 + 0.015, NA = S.NA, g = new THREE.Group(); g.name = 'belt';
+  const pts = []; for (let i = 0; i <= NA; i++) { const a = (i / NA) * 2 * Math.PI, d = S.rad[i % NA] + 0.004; pts.push([S.cx + Math.sin(a) * d, y, S.cz + Math.cos(a) * d]); }
+  const bm = new THREE.MeshPhysicalNodeMaterial({ color: '#0E0E10', roughness: 0.38, metalness: 0, specularIntensity: 0.75 }); bm.emissiveNode = coolRim(LEATHER.rim); bm.name = 'belt';
+  const band = new THREE.Mesh(sweep(pts, 0.005, 0.04, { closed: true, k: 0.2, up: V(0, 1, 0) }), bm); g.add(band);
+  const steel = new THREE.MeshStandardMaterial({ color: '#3B3C40', metalness: 0.85, roughness: 0.35 }), f = pts[0];
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0035, 6, 4), steel); frame.rotation.z = Math.PI / 4; frame.scale.set(1.25, 0.9, 1); frame.position.set(f[0], y, f[2] + 0.008); g.add(frame);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  const sk = src.skeleton, i = Math.max(0, sk.bones.findIndex((b) => b.name === 'spine01')), b = sk.bones[i];
+  g.matrixAutoUpdate = false; g.matrix.copy(sk.boneInverses[i]).multiply(src.bindMatrix); b.add(g); g.updateMatrixWorld(true);
+  return g;
+}
+// (a leather stand collar round the neck, from the jacket's neckline up over the mask's hem (neckBand's measure: the neck's
+// bones as the body stands), on the neck's bone)
+function standCollar(fig) {
+  const B = fig.bones, n1 = B?.neck01, hd = B?.head; if (!n1 || !hd) return null;
+  fig.root.updateMatrixWorld(true);
+  const a = n1.getWorldPosition(V()), b = hd.getWorldPosition(V()), len = a.distanceTo(b); if (!(len > 0.03 && len < 0.3)) return null;
+  const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig), r = 0.061, h = len * 0.47 + 0.02;
+  const pts = [new THREE.Vector2(r * 1.55, -0.085), new THREE.Vector2(r * 1.3, -0.05), new THREE.Vector2(r * 1.08, -0.01), new THREE.Vector2(r * 1.0, h * 0.6), new THREE.Vector2(r * 1.02, h), new THREE.Vector2(r * 1.06, h + 0.004)];
+  const geo = new THREE.LatheGeometry(pts, 32); geo.scale(1, 1, 0.96);
+  // (the owner's reference: a dark knit turtleneck under the jacket, up over the paint's edge)
+  const { map, nrm } = knitMaps(false); const m = new THREE.MeshStandardNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(1.3, 1.3), color: '#4A4A52', roughness: 1, metalness: 0, side: THREE.DoubleSide }); m.emissiveNode = coolRim(0.25); m.name = 'turtleneck';
+  const U = geo.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) * 14, U.getY(i) * 3);
+  const g = new THREE.Group(); g.name = 'turtleneck'; const mesh = new THREE.Mesh(geo, m); mesh.position.set(0, -0.012, 0.028); mesh.castShadow = false; mesh.frustumCulled = false; g.add(mesh);
+  // (its top rolled over: a soft knit roll round the neck under the jaw, no cut edge)
+  { const tg = new THREE.TorusGeometry(r * 1.04, 0.011, 10, 40); tg.rotateX(Math.PI / 2); tg.scale(1, 1, 0.96); const U2 = tg.attributes.uv; for (let i = 0; i < U2.count; i++) U2.setXY(i, U2.getX(i) * 14, U2.getY(i) * 2);
+    const roll = new THREE.Mesh(tg, m); roll.position.set(0, -0.012 + h - 0.004, 0.028); roll.castShadow = false; roll.frustumCulled = false; g.add(roll); }
+  const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize();
+  g.matrix.makeBasis(x, up, z); g.quaternion.setFromRotationMatrix(g.matrix); g.position.copy(a);
+  return onBone(fig, 'neck01', g);
+}
+// the look put on (and taken off: the garments' own materials back): -> an Object3D whose `visible` is the switch
+function leather(fig, cut = 'moto') {
+  // (the owner's model reference, 4 Dec: a worn, OVERSIZED black leather jacket, big lapels and a collar, open over a dark
+  // knit sweater; dark trousers and leather boots and gloves. The body's own top and trousers become the dark knit and wool
+  // under it; the jacket a shell of its own over the top, loose, open in a V down the front, its lapels folded back)
+  const swaps = [];
+  fig.root.traverse((o) => { if (!o.isSkinnedMesh || o.userData.keep === false || !o.material || Array.isArray(o.material)) return; const mn = o.material.name || ''; if (!LEATHER_MATS.test(mn)) return;
+    if (/boots|gloves/.test(mn)) { const lm = asLeather(o); if (lm) swaps.push([o, o.material, lm]); } else swaps.push([o, o.material, woolMat()]); });
+  if (!swaps.length) return null;
+  const extra = [];
+  const J = jacket(fig, cut); if (J) extra.push(...J);
+  // (the car coat hangs from the shoulders: its panels carried on down from the jacket's own body (rising under it to the
+  // waist), open at the front all the way, to the knee)
+  if (cut === 'long') { const S = skirt(fig, { drop: 0.6, flare: 0.06, front: 0.3, back: 0.05, pad: JACKET.off + JACKET.loose + 0.004, rise: 0.16, coat: true }); if (S) extra.push(S.mesh); }
+  if (cut === 'belted') { const S = skirt(fig, { drop: 0.2, flare: 0.03, front: 0.14, back: 0, name: 'belted-skirt', pad: JACKET.off + JACKET.loose + 0.003, rise: 0.1, coat: true }); if (S) { extra.push(S.mesh); const b = beltOn(fig, S); if (b) extra.push(b); } }
+  // (the sweater's turtleneck, up the neck under the jaw, over the paint's edge)
+  { const c = standCollar(fig); if (c) extra.push(c); }
+  const o = new THREE.Object3D(); o.name = 'leather-' + cut; o.userData.parts = extra.map((x) => x.name);
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, lm] of swaps) { m.material = v ? lm : was; if (v) m.userData.was = was.name; } for (const x of extra) x.visible = !!v; }, configurable: true });
+  return o;
+}
+// (the sweater and the trousers under the jacket: a dark matte knit, the people's light on it)
+let _wool = null;
+function woolMat() {
+  if (_wool) return _wool;
+  const { map, nrm } = knitMaps(false);
+  const m = new THREE.MeshStandardNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(0.8, 0.8), color: '#55555C', roughness: 1, metalness: 0 });
+  m.colorNode = texture(map, uv().mul(14)).rgb.mul(vec3(0.33, 0.33, 0.36)); m.normalNode = null;
+  m.emissiveNode = coolRim(0.3); m.name = 'wool'; rigged(m); return (_wool = m);
+}
+// the jacket over the top: the top garments' triangles on the torso and the arms (and the hips, for a coat or a belted
+// jacket) as a loose shell, open in a V at the front from the collarbones to the waist; its lapels and its collar on the
+// chest's bone. -> [meshes]
+const JACKET = { edge: 0.3, off: 0.017, loose: 0.012, vTop: 0.1, vBot: 0.03, lapel: 0.065, collarH: 0.07, collarR: 0.095 };
+function jacket(fig, cut) {
+  const hips = cut !== 'moto', out = [];
+  const BONES = hips ? /^(spine0\d|clavicle_[LR]|shoulder01_[LR]|upperarm0\d_[LR]|lowerarm0\d_[LR]|root|pelvis_[LR])$/ : /^(spine0[2-5]|clavicle_[LR]|shoulder01_[LR]|upperarm0\d_[LR]|lowerarm0\d_[LR])$/;
+  const parts = []; let src0 = null;
+  fig.root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry.index || o.userData.keep === false || !/^(clothes|moto|moto-hem|top|jacket)$/.test(o.material?.name || o.userData.was || '')) return;
+    const J = jointsIn(o), n1 = J.neck01, sp = J.spine03 || J.spine04, rt = J.root; if (!n1 || !sp || !rt) return;
+    const cx = (J.clavicle_L && J.clavicle_R) ? (J.clavicle_L.x + J.clavicle_R.x) / 2 : 0, top = n1.y - 0.02, bot = sp.y - 0.06, fz = sp.z;
+    const vHalf = (y) => JACKET.vBot + (JACKET.vTop - JACKET.vBot) * sstep(bot, top, y);
+    // (the leather hangs off the chest's most forward line, not over every curve under it: below it, the front points pushed
+    // out toward a plane just behind that line, so the jacket drapes)
+    let apexZ = -Infinity, apexY = top; { const P0 = o.geometry.attributes.position; for (let v = 0; v < P0.count; v++) { const y = P0.getY(v), x = P0.getX(v), z = P0.getZ(v); if (y > bot - 0.12 && y < top && Math.abs(x - cx) < 0.15 && z > apexZ) { apexZ = z; apexY = y; } } }
+    const drape = (p, q) => (q.z > 0.3 && p.y < apexY + 0.02 && p.y > rt.y - 0.1 && Number.isFinite(apexZ) ? Math.max(0, apexZ - 0.035 - p.z) * 0.85 * q.z : 0);
+    // (its edges at the neck and the shoulders' tops cut per pixel too (the lead, 4 Dec: saw-toothed shoulder edges on the
+    // phone): triangles down to JACKET.edge of the jacket's bones kept, and cut where that weight, drawn across each one,
+    // crosses a half: one smooth line, not the body's triangles' teeth)
+    const wj = weightOn(o, (n) => BONES.test(n));
+    const S = shellOf([o], (n) => BONES.test(n), { min: JACKET.edge,
+      off: (v, p, q, w) => { const torso = 1 - sstep(0.12, 0.22, Math.abs(p.x - cx)), ax = Math.abs(p.x - cx), vh = vHalf(p.y);
+        // (the lapels: the cloth beside the V rolled back on itself, standing proud of the chest, widest at the top)
+        const lap = cut === 'moto' ? 0.6 : 1, onLapel = p.z > fz && p.y > bot && p.y < top + 0.02 ? (1 - sstep(vh + JACKET.lapel * lap * (0.3 + 0.7 * sstep(bot, top, p.y)), vh + JACKET.lapel * lap * (0.3 + 0.7 * sstep(bot, top, p.y)) + 0.012, ax)) * sstep(vh - 0.002, vh + 0.006, ax) : 0;
+        return JACKET.off + JACKET.loose * torso * sstep(rt.y - 0.05, sp.y, p.y) + 0.013 * onLapel + drape(p, q); },
+      extra: { attrs: { cut: 1 }, fill: (i, v, p, q, ex) => { ex.cut[i] = Math.min(p.z > fz + 0.02 && p.y > bot - 0.02 && p.y < top + 0.08 ? Math.abs(p.x - cx) - vHalf(p.y) : 1, (wj[v] - 0.5) * 0.05); } } });
+    if (!S) return;
+    // (the V's edge cut per pixel (its distance from the edge, the material's alpha test): a clean line, not the garment's triangles)
+    const C = S.g.attributes.cut, keep = []; for (let t = 0; t < C.count; t += 3) if (C.getX(t) > 0 || C.getX(t + 1) > 0 || C.getX(t + 2) > 0) keep.push(t, t + 1, t + 2);
+    S.g.setIndex(keep);
+    S.g.setAttribute('lrep', new THREE.BufferAttribute(new Float32Array(S.g.attributes.position.count).fill(mPerUv(o.geometry) / 0.09), 1));
+    parts.push({ src: o, g: S.g }); src0 ||= o;
+  });
+  if (!parts.length) return out;
+  const lm = leatherMat('cloth').clone(); lm.side = THREE.DoubleSide; lm.name = 'leather-jacket'; lm.userData.rig = false; rigged(lm);
+  const jm = lm.clone(); jm.userData.rig = false; rigged(jm); jm.opacityNode = smoothstep(-0.0008, 0.0008, attribute('cut')); jm.alphaTest = 0.5;
+  for (const { src, g } of parts) { const m = bindAs(src, g, jm, 'jacket'); creaseOf(m); out.push(m); }
+  // (the collar, on the chest's bone: standing round the back of the neck, open at the front)
+  const T = torsoFrame(fig); if (!T) return out;
+  const { sk, iS, L, R: Rr, fz } = T, cx = (L.x + Rr.x) / 2, nTop = Math.max(L.y, Rr.y) - 0.01;
+  const g = new THREE.Group(); g.name = 'jacket-collar';
+  // (the collar: a band round the back of the neck at its base, standing and flared out, open over the front's V)
+  { const pts = []; for (let k = 0; k <= 4; k++) { const u = k / 4; pts.push(new THREE.Vector2(JACKET.collarR * (0.9 + 0.25 * u), JACKET.collarH * u)); }
+    const geo = new THREE.LatheGeometry(pts, 24, Math.PI * 0.32, Math.PI * 1.36); geo.rotateY(fz > 0 ? 0 : Math.PI);
+    geo.setAttribute('lrep', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1)); geo.setAttribute('crease', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    const c = new THREE.Mesh(geo, lm); c.position.set(cx, nTop - 0.015, (L.z + Rr.z) / 2 - fz * 0.01); c.castShadow = true; c.frustumCulled = false; g.add(c); }
+  g.matrixAutoUpdate = false; g.matrix.copy(sk.boneInverses[iS]); sk.bones[iS].add(g); g.updateMatrixWorld(true);
+  out.push(g);
+  return out;
+}
+// (the beanie: a black rib-knit cap over the mask's crown, from the brow line round to the nape, snug, slouched a little
+// at the back, its cuff turned up (thicker, the rib upright); built over the same head as the mask, on the head's bones,
+// standing off it further than the mask does, so the mask never comes through)
+// (round 5, the lead: it read as a flat cap (the slouch pushed out at the back only, under a low crown): now a knit
+// watch cap's dome, the crown well up off the head (rising from the temples, `top`), the slouch carried up and back
+// over the crown's back, so the cap rounds over and droops a little behind)
+const BEANIE = { off: 0.015, cuff: 0.009, cuffH: 0.042, slouch: 0.026, crown: 0.036, top: [0.035, 0.135], front: 0.024, back: -0.09 };
+function beanie(fig) {
+  const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
+  const F = faceIn(skins, inner); if (!F) return null;
+  // (the cap's edge: at the brow in front, down to the nape at the back)
+  // (the ears out under it, painted: the edge lifted over each ear, so the knit never follows the ear's own shape)
+  const edge = (p) => { const k = sstep(F.front - 0.02, F.front - 0.17, p.z), ax = Math.abs(p.x - F.mid.x), ear = sstep(0.056, 0.068, ax) * sstep(F.front - 0.03, F.front - 0.07, p.z) * (1 - sstep(F.front - 0.15, F.front - 0.19, p.z));
+    return F.ey + BEANIE.front + (BEANIE.back - BEANIE.front) * k + ear * (F.ey + 0.04 - (F.ey + BEANIE.front + (BEANIE.back - BEANIE.front) * k)); };
+  const parts = [];
+  for (const grp of skinGroups(skins)) {
+    const S = shellOf(grp, (n) => /^(head|neck03)$/.test(n), {
+      min: 0.5,
+      off: (v, p) => { const e = p.y - edge(p), top = sstep(F.ey + BEANIE.top[0], F.ey + BEANIE.top[1], p.y), backK = sstep(F.front - 0.06, F.front - 0.17, p.z);
+        return BEANIE.off + BEANIE.cuff * (1 - sstep(BEANIE.cuffH - 0.004, BEANIE.cuffH + 0.002, e)) + BEANIE.slouch * top * backK + BEANIE.crown * top; },
+      extra: { attrs: { cap: 1 }, fill: (i, v, p, q, ex) => { ex.cap[i] = p.y - edge(p); } },
+    });
+    if (!S) continue;
+    // (a clean edge: a triangle wholly under the edge dropped; one across it kept and cut per pixel where its height over
+    // the edge crosses nothing (the material's alpha test), so the cap ends in one smooth line round the head, not in the
+    // head's triangles' saw teeth)
+    const g = S.g, C = g.attributes.cap, Pq = g.attributes.position, keep = [];
+    for (let t = 0; t < C.count; t += 3) if (C.getX(t) > 0 || C.getX(t + 1) > 0 || C.getX(t + 2) > 0) keep.push(t, t + 1, t + 2);
+    if (!keep.length) continue;
+    void Pq;
+    g.setIndex(keep);
+    // (the rib's wrap: u round the head, v up it; the cuff's rib the same, lit by the knit's normal)
+    const P = g.attributes.position, U = g.attributes.uv, cx = F.mid.x, cz = F.mid.z, NU = 34;
+    for (let i = 0; i < P.count; i++) U.setXY(i, (Math.atan2(P.getX(i) - cx, P.getZ(i) - cz) / (2 * Math.PI) + 0.5) * NU, P.getY(i) / KNIT.h * 1.3);
+    for (let t = 0; t < P.count; t += 3) { const u = [U.getX(t), U.getX(t + 1), U.getX(t + 2)], hi = Math.max(...u), lo = Math.min(...u); if (hi - lo > NU / 2) for (let k = 0; k < 3; k++) if (u[k] < NU / 2) U.setX(t + k, u[k] + NU); }
+    parts.push({ src: grp[0], g });
+  }
+  if (!parts.length) return null;
+  const { map, nrm } = knitMaps(false);
+  // (matte wool: no sheen to read as a swim cap's gloss, the rib's relief strong, a charcoal a step lighter than the leather)
+  const mat = new THREE.MeshStandardNodeMaterial({ map, normalMap: nrm, normalScale: new THREE.Vector2(2.2, 2.2), color: '#5A5A62', roughness: 1, metalness: 0, side: THREE.DoubleSide });
+  // (the cuff turned up: a band a shade lighter, its fold a dark line over it; the rib upright all round)
+  { const cap = attribute('cap'), cuffK = float(1).sub(smoothstep(BEANIE.cuffH - 0.003, BEANIE.cuffH + 0.001, cap)), fold = smoothstep(0.004, 0.0, cap.sub(BEANIE.cuffH).abs());
+    mat.colorNode = texture(map).rgb.mul(vec3(0.42, 0.42, 0.46)).mul(cuffK.mul(0.25).add(1)).mul(float(1).sub(fold.mul(0.55))); }
+  mat.emissiveNode = coolRim(0.25); mat.name = 'beanie'; mat.opacityNode = smoothstep(-0.0005, 0.0005, attribute('cap')); mat.alphaTest = 0.5;
+  return bindAll(parts, mat, 'beanie');
+}
+
 const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'face-lift': (fig) => faceLift(fig),
   // (C3.4, the owner: "Mandi glows white", her fur as Mandi's Revenge shows it: the same lift on her coat, of the fur's own
   // white (its texture and its folds kept: strongest where it turns to the lens), never a flat glow and never a colour)
@@ -488,13 +871,15 @@ const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'kni
   // the fur's own white lifted harder toward the lens, over an even white glow of about half C3.3's flat dye (0.16), so the coat
   // glows and its texture still reads; 'face-lift-neutral': her face's key lifted with its colour half taken out (no orange))
   'fur-glow': (fig) => faceLift(fig, 0.62, /^coat$/, 'fur-glow', { base: 0.075 }),
-  'face-lift-neutral': (fig) => faceLift(fig, 0.24, /^skin$/, 'face-lift-neutral', { neutral: 0.6 }), 'hero-glam': heroGlam, 'collar-band': (fig) => neckBand(fig, { color: '#ECECE8', short: true }), 'slung-smg': (fig) => gunSling(fig, true) };
+  'face-lift-neutral': (fig) => faceLift(fig, 0.24, /^skin$/, 'face-lift-neutral', { neutral: 0.6 }), 'hero-glam': heroGlam, 'collar-band': (fig) => neckBand(fig, { color: '#ECECE8', short: true }), 'slung-smg': (fig) => gunSling(fig, true), beanie, 'face-paint': facePaint, 'leather-long': (fig) => leather(fig, 'long'), 'leather-moto': (fig) => leather(fig, 'moto'), 'leather-belted': (fig) => leather(fig, 'belted') };
 export function wear(fig, kind, on = true) {
   if (!fig?.root || !MAKERS[kind]) return null;
   const W = (fig.wardrobe ||= {});
   if (!(kind in W)) { if (!on) return null; try { W[kind] = MAKERS[kind](fig); } catch (e) { console.warn('[storyrun] wardrobe', kind, e); W[kind] = null; } }
   const m = W[kind]; if (m) m.visible = !!on;
   // (a balaclava over the head: the hair and the brows under it not drawn, nor the glasses)
+  // (the beanie over the mask: a MakeHuman head's braid or bun under it, never through the knit)
+  if (kind === 'beanie') fig.root.traverse((o) => { if (o.isMesh && /^(braid|bun|hair|hairShell|hairUnder|hairCards|hair-locks)$/.test(o.material?.name || '')) { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
   if (String(kind).startsWith('balaclava')) fig.root.traverse((o) => { if (o.isMesh && (kind === 'balaclava-black' ? /^(hair|hairShell|hairUnder|hairCards|brows|beard|cap)$/ : /^(hair|hairShell|hairUnder|hairCards|brows|beard)$/).test(o.material?.name || '') || o.name === 'eyewear') { if (o.userData.wardrobeVis == null) o.userData.wardrobeVis = o.visible; o.visible = on ? false : o.userData.wardrobeVis; } });
   return m;
 }
@@ -818,6 +1203,16 @@ const HWSR_THINGS = {
     add(new RoundedBoxGeometry(0.045, 0.018, 0.17, 2, 0.006), std({ color: '#1B1C1F', roughness: 0.55 }), 0, 0, 0.06);
     for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 8), std({ color: i ? '#4A4D52' : '#C0392B' }), (i % 2 - 0.5) * 0.016, 0.0095, 0.11 - Math.floor(i / 2) * 0.02);
     g.userData.len = 0.07; g.userData.held = 'flat'; return g;
+  },
+  // (Goonstown Act II: Dana's tea on the women's calls, a plain glazed ceramic cup, warm white, no mark, the tea a dark amber
+  // just under its rim, a small handle; held in both hands (sets.js holdProp: `twoHand`), its origin its middle)
+  teacup: (g, add) => {
+    const pts = [[0, -0.038], [0.028, -0.038], [0.03, -0.035], [0.034, -0.02], [0.039, 0.01], [0.042, 0.032], [0.0435, 0.036], [0.0405, 0.036], [0.038, 0.012], [0.033, -0.018], [0.0, -0.032]].map(([x, y]) => new THREE.Vector2(x, y));
+    const glaze = new THREE.MeshPhysicalMaterial({ color: '#EDE7DC', roughness: 0.22, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.15 });
+    add(new THREE.LatheGeometry(pts, 32), glaze, 0, 0, 0);
+    add(new THREE.CircleGeometry(0.0395, 28), new THREE.MeshPhysicalMaterial({ color: '#5A2E10', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 }), 0, 0.03, 0, -Math.PI / 2);
+    add(new THREE.TorusGeometry(0.013, 0.0035, 8, 16, Math.PI * 1.25), glaze, 0.044, 0.004, 0, 0, 0, -Math.PI * 0.62);
+    g.userData.held = 'cup'; g.userData.twoHand = true; g.userData.len = 0.05; return g;
   },
   'tea-cup': (g, add) => {
     // (a paper cup, its white lid and the brown sleeve)

@@ -10,7 +10,25 @@
 // Tasteful by the owner's rule: she is pregnant; no restraint, no harm, nothing on screen threatens her.
 //   step: { type: 'wallchime', id, time: '03:10', day: 5, who: 'Whiteout', lines: [{ who, text }], at: 2.4,
 //           jake: { at: [x, z], face, pose }, wall: [x, y, z] (1412's shared wall), after: [{ who, text }], black, reveal, revealLines }
+import * as THREE from 'three/webgpu';
 import { runTaunt } from './taunt.js';
+
+// THE WALL BEAT's staging in the bought 1412 (rooms-hw.js room1412Bought: the shared wall's face at x 3.08, the bed's
+// headboard on it from z -0.6 to 1.75, its nightstands at z -0.9 and 1.95, the window's curtains at z -1.83): Jake at the
+// strip of the shared wall between the window and the near nightstand, facing along the wall (+z), his LEFT palm flat on
+// it by his head (the elbow bent and down, the fingers up and spread, the back of the hand to the room), his weight
+// leaned into it (lean), his head tilted to it, the eyes down along the wall (listening, not looking). The lens:
+// from the room's side over the bed, then, on his line, pushed in to a profile three-quarter (his head about 45 degrees
+// off the lens). [x, z] marks; cams [from, to]
+export const WALLBEAT = Object.freeze({
+  at: [2.58, -1.5], face: 10, side: 'L', hand: [-0.43, 1.56, 0.24], pole: [-0.3, 0.75, -0.2], palm: [[0.12, 1, 0.18], [-1, 0, 0]], tilt: -0.3, lean: -0.08,
+  listen: [2.86, 1.22, 0.35], lineLook: [2.92, 1.5, 0.05],
+  wallCam: [[1.7, 1.66, -0.2], [1.86, 1.64, -0.46]], wallLook: [2.84, 1.5, -1.38], wallTall: [[1.55, 1.72, -0.05], [1.72, 1.69, -0.32]],
+  // (on a phone held upright the line's lens is further back, wider and aimed between his face and the palm, so the
+  // narrow frame holds both: 0.65 m across at the aim; the landscape push stays on his face)
+  lineCam: [[2.12, 1.65, -0.27], [2.3, 1.64, -0.68]], lineTall: [[2.22, 1.64, 0.02], [2.32, 1.63, -0.21]], tallAim: [2.86, 1.6, -1.45], tallFov: [56, 50], lineAim: [2.62, 1.6, -1.42], push: 5,
+  glow: [2.68, 1.4, -1.12], glowI: 0.5, key: [2.1, 1.95, -0.65], keyI: 1.6,
+});
 
 export async function runWallChime(R, d, t) {
   const { W } = R;
@@ -40,32 +58,52 @@ export async function runWallChime(R, d, t) {
   move([0.22, 1.66, 2.25], [0.3, 1.67, 2.1], [1.1, 0.95, -1.0], [1.3, 1.05, -0.4], 62, 54, 9);
   const lines = Array.isArray(d.lines) && d.lines.length ? d.lines : [{ who: d.who || 'Whiteout', text: '[placeholder] Room service, Hotel. Can you hear it?' }];
   // 3. THE BEAT (the lead, 4 Dec: it must read in the frame, chilling): the second chime lands and his head comes round to
-  // the wall. (a) a close on his face from the wall's side, the TV's blue on him, as he turns to it; (b) his eyes' line:
-  // over his shoulder, his head dark against the headboard's wall, the lens creeping in on it; the call's voice goes on,
-  // small, in the corner
+  // the wall: (a) a close on his face from the wall's side, the TV's blue on him, as he turns to it; (b) he is AT THE WALL
+  // (the lead's second pass, 4 Dec): the shared wall by the window, past the bed's nightstand (WALLBEAT.at), his palm flat
+  // against it, the fingers spread, his head leaned to it (ahead of the framed print there, never on it), listening; no talk gesture on him from here (noTalk)
+  const WB = { ...WALLBEAT, ...(d.wallBeat || {}) };
+  // (the lights for his line, in the room from the start at nothing, so the push never waits for a pipeline: the phone's
+  // cool glow from under his face and a soft warm key from the lens's side)
+  const lights = [];
+  try { const sc = R.setScene?.(); if (sc) for (const [c, at, dist] of [['#BFD3FF', WB.glow, 1.1], ['#FFE2C8', WB.key, 2.6]]) { const L = new THREE.PointLight(c, 0, dist, 2); L.position.set(...at); L.castShadow = false; sc.add(L); lights.push(L); } } catch {}
+  const lightUp = (k, secs) => { const t0 = performance.now(), from = lights.map((L) => L.intensity), to = [WB.glowI * k, WB.keyI * k]; const step = () => { const u = Math.min(1, (performance.now() - t0) / 1000 / secs); lights.forEach((L, i) => { L.intensity = from[i] + (to[i] - from[i]) * u; }); if (u < 1 && st.wall.state !== 'done') requestAnimationFrame(step); }; step(); };
+  const atWall = (lookAt, tilt) => { try { R.setAct?.([{ who: 'Jake', at: WB.at, face: WB.face, noTalk: true, tilt, lean: WB.lean, look: lookAt, hand: { side: WB.side, at: WB.hand, pole: WB.pole, palm: WB.palm, flat: true } }]); } catch {} };
   const onWall = () => {
     st.wall.heard = 2; st.wall.state = 'heard'; st.wall.t = performance.now();
-    try { R.setAct?.([{ who: 'Jake', look: wall }]); } catch {}
+    try { R.setAct?.([{ who: 'Jake', look: wall, noTalk: true }]); } catch {}
     // (no resting smile on him from here: the face set, the eyes on the wall)
     for (const f of W.faces || []) if (String(f.speaker) === (R.castName('Jake') || 'Jake') && f.baked) { unsmile.push([f, f.baked.state.smile]); f.baked.smileTo(0); }
     const fA = [2.05, 1.7, 1.05], fB = [1.9, 1.69, 1.12];
     move(fA, fB, head, [head[0] + 0.1, head[1] - 0.02, head[2] - 0.05], 30, 26, 1.8);
     st.wall.shot = 'face';
-    setTimeout(() => { if (st.wall.state !== 'heard') return; st.wall.shot = 'wall'; if (tall()) move([0.05, 1.78, 2.45], [0.2, 1.76, 2.25], ots, ots, 64, 56, 4.4); else move([0.2, 1.75, 2.25], [0.45, 1.73, 1.98], wall, wall, 46, 38, 4.4); }, 1900);
+    // (the cut: he is at the wall, the palm on it, listening; the lens from the room's side over the bed, creeping in)
+    setTimeout(() => { if (st.wall.state !== 'heard') return; st.wall.shot = 'wall'; atWall(WB.listen, WB.tilt); st.wall.palm = true;
+      if (tall()) move(WB.wallTall[0], WB.wallTall[1], WB.wallLook, WB.wallLook, 58, 50, 4.4); else move(WB.wallCam[0], WB.wallCam[1], WB.wallLook, WB.wallLook, 44, 36, 4.4); }, 1900);
   };
-  await runTaunt(R, { type: 'taunt', id: `${d.id || 'wall'}-call`, who: d.who || 'Whiteout', reader: 'Whiteout', from: 'Dana', lines, clues: [], wall: { at: d.at ?? 2.4, on: onWall }, overSet: true, office: 'hideout', light: 'night' }, t);
+  // (his line after the chime (N5.chime 9: "...Fourteen-thirteen."), said over the call, which goes dark on it: a slow push to
+  // a profile three-quarter so his face reads, his body come round a little to the lens (the head never past 45 degrees
+  // off his chest), the phone's glow and the key up on him)
+  const tail = async ({ dark }) => {
+    await R.delay(d.hold ?? 2.2, t);
+    if (!st.wall.heard) onWall();
+    if (!st.wall.palm) { atWall(WB.listen, WB.tilt); st.wall.palm = true; }
+    st.wall.shot = 'line';
+    atWall(WB.lineLook, WB.tilt * 0.5);
+    lightUp(1, 1.2);
+    if (tall()) move(WB.lineTall[0], WB.lineTall[1], WB.tallAim, WB.tallAim, WB.tallFov[0], WB.tallFov[1], WB.push); else move(WB.lineCam[0], WB.lineCam[1], WB.lineAim, WB.lineAim, 34, 26, WB.push);
+    // (no subtitles by default (the owner): hidden as on the calls, unless the player turned them on)
+    const noSubs = !document.body.classList.contains('a2-nosubs'); document.body.classList.add('a2-nosubs');
+    try { const ls = d.after || []; for (let i = 0; i < ls.length; i++) { if (i === ls.length - 1) { dark(); st.wall.dark = +(performance.now() / 1000).toFixed(2); } await R.sayLine(R.castName(ls[i].who) || ls[i].who, ls[i].text, t, {}); } if (!ls.length) dark(); }
+    finally { if (noSubs) setTimeout(() => document.body.classList.remove('a2-nosubs'), 400); }
+    await R.delay(0.8, t);
+  };
+  await runTaunt(R, { type: 'taunt', id: `${d.id || 'wall'}-call`, who: d.who || 'Whiteout', reader: 'Whiteout', from: 'Dana', lines, clues: [], wall: { at: d.at ?? 2.4, on: onWall }, overSet: true, office: 'hideout', light: 'night', tail }, t);
   if (!st.wall.heard) onWall();
-  await R.delay(d.hold ?? 2.2, t);
-  // (his line after it, to the wall (N5.chime 9: "...Fourteen-thirteen."): the same over-the-shoulder, closer; then black)
-  st.wall.shot = 'line';
-  if (tall()) move([0.2, 1.76, 2.25], [0.3, 1.75, 2.12], ots, ots, 56, 50, 5); else move([0.45, 1.73, 1.98], [0.62, 1.72, 1.84], wall, wall, 38, 32, 5);
-  // (no subtitles by default (the owner): hidden as on the calls, unless the player turned them on)
-  const noSubs = !document.body.classList.contains('a2-nosubs'); document.body.classList.add('a2-nosubs');
-  try { for (const l of d.after || []) await R.sayLine(R.castName(l.who) || l.who, l.text, t, {}); } finally { if (noSubs) setTimeout(() => document.body.classList.remove('a2-nosubs'), 400); }
-  await R.delay(0.8, t);
   if (d.black !== false) { try { await R.ui?.fade?.(1, 1.6); } catch {} st.wall.black = true; }
   mv++;
+  for (const L of lights) L.removeFromParent();
   for (const [f, sm] of unsmile) try { f.baked.smileTo(sm); } catch {}
+  try { R.setAct?.([{ who: 'Jake', noTalk: false, tilt: 0, lean: 0, hand: null }]); } catch {}
   // 4. (Act III, M11, only: reveal true) the other side of the wall. Never in Act II: 1413 is seen only through the
   // FaceTime there (ACT2-STAGING-NOTES section 3), and never Dana's face
   if (d.reveal === true) {
@@ -85,4 +123,40 @@ export async function runWallChime(R, d, t) {
   }
   st.wall.state = 'done';
   return { heard: st.wall.heard };
+}
+
+// Mog City story runner: M09.puzzle's PLAYER-ONLY CUTAWAY inside 1413 (the screenplay's "Dana's victory", ACT2-STAGING-NOTES
+// N4): right after the puzzle call, tight inside the room (no window, no door plate), never a face: Stitch's mask turned to
+// the door a second too late and then to Dana; Dana's hands round her tea, not looking up; Whiteout's gloved thumb still on
+// the phone. Jake never sees or hears it. Tasteful: Dana seated, unharmed, nothing threatens her.
+//   { lines: [Stitch, Dana, Stitch], time, day }
+export const CUTAWAY = Object.freeze({
+  dana: { at: [1.55, -2.0], face: 330 }, stitch: { at: [0.85, -1.15], face: 0 }, whiteout: { at: [2.05, -1.0], face: 250 },
+  lines: [{ who: 'Stitch', text: 'You waited for the elevator.' }, { who: 'Dana', text: 'I was counting.' }, { who: 'Stitch', text: 'Next time, I hold the phone.' }],
+});
+export async function runCutaway(R, c = {}, t) {
+  const C = CUTAWAY, L = Array.isArray(c.lines) && c.lines.length ? c.lines : C.lines, st = (R.W.act2 ||= {});
+  st.cutaway = { state: 'on', t0: performance.now() };
+  const f = (h) => [Math.sin((h * Math.PI) / 180), Math.cos((h * Math.PI) / 180)];
+  // (the cup in front of her chest; Stitch's head; Whiteout's phone hand: the shots' aims)
+  const [dx, dz] = f(C.dana.face), cup = [C.dana.at[0] + dx * 0.27, 0.93, C.dana.at[1] + dz * 0.27];
+  const sh = [C.stitch.at[0], 1.64, C.stitch.at[1]], [wx, wz] = f(C.whiteout.face), ph = [C.whiteout.at[0] + wx * 0.3, 1.42, C.whiteout.at[1] + wz * 0.3];
+  const people = [
+    { who: 'Dana', at: C.dana.at, face: C.dana.face, pose: 'sit', prop: 'teacup', look: 'prop' },
+    { who: 'Stitch', at: C.stitch.at, face: C.stitch.face, pose: 'idle' },
+    { who: 'Whiteout', at: C.whiteout.at, face: C.whiteout.face, pose: 'phone' },
+  ];
+  // (1) Stitch's mask from over Dana's shoulder, turned to the door, then round to Dana as she says it
+  // (2) Dana's hands round the cup, low and close: her face out of the frame
+  // (3) Whiteout's gloved thumb on the phone, Stitch's last line over it
+  const sCam = [C.dana.at[0] - 0.22, 1.5, C.dana.at[1] + 0.62], cCam = [cup[0] + dx * 0.42 - dz * 0.22, 1.0, cup[2] + dz * 0.42 + dx * 0.22], wCam = [ph[0] + wx * 0.34 + wz * 0.2, 1.48, ph[2] + wz * 0.34 - wx * 0.2];
+  await R.cutscene({ type: 'cutscene', id: `${c.id || 'cutaway'}-1413`, set: { room: 'room-1413', time: c.time || '12:06', day: c.day || 5, people },
+    shots: c.shots || [
+      { cam: sCam, look: sh, to: [sCam[0] - 0.02, sCam[1], sCam[2] - 0.025], fov: 30, dur: 1.1 },
+      { cam: [sCam[0] - 0.02, sCam[1], sCam[2] - 0.025], look: sh, to: [sCam[0] - 0.05, sCam[1], sCam[2] - 0.06], fov: 29, dur: 2.4, act: [{ who: 'Stitch', face: 'Dana' }], who: L[0].who, text: L[0].text },
+      { cam: cCam, look: cup, to: [cCam[0] - dx * 0.05, cCam[1] - 0.01, cCam[2] - dz * 0.05], fov: 30, dur: 2.4, who: L[1].who, text: L[1].text },
+      { cam: wCam, look: ph, fov: 30, dur: 2.8, who: L[2].who, text: L[2].text },
+    ] }, t);
+  st.cutaway.state = 'done'; st.cutaway.secs = +((performance.now() - st.cutaway.t0) / 1000).toFixed(2);
+  return st.cutaway;
 }
