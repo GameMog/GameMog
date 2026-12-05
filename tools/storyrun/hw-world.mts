@@ -70,6 +70,14 @@ if (T2) {
   // apart (layers.mjs) and a close-cropped grey hair shell over the scan's flat-cut crown (crop.mjs TOP=0.095 FTOP=0.05):
   // che-t2f. --t2-layers-old: che-t2)
   if (!a.includes('--t2-layers-old') && BODY_OF.che === 'che-t2' && existsSync(path.join(BODIES, 'che-t2f.glb'))) BODY_OF.che = 'che-t2f';
+  // (C4.4, the owner: "fix chief hairline and the shard behind his ear": the scan's own hair taken off (its loose strand cards
+  // stood in tufts at the hairline, its cap's edge behind the ear caught the rim as a blue shard) and the crop taken to the
+  // temples and lower at the back (crop.mjs TOP=0.125 BACK=0.16; hairtrim.mjs V=-1): che-t2g)
+  if (BODY_OF.che === 'che-t2f' && existsSync(path.join(BODIES, 'che-t2g.glb'))) BODY_OF.che = 'che-t2g';
+  // (C4.4, the owner: "chief che chest needs work": rebuilt from che-t2: a softer shirt (#BFC4CC, it glowed white), drawn in
+  // under the lapels (layers.mjs NARROW=0.8: its edge had stood out past them, ragged), his collar stars pushed out over the
+  // suit (they showed as gold flecks through it), the same crop and hair as che-t2g: che-t2h)
+  if (BODY_OF.che === 'che-t2g' && existsSync(path.join(BODIES, 'che-t2h.glb'))) BODY_OF.che = 'che-t2h';
 }
 // (C3.1.1, the owner: Insp. Park "the HEAD IS MISSING ... a dark blob with a bun and a thin black stick for a neck" on live
 // C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
@@ -153,7 +161,9 @@ const DOUG_Q3 = a.includes('--q3-doug') ? path.join(BODIES, '..', 'metahuman', '
 // shapes brought to Jake's q3 recipe (HotelWeek/cast/standard/tools/dougc31.mjs); --s2q2-doug for the pack before it)
 // (C3.2, the owner: Doug's eyes open (the lids up 1.5-2.5 mm, the eye's shadow layer lighter: iris and catchlight read) and
 // the mouth's corners lifted at rest, his own pack: cast/standard/tools/dougc32.mjs -> doug-c32; --c31-doug: C3.1's)
-const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : a.includes('--c31-doug') ? { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' } : { 'doug.glb': 'doug-c32.glb', 'doug-phone.glb': 'doug-c32-phone.glb' };
+// (C4.4, the owner: "Det. Doug neck looks like he's wearing a mask": the body's skin toned 60 % toward the MetaHuman head's
+// neck (HotelWeek/cast/jake-c41/dougneck.mjs K=0.6) -> doug-c44; --c32-doug: doug-c32)
+const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : a.includes('--c31-doug') ? { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' } : (a.includes('--c32-doug') ? { 'doug.glb': 'doug-c32.glb', 'doug-phone.glb': 'doug-c32-phone.glb' } : { 'doug.glb': 'doug-c44.glb', 'doug-phone.glb': 'doug-c44-phone.glb' });
 const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // (s2 round 1: Price on the standard human too, as the story has him: "navy suit, no tie, the tan of a man who sails on
 // weekdays" (his sheet's accent had made a red striped tie, his skin light and cool). Re-forged from his standard sheet
@@ -1633,7 +1643,7 @@ for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w2', ['b
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
 // body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
-if (T2 && /^che-t2f?$/.test(BODY_OF.che) && cast.che) { const C = world.cast[nameOf('che')]; if (C) { C.glb = cast.che; if (phone.che) C.glbPhone = phone.che; delete C.model; } }
+if (T2 && /^che-t2[fgh]?$/.test(BODY_OF.che) && cast.che) { const C = world.cast[nameOf('che')]; if (C) { C.glb = cast.che; if (phone.che) C.glbPhone = phone.che; delete C.model; } }
 // (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
 // Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
 { const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
@@ -2322,7 +2332,8 @@ if (!a.includes('--old-goons')) {
 // (C4.3, the owner 5 Dec: Jake's car IDENTICAL to Oaktown's Blackout (gamemog.com/g/oaktown: fleetCar 'muscle-car', the
 // fleet's muscle69 model on its story sheet), matte black; the sheet's handling, steering and V8 already match Oaktown's)
 world.fleetCar = 'muscle-car';
-(world as any).fleetCoat = true; // (its fleet cars in their sheets' finish: Jake's matte, Doug's gloss black, the blue: wagmi/fleet-car.js)
+(world as any).fleetCoat = true;
+// (its fleet cars in their sheets' finish: Jake's matte, Doug's gloss black, the blue: wagmi/fleet-car.js)
 // (C3.4, the owner 4 Dec: Mandi is JENNA in Goonstown (her pack id stays 'mandi'). The pack's own id refs the gate leaves as
 // they are (a ride's passenger, a kerb's remove, a gunner's barks, the sedan's owner) answered to her by name, case
 // aside: 'mandi' was 'Mandi'. Each now says her name; the voice cast's ids and the body files keep theirs)
