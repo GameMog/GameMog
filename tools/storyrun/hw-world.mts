@@ -2309,6 +2309,13 @@ if (!a.includes('--old-goons')) {
 // instead, as Jenna's lines are, the street behind Doug)
 { const D = nameOf('doug'), st = world.missions.find((m: any) => m.id === 'M08')?.steps.find((x: any) => x.id === 'curb8');
   for (const sh of st?.shots || []) if (sh.cam?.rel === D && sh.look?.rel === D) { for (const k of ['cam', 'look', 'port', 'fov', 'clear']) delete sh[k]; Object.assign(sh, { frame: 'ots', on: 'player', at: D }); } }
+// (C4.1, the owner's lead: M13's dock, Rocky's and Jenna's lines seen through the chain-link: the fence runs on Jake's right
+// at the cold-storage gate, and both were stood past it (Jenna 1.6 m right, Rocky 4.4 m). Both on his left, Duke's side,
+// clear of the fence: every lens on them is on the near side)
+{ const st = world.missions.find((m: any) => m.id === 'M13')?.steps || [], i = st.findIndex((x: any) => x.id === 'rocky');
+  for (let k = Math.max(0, i - 4); k < i; k++) { const x = st[k]; if (x?.type !== 'npc' || !x.at || x.at.rel !== 'player') continue;
+    if (x.who === nameOf('mandi') || x.who === 'Jenna') x.at = { rel: 'player', right: -0.5, fwd: 2.7 };
+    if (x.who === 'Rocky') x.at = { rel: 'player', right: -1.3, fwd: 5.0 }; } }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,
