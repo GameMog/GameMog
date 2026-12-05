@@ -2119,7 +2119,7 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
     if (m9 && i > 0 && m9.steps[i].who === 'Mandi' && m9.steps[i - 1]?.id !== 's13a-npc') m9.steps.splice(i, 0, { type: 'npc', who: 'Mandi', remove: 'mandi', id: 's13a-npc' }); }
   // (C3.4 ship, the lead: her kerb lines a medium, wider and lower, the street behind her (a close single had a black void
   // behind her and the collar at her mouth), her top in the picture)
-  const MANDI_MED = { cam: { rel: 'Mandi', fwd: 3.4, right: 0.6, up: 0.0 }, look: { rel: 'Mandi', up: -0.3 }, fov: 32, port: { cam: { rel: 'Mandi', fwd: 3.6, right: 0.5, up: 0.04 }, look: { rel: 'Mandi', up: -0.3 }, fov: 42, open: 1, aim: false } };
+  const MANDI_MED = { keyK: 1.25, cam: { rel: 'Mandi', fwd: 3.4, right: 0.6, up: 0.0 }, look: { rel: 'Mandi', up: -0.3 }, fov: 32, port: { cam: { rel: 'Mandi', fwd: 3.6, right: 0.5, up: 0.04 }, look: { rel: 'Mandi', up: -0.3 }, fov: 42, open: 1, aim: false } };
   // (the ON pass below would make M13 dock2#1 a close single: kept off it, a medium in its place, after the ON pass)
   for (const [mid, sid] of [['M09', 'florist'], ['M09', 'florist-1']]) { const sc = st(mid, sid); if (!sc) continue; // (C3.4 ship: M08's kerb left as C3.3 staged it (the beat stills: her face on both her lines); a kerb staging there turned her to Doug, her back to every lens)
     sc.kerb = { car: false, hero: { along: 0, out: 1.3, face: 'Mandi' }, people: { Mandi: { along: 1.4, out: 1.1, face: 'player' } } };
@@ -2157,8 +2157,8 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
     if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.4, right: 0.3, up: 0.04 }, look: { rel: 'Mandi', up: -0.06 }, fov: 26, port: { cam: { rel: 'Mandi', fwd: 2.6, right: 0.3, up: 0.06 }, look: { rel: 'Mandi', up: -0.1 }, fov: 36, open: 1, aim: false } });
       // (C3.4, the owner's bar (R2's Polk at dusk): on the kerb her lower half fell in the hotel wall's shadow. The key
       // warmer and stronger, and a magenta sign's rim behind her: she reads off the dark street like the R2 frame)
-      if (sh && who(sh) === 'Mandi' && mid === 'M06') set(sh, { cam: { rel: 'Mandi', fwd: 3.4, right: -0.8, up: 0.0 }, look: { rel: 'Mandi', up: -0.32 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 3.6, right: 0.8, up: 0.04 }, look: { rel: 'Mandi', up: -0.3 }, fov: 40, open: 1, aim: false } }); // (C3.4 ship, the lead: the door's close single read as a white shoulder mass; a medium on her, round to her right where she looks (Ruiz), her top in the picture)
-      if (sh && who(sh) === 'Mandi' && mid === 'M05') { set(sh, { cam: { rel: 'Mandi', fwd: 3.6, right: -0.9, up: 0.1 }, look: { rel: 'Mandi', up: -0.25 }, fov: 34, port: sh.port }); /* (C3.4 ship, the lead: a medium in depth, the street, the sedan and the valet sign behind her, not the flat wall; at her eye level) */ sh.warm = true; sh.keyK = 1.3; sh.neon = { color: '#FF3FD0', k: 14, side: 0.5 }; } } // (the kerb: her head turned to Jake, on her left: the lens round to that side, her eyes to it) // (C3.4 final: square on her, a hair to her left: from her right the collar's side stood across her mouth)
+      if (sh && who(sh) === 'Mandi' && mid === 'M06') set(sh, { cam: { rel: 'Mandi', fwd: 3.0, right: 0.15, up: 0.05 }, look: { rel: 'Mandi', up: -0.32 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 3.6, right: 0.8, up: 0.04 }, look: { rel: 'Mandi', up: -0.3 }, fov: 40, open: 1, aim: false } }); // (C3.4 ship, the lead: the door's close single read as a white shoulder mass; a medium on her, round to her right where she looks (Ruiz), her top in the picture)
+      if (sh && who(sh) === 'Mandi' && mid === 'M05') { set(sh, { cam: { rel: 'Mandi', fwd: 3.6, right: -0.9, up: 0.1 }, look: { rel: 'Mandi', up: -0.25, right: -0.12 }, fov: 30, port: sh.port }); /* (C3.4 ship, the lead: a medium in depth, the street, the sedan and the valet sign behind her, not the flat wall; at her eye level) */ sh.warm = true; sh.keyK = 1.3; sh.neon = { color: '#FF3FD0', k: 7, side: 0.5, up: 1.0, dist: 2.2 }; /* (the lead: half, a faint rim on her, no stripe on the pavement) */ } } // (the kerb: her head turned to Jake, on her left: the lens round to that side, her eyes to it) // (C3.4 final: square on her, a hair to her left: from her right the collar's side stood across her mouth)
   // (C3.4, the owner: her face never obstructed. Her coat's collar stands high about her chin, and a lens above her head
   // looking down sees the collar's fronts across her mouth and cheeks: every lens on her (off her own place) at her eye
   // level or a little under it, looking level or a little down at her; the long-lens pass below keeps them tight)
@@ -2173,16 +2173,36 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
     for (const m of world.missions) for (const x of m.steps) for (const sh of x.shots || []) if (who(sh) === 'Mandi') { long(sh, 24); if (sh.port) long(sh.port, 34); }
     void n; }
   for (const [mid, sid, idx] of ON) { const shots = st(mid, sid)?.shots || []; for (const i of idx) { const sh = shots[i], w = who(sh); if (sh && w && world.cast[w]?.glb && !(w === 'Mandi' && /^(curb8|florist)/.test(sid))) { set(sh, one(w, i % 2 ? 0.55 : -0.55)); } } }
-  { const sh = st('M13', 'dock2')?.shots?.[1]; if (sh && who(sh) === 'Mandi') set(sh, MANDI_MED); }
+  { const sh = st('M13', 'dock2')?.shots?.[1]; if (sh && who(sh) === 'Mandi') { set(sh, MANDI_MED); sh.cam.fwd = 2.6; sh.fov = 30; sh.look = { rel: 'Mandi', up: -0.22 }; } } // (the payoff line a cowboy: knees up, her face carrying it)
   { const sh = st('M09', 'fuse')?.shots?.[2]; if (sh && who(sh) === 'Mandi') set(sh, MANDI_MED); }
   // (C3.4 ship, the clips: Rosa's scheme singles had Mandi's coat at the right edge; from Rosa's other side, a little tighter)
   // (C3.4 ship, the edge sweep: Jake's florist singles from his other side (his left had her coat at the frame's edge); Rocky's
   // lines at the rocky fence a single on her (the grammar's over-Mandi's-shoulder had her coat at the right edge))
   for (const sid of ['florist', 'florist-1']) for (const sh of st('M09', sid)?.shots || []) if (who(sh) === 'Jake' && sh.cam?.rel === 'Jake') sh.cam.right = Math.max(0.33, Math.abs(sh.cam.right || 0));
   for (const i of [4, 6, 8]) { const sh = st('M13', 'rocky')?.shots?.[i]; if (sh && who(sh) === 'Rocky') { set(sh, one('Rocky', -0.45)); sh.cam.fwd = 1.15; } } // (from her other side: a fence post had stood across her face)
-  { const sh = st('M06', 'door')?.shots?.[0]; if (sh?.cam?.front === 'stairFoot') { sh.cam.out = 6.4; sh.cam.along = -1.2; } } // (the door's establishing shot: Mandi's coat had stood cut at the left edge, near the lens)
+  { const sh = st('M06', 'door')?.shots?.[0]; if (sh?.cam?.front === 'stairFoot') set(sh, { dur: sh.dur, cam: { rel: 'Mandi', fwd: 4.8, right: 2.2, up: 0.6 }, look: { rel: 'Mandi', up: -0.3, fwd: -2.5 }, fov: 42 }); } // (the door's opening: a front three-quarter on Mandi with the porch past her (her back had been to the lens)) // (the door's establishing shot: Mandi's coat had stood cut at the left edge, near the lens)
   for (const i of [1, 3, 5]) { const sh = st('M10', 'scheme')?.shots?.[i]; if (sh && who(sh) === 'Rosa' && sh.cam?.rel === 'Rosa') { sh.cam.right = -0.35; sh.fov = 34; } }
-  for (const i of [1, 3]) { const sh = st('M09', 'fuse')?.shots?.[i]; if (sh && who(sh) === 'Jake') { set(sh, one('Jake', 0.55)); sh.cam.right = 0.3; } } // (upright now, her coat stood at the edge of Jake's lines: a single on him, off her side)
+  for (const i of [1, 3]) { const sh = st('M09', 'fuse')?.shots?.[i]; if (sh && who(sh) === 'Jake') { set(sh, one('Jake', 0.55)); sh.cam.right = 0.3; } }
+  // (C3.4 ship, the lead: the fuse rooftop at night read near black: Jake's singles a little higher, looking down past him onto the
+  // city's lights, a warm key on his face and a cool moon rim; the wide with the same moon rim on both)
+  for (const i of [1, 3]) { const sh = st('M09', 'fuse')?.shots?.[i]; if (sh?.cam?.rel === 'Jake') { /* (level, at his eye: the lit buildings past him on the horizon; a raised lens looking down had put him on the black roof) */ sh.warm = true; sh.keyK = 1.4; sh.neon = { color: '#9DB8FF', k: 5, side: -0.6, up: 0.9, dist: 2.5 }; } }
+  { const sh = st('M09', 'fuse')?.shots?.[2]; if (sh) { sh.warm = true; sh.neon = { color: '#9DB8FF', k: 5, side: -0.6, up: 0.9, dist: 2.5 }; } }
+  for (const sh of st('M09', 'fuse')?.shots || []) sh.grade = { exposure: 1.4, contrast: 1.0, saturation: 1.0 }; // (the rooftop at night: the picture lifted)
+  { const sh = st('M09', 'fuse')?.shots?.[0]; if (sh && !who(sh)) { set(sh, { dur: sh.dur, cam: { rel: 'Mandi', fwd: 4.4, right: 1.6, up: 0.35 }, look: { rel: 'Mandi', up: -0.35, fwd: -1.4 }, fov: 40 }); sh.grade = { exposure: 1.4, contrast: 1.0, saturation: 1.0 }; sh.warm = true; sh.neon = { color: '#9DB8FF', k: 8, side: 0, up: 1.4, dist: 4 }; } } // (the wide closer: both of them a third of the picture's height or more)
+  // (the florist's opening wide: she had read as a white coat turned away; a wider front three-quarter on her, Jake beside her)
+  // (C3.4, the owner: "Duke ... needs to be lit": every line of his a warm key on his face (his mask's knit and eyes read) and a
+  // cool rim off his black kit; Jake's yard#4 single the warm key his #6 has)
+  for (const [sid, i] of [['rocky', 1], ['rocky', 3], ['rocky-1', 1]] as [string, number][]) { const sh = st('M13', sid)?.shots?.[i]; if (sh && who(sh) === 'Duke') set(sh, one('Duke', 0.4)); } // (his rocky lines a chest-up single: the grammar's had him small and far)
+  for (const m of world.missions) for (const x of m.steps) for (const sh of x.shots || []) if (who(sh) === 'Duke') { sh.warm = true; sh.keyK = 2.4; sh.keyUp = 0.35; sh.keyDist = 2.4; sh.grade = { exposure: 1.15, contrast: 1.0, saturation: 1.0 }; sh.neon = { color: '#9DB8FF', k: 14, side: -0.7, up: 0.9, dist: 2.6 }; }
+  { const sh = st('M06', 'yard')?.shots?.[4]; if (sh && who(sh) === 'Jake') { set(sh, one('Jake', 0.45)); sh.warm = true; sh.keyK = 1.6; } } // (Jake's "Thursday." a single on him, his face to the key)
+  // (M08's kerb: Doug's three lines and Jake's last a medium on each, a face key, the alley behind them (they had stood small at
+  // the frame's edge in the empty dark))
+  // (her two lines there: the key near-neutral, aimed higher and shorter so it favours her face over her torso, and a cool fill:
+  // the white top reads white against her skin)
+  for (const i of [2, 4]) { const sh = st('M08', 'curb8')?.shots?.[i]; if (sh && who(sh) === 'Mandi') { sh.keyColor = '#FFF4EA'; sh.keyDist = 2.2; sh.keyUp = 0.25; sh.neon = { color: '#DCE6FF', k: 2.5, side: 0, up: 0.3, dist: 2.2 }; } }
+  for (const i of [1, 3, 5, 6]) { const sh = st('M08', 'curb8')?.shots?.[i], w = who(sh); if (sh && (w === 'Det. Doug' || w === 'Jake')) { set(sh, one(w, 0.45)); sh.fov = 34; sh.warm = true; sh.keyK = 1.4; if (w === 'Det. Doug') { sh.cam = { rel: 'Det. Doug', fwd: 1.7, right: 0.1, up: 0.05 }; sh.look = { rel: 'Det. Doug', up: -0.12 }; sh.fov = 36; sh.clear = false; if (sh.port) sh.port.clear = false; } } } // (Doug from his other side, a step further: the lens rule's swing had left him cut at the frame's right edge)
+  { const sh = st('M06', 'yard')?.shots?.[0]; if (sh && !who(sh)) set(sh, { dur: sh.dur, cam: { rel: 'Mandi', fwd: 5.0, right: 1.6, up: 0.4 }, look: { rel: 'Mandi', up: -0.35, fwd: -2.0 }, fov: 42 }); } // (the yard's opener: her back had been to the lens)
+  { const sh = st('M09', 'florist')?.shots?.[0]; if (sh && !who(sh)) set(sh, { dur: sh.dur, cam: { rel: 'Mandi', fwd: 4.6, right: 1.4, up: 0.35 }, look: { rel: 'Mandi', up: -0.35 }, fov: 40 }); } // (upright now, her coat stood at the edge of Jake's lines: a single on him, off her side)
   // (C3.4, the owner: "Mandi's arms inside her coat for the curb shots": every shot of her kerb scenes a 'caped' stance
   // (cast.js heroStance); her hands on her hips everywhere else)
   for (const [mid, sid] of [['M05', 'curb'], ['M08', 'curb8'], ['M09', 'florist'], ['M09', 'florist-1']]) for (const sh of st(mid, sid)?.shots || []) sh.stance = 'caped';
@@ -2192,10 +2212,11 @@ if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.
   // (S7, the lead: "Mandita" is Mandi's longest face moment: Rosa's line on Rosa, then a close on Mandi's face for her
   // "Hi, Rosa.", held 3.5 s with a slow push in, warm, the face clear; then Rosa's next line on Rosa)
   { const sh = st('M09', 'florist')?.shots?.[5]; if (sh && who(sh) === 'Mandi') { set(sh, JSON.parse(JSON.stringify(MANDI_MED))); sh.move = 'push'; sh.amount = 0.35; sh.dur = 3.5; sh.warm = true; } }
+  { const sh = st('M09', 'florist-1')?.shots?.[7]; if (sh && who(sh) === 'Mandi') { sh.warm = true; sh.keyK = 1.8; sh.grade = { exposure: 1.5, contrast: 1.0, saturation: 1.0 }; sh.neon = { color: '#FFB070', k: 6, side: 0.8, up: 0.6, dist: 3 }; sh.dur = Math.max(sh.dur || 0, 3.2); } } // (and a shop's warm spill on her, so the lift has a source) // (her last line as she walks to the car, out of the shop's light: the face's key warm and stronger)
   for (const i of [4, 6]) { const sh = st('M09', 'florist')?.shots?.[i]; if (sh && who(sh) === 'Rosa') set(sh, one('Rosa', 0.55)); } // (Rosa's lines: the lens had stood inside the shop's striped wall, a frame of colour blocks since C3.3)
   // (M10's scheme: a close single from her eye level saw the collar's front across her mouth; a little under her chin
   // and further back, her mouth over the collar)
-  { const sh = st('M10', 'scheme')?.shots?.[2]; if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.6, right: -1.2, up: -0.24 }, look: { rel: 'Mandi', up: -0.06 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 3.2, right: 0.45, up: -0.12 }, look: { rel: 'Mandi', up: -0.2 }, fov: 40, open: 1, aim: false } }); }
+  { const sh = st('M10', 'scheme')?.shots?.[2]; if (sh && who(sh) === 'Mandi') set(sh, { cam: { rel: 'Mandi', fwd: 2.8, right: -0.6, up: 0.02 }, look: { rel: 'Mandi', up: -0.1 }, fov: 30, port: { cam: { rel: 'Mandi', fwd: 3.2, right: 0.45, up: -0.12 }, look: { rel: 'Mandi', up: -0.2 }, fov: 40, open: 1, aim: false } }); }
   for (const sh of st('M10', 'scheme')?.shots || []) sh.stance = 'caped'; // (with her hands on her hips her shoulders rose and the collar's front stood across her mouth) // (C3.4 ship: her top in the picture)
 }
 // (C3.3, the owner's robbery goon (REFERENCE-115 with his corrections, 3 Dec): the MALE goons (Mercer and Kessler at the
@@ -2211,7 +2232,7 @@ for (const c of Object.values<any>(world.cast)) if (typeof c?.glb === 'string' &
 // (C3.4, the owner's notes: Jay's face too dark, Duke must read and stand better: a face-lift (the face's own key) on Jay,
 // Duke and Jake; Duke's idle the arms-down stand (the folded arms bunched the puffer up over his shoulders))
 for (const nm of ['Jay', 'Duke', 'Jake']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'face-lift'])]; }
-if (world.cast.Duke) world.cast.Duke.idle = 'idle';
+if (world.cast.Duke) world.cast.Duke.idle = 'idle'; if (world.cast.Duke) world.cast.Duke.wearing = [...new Set([...(world.cast.Duke.wearing || []), 'all-black'])]; // (C3.4, the owner: "Duke's chest ... grey": his own grey top dyed to the goons' charcoal with its weave, everywhere, not a painted chest)
 // (C3.4, the owner: "Mandi must look stunning, show-stopping": she looked far worse here than in Mandi's Revenge on the
 // same file. Every difference was this world's own pipeline (the cast's unmask and cover, the coat's dye: its glow, sheen
 // and capped specular flattening the fur, the chin carried up, the 'tall' pose fix). Mandi on Mandi's Revenge's hero path
@@ -2230,7 +2251,7 @@ if (world.cast.Mandi && !a.includes('--c33-mandi')) { const M = world.cast.Mandi
   // (the coat's tall collar: with no lift at all the plays read it over her mouth on seven lines (M05, M08, M09, M13), seen by
   // eye at M05's kerb. The owner's standing rule, the coat never covers her face: her head carried up a little, about half
   // C3.3's (0.22), a knob and never the coat)
-  M.chin = 0.25; } // (C3.4, the owner: her face never obstructed; with her sleeves gone and her arms down the collar rose round her chin at 0.12)
+  M.chin = 0.25; M.gazeYaw = 0.35; /* (C3.4, the lead: her torso turns to whom she looks at past 20 degrees, so her chin never turns down into the collar's near flap) */ } // (C3.4, the owner: her face never obstructed; with her sleeves gone and her arms down the collar rose round her chin at 0.12)
 // (C3.4, the owner on Det. Doug, game-wide: "looks like he is wearing a mask": his body's skin matched to his scanned
 // head's at the neck (cast.js neckMatch, polish.js matchNeck); --c33-doug: as C3.3)
 if (world.cast[nameOf('doug')] && !a.includes('--c33-doug')) world.cast[nameOf('doug')].neckMatch = true;

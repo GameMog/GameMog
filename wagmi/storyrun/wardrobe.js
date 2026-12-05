@@ -344,7 +344,10 @@ function allBlack(fig) {
   const find = () => fig.root.traverse((o) => { if (!o.isMesh || o.name === 'all-black') return; for (const m of [].concat(o.material)) if (m && GOON_BLACK.test(m.name || '') && m.color && !mats.has(m)) mats.set(m, { c: m.color.clone(), r: m.roughness, s: m.sheenColor?.clone?.(), n: m.colorNode || null, on: false }); });
   find(); if (!mats.size) return null;
   const o = new THREE.Object3D(); o.name = 'all-black';
-  const black = (m) => (/boots|shoes/.test(m.name) ? vec3(0.006, 0.006, 0.0065) : vec3(0.0075, 0.0075, 0.0085));
+  const black = (m) => { const base = /boots|shoes/.test(m.name) ? vec3(0.006, 0.006, 0.0065) : vec3(0.016, 0.016, 0.018);
+    // (C3.4, the owner: "Duke's chest ... grey": a flat dye read as painted skin. The cloth's own weave kept in it: its texture's
+    // light and dark (the knit, the seams) carried into the black, so it reads as fabric, not as a smooth grey body)
+    if (!m.map) return base; const lum = dot(texture(m.map).rgb, vec3(0.299, 0.587, 0.114)); return base.mul(lum.mul(1.5).add(0.35)); }; // (C3.4, the lead: the kit a dark charcoal (sRGB ~34), not near-black, so a key and a rim catch its folds)
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; if (v) find(); for (const [m, was] of mats) {
     if (v && !was.on) { was.c = m.color.clone(); was.r = m.roughness; was.n = m.colorNode || null; was.s = m.sheenColor?.clone?.();
       m.color.set(/boots|shoes/.test(m.name) ? '#0B0B0C' : '#0E0E10'); if (m.isNodeMaterial) m.colorNode = black(m); was.e = m.emissiveNode || null; m.emissiveNode = coolRim(0.6);
@@ -363,7 +366,7 @@ function goggles(fig) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.002, out, 24, 1, true), black); cup.rotation.x = Math.PI / 2; cup.position.set(p.x, p.y, zE + out / 2 - 0.002); g.add(cup);
     const back = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0015, 0.0024, 6, 24), black); back.position.set(p.x, p.y, zE - 0.002); g.add(back);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0005, 0.0032, 8, 28), metal); rim.position.set(p.x, p.y, zE + out - 0.002); g.add(rim);
-    const ln = new THREE.Mesh(new THREE.CircleGeometry(R, 28), lens); ln.position.set(p.x, p.y, zE + out - 0.0035); g.add(ln);
+    const RS = R * 2.4, th = Math.asin(R / RS), capG = new THREE.SphereGeometry(RS, 28, 8, 0, Math.PI * 2, 0, th); capG.rotateX(Math.PI / 2); capG.translate(0, 0, -RS * Math.cos(th)); const ln = new THREE.Mesh(capG, lens); ln.position.set(p.x, p.y, zE + out - 0.0035); g.add(ln); /* (C3.4: a shallow dome, not a flat disc: the gloss catches the key and the rim from most angles, a glint where the eyes are) */
     // (the rim's screws, four round it)
     for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k * Math.PI) / 2, sc = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 6, 4), metal); sc.position.set(p.x + Math.cos(a) * (R + 0.0005), p.y + Math.sin(a) * (R + 0.0005), zE + out - 0.0005); g.add(sc); }
   }

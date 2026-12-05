@@ -720,8 +720,12 @@ function mouthSeen(W, who, e) {
     if (h.distance < dist - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|balaclava|mask)/i.test(nm)) { e.cov = (e.cov || 0) + 1; e.by = nm; }
     // (C3.4, the owner: "her face is never obstructed": the eyes' line and the nose too, each a ray as the mouth's; a sample
     // counts when anything that is not the face (a collar, a sleeve, a hand) stands in front of either)
-    let fc = null; for (const up of [0.068, 0.035]) { const t = m.clone(); t.y += up; const d2 = t.clone().sub(o), L = d2.length(); d2.normalize(); _mr.rc.set(o, d2); _mr.rc.far = L + 0.05;
+    // (C3.4, the lead: the chin and the jaw too: a collar up to the lower lip hid them while the lips' own ray read clear.
+    // Points under the lips (chin, -3 and -5 cm) and the jaw's two sides (4.5 cm across the line of sight, -3 cm))
+    const side = new V().crossVectors(d, new V(0, 1, 0)); if (side.lengthSq() > 1e-6) side.normalize();
+    const PTS = [[0, 0.068], [0, 0.035], [0, -0.03], [0, -0.05], [0.045, -0.03], [-0.045, -0.03]];
+    let fc = null; for (const [sx, up] of PTS) { const t = m.clone().addScaledVector(side, sx); t.y += up; const d2 = t.clone().sub(o), L = d2.length(); d2.normalize(); _mr.rc.set(o, d2); _mr.rc.far = L + 0.05;
       const h2 = _mr.rc.intersectObject(f.root, true).filter((x) => x.object.visible)[0]; const n2 = String(h2?.object.material?.name || h2?.object.name || '');
-      if (h2 && h2.distance < L - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|sunglasses|balaclava|mask|hairScan|scalp|cards)/i.test(n2)) fc = n2; }
+      if (h2 && h2.distance < L - 0.03 && !/^(skin|teeth|lips|eyes|lashes|brows|hair|beard|eyewear|glass|sunglasses|balaclava|mask|hairScan|scalp|cards|necklace|chain)/i.test(n2)) fc = n2; }
     if (fc) { e.faceCov = (e.faceCov || 0) + 1; e.faceBy = fc; } } catch {}
 }

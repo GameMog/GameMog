@@ -294,7 +294,7 @@ export function createCast(W, world) {
       f.seat = createSeatHold(THREE, bones);
       // (C3.2, the owner's standing rule: the coat never covers Mandi's face. A cast's `chin` (rad, at most 0.25): the head
       // carried a little up out of a tall collar, every frame after the clip and the gaze (chinUp), so her mouth is clear)
-      if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin)); // (C3.4: on the hero path too, when the world asks: a gentler knob)
+      if (Number.isFinite(c.chin)) f.chin = Math.max(0, Math.min(0.25, c.chin)); if (Number.isFinite(c.gazeYaw)) f.gazeYaw = Math.max(0.2, Math.min(GAZE.yaw, c.gazeYaw)); // (C3.4: a body that turns to whom it looks at sooner: its head never far round from its chest (Mandi over her collar)) // (C3.4: on the hero path too, when the world asks: a gentler knob)
       if (c.stance === 'hero') f.stance = 'hero';
       f.shoulders = createShoulders(THREE, root, bones, { ref: clip('idle'), range: Array.isArray(c.shoulders) && c.shoulders.length === 2 ? c.shoulders.map(Number) : null });
       // (arms folded, held: now and then let go a while, the weight on one hip, then folded again: fidget() below)
@@ -467,11 +467,13 @@ function heroStance(f) {
   // (C3.4, the owner: on the kerb her arms down inside the coat, worn as a cape: a shot's stance 'caped' (runner.js
   // W.hwShotStance). Each hand straight down her side, a little behind the line of her body and in to the thigh, so the
   // coat's fronts fall over arm and hand; the elbow kept back)
-  if (FORCE_CAPED || globalThis.WAGMI?.hwShotStance === 'caped') {
+  // (C3.4, the owner on the fuse wide: "right arm is sticking out": with her hands on her hips her elbows jut out through the
+  // sleeveless coat's armholes in any wide or medium. Caped is her stance everywhere now; a shot's stance 'hips' asks for the other)
+  if (FORCE_CAPED || globalThis.WAGMI?.hwShotStance !== 'hips') {
     for (const [s0, sg, side] of [[sR, 1, 'R'], [sL, -1, 'L']]) {
       // (in to the thigh and a touch forward, under the coat's front panels: further back the forearm passed out through its back)
-      tg.copy(s0).addScaledVector(up, -0.6).addScaledVector(right, sg * -0.09).addScaledVector(fwd, 0.04);
-      pole.copy(s0).addScaledVector(up, -0.3).addScaledVector(right, sg * 0.12).addScaledVector(fwd, -0.25);
+      tg.copy(s0).addScaledVector(up, -0.6).addScaledVector(right, sg * -0.05).addScaledVector(fwd, 0.015); /* (not in front of her: 9 cm in had brought the hands to her middle, seen between the open fronts) */
+      pole.copy(s0).addScaledVector(up, -0.3).addScaledVector(right, sg * -0.03).addScaledVector(fwd, -0.3); /* (the elbow in against the ribs: the upper arm behind the coat's side panel, not out through the armhole in profile) */
       try { armTo(B, side, tg, pole, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
     }
     return;
@@ -614,8 +616,8 @@ export function gazeStep(f, dt) {
   if (f._gok == null) { const z = _gv[1].set(0, 0, 1).applyQuaternion(hq); const n = Math.hypot(z.x, z.z) || 1; f._gok = (z.x * Math.sin(h) + z.z * Math.cos(h)) / n > 0.2; if (!f._gok) { f.noGaze = true; return; } }
   // (C3.1.1: someone further round than the neck goes is faced: the whole body turns toward them, a little each frame (not
   // a body down on a knee, seated or laid down, nor one walking))
-  { const raw = wrapA(Math.atan2(P.x - hp.x, P.z - hp.z) - h), over = Math.abs(raw) - GAZE.yaw;
-    if (over > 0.02 && f._gw > 0.5 && !f.noPlant && !f.posed && !f.seat?.on) { const dh = Math.sign(raw) * Math.min(over, dt * GAZE.turn); f.root.rotation.y += dh; f.heading = f.root.rotation.y; f.root.updateMatrixWorld(true); } }
+  { const raw = wrapA(Math.atan2(P.x - hp.x, P.z - hp.z) - h), over = Math.abs(raw) - (f.gazeYaw ?? GAZE.yaw);
+    if (over > 0.02 && f._gw > 0.5 && !f.noPlant && !f.posed && !f.seat?.on) { const dh = Math.sign(raw) * Math.min(over, dt * (f.gazeYaw != null ? 0.6 : GAZE.turn)); /* (a body with its own sooner turn (gazeYaw) turns slowly, 0.6 rad/s: a 20-degree turn over half a second or more, no pivot on a glance) */ f.root.rotation.y += dh; f.heading = f.root.rotation.y; f.root.updateMatrixWorld(true); } }
   const [yaw, pitch] = gazeAim(hp, P, f.root.rotation.y);
   const d = _gv[1].set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   const up = _gv[2].set(0, 1, 0).addScaledVector(d, -d.y).normalize(), x = _gv[3].crossVectors(up, d).normalize();

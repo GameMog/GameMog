@@ -1430,8 +1430,8 @@ export function createRunner(ctx) {
   function neonLight(p, l, ne) {
     if (!rimL) return; if (!ne) { rimL.intensity = 0; return; }
     const dx = l[0] - p[0], dz = l[2] - p[2], h = Math.hypot(dx, dz) || 1, fx = dx / h, fz = dz / h, sd = ne.side ?? 0.8;
-    rimL.position.set(l[0] + fx * 1.1 - fz * sd, l[1] + 0.45, l[2] + fz * 1.1 + fx * sd);
-    rimL.color.set(ne.color || '#FF3FD0'); rimL.intensity = ne.k ?? 5; rimL.distance = 3.5;
+    rimL.position.set(l[0] + fx * 1.1 - fz * sd, l[1] + (ne.up ?? 0.45), l[2] + fz * 1.1 + fx * sd);
+    rimL.color.set(ne.color || '#FF3FD0'); rimL.intensity = ne.k ?? 5; rimL.distance = ne.dist ?? 3.5; // (up/dist: kept high and short, so it rims her and leaves no pool on the pavement)
   }
   const keyOff = () => { keyL.intensity = 0; if (rimL) rimL.intensity = 0; W.hwShotStance = null; W.hwShotChin = null; };
   // (a close-up, the lens within CLOSE m of what it looks at: the city's screen-space reflections off for the shot. The
@@ -2130,7 +2130,7 @@ export function createRunner(ctx) {
             if (!opening && LENS_RULE && s.clear !== false && !(pl && s.port?.clear === false)) { const c = clearStep(clearSt, p, l, pl ? pl.fov : fov, talking || null, s); if (c) { p = c.pos; l = c.look; } }
             D.camera = { pos: [p[0] + hh.x, p[1] + hh.y, p[2]], look: l, fov, roll: 0, shake: hh, ...(pl ? { band: false } : {}) };
             if (setRun?.active) setRun.frame({ pos: D.camera.pos, look: l, fov: pl ? pl.fov : s.fov || 40 });
-            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; neonLight(p, l, s.neon); W.hwShotStance = s.stance || null; W.hwShotChin = Number.isFinite(s.chin) ? s.chin : null; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
+            { const n = keyLight(p, l, !!s.warm), ssr = ssrOf(); if (ssr) ssr.intensity.value = n < CLOSE ? 0 : ssr0; if (Number.isFinite(s.keyK)) keyL.intensity *= s.keyK; if (s.keyColor) keyL.color.set(s.keyColor); if (Number.isFinite(s.keyDist)) keyL.distance = s.keyDist; if (Number.isFinite(s.keyUp)) keyL.position.y += s.keyUp; neonLight(p, l, s.neon); W.hwShotStance = s.stance || null; W.hwShotChin = Number.isFinite(s.chin) ? s.chin : null; } // (round 2: a shot's own key weight, keyK: a face in a porch's shade not lit as the sunlit wall)
             if (!beat) stepSkip();
             // (its lines said, and the beat before the next shot's first line: a reply lands as the line ends)
             // (the last line's own pause and post were waited out in playTurns already: not again here)
@@ -2650,6 +2650,13 @@ export function createRunner(ctx) {
             t.y = Math.min(t.y, sh.y + 0.02);
             const pl = sh.clone().addScaledVector(lf, 0.3).addScaledVector(fw, -0.25); pl.y -= 0.35;
             armTo(B, 'L', t, pl, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); wardrobe.orientHand(B, 'L', new THREE.Vector3(0, 1, 0).addScaledVector(fw, 0.15).normalize(), lf.clone().negate(), 0.9); wardrobe.grip?.(B, 'L', 0.12, { thumb: 0.2, index: 0.1 }); } catch {}
+          // (C3.4, the owner: "Dana is missing an arm". With no hand on the hip (spec.hip null since C3.2) her right arm stayed
+          // where the idle clip holds it, the forearm across her middle inside the torso: only the hand showed, at her jeans.
+          // It hangs at her side now: the hand down by her thigh, 10 cm out from her side and a little forward, the elbow back)
+          if (!spec.hip && B.upperarm01_R) try { const fw = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), rt = new THREE.Vector3(-Math.cos(h), 0, Math.sin(h)), sh = B.upperarm01_R.getWorldPosition(new THREE.Vector3());
+            const t = sh.clone().addScaledVector(rt, 0.1).addScaledVector(fw, 0.04); t.y -= 0.58;
+            const pl = sh.clone().addScaledVector(rt, 0.12).addScaledVector(fw, -0.3); pl.y -= 0.3;
+            armTo(B, 'R', t, pl, 1, ['upperarm01_', 'lowerarm01_', 'wrist_']); } catch {}
           // (the other hand on her hip: the heel of the hand at the waist's side, the fingers forward and down, the elbow
           // out to the side and a little back)
           // (hwfix 1 Dec: the standard bodies have no 'pelvis' bone, only pelvis_L / pelvis_R (the hip joints), so this never
