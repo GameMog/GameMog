@@ -1258,7 +1258,7 @@ export function createRunner(ctx) {
   };
   // (the street cutscene the steps from here lead into, with its place: only its people, lines, props and parked cars
   // between)
-  const SCENE_LEAD = new Set(['npc', 'say', 'set', 'prop', 'car', 'label', 'time', 'countdown']);
+  const SCENE_LEAD = new Set(['npc', 'say', 'set', 'prop', 'car', 'label', 'time', 'countdown', 'kastell']);
   function sceneAhead() {
     const st = M?.def?.steps || [];
     for (let k = M.i; k < st.length; k++) { const q = st[k]; if (!q) return null;

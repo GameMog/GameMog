@@ -37,8 +37,9 @@ export async function runKastell(R, d = {}, t) {
   for (let i = 0; i < crew.length; i++) {
     const seat = SEATS[i], mark = marks[seat] || (seat === 'rearR' ? marks.rear || marks.passenger : null); if (!mark) continue;
     const f = await seatIn(R, g, crew[i], mark, 0, seat === 'driver').catch(() => null); if (!f) continue;
-    figs.push(f);
-    const k = new THREE.PointLight('#DCE6FF', 2.2, 1.6, 2); k.position.set(mark[0], mark[1] + 0.75, mark[2] + 0.55); g.add(k); lamps.push(k);
+    // (her heading the car's, so a lens 'in front of her' is out through the windshield, not behind her head)
+    f.heading = h; figs.push(f);
+    const k = new THREE.PointLight('#DCE6FF', 0.28, 1.3, 2); k.position.set(mark[0], mark[1] + 0.95, mark[2] + 0.45); g.add(k); lamps.push(k);
   }
   // out of the dark: it eases forward ~5 m over 3.5 s
   const t0 = performance.now(), p0 = g.position.clone(), dir = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
