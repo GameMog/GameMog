@@ -1025,7 +1025,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       const roots = new Set([...S.people.values()].map((P) => P.fig?.root).filter(Boolean)), list = [], box = new THREE.Box3(), sz = new THREE.Vector3();
       const under = (o) => { for (let x = o; x; x = x.parent) if (roots.has(x)) return true; return false; };
       S.scene.updateMatrixWorld(true);
-      S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.visible || under(o)) return; box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.12) list.push(o); });
+      S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.visible || under(o)) return; box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.01) list.push(o); });
       S.lensProps = list; S.lensHidden = S.lensHidden || new Set();
     }
     const cam = S.cam; _cv.set(c.pos[0], c.pos[1], c.pos[2]);
