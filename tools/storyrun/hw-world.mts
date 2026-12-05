@@ -2271,10 +2271,13 @@ if (!a.includes('--old-goons')) {
   const rob = world.missions.find((m: any) => m.id === 'M02')?.steps.find((x: any) => x.id === 'robbery');
   for (const p of rob?.set?.people || []) if (p.who === 'Mercer' || p.who === 'Kessler') {
     p.prop = 'smg'; p.wear = goon(p.wear || ['balaclava'], true); p.stance = 'square';
-    p.hand = { side: 'R', at: [0.1, 1.12, 0.36], pole: [0.6, 0.7, -0.1], k: 1 };
+    // (C4.1, the owner: "robbers goon squad arms are inverted": the grip hand had no turn of its own, so the wrist hung as the
+    // clip's idle had it and the gun pointed at the floor under a two-handed hold. The hand turned to the hold: fingers and
+    // barrel forward, the back of the hand out to his right and up)
+    p.hand = { side: 'R', at: [0.19, 1.02, 0.24], pole: [0.45, 0.95, -0.35], k: 1, palm: [[0.0, -0.45, 1], [-1, 0.15, 0]] };
     // (Mercer's singles from a little higher: the old man crouched in the aisle had his bald head across the frame's foot)
     if (p.who === 'Mercer') for (const sh of rob.shots || []) if (sh.cam?.rel === 'Mercer') { sh.cam.up = 0.32; if (sh.look?.rel === 'Mercer') sh.look.up = 0.02; }
-    p.hands = [{ side: 'L', at: [0.08, 1.1, 0.56], pole: [-0.55, 0.65, 0.1], k: 1 }];
+    p.hands = null; // (C4.1: one-handed at the hip, the muzzle down and forward: the two-handed chest hold read as arms inverted)
   }
 }
 // (C3.4, the owner 4 Dec: Mandi is JENNA in Goonstown (her pack id stays 'mandi'). The pack's own id refs the gate leaves as

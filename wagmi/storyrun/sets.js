@@ -605,6 +605,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       // (flat: the fingers straight out and the thumb open, a palm pressed flat on something (the 1412 wall))
       if (H.flat) flatHand(B, side, H.spread ?? 1);
     };
+    // (C4.1: a body whose hands the scene places is not also folding its arms (the robbers' two-handed SMG hold under the
+    // cast's 'arms' idle: armfold.js crossed the forearms over the gun every frame, the owner's "arms inverted"))
+    if ((P.hand || P.hands) && !(P.hug && !P.walk)) P.fig.handsAt = performance.now();
     if (P.hand && !(P.hug && !P.walk) && !P.press) reachOwn(P.hand);
     if (P.hands && !(P.hug && !P.walk) && !P.press && !P.kneel) for (const H of P.hands) reachOwn(H);
     rest(S, P);
