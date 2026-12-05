@@ -591,7 +591,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       // (C3.1.1, the owner: "nobody speaking, lips weren't moving". What a play checks: each recorded line's speaker, seen,
       // and how far their mouth opened over it (W.lipSeen; tools/storyrun/hw-slice.mjs fails a line whose mouth never moved))
       face.mouthNow = mouth;
-      if (v && W.cutscene && face.shown?.()) { const M2 = (W.lipSeen ||= new Map()), k = `${speaker}|${v.text}`, e = M2.get(k) || { who: speaker, text: String(v.text || '').slice(0, 50), max: 0, raw: 0, n: 0 }; e.max = Math.max(e.max, mouth); e.raw = Math.max(e.raw, raw); e.n++; M2.set(k, e); if (e.n % 15 === 3) mouthSeen(W, speaker, e); }
+      if (v && W.cutscene && face.shown?.()) { const M2 = (W.lipSeen ||= new Map()), k = `${speaker}|${v.text}`, e = M2.get(k) || { who: speaker, text: String(v.text || '').slice(0, 50), max: 0, raw: 0, n: 0 }; e.max = Math.max(e.max, mouth); e.raw = Math.max(e.raw, raw); e.n++; M2.set(k, e); if (LIPCHECK && e.n % 15 === 3) mouthSeen(W, speaker, e); }
       face.jaw(mouth * open);
       // blinks: every 2-6 s, now and then two together; 60 ms down, held 30 ms, 90 ms up
       let b = 0;
@@ -717,6 +717,11 @@ export function mouthPoint(f) {
   }
   return hb.getWorldPosition(new THREE.Vector3()).addScaledVector(fw, 0.085).addScaledVector(hu, -0.06);
 }
+// (C4.4, the owner: "there is always a delay or stutter when Det. Doug appears": these seven rays are cast through the
+// speaker's whole skinned body (every point skinned on the CPU: Doug's 128k triangles took ~0.5 s a call, a stall every
+// 15 frames of each of his lines). They are the test plays' check (hw-slice reads W.lipSeen's cov/faceCov), not the game's:
+// they run only with &lipcheck in the address)
+const LIPCHECK = /[?&]lipcheck\b/.test(globalThis.location?.search || '');
 function mouthSeen(W, who, e) {
   try { const app = window.__NYC_APP, cam = app?.cameraSystem?.camera, f = W.storyCast?.get?.(who), hb = f?.bones?.head; if (!cam || !hb || !f.root?.visible) return;
     const V = cam.position.constructor; if (!_mr.rc) _mr.rc = new THREE.Raycaster();

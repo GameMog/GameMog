@@ -212,7 +212,8 @@ const still = () => ev(`(() => { const c = __NYC_APP.controllerManager; for (con
 const ASSIST = +opt('assist', 8);
 const STEP = opt('step', '');
 // (--extra '&portaim=0': url params for every page of the run, round 3)
-const url = (m, extra = '') => `${BASE}/?city=sf&pack=${WORLD}&nogate${m ? `&mission=${m}` : ''}${STEP && m ? `&step=${STEP}` : ''}${ASSIST ? `&driveassist=${ASSIST}` : ''}${extra}${opt('extra', '')}`;
+// (C4.4: &lipcheck turns on face.js's mouth-cover rays, which the plays' mouth check reads; off in the game)
+const url = (m, extra = '') => `${BASE}/?city=sf&pack=${WORLD}&nogate&lipcheck${m ? `&mission=${m}` : ''}${STEP && m ? `&step=${STEP}` : ''}${ASSIST ? `&driveassist=${ASSIST}` : ''}${extra}${opt('extra', '')}`;
 const EXPLORE_ORDER = ['note', 'phone', 'chain', 'console', 'countdown'];
 const seenBeats = new Set();
 const beat = async (name) => { if (seenBeats.has(name)) return; seenBeats.add(name); await shot(name); };

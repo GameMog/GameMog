@@ -138,7 +138,8 @@ export function installCoupes(W, api, bank) {
     for (const v of C.cars) { if (!v.edge || v.wreck) continue; const d = Math.hypot(v.x - L.x, v.z - L.z); if (d < bd) { bd = d; best = v; } }
     if (!best) { if (eng) eng.g.gain.setTargetAtTime(0, W.audio.ctx.currentTime, 0.3); return; }
     if (!eng) {
-      if (!bank.loopBuf('moteur_bas')) { bank.engines(); return; }
+      // (C4.4: all four loops loaded, not only the low one: a missing one threw 'reading duration' every play)
+      if (!['moteur_ralenti', 'moteur_bas', 'moteur_moyen', 'moteur_haut'].every((n) => bank.loopBuf(n))) { bank.engines(); return; }
       const ctx = W.audio.ctx, out = W.audio.bus.amb, g = ctx.createGain(); g.gain.value = 0;
       const pan = ctx.createStereoPanner(); g.connect(pan); pan.connect(out);
       const loops = ['moteur_ralenti', 'moteur_bas', 'moteur_moyen', 'moteur_haut'].map((n) => { const s = ctx.createBufferSource(); s.buffer = bank.loopBuf(n); s.loop = true; const lg = ctx.createGain(); lg.gain.value = 0; s.connect(lg); lg.connect(g); s.start(0, Math.random() * s.buffer.duration); return { n, s, g: lg }; });

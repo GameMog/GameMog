@@ -253,6 +253,27 @@ export async function install(W) {
     credit: () => (window.NYC?.PKG ? (window.NYC.PKG_CREDIT ? `Map data ${window.NYC.PKG_CREDIT.short}` : null) : '') });
   if (!gate) ui.bootOff();
   for (let i = 0; i < 600 && !W.app.ready; i++) await sleep(100);
+  // (C4.4, the owner: "there is always a delay or stutter when Det. Doug appears": a body's first build (its clips fitted to
+  // its rig, pose-fix.js, ~0.5 s) and its materials' first shaders (~0.5 s) ran on the frame he came on. The world's `warm`
+  // cast (else the two the missions name most, the hero aside) built while the title waits, out of sight, their shaders
+  // compiled, held (cast.pin) so the cast never lets them go; not on a phone (its memory budget))
+  try {
+    const tier = window.NYC?.quality?.tier || 'high';
+    if (tier !== 'phone' && tier !== 'low') {
+      const names = Array.isArray(def.warm) ? def.warm.filter((n) => typeof n === 'string') : (() => {
+        const n = new Map(); for (const m of def.missions || []) { const j = JSON.stringify(m); for (const c of Object.keys(world.cast || {})) if (!cast.isHero?.(c) && j.includes(`"${c}"`)) n.set(c, (n.get(c) || 0) + 1); }
+        return [...n].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([c]) => c); })();
+      (async () => { for (const nm of names) { try {
+        const cam = W.app?.cameraSystem?.camera, sc = W.app?.scene, p = cam ? cam.position : { x: 0, z: 0 };
+        const wx = p.x + 4000, wz = p.z + 4000;
+        const f = await cast.spawn(nm, { x: wx, z: wz, heading: 0 }); if (!f) continue;
+        cast.pin(nm, true);
+        try { await W.app?.renderer?.compileAsync?.(f.root, cam, sc); } catch {}
+        // (hidden only if still where it was built: a scene that has stood him meanwhile keeps him)
+        const r = f.root.getWorldPosition(new f.root.position.constructor()); if (Math.hypot(r.x - wx, r.z - wz) < 50) f.root.visible = false;
+      } catch (e) { console.warn('[storyrun] warm', nm, e); } } })();
+    }
+  } catch {}
   if (gate) await gate;
   ui.gameTitle(false);
   // the first mission: ?mission=, else the first not passed
