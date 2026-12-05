@@ -1011,6 +1011,33 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     const n = (w) => (w === 'player' ? heroName : castName(w) || w);
     return (p.hug && n(p.hug) === q.name) || (p.hold && n(p.hold.who || p.hold) === q.name) || (p.press && n(p.press.who) === q.name) || (p.hands && p.hands.some?.((h) => h && n(h.who) === q.name)) || p.pose === 'lie' || SIT.has(p.pose);
   });
+  // (C4, a class, the owner's "nothing covering faces": a set's PROP between the lens and a head in the frame (M11's floor
+  // lamp over Jenna in 1413's first cut, a plant, a shade) is not drawn while it is in the way: checked whenever the lens
+  // moves on, against every shown head inside the frame; walls and floors (anything over 2.6 m) and the people are left
+  // alone; given back when the set is let go)
+  const _rc = new THREE.Raycaster(), _hv = new THREE.Vector3(), _cv = new THREE.Vector3(), _nd = new THREE.Vector3();
+  let lensAt = null;
+  function clearLens(c) {
+    const S = active; if (!S || !c?.pos) return;
+    if (lensAt && lensAt.S === S && Math.hypot(c.pos[0] - lensAt.p[0], c.pos[1] - lensAt.p[1], c.pos[2] - lensAt.p[2]) < 0.2 && Math.hypot(c.look[0] - lensAt.l[0], c.look[1] - lensAt.l[1], c.look[2] - lensAt.l[2]) < 0.2) return;
+    lensAt = { S, p: [...c.pos], l: [...c.look] };
+    if (!S.lensProps) {
+      const roots = new Set([...S.people.values()].map((P) => P.fig?.root).filter(Boolean)), list = [], box = new THREE.Box3(), sz = new THREE.Vector3();
+      const under = (o) => { for (let x = o; x; x = x.parent) if (roots.has(x)) return true; return false; };
+      S.scene.updateMatrixWorld(true);
+      S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || under(o)) return; box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.12) list.push(o); });
+      S.lensProps = list; S.lensHidden = S.lensHidden || new Set();
+    }
+    const cam = S.cam; _cv.set(c.pos[0], c.pos[1], c.pos[2]);
+    cam.position.copy(_cv); cam.up.set(0, 1, 0); cam.lookAt(c.look[0], c.look[1], c.look[2]); if (c.roll) cam.rotateZ(c.roll); if (c.fov && cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(true);
+    for (const P of S.people.values()) {
+      if (!P.fig || P.hidden) continue;
+      const hb = bonesOf(P.fig.root).find((b) => /^head$/i.test(b.name)); if (!hb) continue;
+      hb.getWorldPosition(_hv); _nd.copy(_hv).project(cam); if (Math.abs(_nd.x) > 1 || Math.abs(_nd.y) > 1 || _nd.z > 1) continue;
+      const dist = _cv.distanceTo(_hv); _rc.set(_cv, _hv.clone().sub(_cv).normalize()); _rc.far = Math.max(0, dist - 0.3);
+      for (const h of _rc.intersectObjects(S.lensProps, false)) if (h.object.visible) { h.object.visible = false; S.lensHidden.add(h.object); note('lens-prop', S.id, P.name, h.object.name || h.object.type); }
+    }
+  }
   function spaceOut(S, why) {
     const list = [...S.people.values()].filter((P) => P.fig && !P.hidden);
     // (C4: nobody stood behind a wall: a mark outside the room's floor (M11's raid in the hideout, Det. Doug at x -3.7 in a
@@ -1255,7 +1282,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (the set's people as [name, figure]: framing.js)
     figures: () => (active ? [...active.people].map(([n, P]) => [n, P.fig]).filter(([, f]) => f) : []),
     figure(name) { const P = active?.people.get(name === 'player' ? heroName : castName(name) || name); return P ? P.fig : null; },
-    frame(c) { frameCam = c; },
+    frame(c) { frameCam = c; try { clearLens(c); } catch (e) { if (!clearLens.warned) { clearLens.warned = true; console.warn('[sets] clear lens', e); } } },
     // a video call's tiles (vcall-draw.js): [{ id, rect: [x, y, w, h] css px, cam: { pos, look, fov }, frozen, blur,
     // dim }] drawn in place of the city's frame, or null (back to the city / a single set)
     grid(tiles, opt) { grid.set(tiles, opt); },
@@ -1306,6 +1333,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     },
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
+      for (const S of sets.values()) { for (const o of S.lensHidden || []) o.visible = true; S.lensHidden?.clear?.(); S.lensProps = null; }
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
       for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; fig.lying = false; fig.posed = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
