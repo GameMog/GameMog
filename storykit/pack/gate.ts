@@ -193,6 +193,28 @@ const ANIMAL = /\b(dog|dogs|puppy|pup|hound|mutt|cat|kitten|horse|pony|parrot|ha
 const LIKENESS_KEY = /likeness|look.?alike|resembl|celebrity|based.?on|real.?(?:name|person|people)|portrait|photo|face.?ref|voice.?ref|clone|impersonat/i;
 /** Words that point at a real person's likeness (rule 6; the build route reads a story's hero look with it too). */
 export const LIKENESS_TEXT = /\b(?:[Ll]ooks?|[Ss]ounds?|[Tt]alks?|[Dd]ressed)\s+(?:just\s+)?like\s+(?:a\s+young(?:er)?\s+|an\s+old(?:er)?\s+)?\p{Lu}\p{Ll}|\b[Rr]esembl\w*\s+\p{Lu}|\b[Pp]layed by\b|\b[Ii]n the (?:style|voice|image) of\b|\b[Ll]ook-?alike\b|\b[Dd]oppel?g[aä]nger\b|\b[Ii]mpersonat\w*|\b(?:[Aa]\s+)?(?:[Yy]ounger|[Oo]lder) version of\b/u;
+// (the owner, 5 Dec: a Toms River, NJ story's hero was refused. "Dressed like Jersey Shore royalty", "talks like Brooklyn",
+// "looks like an Italian grandmother's favourite" point at a place or a people, not a person: after "like", capitalised
+// words that are all places, regions or peoples are not a likeness. A person's name still is ("looks like Pauly D")
+const PLACE_WORDS = new Set(('alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new hampshire jersey mexico york carolina north south dakota ohio oklahoma oregon pennsylvania rhode island tennessee texas utah vermont virginia washington west wisconsin wyoming '
+  + 'shore coast east midwest southern northern eastern western upstate downstate jersey brooklyn bronx queens staten manhattan harlem philly philadelphia boston chicago detroit miami vegas la hollywood atlanta nashville texan jersey '
+  + 'america american americans english british irish scottish welsh italian italians french german greek spanish portuguese mexican cuban puerto rican dominican colombian brazilian russian polish ukrainian jewish chinese japanese korean vietnamese filipino indian pakistani nigerian ghanaian jamaican haitian canadian australian african asian european latin latino latina caribbean '
+  + 'toms river seaside heights point pleasant asbury park atlantic city long beach bay island valley county city town hills heights park village '
+  // (and Mog City's own invented people: "built like Dan from Mog City" is the platform's hero, not a real person)
+  + 'dan jane mog from gamemog mogcity').split(/\s+/));
+const LIKE_WORDS = /\b(?:[Ll]ooks?|[Ss]ounds?|[Tt]alks?|[Dd]ressed)\s+(?:just\s+)?like\s+(?:an?\s+|the\s+)?(?:young(?:er)?\s+|old(?:er)?\s+)?((?:\p{Lu}[\p{L}'.-]*\s*){1,4})/u;
+/** A real person's likeness in a piece of text (LIKENESS_TEXT), or null: the words that matched (so a refusal can quote them),
+ *  places and peoples after "like" excused (PLACE_WORDS). */
+export function likenessIn(text: string): string | null {
+  const m = LIKENESS_TEXT.exec(text); if (!m) return null;
+  const lk = LIKE_WORDS.exec(text);
+  if (lk && lk.index === m.index) {
+    const words = lk[1].trim().split(/\s+/).map((w) => w.replace(/['’]s$|[.,'’-]+$/g, '').toLowerCase()).filter(Boolean);
+    if (words.length && words.every((w) => PLACE_WORDS.has(w))) { const rest = text.slice(m.index + m[0].length); const again = likenessIn(rest); return again; }
+    return lk[0].trim();
+  }
+  return m[0].trim();
+}
 const TOKENS = new Set(['n', 'of', 'name', 'ride', 'ride.name', 'ride.board', 'ride.go', 'ride.park']);
 
 /** FNV-1a (32-bit) of a line's text: a clip in the manifest is for this exact text (the voice pass's own, voice-design.js). */
@@ -795,7 +817,7 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
       else if (T) warnings.push(`${say} (a hometown label: published; rename it if it is not ${cityName}'s own)`);
       else refuse(`${say} On-screen labels name the city the story is in.`);
     }
-    if (/^cast /.test(t.at) || /\.voice$/.test(t.at)) { const lk = LIKENESS_TEXT.exec(t.text); if (lk) refuse(`${t.at}: "${clip(t.text)}" (${lk[0]}) points at a real person's likeness; people and voices are invented.`); }
+    if (/^cast /.test(t.at) || /\.voice$/.test(t.at)) { const lk = likenessIn(t.text); if (lk) refuse(`${t.at}: "${clip(t.text)}" (${lk}) points at a real person's likeness; people and voices are invented.`); }
   }
 
   // 8. the voice manifest

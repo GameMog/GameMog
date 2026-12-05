@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { db, insertDraft, type GameRow } from './db';
-import { gatePack, personName, mogBase, MOGCITY, LIKENESS_TEXT, type PackV2 } from '../storykit/pack/gate.ts';
+import { gatePack, personName, mogBase, MOGCITY, likenessIn, type PackV2 } from '../storykit/pack/gate.ts';
 import { dialogueNotes, dialogueSendsBack } from '../storykit/pack/dialogue.ts';
 import { isBlocked } from './names';
 import { STORY_HERO_MAX, STORY_HERO_MODELS } from './storykit-site';
@@ -133,7 +133,7 @@ export function readStoryHero(v: unknown): { ok: true; hero: StoryHero | null } 
     if (look.length > STORY_HERO_MAX) return { ok: false, error: `Keep your hero to ${STORY_HERO_MAX} characters.` };
     if (/[<>{}`]/.test(look)) return { ok: false, error: 'Describe your hero in words: no code or markup.' };
     if (isBlocked(look)) return { ok: false, error: 'Your hero has a word GameMog doesn\'t allow.' };
-    if (LIKENESS_TEXT.test(look)) return { ok: false, error: 'Describe your hero in your own words: heroes are invented, never made to look like a real person.' };
+    { const lk = likenessIn(look); if (lk) return { ok: false, error: `"${lk}" reads as a real person's likeness. Describe your hero in your own words (face, build, hair, clothes): heroes are invented, never made to look like a real person.` }; }
     return { ok: true, hero: { look } };
   }
   if (typeof v === 'object' && !Array.isArray(v)) {
