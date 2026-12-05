@@ -175,6 +175,18 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       // (and a car whose shell no ray returns (a sheet coupe's merged body): its own top, less the roof's thickness)
       if (!h) { const bx = new THREE.Box3(); for (const o of hits) bx.expandByObject(o); if (Number.isFinite(bx.max.y) && bx.max.y > hp.y - 0.05 && bx.max.y < hp.y + 1.2) h = { point: new THREE.Vector3(hp.x, bx.max.y - 0.07, hp.z) }; }
       if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(0.25, over); f.root.position.y -= f.seatDrop; } }
+      // (C4.2, the owner again: "heads sticking out" of Doug's coupe on the Tenderloin patrol. Leaned back its 0.3 and
+      // lowered, the head was still under the windshield's slope ahead of the roof (the crown 15 cm through the glass): the
+      // seat's mark sits forward of the roof in that car. Checked once more where the head now is, the roof above it found
+      // from above; still through it, the body slid back along the car (up to 15 cm) and down (up to 10 cm more) until clear)
+      const crownOver = () => { obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true); const q = head.getWorldPosition(new THREE.Vector3());
+        const d = new THREE.Raycaster(q.clone().addScaledVector(up, 1.2), up.clone().negate(), 0, 1.25).intersectObjects(hits, false).find((x) => x.point.y > q.y - 0.05);
+        return d ? q.y + 0.2 - (d.point.y - 0.05) : 0; };
+      const back = new THREE.Vector3(0, 0, -1).applyQuaternion(f.root.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(obj.getWorldQuaternion(new THREE.Quaternion())));
+      let slid = 0, sunk = 0, over2 = crownOver();
+      while (over2 > 0.005 && slid < 0.15) { f.root.position.addScaledVector(back, 0.03); slid += 0.03; over2 = crownOver(); }
+      if (over2 > 0.005) { sunk = Math.min(0.1, over2); f.root.position.y -= sunk; f.seatDrop = (f.seatDrop || 0) + sunk; }
+      if (slid || sunk) f.seatBack = slid;
     }
   } catch {}
   f.root.visible = true; f.who = who;
