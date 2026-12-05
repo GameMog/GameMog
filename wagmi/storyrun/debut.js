@@ -30,7 +30,7 @@ export async function runKastell(R, d = {}, t) {
   for (const s of [-1, 1]) {
     const L = new THREE.SpotLight('#FFF4E2', 60, 34, 0.42, 0.55, 1.6); L.position.set(s * 0.72, 0.85, (T.nose || 2.3) + 0.05); L.target.position.set(s * 0.5, 0.2, 18); L.castShadow = false;
     g.add(L, L.target); lamps.push(L);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: '#FFF8EC' })); bulb.position.set(s * 0.72, 0.85, (T.nose || 2.3) + 0.02); g.add(bulb); lamps.push(bulb);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#FFF8EC' })); bulb.position.set(s * 0.72, 0.85, (T.nose || 2.3) + 0.02); g.add(bulb); lamps.push(bulb);
   }
   // the crew, seated; a cool key on each face from the dash (so the paint reads through the dark)
   const marks = T.seats || {}, figs = [];
@@ -52,9 +52,9 @@ export async function runKastell(R, d = {}, t) {
     const pf = p0.clone().addScaledVector(dir, 5), sx = Math.cos(h), sz = -Math.sin(h), gy = R.cm.getGroundHeight(pf.x, pf.z, 'person');
     // (between the car and the people stood round Jake: 5.5 m off its nose, low, a wide lens; it rolls into the frame)
     // (it rolls at the lens: from ~8 m to ~3 m off its nose over the shot; the faces behind the glass keyed up for it)
-    const cam = [p0.x + dir.x * 8.2 - sx * 0.9, gy + 0.85, p0.z + dir.z * 8.2 - sz * 0.9], to = [p0.x + dir.x * 8.0 - sx * 0.85, gy + 0.85, p0.z + dir.z * 8.0 - sz * 0.85];
-    const look = [pf.x, gy + 1.45, pf.z];
-    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) L.intensity = 3.2; // (the signature image: the white faces GLOW behind the dark glass)
+    const cam = [p0.x + dir.x * 8.6 - sx * 0.9, gy + 1.05, p0.z + dir.z * 8.6 - sz * 0.9], to = [p0.x + dir.x * 8.4 - sx * 0.85, gy + 1.1, p0.z + dir.z * 8.4 - sz * 0.85];
+    const look = [pf.x, gy + 1.75, pf.z]; // (the windshield, not the grille: the faces are the picture)
+    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) { L.intensity = 6; L.distance = 2.2; } // (the signature image: the white faces GLOW behind the dark glass)
     try { await R.shots([{ id: 'kastell-hero', keep: true, dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
     for (const L of keys) L.intensity = 0.28;
   }
