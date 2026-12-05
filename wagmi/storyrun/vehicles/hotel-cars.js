@@ -79,7 +79,7 @@ export const HOTEL_CARS = Object.freeze({
   // (C3.2, the owner: Det. Doug's car is a replica of Jake's Oaktown coupe made ALL black, gloss where Jake's is matte, so
   // the two read apart: the body, trim, wheels and the glass's tint black, no livery, no POLICE, nothing on the roof. It
   // replaces the boxy patrol interceptor as his car everywhere (hw-world CAR_OF doug-car and doug-coupe))
-  'doug-black': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.7, fleet: 'muscle69', sheet: {
+  'doug-black': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.7, fleet: 'muscle69', coat: 0.1, sheet: {
     v: 1, id: 'hotel.doug-black', label: 'The Blackout', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
     proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
     body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
@@ -170,8 +170,11 @@ export function preloadHotelCars(ids = Object.keys(HOTEL_CARS), { lod = 0 } = {}
     if (HOTEL_CARS[id].roadster) { const p = import('../../roadster.js').then((m) => { ROADSTER_BUILD.fn = m.buildRoadster; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     // (C4.3: a sheet car naming a fleet model (fleet: 'muscle69', Oaktown's Blackout) loads that model and its builder too;
     // if either fails it is built from its sheet as before)
-    if (HOTEL_CARS[id].sheet) { const fl = HOTEL_CARS[id].fleet, F = globalThis.window?.NYC?.Fleet;
-      const p = Promise.all([import('./build-vehicle.js'), fl && F ? Promise.all([import('../../fleet-car.js'), F.load(fl)]).then(([m]) => { FLEET_BUILD.fn = m.buildFleetCar; }).catch((e) => console.warn('[storyrun] fleet car', fl, e)) : null])
+    // (C4.4: the town fleet's loader may not be installed yet when a mission opens on a ride: waited for, up to 8 s, so the
+    // car is never built on its old sheet body for want of it)
+    if (HOTEL_CARS[id].sheet) { const fl = HOTEL_CARS[id].fleet;
+      const fleetReady = () => new Promise((res) => { const t0 = performance.now(); const go = () => { const F = globalThis.window?.NYC?.Fleet; if (F || performance.now() - t0 > 8000) res(F || null); else setTimeout(go, 100); }; go(); });
+      const p = Promise.all([import('./build-vehicle.js'), fl ? fleetReady().then((F) => (F ? Promise.all([import('../../fleet-car.js'), F.load(fl)]).then(([m]) => { FLEET_BUILD.fn = m.buildFleetCar; }) : null)).catch((e) => console.warn('[storyrun] fleet car', fl, e)) : null])
         .then(([m]) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].wedge) { const p = wedgeFill(id).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     // (V2.1: the Kastell, built whole by ../kastell.js (a GLB and its finish), a few kept ahead as the wedges are)
@@ -241,7 +244,7 @@ function sheetCar(THREE, id, meta) {
   // (C4.3, the owner 5 Dec: the Oaktown car IDENTICAL: a sheet naming a fleet model wears it (wagmi/fleet-car.js, the
   // sheet's paint, lamps and sound on the realistic body), once loaded; its own Story Kit body otherwise)
   let v = null;
-  if (meta.fleet && FLEET_BUILD.fn && globalThis.window?.NYC?.Fleet?.get?.(meta.fleet)) try { v = FLEET_BUILD.fn(THREE, { ...meta.sheet, fleet: meta.fleet }); } catch (e) { console.warn('[storyrun] fleet car', id, e); v = null; }
+  if (meta.fleet && FLEET_BUILD.fn && globalThis.window?.NYC?.Fleet?.get?.(meta.fleet)) try { v = FLEET_BUILD.fn(THREE, { ...meta.sheet, fleet: meta.fleet }); if (Number.isFinite(meta.coat)) v.fleetCar?.uniforms?.setCoat?.(meta.coat); } catch (e) { console.warn('[storyrun] fleet car', id, e); v = null; }
   if (!v) v = SHEET_BUILD.fn(THREE, meta.sheet);
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt); tilt.add(v.group);

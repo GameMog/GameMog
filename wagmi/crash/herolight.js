@@ -87,7 +87,9 @@ export function installHeroLight(W) {
         lifted.add(m);
         const nv = max(float(0), dot(normalView, positionViewDirection)), fr = pow(float(1).sub(nv), 3.0);
         const key = diffuseColor.rgb.mul(float(0.3).add(nv.mul(0.7))).mul(L.lift);
-        const sky = smoothstep(-0.2, 0.7, reflectView.y), env = vec3(0.55, 0.62, 0.78).mul(fr.mul(0.6).add(sky.mul(0.25))).mul(L.sheen);
+        // (C4.4, the owner: Doug's black coupe read slate at dusk: the sky's share of the sheen (0.25) lit every upward panel of a
+        // black car blue-grey. Kept at the edges (the fresnel, the car's shape) and a trace from the sky: it reads black)
+        const sky = smoothstep(-0.2, 0.7, reflectView.y), env = vec3(0.55, 0.62, 0.78).mul(fr.mul(0.6).add(sky.mul(0.06))).mul(L.sheen);
         m.emissiveNode = (m.emissiveNode || materialEmissive).add(key).add(env); m.needsUpdate = true;
       }
     });
