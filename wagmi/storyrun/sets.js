@@ -325,7 +325,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     for (const P of S.people.values()) {
       if (P.walk?.going || P.fig.hold || P.hug || !P.fig.clip) continue;
       // (noTalk: their line said with no talk gesture, the pose kept (Goonstown's wall beat: his palm on the wall))
-      const talking = !!who && P.name.toLowerCase() === who && !P.noTalk;
+      // (C4.1, a class: an armed hand never gestures: a robber's line said over his gun, not with a fist in the air)
+      const armed = P.prop && (P.prop.userData?.grip || /smg|pistol|gun/i.test(P.prop.name || ''));
+      const talking = !!who && P.name.toLowerCase() === who && !P.noTalk && !armed;
       if (talking === !!P.talking) continue;
       P.talking = talking;
       const name = clipOf(P);
@@ -1027,7 +1029,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (lensAt && lensAt.S === S && Math.hypot(c.pos[0] - lensAt.p[0], c.pos[1] - lensAt.p[1], c.pos[2] - lensAt.p[2]) < 0.2 && Math.hypot(c.look[0] - lensAt.l[0], c.look[1] - lensAt.l[1], c.look[2] - lensAt.l[2]) < 0.2) return;
     lensAt = { S, p: [...c.pos], l: [...c.look] };
     if (!S.lensProps) {
-      const roots = new Set([...S.people.values()].map((P) => P.fig?.root).filter(Boolean)), list = [], box = new THREE.Box3(), sz = new THREE.Vector3();
+      // (C4.1: and what the people hold (a robber's SMG at his chest, Jake's towel) is theirs, never cleared from the lens)
+      const roots = new Set([...S.people.values()].flatMap((P) => [P.fig?.root, P.prop, P.towel]).filter(Boolean)), list = [], box = new THREE.Box3(), sz = new THREE.Vector3();
       const under = (o) => { for (let x = o; x; x = x.parent) if (roots.has(x)) return true; return false; };
       S.scene.updateMatrixWorld(true);
       S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.visible || under(o)) return; if (o.isInstancedMesh) { o.computeBoundingSphere?.(); o.computeBoundingBox?.(); if (o.count > 1) { list.push(o); return; } } box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.01) list.push(o); });
