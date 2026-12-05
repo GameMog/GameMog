@@ -151,19 +151,19 @@
    {
     "cam": {
      "rel": "doug",
-     "right": 3.2,
-     "up": 1.1,
-     "fwd": 7.5
+     "right": -1.6,
+     "up": 0.2,
+     "fwd": 5.2
     },
     "to": {
      "rel": "doug",
-     "right": 2.2,
-     "up": 0.7,
-     "fwd": 5.2
+     "right": -1.1,
+     "up": 0.05,
+     "fwd": 3.6
     },
     "look": {
      "rel": "doug",
-     "up": -0.2
+     "up": -0.25
     },
     "fov": 40,
     "dur": 6,
@@ -177,15 +177,15 @@
    {
     "cam": {
      "rel": "doug",
-     "right": 0.45,
+     "right": -0.4,
      "up": 0.05,
-     "fwd": 1.9
+     "fwd": 1.7
     },
     "to": {
      "rel": "doug",
-     "right": 0.4,
+     "right": -0.32,
      "up": 0.04,
-     "fwd": 1.5
+     "fwd": 1.4
     },
     "look": {
      "rel": "doug"
