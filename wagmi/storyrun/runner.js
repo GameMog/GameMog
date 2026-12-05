@@ -326,6 +326,8 @@ export function createRunner(ctx) {
       }
     } catch {}
   };
+  // (C4: a step's `from` that is a place (a ref '@x', a place key, a site), not a caller's name (a taunt's from 'Dana'))
+  const placeLike = (r) => !!r && (typeof r === 'object' || /^@/.test(String(r)) || !!places.at(r));
   const placeOf = (ref, why) => {
     const p = places.at(ref); if (p) { p.ref = ref; return p; }
     const name = typeof ref === 'string' ? ref : ref?.site ? `a ${String(ref.site.kind || ref.site).replace('_', ' ')}` : ref?.['@'];
@@ -5730,7 +5732,7 @@ export function createRunner(ctx) {
     places.prepare?.(def);
     let cp = resume && Number.isInteger(resume.i) && resume.i > 0 && resume.i < def.steps.length && resume.at ? resume : null, fails = 0;
     // (?step=<id>: from that step, where its `from` puts him; a dev and Mission select start)
-    if (from) { const i = def.steps.findIndex((s) => s.id === from); if (i >= 0) cp = { i, from: def.steps[i].from || def.start, state: { meters: { ...ctx.save.meters }, flags: { ...ctx.save.flags }, forks: {} }, timers: [] }; }
+    if (from) { const i = def.steps.findIndex((s) => s.id === from); if (i >= 0) cp = { i, from: placeLike(def.steps[i].from) ? def.steps[i].from : def.start, state: { meters: { ...ctx.save.meters }, flags: { ...ctx.save.flags }, forks: {} }, timers: [] }; }
     const reg = registry(W).register({
       id: 'pack:' + def.id, title: def.title, act: act?.name || '',
       checkpoints: [{ id: 'start', label: 'Start' }, ...def.steps.map((s, i) => [s, i]).filter(([s]) => s.checkpoint).map(([s, i]) => ({ id: 'cp' + i, label: s.id || s.type }))],
