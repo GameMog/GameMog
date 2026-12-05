@@ -2013,7 +2013,9 @@ for (const c of Object.values<any>(world.cast)) if (/\/masked-/.test(String(c?.g
 if (!a.includes('--no-c31-holds')) { const hf = path.join(path.dirname(new URL(import.meta.url).pathname), 'hw-holds.json');
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
-    if (f && Array.isArray(H[f]) && H[f].length === 2) c.shoulders = H[f]; } }
+    // (C4.3: a fixed t2 body (-t2c .. -t2f) keeps its t2 body's hold: che-t2f the Chief's, price-t2c Price's)
+    const g = f && !H[f] ? f.replace(/(-t[23])[b-f]$/, '$1') : f;
+    if (g && Array.isArray(H[g]) && H[g].length === 2) c.shoulders = H[g]; } }
 // (C3.2, the owner's standing rule: the coat never covers Mandi's face. Her head carried a little up out of the fur's tall
 // collar everywhere (cast.js chinUp), her mouth clear on every line; the plays check it (hw-slice mouthCheck))
 if (world.cast.Jenna && !a.includes('--no-chin')) world.cast.Jenna.chin = 0.22;
