@@ -3154,6 +3154,12 @@ export const MIGRATIONS = [
     id: '2026-12-04-goonstown-cards-c34',
     run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C34, 'C3.4 card'),
   },
+  {
+    // 5 Dec, Goonstown C4: the card fix live has had since C3.4 (GOON_CARDS_C4): the wide its own bytes, never the cover's
+    // (the site titled it a second time), and C3.3's icon back; only where the row has C3.4's or the site's titled frames
+    id: '2026-12-05-goonstown-cards-c4',
+    run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C4, 'C4 card'),
+  },
 ];
 
 /**
@@ -3496,6 +3502,19 @@ export const GOON_CARDS_C34 = {
   cover: { from: GOON_CARDS_C33.cover.to, to: '6a8cf904dab2cd9e66caa988a743a9835307fc7599949eca9936b091b551fb30' },
   art_wide: { from: GOON_CARDS_C33.art_wide.to, to: '6a8cf904dab2cd9e66caa988a743a9835307fc7599949eca9936b091b551fb30' },
 };
+/**
+ * Goonstown's C4 card fix (2026-12-05-goonstown-cards-c4), the hot fix made on live after C3.4, so a fresh database gets the
+ * same: the wide may never be the cover's bytes (lib/storykit-publish.ts titleStoryArt reads art_wide == cover as an untitled
+ * frame and titles it a second time). art_wide: C3.4's card re-encoded at q93 (the same image, other bytes); art_icon: C3.3's
+ * own icon again. From C3.4's state (the wide = the cover, 6a8cf904) or the frames the site titled over them (c590b178,
+ * 71fe7bce: known by their first 8 hex digits). The cover stays 6a8cf904. The wide's JPEG is a private file
+ * (HotelWeek/release/private-c34-new); the icon's is C3.3's (private-c33-new).
+ */
+export const GOON_CARDS_C4 = {
+  art_wide: { from: [GOON_CARDS_C34.art_wide.to, 'c590b178'], to: '98349e53f48933a8cbeb7c2436b58f0db03aa49f90c314089b00dd7e7410bf5c' },
+  art_icon: { from: ['71fe7bce'], to: GOON_CARDS_C33.art_icon.to },
+};
+if (GOON_CARDS_C4.art_wide.to === GOON_CARDS_C34.cover.to) throw new Error('Goonstown: the wide may never be the cover\'s bytes');
 export function goonCards2k(db, path) { return goonCardSwap(db, path, GOON_CARDS_2K, '2K'); }
 /** Goonstown's card columns swapped from one set of card bytes (from) to the next (to), each only where the row still has the from bytes. */
 export function goonCardSwap(db, path, MAP, label) {
@@ -3512,7 +3531,9 @@ export function goonCardSwap(db, path, MAP, label) {
     now[col] = b;
   }
   const has = (col) => (g[col] == null ? null : sha(Buffer.from(g[col])));
-  const swap = Object.keys(MAP).filter((col) => has(col) === MAP[col].from);
+  // (a column's `from` may be a list, each a SHA-256 or its first 8 hex digits: the C4 card fix's generated titled frames)
+  const was = (col) => { const h = has(col); return h != null && [].concat(MAP[col].from).some((f) => (f.length === 64 ? h === f : h.startsWith(f))); };
+  const swap = Object.keys(MAP).filter((col) => has(col) !== MAP[col].to && was(col));
   const already = Object.keys(MAP).filter((col) => has(col) === MAP[col].to);
   if (swap.length) { const r = db.prepare(`UPDATE games SET ${swap.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(...swap.map((c) => now[c]), g.id); if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`); }
   const kept = Object.keys(MAP).filter((col) => !swap.includes(col) && !already.includes(col));
