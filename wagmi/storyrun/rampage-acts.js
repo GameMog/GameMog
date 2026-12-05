@@ -492,9 +492,12 @@ const STAGERS = {
     // arm out and up at the lens; Duke's forward to the shooter window and out of it)
     let jayLean = 0, dukeLean = 0, said = false;
     // (yaw: the body turned toward its window as it leans, the face out at the street; the neck is left alone)
-    const leanOf = (f, get, yaw, roll, dx, dz, dy = 0) => { if (!f) return; const r = f.root, base = r.position.clone(), rz0 = r.rotation.z, ry0 = r.rotation.y; const p0 = f.post;
-      const back = () => { f.post = p0; r.position.copy(base); r.rotation.z = rz0; r.rotation.y = ry0; };
-      f.post = (dt) => { const k = get(); r.position.set(base.x + dx * k, base.y + dy * k, base.z + dz * k); r.rotation.z = rz0 + roll * k; r.rotation.y = ry0 + yaw * k; try { p0?.(dt); } catch {} };
+    // (C4: only while he is still in that seat: once unseated (the rampage over, stood in the yard by the story) the lean
+    // lets go of him; it had held Jay's root at his seat's local spot on the street, 2.5 km from M06's debut scene)
+    const leanOf = (f, get, yaw, roll, dx, dz, dy = 0) => { if (!f) return; const r = f.root, base = r.position.clone(), rz0 = r.rotation.z, ry0 = r.rotation.y; const p0 = f.post, seat0 = r.parent;
+      let mine = null;
+      const back = () => { if (f.post === mine) f.post = p0; if (r.parent === seat0) { r.position.copy(base); r.rotation.z = rz0; r.rotation.y = ry0; } };
+      mine = f.post = (dt) => { if (r.parent !== seat0) { if (f.post === mine) f.post = p0; try { p0?.(dt); } catch {} return; } const k = get(); r.position.set(base.x + dx * k, base.y + dy * k, base.z + dz * k); r.rotation.z = rz0 + roll * k; r.rotation.y = ry0 + yaw * k; try { p0?.(dt); } catch {} };
       cleanups.push(back); return back; };
     // (V2.2, the lead: never through the door's metal. Each body raised to the window's height (dy) and only its head and
     // shoulder past the opening: a small roll out, almost no slide sideways)
@@ -583,7 +586,7 @@ const STAGERS = {
     cleanups.push(() => { for (const [o, m0] of faceBack) o.material = m0; });
     // (Rocky turned to her open window for her line, her face out at the street)
     const rk = figs[R.castName('Rocky')];
-    if (rk?.root) { const r = rk.root, ry0 = r.rotation.y, y0 = r.position.y, p0 = rk.post; rk.post = (dt) => { const on = W.rampage?.shotId === 'rocky' ? 1 : 0; r.rotation.y = ry0 + 0.45 * on; r.position.y = y0 + 0.06 * on; try { p0?.(dt); } catch {} }; cleanups.push(() => { rk.post = p0; r.rotation.y = ry0; r.position.y = y0; }); }
+    if (rk?.root) { const r = rk.root, ry0 = r.rotation.y, y0 = r.position.y, p0 = rk.post, seat0 = r.parent; rk.post = (dt) => { if (r.parent !== seat0) { try { p0?.(dt); } catch {} return; } const on = W.rampage?.shotId === 'rocky' ? 1 : 0; r.rotation.y = ry0 + 0.45 * on; r.position.y = y0 + 0.06 * on; try { p0?.(dt); } catch {} }; cleanups.push(() => { rk.post = p0; if (r.parent === seat0) { r.rotation.y = ry0; r.position.y = y0; } }); }
     // ---- Duke's two hands on the grab handle over his door (his belt on: the only time), Rocky's one on the wheel
     const dk = figs[R.castName('Duke')];
     if (dk?.bones) { const p0 = dk.post; dk.post = (dt) => { try { p0?.(dt); } catch {} try { const B = dk.bones; lead.group.updateMatrixWorld(true);

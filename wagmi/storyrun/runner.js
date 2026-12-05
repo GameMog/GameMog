@@ -583,7 +583,8 @@ export function createRunner(ctx) {
       clock: hwClock, phone: hwPhone, save: ctx.save, pinClock, flags: ctx.flags,
       say: (who, text) => { try { if (world.castOf(castName(who))) say(castName(who), text, M?.tok, {}).catch(() => {}); else ui.help(text, 3); } catch { ui.help(text, 3); } },
       sayLine: (who, text, t, beat = {}) => say(who, text, t, beat),
-      run: (s, t) => STEPS[s.type](s, t),
+      // (the step an Act II step runs inside it (a goose chase's drive, a stop's fight), for the test drive: W.storySub)
+      run: async (s, t) => { const prev = W.storySub; W.storySub = s; try { return await STEPS[s.type](s, t); } finally { W.storySub = prev; } },
       // (a short insert on the street, its lenses as a cutscene's: shotList, the street held round him meanwhile)
       shots: async (list, t) => { const free = holdStreet(); try { await shotList(list, t); } finally { free(); } },
       // (the driven rides, hw-drive.js: at the wheel, the GPS's legs)

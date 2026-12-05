@@ -135,13 +135,15 @@ export function startAutopilot(W, runner, { missionSecs = 240, onTimeout = null,
   let cineT = 0, chaseJumpT = 0, seenT = 0, slowT = 0, tailS = null, tailJumpT = 0, tailJumped = false, lastKey = 0, tPhase = null, tPhaseT = 0;
   const noRouteOf = noRoute();
   let frameDt = 0.016, lastF = performance.now(), footSp = 3.6, sneakWait = 0, raceKey = null, horseMv = null, parkedFor = null;
+  const NESTS = new Set(['goosechase', 'rampage', 'taunt', 'wallchime', 'card', 'rescue']);
   function tick() {
     if (!on) return;
     requestAnimationFrame(tick);
     { const n = performance.now(); frameDt = (n - lastF) / 1000; lastF = n; }
     const M = runner.M;
     if (!M || W.paused || !M.def) { release(); return; }
-    const d = M.def.steps[M.i], key = `${M.def.id}:${M.i}`, t = performance.now() / 1000;
+    // (Goonstown C4: inside an Act II step (a goose chase, a rampage), the step it is running now: its drive, its fight)
+    const d0 = M.def.steps[M.i], sub = W.storySub && d0 && NESTS.has(d0.type) ? W.storySub : null, d = sub || d0, key = `${M.def.id}:${M.i}${sub ? ':' + (sub.id || sub.type) : ''}`, t = performance.now() / 1000;
     if (mKey !== M.def.id) { mKey = M.def.id; mT = t; }
     if (t - mT > missionSecs && !M.tok.dead) { note(`timeout ${key} ${d?.type}`); onTimeout?.(M.def, d, M.i); mT = t; }
     if (key !== stepKey) { stepKey = key; stepT = t; jumped = false; lastProg = { t, d: Infinity, x: 0, z: 0 }; fightT = 0; release(); hold(null); tailS = null; tailJumped = false; seenT = 0; slowT = 0; }
