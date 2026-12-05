@@ -122,8 +122,12 @@ const JAKE_FORGED: Record<string, string> = a.includes('--forged-jake') ? { 'jak
   // (C4.1, the owner 5 Dec, "pot-belly blob shirt": s2q3's files with the belly and the tee's front pulled in and the waist
   // narrower, one smooth field in bind space on the skin and the tee, weights unchanged (HotelWeek/cast/jake-c41/jake-trim.mjs
   // BELLY=0.1 WAIST=0.26) -> metahuman/q3/c41/. --s2q3-jake: s2q3's files)
+  // (C4.2, the owner 5 Dec: Jake's hands "messed up": c41's waist term had no sideways limit and pulled the A-posed hands
+  // 21 cm into his hips, fingers stretched to bones. jake-trim2.mjs: the same tee trim, no point that moves with an arm or a
+  // hand moved -> metahuman/q3/c42/. --c41-jake: c41's files)
+  : a.includes('--c41-jake') ? { 'jake.glb': 'metahuman/q3/c41/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/c41/jake-mh-ref-phone.glb' }
   : a.includes('--s2q3-jake') ? { 'jake.glb': 'metahuman/q3/s2q3/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q3/jake-mh-ref-phone.glb' }
-  : { 'jake.glb': 'metahuman/q3/c41/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/c41/jake-mh-ref-phone.glb' };
+  : { 'jake.glb': 'metahuman/q3/c42/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/c42/jake-mh-ref-phone.glb' };
 // (round 3, the owner: "Doug's shoulders need work ... side view of Det. Doug, and definitely shoulders": Det. Doug
 // re-forged (weight average, muscle strong, frame broad, 191 cm, late forties), his shoulders let out 2.5 cm a side and
 // the belly taken in (physique.mjs), dressed again and his MetaHuman head grafted again (cast/metahuman/integrate/q3
@@ -2293,13 +2297,16 @@ if (!a.includes('--old-goons')) {
     // (C4.1, the owner: "robbers goon squad arms are inverted": the grip hand had no turn of its own, so the wrist hung as the
     // clip's idle had it and the gun pointed at the floor under a two-handed hold. The hand turned to the hold: fingers and
     // barrel forward, the back of the hand out to his right and up)
-    p.hand = { side: 'R', at: [0.13, 1.24, 0.3], pole: [0.42, 0.85, -0.2], k: 1 };
+    // (C4.2: both hands within the arms' reach (the forged men's shoulder to wrist is 53 cm): the grip in close at the right
+    // of the chest, the elbow down by the ribs; the support hand under the handguard ahead of it toward the middle, its elbow
+    // bent, down and out; the barrel between them (holdProp))
+    p.hand = { side: 'R', at: [0.12, 1.19, 0.17], pole: [0.42, 0.85, -0.2], k: 1 };
     // (Mercer's singles from a little higher: the old man crouched in the aisle had his bald head across the frame's foot)
     if (p.who === 'Mercer') for (const sh of rob.shots || []) if (sh.cam?.rel === 'Mercer') { sh.cam.up = 0.32; if (sh.look?.rel === 'Mercer') sh.look.up = 0.02; }
     // (C4.1, the owner's REFERENCE-115: the compact SMG two-handed at the chest, muzzle forward, on its sling. The support
     // hand under the handguard ahead of the grip, both elbows down and in by the ribs, nothing crossed: the hold had sat at
     // the belt (1.10 m) with the support hand's elbow pointed across the chest)
-    p.hands = [{ side: 'L', at: [0.09, 1.22, 0.5], pole: [-0.28, 0.85, 0.05], k: 1 }];
+    p.hands = [{ side: 'L', at: [0.0, 1.17, 0.31], pole: [-0.4, 0.9, 0.05], k: 1 }];
   }
 }
 // (C3.4, the owner 4 Dec: Mandi is JENNA in Goonstown (her pack id stays 'mandi'). The pack's own id refs the gate leaves as

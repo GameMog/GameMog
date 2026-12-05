@@ -792,7 +792,15 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (P.prop.userData.grip) { grip(B, 'R', 0.85, { index: 0.55 }); inHand(P.prop, B, 'R', { along: 'forearm', off: [-0.035, -0.012, 0] });
       // (C3.3, the robbery's SMG: held level at the chest, the muzzle forward where the body faces (a little down, on the
       // people it holds), whatever the forearm's own angle: the grip stays in the hand)
-      if (P.prop.userData.level) { const h = P.h ?? P.fig.root.rotation.y, z = V(Math.sin(h), -0.04, Math.cos(h)).normalize(), y = V(0, 1, 0); const x = V().crossVectors(y, z).normalize(); y.crossVectors(z, x).normalize();
+      // (C4.2, the owner's 'arms inverted' again: with the barrel straight ahead of the grip the support hand's point was out
+      // of the arm's reach (64 cm from the shoulder, the arm 53), so the arm locked out level at the lens. A two-handed hold
+      // points the barrel from the grip hand to the support hand, as a held SMG lies across the chest (the owner's
+      // REFERENCE-115), level, and never more than 50 degrees off the way the body faces)
+      const sup = P.hands?.find((H) => H.side === 'L') && B.wrist_L;
+      if (P.prop.userData.level) { const h = P.h ?? P.fig.root.rotation.y; let z = V(Math.sin(h), -0.04, Math.cos(h)).normalize();
+        if (sup) { const a = w.getWorldPosition(V()), b = sup.getWorldPosition(V()), d = b.sub(a); d.y = 0; const fw = V(Math.sin(h), 0, Math.cos(h));
+          if (d.lengthSq() > 1e-4) { d.normalize(); let ang = Math.atan2(V().crossVectors(fw, d).y, fw.dot(d)); ang = Math.max(-0.87, Math.min(0.87, ang)); z = fw.applyAxisAngle(V(0, 1, 0), ang); z.y = -0.04; z.normalize(); } }
+        const y = V(0, 1, 0); const x = V().crossVectors(y, z).normalize(); y.crossVectors(z, x).normalize();
         P.prop.matrix.makeBasis(x, y, z); P.prop.quaternion.setFromRotationMatrix(P.prop.matrix); P.prop.updateMatrixWorld(true); }
       return; }
     if (P.prop.userData.laid) return;
