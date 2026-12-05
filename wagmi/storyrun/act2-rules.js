@@ -30,6 +30,18 @@ export const WOMEN_LOOK = Object.freeze({ Whiteout: 'leather-long', Rocky: 'leat
 export const womenKit = (who) => (WOMEN.includes(who) ? [...WOMEN_KIT, WOMEN_LOOK[who]] : []);
 // (a world's own masks on them (its cast `wearing`: the C3 white knit balaclava) left off: the paint is their face now)
 export const NOT_ON_WOMEN = /^balaclava/;
+// (Goonstown C4, Act III's M11: the women CAUGHT and UNMASKED by Doug's task force (OWNER AMENDMENTS 1): a shot's
+// act { who, unmask: true } takes the paint, the beanie and any mask off for good (the leather and the gloves stay on:
+// they are in custody, not changed). From the mission after the one that unmasks her, she is stood unmasked from the start
+// (unmaskedBefore: the pack's own order, so a mission played on its own still knows))
+export const UNMASK_OFF = /^(face-paint|beanie|balaclava)/;
+export const unmaskedKit = (who) => womenKit(who).filter((k) => !UNMASK_OFF.test(k));
+const actsOf = (x, out = []) => { if (!x || typeof x !== 'object') return out; if (Array.isArray(x)) { for (const y of x) actsOf(y, out); return out; }
+  if (x.unmask && typeof x.who === 'string') out.push(x.who); for (const k of Object.keys(x)) if (x[k] && typeof x[k] === 'object') actsOf(x[k], out); return out; };
+/** the women unmasked by a mission before missions[index] (anything in its steps with { who, unmask: true }) */
+export function unmaskedBefore(missions, index) {
+  const out = new Set(); (missions || []).slice(0, Math.max(0, index)).forEach((m) => { for (const w of actsOf(m?.steps)) out.add(w); }); return [...out];
+}
 export const CLUE_KINDS = Object.freeze(['chime', 'piano', 'corridor', 'door', 'hum']);
 // (ACT2-STAGING-NOTES section 2's layer names, and its caller ids: w1 Whiteout, w2 Rocky, w3 Stitch)
 export const LAYER_ALIAS = Object.freeze({ chime: 'chime', 'piano-miss': 'piano', piano: 'piano', ocampo: 'corridor', corridor: 'corridor', door: 'door' });
@@ -247,3 +259,23 @@ export function cardShots(at, out, { up = CARD.up, back = CARD.back, close = CAR
     { id: 'card-hold', dur: hold, cam: cam(close, CARD.upTo), look: [x, y + CARD.look, z], fov: CARD.fovTo },
   ];
 }
+
+// THE M11 RESCUE's staging (rescue.js), in the sets' own marks. The corridor (rooms-hw.js hotelHallway14 with r1413: the
+// door of 1413 on the right wall at z 6.4, x 1.18, facing -x): Jake and Jenna at it, Ocampo with the key card behind them.
+// Room 1413 (room1413: the door at [0.9, 3.2], Dana's armchair at [1.55, -2.0], the bed along the left wall from z 0.25 to
+// 2.25): Jake and Jenna just inside the door, the women between them and Dana (Whiteout by the window, Rocky off the bed's
+// foot, Stitch by the desk), all three facing the door; the task force in behind Jake, fanned toward the window.
+// face: degrees, 0 = +z, 90 = +x
+export const RESCUE = Object.freeze({
+  time: '07:40', day: 6,
+  women: ['Whiteout', 'Rocky', 'Stitch'], taskForce: ['Det. Doug', 'Ruiz', 'Officer A', 'Officer B'],
+  hall: { jake: [0.35, 5.7], jenna: [0.75, 6.35], ocampo: [-0.55, 6.6], doorFace: 90,
+    wide: { cam: [-0.7, 1.62, 2.3], look: [0.8, 1.35, 6.3], fov: 48 } },
+  room: { jake: [-0.3, 2.6], jenna: [0.3, 2.75], inFace: 180, dana: [1.55, -2.0], danaFace: 350,
+    women: [[-0.9, -1.6], [-0.3, -0.2], [1.6, -0.6]], womenFace: [20, 30, 340],
+    outside: [[0.9, 3.9], [0.9, 4.5], [0.9, 5.1], [0.9, 5.7]], storm: [[1.0, 1.4], [1.6, 1.8], [0.45, 1.05], [1.95, 1.15]],
+    byDana: [0.9, -1.35], custody: [[-1.9, -0.3], [-1.9, -1.1], [-1.9, -1.9]], guard: [[-0.95, -0.2], [-0.95, -1.5], [-0.6, 0.6], [-0.6, -2.4]],
+    wide: { cam: [1.0, 1.75, -2.65], look: [-0.2, 1.2, 1.6], fov: 58 },
+    doorCam: { cam: [-1.0, 1.7, -0.6], look: [0.9, 1.3, 2.6], fov: 50 },
+    twoCam: { cam: [-0.25, 1.5, 0.35], look: [1.35, 1.0, -1.85], fov: 46 } },
+});

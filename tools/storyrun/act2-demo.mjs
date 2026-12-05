@@ -231,7 +231,17 @@ const M9P = { id: 'M9P', title: 'Rule Five', vehicle: 'lucy-sedan', start: '@a2-
     ] },
   ] };
 
-const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C, A2P, A2Z, A2L, M7P, M9P];
+// ------------------------------------------------------------------ A3R: Act III's M11 RESCUE (rescue.js): the corridor, 1413,
+// the task force, the capture and the unmasking, Dana's whisper (placeholder lines from the outline's OWNER ANSWERS A and C)
+const A3R = { id: 'A3R', title: 'Next Door', vehicle: null, start: { '@': 'halcyon', mode: 'walk' }, time: 'D6 07:40', clock: { day: 6, start: '07:40', end: '07:50', light: 'morning' }, card: 'slam', city: 'San Francisco', hidden: true,
+  steps: [{ type: 'rescue', id: 'a3r', time: '07:40', day: 6,
+    hall: [{ who: 'Ocampo', text: "I didn't see you. That's what I told myself." }, { who: 'Ocampo', text: 'Master key. Fourteen thirteen.' }, { who: 'Jake', text: 'She was next door. The whole time.' }],
+    standoff: [{ who: 'Whiteout', text: 'Rule ten. Knock first.' }, { who: 'Dana', text: 'Hi, Hotel. You took the long way.' }, { who: 'Jenna', text: 'Step away from her.' }],
+    storm: [{ who: 'Det. Doug', text: 'Police! Hands where I can see them!' }, { who: 'Det. Doug', text: 'Hotel Guy. Step back. We got a tip.' }],
+    unmask: [{ who: 'Whiteout', by: 'Det. Doug', line: { who: 'Whiteout', text: 'Read me my rights. Slowly.' } }, { who: 'Rocky', by: 'Ruiz', line: { who: 'Rocky', text: 'Say champ again.' } }, { who: 'Stitch', by: 'Officer A' }],
+    after: [{ who: 'Det. Doug', text: 'Get the cameras in here.' }, { who: 'Dana', text: 'He sent you everywhere else.' }] }] };
+
+const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C, A2P, A2Z, A2L, M7P, M9P, A3R];
 for (const m of ADD) for (const s of m.steps) if (s.type === 'say' && !s.text) throw new Error(`empty line ${m.id} ${s.id}`);
 world.missions = world.missions.filter((m) => !ADD.some((x) => x.id === m.id));
 const i6 = world.missions.findIndex((m) => m.id === 'M06');

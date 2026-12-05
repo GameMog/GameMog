@@ -55,7 +55,7 @@ import { charLook } from './charlight.js'; import { eyeLevel } from './vcall-pla
 import { gaitPace } from '../retarget.js';
 import { pointsOf, portAim, lensOf, frameProblems, bodyOf, nearest, faceLens } from './framing.js';
 import { createClock, parseClock, parseCountdown, unlockOf, clockText, bandOf as clockBand, dayHour, duskLit, EVENINGS } from './clock.js'; import { createPhoneHud } from './phone-hud.js';
-import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
+import { createHotelWeek, HW_STEPS } from './hotelweek.js'; import { unmaskedBefore } from './act2-rules.js'; import * as wardrobe from './wardrobe.js'; import { createHwDrive, boostFor } from './hw-drive.js'; import { createExploreUI } from './explore-ui.js';
 import { beatOf, gapAfter, readingTime, playTurns, DECODE, cutInto } from '../radio/turns.js'; import { reactPools, callTup, OVERLAP_IN } from './talk.js'; import { importRetry } from '../net.js';
 
 const PI = Math.PI;
@@ -643,6 +643,8 @@ export function createRunner(ctx) {
   STEPS.taunt = async (d, t) => { hw(); const { runTaunt } = await importRetry(() => import('./taunt.js')); return runTaunt(hwParts, d, t); };
   STEPS.goosechase = async (d, t) => { hw(); const { runGoose } = await importRetry(() => import('./goosechase.js')); return runGoose(hwParts, d, t); };
   STEPS.wallchime = async (d, t) => { hw(); const { runWallChime } = await importRetry(() => import('./act2.js')); return runWallChime(hwParts, d, t); };
+  // (Goonstown C4, Act III: M11's rescue of Dana from 1413, the capture and the unmasking (rescue.js))
+  STEPS.rescue = async (d, t) => { hw(); const { runRescue } = await importRetry(() => import('./rescue.js')); return runRescue(hwParts, d, t); };
   STEPS.card = async (d, t) => { hw(); const { runCard } = await importRetry(() => import('./avocado.js')); return runCard(hwParts, d, t); };
   // (Hotel Week: the story crew's name for a police passenger ride, a ride with a driver: GameMog's gate refuses a `ride`
   // with no horse. Played as one)
@@ -1728,6 +1730,7 @@ export function createRunner(ctx) {
       if (a.hold && typeof a.hold === 'object') wardrobe.holdOn(fig, a.hold);
       // (hwsr characters: what they wear for the scene, as a set's act has it: `wear` the whole list (a watch, a blanket,
       // glasses on a cord, a hi-vis vest: wardrobe.js MAKERS), the ones worn before taken off)
+      if (a.unmask) try { cast.unmask?.(castName(a.who) || a.who, true); } catch {}
       if ('wear' in a) { for (const k of fig.streetWear || []) if (!fig.alwaysWear?.includes(k)) wardrobe.wear(fig, k, false); fig.streetWear = [].concat(a.wear || []).filter((k) => typeof k === 'string'); for (const k of fig.streetWear) wardrobe.wear(fig, k, true); }
       const faceTo = (who) => { const q = rootOf(who); if (q) { fig.heading = Math.atan2(q.x - fig.root.position.x, q.z - fig.root.position.z); fig.root.rotation.y = fig.heading; } };
       if (a.face) faceTo(a.face);
@@ -5503,6 +5506,8 @@ export function createRunner(ctx) {
 
   async function attempt(def, cp, act) {
     const steps = def.steps;
+    // (Goonstown C4: the women unmasked by a mission before this one stand unmasked in it (act2-rules.js unmaskedBefore))
+    try { const mi = (def0.missions || []).findIndex((m) => m?.id === def.id); if (mi >= 0) cast.unmasking?.(unmaskedBefore(def0.missions, mi)); } catch (e) { console.warn('[storyrun] unmasking', e); }
     const find = (id) => steps.findIndex((s) => s.id === id);
     M = {
       def, i: cp ? cp.i : 0, from: cp ? cp.i : -1, tok: tokOf(), sides: new Set(), npcs: new Set(), stubbed: new Set(), log: [], t0: now(), timer: createTimer(),

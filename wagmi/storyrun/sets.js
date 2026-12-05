@@ -380,6 +380,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       if ('hidden' in a) P.hidden = !!a.hidden; if ('look' in a) { P.look = a.look; P.autoLook = false; }
       if ('press' in a) P.press = a.press || null;
       if ('noTalk' in a) P.noTalk = !!a.noTalk; if ('tilt' in a) P.tilt = Number.isFinite(a.tilt) ? a.tilt : 0; if ('lean' in a) P.lean = Number.isFinite(a.lean) ? a.lean : 0;
+      // (Goonstown C4, M11: caught and unmasked, for good: cast.unmask)
+      if (a.unmask) { try { cast.unmask?.(castName(a.who) || a.who, true); } catch (e) { console.warn('[sets] unmask', e); } }
       if ('wear' in a) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.wear = [].concat(a.wear || []); for (const k of P.wear) wear(P.fig, k, true); }
       if (a.pose === 'phone' && !('look' in a)) { P.look = 'prop'; P.autoLook = true; }
       if ('hug' in a && a.hug) P.hugT0 = null;

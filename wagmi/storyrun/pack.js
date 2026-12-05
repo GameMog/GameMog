@@ -38,7 +38,7 @@ export const STEP_KINDS = new Set(['drive', 'stops', 'walk', 'pursuit', 'timer',
   'countdown', 'time', 'favor', 'impair', 'ritual', 'feed', 'robotaxi', 'ridealong', 'explore',
   // (Goonstown V2.1: the Goon Squad rampage, rampage.js; its fields rampage-rules.js rampageErrors. Act II: the women's
   // taunt call, Doug's goose chase, the avocado calling card, the 1413 wall beat: act2-rules.js)
-  'rampage', 'taunt', 'goosechase', 'card', 'wallchime']);
+  'rampage', 'taunt', 'goosechase', 'card', 'wallchime', 'rescue']);
 // the steps that ride the horse (a world whose car is a car rides one alongside it: wagmi/game.js the two rides)
 export const HORSE_STEPS = new Set(['mount', 'ride']);
 /** A world's horse alongside its car: { label } (its `horse`, else Ranger), or null (no step rides one, or its car is the horse). */

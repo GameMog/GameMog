@@ -16,6 +16,7 @@
 // At most MAX bodies are kept (the oldest let go past it: geometry and textures disposed).
 import { tuck } from './tuck.js';
 import * as THREE from 'three/webgpu';
+import { attribute, float, step } from 'three/tsl';
 import { loadGLB, releaseGLB } from '../glb.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { createFace, dropFace } from '../face.js';
@@ -32,7 +33,7 @@ import { createSlipMeter } from '../footslip.js';
 import { createArmFold } from './armfold.js';
 import { eyewearOf, wearGlasses, faceFit } from './eyewear.js';
 const _head = new THREE.Vector3();
-import { womenKit, NOT_ON_WOMEN } from './act2-rules.js';
+import { womenKit, NOT_ON_WOMEN, UNMASK_OFF, unmaskedKit } from './act2-rules.js';
 import { unmask, coverSkin, coverCloth, tintBrows, tintHair, dyeCloth, heldTick, wear as wearOn, turnOnce, thisFrame } from './wardrobe.js';
 
 // (8: a set's cutscene stands up to seven at once, the hero's double besides: sets.js)
@@ -52,6 +53,7 @@ const SUIT_CLIP = { idle: 'suitIdle', talk: 'suitIdle', phone: 'suitIdle', walk:
 const F0 = { 'mogcity/dan': 110, 'mogcity/jane': 205, 'mogcity/mrbig': 95, 'mogcity/gears': 92, 'mogcity/fiona': 230 };
 
 export function createCast(W, world) {
+  const unmasked = new Set();
   const def = world.def, live = new Map(), order = [], doubles = new Map(), pins = new Map(), building = new Map(), bodyUrls = new Map();
   const touch = (name) => { const i = order.indexOf(name); if (i >= 0 && i < order.length - 1) { order.splice(i, 1); order.push(name); } };
   const scene = W.app.scene, cm = W.app.controllerManager;
@@ -63,7 +65,30 @@ export function createCast(W, world) {
     f0(name) { const c = entry(name); if (c?.model && F0[c.model]) return F0[c.model]; const v = def.voice?.cast?.[name]?.block; const fem = v && /^[ab]f_/.test(v.base || ''); return (fem ? 205 : 118) * Math.pow(2, (v?.pitch || 0) / 12); },
     isHero: (name) => !!name && name === world.heroName,
     // (what a cast member always wears besides their entry's `wearing`: the Female Goon Squad's kit, act2-rules.js)
-    kitOf: (name) => womenKit(name),
+    kitOf: (name) => (unmasked.has(name) ? unmaskedKit(name) : womenKit(name)),
+    // (Goonstown C4, M11: a woman caught and unmasked, for good: her paint, beanie and mask off every body of hers, her
+    // face let go of its set menace; unmasking(names) sets who is unmasked at a mission's start (put back on the rest))
+    unmask(name, on = true) {
+      if (!womenKit(name).length) return false;
+      if (on) unmasked.add(name); else unmasked.delete(name);
+      for (const f of [live.get(name), doubles.get(name)]) {
+        if (!f) continue;
+        if (on) { for (const k of (f.alwaysWear || []).filter((k) => UNMASK_OFF.test(k))) try { wearOn(f, k, false); } catch {} f.alwaysWear = (f.alwaysWear || []).filter((k) => !UNMASK_OFF.test(k)); f.chin = 0; if (f.face) f.face.tenseHold = 0; 
+          // (a MakeHuman head on a forged body (Rocky's w2, Stitch's w3): the body's own face lies under it; painted, both were
+          // one white; bare, the two skins fought in blotches. The head's skin (the one with its own normal map) drawn in front)
+          f.root.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && m.name === 'skin' && m.normalMap && !m.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8; m.needsUpdate = true; } });
+          // (and the body's own face under it cut away: its skin past the neck (face-paint's 'fp' head weight) not drawn, so only
+          // the head's own skin is seen; the turtleneck covers the seam)
+          { let head = false; f.root.traverse((o) => { if (o.isMesh && /^mh-head/.test(o.name)) head = true; });
+            if (head) f.root.traverse((o) => { if (!o.isSkinnedMesh || /^mh-/.test(o.name) || !o.geometry?.attributes?.fp) return; const m = o.material; if (!m || Array.isArray(m) || m.name !== 'skin' || m.userData.headCut) return;
+              const c = m.clone(); c.userData = { ...m.userData, headCut: true }; c.opacityNode = float(1).sub(step(0.5, attribute('fp', 'vec3').x)); c.alphaTest = 0.5; c.needsUpdate = true; o.material = c; }); }
+          }
+        else { const kit = womenKit(name).filter((k) => !(f.alwaysWear || []).includes(k)); for (const k of kit) try { wearOn(f, k, true); } catch {} f.alwaysWear = [...(f.alwaysWear || []), ...kit]; f.chin = -0.09; if (f.face) f.face.tenseHold = 0.6; }
+      }
+      return true;
+    },
+    unmasking(names = []) { const want = new Set(names); for (const n of [...unmasked]) if (!want.has(n)) cast.unmask(n, false); for (const n of want) if (!unmasked.has(n)) cast.unmask(n, true); },
+    isUnmasked: (name) => unmasked.has(name),
     native: (name) => !!entry(name)?.model,
     get: (name) => live.get(name) || null,
     // (the live cast's names: framing.js, the playtest's framing assert)
