@@ -431,9 +431,11 @@ const mission = (id, o) => {
         during: C.map((l, i) => SAYAT(4 + i * 9, l)).slice(0, 6) },
       favor('pursuit', { to: '@ramp101' }),
       ...streetScene('bag', 'M04.bag', { people: [HERO, 'doug'], at: 'ramp101' }),
-      // (Story v2: Jenna's entrance in the paper (S1), then R1, the Kastell's debut on Market (D3))
+      // (Story v2: Jenna's entrance in the paper (S1), then R1, the Kastell's debut on Market (D3); C4.3, the owner 5 Dec
+      // ('Yes, add to R1'): R1 ends with the crash-and-switch, the crew ditching the wrecked Kastell for the blue Oaktown
+      // coupe, the Oaktown's on-screen debut)
       ...streetScene('entrance', 'M04.entrance', { people: [HERO, 'doug', 'mandi'], at: 'ramp101', sting: 'hit' }),
-      { type: 'rampage', id: 'r1', anchor: 'market-4th', act: 'smash', car: 'kastell', switchTo: false, crew: ['boyd', 'duke'], playAs: 'jake', passenger: 'doug', goal: 'chase', cap: 120,
+      { type: 'rampage', id: 'r1', anchor: 'market-4th', act: 'smash', car: 'kastell', switchTo: 'goon-blue', crew: ['boyd', 'duke'], playAs: 'jake', passenger: 'doug', goal: 'chase', cap: 120,
         objective: '**Chase** the black SUV down Market St, with Doug coaching',
         lines: (() => { const R = lines('M04.r1'); const at = ['start', 'smash', 1.5, 7, 10, 17, 24, 'mouth', 'end']; return R.slice(0, 9).map((l, i) => ({ who: l.who, text: l.text, at: at[i], ...(i === 0 || i === 7 ? { radio: true } : {}) })); })(),
         outcomes: { kept: { flags: ['r1_saw_doug_let_go'], meters: { doug: -1 } }, lost: { flags: ['r1_lost_them'], meters: { doug: 1 } } } },

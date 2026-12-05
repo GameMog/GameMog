@@ -3191,6 +3191,15 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C42_FROM, { story: true, bodies: HW_C42_BODIES, voices: true }),
   },
+  {
+    // 5 Dec, Goonstown C4.3 (HW_C43_FROM: what 2026-12-05-goonstown-c42 sealed): the owner's play of C4.2. Jake's car
+    // IDENTICAL to Oaktown's Blackout (fleetCar muscle-car, matte black: Mog City C4.3 wears it on San Francisco); R1's
+    // crash-and-switch on (the blue Oaktown's debut); Price's chest (HW_C43_BODIES, his two private bodies new: the clothing
+    // layers pushed apart). LINK ONLY as it was; no new clip
+    id: '2026-12-05-goonstown-c43',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C43_FROM, { story: true, bodies: HW_C43_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3523,6 +3532,9 @@ export const HW_C41_BODIES = ['glb:jake', 'phone:jake'];
 // (Goonstown C4.2: from C4.1's world; Jake's two bodies new (his hands back, metahuman/q3/c42))
 export const HW_C42_FROM = 'dcd52b52a0955ed62fc1df2a92e3f69f716d44f46a1047d026f1b63c49c86043'; // (C4.1's world)
 export const HW_C42_BODIES = ['glb:jake', 'phone:jake'];
+// (Goonstown C4.3: from C4.2's world; Price's two bodies new (his chest's layers apart, price-t2c))
+export const HW_C43_FROM = '4dc3452320141454e716fe754d97ce8c7151440a5468e4d5ca5714a63ec272fb'; // (C4.2's world)
+export const HW_C43_BODIES = ['glb:price-t2c', 'phone:price-t2c'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

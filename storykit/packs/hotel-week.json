@@ -8178,7 +8178,7 @@
        "anchor": "market-4th",
        "act": "smash",
        "car": "kastell",
-       "switchTo": false,
+       "switchTo": "goon-blue",
        "crew": [
         "boyd",
         "duke"
