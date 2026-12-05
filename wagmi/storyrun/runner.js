@@ -647,6 +647,8 @@ export function createRunner(ctx) {
   STEPS.goosechase = async (d, t) => { hw(); const { runGoose } = await importRetry(() => import('./goosechase.js')); return runGoose(hwParts, d, t); };
   STEPS.wallchime = async (d, t) => { hw(); const { runWallChime } = await importRetry(() => import('./act2.js')); return runWallChime(hwParts, d, t); };
   // (Goonstown C4, Act III: M11's rescue of Dana from 1413, the capture and the unmasking (rescue.js))
+  // (Goonstown C4: the women's entrance, the Kastell out of the yard's dark and away (debut.js))
+  STEPS.kastell = async (d, t) => { hw(); const { runKastell } = await importRetry(() => import('./debut.js')); return runKastell(hwParts, d, t); };
   STEPS.rescue = async (d, t) => { hw(); const { runRescue } = await importRetry(() => import('./rescue.js')); return runRescue(hwParts, d, t); };
   STEPS.card = async (d, t) => { hw(); const { runCard } = await importRetry(() => import('./avocado.js')); return runCard(hwParts, d, t); };
   // (Hotel Week: the story crew's name for a police passenger ride, a ride with a driver: GameMog's gate refuses a `ride`
