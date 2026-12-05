@@ -3216,6 +3216,16 @@ export const MIGRATIONS = [
     id: '2026-12-05-goonstown-cards-c44',
     run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C44, 'C4.4 card'),
   },
+  {
+    // 5 Dec, Goonstown C4.7 (HW_C47_FROM: what 2026-12-05-goonstown-c44 sealed): the owner's Act II notes on C4.4. Jenna
+    // polished (mandi-c35: a black satin bustier over the painted bra, the fur coat smoothed in a cream fibre, the hair a
+    // warmer platinum, glassy lenses) and Det. Doug's face (doug-c47: his MetaHuman face less orange, the throat's red band
+    // gone): HW_C47_BODIES. LINK ONLY as it was; no new clip. Mog City C4.7 carries the engine's half (the timed drive's
+    // clock waits till he can drive; the squad women's white gloves and hands in their laps; crisper leather)
+    id: '2026-12-05-goonstown-c47',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C47_FROM, { story: true, bodies: HW_C47_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3554,6 +3564,8 @@ export const HW_C43_BODIES = ['glb:price-t2c', 'phone:price-t2c', 'glb:che-t2f',
 // (Goonstown C4.4: from C4.3's world; the Chief's and Doug's bodies new)
 export const HW_C44_FROM = '3409066b0805ba1de0d4b8d6378206e8cfe11a06df7064286a375927cc6eed35'; // (C4.3's world)
 export const HW_C44_BODIES = ['glb:che-t2h', 'phone:che-t2h', 'glb:doug', 'phone:doug'];
+export const HW_C47_FROM = '7ec6e5fff038522476052b03262dafb5464b982555b715ee086c422aeeeb0403'; // (C4.4's world)
+export const HW_C47_BODIES = ['glb:mandi-c35', 'phone:mandi-c35', 'glb:doug', 'phone:doug'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
