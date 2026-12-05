@@ -665,6 +665,7 @@ export function kit(scene, { night = false, golden = false } = {}) {
   // [{ wall: 'back' | 'front' | 'left' | 'right', x (along it), y, w, h }]), a skirting board, a crown moulding, a dado
   // rail or panelling; the soft dark of its corners (where the floor and the ceiling meet the walls)
   K.room = ({ w, d, h, floor, wall, wallBack = wall, ceiling = M.white, holes = [], skirting = M.offwhite, wainscot = null, panels = true, lightsAt = null, crown = undefined, ao = 0.38 }) => {
+    K.dims = { w, d }; // (C4: the room's floor, for the sets' inside-the-walls guard)
     // (the room's inside, for a lens kept in it: sets.js clampLens)
     K.box3 = { x: [-w / 2, w / 2], y: [0, h], z: [-d / 2, d / 2] };
     K.plane(w, d, floor, 0, 0, 0, { rx: -PI / 2, ox: -w / 2, oy: -d / 2 });

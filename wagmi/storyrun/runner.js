@@ -5512,7 +5512,7 @@ export function createRunner(ctx) {
   async function attempt(def, cp, act) {
     const steps = def.steps;
     // (Goonstown C4: the women unmasked by a mission before this one stand unmasked in it (act2-rules.js unmaskedBefore))
-    try { const mi = (def0.missions || []).findIndex((m) => m?.id === def.id); if (mi >= 0) cast.unmasking?.(unmaskedBefore(def0.missions, mi)); } catch (e) { console.warn('[storyrun] unmasking', e); }
+    try { const mi = (def0.missions || []).findIndex((m) => m?.id === def.id); if (mi >= 0) cast.unmasking?.([...unmaskedBefore(def0.missions, mi), ...(cp && cp.i > 0 ? unmaskedBefore([{ steps: def.steps.slice(0, cp.i) }], 1) : [])]); } catch (e) { console.warn('[storyrun] unmasking', e); }
     const find = (id) => steps.findIndex((s) => s.id === id);
     M = {
       def, i: cp ? cp.i : 0, from: cp ? cp.i : -1, tok: tokOf(), sides: new Set(), npcs: new Set(), stubbed: new Set(), log: [], t0: now(), timer: createTimer(),
