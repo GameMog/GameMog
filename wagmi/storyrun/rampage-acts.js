@@ -3,7 +3,7 @@
 // the same HAND-OFF to the pursuit (the crew's cars are the pursuit's own, the lead on the AGGRESSOR profile along the
 // site's route), the event's goal against it, and a fail-forward OUTCOME (flags and costs only):
 //   driveby  R2 Polk Street Drive-By (dusk neon, magenta and teal): the Kastell crawls past three PAST DUE shops, Duke shoots
-//            the glass out of each (property only: nobody is hit, every shot heard), Jay leans out: "Hi, Mands."; Jake and
+//            the glass out of each (property only: nobody is hit, every shot heard), Jay leans out: "Hi, Jen."; Jake and
 //            Mandi INTERCEPT, Mandi shooting its tyres (the run-flats hold)
 //   ram      R3 Embarcadero Ram (morning fog): Duke takes the wheel for fun, rams the traffic toward the Ferry Building's
 //            farmers' market; PROTECT: box it in before it reaches the market (the crowd scatters, none hit); the MEGA 7's
@@ -225,7 +225,7 @@ export async function runActRampage(R, d0, t) {
         const r = recordState(RS, { along: dx * fx + dz * fz, lat: dx * Math.cos(lead.h) - dz * Math.sin(lead.h), hwA: lead.hw || 1, hwB: 1.0, decel: dt > 0 ? decel : 0, dt, side: d.record.side, need: d.record.secs });
         W.rampage.band = r.state; W.rampage.rec = { k: +r.k.toFixed(3), t: +(RS.t || 0).toFixed(2), breaks: RS.breaks || 0, on: !!RS.on };
         recHud.set({ k: r.k, state: r.state, secs: RS.t || 0, need: d.record.secs });
-        if (r.call && nowT - recBarkT > 3500) { recBarkT = nowT; speak(bark(r.call === 'hold' ? 'recHold' : 'recBreak', { who: 'Mandi', text: r.call === 'hold' ? 'Hold it. Hold it. Don\'t you dare brake.' : 'Too far. Again.' })); }
+        if (r.call && nowT - recBarkT > 3500) { recBarkT = nowT; speak(bark(r.call === 'hold' ? 'recHold' : 'recBreak', { who: R.castName?.('Mandi') || 'Jenna', text: r.call === 'hold' ? 'Hold it. Hold it. Don\'t you dare brake.' : 'Too far. Again.' })); }
         if (r.state === 'done' && !stopT) { stopT = nowT - 2400; note('filmed', +(RS.t || 0).toFixed(1)); }
         if (!stopT && site.wash && lead.s >= route.len - site.wash.back - 12) { stopT = nowT - 2600; note('wash-reached'); }
       }
@@ -321,7 +321,7 @@ const STAGERS = {
   // R2 (V2.2 restage, the lead's bar: every lens SHOWS the act, close, readable in a second). The Kastell crawls down the
   // right lane of Polk past three PAST DUE shops on its right; Duke out of the rear right (shooter) window with the SMG, a
   // burst at each window: its muzzle flash on the frame, its light on his balaclava and goggles, every report heard; each
-  // shop's glass goes on screen; the people on the pavement get down. Then Jay out of his window ("Hi, Mands.") and Mandi
+  // shop's glass goes on screen; the people on the pavement get down. Then Jay out of his window ("Hi, Jen.") and Mandi
   // in the street in the broken glass, glasses off, a magenta key and a teal rim: "You never could wait for a green, Jay."
   // The Kastell's place is the script's own through the cut-in (each lens written for where it is, never guessed)
   async driveby(c) {
@@ -416,7 +416,7 @@ const STAGERS = {
       { id: 'duke', dur: 1.3, s0: sWin(S2) - 0.4, v: 4.5, fire: [S2, 0.25], track: true },
       // 3. from inside Polk Records, through its window: the Kastell outside, the burst, the glass coming in at the lens
       { id: 'glass', dur: 1.7, s0: sWin(S3) - 0.6 - 4.5 * 0.45, v: 4.5, fire: [S3, 0.45] },
-      // 4. Jay out of his window, close from his side: "Hi, Mands."
+      // 4. Jay out of his window, close from his side: "Hi, Jen."
       { id: 'hi', dur: 1.6, s0: S3.s + 9, v: 1.0, track: true },
       // 5. Mandi in the glass in the street, glasses off: the push in to her face
       { id: 'mands', dur: 2.8, s0: S3.s + 14, v: 0 },
@@ -528,7 +528,7 @@ const STAGERS = {
         for (const [i, L] of neonL.entries()) L.intensity = onM && i === 1 ? 1.2 : (phone ? 6 : 7);
         if (onM) for (const o of shades) o.visible = false;
         if (p.id === 'hi' && !said) { said = true; if (!d.lines.some((l) => l.at === 'hi')) c.speak({ who: 'Jay', text: ACT_CREW.driveby.line }); }
-        if (onM && !this.mSaid) { this.mSaid = true; if (!d.lines.some((l) => l.at === 'mands')) c.speak({ who: 'Mandi', text: 'You never could wait for a green, Jay.' }); }
+        if (onM && !this.mSaid) { this.mSaid = true; if (!d.lines.some((l) => l.at === 'mands')) c.speak({ who: R.castName?.('Mandi') || 'Jenna', text: 'You never could wait for a green, Jay.' }); }
         jayLean = p.id === 'hi' ? Math.min(1, jayLean + dt * 5) : Math.max(0, jayLean - dt * 3);
       },
       during(P) { for (const sh of shops) if (!sh.hit && P.s >= sh.s - 1.5) fireAt(sh); jayLean = Math.max(0, jayLean - 0.05); },

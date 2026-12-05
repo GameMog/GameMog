@@ -274,7 +274,10 @@ export function createRunner(ctx) {
   // (a body of his own and `present`: in person only in those missions, on the air in every other: Pike in M1)
   const onAir = (w) => { const c = w && world.castOf?.(w); return !!((c?.voiceOnly || Array.isArray(c?.present)) && !(Array.isArray(c.present) && M && c.present.includes(M.def?.id))); };
   // the runner pack writes call speakers upper-cased: back to the cast's own name
-  const castName = (w) => { if (!w) return w; if (world.castOf(w)) return w; const k = Object.keys(def0.cast || {}).find((n) => n.toUpperCase() === String(w).toUpperCase()); return k || w; };
+  // (C4: Mandi is Jenna in Goonstown (the owner, 4 Dec): the engine's own 'Mandi' (barks, the passenger, the gunner) finds a
+  // world's Jenna, and the other way round (Mandi's Revenge keeps its Mandi))
+  const NAME_ALIAS = { MANDI: 'JENNA', JENNA: 'MANDI' };
+  const castName = (w) => { if (!w) return w; if (world.castOf(w)) return w; const keys = Object.keys(def0.cast || {}), U = String(w).toUpperCase(); const k = keys.find((n) => n.toUpperCase() === U) || (NAME_ALIAS[U] && keys.find((n) => n.toUpperCase() === NAME_ALIAS[U])); return k || w; };
 
   /* ---------------------------------------------------------- state and sets -- */
   const meterDefs = () => (def0.hud?.meters || []);
