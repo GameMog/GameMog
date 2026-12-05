@@ -524,8 +524,21 @@ export function neckBand(fig, { color = '#121214', short = false } = {}) {
   const r = short ? 0.066 : 0.068, h = short ? 0.055 : len * 0.72 + 0.03;
   const g = new THREE.Group(); g.name = 'neck-band';
   const mat = new THREE.MeshStandardMaterial({ color, roughness: short ? 0.7 : 0.88, side: THREE.DoubleSide, ...(short ? {} : { map: knitMaps(false).map }) }); mat.name = 'neck-band';
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 1.08, h, 28, 2, true), mat); tube.scale.set(1, 1, 0.92); tube.position.set(0, h / 2 - 0.035, 0.008); g.add(tube);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.006, 6, 28), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.92, 1); lip.position.set(0, h - 0.035, 0.008); g.add(lip);
+  if (short) {
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 1.08, h, 28, 2, true), mat); tube.scale.set(1, 1, 0.92); tube.position.set(0, h / 2 - 0.035, 0.008); g.add(tube);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.006, 6, 28), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.92, 1); lip.position.set(0, h - 0.035, 0.008); g.add(lip);
+  } else {
+    // (C4.4, the owner: "this guy's collar could use work": the band read as a black brace round his neck. Now the puffer's
+    // own stand-up collar: flared at its foot onto the jacket's shoulders, padded (two quilted ridges and a rolled lip),
+    // its sheen the puffer's (not knit), a little lower; it still rises over the head's cut)
+    // (one smooth piece, in the puffer shell's colour and sheen when he wears one, curving out at its foot)
+    let shell = null; fig.root.traverse((o) => { if (!shell && o.isMesh) for (const m of [].concat(o.material)) if (m && /^puffer-shell$/.test(m.name || '') && m.color) shell = m; });
+    if (shell) mat.color.copy(shell.color); mat.roughness = shell ? shell.roughness : 0.58; mat.metalness = 0; mat.map = null; mat.needsUpdate = true;
+    const hh = h * 0.82, y0 = -0.035, prof = [];
+    for (let i = 0; i <= 10; i++) { const t = i / 10; prof.push(new THREE.Vector2(r * (0.97 + 0.42 * Math.pow(1 - t, 2.2)), y0 + hh * t)); }
+    const tube = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), mat); tube.scale.set(1, 1, 0.9); tube.position.set(0, 0, 0.006); g.add(tube);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.98, 0.006, 8, 36), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.9, 1); lip.position.set(0, y0 + hh, 0.006); g.add(lip);
+  }
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
   const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize();
   g.matrix.makeBasis(x, up, z); g.quaternion.setFromRotationMatrix(g.matrix); g.position.copy(a);

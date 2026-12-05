@@ -461,7 +461,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // which a breath or a word moves)
     O.fig.root.updateMatrixWorld(true); sp.getWorldPosition(_b);
     const side = V(sd === 'L' ? 1 : -1, 0, 0).transformDirection(O.fig.root.matrixWorld);
-    const t = V().copy(_b).addScaledVector(side, P.press.out ?? 0.11); t.y = _b.y + (P.press.up ?? 0.125);
+    const t0 = V().copy(_b).addScaledVector(side, P.press.out ?? 0.11); t0.y = _b.y + (P.press.up ?? 0.125);
+    // (C4.4, the owner: "jakes hands shake a bit unnaturally on victor": the point read off Victor's spine each frame moves
+    // with his breath and settle, and the hands chased it. Eased toward it (about a quarter second), so they rest on him)
+    const nowT = performance.now(), dtP = P._pressAt ? Math.min(0.1, (nowT - P._pressAt) / 1000) : 1; P._pressAt = nowT;
+    if (!P._pressT || dtP >= 1 || P._pressT.distanceTo(t0) > 0.25) P._pressT = t0.clone(); else P._pressT.lerp(t0, 1 - Math.exp(-dtP / 0.25));
+    const t = P._pressT;
     // (the towel under the hands, flat on them, along their body)
     if (!P.towel) { P.towel = thing('towel'); if (P.towel) S.scene.add(P.towel); }
     if (P.towel) { P.towel.position.copy(t); P.towel.rotation.set(0, (O.h || 0) + 0.35, 0); P.towel.position.y -= 0.006; }
@@ -481,6 +486,12 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       const pole = V().copy(_c).addScaledVector(V(rx, 0, rz), (side === 'R' ? 1 : -1) * 0.55); pole.y += 0.05; pole.addScaledVector(V(fx, 0, fz), -0.15);
       try { armTo(B, side, tg, pole, 1, MH_ARM); } catch {}
       // (the hand flat on the towel: the fingers on toward them and a little down, the palm down)
+      // (C4.4, the owner: "jakes hands shake a bit unnaturally on victor": the turn was laid over whatever the wrist held,
+      // and on a slow frame the frame counter split one frame in two, so the turn stacked or was undone every other frame
+      // (the wrists flipped ~40 degrees frame to frame). His pose is held still while he presses: the wrist's own pose is
+      // taken once and the turn made from it every frame)
+      const wb = B['wrist_' + side];
+      if (wb) { if (P._wbFor !== P.press) { P._wb = {}; P._wbFor = P.press; } if (!P._wb[side]) P._wb[side] = wb.quaternion.clone(); wb.quaternion.copy(P._wb[side]); wb.userData.hwWrote = null; wb.updateMatrixWorld(true); }
       try { orientHand(B, side, V(fx, -0.35, fz), V(0, 1, 0)); } catch {}
     }
     // (C3.4, the owner's "the bug is still here in Jake's hands": the towel laid where the hands landed, not where they were
