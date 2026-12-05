@@ -65,6 +65,11 @@ if (T2) {
   // (C4.3, the owner 5 Dec: Price's chest (the shirt-front patch torn through by the clothes under it): his clothing layers pushed apart in bind space (clothes, shirt +3 mm, suit +6, lapels +7.5), the shirt
   // matte: HotelWeek/cast/jake-c41/layers.mjs -> <k>-t2c. --t2-layers-old: the t2 files)
   if (!a.includes('--t2-layers-old')) for (const k of ['price']) if (BODY_OF[k] === `${k}-t2` && existsSync(path.join(BODIES, `${k}-t2c.glb`))) BODY_OF[k] = `${k}-t2c`;
+  // (C4.3, the owner 5 Dec: "chief is missing top of his head" and his shirt torn white and black: Chief Che's t2 body with
+  // a made shirt front and tie (cast/standard/tools/shirtfront.mjs --shirt #E9E7E1 --tie #1E2230), his clothing layers
+  // apart (layers.mjs) and a close-cropped grey hair shell over the scan's flat-cut crown (crop.mjs TOP=0.095 FTOP=0.05):
+  // che-t2f. --t2-layers-old: che-t2)
+  if (!a.includes('--t2-layers-old') && BODY_OF.che === 'che-t2' && existsSync(path.join(BODIES, 'che-t2f.glb'))) BODY_OF.che = 'che-t2f';
 }
 // (C3.1.1, the owner: Insp. Park "the HEAD IS MISSING ... a dark blob with a bun and a thin black stick for a neck" on live
 // C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
@@ -288,7 +293,7 @@ for (const [id, f] of Object.entries(phone)) { const c = world.cast[nameOf(id)];
   const hold: Record<string, [number, number]> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   // (C3.1: a t2/t2b face on the same body keeps that body's hold: Dana's, Victor's, Ruiz's and Lucy's were lost with C3's
   // t2 faces, their collarbones back up in Dan's idle shrug: the owner's "shoulders need work", Dana at the door)
-  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23][bcd]?$/, '')], c = world.cast[nameOf(id)];
+  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23][b-f]?$/, '')], c = world.cast[nameOf(id)];
     if (c && c.glb && Array.isArray(h) && h.length === 2) c.shoulders = h; } }
 // (s2q2 characters: each body's own arm hang, `hang` (wagmi/retarget.js danOn opt.hang), from hw-hangs.json by its body
 // file. One FORGED_HANG for every forged body put the fingers 5-90 % inside the hips' cloth at its idle: Jake's
@@ -300,7 +305,7 @@ if (!a.includes('--no-hangs')) { const hf = path.join(path.dirname(new URL(impor
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     // (C3.1: a t2/t2b/t3 face on the same body keeps that body's own fitted hang: dana-t2b is dana's clothes and arms)
     // (C3.2: and a -c32 or -ship body keeps its base's hang: park-t2-c32 -> park-t2 -> park; C4.3: a -t2c/-t2d fix too)
-    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23][bcd]?$/, '');
+    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23][b-f]?$/, '');
     const hk = f && (H[f] ? f : H[f.replace(/-(c32|ship)$/, '')] ? f.replace(/-(c32|ship)$/, '') : H[base(f)] ? base(f) : null);
     if (hk && typeof H[hk] === 'object') c.hang = H[hk]; } }
 // (a ride's talk by the speaker's name, as the gate gives a cutscene's lines: toRunnerPack leaves a robotaxi's and a police
@@ -1628,7 +1633,7 @@ for (const [id, wear] of [['w1', ['balaclava-knit-white', 'gloves']], ['w2', ['b
 if (T2 && world.cast[nameOf('boyd')] && BODY_OF.boyd === 'jay') { world.cast[nameOf('boyd')].wearing = ['puffer', 'gloves']; world.cast[nameOf('boyd')].cloth = [{ mat: '^cargos$', color: '#1E2024', fabric: 'cotton', rough: 0.9 }]; }
 // (C3: Chief Che's pack entry names Mog City's Mr. Big model (model: 'mogcity/mrbig'), which toRunnerPack keeps over the
 // body map; with --t2-faces his own standard body (che-t2: the hearing's podium shots had framed nobody) wins)
-if (T2 && BODY_OF.che === 'che-t2' && cast.che) { const C = world.cast[nameOf('che')]; if (C) { C.glb = cast.che; if (phone.che) C.glbPhone = phone.che; delete C.model; } }
+if (T2 && /^che-t2f?$/.test(BODY_OF.che) && cast.che) { const C = world.cast[nameOf('che')]; if (C) { C.glb = cast.che; if (phone.che) C.glbPhone = phone.che; delete C.model; } }
 // (2 Dec, the owner's approved plant (no words changed): Jake wears his watch from Mission 01 on, seen in Dana's call in
 // Room 1412, so the one the Tech fits in M11 is his own (cast.js: the hero's double wears it in every set)
 { const J = world.cast[nameOf('jake')]; if (J && !a.includes('--no-watch')) J.wearing = ['watch']; }
