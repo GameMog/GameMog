@@ -119,7 +119,11 @@ const JAKE_FORGED: Record<string, string> = a.includes('--forged-jake') ? { 'jak
   // map's neck folds halved, under the chin only: HotelWeek/cast/standard/tools/jakeneck.mjs -> metahuman/q3/s2q3/, no
   // heavier (2.81 / 0.85 MB). --s2q2-jake: s2q2's files)
   : a.includes('--s2q2-jake') ? { 'jake.glb': 'metahuman/q3/s2q2/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q2/jake-mh-ref-phone.glb' }
-  : { 'jake.glb': 'metahuman/q3/s2q3/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q3/jake-mh-ref-phone.glb' };
+  // (C4.1, the owner 5 Dec, "pot-belly blob shirt": s2q3's files with the belly and the tee's front pulled in and the waist
+  // narrower, one smooth field in bind space on the skin and the tee, weights unchanged (HotelWeek/cast/jake-c41/jake-trim.mjs
+  // BELLY=0.1 WAIST=0.26) -> metahuman/q3/c41/. --s2q3-jake: s2q3's files)
+  : a.includes('--s2q3-jake') ? { 'jake.glb': 'metahuman/q3/s2q3/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/s2q3/jake-mh-ref-phone.glb' }
+  : { 'jake.glb': 'metahuman/q3/c41/jake-mh-ref.glb', 'jake-phone.glb': 'metahuman/q3/c41/jake-mh-ref-phone.glb' };
 // (round 3, the owner: "Doug's shoulders need work ... side view of Det. Doug, and definitely shoulders": Det. Doug
 // re-forged (weight average, muscle strong, frame broad, 191 cm, late forties), his shoulders let out 2.5 cm a side and
 // the belly taken in (physique.mjs), dressed again and his MetaHuman head grafted again (cast/metahuman/integrate/q3
