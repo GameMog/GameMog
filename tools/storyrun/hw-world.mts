@@ -288,7 +288,7 @@ for (const [id, f] of Object.entries(phone)) { const c = world.cast[nameOf(id)];
   const hold: Record<string, [number, number]> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   // (C3.1: a t2/t2b face on the same body keeps that body's hold: Dana's, Victor's, Ruiz's and Lucy's were lost with C3's
   // t2 faces, their collarbones back up in Dan's idle shrug: the owner's "shoulders need work", Dana at the door)
-  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23]b?$/, '')], c = world.cast[nameOf(id)];
+  for (const [id, file] of Object.entries(BODY_OF)) { const h = hold[file] || hold[String(file).replace(/-t[23][bcd]?$/, '')], c = world.cast[nameOf(id)];
     if (c && c.glb && Array.isArray(h) && h.length === 2) c.shoulders = h; } }
 // (s2q2 characters: each body's own arm hang, `hang` (wagmi/retarget.js danOn opt.hang), from hw-hangs.json by its body
 // file. One FORGED_HANG for every forged body put the fingers 5-90 % inside the hips' cloth at its idle: Jake's
@@ -299,8 +299,8 @@ if (!a.includes('--no-hangs')) { const hf = path.join(path.dirname(new URL(impor
   const H: Record<string, any> = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : {};
   for (const c of Object.values(world.cast) as any[]) { const f = c && c.glb ? path.basename(String(c.glb), '.glb') : null;
     // (C3.1: a t2/t2b/t3 face on the same body keeps that body's own fitted hang: dana-t2b is dana's clothes and arms)
-    // (C3.2: and a -c32 or -ship body keeps its base's hang: park-t2-c32 -> park-t2 -> park)
-    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23]b?$/, '');
+    // (C3.2: and a -c32 or -ship body keeps its base's hang: park-t2-c32 -> park-t2 -> park; C4.3: a -t2c/-t2d fix too)
+    const base = (x: string) => x.replace(/-(c32|ship)$/, '').replace(/-t[23][bcd]?$/, '');
     const hk = f && (H[f] ? f : H[f.replace(/-(c32|ship)$/, '')] ? f.replace(/-(c32|ship)$/, '') : H[base(f)] ? base(f) : null);
     if (hk && typeof H[hk] === 'object') c.hang = H[hk]; } }
 // (a ride's talk by the speaker's name, as the gate gives a cutscene's lines: toRunnerPack leaves a robotaxi's and a police
