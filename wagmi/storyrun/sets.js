@@ -351,6 +351,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     if (p.prop) P.prop = propOf(S, p.prop);
     // (worn while in the set: a balaclava, gloves (wardrobe.js); a phone at the chin, a pencil in the hair; both hands
     // pressed down on someone)
+    // (Goonstown C4: a set's person with unmask: true is stood unmasked, for good: cast.unmask)
+    if (p.unmask) try { cast.unmask?.(raw, true); } catch {}
     if (Array.isArray(p.wear)) { P.wear = p.wear.filter((k) => typeof k === 'string'); for (const k of P.wear) wear(fig, k, true); }
     // (the phone pinned between the left cheek and the shoulder: flat to the jaw, from the ear down toward the mouth)
     if (p.chin === 'phone') P.chin = onHead(fig, thing('phone'), [0.071, -0.072, -0.04], { y: [1, 0.1, 0], z: [0, -0.62, 0.78] });

@@ -25,7 +25,7 @@ await page.send('Page.navigate', { url: BASE + '/?city=sf' }); await sleep(1500)
 for (const mid of LIST) {
   errs = [];
   await ev(`(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('mc.pack.hotel-week')) localStorage.removeItem(k); })()`);
-  await page.send('Page.navigate', { url: `${BASE}/?city=sf&pack=/tools/storyrun/test-packs/hotel-week/world.json&nogate&mission=${mid}&autopilot=1&skipscenes=1&missionsecs=${SECS}&autocard=1` });
+  await page.send('Page.navigate', { url: `${BASE}/?city=sf&pack=${opt('world', '/tools/storyrun/test-packs/hotel-week/world.json')}&nogate${opt('extra', '')}&mission=${mid}&autopilot=1&skipscenes=1&missionsecs=${SECS}&autocard=1` });
   const t0 = Date.now(); let last = null, result = 'timeout', steps = new Set(), lastChange = Date.now(), lastKey = '';
   while (Date.now() - t0 < (SECS + 60) * 1000) {
     await sleep(2000);
