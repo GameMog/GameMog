@@ -2316,6 +2316,10 @@ if (!a.includes('--old-goons')) {
   for (let k = Math.max(0, i - 4); k < i; k++) { const x = st[k]; if (x?.type !== 'npc' || !x.at || x.at.rel !== 'player') continue;
     if (x.who === nameOf('mandi') || x.who === 'Jenna') x.at = { rel: 'player', right: -0.5, fwd: 2.7 };
     if (x.who === 'Rocky') x.at = { rel: 'player', right: -1.3, fwd: 5.0 }; } }
+// (C4.1, the owner's lead: M06's yard opened on Jenna small in a wide, Duke a black shape: the same lens (she turns to it
+// as she squares up to Duke) on a long lens, her full figure filling the frame's height)
+{ const st = world.missions.find((m: any) => m.id === 'M06')?.steps.find((x: any) => x.id === 'yard'), sh = st?.shots?.[0];
+  if (sh && sh.cam?.rel) { sh.look = { rel: sh.cam.rel, up: 0.1 }; sh.fov = 24; } }
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const steps = world.missions.flatMap((m: any) => m.steps);
 console.log(JSON.stringify({ out: path.relative(process.cwd(), path.join(OUT, 'world.json')), bytes: JSON.stringify(world).length, nightSets: DAY_SETS.length, missions: world.missions.length, steps: steps.length,
