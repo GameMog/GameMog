@@ -355,7 +355,9 @@ const toDana = { cam: { front: 'stairFoot', out: 2.0, along: 0.25, up: 1.62 }, l
   port: { cam: { front: 'stairFoot', out: 2.0, along: -1.2, up: 1.66 }, look: { front: 'threshold', out: 0.05, up: 1.2 }, fov: 32, open: 1, third: 0.05 } };
 // (Jake's head where runner.js FRONTS stands him: 1.05 m out from the stairs' foot, 0.35 along; the lens's look a point,
 // not his head, so the lens is not pulled out of the city's wall behind the door, which the front stands in)
-const toJake = { cam: { front: 'threshold', out: 0.5, along: 0.3, up: 1.6 }, look: { front: 'stairFoot', out: 1.05, along: -0.35, up: 1.58 }, fov: 32 };
+// (C4.1, the owner's lead: Jake's lines were shot from the porch's top step, a lens over his head looking down at his
+// crown against the black street. Now from the stairs' foot at his own eye level, his face to the door's warm spill)
+const toJake = { cam: { front: 'stairFoot', out: 0.12, along: 0.1, up: 1.56 }, look: { front: 'stairFoot', out: 1.05, along: -0.35, up: 1.55 }, fov: 36, warm: true, keyK: 0.7 };
 const doorLenses = (id: string) => id === 'door'
   ? [{ cam: { front: 'stairFoot', out: 4.6, along: -1.9, up: 1.5 }, look: { front: 'stairFoot', out: 0.35, up: 1.25 }, fov: 42, dur: 2.6 }, toDana, toJake, null, toDana, null, toDana, toJake, toDana, toDana, toJake, toDana]
   : [null, toJake, null];
