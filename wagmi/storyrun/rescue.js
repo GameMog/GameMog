@@ -59,7 +59,9 @@ export async function runRescue(R, d = {}, t) {
     // her line; then her face, for the first time, in a close single)
     shots.push({ ...(by ? single(by, { fwd: 1.5, right: -0.5, fov: 38 }) : { cam: P.wide.cam, look: P.wide.look, fov: P.wide.fov }), dur: 1.6,
       act: [...(by ? [{ who: by, face: w }] : []), { who: w, unmask: true }] });
-    shots.push(u.line?.text ? sayShot(u.line, single(w, { fwd: 1.25, right: 0.4, fov: 32 })) : { ...single(w, { fwd: 1.25, right: 0.4, fov: 32 }), dur: 2.2 });
+    // (a face not yet ready for a close single is seen in the wide instead: u.wide, or RESCUE.wideFaces (Stitch's w3 head, logged))
+    const lens = (u.wide ?? RESCUE.wideFaces.includes(u.who)) ? { cam: P.wide.cam, look: P.wide.look, fov: P.wide.fov } : single(w, { fwd: 1.25, right: 0.4, fov: 32 });
+    shots.push(u.line?.text ? sayShot(u.line, lens) : { ...lens, dur: 2.2 });
     st.rescue.unmasked.push(w);
   }
   // ---- 3. after: Dana and Jake, her whisper; Doug for the cameras (his cover holds)

@@ -3,7 +3,7 @@
 // the same HAND-OFF to the pursuit (the crew's cars are the pursuit's own, the lead on the AGGRESSOR profile along the
 // site's route), the event's goal against it, and a fail-forward OUTCOME (flags and costs only):
 //   driveby  R2 Polk Street Drive-By (dusk neon, magenta and teal): the Kastell crawls past three PAST DUE shops, Duke shoots
-//            the glass out of each (property only: nobody is hit, every shot heard), Jay leans out: "Hi, Jen."; Jake and
+//            the glass out of each (property only: nobody is hit, every shot heard), Jay leans out: "Hi, Jenna."; Jake and
 //            Mandi INTERCEPT, Mandi shooting its tyres (the run-flats hold)
 //   ram      R3 Embarcadero Ram (morning fog): Duke takes the wheel for fun, rams the traffic toward the Ferry Building's
 //            farmers' market; PROTECT: box it in before it reaches the market (the crowd scatters, none hit); the MEGA 7's
@@ -321,7 +321,7 @@ const STAGERS = {
   // R2 (V2.2 restage, the lead's bar: every lens SHOWS the act, close, readable in a second). The Kastell crawls down the
   // right lane of Polk past three PAST DUE shops on its right; Duke out of the rear right (shooter) window with the SMG, a
   // burst at each window: its muzzle flash on the frame, its light on his balaclava and goggles, every report heard; each
-  // shop's glass goes on screen; the people on the pavement get down. Then Jay out of his window ("Hi, Jen.") and Mandi
+  // shop's glass goes on screen; the people on the pavement get down. Then Jay out of his window ("Hi, Jenna.") and Mandi
   // in the street in the broken glass, glasses off, a magenta key and a teal rim: "You never could wait for a green, Jay."
   // The Kastell's place is the script's own through the cut-in (each lens written for where it is, never guessed)
   async driveby(c) {
@@ -416,7 +416,7 @@ const STAGERS = {
       { id: 'duke', dur: 1.3, s0: sWin(S2) - 0.4, v: 4.5, fire: [S2, 0.25], track: true },
       // 3. from inside Polk Records, through its window: the Kastell outside, the burst, the glass coming in at the lens
       { id: 'glass', dur: 1.7, s0: sWin(S3) - 0.6 - 4.5 * 0.45, v: 4.5, fire: [S3, 0.45] },
-      // 4. Jay out of his window, close from his side: "Hi, Jen."
+      // 4. Jay out of his window, close from his side: "Hi, Jenna."
       { id: 'hi', dur: 1.6, s0: S3.s + 9, v: 1.0, track: true },
       // 5. Mandi in the glass in the street, glasses off: the push in to her face
       { id: 'mands', dur: 2.8, s0: S3.s + 14, v: 0 },

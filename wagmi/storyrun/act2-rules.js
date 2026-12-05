@@ -268,6 +268,8 @@ export function cardShots(at, out, { up = CARD.up, back = CARD.back, close = CAR
 // face: degrees, 0 = +z, 90 = +x
 export const RESCUE = Object.freeze({
   time: '07:40', day: 6,
+  // (C4: Stitch's bare w3 head still reads blotchy in a close single (logged for the cast pass): her unmask in the wide)
+  wideFaces: ['Stitch'],
   women: ['Whiteout', 'Rocky', 'Stitch'], taskForce: ['Det. Doug', 'Ruiz', 'Officer A', 'Officer B'],
   hall: { jake: [0.35, 5.7], jenna: [0.75, 6.35], ocampo: [-0.55, 6.6], doorFace: 90,
     wide: { cam: [-0.7, 1.62, 2.3], look: [0.8, 1.35, 6.3], fov: 48 } },

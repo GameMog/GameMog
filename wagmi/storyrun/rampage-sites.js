@@ -79,7 +79,7 @@ export const ACT_SITES = {
 // phantom (rampage-acts.js createPhantom: lawful, precise, always one light ahead); a step's `profile` overrides)
 export const PROFILES = Object.freeze(['jay', 'women']);
 export const ACT_CREW = {
-  driveby: { cars: ['kastell'], seats: [['Jay', 'driver'], ['Duke', 'rear']], gunner: 'Duke', line: 'Hi, Jen.' },
+  driveby: { cars: ['kastell'], seats: [['Jay', 'driver'], ['Duke', 'rear']], gunner: 'Duke', line: 'Hi, Jenna.' },
   // (ACT2-STAGING-NOTES, the cars (4 Dec): the Kastell is the women's from M06; Rocky drives it in R3 and R5, Duke along
   // wanting out; the men's grey van (Jay) escorts the Ironbay truck in R4)
   // (R3: Rocky at the wheel, masked; Duke strapped in the back, both hands on the grab handle, begging to get out)
