@@ -41,7 +41,14 @@ export function voiceOf(W, speaker) {
     const t = now - (e.at + (e.wait || 0)), dur = (l.dur || 0) - (e.late || 0);
     if (t < -0.05) continue;                       // (waiting for the one before it to finish)
     if (t > dur + 0.08) return null;               // (the newest started is over: so is any before it)
-    return String(l.speaker).toLowerCase() === who ? { level: VO.level ? VO.level() : 0, t, dur, text: l.text, how: e.how || null, ...(e.muted ? { muted: true } : {}) } : null;
+    if (String(l.speaker).toLowerCase() !== who) return null;
+    // (C4.2: how far through the line's words, by the time speech has actually sounded (voices.js speechOf), and whether
+    // the voice is between words now: k null when the clip's speech is not known (the letters on the clock, as before))
+    let k = null, gap = false; const sp = l.speech;
+    if (sp) { const at = t + (e.late || 0); let done = 0; gap = true;
+      for (const [a, b] of sp.segs) { if (at >= b) { done += b - a; continue; } if (at > a) { done += at - a; gap = false; } break; }
+      k = Math.min(1, done / sp.total); }
+    return { level: VO.level ? VO.level() : 0, t, dur, text: l.text, k, gap, how: e.how || null, ...(e.muted ? { muted: true } : {}) };
   }
   return null;
 }
@@ -625,7 +632,7 @@ export function createFace(W, { speaker, inner, bones, head = false, open = 0.5,
       // own rest mouth turns up (Dana's: a faint smile left at 1, the lead 4 Dec))
       face.set({ blink: Math.max(b, clamp(-L.ey / LOOK, 0, 1) * lidFollow), brow: Math.max(L.brow, wakeK), lookX: L.ex / LOOK, lookY: L.ey / LOOK, tense: Math.max(L.tense || 0, clamp(face.tenseHold || 0, 0, 2)) });
       // (a baked face: its smile (a warm line's grin, the resting one) and the lips' shapes with the words)
-      if (BK) BK.frame({ dt, mouth, how: v?.how || o.how || null, talking: !!v || !!o.talking, text: v?.text || o.text || '', t: v ? v.t : 0, dur: v ? v.dur : 0 });
+      if (BK) BK.frame({ dt, mouth, how: v?.how || o.how || null, talking: !!v || !!o.talking, text: v?.text || o.text || '', t: v ? v.t : 0, dur: v ? v.dur : 0, k: v ? v.k : null, gap: !!v?.gap });
       return { mouth, blink: b, gaze: L.gaze, brow: L.brow };
     },
     // a blink now (on a cut, a beat)

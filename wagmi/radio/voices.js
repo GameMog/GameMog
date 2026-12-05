@@ -52,12 +52,27 @@ export async function createVoice(W, out) {
     bus = ctx.createGain(); bus.gain.value = 1; bus.connect(ana); ana.connect(out.bus('voice'));
     return true;
   }
+  // (C4.2, the owner: "Det. Doug's mouth doesn't match his voice". The lips walked the line's letters on the clock, start to
+  // end, but a recorded line has pauses in it (Doug's slowed delivery holds each of his up to 0.9 s): through every pause
+  // his lips went on shaping words and came out of each one ahead of them. Where the voice is actually sounding, read off
+  // the decoded clip once: 10 ms windows, a window speech when its peak is over 4% of the line's loudest, gaps under 0.12 s
+  // kept inside a word. face.js maps a line's time onto it: the letters move only while speech sounds)
+  function speechOf(buf) {
+    const d = buf.getChannelData(0), sr = buf.sampleRate, w = Math.max(1, Math.round(sr * 0.01)), n = Math.floor(d.length / w), env = new Float32Array(n);
+    let top = 0; for (let i = 0; i < n; i++) { let m = 0; for (let j = i * w, e = j + w; j < e; j++) { const a = d[j] < 0 ? -d[j] : d[j]; if (a > m) m = a; } env[i] = m; if (m > top) top = m; }
+    if (!(top > 0)) return null;
+    const on = top * 0.04, segs = []; let s0 = -1, last = -1;
+    for (let i = 0; i < n; i++) { if (env[i] >= on) { if (s0 < 0) s0 = i; else if (i - last > 12) { segs.push([s0 * 0.01, (last + 1) * 0.01]); s0 = i; } last = i; } }
+    if (s0 >= 0) segs.push([s0 * 0.01, (last + 1) * 0.01]);
+    const total = segs.reduce((a, [x, y]) => a + (y - x), 0);
+    return total > 0.05 ? { segs, total } : null;
+  }
   function load(l) {
     if (!bufs.has(l.id)) {
       if (!graph()) return Promise.reject(new Error('no audio'));
       byId.set(l.id, l);
       const p = fetchRetry(l.file).then((r) => { if (!r.ok) throw new Error(l.file); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b))
-        .then((buf) => { if (bufs.get(l.id) === p) { const n = buf.length * buf.numberOfChannels * 4; sizes.set(l.id, n); held += n; trim(); } return buf; })
+        .then((buf) => { if (!l.speech) try { l.speech = speechOf(buf); } catch {} if (bufs.get(l.id) === p) { const n = buf.length * buf.numberOfChannels * 4; sizes.set(l.id, n); held += n; trim(); } return buf; })
         .catch((e) => { if (bufs.get(l.id) === p) bufs.delete(l.id); throw e; });
       bufs.set(l.id, p);
     } else touch(l.id);

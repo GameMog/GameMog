@@ -93,7 +93,7 @@ export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false,
     smileTo(x) { S.smile = clamp(x, 0, 0.6); },
     get state() { return { smile: S.smileNow, jaw: S.jaw, visemes: { ...w } }; },
     // each frame: the smile (a warm line's grin, eased in a quarter second; the resting one else), the lips' shape
-    frame({ dt = 0.016, mouth = 0, how = null, talking = false, text = '', t = 0, dur = 0 } = {}) {
+    frame({ dt = 0.016, mouth = 0, how = null, talking = false, text = '', t = 0, dur = 0, k = null, gap = false } = {}) {
       // (a tense line: no resting smile under it, the brows up (face.js holds them), the eyes a little wide)
       const tense = talking && TENSE_HOW.has(how);
       const want = tense ? 0 : Math.max(S.smile, talking && SMILE_HOW[how] ? SMILE_HOW[how] : 0) * (talking && mouth > 0.6 ? 0.8 : 1);
@@ -104,8 +104,9 @@ export function createBakedFace(meshes, { smile = 0, open = 0.45, stern = false,
       const wide = Math.max(scared, S.down * LID_OPEN_MH);
       set('mouthFrownLeft', sad); set('mouthFrownRight', sad); set('eyeWideLeft', wide); set('eyeWideRight', wide);
       if (lips) {
-        const v = talking && mouth > 0.02 && dur > 0 ? visemeAt(text, t / dur) : 'sil', k = 1 - Math.exp(-dt / 0.045);
-        for (const x of vis) { w[x] += ((x === v ? (x === 'sil' ? 0.3 : clamp(0.35 + mouth * 0.75)) : 0) - w[x]) * k; set('viseme_' + x, w[x]); }
+        // (C4.2: through the words by the speech heard so far (k from face.js voiceOf), closed on the line's pauses)
+        const v = talking && !gap && mouth > 0.02 && (k != null || dur > 0) ? visemeAt(text, k != null ? k : t / dur) : 'sil', ke = 1 - Math.exp(-dt / 0.045);
+        for (const x of vis) { w[x] += ((x === v ? (x === 'sil' ? 0.3 : clamp(0.35 + mouth * 0.75)) : 0) - w[x]) * ke; set('viseme_' + x, w[x]); }
       }
     },
   };
