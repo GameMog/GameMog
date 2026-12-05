@@ -55,7 +55,17 @@ export const RAMPAGE_SITES = {
   },
 };
 
+// (C4.3, the owner: "i got STUCK and couldn't move after goon squad robbery" (R2 on Polk). Out of the car mid-event (F),
+// the chase went on with him on foot, nothing to do for its 90 s and his car left behind. Every rampage (this file's and
+// Act II's, rampage-acts.js): once its event is on and he is at the wheel, he stays there, as on a police ride or a Waymo
+// (hw-drive.js: W.carF taken, the touch exit hidden); always given back when the rampage ends, however it ends)
 export async function runRampage(R, d0, t) {
+  const W = R.W, cm = R.app?.controllerManager, carF0 = W.carF, noExit0 = W.hwNoExit;
+  let held = false;
+  const iv = setInterval(() => { try { if (!held && W.rampage?.state === 'event' && cm?.activeMode === 'car') { held = true; W.carF = () => true; W.hwNoExit = true; } } catch {} }, 150);
+  try { return await runRampage0(R, d0, t); } finally { clearInterval(iv); if (held) { W.carF = carF0; W.hwNoExit = noExit0; } }
+}
+async function runRampage0(R, d0, t) {
   // (Act II's acts, R2-R5 and the white car: their own sites and cut-ins, rampage-acts.js)
   if (!RAMPAGE_SITES[d0?.anchor]) { const { runActRampage } = await import('./rampage-acts.js'); return runActRampage(R, d0, t); }
   const d = normRampage(d0);
@@ -317,7 +327,8 @@ export async function runRampage(R, d0, t) {
     W.rampage.state = 'switch';
     gunner?.stop?.();
     // (put it on its way out of the tunnel's north portal, past where he can see, the coupe ahead at the kerb)
-    const s0 = Math.max(Pk.s, crashS - 34), p0 = offsetAt(route, s0, site.lane);
+    // (C4.3, the owner's R1 cameo: from 22 m out, not 34, so it hits the pole inside the crash shot, not on the cut)
+    const s0 = Math.max(Pk.s, crashS - 22), p0 = offsetAt(route, s0, site.lane);
     Object.assign(Pk, { x: p0.x, z: p0.z, h: p0.h, s: s0, y: ground(p0.x, p0.z), speed: 19 });
     gunShots = gunner?.shots || 0;
     K.fail(); note('run-flats failed');
@@ -365,13 +376,16 @@ export async function runRampage(R, d0, t) {
       P.x += Math.sin(P.h) * P.speed * dt; P.z += Math.cos(P.h) * P.speed * dt; P.y = ground(P.x, P.z); P.pitch = lerp(P.pitch, -0.03, dt * 5);
       try { P.update?.(dt, P.speed); } catch {}
     };
-    const c0 = offsetAt(route, crashS + 15, site.lane + 4.0), c1 = offsetAt(route, coupeS + 10, site.lane + 6.5), c2 = offsetAt(route, coupeS - 12, -site.coupe.kerb + 1.6);
+    const c0 = offsetAt(route, crashS + 11, site.lane + 4.0), c1 = offsetAt(route, coupeS + 10, site.lane + 6.5), c2 = offsetAt(route, coupeS - 12, -site.coupe.kerb + 1.6);
     const gy = (p) => ground(p.x, p.z, 'person');
     const sshots = fitCutin([
-      { id: 'crash', dur: 2.0, cam: [c0.x, gy(c0) + 1.1, c0.z], look: [lerp(crashAt.x, p0.x, 0.25), gy(crashAt) + 1.0, lerp(crashAt.z, p0.z, 0.25)], fov: 44 },
+      { id: 'crash', keep: true, dur: 2.6, cam: [c0.x, gy(c0) + 1.1, c0.z], look: [lerp(crashAt.x, p0.x, 0.15), gy(crashAt) + 1.1, lerp(crashAt.z, p0.z, 0.15)], fov: 42 },
       // (one composed frame, from the far lane and a little up: the wrecked Kastell, the crew running for the blue coupe, and
       // the coupe pulling away past the lens; the street's asphalt kept to the frame's lower third)
-      { id: 'ditch', dur: 3.0, cam: [c1.x, gy(c1) + 2.1, c1.z], look: [lerp(crashAt.x, coupeAt.x, 0.5), gy(crashAt) + 0.55, lerp(crashAt.z, coupeAt.z, 0.5)], fov: 50 },
+      // (C4.3: both kept from the pace rule's wordless-shot cap (it had cut the pair to 3 s: the crash on the cut, the
+      // coupe never seen leaving); held 3.6 s so the blue Oaktown is seen pulling away (its debut), the look up so the shaded asphalt, which the
+      // cut-in grade takes to black, is less of the frame)
+      { id: 'ditch', keep: true, dur: 3.6, cam: [c1.x, gy(c1) + 2.1, c1.z], look: [lerp(crashAt.x, coupeAt.x, 0.5), gy(crashAt) + 1.15, lerp(crashAt.z, coupeAt.z, 0.5)], fov: 50 },
     ]);
     // (the CREW RUN for it: on the cut to the second shot they are out of the wreck at its doors, running for the blue
     // coupe in the frame (a cut-in: no walking is the player's rule); on the cut to the third they are in it and it goes)
