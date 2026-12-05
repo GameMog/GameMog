@@ -96,6 +96,10 @@ else if (existsSync(path.join(BODIES, 'mandi-mr.glb')) && existsSync(path.join(B
 // triangles close about the arm and carried by its bones; the body panels, the collar, the fur and the rest of the file as
 // they were), as cast/bodies/mandi-c34 (+ its phone copy, the site's phone diet). --mandi-mr-coat: the sleeved coat)
 if (!a.includes('--mandi-mr-coat') && !a.includes('--coatfix') && existsSync(path.join(BODIES, 'mandi-c34.glb')) && existsSync(path.join(BODIES, 'mandi-c34-phone.glb'))) BODY_OF.mandi = 'mandi-c34';
+// (C4.7, the owner 5 Dec: "Jenna looks awful ... needs a ton of work to polish": a black satin bustier over the painted bra,
+// the fur coat's normals smoothed and a fibre map in a cream tone, the hair a warmer platinum, glassy lenses
+// (HotelWeek/cast/mandi/c47/jenna-polish.mjs) -> mandi-c35; --c34-mandi: as C4.6)
+if (BODY_OF.mandi === 'mandi-c34' && !a.includes('--c34-mandi') && existsSync(path.join(BODIES, 'mandi-c35.glb')) && existsSync(path.join(BODIES, 'mandi-c35-phone.glb'))) BODY_OF.mandi = 'mandi-c35';
 // (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
 // (w2) approved; --no-ship: the t2 faces as C3.1)
 if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
@@ -163,7 +167,10 @@ const DOUG_Q3 = a.includes('--q3-doug') ? path.join(BODIES, '..', 'metahuman', '
 // the mouth's corners lifted at rest, his own pack: cast/standard/tools/dougc32.mjs -> doug-c32; --c31-doug: C3.1's)
 // (C4.4, the owner: "Det. Doug neck looks like he's wearing a mask": the body's skin toned 60 % toward the MetaHuman head's
 // neck (HotelWeek/cast/jake-c41/dougneck.mjs K=0.6) -> doug-c44; --c32-doug: doug-c32)
-const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : a.includes('--c31-doug') ? { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' } : (a.includes('--c32-doug') ? { 'doug.glb': 'doug-c32.glb', 'doug-phone.glb': 'doug-c32-phone.glb' } : { 'doug.glb': 'doug-c44.glb', 'doug-phone.glb': 'doug-c44-phone.glb' });
+// (C4.7, the owner 5 Dec: "Det. Doug's face looks weird": orange-red under the low sun, a red band at the throat: the head's
+// skin map less saturated (jake-c41/dougface.mjs SAT 0.78, RED 0.96), the body toned to it (dougneck K=0.85) -> doug-c47;
+// --c44-doug: C4.4's)
+const DOUG_S2 = a.includes('--s2q1-doug') || a.includes('--q3-doug') ? { 'doug.glb': 'doug.glb', 'doug-phone.glb': 'doug-phone.glb' } : a.includes('--s2q2-doug') ? { 'doug.glb': 'doug-s2q2.glb', 'doug-phone.glb': 'doug-s2q2-phone.glb' } : a.includes('--c31-doug') ? { 'doug.glb': 'doug-c31.glb', 'doug-phone.glb': 'doug-c31-phone.glb' } : (a.includes('--c32-doug') ? { 'doug.glb': 'doug-c32.glb', 'doug-phone.glb': 'doug-c32-phone.glb' } : a.includes('--c44-doug') ? { 'doug.glb': 'doug-c44.glb', 'doug-phone.glb': 'doug-c44-phone.glb' } : { 'doug.glb': 'doug-c47.glb', 'doug-phone.glb': 'doug-c47-phone.glb' });
 const DOUG_OF: Record<string, string> = a.includes('--q2-doug') ? {} : DOUG_S2;
 // (s2 round 1: Price on the standard human too, as the story has him: "navy suit, no tie, the tan of a man who sails on
 // weekdays" (his sheet's accent had made a red striped tie, his skin light and cool). Re-forged from his standard sheet

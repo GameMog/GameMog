@@ -87,10 +87,23 @@ export async function runGoose(R, d, t) {
     // the drive there (against the clock: the women's rule, or this stop's own)
     if (to != null && s.drive !== false) {
       const secs = s.play === 'timed' ? (s.secs || null) : null;
-      if (secs) hud.timer(secs, { onEnd: () => { G.goose.late = s.id; } });
+      // (C4.7, the owner 5 Dec: "clock starts without ability to move". A fair start, as Mission 2's (rules.js): the clock
+      // waits till he is at the wheel, out of any cutscene, and rolling (over 2.5 m/s), or 10 s at the wheel with control)
       const runningFromCall = !secs && hud.timerLeft() != null;
+      let fair = null;
+      if (secs) {
+        let atWheel = 0, last = performance.now();
+        fair = setInterval(() => {
+          const tt = performance.now(), dt = (tt - last) / 1000; last = tt;
+          const cm = W.app && W.app.controllerManager, inCar = cm ? cm.activeMode === 'car' : !!W.inCar;
+          if (!inCar || W.cutscene) { atWheel = 0; return; }
+          atWheel += dt;
+          if (Math.abs((W.car && W.car.speed) || 0) > 2.5 || atWheel > 10) { clearInterval(fair); fair = null; hud.timer(secs, { onEnd: () => { G.goose.late = s.id; } }); note('clock-start', Math.round(atWheel * 10) / 10); }
+        }, 100);
+      }
       G.goose.state = 'drive';
-      await R.run({ type: 'drive', to, id: `${s.id}-drive`, objective: s.objective || undefined, radius: s.radius || 14, stop: s.stopAtEnd === false ? false : undefined }, t);
+      try { await R.run({ type: 'drive', to, id: `${s.id}-drive`, objective: s.objective || undefined, radius: s.radius || 14, stop: s.stopAtEnd === false ? false : undefined }, t); }
+      finally { if (fair) clearInterval(fair); }
       const left = hud.timerLeft();
       result.late = left != null && left <= 0;
       if (secs || runningFromCall) { note('clock', left != null ? Math.round(left) : null, result.late); hud.timer(null); }

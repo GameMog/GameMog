@@ -378,6 +378,7 @@ function gloves(fig) {
   if (!parts.length) return null;
   const mat = new THREE.MeshPhysicalNodeMaterial({ color: '#17181B', vertexColors: true, roughness: 0.58, metalness: 0, sheen: 0.6, sheenColor: new THREE.Color('#3E3F46'), sheenRoughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.6 });
   mat.name = 'gloves';
+  if (fig.root.userData.whiteGloves) whiteGlove(mat);
   return bindAll(parts, mat, 'gloves');
 }
 
@@ -586,7 +587,7 @@ function heroGlam(fig) {
 // per pixel, its slope turned into the normal: no tangents needed), never latex or plastic (no clearcoat); the one-sided
 // cool kicker of C3.3's goons (coolRim) so the black reads at night.
 //   wear(fig, 'leather-long' | 'leather-moto' | 'leather-belted', on)   wear(fig, 'beanie', on)
-export const LEATHER = { rough: 0.4, roughVar: 0.05, grain: 0.00035, crease: 0.0022, creasePitch: 0.026, creaseR: [0.035, 0.11], tone: [0.024, 0.02, 0.018], boots: 0.36, rim: 0.7, wear: 0.22 };
+export const LEATHER = { rough: 0.32, roughVar: 0.05, grain: 0.00035, crease: 0.0022, creasePitch: 0.026, creaseR: [0.035, 0.11], tone: [0.024, 0.02, 0.018], boots: 0.32, rim: 0.95, wear: 0.22 }; // (C4.7: more contrast: a crisper sheen (0.4 -> 0.32) and a brighter kicker (0.7 -> 0.95))
 // (what is leather on a woman of the squad: her top, the moto jacket and its collar and hem, the trousers, the gloves and
 // the boots' uppers; the boots' soles stay rubber, the laces and eyelets black)
 const LEATHER_MATS = /^(clothes|moto|moto-hem|moto-collar|jacket|trousers|top|gloves|work-boots|work-boots-collar|work-boots-lining|work-boots-laces|boots)$/;
@@ -748,7 +749,12 @@ function standCollar(fig) {
   return onBone(fig, 'neck01', g);
 }
 // the look put on (and taken off: the garments' own materials back): -> an Object3D whose `visible` is the switch
+// (C4.7, the owner 5 Dec: "goon squad has no hands ... give them more contrast". Their black gloves on the black sleeves,
+// the black seats and the dark knit read as stumps. The women's gloves white leather, as their masks: the hands read)
+function whiteGlove(m) { m.color.set('#D8D4CC'); m.vertexColors = false; m.roughness = 0.42; m.sheen = 0.25; m.sheenColor.set('#FFFFFF'); m.clearcoat = 0.18; m.clearcoatRoughness = 0.45; m.emissiveNode = coolRim(0.25); m.needsUpdate = true; }
 function leather(fig, cut = 'moto') {
+  fig.root.userData.whiteGloves = true;
+  fig.root.traverse((o) => { if (o.isMesh && o.name === 'gloves' && o.material?.name === 'gloves') whiteGlove(o.material); });
   // (the owner's model reference, 4 Dec: a worn, OVERSIZED black leather jacket, big lapels and a collar, open over a dark
   // knit sweater; dark trousers and leather boots and gloves. The body's own top and trousers become the dark knit and wool
   // under it; the jacket a shell of its own over the top, loose, open in a V down the front, its lapels folded back)

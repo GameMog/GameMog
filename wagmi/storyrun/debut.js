@@ -43,7 +43,7 @@ export async function runKastell(R, d = {}, t) {
     f.heading = h; figs.push(f);
     // (C4.1: sat up in the seat: the seat marks put her head bone ~1.3 m off the road, under the Kastell's sill line,
     // a child's height behind the glass; 18 cm up puts her eyes in the windshield, the head still clear of the roof)
-    f.root.position.y += LIFT;
+    f.root.position.y += LIFT; f.seatLift = LIFT;
     const k = new THREE.PointLight("#D6E2FF", 0.2, 1.0, 2); k.position.set(mark[0], mark[1] + LIFT + 0.42, mark[2] + 0.55); // (a cool dash practical, just below and in front of her face)
     g.add(k); lamps.push(k);
   }

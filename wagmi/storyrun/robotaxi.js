@@ -200,6 +200,17 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       o.localToWorld(pl.set(mark[0] + 0.45, mark[1] - 0.05, mark[2] + 0.05)); o.localToWorld(pr.set(mark[0] - 0.45, mark[1] - 0.05, mark[2] + 0.05));
       const up = new THREE.Vector3(0, 0.95, 0.3).transformDirection(o.matrixWorld), fw = new THREE.Vector3(0, -0.2, 1).transformDirection(o.matrixWorld);
       try { armTo(B, 'L', L, pl, 1, ARMS); armTo(B, 'R', Rr, pr, 1, ARMS); orientHand(B, 'L', up, fw); orientHand(B, 'R', up, fw); } catch {} }; }
+  // (C4.7, the owner 5 Dec: "goon squad has no hands". A passenger kept the sitting clip's arms, hanging straight down at
+  // her sides into the seat: the forearms ended in the cushion, the sleeves read as stumps. Each passenger but Jake (his
+  // own ride poses) rests both hands on the thighs, palms down, the elbows a little out; a later post (a gun, a wave)
+  // chains over it)
+  else if (who !== R.heroName) { const B = f.bones, L = new THREE.Vector3(), Rr = new THREE.Vector3(), pl = new THREE.Vector3(), pr = new THREE.Vector3();
+    f.post = () => { if (!B?.upperarm01_L || !f.root.parent) return; const o = f.root.parent; o.updateMatrixWorld(true);
+      const ly = mark[1] - (f.seatDrop || 0) + (f.seatLift || 0) + 0.1, lz = mark[2] - (f.seatBack || 0) + 0.3;
+      o.localToWorld(L.set(mark[0] + 0.13, ly, lz)); o.localToWorld(Rr.set(mark[0] - 0.13, ly, lz));
+      o.localToWorld(pl.set(mark[0] + 0.4, ly + 0.05, mark[2] - 0.1)); o.localToWorld(pr.set(mark[0] - 0.4, ly + 0.05, mark[2] - 0.1));
+      const up = new THREE.Vector3(0, 1, 0).transformDirection(o.matrixWorld), fw = new THREE.Vector3(0, -0.35, 1).transformDirection(o.matrixWorld);
+      try { armTo(B, 'L', L, pl, 1, ARMS); armTo(B, 'R', Rr, pr, 1, ARMS); orientHand(B, 'L', up, fw); orientHand(B, 'R', up, fw); } catch {} }; }
   return f;
 }
 // (C3.4: a body the story already stood up in the street (taken out of the car: cast.js spawn) is not the car's to put away:
