@@ -96,33 +96,12 @@
  "opening": {
   "place": "@halcyon",
   "time": "dawn",
-  "stage": [],
-  "sets": {
-   "coffee": {
-    "room": "noodle-counter",
-    "light": "day",
-    "people": [
-     {
-      "who": "hoang",
-      "at": [
-       -1.2,
-       0.6
-      ],
-      "face": 0,
-      "pose": "talk"
-     },
-     {
-      "who": "doug",
-      "at": [
-       -0.05,
-       -0.55
-      ],
-      "face": 0,
-      "pose": "sit"
-     }
-    ]
+  "stage": [
+   {
+    "who": "doug",
+    "at": "@noodle-counter"
    }
-  },
+  ],
   "shots": [
    {
     "cam": "bridge-west-span",
@@ -170,34 +149,49 @@
     }
    },
    {
-    "set": "coffee",
     "cam": {
-     "rel": "hoang",
-     "right": 1.6,
-     "up": 0.4,
-     "fwd": 2.4
+     "rel": "doug",
+     "right": 3.2,
+     "up": 1.1,
+     "fwd": 7.5
+    },
+    "to": {
+     "rel": "doug",
+     "right": 2.2,
+     "up": 0.7,
+     "fwd": 5.2
     },
     "look": {
-     "rel": "hoang"
+     "rel": "doug",
+     "up": -0.2
     },
-    "fov": 42,
-    "dur": 4,
+    "fov": 40,
+    "dur": 6,
+    "where": {
+     "name": "Hyde Street",
+     "sub": "The Tenderloin · 8:05 AM"
+    },
     "say": "hoang",
     "line": "Officer. Two, like always. On the house."
    },
    {
-    "set": "coffee",
     "cam": {
      "rel": "doug",
-     "right": 0.4,
+     "right": 0.45,
      "up": 0.05,
+     "fwd": 1.9
+    },
+    "to": {
+     "rel": "doug",
+     "right": 0.4,
+     "up": 0.04,
      "fwd": 1.5
     },
     "look": {
      "rel": "doug"
     },
     "fov": 36,
-    "dur": 6,
+    "dur": 7,
     "say": "doug",
     "line": "Everything's on the house, Hoang. That's what a house is for.",
     "how": "warm",

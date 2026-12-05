@@ -267,17 +267,18 @@ const GUNNER_BARKS = [{ who: 'mandi', text: 'Tire.', on: 'hit', how: 'deadpan' }
 const OP = lines('M01.open');
 const opening = {
   place: '@halcyon', time: 'dawn',
-  stage: [],
-  sets: {
-    coffee: setOf('noodle-counter', 'fog-morning', ['hoang', 'doug']),
-  },
+  // (C4.1, the owner, 5 Dec: "delete opening scene with Det Doug and chef": the noodle counter's set and its chef cut. Doug
+  // is met on the street instead: alone at the kerb on Hyde Street at dawn, a slow push in on him, Hoang heard from the
+  // window off-screen, his own card. The same two voiced lines, no new takes)
+  stage: [{ who: 'doug', at: '@noodle-counter' }],
   shots: [
     { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'Yay Area, CA', sub: 'The Golden Gate · 8:00 AM · June' } },
     { cam: { rel: 'player', right: -30, up: 90, fwd: -80 }, to: { rel: 'player', right: -10, up: 60, fwd: -70 }, look: 'player', fov: 55, dur: 7 },
     { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: { rel: 'player' }, fov: 48, dur: 5,
       card: { who: HERO, is: 'hero', role: 'Hotel Guy. Thirteen years. Do not disturb.' } },
-    { set: 'coffee', cam: { rel: 'hoang', right: 1.6, up: 0.4, fwd: 2.4 }, look: { rel: 'hoang' }, fov: 42, dur: 4, say: 'hoang', line: OP[0].text },
-    { set: 'coffee', cam: { rel: 'doug', right: 0.4, up: 0.05, fwd: 1.5 }, look: { rel: 'doug' }, fov: 36, dur: 6, say: 'doug', line: OP[1].text, how: OP[1].how,
+    { cam: { rel: 'doug', right: 3.2, up: 1.1, fwd: 7.5 }, to: { rel: 'doug', right: 2.2, up: 0.7, fwd: 5.2 }, look: { rel: 'doug', up: -0.2 }, fov: 40, dur: 6,
+      where: { name: 'Hyde Street', sub: 'The Tenderloin · 8:05 AM' }, say: 'hoang', line: OP[0].text },
+    { cam: { rel: 'doug', right: 0.45, up: 0.05, fwd: 1.9 }, to: { rel: 'doug', right: 0.4, up: 0.04, fwd: 1.5 }, look: { rel: 'doug' }, fov: 36, dur: 7, say: 'doug', line: OP[1].text, how: OP[1].how,
       card: { who: 'doug', is: 'antagonist', role: 'Det. Doug. He is always in the neighborhood.' } },
     // (C3.1, the owner: Room 1412's morning news and Dana's kitchen card cut. Jake's own card stays, on the hotel's lit window)
     { cam: { rel: 'player', right: -8, up: 6, fwd: -22 }, look: 'player', fov: 50, dur: 5, title: true },
