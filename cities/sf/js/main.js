@@ -211,8 +211,29 @@ async function initApp() {
   // benchmark and every other world: 1.0 and the steps as ever)
   let dprBase = 1, dprFloor = 0, dprStep = 1;
   const dprOf = (k) => Math.max(dprFloor, k * dprBase);
+  // (the owner, 5 Dec: "phone seems like 480p ... could it detect what your phone can handle, i have a FOLD 5". A phone drew
+  // one pixel a CSS px (about 390 lines held sideways on a 3x screen). Its chip read from the probe: a flagship (Adreno 730
+  // and up: Snapdragon 8 Gen 1-3 and later; Immortalis or Mali-G715 and up; or 8 GB and 8 cores) up to 1.75 pixels a CSS px,
+  // a mid one (Adreno 640-72x, an iPhone, whose browser names no chip) 1.3, any other 1 as before. The resolution steps
+  // (gfx-auto adapt) still take it down when frames run long. ?phonesharp=<k> for one load; NYC.phoneSharp says what it chose)
+  const phoneSharp = (p) => {
+    try { const k = +new URLSearchParams(location.search).get('phonesharp'); if (k > 0) return Math.min(3, k); } catch (e) { /* no URL */ }
+    const g = (p && p.gpu) || {}, r = `${g.renderer || ''} ${g.vendor || ''} ${g.device || ''} ${g.desc || ''} ${g.arch || ''}`.toLowerCase();
+    const a = r.match(/adreno[^0-9]{0,12}(\d{3})/); if (a) { const n = +a[1]; return n >= 730 ? 1.75 : n >= 640 ? 1.3 : 1; }
+    if (/adreno-[78]/.test(r)) return 1.5;
+    if (/immortalis|mali-g7(1[5-9]|[2-9]\d)|mali-g9\d/.test(r)) return 1.5;
+    if (/apple/.test(r)) return 1.3;
+    if ((p?.mem || 0) >= 8 && (p?.cores || 0) >= 8) return 1.3;
+    return 1;
+  };
   window.NYC.setSharp = (cap = 2) => {
-    if (benchmarkResolution || window.NYC.quality?.tier === 'phone') return 1;
+    if (benchmarkResolution) return 1;
+    if (probe?.phone || window.NYC.quality?.tier === 'phone') {
+      const k = Math.min(phoneSharp(probe), Math.max(1, +cap || 1), window.devicePixelRatio || 1); window.NYC.phoneSharp = k;
+      if (!(k > 1)) return renderer.getPixelRatio();
+      dprBase = k; dprFloor = 0; renderer.setPixelRatio(dprOf(dprStep)); renderer.setSize(...renderSize()); return renderer.getPixelRatio();
+    }
+    if (window.NYC.quality?.tier === 'phone') return 1;
     // (r59's frame times: on a card gfx-auto does not know to be strong the 2x canvas halved a drive's frame rate (33 ms
     // p50 against 17): only a strong card is given it; every other machine keeps the picture it had)
     if (probe?.cls !== 'strong') return renderer.getPixelRatio();
