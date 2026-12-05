@@ -39,7 +39,7 @@ export async function runKastell(R, d = {}, t) {
     const f = await seatIn(R, g, crew[i], mark, 0, seat === 'driver').catch(() => null); if (!f) continue;
     // (her heading the car's, so a lens 'in front of her' is out through the windshield, not behind her head)
     f.heading = h; figs.push(f);
-    const k = new THREE.PointLight('#DCE6FF', 0.28, 1.3, 2); k.position.set(mark[0], mark[1] + 0.95, mark[2] + 0.45); g.add(k); lamps.push(k);
+    const k = new THREE.PointLight('#D6E2FF', 0.28, 1.6, 2); k.position.set(mark[0], mark[1] + 0.55, mark[2] + 0.75); // (a cool dash practical, below and in front of her face) g.add(k); lamps.push(k);
   }
   // out of the dark: it eases forward ~5 m over 3.5 s
   const t0 = performance.now(), p0 = g.position.clone(), dir = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
@@ -54,7 +54,7 @@ export async function runKastell(R, d = {}, t) {
     // (it rolls at the lens: from ~8 m to ~3 m off its nose over the shot; the faces behind the glass keyed up for it)
     const cam = [p0.x + dir.x * 8.2 - sx * 0.9, gy + 0.85, p0.z + dir.z * 8.2 - sz * 0.9], to = [p0.x + dir.x * 8.0 - sx * 0.85, gy + 0.85, p0.z + dir.z * 8.0 - sz * 0.85];
     const look = [pf.x, gy + 1.45, pf.z];
-    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) L.intensity = 1.1;
+    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) L.intensity = 3.2; // (the signature image: the white faces GLOW behind the dark glass)
     try { await R.shots([{ id: 'kastell-hero', dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
     for (const L of keys) L.intensity = 0.28;
   }
