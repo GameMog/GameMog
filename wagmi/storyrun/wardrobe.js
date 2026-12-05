@@ -927,13 +927,13 @@ let _towelTex = null;
 function towelTex() {
   if (_towelTex) return _towelTex;
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#E4DDCF'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#D9D0BF'; x.fillRect(0, 0, 256, 256);
   // (the weave: fine warm grey threads both ways)
   for (let i = 0; i < 256; i += 2) { x.fillStyle = `rgba(120,108,92,${0.06 + 0.05 * ((i * 7) % 3) / 2})`; x.fillRect(i, 0, 1, 256); x.fillRect(0, i, 256, 1); }
   // (the red stripes of its edge, at the fold)
   x.fillStyle = '#A8343A'; for (const y of [18, 32, 46]) x.fillRect(0, y, 256, 6);
   // (a small dark bloom soaking through at the middle: no gore)
-  const g = x.createRadialGradient(128, 140, 4, 128, 140, 52); g.addColorStop(0, 'rgba(92,18,20,0.85)'); g.addColorStop(0.6, 'rgba(110,26,26,0.45)'); g.addColorStop(1, 'rgba(110,26,26,0)');
+  const g = x.createRadialGradient(128, 136, 6, 128, 136, 92); g.addColorStop(0, 'rgba(84,12,16,0.95)'); g.addColorStop(0.45, 'rgba(112,22,24,0.75)'); g.addColorStop(0.8, 'rgba(130,40,38,0.3)'); g.addColorStop(1, 'rgba(130,40,38,0)');
   x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; _towelTex = t; return t;
 }
@@ -1005,8 +1005,17 @@ export function thing(kind) {
     // its top fold on its own faces), which fought in the depth buffer into white shards and paper planes round his fingers.
     // Now one soft pad of folded cloth: a rounded block 4.5 cm thick, its weave, its red stripes at the fold and a small dark
     // bloom at its middle painted on it (one surface, nothing to fight), a matte cotton)
-    const cloth = std({ map: towelTex(), roughness: 0.96 });
-    add(new RoundedBoxGeometry(0.2, 0.045, 0.14, 3, 0.014), cloth, 0, 0.004, 0);
+    // (C4.1, the owner's live play: "Jake pressing a white box on Victor's chest reads as nonsense". The pad read as a
+    // block: a hard-edged slab, near white. Now a crumpled cloth bunched in his hands: one soft sheet heaped in folds,
+    // its edges drooping off the body, soaked dark red through the middle, so it reads as a towel pressed on a wound)
+    const cloth = std({ map: towelTex(), roughness: 0.97, side: THREE.DoubleSide });
+    const geo = new THREE.PlaneGeometry(0.3, 0.24, 24, 20); geo.rotateX(-Math.PI / 2);
+    const P = geo.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x / 0.15, z / 0.12);
+      const heap = 0.035 * Math.max(0, 1 - r * r) + 0.008 * Math.sin(x * 61 + z * 23) * Math.cos(z * 47 - x * 19) + 0.006 * Math.sin(x * 113 - z * 71);
+      P.setY(i, heap - 0.03 * Math.max(0, r - 0.75)); }
+    geo.computeVertexNormals();
+    add(geo, cloth, 0, 0.0, 0);
   } else if (kind === 'recorder') {
     // (the market's security recorder: the places crew's DVR (dvr.js, round 3; it had been a plain black box), set as
     // heroCarry holds it: on its end, the bezel and its lights to the front, the lid outward, the cut cords hanging; its
