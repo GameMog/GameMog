@@ -11,7 +11,7 @@ import * as THREE from 'three/webgpu';
 import { seatsOf, seatIn, unseatFrom } from './robotaxi.js';
 import { unglass } from './rampage.js';
 
-const SEATS = ['driver', 'passenger', 'rearR', 'rearL'];
+const SEATS = ['driver', 'passenger', 'rearR', 'rearL'], LIFT = 0.18;
 export async function runKastell(R, d = {}, t) {
   const W = R.W, st = (W.act2 ||= {});
   if (d.leave) return leave(R, st, d, t);
@@ -24,6 +24,8 @@ export async function runKastell(R, d = {}, t) {
   const h = h0 + Math.PI; // (nose to Jake)
   const g = T.obj; g.position.set(x, R.cm.getGroundHeight(x, z, 'car'), z); g.rotation.set(0, h, 0); g.name = 'wagmi-kastell-debut';
   try { unglass(g); } catch {}
+  // (C4.1: the glass barely there, its sheen low, so the painted faces read through it and not the sky's reflection)
+  g.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material || [])) if (m && m.transparent && m.depthWrite === false && m.opacity <= 0.42) { m.opacity = 0.1; m.envMapIntensity = 0.15; m.roughness = Math.max(m.roughness ?? 0, 0.35); } });
   R.app.scene.add(g);
   // the headlamps: two warm-white beams down the yard at Jake, and the lamps' own glow
   const lamps = [];
@@ -39,7 +41,11 @@ export async function runKastell(R, d = {}, t) {
     const f = await seatIn(R, g, crew[i], mark, 0, seat === 'driver').catch(() => null); if (!f) continue;
     // (her heading the car's, so a lens 'in front of her' is out through the windshield, not behind her head)
     f.heading = h; figs.push(f);
-    const k = new THREE.PointLight('#D6E2FF', 0.28, 1.6, 2); k.position.set(mark[0], mark[1] + 0.55, mark[2] + 0.75); // (a cool dash practical, below and in front of her face) g.add(k); lamps.push(k);
+    // (C4.1: sat up in the seat: the seat marks put her head bone ~1.3 m off the road, under the Kastell's sill line,
+    // a child's height behind the glass; 18 cm up puts her eyes in the windshield, the head still clear of the roof)
+    f.root.position.y += LIFT;
+    const k = new THREE.PointLight("#D6E2FF", 0.2, 1.0, 2); k.position.set(mark[0], mark[1] + LIFT + 0.42, mark[2] + 0.55); // (a cool dash practical, just below and in front of her face)
+    g.add(k); lamps.push(k);
   }
   // out of the dark: it eases forward ~5 m over 3.5 s
   const t0 = performance.now(), p0 = g.position.clone(), dir = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
@@ -52,11 +58,13 @@ export async function runKastell(R, d = {}, t) {
     const pf = p0.clone().addScaledVector(dir, 5), sx = Math.cos(h), sz = -Math.sin(h), gy = R.cm.getGroundHeight(pf.x, pf.z, 'person');
     // (between the car and the people stood round Jake: 5.5 m off its nose, low, a wide lens; it rolls into the frame)
     // (it rolls at the lens: from ~8 m to ~3 m off its nose over the shot; the faces behind the glass keyed up for it)
-    const cam = [p0.x + dir.x * 8.6 - sx * 0.9, gy + 1.05, p0.z + dir.z * 8.6 - sz * 0.9], to = [p0.x + dir.x * 8.4 - sx * 0.85, gy + 1.1, p0.z + dir.z * 8.4 - sz * 0.85];
-    const look = [pf.x, gy + 1.75, pf.z]; // (the windshield, not the grille: the faces are the picture)
-    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) { L.intensity = 6; L.distance = 2.2; } // (the signature image: the white faces GLOW behind the dark glass)
-    try { await R.shots([{ id: 'kastell-hero', keep: true, dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
-    for (const L of keys) L.intensity = 0.28;
+    // (C4.1, the owner: the faces must GLOW behind the dark windshield and the shot hold: from eye height ~10 m off the
+    // stop, a long lens on the windshield, a slow push as it rolls up and settles; the grille below the frame's centre)
+    const cam = [p0.x + dir.x * 10.6 - sx * 0.25, gy + 2.05, p0.z + dir.z * 10.6 - sz * 0.25], to = [p0.x + dir.x * 10.1 - sx * 0.2, gy + 2.0, p0.z + dir.z * 10.1 - sz * 0.2];
+    const look = [pf.x + dir.x * 0.35, gy + 1.5, pf.z + dir.z * 0.35]; // (the windshield, not the grille: the faces are the picture)
+    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) { L.intensity = 0.5; L.distance = 1.05; } // (the signature image: the white faces GLOW behind the dark glass)
+    try { await R.shots([{ id: 'kastell-hero', keep: true, dur: 3.4, cam, to, look, lookTo: look, fov: 30 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
+    for (const L of keys) L.intensity = 0.2;
   }
   R.M?.()?.log?.push(['kastell', 'arrive', figs.length]);
   return { car: true, crew: figs.length };

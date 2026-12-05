@@ -1573,9 +1573,18 @@ export function createRunner(ctx) {
     const hx = P.position.x, hz = P.position.z, hp = near(hx, hz); if (!hp) { console.warn('[storyrun] pavement: none within 22 m of', Math.round(hx), Math.round(hz)); return; }
     let dx = hp[0] - hx, dz = hp[1] - hz;
     if (dx || dz) { const n = Math.hypot(dx, dz), ex = hp[0] + (dx / n) * 1.0, ez = hp[1] + (dz / n) * 1.0; if (on(ex, ez)) { hp[0] = ex; hp[1] = ez; } dx = hp[0] - hx; dz = hp[1] - hz; putAt(W, { dan: [hp[0], hp[1], P.heading] }); }
+    // (C4.1: each one kept apart from those already moved and from him: two snapped to the same nearest paving stood
+    // one inside the other (M06's debut, Kessler inside Jenna for the whole scene, "Hi, Jay." a coat round two bodies))
+    const placed = [hp];
+    const free = (x, z) => placed.every((p) => Math.hypot(p[0] - x, p[1] - z) > 0.95);
     for (const n of M?.npcs || []) {
       const f = cast.get(n); if (!f || !f.root.visible) continue;
-      const q = near(f.root.position.x + dx, f.root.position.z + dz); if (!q) continue;
+      let q = near(f.root.position.x + dx, f.root.position.z + dz); if (!q) continue;
+      if (!free(q[0], q[1])) {
+        const toMe = Math.atan2(hp[0] - q[0], hp[1] - q[1]);
+        found: for (const r of [1.1, 1.8, 2.6]) for (let k = 0; k < 8; k++) { const a = toMe + PI / 2 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (PI / 4), px = q[0] + Math.sin(a) * r, pz = q[1] + Math.cos(a) * r; if (on(px, pz) && free(px, pz)) { q = [px, pz]; break found; } }
+      }
+      placed.push(q);
       f.at(q[0], q[1], Math.atan2(hp[0] - q[0], hp[1] - q[1]));
     }
     app.cameraSystem.resetForTeleport?.();
