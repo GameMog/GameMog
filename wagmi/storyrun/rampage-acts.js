@@ -734,6 +734,12 @@ const STAGERS = {
     const f = findFrontage(W, { x: p.x, z: p.z, nx: n.x, nz: n.z });
     const wallAt = { x: p.x + n.x * (f.line - 0.05), z: p.z + n.z * (f.line - 0.05) }, outH = Math.atan2(-n.x, -n.z);
     const A = buildAtm(THREE); A.group.position.set(wallAt.x, ground(wallAt.x, wallAt.z, 'person'), wallAt.z); A.group.rotation.y = outH; app.scene.add(A.group); cleanups.push(() => A.dispose());
+    // (C4, the lead's sweep: the chain shot read black at night with Kessler's "Three. Two." on it: the ATM's own screen glow
+    // and the bank's security lamp over it, a warm key on the wall, the chain and the Kastell's flank; a cool fill from
+    // the street side. Lights for the cut-in only)
+    { const gy = ground(wallAt.x, wallAt.z, 'person'), kL = new THREE.PointLight('#FFE2BE', phone ? 22 : 34, 16, 1.4), fL = new THREE.PointLight('#B8CCFF', phone ? 10 : 16, 18, 1.5);
+      kL.position.set(wallAt.x - n.x * 1.6, gy + 3.0, wallAt.z - n.z * 1.6); fL.position.set(p.x - n.x * 3, gy + 2.4, p.z - n.z * 3); kL.castShadow = false; fL.castShadow = false;
+      app.scene.add(kL, fL); cleanups.push(() => { kL.removeFromParent(); fL.removeFromParent(); }); }
     clearCrowd(wallAt.x, wallAt.z, 16);
     // the Kastell nose out at the kerb past it, its rear (the winch) to the ATM
     place(lead, sAt + 6.5, side * (site.kerb - 1.3), null, 0);
