@@ -57,7 +57,10 @@ export const CINE_GRADES = {
     // (play: the same grade, toned down so a drive stays readable; 1 in a cutscene)
     // (C3.3, the owner: ONE consistent grade across the whole game, play and driving included: the street at most of the
     // grade too (contrasty and cinematic in the day, not flat or pastel), and the key on a face a clean white, not amber)
-    play: 0.85,
+    // (C3.4, the owner 4 Dec: "Hollywood cinematic lighting for cutscenes ONLY ... go back to lighting before this note, it was
+    // good throughout driving and gameplay": play and driving back to C3.2's share and look (0.45, no day face, C3.2's split
+    // tone, no shoulder); the C3.3 look below (the day face, post-processing's cineCut) in a cutscene and a set only)
+    play: 0.45,
     // (C3.3, the owner's daytime: the full grade over a sunlit street read as an amber haze (its bloom off the sky and the
     // warm tint on every bright thing), flat and pastel. On the street by day (not in a set) the grade's day face: no bloom
     // haze, deeper blacks (the toe), the mids barely lifted, a lighter split, the exposure near the street's own: hard sun and
@@ -97,7 +100,7 @@ export function installCineGrade(W, name0) {
   } catch {}
   // (the rain finer, shorter and fainter, the wet road doing the work: the owner's lead, "the streaks look like scratches")
   try { const R = window.NYC?.WEATHER_MODES; for (const [k, f] of [['rain', 1], ['drizzle', 0.9]]) { const m = R?.[k]; if (m && !m.cineDone) { m.w *= 0.62 * f; m.h *= 0.66; m.alpha *= 0.55; if (m.sky && Number.isFinite(m.sky.wet)) m.sky.wet = Math.max(m.sky.wet, 0.85); m.cineDone = true; } } } catch {}
-  let k = 0, last = performance.now();
+  let k = 0, cu = 0, last = performance.now();
   const on = () => document.body.classList.contains('wg-cine') || !!W.cutscene || !!W.hwInSet?.();
   const tick = () => {
     if (W.cineGrade !== name) return;
@@ -107,15 +110,18 @@ export function installCineGrade(W, name0) {
     const want = on() ? 1 : (Number.isFinite(W.cinePlay) ? W.cinePlay : (G.play ?? 0));
     k += (want - k) * Math.min(1, dt * (want > k ? 6 : 3.5));
     if (Math.abs(want - k) < 0.002) k = want;
+    { const wc = on() ? 1 : 0; cu += (wc - cu) * Math.min(1, dt * (wc > cu ? 6 : 3.5)); if (Math.abs(wc - cu) < 0.002) cu = wc; }
     const C = W.app?.postFX?.colorGrade;
     if (C?.cine) {
       C.cine.value = k;
       const P = G.post, D = G.day;
       // (how much night: the city's window glow, as the hero car's light reads it (crash/herolight.js); a set always night)
       const gl = window.NYC?.cityUniforms?.uInteriorGlow?.value, nn = Number.isFinite(gl) ? Math.min(1, Math.max(0, (gl - 0.6) / 0.55)) : 1;
-      const n = !D || W.hwInSet?.() ? 1 : nn * nn * (3 - 2 * nn), mx = (k2) => (D ? D[k2] + (P[k2] - D[k2]) * n : P[k2]);
-      W.cineNight = n;
+      // (the day face in a cutscene only: in play the night face throughout, C3.2's post as it was)
+      const n0 = !D || W.hwInSet?.() ? 1 : nn * nn * (3 - 2 * nn), n = n0 + (1 - n0) * (1 - cu), mx = (k2) => (D ? D[k2] + (P[k2] - D[k2]) * n : P[k2]);
+      W.cineNight = n0;
       C.cineExposure.value = mx('exposure'); C.cineToe.value = mx('toe'); C.cineLift.value = mx('lift'); C.cineSplit.value = mx('split'); C.cineVignette.value = mx('vignette'); C.cineBloom.value = mx('bloom');
+      if (C.cineCut) C.cineCut.value = cu;
       if (C.cineFloor) C.cineFloor.value = D ? (D.floor ?? 0) + ((P.floor ?? 0) - (D.floor ?? 0)) * n : P.floor ?? 0;
     }
     W.cineK = k;

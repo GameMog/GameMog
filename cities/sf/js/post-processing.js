@@ -49,6 +49,9 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   const cineExposure = uniform(0.6), cineToe = uniform(0.03), cineLift = uniform(0.24), cineSplit = uniform(1.35), cineVignette = uniform(0.55), cineBloom = uniform(0.9);
   // (the grade's black point, a film print's: the deepest black lifted to it (linear), so a shadow keeps a shape; 0 none)
   const cineFloor = uniform(0);
+  // (C3.4, the owner: the C3.3 look (its split tone, its shoulder) in a cutscene only: 1 while a cutscene or a set is on, 0 in
+  // play and driving, which keep C3.2's grade)
+  const cineCut = uniform(0);
   const fogEnabled = uniform(1);
   const inverseProjection = uniform(camera.projectionMatrixInverse);
   const cameraWorld = uniform(camera.matrixWorld);
@@ -159,12 +162,13 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
       // orange, and a clean white key reads white on a face. A near-white (little chroma) takes a tenth of the amber)
       const cmx = max(max(color.r, color.g), color.b), cmn = min(min(color.r, color.g), color.b), sat = cmx.sub(cmn).div(max(cmx, 0.0001));
       const warmHi = mix(vec3(1.05, 1.0, 0.95), vec3(1.16, 1.0, 0.8), smoothstep(0.12, 0.45, sat));
-      const tone = mix(mix(vec3(1), vec3(0.86, 0.93, 1.13), sh), warmHi, hi);
+      const tone33 = mix(mix(vec3(1), vec3(0.86, 0.93, 1.13), sh), warmHi, hi), tone32 = mix(mix(vec3(1), vec3(0.82, 0.98, 1.16), sh), vec3(1.18, 1.0, 0.76), hi);
+      const tone = mix(tone32, tone33, cineCut);
       color.mulAssign(mix(vec3(1), tone, cineSplit.mul(cine)));
       // (and a shoulder on the brightest: a sunlit window, a car's lettering, a lit sign roll off to a bright white instead
       // of a flat blown patch (the owner's yellow building and the crash's POLICE))
       const lh = max(dot(color, W3), 0.0001), over = max(lh.sub(0.85), 0.0);
-      color.mulAssign(mix(float(1), min(float(0.85).add(over.div(float(1).add(over.mul(1.6)))).div(lh), float(1)), cine));
+      color.mulAssign(mix(float(1), min(float(0.85).add(over.div(float(1).add(over.mul(1.6)))).div(lh), float(1)), cine.mul(cineCut)));
       // (the shadows a little less coloured, the lit skin and lamps as they are)
       const g2 = dot(color, W3);
       color.assign(mix(color, mix(vec3(g2), color, 0.8), sh.mul(cine)));
@@ -200,7 +204,7 @@ function createPostProcessing(renderer, sceneColor, reflections, depth, camera, 
   }
 
   applyPreset('golden');
-  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split, cine, cineExposure, cineToe, cineLift, cineSplit, cineVignette, cineBloom, cineFloor };
+  return { outputNode, fogEnabled, bloomPass, applyPreset, exposure, contrast, saturation, balance, split, cine, cineExposure, cineToe, cineLift, cineSplit, cineVignette, cineBloom, cineFloor, cineCut };
 }
 
 Object.assign(window.NYC, { createPostProcessing });
