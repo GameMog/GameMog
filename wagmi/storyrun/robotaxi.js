@@ -149,14 +149,31 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
   const hip = f.bones?.root || f.bones?.pelvis || null;
   if (hip) { obj.worldToLocal(hip.getWorldPosition(_hv)); f.root.position.set(mark[0] - _hv.x, mark[1] - _hv.y, mark[2] - _hv.z); }
   else f.root.position.set(mark[0], mark[1] - 0.95, mark[2]);
+  // (C4.1, the owner: heads out of the coupe's roof on the rides. Dan's sitting clip leans the body forward over its hips:
+  // the head 20 cm ahead of the hip, under the windshield's header and out past the roof's front edge. Sat back into the
+  // seat about the hip until the head is over it, as a driver sits: at most 0.3 rad)
+  try {
+    const hb = f.bones?.head, pb = f.bones?.root || f.bones?.pelvis;
+    if (hb && pb) { obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true);
+      const H = obj.worldToLocal(hb.getWorldPosition(new THREE.Vector3())), P = obj.worldToLocal(pb.getWorldPosition(new THREE.Vector3()));
+      const lean = Math.atan2(H.z - P.z, H.y - P.y);
+      if (lean > 0.08) { const a = -Math.min(0.3, lean - 0.04), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
+        f.root.position.sub(P).applyQuaternion(q).add(P); f.root.quaternion.premultiply(q); f.seatLean = a; } }
+  } catch {}
   // (under the roof: the head's top kept 5 cm under the car's own roof over the seat, the body lowered at most 25 cm)
   try {
     obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true);
     const head = f.bones?.head; if (head) {
-      const hp = head.getWorldPosition(new THREE.Vector3()), top = hp.y + 0.12, up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
-      const rc = new THREE.Raycaster(hp.clone().addScaledVector(up, -0.3), up, 0, 1.2), hits = [];
+      const hp = head.getWorldPosition(new THREE.Vector3()), top = hp.y + 0.2, up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
+      const hits = [];
       obj.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o.visible) { let p = o, people = false; while (p && p !== obj) { if (/^storyrun-/.test(p.name)) people = true; p = p.parent; } if (!people) hits.push(o); } });
-      const h = rc.intersectObjects(hits, false).find((x) => x.point.y > hp.y - 0.05);
+      // (C4.1, the owner: heads out through the coupe's roof on every ride. The ray up from inside met only the roof's back
+      // faces, which a one-sided roof never returns: the roof is found from above as well, a ray down onto its outside)
+      const rc = new THREE.Raycaster(hp.clone().addScaledVector(up, -0.3), up, 0, 1.2);
+      let h = rc.intersectObjects(hits, false).find((x) => x.point.y > hp.y - 0.05);
+      if (!h) { const dn = new THREE.Raycaster(hp.clone().addScaledVector(up, 1.0), up.clone().negate(), 0, 1.05); const d = dn.intersectObjects(hits, false).find((x) => x.point.y > hp.y - 0.05); if (d) h = { point: d.point.clone().addScaledVector(up, -0.03) }; }
+      // (and a car whose shell no ray returns (a sheet coupe's merged body): its own top, less the roof's thickness)
+      if (!h) { const bx = new THREE.Box3(); for (const o of hits) bx.expandByObject(o); if (Number.isFinite(bx.max.y) && bx.max.y > hp.y - 0.05 && bx.max.y < hp.y + 1.2) h = { point: new THREE.Vector3(hp.x, bx.max.y - 0.07, hp.z) }; }
       if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(0.25, over); f.root.position.y -= f.seatDrop; } }
     }
   } catch {}
