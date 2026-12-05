@@ -610,12 +610,21 @@ export function builderProblems(pack: PackV2, input: StorykitInput, meta?: Story
   // a search of the hero's own car says so (on: "ride"): the hold is then at the car wherever he parked it. Written as a
   // search at the place, it waits at the corner, and a player who parked a block away finds nothing there (the Velvet
   // Run, 5 Nov: "Search the Vesper's trunk." at First Avenue, given up)
+  // (the owner's Toms River story, 5 Dec: refused 3 times over "open the crab crate", "plug in the drive": the car's label
+  // began "The ...", so its "name" was "The" and every search with "the" in it read as a search of his car. The name is
+  // now the label's first word that is not a common word; and a trunk that is someone else's ("Gil's sedan's trunk", or
+  // another of the story's cars named) is not his)
+  const COMMON = /^(the|a|an|his|her|their|our|your|my|old|big|new|little|black|white|red|blue|grey|gray|green|silver|gold|dark|car|van|truck|sedan|coupe|wagon|suv)$/i;
+  const otherCars = (pack.vehicles ?? []).flatMap((x: PackV2) => String(x?.label || '').split(/\s+/)).map((w: string) => w.replace(/\W/g, '')).filter((w: string) => w.length >= 3 && /^[A-Z]/.test(w) && !COMMON.test(w));
   for (const m of all) {
-    const v = (pack.vehicles ?? []).find((x: PackV2) => x && (x.id || x.stock) === m?.vehicle), name = String(v?.label || '').split(/\s+/).find((w: string) => w.length >= 3 && /^[A-Z]/.test(w));
+    const v = (pack.vehicles ?? []).find((x: PackV2) => x && (x.id || x.stock) === m?.vehicle), name = String(v?.label || '').split(/\s+/).map((w: string) => w.replace(/\W/g, '')).find((w: string) => w.length >= 3 && /^[A-Z]/.test(w) && !COMMON.test(w));
+    const others = otherCars.filter((w: string) => w !== name);
     for (const x of kinds(m?.steps)) {
       if (x?.type !== 'search' || x.on || m?.vehicle === 'on-foot') continue;
       const words = `${x.label || ''} ${x.objective || ''}`;
-      if (/\b(trunk|boot|tailgate|glove ?box)\b/i.test(words) || (name && new RegExp(`\\b${name.replace(/\W/g, '')}\\b`, 'i').test(words))) out.push(`mission ${m.id}: the search "${x.label}" is of the hero's own car: write "on": "ride" (and "part": "trunk", "door" or "hood"), so the hold is at the car wherever the player parks it.`);
+      const own = String(v?.label || '').toLowerCase(), typed = /\b(sedan|van|truck|coupe|wagon|suv|pickup|cab|taxi|limo|jeep|car)['’]s\b/i.exec(words);
+      const someoneElses = (typed && !own.includes(typed[1].toLowerCase())) || /\b[A-Z][a-z]+['’]s\b/.test(words) && !(name && new RegExp(`\\b${name}['’]s\\b`, 'i').test(words)) || others.some((w: string) => new RegExp(`\\b${w}\\b`, 'i').test(words));
+      if ((/\b(trunk|boot|tailgate|glove ?box)\b/i.test(words) && !someoneElses) || (name && new RegExp(`\\b${name}\\b`, 'i').test(words))) out.push(`mission ${m.id}: the search "${x.label}" is of the hero's own car: write "on": "ride" (and "part": "trunk", "door" or "hood"), so the hold is at the car wherever the player parks it.`);
     }
   }
   // the opening (the owner, 5 Nov, after The Velvet Run: "no opening cinematic explaining the situation and introducing
