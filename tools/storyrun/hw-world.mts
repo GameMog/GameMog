@@ -62,6 +62,9 @@ if (T2) {
   // merged in). The other t2 bodies' neck patch is fixed in the engine (face.js: every primitive on the skin's material
   // shaded alike). HotelWeek/cast/t2/build/t2b)
   for (const k of ['dana', 'victor']) if (BODY_OF[k] === `${k}-t2` && existsSync(path.join(BODIES, `${k}-t2b.glb`))) BODY_OF[k] = `${k}-t2b`;
+  // (C4.3, the owner 5 Dec: Price's chest (the shirt-front patch torn through by the clothes under it): his clothing layers pushed apart in bind space (clothes, shirt +3 mm, suit +6, lapels +7.5), the shirt
+  // matte: HotelWeek/cast/jake-c41/layers.mjs -> <k>-t2c. --t2-layers-old: the t2 files)
+  if (!a.includes('--t2-layers-old')) for (const k of ['price']) if (BODY_OF[k] === `${k}-t2` && existsSync(path.join(BODIES, `${k}-t2c.glb`))) BODY_OF[k] = `${k}-t2c`;
 }
 // (C3.1.1, the owner: Insp. Park "the HEAD IS MISSING ... a dark blob with a bun and a thin black stick for a neck" on live
 // C3.1: her t2 head (park-t2) is not drawn in the engine (C3 and C3.1 alike, the world's file, found by the cast gate,
@@ -2309,6 +2312,10 @@ if (!a.includes('--old-goons')) {
     p.hands = [{ side: 'L', at: [0.0, 1.17, 0.31], pole: [-0.4, 0.9, 0.05], k: 1 }];
   }
 }
+// (C4.3, the owner 5 Dec: Jake's car IDENTICAL to Oaktown's Blackout (gamemog.com/g/oaktown: fleetCar 'muscle-car', the
+// fleet's muscle69 model on its story sheet), matte black; the sheet's handling, steering and V8 already match Oaktown's)
+world.fleetCar = 'muscle-car';
+(world as any).fleetCoat = true; // (its fleet cars in their sheets' finish: Jake's matte, Doug's gloss black, the blue: wagmi/fleet-car.js)
 // (C3.4, the owner 4 Dec: Mandi is JENNA in Goonstown (her pack id stays 'mandi'). The pack's own id refs the gate leaves as
 // they are (a ride's passenger, a kerb's remove, a gunner's barks, the sedan's owner) answered to her by name, case
 // aside: 'mandi' was 'Mandi'. Each now says her name; the voice cast's ids and the body files keep theirs)
