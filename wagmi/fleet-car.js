@@ -387,6 +387,11 @@ export function buildFleetCar(THREE, sheet) {
   T.chaseDistance = +(2.6 + 0.67 * m.length + Math.min(1.5 * Math.max(0, m.height - 1.4), 0.9)).toFixed(2);
   T.chaseHeight = +(0.55 + 0.86 * m.height).toFixed(2);
   Object.assign(rs, { length: m.length, width: m.width, height: m.height, fleet: sheet.fleet, fleetCar: car });
+  // (C4.3, the owner: Jake's Blackout 'matte black'. A world with fleetCoat (Goonstown) wears its sheet's finish: matte a
+  // flat coat, satin half, gloss most of the showroom coat (a full one mirrors the sky until a black car reads silver:
+  // Doug's coupe). Every other world keeps the full coat it always had)
+  try { const def = globalThis.window?.WAGMI?.pack?.def; if (def?.fleetCoat && car.uniforms?.setCoat) { const f = sheet.paint?.finish; const c = new (globalThis.window.NYC.THREE.Color)(sheet.paint?.base || '#888888'), dark = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.02;
+    car.uniforms.setCoat(f === 'matte' ? 0.12 : f === 'satin' ? 0.45 : dark ? 0.3 : 0.6); } } catch {}
   // (no door cut in the model: doorless, ride.js keeps its no-op setDoor and he just gets in)
   rs.doors = null;
   return rs;

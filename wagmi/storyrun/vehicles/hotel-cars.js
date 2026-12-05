@@ -79,7 +79,7 @@ export const HOTEL_CARS = Object.freeze({
   // (C3.2, the owner: Det. Doug's car is a replica of Jake's Oaktown coupe made ALL black, gloss where Jake's is matte, so
   // the two read apart: the body, trim, wheels and the glass's tint black, no livery, no POLICE, nothing on the roof. It
   // replaces the boxy patrol interceptor as his car everywhere (hw-world CAR_OF doug-car and doug-coupe))
-  'doug-black': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.7, sheet: {
+  'doug-black': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.7, fleet: 'muscle69', sheet: {
     v: 1, id: 'hotel.doug-black', label: 'The Blackout', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
     proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
     body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
@@ -94,7 +94,7 @@ export const HOTEL_CARS = Object.freeze({
   // (Goonstown V2.1, the owner's amendment 3 (3 Dec): when the crew crash the Kastell they ditch it for an Oaktown coupe in
   // BLUE, the Oaktown model's on-screen debut (before Jake's matte black and Doug's gloss black): the Blackout's sheet in a
   // deep gloss blue, its own plate)
-  'goon-blue': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.65, sheet: {
+  'goon-blue': { noun: 'coupe', label: 'Coupe', cls: 'coupe', group: 'everyday', mass: 1.65, fleet: 'muscle69', sheet: {
     v: 1, id: 'hotel.goon-blue', label: 'The Blue Coupe', noun: 'coupe', family: 'car4', class: 'muscle', era: 1970, condition: 'daily',
     proportions: { length: 0.2, rideHeight: -0.2, wheelSize: 0.2, bonnet: 0.5 },
     body: { rear: 'fastback', doors: 2, roof: 'fixed', crease: 'muscle-hips', hood: 'scoop', aero: 'ducktail', trim: 'black' },
@@ -168,7 +168,11 @@ export function preloadHotelCars(ids = Object.keys(HOTEL_CARS), { lod = 0 } = {}
     const k = key(id, lod);
     if (loaded.has(k)) return loaded.get(k);
     if (HOTEL_CARS[id].roadster) { const p = import('../../roadster.js').then((m) => { ROADSTER_BUILD.fn = m.buildRoadster; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
-    if (HOTEL_CARS[id].sheet) { const p = import('./build-vehicle.js').then((m) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
+    // (C4.3: a sheet car naming a fleet model (fleet: 'muscle69', Oaktown's Blackout) loads that model and its builder too;
+    // if either fails it is built from its sheet as before)
+    if (HOTEL_CARS[id].sheet) { const fl = HOTEL_CARS[id].fleet, F = globalThis.window?.NYC?.Fleet;
+      const p = Promise.all([import('./build-vehicle.js'), fl && F ? Promise.all([import('../../fleet-car.js'), F.load(fl)]).then(([m]) => { FLEET_BUILD.fn = m.buildFleetCar; }).catch((e) => console.warn('[storyrun] fleet car', fl, e)) : null])
+        .then(([m]) => { SHEET_BUILD.fn = m.buildVehicle; loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     if (HOTEL_CARS[id].wedge) { const p = wedgeFill(id).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
     // (V2.1: the Kastell, built whole by ../kastell.js (a GLB and its finish), a few kept ahead as the wedges are)
     if (HOTEL_CARS[id].gwagon) { const THREE = globalThis.window?.NYC?.THREE; const p = import('../kastell.js').then((m) => { KASTELL_BUILD.m = m; return m.fillKastell(THREE, 2); }).then(() => { loaded.set(k, PROC); return PROC; }); loaded.set(k, p); return p; }
@@ -231,10 +235,14 @@ function roadsterCar(THREE, id, meta) {
   return car;
 }
 // (a car built from a vehicle sheet: the Blackout)
-const SHEET_BUILD = { fn: null };
+const SHEET_BUILD = { fn: null }, FLEET_BUILD = { fn: null };
 function sheetCar(THREE, id, meta) {
   if (!SHEET_BUILD.fn) return null;
-  const v = SHEET_BUILD.fn(THREE, meta.sheet);
+  // (C4.3, the owner 5 Dec: the Oaktown car IDENTICAL: a sheet naming a fleet model wears it (wagmi/fleet-car.js, the
+  // sheet's paint, lamps and sound on the realistic body), once loaded; its own Story Kit body otherwise)
+  let v = null;
+  if (meta.fleet && FLEET_BUILD.fn && globalThis.window?.NYC?.Fleet?.get?.(meta.fleet)) try { v = FLEET_BUILD.fn(THREE, { ...meta.sheet, fleet: meta.fleet }); } catch (e) { console.warn('[storyrun] fleet car', id, e); v = null; }
+  if (!v) v = SHEET_BUILD.fn(THREE, meta.sheet);
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt); tilt.add(v.group);
   v.group.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material?.transparent; m.receiveShadow = true; } });

@@ -167,9 +167,11 @@ function material(kind, o = {}) {
   let col = mix(base.rgb, paintCol, paintMask);
   col = mix(col, color(0x0b1015), farGlass);
   const paintRough = liv ? float(0.42) : float(0.3), paintMetal = liv ? float(0.1) : float(0.5);
-  let rough = mix(orm.g, paintRough, paintMask);
+  // (a coat under 1 (U.coat): the paint rougher and less metallic toward a matte finish)
+  const coatK = U && U.coat ? U.coat : float(1);
+  let rough = mix(orm.g, mix(float(0.62), paintRough, coatK), paintMask);
   rough = mix(rough, float(0.06), farGlass);
-  let metal = mix(orm.b, paintMetal, paintMask);
+  let metal = mix(orm.b, paintMetal.mul(coatK), paintMask);
   metal = mix(metal, float(0.2), farGlass);
   // (Mog City, the high quality lighting tier, js/sky-occlusion.js: the traffic's paint too a rough dielectric base under a
   // glossy clearcoat, as Ben Houston's enhanced Slop New York a53ddb3 (MIT), and the sky its street lets through)
@@ -180,7 +182,7 @@ function material(kind, o = {}) {
   mat.roughnessNode = rough;
   mat.metalnessNode = metal;
   mat.aoNode = mix(orm.r, float(1), paintMask);
-  if (o.hero || HQ) mat.clearcoatNode = paintMask.mul(liv ? 0.4 : 1);
+  if (o.hero || HQ) mat.clearcoatNode = paintMask.mul(liv ? 0.4 : 1).mul(coatK);
   if (HQ) window.NYC.HQL.applyOpen(mat, mix(orm.r, float(1), paintMask), { bounce: false });
   if (state) {
     // the lamps: state x brake, y left (+x) indicator, z right, w livery (1 police: its bar flashing; 2 parked: dark)
@@ -210,7 +212,10 @@ function material(kind, o = {}) {
 let uid = 0;
 function uniforms(paintHex = '#888888') {
   const U = { id: 'u' + uid++, paint: T.uniform(new THREE.Color(paintHex)), state: T.uniform(new THREE.Vector4(0, 0, 0, 0)),
-    second: T.uniform(new THREE.Color(paintHex)), split: T.uniform(new THREE.Vector4(0, 0, 0, 0)) };
+    second: T.uniform(new THREE.Color(paintHex)), split: T.uniform(new THREE.Vector4(0, 0, 0, 0)),
+    // (C4.3: the paint's coat, 1 the showroom clear coat every car had; lower for a satin or matte finish: Goonstown's cars)
+    coat: T.uniform(1) };
+  U.setCoat = (k) => { U.coat.value = Math.max(0, Math.min(1, +k)); };
   U.setPaint = (hex) => U.paint.value.set(hex);
   // (a second colour: kind 'roof' | 'lower' | 'beltline' | 'none', the line's height in the model's frame, the band's half-width)
   U.setSplit = (kind, hex, y = 0, half = 0.05) => { const k = { roof: 1, lower: 2, beltline: 3 }[kind] || 0; U.split.value.set(k, y, half, 0); if (hex) U.second.value.set(hex); };

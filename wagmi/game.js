@@ -75,7 +75,11 @@ installDriveMode(WAGMI);
   // with a car of its own kept the procedural one). Its name and paint the story sheet's; if it can't load in time, the
   // story's own car as before)
   let heroSheet = null;
-  const PICK = !horseRs && window.NYC?.CITY === 'pkg' && window.NYC.Fleet && PACK?.ok && PACK.fleetCar && PACK.modelCar?.model !== 'mogcity/horse' ? PACK.fleetCar : null;
+  // (C4.3, the owner 5 Dec: "port over IDENTICAL [the car] from Oaktown, just change color to matte black, but keep steering,
+  // physics and exhaust sound": Goonstown (San Francisco, not a town) wears its picked fleet car too, Oaktown's Blackout
+  // (muscle-car: the fleet's muscle69 on the same story sheet, so the same handling, steering and V8))
+  const SF_PICK = window.NYC?.CITY === 'sf' && PACK?.ok && PACK.def?.id === 'hotel-week';
+  const PICK = !horseRs && (window.NYC?.CITY === 'pkg' || SF_PICK) && window.NYC.Fleet && PACK?.ok && PACK.fleetCar && PACK.modelCar?.model !== 'mogcity/horse' ? PACK.fleetCar : null;
   if (PICK) {
     try {
       const [{ pickedFleetSheet, fleetPickOf }, { MODEL_SHEETS }] = await Promise.all([importRetry(() => import('./fleet-picks.js')), importRetry(() => import('./jack-sheets.js'))]);
