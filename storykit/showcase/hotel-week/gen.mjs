@@ -49,7 +49,7 @@ const SPEECH = {
   w2: { rhythm: 'quick, a grin in it', habit: 'calls the men by their first names, slowly', jokes: 'at the men', never: 'lets a "champ" go', motifs: ['back home', 'round two', 'the coat'] },
   w3: { rhythm: 'precise, unhurried, a nurse at three a.m.', habit: 'counts what she stitched', jokes: 'clinical', never: 'raises her voice', motifs: ['the book', 'stitches', 'the coins'] },
   duke: { rhythm: 'a big friendly bass, laughing mid-line', habit: 'calls everyone "champ"', jokes: 'delighted to be hit', never: 'stops smiling', motifs: ['sunflower seeds', 'round two', 'Goonstown'] },
-  lucy: { rhythm: 'precise and fast, a boardroom cadence', habit: '"Two things."; calls Mandi "babe"', jokes: 'answers feelings with numbers', never: 'raises her voice: she gets more polite', motifs: ['two things', 'the pilot', 'trust me', 'the El tracks'] },
+  lucy: { rhythm: 'precise and fast, a boardroom cadence', habit: '"Two things."; calls Jenna "babe"', jokes: 'answers feelings with numbers', never: 'raises her voice: she gets more polite', motifs: ['two things', 'the pilot', 'trust me', 'the El tracks'] },
   che: { rhythm: 'soft and slow, paternal', habit: 'never hurries anyone', jokes: 'none', never: 'raises his voice', motifs: ['upstairs', 'breathe out slower'] },
   driftline: { rhythm: 'calm, synthetic', habit: 'announces what it is doing', jokes: 'none, which is the joke', never: 'breaks the law', motifs: ['red lights', 'I will wait'] },
 };
@@ -456,12 +456,12 @@ const mission = (id, o) => {
         chaser: 'The Goon Squad', chaserCar: 'gray-van', chaserCars: ['gray-van', 'goon-car'], chaserCount: 2, heat: 2, gunner: { max: 10, every: 2.6, barks: GUNNER_BARKS },
         why: 'The Goon Squad boxed you in.', checkpoint: true, sting: 'screech',
         talk: TALK(lines('M05.chase')).map((l) => (/personality/.test(l.text) ? { ...l, shoot: true } : l)),
-        objective: '**Lose** the Goon Squad: Mandi shoots their tyres. Get to the hospital' },
+        objective: '**Lose** the Goon Squad: Jenna shoots their tyres. Get to the hospital' },
       clock('08:30', 'morning', 0),
       ...setScene('victor', 'M05.victor', { interior: 'hospital-room', people: [HERO, 'victor'] }),
       callStep('M05.corridor', 'doug', { pickup: true }),
       { type: 'ridealong', id: 'to-hall', driver: HERO, car: 'lucy-sedan', passenger: 'mandi', electric: true, from: '@hospital', route: ['@city-hall'], driveOff: false,
-        talk: TALK(lines('M05.car')), objective: '**Head** to City Hall with Mandi' },
+        talk: TALK(lines('M05.car')), objective: '**Head** to City Hall with Jenna' },
       clock('10:00', 'marble', 0),
       ...setScene('hearing', 'M05.hearing', { interior: 'hearing-room', people: [HERO, 'rosa', 'advocate', 'price', 'doug', 'mercer', 'che'], stand: { chair: HERO } }),
       { type: 'search', at: '@city-hall', label: 'look at the officer by the wall', secs: 2, prop: false, objective: '**Notice** the officer by the wall', checkpoint: true },
@@ -478,7 +478,7 @@ const mission = (id, o) => {
     steps: [
       countdown(u),
       // (Goonstown Phase C: Mandi drives him home in Lucy's sedan, Dana on the phone; the player takes the wheel as Mandi)
-      { type: 'ridealong', id: 'home', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@jake-house'], talk: [], objective: '**Take** Jake home: you are Mandi at the wheel',
+      { type: 'ridealong', id: 'home', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@jake-house'], talk: [], objective: '**Take** Jake home: you are Jenna at the wheel',
         during: [{ ...callStep('M06.ask', 'dana'), at: 5, pickup: true }] },
       clock('19:10', 'golden', 0),
       ...setScene('dinner', 'M06.dinner', { interior: 'kitchen', people: [HERO, 'dana'] }),
@@ -552,7 +552,7 @@ const mission = (id, o) => {
       ...streetScene('ditch', 'M08.ditch', { people: [HERO, 'mandi', 'mercer'], at: 'ditch', sting: 'boom' }),
       // (the player drives as Mandi, Jake impaired beside her, Mercer's one-eyed car in the mirror)
       { type: 'ridealong', id: 'getaway', driver: 'mandi', car: 'lucy-sedan', from: '@ditch', electric: true, route: ['@halcyon'], chaser: 'Mercer', chaserCar: 'mercer-sedan', heat: 2,
-        why: 'Mercer caught up with you.', talk: TALK(lines('M08.getaway')), objective: '**Get** Jake to the Clift: you are Mandi at the wheel, Mercer on your bumper', checkpoint: true },
+        why: 'Mercer caught up with you.', talk: TALK(lines('M08.getaway')), objective: '**Get** Jake to the Clift: you are Jenna at the wheel, Mercer on your bumper', checkpoint: true },
       { type: 'impair', level: 0.4, fade: 5 },
       ...streetScene('curb8', 'M08.curb', { people: [HERO, 'doug', 'mandi'], at: 'halcyon' }),
     ] });
@@ -585,11 +585,11 @@ const mission = (id, o) => {
       { type: 'feed', title: 'Thirteen years. Do not disturb.', views: '9.8M', comments: FEED_TURNED, every: 1.2 },
       callStep('M09.doug', 'doug', { pickup: true }),
       callStep('M09.park', 'park', { pickup: true }),
-      { type: 'ridealong', id: 'clinic', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@post-clinic'], talk: TALK(lines('M09.post')), objective: '**Take** Jake to the clinic on Post Street: you are Mandi' },
+      { type: 'ridealong', id: 'clinic', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@post-clinic'], talk: TALK(lines('M09.post')), objective: '**Take** Jake to the clinic on Post Street: you are Jenna' },
       { type: 'search', at: '@post-clinic', label: 'give blood', secs: 3, prop: false, objective: '**Give blood** at the clinic', checkpoint: true },
       callStep('M09.dana', 'dana', { pickup: true }),
       rel({ dana: 1, park: 1 }),
-      { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: TALK(lines('M09.tomarket')), objective: '**Take** Jake back to Reyes Market: you are Mandi' },
+      { type: 'ridealong', id: 'market', driver: 'mandi', car: 'lucy-sedan', electric: true, route: ['@reyes-market'], talk: TALK(lines('M09.tomarket')), objective: '**Take** Jake back to Reyes Market: you are Jenna' },
       // (Goonstown C2: the grille, T1 (Mandi is Victor's granddaughter), the van at the corner of Ellis)
       ...streetScene('florist', 'M09.market', { people: [HERO, 'mandi', 'rosa'] }),
       // (the owner's rule, the mood dark and cinematic throughout: the chase under a storm-grey sky, the marine layer rolling
@@ -629,7 +629,7 @@ const mission = (id, o) => {
       callStep('M10.navarro', 'lucy', { pickup: true }), // (C2 r2: `outgoing` is no runner feature; picked up)
       // (Goonstown C3: he drives Lucy's car to the bridge alone, the foghorn every twenty seconds; it watches the lot (T2))
       { type: 'ridealong', id: 'bridge', driver: HERO, car: 'lucy-sedan', from: '@reyes-market', electric: true, driveOff: false, route: ['@bridge-lot'], talk: TALK(lines('M10.alone')),
-        objective: '**Take** Mandi\'s car to the lot under the bridge, alone', checkpoint: true },
+        objective: '**Take** Jenna\'s car to the lot under the bridge, alone', checkpoint: true },
       clock('22:45', 'fog-sodium', 0),
       ...streetScene('lot', 'M10.bridge', { people: [HERO, 'mercer'], from: 0, to: 5, keep: true }),
       { type: 'search', at: '@bridge-lot', label: 'start recording', secs: 2, prop: false, objective: '**Hide** behind the seawall and record', checkpoint: true },

@@ -1198,7 +1198,7 @@
    "sheet": {
     "id": "boyd",
     "name": "Jay",
-    "role": "Mandi's ex; the Goon Squad's wheelman under Chief Che",
+    "role": "Jenna's ex; the Goon Squad's wheelman under Chief Che",
     "logline": "Drives the car behind the car. Never wears the mask: he wants her to see him.",
     "identity": {
      "age": 39,
@@ -3286,7 +3286,7 @@
    "anchor": "young-hero",
    "sheet": {
     "id": "mandi",
-    "name": "Mandi",
+    "name": "Jenna",
     "role": "a getaway driver from out of town; Victor Reyes's granddaughter",
     "logline": "An open white fur coat in June, sunglasses at night. Calls Jake \"Hotel\". Shoots tyres, never people.",
     "identity": {
@@ -3567,7 +3567,7 @@
    "sheet": {
     "id": "lucy",
     "name": "Lucy Navarro",
-    "role": "Mega Corp's Chief of Staff; Mandi's best friend",
+    "role": "Mega Corp's Chief of Staff; Jenna's best friend",
     "logline": "Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.",
     "identity": {
      "age": 35,
@@ -3668,7 +3668,7 @@
       "dry",
       "loyal"
      ],
-     "speech": "precise and fast, a boardroom cadence; softer for Mandi only"
+     "speech": "precise and fast, a boardroom cadence; softer for Jenna only"
     },
     "voice": {
      "id": "lucy-v1",
@@ -3689,7 +3689,7 @@
    },
    "speech": {
     "rhythm": "precise and fast, a boardroom cadence",
-    "habit": "\"Two things.\"; calls Mandi \"babe\"",
+    "habit": "\"Two things.\"; calls Jenna \"babe\"",
     "jokes": "answers feelings with numbers",
     "never": "raises her voice: she gets more polite",
     "motifs": [
@@ -3847,7 +3847,7 @@
     "id": "w2",
     "name": "Rocky",
     "role": "Jay's fighter; Roxanne Kapoor",
-    "logline": "From where Mandi is from. The only one in the city who fights like her. Grins through it.",
+    "logline": "From where Jenna is from. The only one in the city who fights like her. Grins through it.",
     "identity": {
      "age": 28,
      "body": "female",
@@ -8846,7 +8846,7 @@
          "text": "Drive, Hotel."
         }
        ],
-       "objective": "**Lose** the Goon Squad: Mandi shoots their tyres. Get to the hospital"
+       "objective": "**Lose** the Goon Squad: Jenna shoots their tyres. Get to the hospital"
       },
       {
        "type": "time",
@@ -9306,7 +9306,7 @@
          "text": "That's what I said."
         }
        ],
-       "objective": "**Head** to City Hall with Mandi"
+       "objective": "**Head** to City Hall with Jenna"
       },
       {
        "type": "time",
@@ -9761,7 +9761,7 @@
         "@jake-house"
        ],
        "talk": [],
-       "objective": "**Take** Jake home: you are Mandi at the wheel",
+       "objective": "**Take** Jake home: you are Jenna at the wheel",
        "during": [
         {
          "type": "call",
@@ -12275,7 +12275,7 @@
         },
         {
          "who": "jake",
-         "text": "I got forty seconds of my shoe. It's a good shoe. It's a really good shoe, Mandi."
+         "text": "I got forty seconds of my shoe. It's a good shoe. It's a really good shoe, Jenna."
         },
         {
          "who": "mandi",
@@ -12299,7 +12299,7 @@
          "how": "deadpan"
         }
        ],
-       "objective": "**Get** Jake to the Clift: you are Mandi at the wheel, Mercer on your bumper",
+       "objective": "**Get** Jake to the Clift: you are Jenna at the wheel, Mercer on your bumper",
        "checkpoint": true
       },
       {
@@ -12379,7 +12379,7 @@
          "on": "doug",
          "at": "player",
          "say": "jake",
-         "line": "Go. Mandi. Go.",
+         "line": "Go. Jenna. Go.",
          "how": "hushed"
         }
        ]
@@ -12912,7 +12912,7 @@
          "how": "deadpan"
         }
        ],
-       "objective": "**Take** Jake to the clinic on Post Street: you are Mandi"
+       "objective": "**Take** Jake to the clinic on Post Street: you are Jenna"
       },
       {
        "type": "search",
@@ -13017,7 +13017,7 @@
          "text": "My grandfather's store. Somebody there still owes me a hug."
         }
        ],
-       "objective": "**Take** Jake back to Reyes Market: you are Mandi"
+       "objective": "**Take** Jake back to Reyes Market: you are Jenna"
       },
       {
        "type": "npc",
@@ -13075,7 +13075,7 @@
          "on": "player",
          "at": "rosa",
          "say": "rosa",
-         "line": "Mandita? Oh, Mandita. You came.",
+         "line": "Jenna? Oh, Jenna. You came.",
          "how": "warm"
         },
         {
@@ -13366,7 +13366,7 @@
         },
         {
          "who": "jake",
-         "text": "What's in that van, Mandi? Really.",
+         "text": "What's in that van, Jenna? Really.",
          "pre": 1.2,
          "pause": 1.2
         },
@@ -14117,7 +14117,7 @@
          "pause": 1.2
         }
        ],
-       "objective": "**Take** Mandi's car to the lot under the bridge, alone",
+       "objective": "**Take** Jenna's car to the lot under the bridge, alone",
        "checkpoint": true
       },
       {
@@ -17530,7 +17530,7 @@
          "on": "player",
          "at": "w2",
          "say": "w2",
-         "line": "Mandi Reyes. Jay said you'd come."
+         "line": "Jenna Reyes. Jay said you'd come."
         },
         {
          "frame": "ots",
@@ -17565,7 +17565,7 @@
          "on": "mandi",
          "at": "player",
          "say": "jake",
-         "line": "Mandi.",
+         "line": "Jenna.",
          "how": "hushed"
         },
         {

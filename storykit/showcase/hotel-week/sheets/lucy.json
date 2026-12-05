@@ -1,7 +1,7 @@
 {
  "id": "lucy",
  "name": "Lucy Navarro",
- "role": "Mega Corp's Chief of Staff; Mandi's best friend",
+ "role": "Mega Corp's Chief of Staff; Jenna's best friend",
  "logline": "Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.",
  "identity": {
   "age": 35,
@@ -102,7 +102,7 @@
    "dry",
    "loyal"
   ],
-  "speech": "precise and fast, a boardroom cadence; softer for Mandi only"
+  "speech": "precise and fast, a boardroom cadence; softer for Jenna only"
  },
  "voice": {
   "id": "lucy-v1",

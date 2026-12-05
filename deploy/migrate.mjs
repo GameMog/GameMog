@@ -3147,6 +3147,13 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C34_FROM, { story: true, bodies: HW_C34_BODIES, voices: true }),
   },
+  {
+    // 4 Dec, Goonstown C3.4: the game's cover and wide, the owner's call: C3.3's own titled card with its tagline taken off
+    // (release/art-c34-c33notag), in place of C3.3's; only where the row still has C3.3's bytes. The JPEG is a private file
+    // (release/private-c34-new); the cover and the wide are the same image. The icon stays C3.3's (not swapped)
+    id: '2026-12-04-goonstown-cards-c34',
+    run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C34, 'C3.4 card'),
+  },
 ];
 
 /**
@@ -3481,6 +3488,13 @@ export const GOON_CARDS_C33 = {
   cover: { from: GOON_CARDS_R59.cover.to, to: 'bdabd2df11fc538bce6a63e1ea2953bdde4fc35f306a4077936c704c1557db8a' },
   art_wide: { from: GOON_CARDS_R59.art_wide.to, to: '9493b6cfa50b0399e4886e7c22abe6622d7cb028b0f8086bfaaf7377da70da9a' },
   art_icon: { from: GOON_CARDS_R59.art_icon.to, to: '1e85c0f59322120a5635bee96a27c0dbeac19b842486cb7cfc455634ad042516' },
+};
+/** Goonstown's C3.4 cover and wide (2026-12-04-goonstown-cards-c34): C3.3's card (from) and C3.3's without its tagline (to). */
+export const GOON_CARDS_C34 = {
+  // (the owner, 4 Dec: the original C3.3 titled card with the ABSOLUTE CINEMA tagline taken off; the icon is C3.3's own,
+  // unchanged, so it is not in this map: nothing to swap, and no private file for it)
+  cover: { from: GOON_CARDS_C33.cover.to, to: '6a8cf904dab2cd9e66caa988a743a9835307fc7599949eca9936b091b551fb30' },
+  art_wide: { from: GOON_CARDS_C33.art_wide.to, to: '6a8cf904dab2cd9e66caa988a743a9835307fc7599949eca9936b091b551fb30' },
 };
 export function goonCards2k(db, path) { return goonCardSwap(db, path, GOON_CARDS_2K, '2K'); }
 /** Goonstown's card columns swapped from one set of card bytes (from) to the next (to), each only where the row still has the from bytes. */

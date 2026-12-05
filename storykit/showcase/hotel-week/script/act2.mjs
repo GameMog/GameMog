@@ -36,7 +36,7 @@ ROBOTAXI: An obstruction is blocking the vehicle. Please wait inside the hotel.
 > Two men get out of the van in black puffers and painted-grin masks: the flat line, and an enormous cartoon grin with drawn-on teeth, cracking seeds.
 KESSLER: Phone, Hotel Guy. Three. Two.
 MANDI/deadpan: Cute.
-> She moves before "one". Fifteen seconds: Mandi against Duke. Duke laughs the whole time, delighted to be hit.
+> She moves before "one". Fifteen seconds: Jenna against Duke. Duke laughs the whole time, delighted to be hit.
 DUKE/shout: CHAMP!
 DUKE: Ohh, she's fast!
 DUKE: Hah... okay, okay, ow.
@@ -52,7 +52,7 @@ scene('M05.chase', { title: 'Left', clock: '08:06', light: 'fog-morning', where:
 > In the car. Its screen wakes as the doors close: GOOD MORNING, LUCY. The glow on both their faces.
 JAKE: It thinks you're Lucy.
 MANDI: Everybody wants to be Lucy. Drive.
-> In motion. The first chase: the van and the Goon car behind them up Geary. Jake drives; Mandi leans out of the passenger window, coat flaring.
+> In motion. The first chase: the van and the Goon car behind them up Geary. Jake drives; Jenna leans out of the passenger window, coat flaring.
 JAKE/urgent: Okay. Okay. Who are you?
 MANDI: Left.
 JAKE: That is not a name.
@@ -124,7 +124,7 @@ DOUG/warm: It's a jacket occasion, Jake. Did you find a jacket?
 `);
 
 scene('M05.car', { title: 'Morphine', clock: '08:56', light: 'morning', where: 'hospital', kind: 'ride' }, `
-> Back at the car. Mandi has not moved: sunglasses on, eating nothing.
+> Back at the car. Jenna has not moved: sunglasses on, eating nothing.
 MANDI: How was he?
 JAKE: He said to tell the girl in the white coat to eat something.
 MANDI/deadpan: Morphine.
@@ -253,7 +253,7 @@ MANDI/deadpan: Respect him less.
 scene('M06.yard', { title: 'Welcome to Goonstown', clock: '20:20', light: 'dusk', where: 'goon-yard', kind: 'street' }, `
 > The tow yard under the freeway: chain-link, stacked wrecks, sodium light. A hand-painted sign on the fence, edited with spray paint to read WELCOME TO GOONSTOWN. Duke steps out of the shed cracking sunflower seeds, his mask rolled up like a beanie, then pulled down over the grin.
 DUKE/shout: Ohh, it's the fur coat! Round one, let's go!
-> The fight. Mandi is faster than a man that size has any right to expect. On the last exchange she rips the mask off his head. Duke is delighted, not hurt.
+> The fight. Jenna is faster than a man that size has any right to expect. On the last exchange she rips the mask off his head. Duke is delighted, not hurt.
 DUKE/shout: Hah! She took my mask! Somebody get my mask!
 > He sees Jake for the first time. His whole face lights up.
 DUKE/warm: Champ! Nice driving Thursday! You took that ramp like a pro!
@@ -284,7 +284,7 @@ DOUG*: I know I did. I'm not threatening you, Jake. I'm explaining how this look
 + Stay close to me and it looks like nothing. Tomorrow night some people want to meet you.
 ~ 0.8
 DOUG/warm: Get some sleep. (He finishes the drink and stands.) It's a boy, by the way. I can always tell.
-> Doug leaves forty percent on the bar. At the far end of it, sunglasses on at eleven at night, Mandi has been there the whole time.
+> Doug leaves forty percent on the bar. At the far end of it, sunglasses on at eleven at night, Jenna has been there the whole time.
 MANDI/deadpan: He tipped forty percent. Nobody tips forty percent unless they own the bartender.
 JAKE: He guessed the boy.
 MANDI: He didn't guess, Hotel. Somebody told him.
@@ -328,7 +328,7 @@ DOUG*: I stood in line twenty minutes for that.
 
 // (C3.3, the owner's dead air: the drive back to the hotel, Mandi riding with him)
 scene('M07.back', { title: 'A rumor', clock: '16:50', light: 'golden', where: 'lucy-sedan', kind: 'ride' }, `
-> Jake drives Lucy's car back up from the water. Mandi watches him, not the road.
+> Jake drives Lucy's car back up from the water. Jenna watches him, not the road.
 MANDI/deadpan: You signal for every lane change.
 JAKE: It's the law.
 MANDI/deadpan: It's a rumor.
@@ -413,7 +413,7 @@ JAKE/urgent: Okay, I heard a little!
 JAKE/shout: Chat! If I die, it was the guy in the nice shoes!
 `);
 
-scene('M08.ditch', { title: 'The ditch', clock: '21:12', light: 'blue-hour', where: 'ditch', kind: 'street', note: 'the Act II bonus set piece: the robotaxi stopped at the red, Mercer on foot, Mandi\'s white car through his' }, `
+scene('M08.ditch', { title: 'The ditch', clock: '21:12', light: 'blue-hour', where: 'ditch', kind: 'street', note: 'the Act II bonus set piece: the robotaxi stopped at the red, Mercer on foot, Jenna\'s white car through his' }, `
 > The red light at Van Ness and Broadway. Mercer is out of his car with the gun low, walking up through his own headlights.
 MERCER/urgent: Just talk to me! Hotel Guy! I only want to talk!
 > From the cross street, a white car with no lights at full boost T-bones Mercer's empty car and spins it into the crosswalk. Mercer dives. Glass rains on the robotaxi's hood.
@@ -429,14 +429,14 @@ ROBOTAXI: (to the empty back seat) Your trip has ended. Thank you for riding. Re
 `);
 
 scene('M08.getaway', { title: 'A car that commits crimes', clock: '21:14', light: 'blue-hour', where: 'halcyon', kind: 'ride' }, `
-> In motion. Mandi drives; Jake is slumped in the passenger seat. Mercer's car is back in the mirror, one headlight out.
+> In motion. Jenna drives; Jake is slumped in the passenger seat. Mercer's car is back in the mirror, one headlight out.
 JAKE/hushed: I left my belongings. I think I left my legs.
 MANDI: Talk to me. What did you hear?
 JAKE: Price. And Mercer. And Doug. And another Doug.
 MANDI: There's one Doug.
 JAKE: There was a Doug in a phone. A softer Doug. He told Price to breathe. He knew where I was standing.
 MANDI: Did you get it?
-JAKE: I got forty seconds of my shoe. It's a good shoe. It's a really good shoe, Mandi.
+JAKE: I got forty seconds of my shoe. It's a good shoe. It's a really good shoe, Jenna.
 MANDI: (boosting through a gap between two buses) Where do you want to go?
 JAKE: Home. No. Not home, they know home. The hotel. Fourteen-twelve. Nobody gets past Ocampo.
 MANDI: That's the first place they'll look.
@@ -451,7 +451,7 @@ MANDI: He's with me.
 DOUG: He's with the department, ma'am. Everybody is, eventually. (He looks at the coat.) That's a lot of coat for June.
 MANDI/deadpan: That's a lot of badge for a Saturday.
 DOUG/warm: (unbothered, almost fond) You've got a man's car on your bumper. Want me to take a look at it, or do you want to drive away while I don't?
-JAKE/hushed: (barely) Go. Mandi. Go.
+JAKE/hushed: (barely) Go. Jenna. Go.
 > She goes. At the corner she says his plate out loud, once, to memorise it.
 `);
 
@@ -510,7 +510,7 @@ PARK*: Then we have my notes and your memory. Don't run, don't delete anything, 
 `);
 
 scene('M09.post', { title: 'Where the exits are', clock: '09:40', light: 'overcast', where: 'post-clinic', kind: 'ride' }, `
-> Mandi drives him to the clinic in Lucy's sedan.
+> Jenna drives him to the clinic in Lucy's sedan.
 MANDI: Post Street. Two minutes. I'll wait in the car.
 JAKE: You always wait in the car.
 MANDI/deadpan: The car's where the exits are.
@@ -538,10 +538,10 @@ DANA/tease: You're going to be bad at that.
 scene('M09.market', { title: 'Family emergency', clock: '11:30', light: 'overcast', where: 'reyes-market', kind: 'street' }, `
 > Reyes Market, overcast glare. The grille is down. A hand-written sign, CLOSED · FAMILY EMERGENCY, is already curling. Next door, Rosa is wiring buckets of carnations to the front of her shop.
 JAKE: He never came home from the hospital. Rosa says two men in a gray van took him, and he walked to it on his own feet.
-> Mandi crouches, takes a key ring out of the coat, and opens the padlock.
+> Jenna crouches, takes a key ring out of the coat, and opens the padlock.
 JAKE/hesitant: Why do you have a key?
 MANDI: (rolling the grille up hard, a metal scream) Because I'm the family emergency.
-ROSA/warm: (from the flower shop, a bucket in her arms) Mandita? Oh, Mandita. You came.
+ROSA/warm: (from the flower shop, a bucket in her arms) Jenna? Oh, Jenna. You came.
 MANDI: Hi, Rosa.
 ROSA/tease: You look like your mother. You dress like your grandfather's bad side.
 JAKE: Your grandfather.
@@ -561,8 +561,8 @@ MANDI: (racking the slide) I'm busy.
 // The T1 reveal lands as a joke and a confession at once: the sunglasses come off, and she says the true thing in the plainest words she has.
 `);
 
-scene('M09.jump', { title: 'The Hyde Street Jump', clock: '11:40', light: 'overcast', where: 'hyde-filbert', kind: 'ride', note: 'the Act II set piece: Jake drives Lucy\'s car, Mandi works the window; the van leads, two Goon cars behind' }, `
-> In motion. The gray van, the Goon car and Jay's push-bar car. Jake drives the white car; Mandi works the window.
+scene('M09.jump', { title: 'The Hyde Street Jump', clock: '11:40', light: 'overcast', where: 'hyde-filbert', kind: 'ride', note: 'the Act II set piece: Jake drives Lucy\'s car, Jenna works the window; the van leads, two Goon cars behind' }, `
+> In motion. The gray van, the Goon car and Jay's push-bar car. Jake drives the white car; Jenna works the window.
 JAKE/urgent: They're splitting! The van's going up the hill, the car's coming round behind us!
 MANDI: The van has the book. The van knows where my grandfather is. Stay on the van.
 DUKE/shout: (leaning out of the Goon car, his mask rolled up like a beanie, ecstatic) Champ! Twice in one week! Nice driving Thursday!
@@ -574,7 +574,7 @@ JAKE/scared: There's a cable car!
 MANDI: Then go over it.
 JAKE/shout: Nobody goes over a cable car!
 MANDI: Hotel. Thirteen years. Show me.
-> Boost up the hill. The crest at Filbert. Air. Slow motion: the cable car's bell clangs underneath, Mandi's coat flares out of the window, and she puts two rounds into the Goon car's front tyre in the air. It lands nose-first and cartwheels; Boyd's car ploughs into it. Fire.
+> Boost up the hill. The crest at Filbert. Air. Slow motion: the cable car's bell clangs underneath, Jenna's coat flares out of the window, and she puts two rounds into the Goon car's front tyre in the air. It lands nose-first and cartwheels; Boyd's car ploughs into it. Fire.
 JAKE/shout: (landing, screaming, then laughing, then screaming) Clip that! Somebody clip that!
 MANDI/deadpan: Your chat isn't here, Hotel.
 JAKE: My chat is always here.
@@ -587,7 +587,7 @@ MANDI/hushed: Don't say "we" like a man who's going home tonight.
 JAKE: Your friend's client sounds like he narrates nature documentaries.
 MANDI/deadpan: He narrates this city. Slow down. Gate's coming up.
 ~ 4
-JAKE: What's in that van, Mandi? Really.
+JAKE: What's in that van, Jenna? Really.
 MANDI/hushed: My grandfather's handwriting. Enough of it to bury a chief.
 ~ 4
 JAKE: Then we get it back.
@@ -597,7 +597,7 @@ MANDI/deadpan: There's that "we" again.
 
 // (C3.4, the dead air: the ride back to Reyes Market, Mandi at the wheel)
 scene('M09.tomarket', { title: 'Closest', clock: '11:20', light: 'overcast', where: 'lucy-sedan', kind: 'ride' }, `
-> Mandi drives Lucy's car back to the Tenderloin, one hand on the wheel, Jake holding the door handle.
+> Jenna drives Lucy's car back to the Tenderloin, one hand on the wheel, Jake holding the door handle.
 JAKE: You drive like you're angry at the road.
 MANDI/deadpan: I'm angry at everything. The road's just closest.
 ~ 4
@@ -606,7 +606,7 @@ MANDI: My grandfather's store. Somebody there still owes me a hug.
 `);
 
 scene('M09.navarro', { title: 'Navarro', clock: '11:52', light: 'overcast', where: 'port-gate', kind: 'call' }, `
-> Mandi, very quiet, dials. On speaker: Lucy, low, somewhere with an echo, marble, a big room.
+> Jenna, very quiet, dials. On speaker: Lucy, low, somewhere with an echo, marble, a big room.
 MANDI/hushed: Navarro.
 LUCY/hushed: Babe. I can't talk.
 MANDI: Your car has a friend. Every time I park, men in masks show up like it's brunch. Three days.
@@ -649,7 +649,7 @@ PARK: And whoever wiped my evidence portal did it with a login from the fifth fl
 `);
 
 scene('M10.navarro', { title: 'A quarter', clock: '22:04', light: 'night-fog', where: 'reyes-market', kind: 'call', room: 'flower-shop' }, `
-> In the alley behind Rosa's, the back door propped on a bucket. Mandi's half of a fight, and Lucy's, on speaker, coming through the door.
+> In the alley behind Rosa's, the back door propped on a bucket. Jenna's half of a fight, and Lucy's, on speaker, coming through the door.
 MANDI: Two things, Navarro? I've got one. Who is he?
 LUCY: The Chief of Police, babe. He's my client's client. I signed a pilot with the Chief of Police.
 + That's not a crime, it's a press release.
@@ -662,7 +662,7 @@ LUCY: I know what day it is.
 MANDI/hushed: You'd sell me for a quarter.
 ~ 1.2
 LUCY/hushed: If you think that, don't call me.
-> Mandi hangs up and turns round. The crate. The coat. No keys. Down the alley, her tail-lights are turning onto Ellis.
+> Jenna hangs up and turns round. The crate. The coat. No keys. Down the alley, her tail-lights are turning onto Ellis.
 MANDI/hushed: (soft, almost impressed) Hotel. You said okay.
 // Lucy doesn't defend herself. She can't, yet: the friend she is protecting has to believe it, because the man reading the car is watching Mandi's face.
 `);
@@ -690,7 +690,7 @@ DANA/tease: Because you'd come. Eat something.
 `);
 
 scene('M10.mercer', { title: 'Come alone', clock: '22:00', light: 'night-fog', where: 'reyes-market', kind: 'call' }, `
-> At 10 p.m., in the alley behind Rosa's, an unknown number calls. Mandi's coat is over a crate inside the back door, the white car's keys in the pocket.
+> At 10 p.m., in the alley behind Rosa's, an unknown number calls. Jenna's coat is over a crate inside the back door, the white car's keys in the pocket.
 MERCER*: Is this the hotel guy? Don't say my name. I want out. I have the package from the store, the old man's book.
 MERCER~: I'll give you the grocer and I'll give you Doug. I'll give you the man Doug calls sir. But I want the lady inspector, and I want it in writing.
 = was: I'll give you the grocer and I'll give you Doug. But I want the lady inspector, and I want it in writing.
@@ -702,7 +702,7 @@ JAKE: He said alone.
 PARK: They always say alone. Wait.
 JAKE: Okay.
 // "Okay" is what Jake says before he disagrees.
-> He does not wait. Through the door, Mandi is on the phone to Lucy. He takes the keys out of the coat.
+> He does not wait. Through the door, Jenna is on the phone to Lucy. He takes the keys out of the coat.
 `);
 
 // (C3.3, the owner's dead air: the drive to the lot under the bridge, alone, talked to himself)
@@ -799,7 +799,7 @@ DANA: Stay on the floor.
 `);
 
 scene('N5.mandi', { title: 'You took my car', clock: '05:22', light: 'dawn', where: 'halcyon', kind: 'call' }, `
-> The window is grey. Still on the floor, back against the bed. The phone again: MANDI.
+> The window is grey. Still on the floor, back against the bed. The phone again: JENNA.
 MANDI/angry: You took my car.
 JAKE: I took your car.
 MANDI: Where's my car?

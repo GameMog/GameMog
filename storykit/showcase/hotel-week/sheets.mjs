@@ -81,7 +81,7 @@ export const SHEETS = [
   // (Goonstown C3, the owner's cast decision: Jay, Mandi's ex (Mandi's Revenge), in Boyd's place as THE WHEEL, never masked;
   // his body Mandi's Revenge's Jay (cast/bodies/jay.glb, BODY_OF boyd). The id stays 'boyd' so every staged line keeps its
   // place; the name the player reads and hears is Jay)
-  person({ id: 'boyd', name: 'Jay', role: "Mandi's ex; the Goon Squad's wheelman under Chief Che", logline: 'Drives the car behind the car. Never wears the mask: he wants her to see him.',
+  person({ id: 'boyd', name: 'Jay', role: "Jenna's ex; the Goon Squad's wheelman under Chief Che", logline: 'Drives the car behind the car. Never wears the mask: he wants her to see him.',
     age: 39, body: 'male', height: 186, build: M('broad', 'average', 'athletic'), blend: { african: 0.6, asian: 0.0, european: 0.4 },
     skin: { tone: 'brown', undertone: 'warm', makeup: 'none', lipTint: 'natural' }, face: { jaw: 'square' },
     hair: { style: 'shaved', color: 'black' }, beard: 'short-boxed',
@@ -209,7 +209,7 @@ export const SHEETS = [
 // (storykit/showcase/mandis-revenge/sheets/mandi.json: the open white fox coat, the sunglasses, the heels; the owner's
 // look, 2 Dec "keep mandi's coat open"); her body is that world's private one)
 { const Md = JSON.parse(readFileSync(new URL('../mandis-revenge/sheets/mandi.json', import.meta.url), 'utf8'));
-  SHEETS.push({ ...Md, id: 'mandi', name: 'Mandi', role: "a getaway driver from out of town; Victor Reyes's granddaughter", logline: 'An open white fur coat in June, sunglasses at night. Calls Jake "Hotel". Shoots tyres, never people.' }); }
+  SHEETS.push({ ...Md, id: 'mandi', name: 'Jenna', role: "a getaway driver from out of town; Victor Reyes's granddaughter", logline: 'An open white fur coat in June, sunglasses at night. Calls Jake "Hotel". Shoots tyres, never people.' }); }
 // (the Goon Squad's muscle: Duke Duquette, forged on HotelWeek's standard human, a former college lineman, huge through the
 // chest and gut; worn in the story under a black quilted puffer and a balaclava with a cartoon grin)
 SHEETS.push(person({ id: 'duke', name: 'Duke', role: "the Goon Squad's muscle", logline: 'The happiest man in any fight. Calls everyone champ. Leaves a trail of sunflower-seed shells.',
@@ -222,11 +222,11 @@ SHEETS.push(person({ id: 'duke', name: 'Duke', role: "the Goon Squad's muscle", 
 // (Goonstown C2: Lucy Navarro, Mandi's best friend, Chief of Staff and SVP Strategy at Mega Corp: forged on HotelWeek's
 // standard human (HotelWeek/cast/standard/sheets/lucy.json, the same identity): a sharp ivory suit over a black shell, a sleek
 // black bob, a gold watch; her identity is her competence, no costume cues. Her body is a private one)
-SHEETS.push(person({ id: 'lucy', name: 'Lucy Navarro', role: "Mega Corp's Chief of Staff; Mandi's best friend", logline: 'Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.',
+SHEETS.push(person({ id: 'lucy', name: 'Lucy Navarro', role: "Mega Corp's Chief of Staff; Jenna's best friend", logline: 'Two things, always two. Gets more polite as she gets angrier. The most powerful person in most rooms, and knows it.',
   age: 35, body: 'female', height: 168, build: M('medium', 'slim', 'athletic'), blend: { african: 0.04, asian: 0.26, european: 0.7 }, skin: { tone: 'medium', undertone: 'warm', makeup: 'natural', lipTint: 'natural' },
   face: { cheeks: 'hollow', cheekbones: 'high', faceWidth: 'narrow', eyeShape: 'almond', mouth: { lips: 'full', cupidsBow: 'defined' } }, hair: { style: 'short-curly', color: 'black' },
   wardrobe: { top: { item: 'suit-jacket', color: '#ECE8DF' }, bottom: { item: 'loose-trousers', color: '#ECE8DF' }, shoes: { item: 'dress', color: '#111111' } },
-  posture: { stance: 'upright', pace: 'steady', gestures: "still hands; counts on her fingers when she says 'two things'", idle: 'idle', walk: 'walk' }, personality: { traits: ['precise', 'dry', 'loyal'], speech: 'precise and fast, a boardroom cadence; softer for Mandi only' },
+  posture: { stance: 'upright', pace: 'steady', gestures: "still hands; counts on her fingers when she says 'two things'", idle: 'idle', walk: 'walk' }, personality: { traits: ['precise', 'dry', 'loyal'], speech: 'precise and fast, a boardroom cadence; softer for Jenna only' },
   voiceSheet: { description: 'a crisp quick polished alto, mid-thirties', pitch: 'mid', rate: 'quick' } }));
 
 // (Goonstown C3: Jay's crew, the women in white. Invented people, attractive and tastefully dressed, rated M and non-explicit:
@@ -238,7 +238,7 @@ SHEETS.push(person({ id: 'w1', name: 'Whiteout', role: "Jay's driver; Nia Adeyem
   wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'cargo-pants', color: '#1E2024' }, shoes: { item: 'work-boots', color: '#1A1510' } },
   posture: { stance: 'upright', pace: 'steady', gestures: 'none; both hands on the wheel', idle: 'idle', walk: 'walk' }, personality: { traits: ['calm', 'exact', 'proud'], speech: 'few level words, a driver calling a road' },
   voiceSheet: { description: 'a low level alto, early thirties, flat calm', pitch: 'low', rate: 'steady' } }));
-SHEETS.push(person({ id: 'w2', name: 'Rocky', role: "Jay's fighter; Roxanne Kapoor", logline: 'From where Mandi is from. The only one in the city who fights like her. Grins through it.',
+SHEETS.push(person({ id: 'w2', name: 'Rocky', role: "Jay's fighter; Roxanne Kapoor", logline: 'From where Jenna is from. The only one in the city who fights like her. Grins through it.',
   age: 28, body: 'female', height: 170, build: M('medium', 'slim', 'athletic'), blend: { african: 0.05, asian: 0.85, european: 0.1 }, skin: { tone: 'tan', undertone: 'warm', makeup: 'natural', lipTint: 'natural' },
   face: { cheekbones: 'high', eyeShape: 'almond', mouth: { lips: 'full' } }, hair: { style: 'ponytail', color: 'black' },
   wardrobe: { top: { item: 'puffer-coat', color: '#121416' }, bottom: { item: 'cargo-pants', color: '#1E2024' }, shoes: { item: 'work-boots', color: '#1A1510' } },

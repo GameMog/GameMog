@@ -327,26 +327,26 @@ JAKE: Nothing. Very patiently.
 `);
 
 scene('M13.rocky', { title: 'Round two, round one', clock: '19:26', light: 'golden-hard', where: 'cold-storage', kind: 'street' }, `
-> Mandi gets out of the back of Ruiz's car. She has said nothing since the morning. The coat falls open in the wind off the water.
+> Jenna gets out of the back of Ruiz's car. She has said nothing since the morning. The coat falls open in the wind off the water.
 > On the dock, between the truck and the side door: Duke, his mask rolled up like a beanie, cracking seeds. Behind him a woman in a white knit balaclava sits on a pallet with her elbows on her knees.
 DUKE/warm: Fur coat! Round two!
 MANDI: Cute.
 > Round two is shorter than round one. Duke ends it sitting against a forklift, zip-tied to it with his own tie, laughing.
 DUKE/warm: Worth it, champ.
 > The woman on the pallet stands up, pulls the white balaclava off, and shakes out a braided black ponytail. Rocky. She rolls her shoulders.
-ROCKY: Mandi Reyes. Jay said you'd come.
+ROCKY: Jenna Reyes. Jay said you'd come.
 MANDI: Jay talks.
 ROCKY: Jay drives. I fight. (the grin) Everybody on the block said you were the best.
 MANDI: They said it about you.
 ROCKY: So let's find out.
-JAKE/hushed: Mandi.
+JAKE/hushed: Jenna.
 MANDI: Go, Hotel. Get him. I've got the dock.
 // Mandi meets her match: the one fight in the game she could lose. Jake goes to the door because she tells him to: she hands someone else the most important job.
-> The fight is fast and even. Rocky lands the first two. Mandi lands the last one.
-> Rocky on the boards, flat on her back, laughing at the sky. Mandi takes off her sunglasses.
+> The fight is fast and even. Rocky lands the first two. Jenna lands the last one.
+> Rocky on the boards, flat on her back, laughing at the sky. Jenna takes off her sunglasses.
 MANDI/hushed: You were the best on the block.
 ROCKY: (still laughing) Were.
-> Mandi zip-ties her to the same forklift as Duke.
+> Jenna zip-ties her to the same forklift as Duke.
 DUKE/warm: Hi, neighbor.
 `);
 
@@ -396,7 +396,7 @@ scene('M13.carry', { title: 'You carry things for people', clock: '19:42', light
 // The cost is in the body. Every step is the beating of Day Six. The player holds to keep walking; letting go sets Victor down to rest, and never drops him.
 VICTOR/hushed: You carry things for people.
 JAKE: It's a whole thing with me. Ask the news.
-> Out onto the dock. The truck is still at the gate behind four white cars with their hazards on; its driver is out and arguing with one of them. Sirens on the freeway, close now. Two of the Goon Squad sit zip-tied to a forklift. Mandi is in the doorway, and she takes her grandfather's weight from Jake.
+> Out onto the dock. The truck is still at the gate behind four white cars with their hazards on; its driver is out and arguing with one of them. Sirens on the freeway, close now. Two of the Goon Squad sit zip-tied to a forklift. Jenna is in the doorway, and she takes her grandfather's weight from Jake.
 MANDI/hushed: I got him. Hotel. I got him.
 // Mandi ends Act III in the cold storage's doorway holding her grandfather, having let Jake carry him (the bible's arc).
 VICTOR: (pressing the book into Jake's hands) You keep it. You're good at carrying.

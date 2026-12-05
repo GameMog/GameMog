@@ -171,7 +171,7 @@ export const UNITS = [
     scenes: ['M08.reception', 'M08.terrace', 'M08.door', 'M08.fight', 'M08.escape', 'M08.ditch', 'M08.getaway', 'M08.curb'],
     objectives: [['reception', 'Attend the reception'], ['overhear', 'Overhear the terrace conversation'], ['survive', 'Survive Mercer'], ['escape', 'Escape by robotaxi'], ['ditch', 'Get in the car that commits crimes'], ['hotel', 'Reach the hotel']],
     checkpoints: [['overhear', 'in the curtain by the terrace door'], ['escape', 'in the robotaxi at the foot of the drive']],
-    completion: 'Mandi drives off; Doug has Jake at the Clift curb.', recovery: 'The robotaxi never crashes and is never in a crash beat; if Mercer reaches the door, the app\'s lock holds and the chase resumes.',
+    completion: 'Jenna drives off; Doug has Jake at the Clift curb.', recovery: 'The robotaxi never crashes and is never in a crash beat; if Mercer reaches the door, the app\'s lock holds and the chase resumes.',
     impair: { level: 0.75, from: '20:30' }, evidence: { add: ['shoe-recording'] }, playerKnows: 'the scheme (with Jake)', relationship: { doug: -5 } }),
   U({ id: 'N4', kind: 'night', act: 2, day: 4, title: 'Night Four', countdown: '71:00:00', clock: { start: '01:00', end: '01:10' },
     lights: [['01:00', 'late-night-smear']], weather: 'clear', scenes: ['N4.ritual'],
