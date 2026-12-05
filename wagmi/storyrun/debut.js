@@ -55,7 +55,7 @@ export async function runKastell(R, d = {}, t) {
     const cam = [p0.x + dir.x * 8.2 - sx * 0.9, gy + 0.85, p0.z + dir.z * 8.2 - sz * 0.9], to = [p0.x + dir.x * 8.0 - sx * 0.85, gy + 0.85, p0.z + dir.z * 8.0 - sz * 0.85];
     const look = [pf.x, gy + 1.45, pf.z];
     const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) L.intensity = 3.2; // (the signature image: the white faces GLOW behind the dark glass)
-    try { await R.shots([{ id: 'kastell-hero', dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
+    try { await R.shots([{ id: 'kastell-hero', keep: true, dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
     for (const L of keys) L.intensity = 0.28;
   }
   R.M?.()?.log?.push(['kastell', 'arrive', figs.length]);
