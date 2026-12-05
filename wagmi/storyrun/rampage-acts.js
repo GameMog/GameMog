@@ -276,7 +276,9 @@ export async function warmShots(R, shots, t, note = () => {}) {
   if (!shots?.length || /[?&]nowarm=1\b/.test(globalThis.location?.search || '')) return;
   let el = document.getElementById('a2-warm'); if (!el) { el = document.createElement('div'); el.id = 'a2-warm'; Object.assign(el.style, { position: 'fixed', inset: '0', zIndex: 39, background: '#000', pointerEvents: 'none', opacity: '0', transition: 'opacity .18s' }); document.body.appendChild(el); }
   el.style.opacity = '1'; const w0 = performance.now(), W = R.W, was = !!W.cutin, st0 = W.rampage?.state; cutOn(W, true); if (W.rampage) W.rampage.state = 'warm';
-  try { await new Promise((r) => setTimeout(r, 200)); await Promise.race([R.shots(shots.map((x) => ({ ...x, id: `warm-${x.id}`, dur: 0.25, to: undefined, lookTo: undefined, fovTo: undefined })), t), new Promise((r) => setTimeout(r, 6000))]); }
+  // (C4.1: the dip as short as the compile allows: each lens met for 0.12 s (its stall is the first frame's, whatever its
+  // length), the fade's own 0.18 s waited, not 0.2: R2's black beat 1.2 s to about 0.7)
+  try { await new Promise((r) => setTimeout(r, 180)); await Promise.race([R.shots(shots.map((x) => ({ ...x, id: `warm-${x.id}`, dur: 0.12, to: undefined, lookTo: undefined, fovTo: undefined })), t), new Promise((r) => setTimeout(r, 6000))]); }
   catch (e) { if (e && e.name === 'Fail') throw e; }
   finally { el.style.opacity = '0'; cutOn(W, was); if (W.rampage && W.rampage.state === 'warm') W.rampage.state = st0; note('warm', +((performance.now() - w0) / 1000).toFixed(2)); }
 }

@@ -1022,10 +1022,11 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // alone; given back when the set is let go)
   const _rc = new THREE.Raycaster(), _hv = new THREE.Vector3(), _cv = new THREE.Vector3(), _nd = new THREE.Vector3();
   let lensAt = null;
+  const NO_LENS = /[?&]lensclear=0\b/.test(globalThis.location?.search || '');
   const _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _tp = new THREE.Vector3(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const FACE_RAYS = [[0, 0.05], [-0.11, 0.05], [0.11, 0.05], [0, 0.16], [0, -0.06], [-0.08, -0.12], [0.08, -0.12], [0, -0.2], [0, -0.3]];
   function clearLens(c) {
-    const S = active; if (!S || !c?.pos) return;
+    const S = active; if (!S || !c?.pos || NO_LENS) return;
     if (lensAt && lensAt.S === S && Math.hypot(c.pos[0] - lensAt.p[0], c.pos[1] - lensAt.p[1], c.pos[2] - lensAt.p[2]) < 0.2 && Math.hypot(c.look[0] - lensAt.l[0], c.look[1] - lensAt.l[1], c.look[2] - lensAt.l[2]) < 0.2) return;
     lensAt = { S, p: [...c.pos], l: [...c.look] };
     if (!S.lensProps) {
