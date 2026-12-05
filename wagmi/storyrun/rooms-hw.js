@@ -2554,9 +2554,10 @@ function room1413(K, def) {
   K.box(0.38, 0.02, 0.28, M.steel, 2.32, 0.58, -1.35);
   { const bowl = K.cyl(0.11, 0.07, 0.06, K.std({ color: '#F2EEE6', roughness: 0.3 }), 2.32, 0.6, -1.35, { seg: 20 }); void bowl;
     for (const [dx, dz, ry] of [[-0.03, 0.01, 0.3], [0.035, -0.02, 1.4]]) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), K.std({ color: '#2F3D1C', roughness: 0.75 })); a.scale.set(1, 1.35, 1); a.position.set(2.32 + dx, 0.68, -1.35 + dz); a.rotation.z = ry; a.castShadow = true; K.group.add(a); } }
-  // (C4, the lead's sweep: the lamp stood right behind Dana's head in her singles, a white glare halo; moved to the window's
-  // left, off her head line, her face keyed instead by a warm lamp-height light from the desk side)
-  K.floorLamp(0.35, -2.8, 1.55); K.bulb(0.35, 1.42, -2.8, 0.03, '#FFD49A', 5);
+  // (C4, the lead's sweep: the lamp stood right behind Dana's head in her singles, a white glare halo; moved to the corner by the door,
+  // behind the lenses (by the window it sat behind the women instead), her face keyed instead by a warm lamp-height light from the desk side)
+  // (C4: no floor lamp drawn at all: wherever it stood it glared behind someone's head in a single; its warm light kept,
+  // unseen, by the window, the desk lamp's key on Dana)
   // the desk on the right wall, the phone on its little tripod facing her chair (the calls' camera); a ring light, off
   const desk = K.grp(w / 2 - 0.42, 0, 0.6, -PI / 2);
   desk.add(K.desk(0, 0, 0, 1.4, 0.6, walnut, { pedestals: false }));
@@ -2570,7 +2571,7 @@ function room1413(K, def) {
     light: { windowK: 0.25, rects: 1,
       // (Goonstown Act II, the owner's aesthetic bar: practicals that light, a cool rim of the city through the curtains' seam
       // from behind, deep but never crushed: the warm lamp stronger, the ceiling's pool up, a cool back light by the window)
-      points: [{ at: [0.35, 1.45, -2.8], k: 2.0, color: '#FFD49A', dist: 5.5 }, { at: [2.35, 1.5, -0.9], k: 1.3, color: '#FFDDB0', dist: 3.5 }, { at: [0, h - 0.3, 0.8], k: 0.85, color: '#FFE2B8', dist: 5.5 }, { at: [w / 2 - 0.6, 1.1, 0.6], k: 0.4, color: '#9FC2FF', dist: 2.5 }, { at: [-0.6, 1.9, -d / 2 + 0.35], k: 1.1, color: '#86A6FF', dist: 5 }] },
+      points: [{ at: [0.35, 1.45, -2.6], k: 1.8, color: '#FFD49A', dist: 5.5 }, { at: [2.35, 1.5, -0.9], k: 1.3, color: '#FFDDB0', dist: 3.5 }, { at: [0, h - 0.3, 0.8], k: 0.85, color: '#FFE2B8', dist: 5.5 }, { at: [w / 2 - 0.6, 1.1, 0.6], k: 0.4, color: '#9FC2FF', dist: 2.5 }, { at: [-0.6, 1.9, -d / 2 + 0.35], k: 1.1, color: '#86A6FF', dist: 5 }] },
     key: 1.3,
     marks: { dana: [1.55, 0, -2.0], wall: [-w / 2 + 0.05, 1.3, 0.4], tripod: [w / 2 - 0.47, 1.0, 0.8], door: [0.9, 1.1, d / 2], window: [-0.2, 1.5, -d / 2], w1: [-0.9, 0, -1.6], w2: [0.6, 0, 2.2] },
     shots: { wide: { pos: [-1.3, 1.65, 2.7], look: [1.2, 0.95, -1.8], fov: 56 }, dana: { pos: [0.4, 1.12, -0.7], look: [1.55, 0.95, -2.0], fov: 40 }, wall: { pos: [1.4, 1.5, 0.6], look: [-w / 2, 1.3, 0.9], fov: 50 } },

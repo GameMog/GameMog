@@ -50,9 +50,13 @@ export async function runKastell(R, d = {}, t) {
   // three painted faces behind the windshield; held ~2.6 s (world lenses: the stop it rolls to, 9 m ahead of it)
   if (d.hero !== false && R.shots) {
     const pf = p0.clone().addScaledVector(dir, 5), sx = Math.cos(h), sz = -Math.sin(h), gy = R.cm.getGroundHeight(pf.x, pf.z, 'person');
-    const cam = [pf.x + dir.x * 9 + sx * 1.1, gy + 0.55, pf.z + dir.z * 9 + sz * 1.1], to = [pf.x + dir.x * 7.6 + sx * 0.9, gy + 0.6, pf.z + dir.z * 7.6 + sz * 0.9];
-    const look = [pf.x, gy + 1.35, pf.z];
-    try { await R.shots([{ id: 'kastell-hero', dur: 2.8, cam, to, look, lookTo: look, fov: 40 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
+    // (between the car and the people stood round Jake: 5.5 m off its nose, low, a wide lens; it rolls into the frame)
+    // (it rolls at the lens: from ~8 m to ~3 m off its nose over the shot; the faces behind the glass keyed up for it)
+    const cam = [p0.x + dir.x * 8.2 - sx * 0.9, gy + 0.85, p0.z + dir.z * 8.2 - sz * 0.9], to = [p0.x + dir.x * 8.0 - sx * 0.85, gy + 0.85, p0.z + dir.z * 8.0 - sz * 0.85];
+    const look = [pf.x, gy + 1.45, pf.z];
+    const keys = lamps.filter((L) => L.isPointLight); for (const L of keys) L.intensity = 1.1;
+    try { await R.shots([{ id: 'kastell-hero', dur: 3.0, cam, to, look, lookTo: look, fov: 44 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
+    for (const L of keys) L.intensity = 0.28;
   }
   R.M?.()?.log?.push(['kastell', 'arrive', figs.length]);
   return { car: true, crew: figs.length };
