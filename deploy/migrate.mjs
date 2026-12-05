@@ -3226,6 +3226,14 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C47_FROM, { story: true, bodies: HW_C47_BODIES, voices: true }),
   },
+  {
+    // 5 Dec, Goonstown C4.7b (HW_C47B_FROM: what 2026-12-05-goonstown-c47 sealed): the owner, "fix Jenna's hair too". Her
+    // hair fuller (its cards cut at alpha 0.2, an inner layer a shade darker), a golden platinum with soft lowlights and a
+    // little sheen (mandi-c35, HotelWeek/cast/mandi/c47/jenna-polish.mjs): HW_C47B_BODIES. LINK ONLY as it was; no new clip
+    id: '2026-12-05-goonstown-c47b',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C47B_FROM, { story: true, bodies: HW_C47B_BODIES, voices: true }),
+  },
 ];
 
 /**
@@ -3566,6 +3574,8 @@ export const HW_C44_FROM = '3409066b0805ba1de0d4b8d6378206e8cfe11a06df7064286a37
 export const HW_C44_BODIES = ['glb:che-t2h', 'phone:che-t2h', 'glb:doug', 'phone:doug'];
 export const HW_C47_FROM = '7ec6e5fff038522476052b03262dafb5464b982555b715ee086c422aeeeb0403'; // (C4.4's world)
 export const HW_C47_BODIES = ['glb:mandi-c35', 'phone:mandi-c35', 'glb:doug', 'phone:doug'];
+export const HW_C47B_FROM = 'e4710a981d0c00d454082dafe82323ae1b081fc9c21176b826d17ab6cb6ee3ac'; // (C4.7's world)
+export const HW_C47B_BODIES = ['glb:mandi-c35', 'phone:mandi-c35'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
