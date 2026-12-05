@@ -1017,6 +1017,8 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // alone; given back when the set is let go)
   const _rc = new THREE.Raycaster(), _hv = new THREE.Vector3(), _cv = new THREE.Vector3(), _nd = new THREE.Vector3();
   let lensAt = null;
+  const _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _tp = new THREE.Vector3(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const FACE_RAYS = [[0, 0.05], [-0.11, 0.05], [0.11, 0.05], [0, 0.16], [0, -0.06], [-0.08, -0.12], [0.08, -0.12], [0, -0.2], [0, -0.3]];
   function clearLens(c) {
     const S = active; if (!S || !c?.pos) return;
     if (lensAt && lensAt.S === S && Math.hypot(c.pos[0] - lensAt.p[0], c.pos[1] - lensAt.p[1], c.pos[2] - lensAt.p[2]) < 0.2 && Math.hypot(c.look[0] - lensAt.l[0], c.look[1] - lensAt.l[1], c.look[2] - lensAt.l[2]) < 0.2) return;
@@ -1025,7 +1027,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       const roots = new Set([...S.people.values()].map((P) => P.fig?.root).filter(Boolean)), list = [], box = new THREE.Box3(), sz = new THREE.Vector3();
       const under = (o) => { for (let x = o; x; x = x.parent) if (roots.has(x)) return true; return false; };
       S.scene.updateMatrixWorld(true);
-      S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.visible || under(o)) return; box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.01) list.push(o); });
+      S.scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.visible || under(o)) return; if (o.isInstancedMesh) { o.computeBoundingSphere?.(); o.computeBoundingBox?.(); if (o.count > 1) { list.push(o); return; } } box.setFromObject(o); box.getSize(sz); if (Math.max(sz.x, sz.y, sz.z) <= 2.6 && Math.max(sz.x, sz.y, sz.z) > 0.01) list.push(o); });
       S.lensProps = list; S.lensHidden = S.lensHidden || new Set();
     }
     const cam = S.cam; _cv.set(c.pos[0], c.pos[1], c.pos[2]);
@@ -1034,8 +1036,49 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
       if (!P.fig || P.hidden) continue;
       const hb = bonesOf(P.fig.root).find((b) => /^head$/i.test(b.name)); if (!hb) continue;
       hb.getWorldPosition(_hv); _nd.copy(_hv).project(cam); if (Math.abs(_nd.x) > 1 || Math.abs(_nd.y) > 1 || _nd.z > 1) continue;
-      const dist = _cv.distanceTo(_hv); _rc.set(_cv, _hv.clone().sub(_cv).normalize()); _rc.far = Math.max(0, dist - 0.3);
-      for (const h of _rc.intersectObjects(S.lensProps, false)) if (h.object.visible) { h.object.visible = false; S.lensHidden.add(h.object); note('lens-prop', S.id, P.name, h.object.name || h.object.type); }
+      // (C4.1: the whole face and neck, not the head bone's one ray: M11's kerb in the Clift lobby, the centrepiece's
+      // flowers over Dana's cheek and chin while the ray to her skull's bone went by them. Nine rays, the face's width and
+      // the neck's depth in the lens's own right and up; an instanced prop (the lobby's flowers, 1,500 of one mesh) loses
+      // only the instances in the way, never the room's every vase)
+      _cr.setFromMatrixColumn(cam.matrixWorld, 0); _cu.setFromMatrixColumn(cam.matrixWorld, 1);
+      for (const [ox, oy] of FACE_RAYS) {
+        _tp.copy(_hv).addScaledVector(_cr, ox).addScaledVector(_cu, oy);
+        const dist = _cv.distanceTo(_tp); _rc.set(_cv, _tp.clone().sub(_cv).normalize()); _rc.far = Math.max(0, dist - 0.3);
+        for (const h of _rc.intersectObjects(S.lensProps, false)) {
+          const o = h.object; if (!o.visible) continue;
+          if (o.isInstancedMesh && h.instanceId != null) { const key = o.uuid + ':' + h.instanceId; if (S.lensInst?.has(key)) continue; const m = new THREE.Matrix4(); o.getMatrixAt(h.instanceId, m); (S.lensInst ||= new Map()).set(key, [o, h.instanceId, m]); o.setMatrixAt(h.instanceId, _zero); o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere?.(); note('lens-prop', S.id, P.name, 'instance'); continue; }
+          o.visible = false; S.lensHidden.add(o); note('lens-prop', S.id, P.name, o.name || o.type);
+        }
+      }
+      // (and the lens never inside a prop on the way to a face: M11's kerb had its lens in the centrepiece's dome, the face
+      // clear of every ray and the frame a wall of petals. Any piece within NEAR of the line from the lens to the head,
+      // before the face, or within a lens-width of the lens itself, goes for the shot)
+      hideNear(S, _cv, _hv, P.name);
+    }
+  }
+  const _sp = new THREE.Vector3(), _sm = new THREE.Matrix4(), _sd = new THREE.Vector3(), _sc = new THREE.Vector3();
+  const NEAR = 0.32;
+  function segNear(p, a, b) { _sd.copy(b).sub(a); const L2 = _sd.lengthSq() || 1; const t = Math.max(0, Math.min(1, _sc.copy(p).sub(a).dot(_sd) / L2)); return [t, p.distanceTo(_sc.copy(a).addScaledVector(_sd, t)), Math.sqrt(L2)]; }
+  function hideNear(S, a, b, who) {
+    for (const o of S.lensProps || []) {
+      if (!o.visible) continue;
+      if (o.isInstancedMesh) {
+        let any = false;
+        for (let i = 0; i < o.count; i++) {
+          const key = o.uuid + ':' + i; if (S.lensInst?.has(key)) continue;
+          o.getMatrixAt(i, _sm); _sp.setFromMatrixPosition(_sm).applyMatrix4(o.matrixWorld);
+          const [t, d, L] = segNear(_sp, a, b);
+          if ((t * L < L - 0.28 && d < NEAR) || _sp.distanceTo(a) < 0.55) { (S.lensInst ||= new Map()).set(key, [o, i, _sm.clone()]); o.setMatrixAt(i, _zero); any = true; }
+        }
+        if (any) { o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere?.(); note('lens-near', S.id, who, 'instances'); }
+        continue;
+      }
+      if (!o.geometry) continue;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const bs = o.geometry.boundingSphere; _sp.copy(bs.center).applyMatrix4(o.matrixWorld); const r = bs.radius * o.matrixWorld.getMaxScaleOnAxis();
+      if (r > 0.9) continue; // (only small pieces by this rule: a table, a sofa or a counter is the ray's alone)
+      const [t, d, L] = segNear(_sp, a, b);
+      if ((t * L < L - 0.28 && d < NEAR + r) || _sp.distanceTo(a) < 0.55 + r) { o.visible = false; S.lensHidden.add(o); note('lens-near', S.id, who, o.name || o.type); }
     }
   }
   function spaceOut(S, why) {
@@ -1280,6 +1323,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     act(list) { if (active) act(active, list); },
     // who stands in the drawn set by that name (the hero's double for the hero)
     // (the set's people as [name, figure]: framing.js)
+    get activeSet() { return active; },
     figures: () => (active ? [...active.people].map(([n, P]) => [n, P.fig]).filter(([, f]) => f) : []),
     figure(name) { const P = active?.people.get(name === 'player' ? heroName : castName(name) || name); return P ? P.fig : null; },
     frame(c) { frameCam = c; try { clearLens(c); } catch (e) { if (!clearLens.warned) { clearLens.warned = true; console.warn('[sets] clear lens', e); } } },
@@ -1333,7 +1377,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     },
     async release() {
       active = null; frameCam = null; grid.set(null); grid.feed(null); grid.dispose();
-      for (const S of sets.values()) { for (const o of S.lensHidden || []) o.visible = true; S.lensHidden?.clear?.(); S.lensProps = null; }
+      for (const S of sets.values()) { for (const o of S.lensHidden || []) o.visible = true; S.lensHidden?.clear?.(); for (const [o, i, m] of S.lensInst?.values() || []) { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere?.(); } S.lensInst?.clear?.(); S.lensProps = null; }
       for (const S of sets.values()) for (const P of S.people.values()) { for (const k of P.wear || []) if (!P.fig?.alwaysWear?.includes(k)) wear(P.fig, k, false); P.chin?.removeFromParent(); P.pencil?.removeFromParent(); if (P.prop && P.prop.parent !== S.scene) { S.scene.add(P.prop); P.prop.scale.set(1, 1, 1); } P.towel?.removeFromParent(); if (P.fig) P.fig.noPlant = false; }
       for (const [fig, m] of moved) { fig.post = null; fig.hold = false; fig.noPlant = false; fig.lying = false; fig.posed = false; if (fig.face) { fig.face.look = null; fig.face.headOn = null; fig.face.headShare = null; } m.parent ? m.parent.add(fig.root) : app.scene.add(fig.root); fig.root.position.copy(m.pos); fig.root.rotation.set(0, m.rot, 0); fig.heading = m.h; fig.root.visible = m.vis && !underStreet(fig); try { fig.play?.('idle'); } catch {} }
       if (hero) { hero.root.visible = false; }
