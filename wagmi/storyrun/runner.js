@@ -1563,6 +1563,24 @@ export function createRunner(ctx) {
   // (a cutscene on the street on foot: the hero and whoever stands with him are walked up onto the pavement first, the
   // same step for all of them so they keep their places to each other, each then onto the kerb's paving if still off
   // it; the road's own sidewalk map: road-network.js onSidewalk)
+  // (C4.1: the paving nearest a point, off every roadway: the opening's people stood at a place (a street key's point is
+  // the middle of its road: Doug stood in Hyde Street's lane at the owner's first look of the game))
+  // (the way to the nearest roadway from a point: the bearing, of 32, whose first step on a road's lanes is the shortest)
+  function roadNear(x, z) {
+    const net = app.trafficSystem?.network; if (!net?.edges) return null;
+    const onRoad = (px, pz) => { for (const e of net.edges) { if (!e.len) continue; const qx = px - e.sx, qz = pz - e.sz, al = qx * e.dx + qz * e.dz; if (al < -2 || al > e.len + 2) continue; if (Math.abs(qx * e.rx + qz * e.rz) < (e.half || 4)) return true; } return false; };
+    let best = null;
+    for (let k = 0; k < 32; k++) { const h = (k * PI) / 16; for (let r = 1; r <= 12; r += 0.5) if (onRoad(x + Math.sin(h) * r, z + Math.cos(h) * r)) { if (!best || r < best.d) best = { h, d: r }; break; } }
+    return best && { x: x + Math.sin(best.h) * best.d, z: z + Math.cos(best.h) * best.d, d: best.d };
+  }
+  function paveNear(x, z) {
+    const net = app.trafficSystem?.network; if (!net?.edges) return null;
+    const onRoad = (px, pz) => { for (const e of net.edges || []) { if (!e.len) continue; const qx = px - e.sx, qz = pz - e.sz, al = qx * e.dx + qz * e.dz; if (al < -12 || al > e.len + 12) continue; if (Math.abs(qx * e.rx + qz * e.rz) < (e.half || 4) + 0.9) return true; } return false; };
+    const on = (px, pz) => { try { return !onRoad(px, pz) && (!!net.onSidewalk?.(px, pz) || !!net.walkable?.(px - 0.35, px + 0.35, pz - 0.35, pz + 0.35)) && reach.clear(px, pz); } catch { return false; } };
+    if (on(x, z)) return [x, z];
+    for (let r = 0.5; r <= 22; r += 0.5) for (let a = 0; a < 24; a++) { const q = (a * PI) / 12, px = x + Math.cos(q) * r, pz = z + Math.sin(q) * r; if (on(px, pz)) return [px, pz]; }
+    return null;
+  }
   function toPavement() {
     const net = app.trafficSystem?.network; if (!net?.onSidewalk || inCar()) return;
     // (on the paving: off every roadway, curb to curb, past the ends of its block into the crossing too, and on the
@@ -2220,7 +2238,7 @@ export function createRunner(ctx) {
     return () => { if (fig) fig.hold = false; if (mixer) mixer.timeScale = ts; setTimeout(() => { if (capEl && !capEl.classList.contains('on')) capEl.style.bottom = ''; }, 600); };
   }
   async function opening(o, { time = null, covered = false } = {}) {
-    const t = tokOf(null), staged = [];
+    const t = tokOf(null), staged = []; let opTrees = null;
     // (the first mission's video call, pooled while the opening plays: Goonstown's Mega Corp call connects at once)
     try { W.hwPoolFirstCalls?.(); } catch {}
     if (o.place) putPlayer(placeOf(o.place), 'walk');
@@ -2234,10 +2252,22 @@ export function createRunner(ctx) {
       if (s.at && s.at.rel === 'player') {
         const hh = e.heading, r = s.at.right || 0, f = s.at.fwd || 0;
         x = e.position.x - Math.cos(hh) * r + Math.sin(hh) * f; z = e.position.z + Math.sin(hh) * r + Math.cos(hh) * f;
-      } else { const p = places.at(s.at); if (!p) { console.warn('[storyrun] opening: no place', s.at); continue; } x = p.x; z = p.z; h = p.heading ?? 0; }
+      } else { const p = places.at(s.at); if (!p) { console.warn('[storyrun] opening: no place', s.at); continue; } x = p.x; z = p.z; h = p.heading ?? 0;
+        // (on the kerb, not in the road: the paving nearest the place, turned to the street he stepped off)
+        const q = paveNear(x, z); if (q && (q[0] !== x || q[1] !== z)) { h = s.heading != null ? h : Math.atan2(x - q[0], z - q[1]);
+          // (a stride in off the kerb's edge, clear of the street trees and the poles along it)
+          const n = Math.hypot(q[0] - x, q[1] - z), ex = q[0] + ((q[0] - x) / n) * 1.6, ez = q[1] + ((q[1] - z) / n) * 1.6, q2 = paveNear(ex, ez);
+          if (q2 && Math.hypot(q2[0] - ex, q2[1] - ez) < 0.6) { q[0] = q2[0]; q[1] = q2[1]; } x = q[0]; z = q[1]; }
+        // (turned three-quarters to the street, along the pavement: a lens in front of him is down the walk, not inside the
+        // shop he stands at nor behind the street trees at the kerb)
+        if (s.heading == null) { const rd = roadNear(x, z); if (rd && rd.d > 0.5) h = Math.atan2(rd.x - x, rd.z - z) + 1.1; } }
       if (s.heading != null) h = (s.heading * PI) / 180;
-      else if (h == null || Math.hypot(e.position.x - x, e.position.z - z) < 30) h = Math.atan2(e.position.x - x, e.position.z - z);
-      try { const fig = await cast.spawn(who, { x, z, heading: h }); if (fig) staged.push(who); } catch (err) { console.warn('[storyrun] opening: cast', who, err); }
+      else if (h == null || (s.at?.rel === 'player' && Math.hypot(e.position.x - x, e.position.z - z) < 30)) h = Math.atan2(e.position.x - x, e.position.z - z);
+      // (C4.1: and he keeps that way: his gaze had turned him round toward the hero a mile off, his back to the street lens)
+      try { const fig = await cast.spawn(who, { x, z, heading: h }); if (fig) { staged.push(who); fig.noGaze = true; } }
+      catch (err) { console.warn('[storyrun] opening: cast', who, err); }
+      // (and the street trees round him out while it plays: at a kerb his close and his wide were shot through branches)
+      { const N = window.NYC; if (N) { const R = { x0: x - 6, x1: x + 6, z0: z - 6, z1: z + 6 }; N.treeHide = [...(N.treeHide || []), R]; N.treeHideV = (N.treeHideV || 0) + 1; (opTrees ||= []).push(R); } }
     }
     // (its sets, stood up and compiled before the first shot; the street round the hero held clear of traffic)
     if (o.sets && Object.keys(o.sets).length) try { await setsOf().prepare(o.sets); } catch (err) { console.warn('[storyrun] opening: sets', err); }
@@ -2261,7 +2291,8 @@ export function createRunner(ctx) {
       // (to black, and back up on Mission 1 once it has put him at its start)
       try { await ui.fade(1, 0.45); } catch {}
       setTimeout(() => ui.fade(0, 0.8), 650);
-      for (const n of staged) { const f = cast.get(n); if (f) f.hold = false; cast.hide(n); }
+      for (const n of staged) { const f = cast.get(n); if (f) { f.hold = false; f.noGaze = false; } cast.hide(n); }
+      { const N = window.NYC; if (N?.treeHide && opTrees) { N.treeHide = N.treeHide.filter((x) => !opTrees.includes(x)); N.treeHideV = (N.treeHideV || 0) + 1; } }
       { const c = document.querySelector('#wg .wg-cap'); if (c) c.style.bottom = ''; }
       host.tell('opening', { phase: 'end', secs: Math.round((now() - t0) / 1000) });
     }

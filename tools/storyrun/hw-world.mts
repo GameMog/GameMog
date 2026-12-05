@@ -1764,6 +1764,10 @@ if (world.opening && world.clock) world.opening.time = 'D1 08:00';
 { const op = world.opening, sh = op?.shots?.find((x: any) => x.set === 'coffee' && /Hoang/.test(JSON.stringify(x.sub || x.say || '')));
   if (sh) { for (const k of ['cam', 'look', 'fov', 'port', 'on', 'at']) delete sh[k];
     Object.assign(sh, { cam: { rel: 'Hoang', fwd: 2.1, right: -0.6, up: -0.04 }, look: { rel: 'Hoang', up: -0.1 }, fov: 26, port: { cam: { rel: 'Hoang', fwd: 2.1, right: -0.5, up: -0.04 }, look: { rel: 'Hoang', up: -0.14 }, fov: 36, open: 1, aim: false } }); } }
+// (C4.1, the owner's first look of the game: Doug met on Hyde Street (the coffee set cut) read night-dark at 8:05 AM. His
+// two shots in the morning's own light: the street up about an EV and a half, his face keyed soft and warm from the low sun)
+{ const D = nameOf('doug'), op = world.opening;
+  for (const sh of op?.shots || []) if (!sh.set && (sh.look?.rel === D || sh.card?.who === D)) Object.assign(sh, { grade: { exposure: 2.4, contrast: 0.95, saturation: 1.05 }, warm: true, keyK: 1.5, keyUp: 0.3, keyDist: 2.2, noTrees: true }); }
 // (hwfix2, the owner's 37/38.webp, "Det Doug in awkward position": at the lobby bar his 'leanBar' clip, stood on a
 // stool's mark, bent him 40-60 degrees over the stool, half sitting, his face in Jake's chest. Wherever a set stands
 // someone on a bar stool's mark leaning, he sits on the stool: hips on its seat (0.75 m), his back upright)
