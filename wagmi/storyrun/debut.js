@@ -46,6 +46,14 @@ export async function runKastell(R, d = {}, t) {
   let raf = 0; const roll = () => { const u = Math.min(1, (performance.now() - t0) / 3500), e2 = u * u * (3 - 2 * u); g.position.copy(p0).addScaledVector(dir, 5 * e2); g.position.y = R.cm.getGroundHeight(g.position.x, g.position.z, 'car'); if (u < 1) raf = requestAnimationFrame(roll); };
   raf = requestAnimationFrame(roll);
   st.debutCar = { g, figs, lamps, raf, dir, crew };
+  // THE HERO SHOT: the Kastell head-on from low in the yard, rolling out of the dark at the lens, its lamps blazing, the
+  // three painted faces behind the windshield; held ~2.6 s (world lenses: the stop it rolls to, 9 m ahead of it)
+  if (d.hero !== false && R.shots) {
+    const pf = p0.clone().addScaledVector(dir, 5), sx = Math.cos(h), sz = -Math.sin(h), gy = R.cm.getGroundHeight(pf.x, pf.z, 'person');
+    const cam = [pf.x + dir.x * 9 + sx * 1.1, gy + 0.55, pf.z + dir.z * 9 + sz * 1.1], to = [pf.x + dir.x * 7.6 + sx * 0.9, gy + 0.6, pf.z + dir.z * 7.6 + sz * 0.9];
+    const look = [pf.x, gy + 1.35, pf.z];
+    try { await R.shots([{ id: 'kastell-hero', dur: 2.8, cam, to, look, lookTo: look, fov: 40 }], t); } catch (e) { if (e && e.name === 'Fail') throw e; console.warn('[kastell] hero', e); }
+  }
   R.M?.()?.log?.push(['kastell', 'arrive', figs.length]);
   return { car: true, crew: figs.length };
 }

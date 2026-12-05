@@ -1248,7 +1248,9 @@ export function createRunner(ctx) {
     // (never stood in another of the mission's people: several stood at one place (Mandi's Revenge WW-6: Jay and both
     // deckhands at the stadium lot, the reunion's close-up had a deckhand inside Jay) are spread round it, the first where
     // the place says, the next on a ring 1.3 m out, then 2.4 m, on ground he can stand on)
-    if (d.at && d.at.rel !== 'player') ({ x, z } = apart(who, x, z));
+    // (C4, the lead's sweep: Duke stood inside Jenna at M06's debut: two marks beside the hero pulled to one clear spot by
+    // the footing; every placement now kept apart from the mission's other people, the hero's own marks too)
+    ({ x, z } = apart(who, x, z));
     const fig = await cast.spawn(who, { x, z, heading: Math.atan2(me().x - x, me().z - z) });
     if (fig) M.npcs.add(who);
     // (stood up on the street in their idle: a body kept from a set's scene kept its pose there (the noodle counter's
