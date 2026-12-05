@@ -3155,6 +3155,17 @@ export const MIGRATIONS = [
     run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C34, 'C3.4 card'),
   },
   {
+    // 5 Dec, Goonstown C4 (HW_C4_FROM: what 2026-12-04-goonstown-c34 sealed): Story v2, the whole game. Act II: the Female
+    // Goon Squad (Whiteout, Rocky, Stitch) take Dana; Doug's wild goose chase by radio and FaceTime (the taunt calls, the
+    // timed drives, the puzzle call and its replay), the rampages R2-R5 with real gunfire, the avocado calling card, the
+    // chime through the wall of 1412. Act III: the rescue next door in 1413, the women caught and UNMASKED by Doug's task
+    // force (his cover holds), Stitch's flip, Rocky's breakout for the dock; Jenna everywhere. 469 new clips (the v2 voices).
+    // LINK ONLY as it was. No private body new (HW_C4_BODIES); Mog City C4 carries the engine's half (the Act II and III steps)
+    id: '2026-12-05-goonstown-c4',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C4_FROM, { story: true, bodies: HW_C4_BODIES, voices: true }),
+  },
+  {
     // 5 Dec, Goonstown C4: the card fix live has had since C3.4 (GOON_CARDS_C4): the wide its own bytes, never the cover's
     // (the site titled it a second time), and C3.3's icon back; only where the row has C3.4's or the site's titled frames
     id: '2026-12-05-goonstown-cards-c4',
@@ -3483,6 +3494,9 @@ export const HW_C33_BODIES = [];
 export const HW_C34_FROM = 'b859bd5157f65e155bf89f4fe1a0df7555362a47cb424be3441bce50b9de2913'; // (C3.3's world)
 // (Goonstown C3.4: Mandi on the sleeveless coat (mandi-c34, its phone copy): two private bodies new)
 export const HW_C34_BODIES = ['glb:mandi-c34', 'phone:mandi-c34'];
+// (Goonstown C4: from C3.4's world; no private body new)
+export const HW_C4_FROM = 'bb39c78457c945956dfef601b74cd359208714d2dd6f5ec43606911932a0126e'; // (C3.4's world)
+export const HW_C4_BODIES = [];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

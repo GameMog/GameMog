@@ -11345,8 +11345,22 @@
        "who": "duke",
        "at": {
         "rel": "player",
-        "right": -5.8,
-        "fwd": 4.4
+        "right": -4.2,
+        "fwd": 0.6
+       }
+      },
+      {
+       "type": "kastell",
+       "id": "debut-car",
+       "crew": [
+        "w1",
+        "w2",
+        "w3"
+       ],
+       "at": {
+        "rel": "player",
+        "fwd": 13,
+        "right": 3.2
        }
       },
       {
@@ -11412,10 +11426,19 @@
          "line": "The whole fight."
         },
         {
-         "frame": "close",
-         "on": "player",
          "say": "w1",
-         "line": "Welcome. To. Goonstown.... Two o's. Somebody's proud."
+         "line": "Welcome. To. Goonstown.... Two o's. Somebody's proud.",
+         "cam": {
+          "rel": "w1",
+          "fwd": 2.7,
+          "right": -0.35,
+          "up": 0.12
+         },
+         "look": {
+          "rel": "w1",
+          "up": -0.05
+         },
+         "fov": 30
         },
         {
          "frame": "ots",
@@ -11426,17 +11449,35 @@
          "how": "hushed"
         },
         {
-         "frame": "close",
-         "on": "player",
          "say": "w2",
          "line": "Hi, Jenna.",
-         "how": "warm"
+         "how": "warm",
+         "cam": {
+          "rel": "w2",
+          "fwd": 2.7,
+          "right": 0.35,
+          "up": 0.12
+         },
+         "look": {
+          "rel": "w2",
+          "up": -0.05
+         },
+         "fov": 30
         },
         {
-         "frame": "close",
-         "on": "player",
          "say": "w3",
-         "line": "That lip's three stitches. I'll put it on Jay's account."
+         "line": "That lip's three stitches. I'll put it on Jay's account.",
+         "cam": {
+          "rel": "w1",
+          "fwd": 3.4,
+          "right": 0.55,
+          "up": 0.4
+         },
+         "look": {
+          "rel": "w3",
+          "up": -0.05
+         },
+         "fov": 34
         }
        ],
        "sting": "boom"
@@ -11447,10 +11488,19 @@
        "place": "@goon-yard",
        "shots": [
         {
-         "frame": "close",
-         "on": "player",
          "say": "w1",
-         "line": "Tonight's a rehearsal."
+         "line": "Tonight's a rehearsal.",
+         "cam": {
+          "rel": "w1",
+          "fwd": 2.7,
+          "right": -0.35,
+          "up": 0.12
+         },
+         "look": {
+          "rel": "w1",
+          "up": -0.05
+         },
+         "fov": 30
         },
         {
          "frame": "ots",
@@ -11468,6 +11518,12 @@
          "how": "hushed"
         }
        ]
+      },
+      {
+       "type": "kastell",
+       "id": "debut-car-off",
+       "leave": true,
+       "secs": 4
       },
       {
        "type": "npc",
@@ -18799,42 +18855,41 @@
        "type": "cutscene",
        "id": "next",
        "set": {
-        "room": "hideout",
-        "light": "day",
+        "room": "room-1413",
         "people": [
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.15,
+           2.15
           ],
-          "face": "mandi",
+          "face": "w1",
           "pose": "idle",
           "look": "mandi"
          },
          {
           "who": "mandi",
           "at": [
-           -3,
-           -0.6
+           0.95,
+           2.45
           ],
-          "face": "jake",
+          "face": "w1",
           "pose": "talk"
          },
          {
           "who": "dana",
           "at": [
-           -1.5,
-           -0.6
+           1.55,
+           -2
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          },
          {
           "who": "w1",
           "at": [
-           0,
-           -0.6
+           -0.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -18842,8 +18897,8 @@
          {
           "who": "w2",
           "at": [
-           1.5,
-           -0.6
+           -0.25,
+           -0.1
           ],
           "face": "jake",
           "pose": "talk"
@@ -18851,8 +18906,8 @@
          {
           "who": "w3",
           "at": [
-           3,
-           -0.6
+           1.75,
+           -0.45
           ],
           "face": "jake",
           "pose": "talk"
@@ -19041,42 +19096,41 @@
        "type": "cutscene",
        "id": "next-1",
        "set": {
-        "room": "hideout",
-        "light": "day",
+        "room": "room-1413",
         "people": [
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.15,
+           2.15
           ],
-          "face": "mandi",
+          "face": "w1",
           "pose": "idle",
           "look": "mandi"
          },
          {
           "who": "mandi",
           "at": [
-           -3,
-           -0.6
+           0.95,
+           2.45
           ],
-          "face": "jake",
+          "face": "w1",
           "pose": "talk"
          },
          {
           "who": "dana",
           "at": [
-           -1.5,
-           -0.6
+           1.55,
+           -2
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          },
          {
           "who": "w1",
           "at": [
-           0,
-           -0.6
+           -0.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -19084,8 +19138,8 @@
          {
           "who": "w2",
           "at": [
-           1.5,
-           -0.6
+           -0.25,
+           -0.1
           ],
           "face": "jake",
           "pose": "talk"
@@ -19093,8 +19147,8 @@
          {
           "who": "w3",
           "at": [
-           3,
-           -0.6
+           1.75,
+           -0.45
           ],
           "face": "jake",
           "pose": "talk"
@@ -19154,24 +19208,23 @@
        "type": "cutscene",
        "id": "raid",
        "set": {
-        "room": "hideout",
-        "light": "day",
+        "room": "room-1413",
         "people": [
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.15,
+           2.15
           ],
-          "face": "doug",
+          "face": "w1",
           "pose": "idle",
           "look": "doug"
          },
          {
           "who": "doug",
           "at": [
-           -3.7,
-           -0.6
+           0.75,
+           1.25
           ],
           "face": "jake",
           "pose": "talk"
@@ -19179,26 +19232,26 @@
          {
           "who": "mandi",
           "at": [
-           -2.2,
-           -0.6
+           0.95,
+           2.45
           ],
-          "face": "jake",
+          "face": "w1",
           "pose": "talk"
          },
          {
           "who": "dana",
           "at": [
-           -0.7,
-           -0.6
+           1.55,
+           -2
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          },
          {
           "who": "w1",
           "at": [
-           0.8,
-           -0.6
+           -0.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -19206,8 +19259,8 @@
          {
           "who": "w2",
           "at": [
-           2.3,
-           -0.6
+           -0.25,
+           -0.1
           ],
           "face": "jake",
           "pose": "talk"
@@ -19215,8 +19268,8 @@
          {
           "who": "w3",
           "at": [
-           3.8,
-           -0.6
+           1.75,
+           -0.45
           ],
           "face": "jake",
           "pose": "talk"
@@ -19359,7 +19412,13 @@
          },
          "fov": 38,
          "say": "w2",
-         "line": "See you around, Jenna."
+         "line": "See you around, Jenna.",
+         "act": [
+          {
+           "who": "w2",
+           "unmask": true
+          }
+         ]
         },
         {
          "cam": {
@@ -19417,24 +19476,23 @@
        "type": "cutscene",
        "id": "raid-1",
        "set": {
-        "room": "hideout",
-        "light": "day",
+        "room": "room-1413",
         "people": [
          {
           "who": "jake",
           "at": [
-           0,
-           1.2
+           0.15,
+           2.15
           ],
-          "face": "doug",
+          "face": "w1",
           "pose": "idle",
           "look": "doug"
          },
          {
           "who": "doug",
           "at": [
-           -3.7,
-           -0.6
+           0.75,
+           1.25
           ],
           "face": "jake",
           "pose": "talk"
@@ -19442,26 +19500,26 @@
          {
           "who": "mandi",
           "at": [
-           -2.2,
-           -0.6
+           0.95,
+           2.45
           ],
-          "face": "jake",
+          "face": "w1",
           "pose": "talk"
          },
          {
           "who": "dana",
           "at": [
-           -0.7,
-           -0.6
+           1.55,
+           -2
           ],
           "face": "jake",
-          "pose": "talk"
+          "pose": "sit"
          },
          {
           "who": "w1",
           "at": [
-           0.8,
-           -0.6
+           -0.9,
+           -1.4
           ],
           "face": "jake",
           "pose": "talk"
@@ -19469,8 +19527,8 @@
          {
           "who": "w2",
           "at": [
-           2.3,
-           -0.6
+           -0.25,
+           -0.1
           ],
           "face": "jake",
           "pose": "talk"
@@ -19478,8 +19536,8 @@
          {
           "who": "w3",
           "at": [
-           3.8,
-           -0.6
+           1.75,
+           -0.45
           ],
           "face": "jake",
           "pose": "talk"
@@ -19589,130 +19647,210 @@
        "note": "the avocado on the silver lid, left on the cart in the corridor"
       },
       {
-       "type": "npc",
-       "who": "park",
-       "at": {
-        "rel": "player",
-        "right": 1.6,
-        "fwd": 2.6
-       }
-      },
-      {
-       "type": "npc",
-       "who": "dana",
-       "at": {
-        "rel": "player",
-        "right": -3,
-        "fwd": 3.2
-       }
-      },
-      {
-       "type": "npc",
-       "who": "mandi",
-       "at": {
-        "rel": "player",
-        "right": 4.4,
-        "fwd": 3.8
-       }
-      },
-      {
        "type": "cutscene",
        "id": "curb11",
-       "place": "@halcyon",
+       "set": {
+        "room": "hotel-lobby",
+        "people": [
+         {
+          "who": "jake",
+          "at": [
+           2.9,
+           1.6
+          ],
+          "face": "park",
+          "pose": "idle",
+          "look": "park"
+         },
+         {
+          "who": "park",
+          "at": [
+           -1.5,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         },
+         {
+          "who": "dana",
+          "at": [
+           0,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         },
+         {
+          "who": "mandi",
+          "at": [
+           1.5,
+           -0.6
+          ],
+          "face": "jake",
+          "pose": "talk"
+         }
+        ],
+        "time": "06:40",
+        "day": 6,
+        "weather": "rain",
+        "night": 5
+       },
        "shots": [
         {
-         "frame": "two",
-         "on": "player",
-         "at": "park",
-         "dur": 2.6
+         "cam": {
+          "rel": "jake",
+          "right": 2.4,
+          "up": 1.5,
+          "fwd": 3.6
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 50,
+         "dur": 2.8
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "park",
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
          "say": "park",
          "line": "Dana. I'm taking you somewhere with a lock on the door."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "dana",
+         "cam": {
+          "rel": "dana",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "dana"
+         },
+         "fov": 38,
          "say": "dana",
          "line": "I've had a lock on the door for two days. Try again."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "park",
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
          "say": "park",
          "line": "Somewhere with a lock and good coffee."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "dana",
+         "cam": {
+          "rel": "dana",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "dana"
+         },
+         "fov": 38,
          "say": "dana",
          "line": "Better."
         },
         {
-         "frame": "ots",
-         "on": "park",
-         "at": "player",
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
          "say": "jake",
          "line": "The video's gone, Dana. He wiped my phone. He wiped the police copy."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "dana",
+         "cam": {
+          "rel": "dana",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "dana"
+         },
+         "fov": 38,
          "say": "dana",
          "line": "He didn't wipe mine."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "park",
+         "cam": {
+          "rel": "park",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "park"
+         },
+         "fov": 38,
          "say": "park",
          "line": "To me. Not to anyone with a badge. To me."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "dana",
+         "cam": {
+          "rel": "dana",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "dana"
+         },
+         "fov": 38,
          "say": "dana",
          "line": "Then the coffee had better be good."
         },
         {
-         "frame": "ots",
-         "on": "player",
-         "at": "mandi",
+         "cam": {
+          "rel": "mandi",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "mandi"
+         },
+         "fov": 38,
          "say": "mandi",
          "line": "Look at him. He's going to get a medal.",
          "how": "deadpan"
         },
         {
-         "frame": "ots",
-         "on": "park",
-         "at": "player",
+         "cam": {
+          "rel": "jake",
+          "right": 0.35,
+          "up": 0.05,
+          "fwd": 1.4
+         },
+         "look": {
+          "rel": "jake"
+         },
+         "fov": 38,
          "say": "jake",
          "line": "Then he'll have to stand still for it."
         }
        ]
-      },
-      {
-       "type": "npc",
-       "who": "park",
-       "remove": "park"
-      },
-      {
-       "type": "npc",
-       "who": "dana",
-       "remove": "dana"
-      },
-      {
-       "type": "npc",
-       "who": "mandi",
-       "remove": "mandi"
       },
       {
        "type": "set",
@@ -22052,16 +22190,54 @@
          "say": "park",
          "line": "Don't \"okay\" me. I've been \"okayed\" by you before.",
          "how": "deadpan"
+        }
+       ]
+      },
+      {
+       "type": "cutscene",
+       "id": "cell13",
+       "set": {
+        "room": "bank-office",
+        "light": "day",
+        "people": [
+         {
+          "who": "w3",
+          "at": [
+           0,
+           0.6
+          ],
+          "face": 0,
+          "pose": "phone",
+          "prop": "phone"
+         }
+        ],
+        "interior": "station",
+        "time": "16:00",
+        "day": 7
+       },
+       "shots": [
+        {
+         "cam": {
+          "rel": "w3",
+          "right": 2.4,
+          "up": 1.5,
+          "fwd": 3.6
+         },
+         "look": {
+          "rel": "w3"
+         },
+         "fov": 50,
+         "dur": 2.8
         },
         {
          "cam": {
-          "rel": "jake",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "jake"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "w3",
@@ -22069,13 +22245,13 @@
         },
         {
          "cam": {
-          "rel": "jake",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "jake"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "w3",
@@ -22083,13 +22259,13 @@
         },
         {
          "cam": {
-          "rel": "park",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "park"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "park",
@@ -22097,13 +22273,13 @@
         },
         {
          "cam": {
-          "rel": "jake",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "jake"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "w3",
@@ -22111,13 +22287,13 @@
         },
         {
          "cam": {
-          "rel": "park",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "park"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "park",
@@ -22125,13 +22301,13 @@
         },
         {
          "cam": {
-          "rel": "jake",
+          "rel": "w3",
           "right": 0.35,
           "up": 0.05,
           "fwd": 1.4
          },
          "look": {
-          "rel": "jake"
+          "rel": "w3"
          },
          "fov": 38,
          "say": "w3",

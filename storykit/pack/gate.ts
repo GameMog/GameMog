@@ -1086,6 +1086,7 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
       if (x.byBranch) x.byBranch = Object.fromEntries(Object.entries(x.byBranch as Record<string, Json>).map(([k, v]) => [k, stop(v)])); return x; };
     if (s.type === 'taunt') Object.assign(o, taunt(o));
     if (s.type === 'goosechase' && Array.isArray(o.stops)) o.stops = o.stops.map(stop);
+    if (s.type === 'kastell' && Array.isArray(o.crew)) o.crew = o.crew.map(name);
     if (s.type === 'wallchime') { if (o.lines) o.lines = lns(o.lines); if (o.after) o.after = lns(o.after); if (o.who) o.who = name(o.who); if (o.jake) o.jake = name(o.jake); }
     if (s.type === 'rampage') { if (o.gunner) o.gunner = name(o.gunner); if (o.barks) o.barks = ramp({ barks: o.barks }).barks; if (o.record) o.record = ramp({ record: o.record }).record; }
     if (s.type === 'rampage') { if (o.crew) o.crew = o.crew.map(name); if (o.passenger) o.passenger = name(o.passenger); if (o.lines) o.lines = o.lines.map((l: Json) => ({ ...l, who: name(l.who) })); if (o.outcomes) o.outcomes = Object.fromEntries(Object.entries(o.outcomes as Record<string, Json>).map(([k, v]) => [k, v?.line ? { ...v, line: { ...v.line, who: name(v.line.who) } } : v])); if (o.then) o.then = step(o.then); }

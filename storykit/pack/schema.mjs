@@ -81,7 +81,9 @@ export const STEP_KINDS = ['drive', 'stops', 'walk', 'pursuit', 'timer', 'call',
   'rampage',
   // (Goonstown Story V2.2, Act II: the women's taunt call, Doug's goose chase, the avocado calling card, the chime through
   // 1412's wall; Mog City wagmi/storyrun/taunt.js, goosechase.js, avocado.js, act2.js, their fields act2-rules.js)
-  'taunt', 'goosechase', 'card', 'wallchime'];
+  'taunt', 'goosechase', 'card', 'wallchime',
+  // (Goonstown C4: the women's entrance in the Kastell, Mog City wagmi/storyrun/debut.js)
+  'kastell'];
 // Hotel Week's step kinds (the story crew writes them, Mog City's runner plays them: HotelWeek/BRIEF.md "The step
 // contract"). countdown: the launch countdown on the hero's phone; time: the world's clock moved on (the sky, the light,
 // the traffic and the street lamps follow it); robotaxi: a Waymo ride, DRIVEN by the player at the wheel (the owner, 30
@@ -107,7 +109,7 @@ export const MOGCITY_STUBS = ['patrol', 'wallet'];
 // (passenger rides, comfort, convoy, an ally's car, roadblocks, stealth) held for GameMog's own showcase worlds first.
 // lib/storykit-build.ts drops them from its worked example and sends a Create that writes one back
 // (a roadblock was held too, until 14 Nov: a Create writes one now, a gauntlet in a chase, BUILDER.md Set pieces)
-export const ACT2_STEPS = ['taunt', 'goosechase', 'card', 'wallchime'];
+export const ACT2_STEPS = ['taunt', 'goosechase', 'card', 'wallchime', 'kastell'];
 export const CREATE_HELD = [...MOGCITY_STUBS, 'passenger', 'comfort', 'convoy', 'ally', 'stealth', 'car', 'bridge', ...HOTEL_STEPS, 'rampage', ...ACT2_STEPS];
 // (Goonstown Story V2.1, STORY-V2-OUTLINE section 3: the rampage's acts and goals, as Mog City's rampage-rules.js has them;
 // V2.2: polk, M07.polk's chase of the women's Kastell, and its record goal: hold alongside while Mandi films, polkClip)
@@ -202,7 +204,7 @@ const camRef = R('camRef');
 // (stage: an arena's stage from the floor, the deck at -z, the house's seats facing it from +z, the set's sign on its
 // screen; office-<look>: a video call's offices as rooms of their own, a home kitchen's island in office-kitchen)
 // (Hotel Week's rooms, 30 Nov: the places crew's, Mog City wagmi/storyrun/rooms-hw.js; HotelWeek/PLACES.md)
-export const HW_ROOMS = ['hotel-lobby', 'hotel-elevator', 'hotel-hallway-14', 'room-1412', 'reyes-market', 'noodle-counter', 'city-hall-rotunda',
+export const HW_ROOMS = ['hotel-lobby', 'hotel-elevator', 'hotel-hallway-14', 'room-1412', 'room-1413', 'reyes-market', 'noodle-counter', 'city-hall-rotunda',
   'glass-house-reception', 'hospital-room', 'bakery', 'jake-kitchen', 'body-shop-booth', 'cold-storage-office'];
 export const SET_ROOMS = ['bank-office', 'school', 'hideout', 'pizzeria', 'apartment', 'garage', 'steps', 'park', 'lobby', 'plaza', 'alley', 'stage',
   ...VCALL_OFFICES.filter((o) => o !== 'hideout').map((o) => 'office-' + o), ...HW_ROOMS];
@@ -616,6 +618,8 @@ const STEPS = fx(['drive', 'stops', 'pursuit', 'tail', 'tow', 'timer', 'fight', 
   // the avocado calling card at a place (on the kerb, a hood, the ground), its low close reveal
   card: step('card', { at: ONE(R('placeRef'), A(N(-100000, 100000), 2, 2)), on: E(['kerb', 'hood', 'ground']), y: N(-2, 5), reveal: B, out: A(N(-1, 1), 2, 2), keep: B, note: S(120) }),
   // the chime through 1412's wall: the FaceTime in the dark room, the chime on the phone and then through the wall
+  // the women's entrance (C4): the Kastell parked in the dark ahead with the crew seated, then (leave) gone
+  kastell: step('kastell', { crew: A(R('castRef'), 4), at: O({ rel: E(['player']), fwd: N(2, 40), right: N(-12, 12) }, ['rel']), leave: B, secs: N(0, 12) }),
   wallchime: step('wallchime', { time: S(8, { pattern: '^\\d{2}:\\d{2}$' }), day: N(1, 9), who: R('castRef'), lines: A(TAUNT_LINE, 8), at: N(0, 30), after: A(TAUNT_LINE, 6), black: B, hold: N(0, 10), jake: R('castRef'), night: B, reveal: B }),
 });
 

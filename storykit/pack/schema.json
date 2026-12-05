@@ -529,6 +529,7 @@
          "hotel-elevator",
          "hotel-hallway-14",
          "room-1412",
+         "room-1413",
          "reyes-market",
          "noodle-counter",
          "city-hall-rotunda",
@@ -6592,6 +6593,7 @@
           "hotel-elevator",
           "hotel-hallway-14",
           "room-1412",
+          "room-1413",
           "reyes-market",
           "noodle-counter",
           "city-hall-rotunda",
@@ -14323,6 +14325,123 @@
       "note": {
        "type": "string",
        "maxLength": 120
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "type"
+     ],
+     "properties": {
+      "type": {
+       "const": "kastell"
+      },
+      "music": {
+       "$ref": "#/$defs/music"
+      },
+      "id": {
+       "$ref": "#/$defs/stepId"
+      },
+      "if": {
+       "$ref": "#/$defs/cond"
+      },
+      "checkpoint": {
+       "type": "boolean"
+      },
+      "at": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "rel"
+       ],
+       "properties": {
+        "rel": {
+         "enum": [
+          "player"
+         ]
+        },
+        "fwd": {
+         "type": "number",
+         "minimum": 2,
+         "maximum": 40
+        },
+        "right": {
+         "type": "number",
+         "minimum": -12,
+         "maximum": 12
+        }
+       }
+      },
+      "after": {
+       "$ref": "#/$defs/set"
+      },
+      "goto": {
+       "$ref": "#/$defs/stepId"
+      },
+      "end": {
+       "type": "boolean"
+      },
+      "persist": {
+       "type": "boolean"
+      },
+      "until": {
+       "$ref": "#/$defs/stepId"
+      },
+      "on": {
+       "enum": [
+        "crest",
+        "jump",
+        "landed",
+        "wreck",
+        "gate",
+        "screen"
+       ],
+       "description": "a side step only: it starts at its ride's set-piece moment (crest, jump, landed, wreck, gate; screen: the car's screen has changed, the ride held at the wheel until it is done)"
+      },
+      "backdrop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [],
+       "properties": {
+        "place": {
+         "$ref": "#/$defs/placeRef"
+        },
+        "text": {
+         "$ref": "#/$defs/label"
+        },
+        "sub": {
+         "$ref": "#/$defs/line"
+        },
+        "color": {
+         "$ref": "#/$defs/colour"
+        }
+       }
+      },
+      "during": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/sideStep"
+       },
+       "minItems": 0,
+       "maxItems": 6
+      },
+      "crew": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/castRef"
+       },
+       "minItems": 0,
+       "maxItems": 4
+      },
+      "leave": {
+       "type": "boolean"
+      },
+      "secs": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 12
       }
      }
     },

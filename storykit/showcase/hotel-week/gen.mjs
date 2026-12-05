@@ -168,7 +168,7 @@ const SKY = { 5: 'overcast', 6: 'storm' };
 
 // a set: its fallback room and Hotel Week's interior, its light and its people (the hero first, the others in an arc facing him)
 // the story's interiors: the places crew's room where Mog City has one (rooms-hw.js), else an older room with the wanted interior named
-const ROOMS = { 'hotel-room': 'room-1412', 'hotel-lobby': 'hotel-lobby', 'hotel-bar': 'hotel-lobby', 'hotel-corridor': 'hotel-hallway-14', market: 'reyes-market',
+const ROOMS = { 'hotel-room': 'room-1412', 'room-1413': 'room-1413', 'hotel-lobby': 'hotel-lobby', 'hotel-bar': 'hotel-lobby', 'hotel-corridor': 'hotel-hallway-14', market: 'reyes-market',
   'noodle-counter': 'noodle-counter', 'glass-house': 'glass-house-reception', 'body-shop': 'body-shop-booth', 'paint-booth': 'body-shop-booth',
   'hospital-room': 'hospital-room', 'hearing-room': 'city-hall-rotunda', rotunda: 'city-hall-rotunda', bakery: 'bakery', kitchen: 'jake-kitchen', 'cold-storage': 'cold-storage-office' };
 const OLDER = { 'car-garage': 'garage', 'flower-shop': 'pizzeria', station: 'bank-office', restaurant: 'pizzeria', clinic: 'bank-office', office: 'office-exec', 'night-bus': 'office-van' };
@@ -180,6 +180,9 @@ const STATE = { 'N3.ritual': { bar: 'low' }, 'M09.news': { water: true, note: tr
   'N6.ritual': { chair: true }, 'N4.ritual': { mussed: true } };
 // where people stand in the places crew's rooms (their marks, rooms-hw.js: [x, z] from the room's middle), and how
 const STAND = {
+  // (C4: the rescue in Room 1413 (Mog City rooms-hw.js room1413: the door at [0.9, 3.2], Dana's armchair at [1.55, -2.0], the
+  // bed along the left wall): Jake and Jenna just inside the door, the women between them and Dana, Doug in from the door)
+  'room-1413': { jake: { at: [0.15, 2.15], face: 'w1' }, mandi: { at: [0.95, 2.45], face: 'w1' }, dana: { at: [1.55, -2.0], pose: 'sit' }, w1: { at: [-0.9, -1.4] }, w2: { at: [-0.25, -0.1] }, w3: { at: [1.75, -0.45] }, doug: { at: [0.75, 1.25] } },
   'hotel-lobby': { ocampo: { at: [4.3, 1.6], face: 'jake' }, jake: { at: [2.9, 1.6], face: 'ocampo' }, doug: { at: [-3.6, -0.85], pose: 'leanBar', face: 'jake' } },
   'reyes-market': { victor: { at: [2.9, -1.4] }, jake: { at: [-0.15, -2.0] }, mercer: { at: [1.7, -1.4] }, kessler: { at: [1.2, 1.6] }, doug: { at: [1.6, -0.6] } },
   'noodle-counter': { hoang: { at: [-1.2, 0.6] }, doug: { at: [-0.05, -0.55], pose: 'sit' }, jake: { at: [-0.05, 0.3], pose: 'sit' } },
@@ -534,7 +537,7 @@ const BARKS = { far: PK('M06.barks', [1, 2, 10], { radio: true }), near: PK('M06
       ...streetScene('yard', 'M06.yard', { people: [HERO, 'mandi', 'duke'], at: 'goon-yard', sting: 'hit' }),
       // (the debut: Jay in the grey van, two taps answered from the dark; three white masks behind the Kastell's windshield,
       // never a face; the avocado on the MEGA 7's hood)
-      ...streetScene('debut', 'M06.debut', { people: [HERO, 'mandi', 'boyd', 'kessler', 'duke'], at: 'goon-yard', sting: 'boom' }),
+      ...kastellDebut(streetScene('debut', 'M06.debut', { people: [HERO, 'mandi', 'boyd', 'kessler', 'duke'], at: 'goon-yard', sting: 'boom' })),
       { type: 'card', id: 'm06-card', at: '@goon-yard', on: 'hood', reveal: true, note: 'one perfect avocado on the white sedan\'s hood' },
       rel({ dana: 2, park: 1 }),
     ] });
@@ -788,6 +791,30 @@ const BARKS = { far: PK('M06.barks', [1, 2, 10], { radio: true }), near: PK('M06
     ] });
 }
 
+// (C4, the lead: 1413 at the clock's 06:15, the pre-dawn: no set light given, so the room's own phase (Mog City setkit.js
+// phaseOf 'dawn': a cool blue-to-rose sky in the curtains' seam, the warm practicals inside) lights it)
+const dawn1413 = (c) => (c && c.set ? { ...c, set: (({ light, ...rest }) => rest)(c.set) } : c);
+// (C4, the lead: the women's entrance SEEN: the Kastell out of the yard's dark, headlamps on, the three of them in their
+// look behind the glass (Mog City debut.js: the `kastell` step parks it with the crew seated and lit), each one's line on
+// a close of her through the windshield, then the car pulls away before the avocado)
+function kastellDebut(steps) {
+  // (each woman through the windshield from outside, the bonnet low in the frame: Whiteout at the wheel, Rocky beside her;
+  // Stitch in the back seen between the two front heads, the three in one frame)
+  const LENS = {
+    w1: { cam: { rel: 'w1', fwd: 2.7, right: -0.35, up: 0.12 }, look: { rel: 'w1', up: -0.05 }, fov: 30 },
+    w2: { cam: { rel: 'w2', fwd: 2.7, right: 0.35, up: 0.12 }, look: { rel: 'w2', up: -0.05 }, fov: 30 },
+    w3: { cam: { rel: 'w1', fwd: 3.4, right: 0.55, up: 0.4 }, look: { rel: 'w3', up: -0.05 }, fov: 34 },
+  };
+  const ID = { Whiteout: 'w1', Rocky: 'w2', Stitch: 'w3' }, who = (sh) => (LENS[sh.say] ? sh.say : ID[(sh.sub || [])[0]] || null);
+  const out = steps.map((st) => (st.type === 'cutscene' ? { ...st, shots: st.shots.map((sh) => (who(sh) ? (({ at, frame, on, cam, look, fov, ...r }) => ({ ...r, ...LENS[who(sh)] }))(sh) : sh)) } : st));
+  // (Duke stood level with Jake on his left, never behind Jenna on the two-shot's line: he read as standing inside her)
+  for (let i = 0; i < out.length; i++) if (out[i].type === 'npc' && out[i].who === 'duke' && out[i].at?.rel === 'player') out[i] = { ...out[i], at: { rel: 'player', right: -4.2, fwd: 0.6 } };
+  const first = out.findIndex((st) => st.type === 'cutscene'), last = out.map((st) => st.type).lastIndexOf('cutscene');
+  out.splice(last + 1, 0, { type: 'kastell', id: 'debut-car-off', leave: true, secs: 4 });
+  out.splice(first, 0, { type: 'kastell', id: 'debut-car', crew: ['w1', 'w2', 'w3'], at: { rel: 'player', fwd: 13, right: 3.2 } });
+  return out;
+}
+
 // ── M11 · No More Passenger Seat ──
 {
   const u = unit('M11'); CUR = u;
@@ -799,12 +826,13 @@ const BARKS = { far: PK('M06.barks', [1, 2, 10], { radio: true }), near: PK('M06
       // "on a tip", the women unmasked on camera, his cover holding; Dana's whisper; Park takes her phone)
       ...setScene('key', 'M11.key', { interior: 'hotel-lobby', people: [HERO, 'ocampo', 'mandi'] }),
       { type: 'search', at: '@halcyon', label: 'push the room-service cart to 1413', secs: 2.5, prop: false, objective: '**Take** the room-service cart up to 1413', checkpoint: true },
-      ...setScene('next', 'M11.next', { interior: 'hideout', people: [HERO, 'mandi', 'dana', 'w1', 'w2', 'w3'] }),
+      ...setScene('next', 'M11.next', { interior: 'room-1413', people: [HERO, 'mandi', 'dana', 'w1', 'w2', 'w3'] }).map(dawn1413),
       // (the capture: each woman's face revealed on the shot of her own line after Doug pulls the balaclava off)
-      ...setScene('raid', 'M11.raid', { interior: 'hideout', people: [HERO, 'doug', 'mandi', 'dana', 'w1', 'w2', 'w3'], sting: 'hit' }).map((c) => ({ ...c,
-        shots: c.shots.map((sh) => { const un = { 'Channel Nine. Of course.': 'w1', 'See you round, Jenna.': 'w2', "Her phone. I didn't delete it.": 'w3' }[sh.line]; return un ? { ...sh, act: [{ who: un, unmask: true }] } : sh; }) })),
+      ...setScene('raid', 'M11.raid', { interior: 'room-1413', people: [HERO, 'doug', 'mandi', 'dana', 'w1', 'w2', 'w3'], sting: 'hit' }).map(dawn1413).map((c) => ({ ...c,
+        shots: c.shots.map((sh) => { const un = { 'Channel Nine. Of course.': 'w1', 'See you round, Jenna.': 'w2', 'See you around, Jenna.': 'w2', "Her phone. I didn't delete it.": 'w3' }[sh.line]; return un ? { ...sh, act: [{ who: un, unmask: true }] } : sh; }) })),
       { type: 'card', id: 'm11-card', at: '@halcyon', on: 'ground', reveal: true, note: 'the avocado on the silver lid, left on the cart in the corridor' },
-      ...streetScene('curb11', 'M11.curb', { people: [HERO, 'park', 'dana', 'mandi'], at: 'halcyon' }),
+      // (C4, the lead: the kerb at dawn read as flat cream shapes over black; staged in the Clift's lobby, at the doors)
+      ...setScene('curb11', 'M11.curb', { interior: 'hotel-lobby', people: [HERO, 'park', 'dana', 'mandi'] }).map(dawn1413),
       rel({ dana: 2, park: 1 }),
       clock('08:00', 'rain-morning', 0),
       callStep('M11.offer', 'doug', { pickup: true }),
@@ -876,7 +904,10 @@ const BARKS = { far: PK('M06.barks', [1, 2, 10], { radio: true }), near: PK('M06
       { type: 'drive', to: '@park-office', radius: 14, objective: '**Drive** the purple supercar to meet Dana and Park' },
       ...setScene('table', 'M13.table', { interior: 'office', people: [HERO, 'dana', 'park'] }),
       clock('16:00', 'afternoon-hard', 0),
-      ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'] }),
+      ...setScene('footage', 'M13.footage', { interior: 'office', people: [HERO, 'park', 'dana'], to: 4 }),
+      // (C4, the lead: Stitch's flip is SEEN: her call from the holding cell, the station's interview room, unmasked, on
+      // the phone; Park's side heard on the line)
+      ...setScene('cell13', 'M13.footage', { interior: 'station', people: ['w3'], from: 4 }).map((c) => (c.set ? { ...c, set: { ...c.set, people: c.set.people.map((p) => (p.who === 'w3' ? { ...p, pose: 'phone', prop: 'phone', at: [0, 0.6], face: 0 } : p)) } } : c)),
       clock('18:00', 'golden-hard', 0),
       { type: 'ridealong', id: 'raid', driver: 'ruiz', car: 'ruiz-car', route: ['@emb_bryant', '@mission_rock', '@third_16', '@cold-storage'], talk: TALK(lines('M13.raid')), objective: '**Take** the patrol car to the waterfront', sting: 'siren' },
       // (BRIEF 4c: the rescue. Jake goes in alone, with what he knows: the truck's cold, the robotaxis, Doug's knock, a game player's map)
