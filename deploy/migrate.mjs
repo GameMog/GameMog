@@ -3200,6 +3200,22 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C43_FROM, { story: true, bodies: HW_C43_BODIES, voices: true }),
   },
+  {
+    // 5 Dec, Goonstown C4.4 (HW_C44_FROM: what 2026-12-05-goonstown-c43 sealed): the owner's notes on C4.3. Chief Che's chest
+    // and crown (che-t2h: a made shirt drawn in under his lapels, his collar stars, the scan's hair off for a grey crop) and
+    // Det. Doug's neck (his body's skin toned to the MetaHuman head's): HW_C44_BODIES. LINK ONLY as it was; no new clip.
+    // Mog City C4.4 carries the engine's half (Jake's hands still on Victor, the coupe black at dusk, Jay's collar)
+    id: '2026-12-05-goonstown-c44',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C44_FROM, { story: true, bodies: HW_C44_BODIES, voices: true }),
+  },
+  {
+    // 5 Dec, Goonstown C4.4 cards (GOON_CARDS_C44): the owner's new thumbnail ("let's replace current thumbnail with the image
+    // attached"): his GOONSTOWN / YAY AREA, CA key art (Jenna, the purple G-Wagon, the three women) as the cover, and the
+    // same picture as the wide in its own bytes (never the cover's: titleStoryArt would title it again). The icon unchanged
+    id: '2026-12-05-goonstown-cards-c44',
+    run: (db, path) => goonCardSwap(db, path, GOON_CARDS_C44, 'C4.4 card'),
+  },
 ];
 
 /**
@@ -3535,6 +3551,9 @@ export const HW_C42_BODIES = ['glb:jake', 'phone:jake'];
 // (Goonstown C4.3: from C4.2's world; Price's two bodies new (his chest's layers apart, price-t2c))
 export const HW_C43_FROM = '4dc3452320141454e716fe754d97ce8c7151440a5468e4d5ca5714a63ec272fb'; // (C4.2's world)
 export const HW_C43_BODIES = ['glb:price-t2c', 'phone:price-t2c', 'glb:che-t2f', 'phone:che-t2f'];
+// (Goonstown C4.4: from C4.3's world; the Chief's and Doug's bodies new)
+export const HW_C44_FROM = '3409066b0805ba1de0d4b8d6378206e8cfe11a06df7064286a375927cc6eed35'; // (C4.3's world)
+export const HW_C44_BODIES = ['glb:che-t2h', 'phone:che-t2h', 'glb:doug', 'phone:doug'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
@@ -3567,6 +3586,13 @@ export const GOON_CARDS_C4 = {
   art_icon: { from: ['71fe7bce'], to: GOON_CARDS_C33.art_icon.to },
 };
 if (GOON_CARDS_C4.art_wide.to === GOON_CARDS_C34.cover.to) throw new Error('Goonstown: the wide may never be the cover\'s bytes');
+/** Goonstown C4.4's cards: the owner's 5 Dec key art (HotelWeek/release/art-c44/owner-thumbnail-5dec.jpg) at 2560x1440, the
+ * cover at q92 and the wide at q93 (other bytes), private files in HotelWeek/release/private-c44-new. From C4's cards. */
+export const GOON_CARDS_C44 = {
+  cover: { from: GOON_CARDS_C34.cover.to, to: 'de9f0c02c7799a9be335c0c5d844ac715224750f2a90c22187bae1025f07420d' },
+  art_wide: { from: GOON_CARDS_C4.art_wide.to, to: '42cdce14e50194adcc1878527fa9700e3213934b193c6357bf7c928fb36504f9' },
+};
+if (GOON_CARDS_C44.art_wide.to === GOON_CARDS_C44.cover.to) throw new Error('Goonstown: the wide may never be the cover\'s bytes');
 export function goonCards2k(db, path) { return goonCardSwap(db, path, GOON_CARDS_2K, '2K'); }
 /** Goonstown's card columns swapped from one set of card bytes (from) to the next (to), each only where the row still has the from bytes. */
 export function goonCardSwap(db, path, MAP, label) {
