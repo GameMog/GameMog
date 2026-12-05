@@ -18,7 +18,7 @@
 // Play (dev only):
 //   node tools/serve.mjs 6461 127.0.0.1
 //   http://127.0.0.1:6461/?city=sf&pack=/tools/storyrun/test-packs/goonstown-act2/world.json&nogate&mission=A2T   (A2G, A2W, R2..R5)
-import { readFileSync, writeFileSync, mkdirSync, existsSync, symlinkSync, unlinkSync, lstatSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, symlinkSync, unlinkSync, lstatSync, realpathSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { ACT_SITES } from '../../wagmi/storyrun/rampage-sites.js';
 import { routeLine, offsetAt } from '../../wagmi/storyrun/rampage-rules.js';
@@ -42,7 +42,7 @@ function parseCsv(src) {
   if (f || row.length) { row.push(f); rows.push(row); }
   const [h, ...rest] = rows; return rest.filter((r) => r.length > 3).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 }
-const CAST = { jake: 'Jake', mandi: 'Mandi', doug: 'Det. Doug', boyd: 'Jay', duke: 'Duke', kessler: 'Kessler', dana: 'Dana', w1: 'Whiteout', w2: 'Rocky', w3: 'Stitch', ocampo: 'Ocampo', ruiz: 'Ruiz', anchor: 'News anchor', dispatch: 'Dispatch', 'che-voice': 'Chief Che', che: 'Chief Che' };
+const CAST = { jake: 'Jake', mandi: world.cast?.Jenna ? 'Jenna' : 'Mandi', doug: 'Det. Doug', boyd: 'Jay', duke: 'Duke', kessler: 'Kessler', dana: 'Dana', w1: 'Whiteout', w2: 'Rocky', w3: 'Stitch', ocampo: 'Ocampo', ruiz: 'Ruiz', anchor: 'News anchor', dispatch: 'Dispatch', 'che-voice': 'Chief Che', che: 'Chief Che' };
 const rows = existsSync(CSV) ? parseCsv(readFileSync(CSV, 'utf8')) : [];
 const scene = (id) => rows.filter((r) => r.scene_id === id).sort((x, y) => +x.order - +y.order);
 const line = (r) => ({ who: CAST[r.speaker_castid] || r.speaker_name, text: r.text, ...(r.channel === 'radio' || r.channel === 'phone' ? { radio: true } : {}) });
@@ -243,9 +243,13 @@ const A3R = { id: 'A3R', title: 'Next Door', vehicle: null, start: { '@': 'halcy
 
 const ADD = [A2T, A2G, A2W, R2, R3, R4, R5, A2C, A2P, A2Z, A2L, M7P, M9P, A3R];
 for (const m of ADD) for (const s of m.steps) if (s.type === 'say' && !s.text) throw new Error(`empty line ${m.id} ${s.id}`);
+// (C4: --real: the real story's world (hw-world.mts from the story pack): its places and the recorded v2 voice added, none
+// of the demo's units)
+const REAL = a.includes('--real');
+if (REAL) ADD.length = 0;
 world.missions = world.missions.filter((m) => !ADD.some((x) => x.id === m.id));
 const i6 = world.missions.findIndex((m) => m.id === 'M06');
-world.missions.splice(i6 + 1, 0, ...ADD);
+if (ADD.length) world.missions.splice(i6 + 1, 0, ...ADD);
 for (const act of world.acts || []) if (act.order?.includes('M06')) { act.order = act.order.filter((k) => !ADD.some((x) => x.id === k)); act.order.splice(act.order.indexOf('M06') + 1, 0, ...ADD.map((m) => m.id)); }
 // ------------------------------------------------------------------ the recorded Act II lines, LAST (the lead, 4 Dec)
 // (HotelWeek/voice/elevenlabs/manifest-v2-act2.json, keyed <scene_id>.<order>: each clip put on its CSV row's speaker and
@@ -281,10 +285,12 @@ let voiced1 = 0, revoiced = 0;
 if (existsSync(VMAN) && world.voice) {
   const V = world.voice, vdir = path.dirname(VMAN), norm = (x) => String(x || '').trim().toLowerCase();
   const urlOf = (c) => `voice-a2/${c.file.replace(/^.*?clips-v2\//, '')}`, cap = (x) => String(x || '').replace(/^./, (m) => m.toUpperCase());
-  const M1 = path.join(vdir, 'manifest-v2-act1.json'), MR = path.join(vdir, 'manifest-v2-revoice.json');
-  if (existsSync(M1)) for (const [key, c] of Object.entries(JSON.parse(readFileSync(M1, 'utf8')).clips || {})) {
+  const MR = path.join(vdir, 'manifest-v2-revoice.json');
+  // (C4: every other v2 manifest by its words too: act1, then act3 and the Jenna revoices as the story adds them)
+  const M1S = readdirSync(vdir).filter((f) => /^manifest-v2-.*\.json$/.test(f) && !/act2|revoice/.test(f)).sort().map((f) => path.join(vdir, f));
+  for (const M1 of M1S) for (const [key, c] of Object.entries(JSON.parse(readFileSync(M1, 'utf8')).clips || {})) {
     if (!c?.file || !existsSync(path.join(vdir, c.file)) || !c.text) continue;
-    const id = `a2v1-${key}`; V.clips[id] = { secs: c.secs || 0, url: urlOf(c), ...(c.channel === 'phone' ? { acoustic: 'phone' } : {}) };
+    const id = `a2v1-${path.basename(M1, '.json').slice(12)}-${key}`; V.clips[id] = { secs: c.secs || 0, url: urlOf(c), ...(c.channel === 'phone' ? { acoustic: 'phone' } : {}) };
     const had = V.lines.filter((l) => l && norm(l.text) === norm(c.text));
     if (had.length) for (const l of had) l.clip = id; else V.lines.push({ id, who: CAST[c.who] || cap(c.character || c.who), text: c.text, clip: id });
     voiced1++;
@@ -300,6 +306,7 @@ console.log(JSON.stringify({ voiceA2: voiced, voiceA1: voiced1, revoiced }));
 writeFileSync(path.join(OUT, 'world.json'), JSON.stringify(world));
 const src = path.dirname(FROM);
 for (const k of ['bodies', 'voice', 'title']) {
+  if (path.resolve(src) === path.resolve(OUT)) break; // (--real in place: its own links stay)
   const from = path.join(src, k); if (!existsSync(from)) continue;
   const to = path.join(OUT, k); try { if (lstatSync(to)) unlinkSync(to); } catch {}
   symlinkSync(realpathSync(from), to);
