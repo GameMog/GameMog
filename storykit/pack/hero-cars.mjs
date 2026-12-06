@@ -12,6 +12,11 @@ export const HERO_CARS = [
   { id: 'sports-car', label: 'Sports Car', classes: ['sports', 'coupe', 'supercar'], group: 'sports' },
   { id: 'sports-coupe', label: 'Sports Coupe', classes: ['coupe', 'sports'], group: 'sports' },
   { id: 'supercar', label: 'Supercar', classes: ['supercar', 'sports'], group: 'sports' },
+  // (5 Dec, the owner (Homecoming Code): "let's find another asset to include in our kit that is cool". Mog City's
+  // downloaded hero cars (wagmi/storyrun/glbcar.js, CC BY 4.0): `model`, the world's car is that model (toRunnerPack),
+  // not a fleet pick; an engine without it plays the hero ride's sheet as before)
+  { id: 'cheetah', label: 'Cheetah (80s supercar)', classes: ['supercar', 'sports'], group: 'sports', model: 'mogcity/cheetah', name: 'Cheetah' },
+  { id: 'goblin', label: 'Goblin V12 (hypercar)', classes: ['supercar', 'sports'], group: 'sports', model: 'mogcity/goblin', name: 'Goblin V12' },
   { id: 'sedan', label: 'Sedan', classes: ['sedan'], group: 'everyday' },
   { id: 'old-sedan', label: 'Old Sedan', classes: ['sedan'], group: 'everyday' },
   { id: 'hatchback', label: 'Hatchback', classes: ['compact-hatch'], group: 'everyday' },

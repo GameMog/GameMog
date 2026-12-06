@@ -1029,6 +1029,7 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
   const heroStock = !sheets.some((v: Json) => v.id === heroRide) ? pack.vehicles.find((x: Json) => (x.id || x.stock) === heroRide) : null;
   const carPaint = heroStock && heroStock.stock && !SHOWCASE_CARS.includes(heroStock.stock) && typeof heroStock.paint === 'string' && !/^#e7e7e3$/i.test(heroStock.paint) ? heroStock.paint : null;
   const heroSheet = sheets.find((v: Json) => v.id === heroRide);
+  const modelPick = (pack.heroCar ? HERO_CARS.find((c) => c.id === pack.heroCar && c.model) : null) as { model: string; name: string } | null;
   // a camera point on a cast member ({ rel: id }) names them as the runner does (by name)
   const camRef = (r: Json) => (r && typeof r === 'object' && r.rel && r.rel !== 'player' ? { ...r, rel: name(r.rel) } : r);
   // a set's people by name (who, whom they face, hug or hold), as the runner reads them (sets.js)
@@ -1144,11 +1145,12 @@ export function toRunnerPack(pack: PackV2, opts: { cast?: Record<string, string>
     // (a hometown: the town it plays, exactly as base.hometown pins it; Mog City plays it only on a page that loaded that
     // town, wagmi/storyrun/pack.js, comparing it field by field with the bundle's lock, compiler = the bundle's buildId)
     ...(town && pack.base.hometown ? { hometown: pack.base.hometown } : {}),
-    car: heroSheet ? { sheet: heroSheet } : carOf(heroRide), hud: pack.hud, dressing: pack.dressing,
+    // (a picked model car (HERO_CARS `model`: Mog City's glbcar.js) is the world's car itself, its name the menu's)
+    car: modelPick ? { model: modelPick.model, label: modelPick.name } : heroSheet ? { sheet: heroSheet } : carOf(heroRide), hud: pack.hud, dressing: pack.dressing,
     ...(carPaint ? { carPaint } : {}),
     // (the car the creator picked, rule 17: Mog City's wagmi/fleet-picks.js; in a town the player's car is the fleet's
     // realistic model of that name, on the hero ride's sheet; an engine that does not know it plays the sheet as before)
-    ...(pack.heroCar ? { fleetCar: pack.heroCar } : {}),
+    ...(pack.heroCar && !modelPick ? { fleetCar: pack.heroCar } : {}),
     // (the story's horse, saddled alongside the hero's car: Mog City's wagmi/game.js the two rides, his name on the HUD)
     ...(pack.horse ? { horse: { name: pack.horse.name } } : {}),
     // (the action layer: Mog City's wagmi/storyrun/action.js; left out, on in a hometown world and off elsewhere)

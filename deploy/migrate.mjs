@@ -3234,6 +3234,16 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C47B_FROM, { story: true, bodies: HW_C47B_BODIES, voices: true }),
   },
+  {
+    // 5 Dec, Homecoming Code (gamemog.com/g/homecoming-code, the owner's own Toms River story): "Dan needs to be Jay ...
+    // taller and muscler, wide shoulder", the car "Generic Supercar 'Cheetah'", "Doug shoulders and arm need major work".
+    // deploy/migrations/homecoming-code/record.json: the world edited from 9fb980e4de4b (kept as was-), Jay's body, Doug's
+    // reshaped bodies and the 8 lines that say Jay's name on their new clips (HotelWeek/homecoming/build-world.mjs). Its
+    // listing and its pack as they were; the car the Mog City engine's Cheetah (wagmi/storyrun/glbcar.js)
+    id: '2026-12-05-homecoming-code-jay',
+    async: true,
+    run: (db, path) => storyEditRecord(db, path, 'homecoming-code'),
+  },
 ];
 
 /**
@@ -3648,6 +3658,75 @@ export function goonCardSwap(db, path, MAP, label) {
  * there). Only meta.storykit's world and pack and the module change: the row's words, art, hidden, unlisted and
  * new_release stay as they are (Hotel Week is LINK ONLY).
  */
+/**
+ * (2026-12-05-homecoming-code-jay) A creator's published story world edited by hand (deploy/migrations/<dir>/record.json:
+ * { v: 1, slug, game, draft, from, world: { hash, bytes }, files: [{ kind, name, hash, ext, bytes, src }] }, the world in
+ * <dir>/world.json, each new file in <dir>/<src>): only when the game still plays `from` from its kept store draft; every
+ * file checked against its hash; the blobs written, the old world kept as was-<from>.json, the draft and the game moved to
+ * the new world. The game's listing (title, art, visibility) and its pack untouched.
+ */
+async function storyEditRecord(db, path, dir) {
+  if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
+  const rec = file(`${dir}/record.json`), worldBytes = file(`${dir}/world.json`);
+  if (!rec || !worldBytes) throw new Error(`deploy/migrations/${dir}/record.json or world.json is not in this build`);
+  const R = JSON.parse(rec.toString('utf8'));
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  if (R.v !== 1 || !Array.isArray(R.files) || !/^[0-9a-f]{64}$/.test(R.from) || sha(worldBytes) !== R.world?.hash || worldBytes.length !== R.world.bytes) throw new Error(`${dir}/record.json does not name ${dir}/world.json`);
+  const g = db.prepare("SELECT id, slug, meta FROM games WHERE id = ? AND slug = ? AND json_extract(meta, '$.mode') = 'storykit'").get(R.game, R.slug);
+  if (!g) return `left alone: no story game ${R.slug} (${R.game}) here`;
+  const meta = JSON.parse(g.meta ?? '{}');
+  if (meta.storykit?.world === R.world.hash) return `already there: /g/${g.slug} plays ${R.world.hash.slice(0, 12)}`;
+  if (meta.storykit?.world !== R.from) return `left alone: /g/${g.slug} plays ${String(meta.storykit?.world).slice(0, 12)}, not ${R.from.slice(0, 12)}`;
+  const { StoryStore, LIMITS } = await storykit();
+  const s = new StoryStore(join(dirname(resolve(path)), 'storykit'));
+  const d = s.db.prepare("SELECT id, world FROM drafts WHERE id = ? AND state = 'kept' AND game_id = ?").get(R.draft, g.id);
+  if (!d || meta.storykit.pack !== d.id) throw new Error(`/g/${g.slug}'s kept store draft is not ${R.draft}`);
+  if (d.world !== R.from) return `left alone: the store draft holds ${String(d.world).slice(0, 12)}, not ${R.from.slice(0, 12)}`;
+  const text = worldBytes.toString('utf8'), named = new Set(R.files.map((f) => f.hash));
+  const held = new Set(s.db.prepare('SELECT hash FROM files WHERE draft_id = ?').all(d.id).map((r) => r.hash));
+  for (const m of text.matchAll(/\/storykit\/f\/([0-9a-f]{64})\.([a-z0-9]{2,4})/g)) if (!named.has(m[1]) && !held.has(m[1])) throw new Error(`the world names /storykit/f/${m[1]}.${m[2]}, which neither the record nor the draft holds`);
+  const blobs = [[R.world.hash, 'json', worldBytes]];
+  for (const f of R.files) {
+    if (!['glb', 'phone', 'voice'].includes(f.kind) || !/^[0-9a-f]{64}$/.test(f.hash) || !/^(glb|ogg)$/.test(f.ext) || f.src !== `files/${f.hash}.${f.ext}`) throw new Error(`${dir}/record.json: a bad file (${f.kind}:${f.name})`);
+    const b = file(`${dir}/${f.src}`); if (!b) throw new Error(`deploy/migrations/${dir}/${f.src} is not in this build`);
+    if (sha(b) !== f.hash || b.length !== f.bytes || (f.ext === 'glb' ? b.readUInt32LE(0) !== 0x46546c67 : b.toString('latin1', 0, 4) !== 'OggS')) throw new Error(`${dir}/${f.src} is not the file the record names`);
+    blobs.push([f.hash, f.ext, b]);
+  }
+  if (worldBytes.length > LIMITS.sealed) throw new Error(`the world is ${worldBytes.length} bytes, over a sealed world's ${LIMITS.sealed}`);
+  const fresh = blobs.filter(([h]) => !s.db.prepare('SELECT 1 FROM blobs WHERE hash = ?').get(h));
+  if (s.used() + fresh.reduce((n, [, , b]) => n + b.length, 0) > LIMITS.disk) throw new Error(`waiting: the Story Kit store has no room for ${R.slug}'s edit`);
+  for (const [h, ext, b] of fresh) {
+    const p = s.blobPath(h, ext);
+    if (!(existsSync(p) && sha(readFileSync(p)) === h)) { mkdirSync(dirname(p), { recursive: true }); const tmp = `${p}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`; writeFileSync(tmp, b); renameSync(tmp, p); }
+  }
+  const t = Date.now(), oldBytes = s.db.prepare('SELECT bytes FROM blobs WHERE hash = ?').get(R.from)?.bytes ?? 0;
+  const old = R.files.map((f) => s.db.prepare('SELECT * FROM files WHERE draft_id = ? AND kind = ? AND name = ?').get(d.id, f.kind, f.name) ?? { kind: f.kind, name: f.name });
+  s.db.exec('BEGIN');
+  try {
+    for (const [h, ext, b] of blobs) s.db.prepare('INSERT OR IGNORE INTO blobs (hash, ext, bytes, at) VALUES (?, ?, ?, ?)').run(h, ext, b.length, t);
+    const row = s.db.prepare("INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, 'pack', ?, ?, 'json', ?, NULL, 0, ?)");
+    row.run(d.id, `was-${R.from}.json`, R.from, oldBytes, t);
+    row.run(d.id, 'world.json', R.world.hash, worldBytes.length, t);
+    const put = s.db.prepare('INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, NULL, 0, ?)');
+    for (const f of R.files) put.run(d.id, f.kind, f.name, f.hash, f.ext, f.bytes, t);
+    s.db.prepare('UPDATE drafts SET world = ?, touched_at = ? WHERE id = ?').run(R.world.hash, t, d.id);
+    s.db.exec('COMMIT');
+  } catch (e) { s.db.exec('ROLLBACK'); throw e; }
+  try {
+    const r = db.prepare('UPDATE games SET meta = ? WHERE id = ?').run(JSON.stringify({ ...meta, storykit: { ...meta.storykit, world: R.world.hash } }), g.id);
+    if (r.changes !== 1) throw new Error(`/g/${g.slug} could not be updated`);
+  } catch (e) {
+    s.db.exec('BEGIN');
+    s.db.prepare("UPDATE files SET hash = ?, bytes = ? WHERE draft_id = ? AND kind = 'pack' AND name = 'world.json'").run(R.from, oldBytes, d.id);
+    s.db.prepare("DELETE FROM files WHERE draft_id = ? AND kind = 'pack' AND name = ?").run(d.id, `was-${R.from}.json`);
+    for (const o of old) { if (o.hash) s.db.prepare('INSERT OR REPLACE INTO files (draft_id, kind, name, hash, ext, bytes, meta, inherited, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(d.id, o.kind, o.name, o.hash, o.ext, o.bytes, o.meta, o.inherited, o.at); else s.db.prepare('DELETE FROM files WHERE draft_id = ? AND kind = ? AND name = ?').run(d.id, o.kind, o.name); }
+    s.db.prepare('UPDATE drafts SET world = ? WHERE id = ?').run(R.from, d.id);
+    s.db.exec('COMMIT');
+    throw e;
+  }
+  return `/g/${g.slug} plays ${R.world.hash.slice(0, 12)} (was ${R.from.slice(0, 12)}, kept) in store draft ${d.id}; ${R.files.length} files (${[...new Set(R.files.map((f) => f.kind + ':' + f.name.split('-')[0]))].join(', ')})`;
+}
+
 async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [], voices = false } = {}) {
   if (!['on', 'owner'].includes(String(process.env.STORYKIT ?? '').trim().toLowerCase())) throw new Error('waiting: the Story Kit is off on this server (STORYKIT)');
   const rec = file('hotel-week-story.json'), worldBytes = file('hotel-week/world.json');

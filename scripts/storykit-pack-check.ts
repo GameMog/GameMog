@@ -493,7 +493,7 @@ export function runStoryPackChecks(ok: Ok) {
     const GENERIC_CAR_WORDS = new Set(['GT', 'Coupe', 'Muscle', 'Car', 'Roadster', 'Sports', 'Supercar', 'Sedan', 'Old', 'Hatchback', 'City', 'SUV', 'Minivan', 'Pickup', 'Van', 'Crossover', 'Compact', 'Four', 'by']);
     ok('heroCar is an optional enum of the cars a creator can pick (sports cars first), not required',
       JSON.stringify(enumOf) === JSON.stringify(HERO_CAR_IDS) && !(SCHEMA as any).required.includes('heroCar') && HERO_CARS.findIndex((c: any) => c.group !== 'sports') === HERO_CARS.filter((c: any) => c.group === 'sports').length
-        && HERO_CARS.every((c: any) => c.classes.length && String(c.label).split(' ').every((w: string) => GENERIC_CAR_WORDS.has(w))));
+        && HERO_CARS.every((c: any) => c.classes.length && (c.model ? /^mogcity\/[a-z]+$/.test(c.model) && typeof c.name === 'string' : String(c.label).split(' ').every((w: string) => GENERIC_CAR_WORDS.has(w)))));  // (a model car, Mog City's glbcar.js: its own invented name, no brand)
     const nyD = gatePack(clone(NY)), sfD = SHEETS ? gatePack(clone(SF)) : null;
     ok('no heroCar: the packs gate as before and their runner world names no fleetCar', nyD.ok && !('heroCar' in (nyD.pack as any)) && !('fleetCar' in runnerPackOf(nyD.pack))
       && (!sfD || (sfD.ok && !('fleetCar' in runnerPackOf(sfD.pack)))), [...nyD.problems, ...(sfD?.problems ?? [])].join(' | '));
@@ -508,6 +508,9 @@ export function runStoryPackChecks(ok: Ok) {
         ok('a Van picked on a van sheet without the boost passes, and the runner world names it (fleetCar)', r.ok && runnerPackOf(r.pack).fleetCar === 'van' && runnerPackOf(r.pack).car?.sheet?.id === 'rides.fog-van', r.problems.join(' | ')); }
       { const p = clone(SF); p.heroCar = 'gt-coupe'; p.vehicles[0].class = 'coupe'; const r = gatePack(p);
         ok('a GT Coupe picked on a coupe sheet passes with its boost, fleetCar gt-coupe', r.ok && runnerPackOf(r.pack).fleetCar === 'gt-coupe', r.problems.join(' | ')); }
+      // (5 Dec, Homecoming Code: a model car picked (HERO_CARS `model`, Mog City's glbcar.js) is the world's car itself)
+      { const p = clone(SF); p.heroCar = 'cheetah'; p.vehicles[0].class = 'supercar'; const r = gatePack(p), w = r.ok ? runnerPackOf(r.pack) : null;
+        ok('the Cheetah picked on a supercar sheet passes; the runner world drives the model (car.model mogcity/cheetah, named Cheetah), no fleetCar', r.ok && w?.car?.model === 'mogcity/cheetah' && w.car.label === 'Cheetah' && !('fleetCar' in w), r.problems.join(' | ')); }
     });
   }
 }

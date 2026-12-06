@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "slug": "homecoming-code",
+ "game": "b789b1fc-545a-4bee-bc85-7389922d7bbc",
+ "draft": "cdd26b5e-81f2-47f2-ac72-14624e665f3b",
+ "from": "9fb980e4de4b7faba7c5b9e7368ca03d2b8633800d14b57f6d6758d708ecd7f0",
+ "world": {
+  "hash": "b9d554f2fa77275a10e71623b1937d3379e7306e5b8a1cceefedf0041e1c88b9",
+  "bytes": 166363
+ },
+ "files": [
+  {
+   "kind": "glb",
+   "name": "jay",
+   "hash": "b23a2e0b748286ee608c879397b6aa6ab153825475e9d7f177cab8f6cbdf8fec",
+   "ext": "glb",
+   "bytes": 4243964,
+   "src": "files/b23a2e0b748286ee608c879397b6aa6ab153825475e9d7f177cab8f6cbdf8fec.glb"
+  },
+  {
+   "kind": "glb",
+   "name": "doug",
+   "hash": "b24d1e8364990d551da56e5a517e9574d772b13f2654cccb0e51aeb850910425",
+   "ext": "glb",
+   "bytes": 3359508,
+   "src": "files/b24d1e8364990d551da56e5a517e9574d772b13f2654cccb0e51aeb850910425.glb"
+  },
+  {
+   "kind": "phone",
+   "name": "doug",
+   "hash": "333dbff08273b8390549e1668b68ebe351ab2306dcccb1d8f7b013253f31df13",
+   "ext": "glb",
+   "bytes": 2151972,
+   "src": "files/333dbff08273b8390549e1668b68ebe351ab2306dcccb1d8f7b013253f31df13.glb"
+  },
+  {
+   "kind": "voice",
+   "name": "9b8d5343-140760f4",
+   "hash": "17ea75e0ac165d25d31450f06bd4cdb1db9c87128058831da74df4f2973a21fa",
+   "ext": "ogg",
+   "bytes": 13775,
+   "src": "files/17ea75e0ac165d25d31450f06bd4cdb1db9c87128058831da74df4f2973a21fa.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "92f469f9-140760f4",
+   "hash": "8f027484b281bcd024fdce77778325dde0fc05f710d6bcb099f2d73a836a0066",
+   "ext": "ogg",
+   "bytes": 11160,
+   "src": "files/8f027484b281bcd024fdce77778325dde0fc05f710d6bcb099f2d73a836a0066.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "14595f6a-82acfade",
+   "hash": "fbd10fa9b5e5f16d37a4c733225889543de132307f8bfda8ebe619492ccbfb12",
+   "ext": "ogg",
+   "bytes": 15419,
+   "src": "files/fbd10fa9b5e5f16d37a4c733225889543de132307f8bfda8ebe619492ccbfb12.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "097b9639-cf6c308f",
+   "hash": "cd053709d73fd5a4c9a5ee5a5e32ab392893a992b513ca570b9a1458f686f878",
+   "ext": "ogg",
+   "bytes": 12825,
+   "src": "files/cd053709d73fd5a4c9a5ee5a5e32ab392893a992b513ca570b9a1458f686f878.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "89cfeb16-dbcb4f68",
+   "hash": "beb79ec515899ecebea4027ad6c2488b24ab47525704e897e3e25a5c418ecf01",
+   "ext": "ogg",
+   "bytes": 11896,
+   "src": "files/beb79ec515899ecebea4027ad6c2488b24ab47525704e897e3e25a5c418ecf01.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "d6e667fc-cf6c308f",
+   "hash": "3fcf52a4e07d4f9014b8e9082a4fb0d10f2af6f335568bf787a70de6175d2eed",
+   "ext": "ogg",
+   "bytes": 14337,
+   "src": "files/3fcf52a4e07d4f9014b8e9082a4fb0d10f2af6f335568bf787a70de6175d2eed.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "034e03d3-cf6c308f",
+   "hash": "a8e5b26387a880e41c61ef8f49ddbdd170da0b31f7f9a90599c2cfb0ee621815",
+   "ext": "ogg",
+   "bytes": 16885,
+   "src": "files/a8e5b26387a880e41c61ef8f49ddbdd170da0b31f7f9a90599c2cfb0ee621815.ogg"
+  },
+  {
+   "kind": "voice",
+   "name": "43051e61-7ba0699d",
+   "hash": "97b0033bdaa4c26a82ca00dddac907e8224e770fb7a61f48da1f205455c84e8b",
+   "ext": "ogg",
+   "bytes": 13807,
+   "src": "files/97b0033bdaa4c26a82ca00dddac907e8224e770fb7a61f48da1f205455c84e8b.ogg"
+  }
+ ]
+}
