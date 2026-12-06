@@ -12,7 +12,8 @@ import { checkSheet, TOW_CLASSES as SHEET_TOW } from '../wagmi/storyrun/vehicles
 
 const NYCD = {}; vm.runInNewContext(readFileSync(new URL('../cities/sf/js/fleet-data.js', import.meta.url), 'utf8'), { window: { NYC: NYCD } });
 const FD = NYCD.FLEET_DATA;
-// (GameMog storykit/pack/hero-cars.mjs HERO_CARS, in its order: the two lists are one contract)
+// (GameMog storykit/pack/hero-cars.mjs HERO_CARS, in its order, but for its model cars (`model`: wagmi/storyrun/glbcar.js,
+// the world's car itself, never a fleet pick): the two lists are one contract)
 const GAMEMOG = ['gt-coupe', 'muscle-car', 'roadster', 'sports-car', 'sports-coupe', 'supercar', 'sedan', 'old-sedan', 'hatchback', 'city-car', 'suv', 'minivan', 'pickup', 'van', 'crossover', 'compact-pickup', 'four-by-four'];
 const SPORTS = new Set(['gt-coupe', 'muscle-car', 'roadster', 'sports-car', 'sports-coupe', 'supercar']);
 

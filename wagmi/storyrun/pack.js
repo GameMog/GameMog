@@ -53,7 +53,8 @@ export function horseAlongOf(def) {
 }
 const STOCK = new Set(['roadster', 'trailhand', 'vandal']);
 // the hero cars Mog City builds in code besides Dan's roadster, by the name a world's `car.model` gives (wagmi/storyrun/gt.js)
-export const MODEL_CARS = new Set(['mogcity/gt', 'mogcity/wedge', 'mogcity/gwagon', 'mogcity/horse']);
+// (C4.7 / Homecoming Code: the kit's downloaded hero cars, wagmi/storyrun/glbcar.js GLB_CARS: the Cheetah, the Goblin V12, the Muscle GT)
+export const MODEL_CARS = new Set(['mogcity/gt', 'mogcity/wedge', 'mogcity/gwagon', 'mogcity/horse', 'mogcity/cheetah', 'mogcity/goblin', 'mogcity/musclegt']);
 const MAX_BYTES = 1_000_000, MAX_TEXT = 600;
 const q = new URLSearchParams(location.search);
 const COLOUR = /^#[0-9A-Fa-f]{6}$/;

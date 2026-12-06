@@ -132,7 +132,10 @@ installDriveMode(WAGMI);
   // (the Kastell, { model: 'mogcity/gwagon' }: a black luxury off-roader, wagmi/storyrun/gwagon.js, the same interface
   // on an SUV's numbers, its own rs.fit below)
   const GWAGON = MODEL && PACK.modelCar.model === 'mogcity/gwagon';
+  // (the kit's downloaded hero cars, { model: 'mogcity/cheetah' | 'mogcity/goblin' | 'mogcity/musclegt' }: wagmi/storyrun/glbcar.js, the same interface)
+  const GLBCAR = MODEL && /^mogcity\/(cheetah|goblin|musclegt)$/.test(PACK.modelCar.model);
   let modelRs = MODEL && WEDGE ? await importRetry(() => import('./storyrun/wedge.js')).then((m) => m.buildWedge(THREE, PACK.modelCar)).catch((err) => { console.warn('[storyrun] car body', err); return null; })
+    : MODEL && GLBCAR ? await importRetry(() => import('./storyrun/glbcar.js')).then((m) => m.buildGlbCar(THREE, PACK.modelCar.model, PACK.modelCar)).catch((err) => { console.warn('[storyrun] car body', err); return null; })
     : MODEL && GWAGON ? await importRetry(() => import('./storyrun/gwagon.js')).then((m) => m.buildGwagon(THREE, PACK.modelCar)).catch((err) => { console.warn('[storyrun] car body', err); return null; })
     : MODEL && PACK.modelCar.body !== 'built' ? await importRetry(() => import('./storyrun/vantor.js')).then((m) => m.buildVantor(THREE, PACK.modelCar)).catch((err) => { console.warn('[storyrun] car body', err); return null; }) : null;
   if (MODEL && !modelRs) try { modelRs = MODEL.buildGT(THREE, PACK.modelCar); } catch (err) { console.warn('[storyrun] car model', err); }

@@ -42,6 +42,7 @@ const cityLines0 = () => world.id === 'pkg' ? PKGLINES() : SF ? [
 // (group: a story's end credits set the fleet as one line per author, 'The town's cars', storyrun/rules.js creditsRoll)
 const FLEET_GROUP = 'The town\'s cars';
 const FLEET_NOTE = 'a town car: modified (badges, lettering and plate characters removed, repainted, simplified); a look-alike with no connection to any car maker';
+const HERO_GROUP = 'The heroes\' cars', HERO_NOTE = 'a hero car: modified (shadow plane removed, textures resized, compressed; the muscle car\'s wheels split from its body)';
 const FLEET_LINES = () => [
   { what: '"Saba V12 \'95 - Low poly model"', who: 'Daniel Zhabotinsky', note: FLEET_NOTE, group: FLEET_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/3ab977050c334c13b6abb5de078b4957' },
   { what: '"Hazer Turbo \'81 - Low poly model"', who: 'Daniel Zhabotinsky', note: FLEET_NOTE, group: FLEET_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/ef6411864cd24046aad6ae75dbdb7ea7' },
@@ -61,6 +62,14 @@ const FLEET_LINES = () => [
   { what: '"LCT 3000 \'95 - Low poly model"', who: 'Daniel Zhabotinsky', note: FLEET_NOTE, group: FLEET_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa' },
   { what: '"Generic civil service vehicles pack"', who: 'Comrade1280', note: FLEET_NOTE, group: FLEET_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/8ff2a13f30914932a70c7950cfa58465' },
   { what: '"Generic passenger car pack"', who: 'Comrade1280', note: FLEET_NOTE, group: FLEET_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5' },
+];
+
+// (the kit's hero cars: in any city a story gives one, so always listed)
+const HERO_LINES = () => [
+  // (5 Dec, Homecoming Code: the kit's downloaded hero cars, assets/vehicles/hero (tools/vehicles/import-car.mjs, wagmi/storyrun/glbcar.js))
+  { what: '"Generic Supercar \"Cheetah\""', who: 'mk2design', note: HERO_NOTE, group: HERO_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/f5420af7b30c4e8c874be33cc58724f2' },
+  { what: '"Fictional supercar - V12 Goblin"', who: 'ollitei', note: HERO_NOTE, group: HERO_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786' },
+  { what: '"Muscle Car Concept"', who: 'ViktorKom', note: HERO_NOTE, group: HERO_GROUP, licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://sketchfab.com/3d-models/aa5dbdc7d492478ababfd4d385b8339f' },
 ];
 
 const music = () => {
@@ -112,7 +121,7 @@ export const CREDITS = [
   ] },
   // (a model a Story Kit world's car wears adds its own line when it is built, wagmi/storyrun/vantor.js: empty, and so
   // left out, in Mog City's own game; a Hometown town: its ready-made cars, assets/vehicles/fleet/CREDITS.md)
-  { heading: 'Vehicles', lines: world.id === 'pkg' ? FLEET_LINES() : [] },
+  { heading: 'Vehicles', lines: [...(world.id === 'pkg' ? FLEET_LINES() : []), ...HERO_LINES()] },
   // (a world's UI theme adds its typefaces when it is applied, wagmi/storyrun/theme.js: empty in Mog City's own game)
   { heading: 'Type', lines: [] },
   { heading: 'Voices', lines: [
