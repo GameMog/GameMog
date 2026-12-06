@@ -691,6 +691,22 @@ async function standShot(W, runner) {
   const rect = { minX: Math.min(...xs) - m, maxX: Math.max(...xs) + m, minZ: Math.min(...zs) - m, maxZ: Math.max(...zs) + m };
   try { app.trafficSystem?.hold?.([rect]); } catch {}
   try { W.street?.crowd?.hold?.([rect]); } catch {}
+  // (5 Dec, the owner on Homecoming Code's cover: "remove the big post obstructing the shot". The street's poles, lamp heads,
+  // signal arms and hydrants (the town's instanced street details) inside the shot's ground (him, the car, the lens and
+  // 5 m round them) or in the lens's view behind him taken out of the frame: their instances scaled to nothing. Key art is the last thing the page does
+  // (keyArt: the game is not played on), so nothing puts them back)
+  try {
+    // (and any in the lens's view behind him: within 45 m of the lens and 32 degrees either side of its line to him)
+    const grow = 3, vx = pick.hero.x - pick.cam.x, vz = pick.hero.z - pick.cam.z, vl = Math.hypot(vx, vz) || 1;
+    const inView = (x, z) => { const dx = x - pick.cam.x, dz = z - pick.cam.z, d = Math.hypot(dx, dz); return d < 45 && (dx * vx + dz * vz) / (d * vl || 1) > Math.cos(0.56); };
+    const inShot = (x, z) => (x > rect.minX - grow && x < rect.maxX + grow && z > rect.minZ - grow && z < rect.maxZ + grow) || inView(x, z);
+    app.scene.traverse((o) => {
+      if (!o.isInstancedMesh || !/StreetDetails/.test(o.parent?.name || '') || /Shadow/.test(o.name || '')) return;
+      const e = o.instanceMatrix.array; let n = 0;
+      for (let i = 0; i < o.count; i++) if (inShot(e[i * 16 + 12], e[i * 16 + 14])) { for (let k = 0; k < 15; k++) if (k !== 12 && k !== 13 && k !== 14) e[i * 16 + k] = 0; n++; }
+      if (n) o.instanceMatrix.needsUpdate = true;
+    });
+  } catch (e) { console.warn('[keyart] street details', e); }
   // him out of the car, on his feet beside it (the engine's own on-foot body, as getting out puts him), turned to the lens
   const face = () => Math.atan2(pick.cam.x - P.position.x, pick.cam.z - P.position.z) - side * 0.18;
   still();
