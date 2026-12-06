@@ -3244,6 +3244,16 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => storyEditRecord(db, path, 'homecoming-code'),
   },
+  {
+    // 5 Dec, Homecoming Code, the owner on its cover: "let's use this one but remove the big post obstructing the shot".
+    // deploy/migrations/homecoming-code-2: Jay's hands out with his arms (they sank into his thigh on the cover), the
+    // world otherwise as 2026-12-05-homecoming-code-jay made it (from b9d554f2fa77, kept); its cover and icon the stand
+    // by the Cheetah taken again with the street's posts out of the shot (Mog City index.js standShot), and its Jump In
+    // headshot Jay's (was Dan's)
+    id: '2026-12-05-homecoming-code-cover',
+    async: true,
+    run: (db, path) => storyEditRecord(db, path, 'homecoming-code-2'),
+  },
 ];
 
 /**
@@ -3724,7 +3734,17 @@ async function storyEditRecord(db, path, dir) {
     s.db.exec('COMMIT');
     throw e;
   }
-  return `/g/${g.slug} plays ${R.world.hash.slice(0, 12)} (was ${R.from.slice(0, 12)}, kept) in store draft ${d.id}; ${R.files.length} files (${[...new Set(R.files.map((f) => f.kind + ':' + f.name.split('-')[0]))].join(', ')})`;
+  // (its cards, when the record gives them: the key art as saveStoryKeyArt sets it (the plain wide the cover and, untitled,
+  // the art; the plain square the icon: the cover route titles them once, lib/storykit-publish.ts titleStoryArt) and the
+  // Jump In headshot (art_avatar, already on the sky))
+  let cards = '';
+  if (R.cards) {
+    const jpg = (c, k) => { const b = c && file(`${dir}/${c.src}`); if (!b || sha(b) !== c.hash || b.length !== c.bytes || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new Error(`${dir}/record.json: the ${k} card is not in this build as named`); return b; };
+    const cover = jpg(R.cards.cover, 'cover'), square = jpg(R.cards.square, 'square'), avatar = R.cards.avatar ? jpg(R.cards.avatar, 'avatar') : null;
+    db.prepare('UPDATE games SET cover = ?, art_wide = ?, art_icon = ?, art_avatar = COALESCE(?, art_avatar) WHERE id = ?').run(cover, cover, square, avatar, g.id);
+    cards = '; its cover, icon' + (avatar ? ' and headshot' : '') + ' new (titled on first view)';
+  }
+  return `/g/${g.slug} plays ${R.world.hash.slice(0, 12)} (was ${R.from.slice(0, 12)}, kept) in store draft ${d.id}; ${R.files.length} files (${[...new Set(R.files.map((f) => f.kind + ':' + f.name.split('-')[0]))].join(', ')})${cards}`;
 }
 
 async function hwSealRecord(db, path, FROM, { story = true, bodies: want = [], voices = false } = {}) {
