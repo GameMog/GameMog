@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "slug": "homecoming-code",
+ "game": "b789b1fc-545a-4bee-bc85-7389922d7bbc",
+ "draft": "cdd26b5e-81f2-47f2-ac72-14624e665f3b",
+ "from": "e3897719953d9260f7dcdb6173c547f5eacfe4772b8be497ad2ac4bf2cf70cf1",
+ "world": {
+  "hash": "c45e79fe79a9df605c631395836802d1cb65a518984a2fc46139db9b986443a7",
+  "bytes": 166363
+ },
+ "files": [
+  {
+   "kind": "glb",
+   "name": "doug",
+   "hash": "1099332d8b44a248cfdc4b25db15cafcc4f0c09fc45cb9c9f34347ede90f6fb4",
+   "ext": "glb",
+   "bytes": 3344224,
+   "src": "files/1099332d8b44a248cfdc4b25db15cafcc4f0c09fc45cb9c9f34347ede90f6fb4.glb"
+  },
+  {
+   "kind": "phone",
+   "name": "doug",
+   "hash": "cabaa622d0d775d2bdb2118dfad3c53beec731ee4187ccb01bb603d198188acc",
+   "ext": "glb",
+   "bytes": 2151976,
+   "src": "files/cabaa622d0d775d2bdb2118dfad3c53beec731ee4187ccb01bb603d198188acc.glb"
+  }
+ ]
+}

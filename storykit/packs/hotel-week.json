@@ -96,12 +96,6 @@
  "opening": {
   "place": "@halcyon",
   "time": "dawn",
-  "stage": [
-   {
-    "who": "doug",
-    "at": "@noodle-counter"
-   }
-  ],
   "shots": [
    {
     "cam": "bridge-west-span",
@@ -146,59 +140,6 @@
      "who": "jake",
      "is": "hero",
      "role": "Hotel Guy. Thirteen years. Do not disturb."
-    }
-   },
-   {
-    "cam": {
-     "rel": "doug",
-     "right": -1.6,
-     "up": 0.2,
-     "fwd": 5.2
-    },
-    "to": {
-     "rel": "doug",
-     "right": -1.1,
-     "up": 0.05,
-     "fwd": 3.6
-    },
-    "look": {
-     "rel": "doug",
-     "up": -0.25
-    },
-    "fov": 40,
-    "dur": 6,
-    "where": {
-     "name": "Hyde Street",
-     "sub": "The Tenderloin · 8:05 AM"
-    },
-    "say": "hoang",
-    "line": "Officer. Two, like always. On the house."
-   },
-   {
-    "cam": {
-     "rel": "doug",
-     "right": -0.4,
-     "up": 0.05,
-     "fwd": 1.7
-    },
-    "to": {
-     "rel": "doug",
-     "right": -0.32,
-     "up": 0.04,
-     "fwd": 1.4
-    },
-    "look": {
-     "rel": "doug"
-    },
-    "fov": 36,
-    "dur": 7,
-    "say": "doug",
-    "line": "Everything's on the house, Hoang. That's what a house is for.",
-    "how": "warm",
-    "card": {
-     "who": "doug",
-     "is": "antagonist",
-     "role": "Det. Doug. He is always in the neighborhood."
     }
    },
    {
@@ -6766,7 +6707,7 @@
          {
           "type": "time",
           "at": "D2 03:40",
-          "blend": 20,
+          "blend": 6,
           "light": "night",
           "wait": true
          }
@@ -18344,7 +18285,7 @@
          {
           "type": "time",
           "at": "D6 05:20",
-          "blend": 30,
+          "blend": 8,
           "light": "dawn",
           "wait": true
          }

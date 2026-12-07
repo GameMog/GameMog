@@ -790,7 +790,7 @@ export function gatePack(input: unknown, opts: { parent?: PackV2 | null; own?: b
 
   // 14. the opening: the world's own, before Mission 1 (openingProblems); a Mog keeps its parent's unless it writes its own
   if (pack.opening) {
-    for (const p of openingProblems(pack, { cast, pets, placeOf, camPoints, cityName, keys: [...Object.keys(cityPlaces), ...Object.keys(aliases)], secs: show ? SHOWCASE.openingSecs : undefined, lines: show ? SHOWCASE.openingLines : undefined })) refuse(p);
+    for (const p of openingProblems(pack, { cast, pets, placeOf, camPoints, cityName, keys: [...Object.keys(cityPlaces), ...Object.keys(aliases)], secs: show ? SHOWCASE.openingSecs : undefined, lines: show ? SHOWCASE.openingLines : undefined, free: !!opts.showcase })) refuse(p);
     collect(pack.opening, 'opening', texts);
     pack.opening.shots.forEach((sh: Json, j: number) => {
       if (sh.say && sh.line && cast.has(sh.say)) lines.push({ id: `OPEN.c${j}`, who: sh.say, text: sh.line, hash: lineHash(sh.line), status: 'pending', clip: null, ...(sh.how ? { how: sh.how } : {}) });
@@ -939,7 +939,7 @@ export const shotSecs = (sh: Json) => Math.max(sh?.dur ?? 3, sh?.line ? Math.max
  * 'player'), every person a shot looks at or a card names stood on the street (stage) unless they are the hero; it says
  * the premise in OPENING.lines spoken lines (say + line); the title once; OPENING.secs seconds in all.
  */
-export function openingProblems(pack: PackV2, ctx: { cast: Map<string, Json>; pets: Map<string, Json>; placeOf: (k: string) => Json; camPoints: string[]; cityName: string; keys: string[]; secs?: number[]; lines?: number[] }): string[] {
+export function openingProblems(pack: PackV2, ctx: { cast: Map<string, Json>; pets: Map<string, Json>; placeOf: (k: string) => Json; camPoints: string[]; cityName: string; keys: string[]; secs?: number[]; lines?: number[]; free?: boolean }): string[] {
   const SECS = ctx.secs || OPENING.secs, LINES = ctx.lines || OPENING.lines;
   const out: string[] = [], o = pack.opening, at = 'opening', { cast } = ctx;
   const placeOk = (ref: Json, where: string) => { const key = typeof ref === 'string' ? ref.slice(1) : ref?.['@']; if (key && !ctx.placeOf(key)) out.push(`${where}: "@${key}" is not a place in ${ctx.cityName}${suggest(key, ctx.keys)}.`); };
@@ -997,11 +997,14 @@ export function openingProblems(pack: PackV2, ctx: { cast: Map<string, Json>; pe
   if (first && (first.card || (first.cam && typeof first.cam === 'object' && first.cam.rel !== 'player' && lens(first.cam) < OPENING.wide))) out.push(`${at}.shots[0]: an opening never opens on a close-up of one person: its first shot is wide on the city (a place, a camera point, or ${OPENING.wide} m or more from who it is near).`);
   const of = (is: string) => [...cards.entries()].filter(([, v]) => v.is === is).map(([k]) => k);
   if (!of('hero').length) out.push(`${at}: the hero ("${pack.hero}") gets a name card (card { "who": "${pack.hero}", "is": "hero", "role": "..." }), on a shot that looks at them.`);
-  if (!of('antagonist').length) out.push(`${at}: who is in the hero's way gets a name card too (card { "is": "antagonist" }): the player meets them here, not in a later voicemail.`);
+  // (C5, the owner 7 Dec, Goonstown: "delete Det. Doug from opening cutscene, go straight to Mega Corp conference call".
+  // An owner-published showcase (free: opts.showcase, never a Create or a Mog) may open shorter: no antagonist's card, no
+  // spoken premise, under the usual length; everything else holds)
+  if (!ctx.free && !of('antagonist').length) out.push(`${at}: who is in the hero's way gets a name card too (card { "is": "antagonist" }): the player meets them here, not in a later voicemail.`);
   if (of('ally').length > OPENING.allies) out.push(`${at}: ${of('ally').length} others have name cards; at most ${OPENING.allies} besides the hero and the antagonist (the rest meet the player in the missions).`);
-  if (lines < LINES[0] || lines > LINES[1]) out.push(`${at}: ${lines} spoken line${lines === 1 ? '' : 's'}; the premise is said in ${LINES[0]} to ${LINES[1]} (say + line, or a shot's lines): what the hero wants tonight, who is in the way, what is at stake.`);
+  if ((!ctx.free || lines > LINES[1]) && (lines < LINES[0] || lines > LINES[1])) out.push(`${at}: ${lines} spoken line${lines === 1 ? '' : 's'}; the premise is said in ${LINES[0]} to ${LINES[1]} (say + line, or a shot's lines): what the hero wants tonight, who is in the way, what is at stake.`);
   if (titles !== 1) out.push(`${at}: the world's title is shown once (title: true on one shot, the last is the usual place); this opening has ${titles}.`);
-  if (secs < SECS[0] || secs > SECS[1]) out.push(`${at}: ${Math.round(secs)} s; an opening is ${SECS[0]} to ${SECS[1]} s (each shot its dur, or its line's reading time when longer).`);
+  if ((!ctx.free || secs > SECS[1]) && (secs < SECS[0] || secs > SECS[1])) out.push(`${at}: ${Math.round(secs)} s; an opening is ${SECS[0]} to ${SECS[1]} s (each shot its dur, or its line's reading time when longer).`);
   return out;
 }
 

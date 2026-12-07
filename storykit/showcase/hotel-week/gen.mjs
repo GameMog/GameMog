@@ -264,22 +264,19 @@ const GUNNER_BARKS = [{ who: 'mandi', text: 'Tire.', on: 'hit', how: 'deadpan' }
   { who: 'mandi', text: 'Nice.', on: 'wreck', how: 'deadpan' }];
 
 // ── the opening: San Francisco from the air, then Larkin Street, then the title (C3.1: Room 1412 and the kitchen cut) ──
-const OP = lines('M01.open');
+// (C5: the opening speaks no line now: M01.open's two are out of the campaign)
 const opening = {
   place: '@halcyon', time: 'dawn',
   // (C4.1, the owner, 5 Dec: "delete opening scene with Det Doug and chef": the noodle counter's set and its chef cut. Doug
   // is met on the street instead: alone at the kerb on Hyde Street at dawn, a slow push in on him, Hoang heard from the
   // window off-screen, his own card. The same two voiced lines, no new takes)
-  stage: [{ who: 'doug', at: '@noodle-counter' }],
+  // (C5, the owner 7 Dec: "delete Det. Doug from opening cutscene, go straight to Mega Corp conference call": his Hyde Street
+  // shots and his card cut; the air, Jake's card and the title, then Mission 1's call)
   shots: [
     { cam: 'bridge-west-span', look: 'bridge-mid', fov: 50, dur: 7, where: { name: 'Yay Area, CA', sub: 'The Golden Gate · 8:00 AM · June' } },
     { cam: { rel: 'player', right: -30, up: 90, fwd: -80 }, to: { rel: 'player', right: -10, up: 60, fwd: -70 }, look: 'player', fov: 55, dur: 7 },
     { cam: { rel: 'player', right: 6, up: 40, fwd: -30 }, look: { rel: 'player' }, fov: 48, dur: 5,
       card: { who: HERO, is: 'hero', role: 'Hotel Guy. Thirteen years. Do not disturb.' } },
-    { cam: { rel: 'doug', right: -1.6, up: 0.2, fwd: 5.2 }, to: { rel: 'doug', right: -1.1, up: 0.05, fwd: 3.6 }, look: { rel: 'doug', up: -0.25 }, fov: 40, dur: 6,
-      where: { name: 'Hyde Street', sub: 'The Tenderloin · 8:05 AM' }, say: 'hoang', line: OP[0].text },
-    { cam: { rel: 'doug', right: -0.4, up: 0.05, fwd: 1.7 }, to: { rel: 'doug', right: -0.32, up: 0.04, fwd: 1.4 }, look: { rel: 'doug' }, fov: 36, dur: 7, say: 'doug', line: OP[1].text, how: OP[1].how,
-      card: { who: 'doug', is: 'antagonist', role: 'Det. Doug. He is always in the neighborhood.' } },
     // (C3.1, the owner: Room 1412's morning news and Dana's kitchen card cut. Jake's own card stays, on the hotel's lit window)
     { cam: { rel: 'player', right: -8, up: 6, fwd: -22 }, look: 'player', fov: 50, dur: 5, title: true },
   ],
@@ -381,7 +378,9 @@ const mission = (id, o) => {
       ritual(u, 'window', {
         lobby: setScene('lobby1', 'N1.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 5 }),
         call: [{ type: 'dm', from: 'dana', text: 'The avocados are perfect. Who is that man?', secs: 6 }],
-        window: [clock('03:40', 'night', 20)] }, { visitor: 'doug', objective: '**Go up** to 1412' }),
+        // (C5, the owner 7 Dec: "when Jake is looking out Hotel windows pauses or freezes a bit too long": the night's sweep at
+        // the window 6 s, as Night Two's, and Night Five's dawn 8 s (were 20 and 30))
+        window: [clock('03:40', 'night', 6)] }, { visitor: 'doug', objective: '**Go up** to 1412' }),
     ] });
 }
 
@@ -786,7 +785,7 @@ const BARKS = { far: PK('M06.barks', [1, 2, 10], { radio: true }), near: PK('M06
         lobby: setScene('lobby5', 'N5.ritual', { interior: 'hotel-lobby', people: [HERO, 'ocampo'], from: 1, to: 2 }),
         room: [{ type: 'explore', interior: 'hotel-room', objective: '**Chain** the door and hide the recording', items: [{ id: 'chain', label: 'the door chain', need: true }, { id: 'console', label: words('the {PS5}'), say: R[2], need: true }] }],
         countdown: [{ type: 'countdown', at: '43:00:00', glance: 6 }],
-        window: [clock('05:20', 'dawn', 30)] }, {}),
+        window: [clock('05:20', 'dawn', 8)] }, {}),
       callStep('N5.mandi', 'mandi', { pickup: true }),
       ...setScene('lucy5', 'N5.lucy', { interior: 'office', people: ['lucy'] }),
       clock('05:40', 'dawn', 0),

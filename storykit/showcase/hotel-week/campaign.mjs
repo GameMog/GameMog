@@ -95,7 +95,7 @@ export const UNITS = [
   // ═══ ACT I ═══
   U({ id: 'M01', kind: 'mission', act: 1, day: 1, title: 'Out of Office', countdown: '160:00:00', clock: { start: '08:00', end: '17:41' },
     lights: [['08:00', 'fog-morning'], ['08:04', 'morning'], ['16:40', 'afternoon'], ['17:12', 'afternoon']], weather: 'clear',
-    scenes: ['M01.open', 'M01.call', 'M01.dana', 'M01.ride', 'M01.feed'],
+    scenes: ['M01.call', 'M01.dana', 'M01.ride', 'M01.feed'],
     objectives: [['call', 'Finish the conference call'], ['errand', "Accept Dana's grocery request"],
       ['ride', 'Ride through the city'], ['enter', 'Enter Reyes Market'], ['veg', 'Collect the vegetables']],
     checkpoints: [['room', 'in Room 1412 at 16:40, the call done'], ['ride', 'in the robotaxi on Geary, the errand accepted']],

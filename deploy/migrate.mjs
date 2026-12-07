@@ -3254,6 +3254,26 @@ export const MIGRATIONS = [
     async: true,
     run: (db, path) => storyEditRecord(db, path, 'homecoming-code-2'),
   },
+  {
+    // 7 Dec, Goonstown C5 (HW_C5_FROM: what 2026-12-05-goonstown-c47b sealed): the owner's notes. The title's key art the
+    // owner's purple G-Wagon picture (it flashed the old purple-supercar art on the tap to play; its own lettering faded
+    // into the wall, the engine letters it): HW_C5_BODIES. Det. Doug out of the opening (aerials, title, then straight to
+    // the Mega Corp call); his eyes calmer and his walk upright; the robber's support arm; Mercer's throat covered by a
+    // band in his jacket's grey-blue; the hotel-window waits shorter. LINK ONLY as it was; no new clip
+    id: '2026-12-07-goonstown-c5',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C5_FROM, { story: true, bodies: HW_C5_BODIES, voices: true }),
+  },
+  {
+    // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
+    // suit sleeves' fins (triangles bound wholly to his upper arms that stood out from the shoulder as he moved) pulled in
+    // (HotelWeek/tools/sleevefin.mjs on doug-final), his body and phone body new; the world otherwise as
+    // 2026-12-05-homecoming-code-cover made it (from e3897719953d, kept). Only the two new files ride in the record: every
+    // other file the world names the draft already holds. Its cards as they were
+    id: '2026-12-07-homecoming-code-doug',
+    async: true,
+    run: (db, path) => storyEditRecord(db, path, 'homecoming-code-3'),
+  },
 ];
 
 /**
@@ -3596,6 +3616,8 @@ export const HW_C47_FROM = '7ec6e5fff038522476052b03262dafb5464b982555b715ee086c
 export const HW_C47_BODIES = ['glb:mandi-c35', 'phone:mandi-c35', 'glb:doug', 'phone:doug'];
 export const HW_C47B_FROM = 'e4710a981d0c00d454082dafe82323ae1b081fc9c21176b826d17ab6cb6ee3ac'; // (C4.7's world)
 export const HW_C47B_BODIES = ['glb:mandi-c35', 'phone:mandi-c35'];
+export const HW_C5_FROM = '37c3cc5445c86094d9152ffa786e1e3871a8c99a1d8d4d859e0d3a78a722fd59'; // (C4.7b's world)
+export const HW_C5_BODIES = ['art:title-fold.webp', 'art:title-land.webp', 'art:title-port.webp'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },

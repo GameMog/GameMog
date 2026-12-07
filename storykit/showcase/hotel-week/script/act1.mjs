@@ -5,20 +5,9 @@ import { scene } from './dsl.mjs';
 
 // ═══ DAY ONE · WEDNESDAY · A PERFECTLY ORDINARY DAY ═══
 
-scene('M01.open', { title: 'The city wakes up', clock: '08:00', light: 'fog-morning', where: 'aerial', kind: 'opening' }, `
-> The Golden Gate Bridge comes up out of the fog one tower at a time, as if someone is pulling a sheet off it.
-> The camera crosses the city east: driverless white cars thread the grid with their roof domes turning, a cable car grinds up California Street, the glass of the Financial District catches the first sun.
-> Three blocks from the glass, people sleep in doorways under sleeping bags beaded with fog. The camera does not linger and does not look away.
-> Union Square. Geary and Taylor. The fourteenth floor of a hotel, one window lit.
-// The opening sells safety. Nothing here is a threat, except the one man who is everywhere.
-> Hyde Street, the Tenderloin. The steam window of a noodle counter slides open. An unmarked grey sedan idles at the kerb.
-HOANG: Officer. Two, like always. On the house.
-DOUG/warm: Everything's on the house, Hoang. That's what a house is for.
-> Doug takes the two iced coffees. Hoang's smile stays on his face a moment after the car has gone.
-// (C3.1, the owner's Act I play, 3 Dec: the morning news in Room 1412 and Dana's kitchen card are cut; the opening ends on
-// the noodle counter and the title, and the game opens on what follows, the leadership call, which already says who he
-// is: Marcus's "Four million views. You're a meme, Jake. You're Hotel Guy. All this for a video game.")
-`);
+// (C5, the owner 7 Dec: "delete Det. Doug from opening cutscene, go straight to Mega Corp conference call": the opening
+// (the bridge out of the fog, Hyde Street's noodle counter, Hoang and Doug) is out of the script; the game's opening is
+// the air, Jake's card and the title (gen.mjs), then M01.call)
 
 scene('M01.call', { title: 'Out of office', clock: '08:04', light: 'morning', where: 'room-1412', kind: 'vcall' }, `
 > Jake at the desk in yesterday's shirt and a fresh collar, the laptop angled so the unmade bed is out of frame. Six tiles: the Mega Corp Inc. leadership team, five offices and a kitchen.
