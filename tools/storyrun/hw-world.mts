@@ -1741,7 +1741,19 @@ if (world.cast.Park) world.cast.Park.face = { ...(world.cast.Park.face || {}), o
 // (C3.1.1, the owner's 18:30 close-up of Det. Doug: heavy-lidded, squinting, the mouth's corners drooping. His lids no
 // longer follow his look down (the default 0.3 shut them half way at every glance at the floor), the corners lifted to a
 // resting set (a small smile's corners, not a grin), the jaw's cap a little lower for his rounder lines)
-{ const D = world.cast[nameOf('doug')]; if (D) D.face = { ...(D.face || {}), lids: 0.04, smile: a.includes('--c31-doug') ? 0.14 : 0.06, open: 0.42, wake: a.includes('--c31-doug') ? 0.35 : 0.15 }; } // (C3.2: doug-c32 carries its own lift, the knobs eased)
+// (C5, the owner 7 Dec: "Det. Doug ... eyes look too intense": his brows no longer held up (wake 0.15: a fixed stare), the lids
+// following his look down a little (0.12, not shut half way as in C3.1); --c47-doug: as C4.7)
+// (C5, the owner 7 Dec: "could work on who Det Doug calls neck area": Mercer unmasked in his puffer (M02's witness, in the
+// office car) showed the puffer collar's ragged lower edge and the zip's gap at his throat: the neck band (wardrobe.js, in
+// the puffer's colour) worn in every set he is in unmasked; --c47-mercer: as C4.7)
+if (!a.includes('--c47-mercer')) for (const m of world.missions) for (const st of m.steps) for (const p of (st?.set?.people || [])) {
+  if (p.who !== 'Mercer') continue; const wr = Array.isArray(p.wear) ? p.wear : [];
+  if (!wr.some((x: string) => /^(balaclava|neck-band)/.test(x))) p.wear = [...wr, 'neck-band-slate']; // (his jacket is his body's own, no puffer piece: the band in its grey-blue, not black)
+}
+// (C5, the owner 7 Dec: "when facing Jake, Det. Doug should be posture of vertical": his sheet's walkCool, a strut bent
+// forward at the hips, read as a stoop walking up to Jake (M02's recorder): the standard upright walk; --c47-doug: walkCool)
+{ const D = world.cast[nameOf('doug')]; if (D && !a.includes('--c47-doug')) D.walk = 'walk'; }
+{ const D = world.cast[nameOf('doug')]; if (D) D.face = { ...(D.face || {}), lids: a.includes('--c47-doug') ? 0.04 : 0.12, smile: a.includes('--c31-doug') ? 0.14 : 0.06, open: 0.42, wake: a.includes('--c31-doug') ? 0.35 : a.includes('--c47-doug') ? 0.15 : 0 }; } // (C3.2: doug-c32 carries its own lift, the knobs eased)
 // (a call taken in Room 1412 (a vcall person whose line under the name is "Room 1412") is drawn from the room itself,
 // rooms-hw.js 'office-room1412': the pack names an office look the gate knows, the study, for it)
 for (const m of world.missions) for (const st of m.steps) if (st.type === 'vcall' && Array.isArray(st.people)) for (const p of st.people) if (/room 1412/i.test(p.sub || '')) p.office = 'room1412';
@@ -2333,7 +2345,7 @@ if (!a.includes('--old-goons')) {
     // (C4.1, the owner's REFERENCE-115: the compact SMG two-handed at the chest, muzzle forward, on its sling. The support
     // hand under the handguard ahead of the grip, both elbows down and in by the ribs, nothing crossed: the hold had sat at
     // the belt (1.10 m) with the support hand's elbow pointed across the chest)
-    p.hands = [{ side: 'L', at: [0.0, 1.17, 0.31], pole: [-0.4, 0.9, 0.05], k: 1 }];
+    p.hands = [{ side: 'L', at: [0.0, 1.17, 0.31], pole: [-0.2, 0.72, 0.22], k: 1 }];
   }
 }
 // (C4.3, the owner 5 Dec: Jake's car IDENTICAL to Oaktown's Blackout (gamemog.com/g/oaktown: fleetCar 'muscle-car', the

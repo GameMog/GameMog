@@ -20,7 +20,7 @@ import { createParts } from './parts.js';
 const NOLIFT = /[?&]herolift=0\b/.test(globalThis.location?.search || '');
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
-import { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor } from './beat-rules.js';
+import { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor, chaosFull } from './beat-rules.js';
 export { BEAT, BOOST_MEMORY, PUSH_K, isBeat, slowFor, stepSlow, shotsFor };
 
 export function installDirector(W, api) {
@@ -55,8 +55,11 @@ export function installDirector(W, api) {
   (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(() => { try { api.physics?.want?.(); } catch (e) { console.warn('[crash] physics preload', e); } }, { timeout: 8000 });
   const bank = api.bank = createBank(W);
   bank.load();
-  try { Dr.coupes = installCoupes(W, api, bank); } catch (e) { console.warn('[crash] coupes', e); }
-  try { Dr.hero = installHeroLight(W); } catch (e) { console.warn('[crash] hero light', e); }
+  // (Goonstown's own extras only where asked for (chaosFull): every other world keeps its traffic and its light)
+  if (chaosFull(W)) {
+    try { Dr.coupes = installCoupes(W, api, bank); } catch (e) { console.warn('[crash] coupes', e); }
+    try { Dr.hero = installHeroLight(W); } catch (e) { console.warn('[crash] hero light', e); }
+  }
   // (C3.1, the owner: NO explosions and NO fire after a crash, anywhere: fire.js is no longer installed (no ignite, no
   // boom, no flash); the sparks, the glass and the flying parts stay)
   Dr.fire = null;

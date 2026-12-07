@@ -882,7 +882,7 @@ function beanie(fig) {
   return bindAll(parts, mat, 'beanie');
 }
 
-const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'face-lift': (fig) => faceLift(fig),
+const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'knit-white'), 'balaclava-black': (fig) => balaclava(fig, 'black'), ...Object.fromEntries(GRIN_STYLES.map((g) => [`balaclava-${g}`, (fig) => balaclava(fig, g)])), gloves, earbuds, 'earbuds-call': (fig) => earbuds(fig, 1.35), watch, 'cord-glasses': cordGlasses, blanket, sling, hivis, raincoat, puffer, 'all-black': allBlack, goggles, 'gun-sling': (fig) => gunSling(fig, false), 'neck-band': (fig) => neckBand(fig), 'neck-band-slate': (fig) => neckBand(fig, { color: '#3e4256' }), 'face-lift': (fig) => faceLift(fig),
   // (C3.4, the owner: "Mandi glows white", her fur as Mandi's Revenge shows it: the same lift on her coat, of the fur's own
   // white (its texture and its folds kept: strongest where it turns to the lens), never a flat glow and never a colour)
   'fur-lift': (fig) => faceLift(fig, 0.5, /^coat$/, 'fur-lift'),

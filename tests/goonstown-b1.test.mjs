@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { BEAT, BOOST_MEMORY, isBeat, slowFor, stepSlow, shotsFor } from '../wagmi/crash/beat-rules.js';
-import { chaosOn } from '../wagmi/crash/beat-rules.js';
+import { chaosOn, chaosFull } from '../wagmi/crash/beat-rules.js';
 const src = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('b1: the beat comes only with the boost AND a major impact (the owner\'s rule)', () => {
@@ -36,15 +36,20 @@ test('b1: the slow motion ramps in, holds and comes back to full speed (Low Sun 
   assert.notEqual(shotsFor('car', -1, 'low34')[0], 'low34');
 });
 
-test('b1: opt-in per world (cine.chaos), off everywhere else', () => {
+test('b1: on in every world (the owner, 7 Dec: "rolled out platform wide"); off by cine.chaos off/false or ?chaos=0', () => {
   assert.equal(chaosOn({ pack: { ok: true, def: { cine: { chaos: { crash: true } } } } }, ''), true);
-  assert.equal(chaosOn({ pack: { ok: true, def: { cine: {} } } }, ''), false);
-  assert.equal(chaosOn({}, ''), false);
+  assert.equal(chaosOn({ pack: { ok: true, def: { cine: {} } } }, ''), true);
+  assert.equal(chaosOn({}, ''), true);
   assert.equal(chaosOn({ pack: { ok: true, def: { id: 'hotel-week', cine: {} } } }, ''), true, 'Goonstown by its id');
   assert.equal(chaosOn({ pack: { ok: true, def: { id: 'hotel-week', cine: { chaos: 'off' } } } }, ''), false);
-  assert.equal(chaosOn({ pack: { ok: true, def: { id: 'pickup-time', cine: {} } } }, ''), false, 'any other world: off');
+  assert.equal(chaosOn({ pack: { ok: true, def: { id: 'pickup-time', cine: { chaos: false } } } }, ''), false, 'a world that turns it off');
+  assert.equal(chaosOn({ pack: { ok: true, def: { id: 'pickup-time', cine: {} } } }, ''), true, 'any other world: on');
   assert.equal(chaosOn({}, '?chaos=1'), true);
   assert.equal(chaosOn({ pack: { ok: true, def: { cine: { chaos: { crash: true } } } } }, '?chaos=0'), false);
+  // (the Goonstown-only extras (the coupes, the hero's light) stay Goonstown's: chaosFull)
+  assert.equal(chaosFull({ pack: { ok: true, def: { id: 'hotel-week', cine: {} } } }), true);
+  assert.equal(chaosFull({ pack: { ok: true, def: { id: 'pickup-time', cine: {} } } }), false);
+  assert.equal(chaosFull({ pack: { ok: true, def: { cine: { chaos: 'full' } } } }), true);
   const idx = src('wagmi/crash/index.js');
   assert.match(idx, /if \(chaosOn\(W\)\)/);
   assert.match(idx, /api\.director\?\.inBeat\?\.\(\)/);

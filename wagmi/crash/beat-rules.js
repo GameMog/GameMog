@@ -54,7 +54,14 @@ export function chaosOn(W, q = globalThis.location?.search || '') {
   if (m) return m[1] === '1';
   const d = W?.pack?.ok ? W.pack.def : null, c = d?.cine?.chaos;
   if (c === 'off' || c === false) return false;
-  // (Goonstown, the owner's flagship, by its world id until its sealed world carries cine.chaos itself: an engine-only
-  // release, no re-seal; every other world only by cine.chaos)
-  return !!c || CHAOS_WORLDS.has(d?.id);
+  // (7 Dec, the owner: "on Goonstown, when you crash with boost you get that dramatic look, can this be rolled out platform
+  // wide?": every world now, Mog City's own free roam and every story world, unless its cine.chaos says 'off'. Goonstown's
+  // own extras (Low Sun's coupe in traffic, its chase light) stay its own: chaosFull)
+  return true;
+}
+// (the crash director's Goonstown extras, the coupe in traffic and the hero light: Goonstown by its world id, or a world
+// whose cine.chaos asks for them ('full'))
+export function chaosFull(W) {
+  const d = W?.pack?.ok ? W.pack.def : null, c = d?.cine?.chaos;
+  return c === 'full' || CHAOS_WORLDS.has(d?.id);
 }
