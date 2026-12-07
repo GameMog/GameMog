@@ -3265,6 +3265,16 @@ export const MIGRATIONS = [
     run: (db, path) => hwSealRecord(db, path, HW_C5_FROM, { story: true, bodies: HW_C5_BODIES, voices: true }),
   },
   {
+    // 7 Dec, Goonstown C5.1 (HW_C51_FROM: what 2026-12-07-goonstown-c5 sealed), the owner: "fix Doug's neck seam" ->
+    // "Rebuild the join". Det. Doug's body and phone body new (HW_C51_BODIES): his forged body's own neck, which poked
+    // through the MetaHuman head's skin in a jagged dark line across his throat as he talked and turned, drawn in under the
+    // head (HotelWeek/cast/jake-c41/necktuck.mjs), and the head's skin map's pale pink foot band given the neck's own colour
+    // and grain (dougthroat.mjs). The world otherwise as C5; LINK ONLY as it was; no new clip
+    id: '2026-12-07-goonstown-c51',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C51_FROM, { story: true, bodies: HW_C51_BODIES, voices: false }),
+  },
+  {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
     // suit sleeves' fins (triangles bound wholly to his upper arms that stood out from the shoulder as he moved) pulled in
     // (HotelWeek/tools/sleevefin.mjs on doug-final), his body and phone body new; the world otherwise as
@@ -3618,6 +3628,8 @@ export const HW_C47B_FROM = 'e4710a981d0c00d454082dafe82323ae1b081fc9c21176b826d
 export const HW_C47B_BODIES = ['glb:mandi-c35', 'phone:mandi-c35'];
 export const HW_C5_FROM = '37c3cc5445c86094d9152ffa786e1e3871a8c99a1d8d4d859e0d3a78a722fd59'; // (C4.7b's world)
 export const HW_C5_BODIES = ['art:title-fold.webp', 'art:title-land.webp', 'art:title-port.webp'];
+export const HW_C51_FROM = 'e4d2767e90fb136ae09b19461d23f0fc9cdd310b9d8bd038558c8179efdc66c2'; // (C5's world)
+export const HW_C51_BODIES = ['glb:doug', 'phone:doug'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
