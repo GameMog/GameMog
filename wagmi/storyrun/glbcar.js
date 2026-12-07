@@ -20,7 +20,7 @@ export const GLB_CARS = Object.freeze({
   'mogcity/cheetah': {
     file: 'cheetah.glb', label: 'Cheetah', wheelbase: 2.45,
     spin: { FL: /^Wh_FL$/, FR: /^Wh_FR$/, BL: /^Wh_RL$/, BR: /^Wh_RR$/ }, still: { FL: /^Static_FL$/, FR: /^Static_FR$/, BL: /^Static_RL$/, BR: /^Static_RR$/ },
-    paint: /^Cheetah_Body$/, glass: /^Cheetah_Glass$/, cls: 'supercar', seat: { y: 0.15, z: -0.3 },
+    paint: /^Cheetah_Body$/, glass: /^Cheetah_Glass$/, cls: 'supercar', tips: [[0.3, 0.33, 0.04], [0.12, 0.33, 0.02], [-0.12, 0.33, 0.02], [-0.3, 0.33, 0.04]], seat: { y: 0.15, z: -0.3 },
   },
   'mogcity/goblin': {
     file: 'goblin.glb', label: 'Goblin V12', wheelbase: 2.7,
@@ -47,6 +47,8 @@ export async function buildGlbCar(THREE, model, o = {}) {
     ch.visible = false;
   }
   rs.setThrust = () => {};
+  // (gt.js's plumes are hidden with its body: the boost's steam (wagmi/boost-exhaust.js) from the model's own tips)
+  rs.exhaustPlumes = false;
   const src = gltf.scene.clone(true);
   const holder = new THREE.Group(); holder.name = 'glbcar-' + model.split('/')[1]; holder.add(src); g.add(holder);
   // (quantized positions and normals read out into plain floats, so the dents move them: wedge.js)
@@ -114,6 +116,8 @@ export async function buildGlbCar(THREE, model, o = {}) {
   rs.body = { hx, z0: lo.z, z1: hi.z, top: hi.y };
   rs.length = hi.z - lo.z; rs.width = hx * 2; rs.height = hi.y;
   rs.axle = D.wheelbase / 2; rs.label = o.label || D.label;
+  // (the tips: the car's own (D.tips, x across, y up, z from its tail) or the bumper's corners)
+  rs.exhaustTips = (D.tips || [[hx * 0.42, 0.32, 0.05], [-hx * 0.42, 0.32, 0.05]]).map(([x, y, z]) => [x, y, lo.z + z]);
   rs.fit = (car) => {
     if (D.tune) { const T = D.tune; Object.assign(car, { mass: T.mass, topSpeed: T.topSpeed, accel: T.accel, boostLaunch: T.boostLaunch, rolling: T.rolling, drag: T.drag, coast: T.coast, brake: T.brake }); if (T.handling) car.handling = { ...T.handling }; if (T.springs) car.springs = { ...T.springs }; }
     Object.assign(car, mogFraming({ chase: car.chase }, null, hi.y));

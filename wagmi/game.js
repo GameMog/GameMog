@@ -4,6 +4,7 @@
 //  - puts Dan's car (wagmi/roadster.js) in place of the taxi, faster, its rocket package firing on the boost;
 //  - lets him get in and out of it, GTA style: F beside the car walks him to its door, which swings up, and in; F in it
 //    stops it and gets him out at its door (fast: he dives out). See 'in and out of it'.
+import { createBoostExhaust } from './boost-exhaust.js';
 import { tuck as tuckFeet } from './storyrun/tuck.js';
 import { carFrame, CAR_FRAME } from './carframe.js';
 import * as THREE from 'three/webgpu';
@@ -236,6 +237,8 @@ installDriveMode(WAGMI);
     const boost = !!keys.boost && throttle > 0 && !car.noBoost;
     car.boosting = boost;
     rs.setThrust(boost ? 1 : 0, boost ? 0.85 : 0);
+    // (the boost's steam out of the tailpipes, for every car without a plume of its own: wagmi/boost-exhaust.js)
+    if (!rs.exhaustPlumes && car.kind !== 'horse') { WAGMI.boostExhaust ??= createBoostExhaust(app.scene); WAGMI.boostExhaust.update(dt, car, rs, boost); }
     rs.update(dt, car.speed, -steer * 0.9);
     alongWall(dt, throttle);
     curbAssist(dt, steer);

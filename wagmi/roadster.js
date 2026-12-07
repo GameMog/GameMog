@@ -892,7 +892,7 @@ export function buildRoadster(THREE, o = {}) {
   // world point a hand holds the yoke at
   // ALL ELECTRIC (wagmi/game.js calls it with the drive mode): the burn cyan, not orange
   const setElectric = (on) => { uElec.value = on ? 1 : 0; };
-  return { group: g, materials: M, wheels, setThrust, setElectric, update, length: ZF - ZR, width: 2.0, height: 1.16,
+  return { exhaustPlumes: true, group: g, materials: M, wheels, setThrust, setElectric, update, length: ZF - ZR, width: 2.0, height: 1.16,
     setDoor, door: setDoor, doorT: (sideK) => doors[sideK]?.t ?? 0, doors, anchor, seat: SEAT, grip: gripOf, yoke };
 }
 

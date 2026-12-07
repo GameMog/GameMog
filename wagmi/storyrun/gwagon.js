@@ -97,6 +97,7 @@ export async function buildGwagon(THREE, o = {}) {
     ch.visible = false;
   }
   rs.setThrust = () => {};
+  rs.exhaustPlumes = false;
 
   /* --------------------------------------------------- the model, placed -- */
   const src = gltf.scene.clone(true);

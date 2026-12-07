@@ -338,6 +338,10 @@ export function buildFleetCar(THREE, sheet) {
   }
   rs.wheels.length = 0;
   for (const w of car.wheels) rs.wheels.push({ W: w.W, spin: w.spin, front: w.front, r: w.r });
+  // (the boost's steam from the model's own tail (wagmi/boost-exhaust.js), not the put-away sheet body's tips: two pipes
+  // under its rear bumper, 42% of its half-width out, at its rear wheel's hub height less a little)
+  rs.exhaust = null;
+  rs.exhaustTips = [[m.hw * 0.42, Math.max(0.24, (m.wheels?.rear?.r || 0.34) * 0.85), m.zR + 0.04], [-m.hw * 0.42, Math.max(0.24, (m.wheels?.rear?.r || 0.34) * 0.85), m.zR + 0.04]];
   // the wheel his hands hold, on the model's own steering wheel, and the driver with it
   if (m.steer && rs.wheel) {
     g.updateMatrixWorld(true);

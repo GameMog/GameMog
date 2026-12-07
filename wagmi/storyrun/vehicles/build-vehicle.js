@@ -455,12 +455,14 @@ export function buildVehicle(THREE, raw, o = {}) {
   }
   body.add(rbox(2 * W - 0.4, 0.14, AXF - AXR + 0.6, 0.04, M.under, 0, yb + 0.05, (AXF + AXR) / 2));
   body.add(rbox(0.4, 0.2, 0.3, 0.08, M.under, 0, Math.max(0.25, WR - 0.06), AXR));
+  // (its tips, for the boost's steam: wagmi/boost-exhaust.js reads them as rs.exhaust)
+  const exhaustTips = [];
   {
     const ex = sheet.tail.exhaust, n = { none: 0, single: 1, twin: 2, quad: 4 }[ex];
     const xs = n === 1 ? [-0.52] : n === 2 ? [-0.55, 0.55] : n === 4 ? [-0.62, -0.47, 0.47, 0.62] : [];
     const r = n === 4 ? 0.038 : n === 2 ? 0.045 : 0.036, y = yb + 0.03 + (n === 1 ? -0.02 : 0);
     for (const x of xs) {
-      const tip = cyl(r, r, 0.16, 18, M.chrome, true); tip.rotation.x = Math.PI / 2; tip.position.set(x * W / 0.9, Math.max(0.22, y), ZR - 0.035); body.add(tip);
+      const tip = cyl(r, r, 0.16, 18, M.chrome, true); tip.rotation.x = Math.PI / 2; tip.position.set(x * W / 0.9, Math.max(0.22, y), ZR - 0.035); body.add(tip); exhaustTips.push(tip);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(r * 0.92, 18), M.under); hole.rotation.y = Math.PI; hole.position.set(x * W / 0.9, Math.max(0.22, y), ZR - 0.11); body.add(hole);
     }
   }
@@ -1444,7 +1446,7 @@ export function buildVehicle(THREE, raw, o = {}) {
     // the wheel (wheel) and where a driver's hand holds it (the wrist's mark, a touch out, under and back from the rim's
     // side end), in the world: grip('L' | 'R'), L the rim's +x side
     wheel: steerWheel, grip(sideK, out = new THREE.Vector3()) { steerWheel.updateWorldMatrix(true, false); return steerWheel.localToWorld(out.set(sideK === 'L' ? 0.21 : -0.21, -0.035, -0.05)); },
-    setThrust(c = 0, b = 0) { cold = c; burn = b; lamps(); }, setElectric() {},
+    exhaust: exhaustTips, setThrust(c = 0, b = 0) { cold = c; burn = b; lamps(); }, setElectric() {},
     setNight(k) { nightSet = k == null ? null : +k; lamps(); },
     setBrake(on) { brakeSet = on == null ? null : on ? 1 : 0; lamps(); },
     setReverse(on) { revSet = on == null ? null : on ? 1 : 0; lamps(); },

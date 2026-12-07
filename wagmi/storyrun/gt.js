@@ -709,7 +709,7 @@ export function buildGT(THREE, o = {}) {
   setThrust(o.cold ?? 0, o.burn ?? 0); cold = coldWant; burn = burnWant; applyThrust();
   const setElectric = (on) => { uElec.value = on ? 1 : 0; };
   return {
-    group: g, materials: M, wheels, setThrust, setElectric, update, length: ZF - ZR, width: 1.9, height: 1.28,
+    exhaustPlumes: true, group: g, materials: M, wheels, setThrust, setElectric, update, length: ZF - ZR, width: 1.9, height: 1.28,
     setDoor, door: setDoor, doorT: (sideK) => doors[sideK]?.t ?? 0, doors, anchor, seat: SEAT, grip: gripOf, yoke,
     axle: (AX[0].z - AX[1].z) / 2, body: { hx: 1.0, z0: ZR - 0.02, z1: ZF + 0.03, top: 1.28 }, kind: 'gt',
   };
