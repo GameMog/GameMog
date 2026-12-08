@@ -336,7 +336,8 @@ export function createCast(W, world) {
       // the shoulders up round the ears and the arms hung forward off them: Mercer's "gorilla barrel", Jake's sway, every
       // folded-arms person's release. A forged body lets go into the plain idle; a Suit or Dan himself keeps 'shift')
       const fa = clip('arms'), fr = (nat ? clip('shift') : null) || clip('idle');
-      if (fa && fr && fr !== fa) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h);
+      // (C5.4.1: cast field fidget: false keeps the arms folded (Auntie: her let-go idle sank her forearms into her front))
+      if (fa && fr && fr !== fa && c.fidget !== false) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h);
       // (and while they are folded, the forearms laid on this body's own front, armfold.js)
       if (fa && !nat) try { f.fold = createArmFold(inner, root, bones, mixer, fa); } catch (e) { console.warn('[storyrun] arm fold', name, e); } }
     // (its leg over Dan's: a gait's capture speed times it is the pace its feet stay planted at, sets.js / runner.js walks)

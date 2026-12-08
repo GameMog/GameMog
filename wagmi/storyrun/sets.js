@@ -48,7 +48,7 @@ export const FEED_SHADOW = 1024;
 // idle's upper body over legs bent by the two-bone reach); the sitting ones put the hips on the seat's mark
 const SIT = new Set(['sit', 'sitTalk']);
 
-export function createSets(W, { cast, castName, heroName, idleOf = () => null, shouldersOf = () => null }) {
+export function createSets(W, { cast, castName, heroName, idleOf = () => null, shouldersOf = () => null, talkOf = () => null }) {
   const app = W.app, renderer = app.renderer;
   const sets = new Map(); // id -> { scene, K, room, people: Map(name -> P), lights, cam, shown }
   const moved = new Map(); // figure -> { parent, pos, rot, vis, hold }
@@ -349,7 +349,10 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     S.scene.add(fig.root);
     // (hidden: in the set, not seen until a shot's act shows them. It was read only from an act, so ST1's Jensen, hidden
     // for his walk on, stood in the wings from the first shot with his head in Marge's close, 19 Nov)
-    const P = { name: raw, fig, x: p.at?.[0] ?? 0, z: p.at?.[1] ?? 0, y: p.y || 0, y0: p.y || 0, face: p.face, pose: p.pose, seat: p.seat, hidden: !!p.hidden, walk: p.walk || null, hug: p.hug || null, hold: p.hold || null, hand: p.hand || null, look: p.look || (p.pose === 'phone' ? 'prop' : null), autoLook: !p.look && p.pose === 'phone', k: p.k, idle: p.idle || idleOf(raw) || null, hands: Array.isArray(p.hands) ? p.hands : null, stance: p.stance || null, shoulders: p.shoulders || shouldersOf(raw) || null };
+    const P = { name: raw, fig, x: p.at?.[0] ?? 0, z: p.at?.[1] ?? 0, y: p.y || 0, y0: p.y || 0, face: p.face, pose: p.pose, seat: p.seat, hidden: !!p.hidden, walk: p.walk || null, hug: p.hug || null, hold: p.hold || null, hand: p.hand || null, look: p.look || (p.pose === 'phone' ? 'prop' : null), autoLook: !p.look && p.pose === 'phone', k: p.k, idle: p.idle || idleOf(raw) || null, hands: Array.isArray(p.hands) ? p.hands : null, stance: p.stance || null, shoulders: p.shoulders || shouldersOf(raw) || null,
+      // (C5.4.1, the owner's 'Auntie is missing an arm': a big-bodied cast whose talk gesture sinks the forearms into her front
+      // says her lines with her own idle kept (cast field talk: false; a set's person noTalk: true the same))
+      noTalk: !!p.noTalk || talkOf(raw) === false };
     if (p.prop) P.prop = propOf(S, p.prop);
     // (worn while in the set: a balaclava, gloves (wardrobe.js); a phone at the chin, a pencil in the hair; both hands
     // pressed down on someone)
