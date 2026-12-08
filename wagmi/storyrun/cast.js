@@ -309,6 +309,12 @@ export function createCast(W, world) {
     // lipZ } (m, measured on the body) puts the split where his lips part)
     const fk = c.face && typeof c.face === 'object' ? c.face : {}, num = (v, a, b, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
     try { face = createFace(W, { speaker: name, inner, bones, head: true, open: num(fk.open, 0.2, 0.7, 0.45), smile: num(fk.smile, 0, 0.4, 0), stern: fk.stern === true, lids: typeof fk.lids === 'number' ? num(fk.lids, 0, 0.3, 0.3) : null, wake: num(fk.wake, 0, 0.6, 0), ...(fk.fix && typeof fk.fix === 'object' ? { fix: Object.fromEntries(Object.entries(fk.fix).filter(([k, v]) => ['parting', 'chin', 'lipZ', 'lidUp', 'lidMid'].includes(k) && Number.isFinite(v))) } : {}) }); } catch (err) { console.warn('[storyrun] face', name, err.message); }
+    // (C5.5, coordinator: a face given face.fix opens its mouth, and the open mouth showed its forged teeth as a flat grey
+    // slab. Its upper row toned an off-white in the lips' shade (Jenna's 0.70/0.66/0.60), the lower row darker, both matte, so the
+    // opening reads as teeth under the top lip over a dark mouth)
+    if (fk.fix && typeof fk.fix === 'object') inner.traverse((o) => { if (!o.isMesh) return; const m = o.material, nm = m?.name || '';
+      if (!/^teeth(Up|Low)$/.test(nm) || m.userData?.teethToned) return; const k = nm === 'teethUp' ? [0.86, 0.81, 0.73] : [0.5, 0.45, 0.4];
+      const c = m.clone(); c.color?.setRGB(...k); c.roughness = 0.85; c.metalness = 0; if ('envMapIntensity' in c) c.envMapIntensity = 0.3; c.userData = { ...m.userData, teethToned: true }; o.material = c; });
     scene.add(root);
     bodyUrls.set(name, url);
     const f = figureOf(name, root, mixer, bones, own, face, () => {
