@@ -3674,7 +3674,7 @@ export const HW_C52_BODIES = ['glb:mandi-c52', 'phone:mandi-c52'];
 export const HW_C53_FROM = [HW_C52_FROM, '17acfc282ea9e5023a16cd1e9492f754a2ebeabd89ba4bdcc38966c5ffeed03e']; // (C5.1's world, live; C5.2's, if it went out first)
 export const HW_C53_BODIES = ['glb:mandi-c53', 'phone:mandi-c53'];
 export const HW_C54_FROM = 'd4f4f64ee2833ddbf2321d59abd8731546864886ce7c5965f0c6c674d01dccce'; // (C5.3's world)
-export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54', 'phone:jensen-c54', 'glb:noodle-owner-c54', 'phone:noodle-owner-c54', 'glb:sal-c54', 'phone:sal-c54', 'glb:auntie-c54', 'phone:auntie-c54'];
+export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54', 'phone:jensen-c54', 'glb:noodle-owner-c54', 'phone:noodle-owner-c54', 'glb:sal-c54', 'phone:sal-c54', 'glb:auntie-c54', 'phone:auntie-c54', 'glb:mandi-c54', 'phone:mandi-c54'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
