@@ -3299,7 +3299,19 @@ export const MIGRATIONS = [
     // it was; no new clip
     id: '2026-12-07-goonstown-c53',
     async: true,
-    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: HW_C53_BODIES, voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
+    // (C5.4's build: where C5.3 never went out, this seals C5.1's (or C5.2's) world straight to this build's record, C5.4's,
+    // with C5.4's new bodies too; where it did, it has run already and C5.4's own migration below moves the game on)
+    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: [...HW_C53_BODIES, ...HW_C54_BODIES], voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
+  },
+  {
+    // 8 Dec, Goonstown C5.4, the owner's round-5 notes on top of C5.3 (overnight): Jake's tee let out straight (jake-c54),
+    // Jensen Wong's shirt front a clean white shirt and black tie (jensen-c54), Mr. Hoang's collar slit (noodle-owner-c54)
+    // (HW_C54_BODIES, HotelWeek/cast/c54/). Engine-side (MogCity goonstown-c54): the traffic's police cruisers the
+    // interceptor, the purple supercar's finish, fur shells on Jenna's coat, the cloth's weave, the women's skin under the
+    // outfit, the MEGA 7's driver on its floor, no subtitles. From C5.3's world (HW_C54_FROM). LINK ONLY as it was; no new clip
+    id: '2026-12-08-goonstown-c54',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: HW_C54_BODIES, voices: false }),
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
@@ -3661,6 +3673,8 @@ export const HW_C52_FROM = '95577395e86577b5babb895d2b99688d30994bd0c951f9d9cd26
 export const HW_C52_BODIES = ['glb:mandi-c52', 'phone:mandi-c52'];
 export const HW_C53_FROM = [HW_C52_FROM, '17acfc282ea9e5023a16cd1e9492f754a2ebeabd89ba4bdcc38966c5ffeed03e']; // (C5.1's world, live; C5.2's, if it went out first)
 export const HW_C53_BODIES = ['glb:mandi-c53', 'phone:mandi-c53'];
+export const HW_C54_FROM = 'd4f4f64ee2833ddbf2321d59abd8731546864886ce7c5965f0c6c674d01dccce'; // (C5.3's world)
+export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54', 'phone:jensen-c54', 'glb:noodle-owner-c54', 'phone:noodle-owner-c54'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
