@@ -703,7 +703,7 @@ function teethShade(inner, own = null) {
     for (const v of mine) { const x = P.getX(v), y = P.getY(v), z = P.getZ(v); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     // (?teeth=upDy,upShort,lowDy,dz[,upDz] in m / fraction: a dev knob for the fit)
     const TQ = (() => { try { const v = new URLSearchParams(location.search).get('teeth'); return v ? v.split(',').map(Number) : null; } catch { return null; } })();
-    const ok = (v) => Array.isArray(v) && v.length >= 4 && v.every(Number.isFinite) && v.every((x) => Math.abs(x) < 0.9);
+    const ok = (v) => Array.isArray(v) && v.length >= 4 && v.every(Number.isFinite) && v.every((x) => Math.abs(x) < 1.5);
     // (a body's own fit: its cast face.teeth [upDy, upShort, lowDy, dz, upDz], else Jensen's)
     const T = ok(TQ) ? TQ : ok(own) ? own : [-0.004, 0.3, -0.012, -0.003, -0.001];
     const dy = up ? T[0] : T[2], dz = up && T.length > 4 ? T[4] : T[3], key = up ? '__teethUpMoved' : '__teethLowMoved';
@@ -718,8 +718,13 @@ function teethShade(inner, own = null) {
     const seam = float(0.8).add(smoothstep(0.0001, 0.0009, d).mul(0.2));
     // (under the top lip's shadow at the gum, a little lighter at the biting edge)
     const yt = y1 + dy, lip = tclamp(float(yt).sub(p.y).div(up ? Math.max(0.001, (y1 - y0) * (1 - T[1])) : y1 - y0), 0, 1), gum = float(0.86).add(lip.mul(0.14));
-    const base = up ? vec3(0.46, 0.43, 0.38) : vec3(0.2, 0.17, 0.15);
-    const c = m.clone(); c.map = null; c.color?.setRGB(1, 1, 1); c.colorNode = base.mul(corner).mul(back).mul(seam).mul(gum);
+    // (C5.5, coordinator on Duke under a close key light: a bright paper-white band with hard straight edges. A body's own fit may
+    // also carry T[5], the row's value (x the 0.46 tone), and T[6], a soft biting edge: the lowest T[6] of the row shaded into
+    // the dark mouth (0: the edge as before). Jensen's (no T[5], T[6]) unchanged)
+    const vk = up && T.length > 5 ? Math.max(0.3, Math.min(1.2, T[5])) : 1, soft = up && T.length > 6 ? Math.max(0, Math.min(0.6, T[6])) : 0;
+    const edge = soft > 0 ? float(1).sub(smoothstep(1 - soft, 1, lip).mul(0.75)) : float(1);
+    const base = up ? vec3(0.46 * vk, 0.43 * vk, 0.38 * vk) : vec3(0.2, 0.17, 0.15);
+    const c = m.clone(); c.map = null; c.color?.setRGB(1, 1, 1); c.colorNode = base.mul(corner).mul(back).mul(seam).mul(gum).mul(edge);
     c.roughness = 0.9; c.metalness = 0; if ('envMapIntensity' in c) c.envMapIntensity = 0.15; if ('specularIntensity' in c) c.specularIntensity = 0.3; c.userData = { ...m.userData, teethToned: true }; o.material = c;
   }
 }
