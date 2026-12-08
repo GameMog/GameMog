@@ -402,8 +402,8 @@ function heroEnv(THREE) {
 // colour, the flake and the clear coat's long highlights, not by glow)
 function realFinish(THREE, X, o) {
   const p = X.paint;
-  p.color.set(o.premiumColor || '#4E159A');
-  Object.assign(p, { metalness: 0.62, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.045, iridescence: 0, envMap: null, envMapIntensity: 1 });
+  p.color.set(o.premiumColor || '#6420C0');
+  Object.assign(p, { metalness: 0.38, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0, envMap: null, envMapIntensity: 1 });
   if ('emissiveNode' in p) p.emissiveNode = null; if (p.emissive) p.emissive.set('#000000');
   p.userData.premium = true; p.userData.noLift = false;
   p.needsUpdate = true;
