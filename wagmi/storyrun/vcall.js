@@ -176,7 +176,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     const plan = planCall(d, { name: (w) => castName(w) || w, hero: heroName });
     if (plan.error) return null;
     const defs = {}, ids = plan.people.map((p, i) => `vc${i}`);
-    plan.people.forEach((p, i) => { defs[ids[i]] = { room: 'office-' + p.office, light: p.light || plan.time || null, people: [{ who: p.isHero ? 'player' : p.who, at: [0, 0], face: 0, pose: 'sit', seat: SEAT.y, look: 'lens' }] }; });
+    plan.people.forEach((p, i) => { defs[ids[i]] = { room: 'office-' + p.office, light: p.light || plan.time || null, people: [{ who: p.isHero ? 'player' : p.who, at: [0, 0], face: 0, ...((c) => (c && typeof c.callPose === 'string' && !p.isHero ? { pose: c.callPose, standCall: true } : { pose: 'sit', seat: SEAT.y }))(W.pack?.def?.cast?.[p.who]), look: 'lens' }] }; });
     const heroP = plan.people.find((p) => p.isHero);
     if (heroP) defs.vcbg = { room: 'office-' + heroP.office, light: heroP.light || plan.time || null, people: [] };
     return { defs, hero: plan.people.map((p, i) => (p.isHero ? ids[i] : null)).find(Boolean) || null };
@@ -197,7 +197,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
     const S = setsOf();
     // (each person in an office of their own, sat at its desk, their eyes to the lens)
     const defs = {}, ids = plan.people.map((p, i) => `vc${i}`);
-    plan.people.forEach((p, i) => { defs[ids[i]] = { room: 'office-' + p.office, light: p.light || plan.time || null, people: [{ who: p.isHero ? 'player' : p.who, at: [0, 0], face: 0, pose: 'sit', seat: SEAT.y, look: 'lens' }] }; });
+    plan.people.forEach((p, i) => { defs[ids[i]] = { room: 'office-' + p.office, light: p.light || plan.time || null, people: [{ who: p.isHero ? 'player' : p.who, at: [0, 0], face: 0, ...((c) => (c && typeof c.callPose === 'string' && !p.isHero ? { pose: c.callPose, standCall: true } : { pose: 'sit', seat: SEAT.y }))(W.pack?.def?.cast?.[p.who]), look: 'lens' }] }; });
     // (the backdrop: the hero's own room, empty, wide and soft, behind the whole call in place of black: where she is
     // as she takes it (Mandi's studio, her car). Drawn once, a still, under the tiles: BACKDROP)
     const heroP = plan.people.find((p) => p.isHero), BACKDROP = 'vcbg';
@@ -510,7 +510,7 @@ export function createVcall(W, { setsOf, castName, heroName, ui, colorOf, tokens
   // (the office a feed is drawn from: its set, by the feed's id)
   // (Goonstown C2: a body whose seated clip sits its hands up at its chest with no desk under them takes the call standing,
   // its own talk idle: the world's cast `callPose` (Lucy: 'idle'); every other body sits as before)
-  const poseOf = (who) => { const c = W.castOf?.(who) || W.storyrun?.world?.castOf?.(who) || W.pack?.def?.cast?.[who]; const p = c && typeof c.callPose === 'string' ? c.callPose : null; return p ? { pose: p } : { pose: 'sit', seat: SEAT.y }; };
+  const poseOf = (who) => { const c = W.castOf?.(who) || W.storyrun?.world?.castOf?.(who) || W.pack?.def?.cast?.[who]; const p = c && typeof c.callPose === 'string' ? c.callPose : null; return p ? { pose: p, standCall: true } : { pose: 'sit', seat: SEAT.y }; };
   // (a feed's person's own extras, `video.people[who]`: a thing in their hands (`prop`: Dana's tea cup on the women's calls),
   // something worn (`wear`), their pose; nothing else of theirs)
   const extrasOf = (o, who) => { const e = o.people && typeof o.people === 'object' ? o.people[who] : null; if (!e || typeof e !== 'object') return {}; const out = {}; if (typeof e.prop === 'string') out.prop = e.prop; if (Array.isArray(e.wear)) out.wear = e.wear.filter((k) => typeof k === 'string'); if (typeof e.pose === 'string') out.pose = e.pose; return out; };

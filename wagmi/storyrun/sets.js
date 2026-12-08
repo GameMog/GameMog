@@ -363,7 +363,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // (a call's office or a car's front seat (offices.js: rooms with a seat) is a place to sit: whoever is stood in its
     // seat's spot standing is sat in it. Mission 02's witness, Mercer in a car's front seat, stood with his head through
     // the roof and the lens above it)
-    if (S.room.seat && /^office-/.test(S.def?.room || '') && !SIT.has(P.pose) && !P.walk && Math.hypot(P.x - (S.room.seat.at?.[0] ?? 0), P.z - (S.room.seat.at?.[1] ?? 0)) < 1.0) {
+    if (S.room.seat && /^office-/.test(S.def?.room || '') && !SIT.has(P.pose) && !P.walk && !p.standCall && Math.hypot(P.x - (S.room.seat.at?.[0] ?? 0), P.z - (S.room.seat.at?.[1] ?? 0)) < 1.0) {
       P.pose = 'sit'; P.seat = S.room.seat.y; P.x = S.room.seat.at?.[0] ?? 0; P.z = S.room.seat.at?.[1] ?? 0;
     }
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(isHero || !/milo/i.test(raw) ? 0.9 : 0.6, isHero || !/milo/i.test(raw) ? 0.9 : 0.6), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false }));
