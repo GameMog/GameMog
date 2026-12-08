@@ -146,6 +146,9 @@ export function createRunner(ctx) {
   // its moments, an act's cliffhanger, a cutscene shot's grammar: action.js; on by itself in a hometown world)
   const action = W.action || (W.action = createAction(W, juice, world.def));
   const def0 = world.def;
+  // (Goonstown C5.2, the owner: every police car a cutscene parks or a chase sends is the marked interceptor the story's
+  // police drive, not the cast crew's old boxy patrol car: a world names it (`policeCar`, hw-world.mts); else as before)
+  const POLICE_CAR = String(def0.policeCar || 'hotel/patrol-cruiser').replace(/^hotel\//, '');
   const now = () => (W.clock ? W.clock.now() : performance.now());
   const inCar = () => cm.activeMode === 'car';
   const me = () => (inCar() ? car.position : P.position);
@@ -632,7 +635,7 @@ export function createRunner(ctx) {
     }).catch((e) => console.warn('[storyrun] contact', e));
     // (a world on the cast crew's cars: its chases on them, the ride cars fetched ahead: the Waymo and Doug's car as the world maps it)
     if (def0.carModels) {
-      importRetry(() => import('../pursuit/cars.js')).then((m) => m.setChaseModels({ police: 'hotel/patrol-cruiser', suits: 'hotel/mercer-sedan', plain: 'hotel/gray-van' })).catch((e) => console.warn('[storyrun] chase models', e));
+      importRetry(() => import('../pursuit/cars.js')).then((m) => m.setChaseModels({ police: `hotel/${POLICE_CAR}`, suits: 'hotel/mercer-sedan', plain: 'hotel/gray-van' })).catch((e) => console.warn('[storyrun] chase models', e));
       importRetry(() => import('./vehicles/hotel-cars.js')).then((H) => H.preloadHotelCars(['driftline-robotaxi', String(def0.carModels['doug-car'] || 'hotel/doug-interceptor').replace(/^hotel\//, '')])).catch((e) => console.warn('[storyrun] hotel cars', e));
     }
     return hwW;
@@ -2954,7 +2957,7 @@ export function createRunner(ctx) {
     try { let hr = null; try { hr = W.hwClock?.dayHour?.().hour; } catch {} if (typeof hr !== 'number') { const m = String(def.time || '').match(/(\d{1,2}):(\d{2})\s*$/); if (m) hr = +m[1] + m[2] / 60; }
       const D = window.NYC?.cityHallDome; if (D && typeof hr === 'number' && (((hr % 24) + 24) % 24 >= 20.6 || ((hr % 24) + 24) % 24 < 5.8)) { D.lit(true); const undo = new THREE.Object3D(); undo.removeFromParent = () => { try { D.lit(false); } catch {} return undo; }; (M.props ||= []).push(undo); } } catch {}
     // (the station's cruiser fetched now, for the line-up's lot)
-    if (js.includes('"@station"')) try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); HC.preloadHotelCars(['patrol-cruiser']).catch(() => {}); } catch {}
+    if (js.includes('"@station"')) try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); HC.preloadHotelCars([POLICE_CAR]).catch(() => {}); } catch {}
   }
   // (hwsr places-2: Act II's lots, built where the mission goes, their marks in the world for the cinema crews:
   // W.hwLots[key] = { <mark>: [x, y, z], heading (the frame's +z, away from the street or the water), along (its +x),
@@ -3134,8 +3137,8 @@ export function createRunner(ctx) {
     clearFootprint(F, -16, 16, walk + 0.3, B.D + 15, 'station');
     const gy = placeLot(B, F, 'station');
     // (the patrol cruiser: the cast crew's, parked nose along the lot, the bag on its hood at the hood's height)
-    try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); await HC.preloadHotelCars(['patrol-cruiser']);
-      const car = HC.buildHotelCar(THREE, 'patrol-cruiser', { lod: 0 });
+    try { const HC = await importRetry(() => import('./vehicles/hotel-cars.js')); await HC.preloadHotelCars([POLICE_CAR]);
+      const car = HC.buildHotelCar(THREE, POLICE_CAR, { lod: 0 });
       if (car) { car.group.position.set(B.car.x, 0, B.car.z); car.group.rotation.y = B.car.ry; B.group.add(car.group); B.group.updateMatrixWorld(true);
         const rc = new THREE.Raycaster(B.group.localToWorld(new THREE.Vector3(B.marks.bag[0], 3, B.marks.bag[2])), new THREE.Vector3(0, -1, 0)); const hit = rc.intersectObject(car.group, true)[0];
         B.bag.position.y = hit ? B.group.worldToLocal(hit.point.clone()).y - 0.01 : 1.0; } } catch (err) { console.warn('[storyrun] lot cruiser', err); }

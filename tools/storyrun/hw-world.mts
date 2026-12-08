@@ -100,6 +100,12 @@ if (!a.includes('--mandi-mr-coat') && !a.includes('--coatfix') && existsSync(pat
 // the fur coat's normals smoothed and a fibre map in a cream tone, the hair a warmer platinum, glassy lenses
 // (HotelWeek/cast/mandi/c47/jenna-polish.mjs) -> mandi-c35; --c34-mandi: as C4.6)
 if (BODY_OF.mandi === 'mandi-c34' && !a.includes('--c34-mandi') && existsSync(path.join(BODIES, 'mandi-c35.glb')) && existsSync(path.join(BODIES, 'mandi-c35-phone.glb'))) BODY_OF.mandi = 'mandi-c35';
+// (C5.2, the owner 7 Dec: "i don't like that black dress" and the coat no longer fluffy or white; hair clumps and a grey cap
+// seam; a hard white teeth strip. Jenna re-made from c34 by HotelWeek/cast/c52/jenna-c52.mjs: a white triangle string bikini
+// (her own skin lifted as fabric, its outline drawn in 3D, the scan's painted bra/bottom taken off the skin), the coat white
+// fur (softened facets, fur shells, a fringe on every open edge, slimmed toward her, clear of her hands where they hang), the
+// hair one blonde (cap feathered, the scan's grey/brown recoloured), ivory teeth set 1 mm in -> mandi-c52; --c5-mandi: C4.7's)
+if (BODY_OF.mandi === 'mandi-c35' && !a.includes('--c5-mandi') && existsSync(path.join(BODIES, 'mandi-c52.glb')) && existsSync(path.join(BODIES, 'mandi-c52-phone.glb'))) BODY_OF.mandi = 'mandi-c52';
 // (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
 // (w2) approved; --no-ship: the t2 faces as C3.1)
 if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
@@ -116,7 +122,7 @@ if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (ex
 // (Goonstown, the owner 2 Dec: the Monte Carlo look-alike gone everywhere: Det. Doug's coupe and Jake's own car are Oaktown's
 // matte black Blackout (hotel-cars.js 'blackout'); Act III's car legs in Jensen Wong's purple supercar ('jensen-wedge'))
 // (C3.2, the owner: Det. Doug's car everywhere a replica of Jake's coupe in gloss black: hotel-cars.js 'doug-black'; --old-doug-car: as C3.1)
-export const CAR_OF: Record<string, string> = { 'doug-car': a.includes('--old-doug-car') ? 'doug-interceptor' : 'doug-black', 'doug-coupe': a.includes('--old-doug-car') ? 'blackout' : 'doug-black', 'ruiz-car': 'patrol-cruiser', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge', 'lucy-sedan': 'mc-roadster' };
+export const CAR_OF: Record<string, string> = { 'doug-car': a.includes('--old-doug-car') ? 'doug-interceptor' : 'doug-black', 'doug-coupe': a.includes('--old-doug-car') ? 'blackout' : 'doug-black', 'ruiz-car': a.includes('--c51-police') ? 'patrol-cruiser' : 'doug-interceptor', 'jakes-car': 'blackout', 'jensen-car': 'jensen-wedge', 'lucy-sedan': 'mc-roadster' };
 
 mkdirSync(path.join(OUT, 'bodies'), { recursive: true });
 // (round 3, the owner, 30 Nov ~18:00, after playing round 2: "Jake needs a lot of work, first version was better. This
@@ -1894,6 +1900,10 @@ for (const m of world.missions) if (m.id === 'M10') { const i = m.steps.findInde
 for (const m of world.missions) for (const st of m.steps) { const f = S6_CINEMA[`${m.id}/${st.id}`]; if (f && !f.reshoot && !f.set && !f.people && !f.kerb) Object.assign(st, f); }
 // (not on the ride's sheet: the vehicle builder refuses a field it does not know; towCar reads carModels)
 world.carModels = Object.fromEntries(Object.entries(CAR_OF).map(([k, v]) => [k, `hotel/${v}`]));
+// (C5.2, the owner 7 Dec: the District Station lot still showed "the old boxy white PATROL car"; every cutscene or parked
+// police car is the marked interceptor (the purchased model, hotel-cars.js doug-interceptor): the station lot's cruiser, the
+// chases' police, Ruiz's car and every `hotel/patrol-cruiser` a scene parks. --c51-police: as C5.1)
+if (!a.includes('--c51-police')) { (world as any).policeCar = 'hotel/doug-interceptor'; const swap = (o: any): any => { if (Array.isArray(o)) return o.forEach(swap); if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (o[k] === 'hotel/patrol-cruiser') { o[k] = 'hotel/doug-interceptor'; if (k === 'car') o.police = true; } else swap(o[k]); } }; swap(world.missions); swap((world as any).opening); }
 // (Goonstown C3: M10's fog chase in Mercer's own car, the engine's story model by its id)
 world.carModels['mercer-sedan'] = 'hotel/mercer-sedan';
 
@@ -2144,7 +2154,7 @@ if (!a.includes('--no-pace')) for (const m of world.missions) for (const st of m
 // (C3.2: and every staged car of Doug's in a scene (the interceptor at Reyes Market, the coupe at the dock, the grab's
 // kerb) is the black coupe too)
 if (!a.includes('--old-doug-car')) { const walk = (o: any): void => { if (Array.isArray(o)) { o.forEach(walk); return; } if (!o || typeof o !== 'object') return;
-  if (typeof o.car === 'string' && /^hotel\/doug-(interceptor|coupe)$/.test(o.car)) o.car = 'hotel/doug-black'; for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
+  if (typeof o.car === 'string' && !o.police && /^hotel\/doug-(interceptor|coupe)$/.test(o.car)) o.car = 'hotel/doug-black'; /* (C5.2: a police car (o.police) stays the interceptor) */ for (const v of Object.values(o)) if (v && typeof v === 'object') walk(v); };
   walk(world.missions); if ((world as any).opening) walk((world as any).opening); }
 // (C3.3, the lead: M11 rain1's "He was supposed to come out in plastic." framed on Jake: Jay was never in the scene. The
 // story's Boyd is played by Jay (THE WHEEL), but M11's kerbs, a lens's `rel` and an npc's `who` still said 'Boyd', a name

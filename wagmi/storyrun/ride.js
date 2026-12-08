@@ -143,7 +143,7 @@ export function wearRide(THREE, car, sheet) {
     for (const k of WORN_KEYS) car[k] = st.base.car[k];
     car.dial = st.base.dial; car.voice = st.base.voice;
     car.handling = { ...st.base.handling };
-    rs.update = st.base.update; rs.setThrust = st.base.setThrust;
+    rs.update = st.base.update; rs.setThrust = st.base.setThrust; rs.exhaustPlumes = st.base.exhaustPlumes;
     st.id = null;
   }
   if (id) {
@@ -174,6 +174,12 @@ export function wearRide(THREE, car, sheet) {
     // (the hero rig still runs (its wheel the hands hold), its flame off; the sheet's body turns its own wheels)
     rs.update = (dt, v, s) => { st.base.update.call(rs, dt, v, s); w.update(dt, v, s); };
     rs.setThrust = (a, b) => { st.base.setThrust.call(rs, 0, 0); w.setThrust?.(a, b); };
+    // (Goonstown C5.2, the owner: "did not see the booster exhaust flame" on Lucy's white roadster: the hero rig's own plume
+    // is hidden under a worn car, and its flag (exhaustPlumes) told game.js the car had one, so the boost's steam
+    // (wagmi/boost-exhaust.js) never ran either. The worn car's own: a car with a plume of its own (the white roadster,
+    // Mog City's own build) fires it; any other steams from its tips)
+    if (st.base.exhaustPlumes === undefined) st.base.exhaustPlumes = rs.exhaustPlumes;
+    rs.exhaustPlumes = !!w.exhaustPlumes;
     // (Mog City, Hometown) a town fleet's model worn (wagmi/fleet-car.js, which seats its driver under its roof): the
     // driver (who sits on the hero car's anchor) and the wheel his hands hold moved by as much as its seat lies off the
     // hero car's, his hip onto its hip (a low sports car's roof over his head); a mission's other rides as before
@@ -224,7 +230,8 @@ export function wearHotel(THREE, car, hc, sheet = null, driveTune = null) {
     if (tune.axle == null) tune.axle = +(dims.wheelbase / 2).toFixed(2);
     const w = { group, tune, springs, label: sh.label, hotel: hc, sheet: sh, seat: null,
       update(dt, v, s) { hc.update(dt, v || 0); hc.setSteer?.(Math.max(-0.5, Math.min(0.5, -(s || 0) * 0.55))); },
-      setThrust() {} };
+      // (a hotel car built on Mog City's own roadster (mc-roadster, Lucy's MEGA 7) fires that car's own boost plume)
+      exhaustPlumes: !!hc.rs?.exhaustPlumes, setThrust(a, b) { try { hc.rs?.setThrust?.(a, b); } catch {} } };
     group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     car.chassisPivot.add(group); group.visible = false;
     st.rigs[sh.id] = w;
