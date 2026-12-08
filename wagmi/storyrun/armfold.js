@@ -51,6 +51,8 @@ export function createArmFold(inner, root, bones, mixer, armsClip, opts = {}) {
   // (C5.4.1, coordinator: a cast's `foldAt` (m under the shoulders, 0.1..0.36) raises the folded arms onto the chest, where a
   // waist-up lens over a counter still sees both forearms and both hands (Mr. Hoang))
   const AT = Number.isFinite(opts.at) ? Math.min(0.36, Math.max(0.1, opts.at)) : null; if (AT != null) cross = AT;
+  // (C5.4.1: `foldHands: 'top'` lays both hands on top, seen (Sal's tucked fist read as a missing hand); foldLat the reach across)
+  const TOP = opts.hands === 'top', LATK = Number.isFinite(opts.lat) ? Math.min(2, Math.max(0.8, opts.lat)) : 1.45;
   const act = mixer.clipAction(armsClip), _m = new THREE.Matrix4(), tL = V(), tR = V(), pL = V(), pR = V(), _a = V(), _b = V();
   const W_ = (v) => v.applyMatrix4(root.matrixWorld);
   // (hwfix 1 Dec, the owner's Victor at the till and Dana at the door: on the standard bodies (shoulders at their own
@@ -85,8 +87,13 @@ export function createArmFold(inner, root, bones, mixer, armsClip, opts = {}) {
     if (!pick) { pick = choose(y0, x0, z0, half, _a, _b); fold.front.pick = pick; }
     const yc = y0 - pick.d * sc, zf = z0 + pick.z * sc + 0.045, over = 0.075, lat = pick.lat;
     // (the left wrist to the right side, against the body; the right one over it, out and a touch lower)
+    if (TOP) { // (C5.4.1, coordinator: both hands seen on a big front: each wrist carried past the other forearm (LATK of the reach
+      // across), the left one laid OVER the right forearm, the right a little lower under it but its hand out beyond the left elbow)
+      W_(tL.set(x0 - lat * LATK, yc + 0.02, zf + over + 0.02));
+      W_(tR.set(x0 + lat * LATK, yc - 0.035, zf + 0.01));
+    } else {
     W_(tL.set(x0 - lat, yc + 0.01, zf));
-    W_(tR.set(x0 + lat, yc - 0.03, zf + over));
+    W_(tR.set(x0 + lat, yc - 0.03, zf + over)); }
     // (the elbows by the sides, a little forward of the body's middle, under the wrists)
     W_(pL.set(x0 + half + 0.35, yc - 0.12, zf - 0.08));
     W_(pR.set(x0 - half - 0.35, yc - 0.14, zf - 0.02));
