@@ -3301,7 +3301,7 @@ export const MIGRATIONS = [
     async: true,
     // (C5.4's build: where C5.3 never went out, this seals C5.1's (or C5.2's) world straight to this build's record, C5.4's,
     // with C5.4's new bodies too; where it did, it has run already and C5.4's own migration below moves the game on)
-    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: [...HW_C53_BODIES, ...HW_C54_BODIES, ...HW_C541_BODIES], voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
+    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: [...HW_C53_BODIES, ...HW_C54_BODIES, ...HW_C541_BODIES, ...HW_C55_BODIES], voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
   },
   {
     // 8 Dec, Goonstown C5.4, the owner's round-5 notes on top of C5.3 (overnight): Jake's tee let out straight (jake-c54),
@@ -3313,7 +3313,7 @@ export const MIGRATIONS = [
     async: true,
     // (C5.4.1's build: where C5.4 never went out, this seals C5.3's world straight to this build's record, C5.4.1's, with the
     // hotfix's body too; where it did, it has run already and C5.4.1's own migration below moves the game on)
-    run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: [...HW_C54_BODIES, ...HW_C541_BODIES], voices: false }),
+    run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: [...HW_C54_BODIES, ...HW_C541_BODIES, ...HW_C55_BODIES], voices: false }),
   },
   {
     // 8 Dec, Goonstown C5.4.1, a hotfix on live C5.4 (the owner: "Sal is missing an arm", "Auntie too", "Sal left hand is
@@ -3325,7 +3325,17 @@ export const MIGRATIONS = [
     // it was; no new clip
     id: '2026-12-08-goonstown-c541',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C541_FROM, { story: true, bodies: HW_C541_BODIES, voices: false }),
+    run: (db, path) => hwSealRecord(db, path, HW_C541_FROM, { story: true, bodies: [...HW_C541_BODIES, ...HW_C55_BODIES], voices: false }),
+  },
+  {
+    // 8 Dec, Goonstown C5.5, the owner's C5.5 notes on top of C5.4.1: Jenna's neck re-toned and its normals rebuilt, her hair's
+    // strands separated (mandi-c55); Jensen Wong's shirt front a clean white shirt and tie, his scalp silver under the hair, his
+    // jacket smoothed (jensen-c55), and his and four others' lips given their own parting (cast face.fix: the mouth opens);
+    // Dana holds her seated pose while she talks seated (talk 'stand'). Engine-side (MogCity goonstown-c55): the women's warm
+    // faces, the supercar's real paint. From C5.4.1's world (HW_C55_FROM). LINK ONLY as it was; no new clip
+    id: '2026-12-08-goonstown-c55',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C55_FROM, { story: true, bodies: HW_C55_BODIES, voices: false }),
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
@@ -3691,6 +3701,8 @@ export const HW_C54_FROM = 'd4f4f64ee2833ddbf2321d59abd8731546864886ce7c5965f0c6
 export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54', 'phone:jensen-c54', 'glb:noodle-owner-c54', 'phone:noodle-owner-c54', 'glb:sal-c54', 'phone:sal-c54', 'glb:auntie-c54', 'phone:auntie-c54', 'glb:mandi-c54', 'phone:mandi-c54'];
 export const HW_C541_FROM = '5c130ff5b7f62a1375b7033f77e7e5f29f4c49c90cebdc45ae9fa62cdbeddf8c'; // (C5.4's world)
 export const HW_C541_BODIES = ['glb:noodle-owner-c541', 'phone:noodle-owner-c541'];
+export const HW_C55_FROM = 'efc1115d69250be8bb7d93389b8f0e2b8ac719e0a1ee68dfd5f16b9ace66bfc9'; // (C5.4.1's world)
+export const HW_C55_BODIES = ['glb:mandi-c55', 'phone:mandi-c55', 'glb:jensen-c55', 'phone:jensen-c55'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
