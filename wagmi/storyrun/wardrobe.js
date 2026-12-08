@@ -595,7 +595,7 @@ function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift', { base = 0, n
 // (the fur's silhouette: where the coat turns from the lens (|n.v| small) it thins out in fibres, its own fur map's strands
 // read at a finer scale deciding which pixels stay (alpha-tested, never blended: no sorting), so its outline is a soft
 // fibrous edge and not the cut edge of a sheet; full and solid where it faces the lens. The mesh is never cut or moved)
-export const FUR_EDGE = { band: 0.25, fibre: 0.3, cut: 0.4, scale: 18 }; // (C5.4: finer and gentler: the coarse cut read as torn paper)
+export const FUR_EDGE = { band: 0.14, fibre: 0.3, cut: 0.4, scale: 18 }; // (round 5: the cut only right at the silhouette: wider, it opened speckle holes across the coat) // (C5.4: finer and gentler: the coarse cut read as torn paper)
 function furWhite(fig) {
   const lift = faceLift(fig, 0.32, /^(coat|hairShell)$/, 'fur-white', { neutral: 1, base: 0.04 }); if (!lift) return null;
   const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^coat$/.test(m.name || '') && m.map) mats.add(m); });
@@ -605,10 +605,10 @@ function furWhite(fig) {
   // smoothed as the cloth's are (smoothNormals), so the panels shade as one soft pile; nothing moves. ?coatsmooth=0)
   const coatSm = /[?&]coatsmooth=0\b/.test(globalThis.location?.search || '') ? [] : (() => { const out = []; fig.root.traverse((o) => { if (o.isSkinnedMesh && !o.userData.furShell && [].concat(o.material).some((m) => m && /^coat$/.test(m.name || ''))) out.push(o); }); return out; })();
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; if (shells) shells.set(!!v); for (const c of coatSm) { const g = c.geometry; if (v) { if (!g.userData.coatN0) { g.userData.coatN0 = g.attributes.normal; g.userData.coatN1 = smoothNormals(g); } if (g.userData.coatN1) g.setAttribute('normal', g.userData.coatN1); } else if (g.userData.coatN0) g.setAttribute('normal', g.userData.coatN0); } for (const m of mats) {
-    if (v && !was.has(m)) { was.set(m, [m.opacityNode || null, m.alphaTest]);
+    if (v && !was.has(m)) { was.set(m, [m.opacityNode || null, m.alphaTest, m.color ? m.color.clone() : null]); if (m.color) m.color.multiply(new THREE.Color(0.93, 0.965, 1.0)); /* (round 5: white under the warm practicals, not cream) */
       const nv = abs(dot(normalView, positionViewDirection)), f = texture(m.map, uv().mul(FUR_EDGE.scale)).r, fib = f.sub(0.5).mul(FUR_EDGE.fibre);
       m.opacityNode = smoothstep(0, FUR_EDGE.band, nv).add(fib).clamp(0, 1); m.alphaTest = FUR_EDGE.cut; m.needsUpdate = true; }
-    else if (!v && was.has(m)) { const [op, at] = was.get(m); m.opacityNode = op; m.alphaTest = at; was.delete(m); m.needsUpdate = true; } } }, configurable: true });
+    else if (!v && was.has(m)) { const [op, at, col] = was.get(m); m.opacityNode = op; m.alphaTest = at; if (col) m.color.copy(col); was.delete(m); m.needsUpdate = true; } } }, configurable: true });
   return o;
 }
 // (C5.4, the owner's notes 29/30: "so much work can be done on Jenna ... coat edges (fluffy, not flat panels)". The coat was
@@ -645,11 +645,11 @@ function furShells(fig) {
         m.name = 'coat-fur'; m.alphaTest = 0.5;
         const st = texture(strandMap(), uv().mul(attribute('srep', 'float'))).r;
         // (a strand that reaches this layer: drawn; none at all while she sits)
-        const th = 0.15 + Math.pow(t, 1.1) * 0.8; m.opacityNode = smoothstep(th - 0.1, th + 0.1, st).mul(float(1).sub(sitting));
+        const th = 0.15 + Math.pow(t, 1.1) * 0.8; m.opacityNode = (i === 1 ? float(1) : smoothstep(th - 0.1, th + 0.1, st)).mul(float(1).sub(sitting)); // (round 5: the first layer solid: no backdrop through the pile)
         m.positionNode = positionLocal.add(normalLocal.mul(FUR_SHELLS.len * t));
         m.colorNode = diffuseColor.rgb; // (the base: its own map and colour)
         m.emissiveNode = null;
-        m.colorNode = null; m.color.multiplyScalar(FUR_SHELLS.dark + (1 - FUR_SHELLS.dark) * t);
+        m.colorNode = null; m.color.multiplyScalar(FUR_SHELLS.dark + (1 - FUR_SHELLS.dark) * t); m.color.multiply(new THREE.Color(0.93, 0.965, 1.0)); // (round 5: white, not cream, under the warm practicals)
         try { rigged(m); } catch {}
         const s = new THREE.SkinnedMesh(g, m); s.name = 'coat-fur-' + i; s.bind(c.skeleton, c.bindMatrix); s.frustumCulled = false; s.castShadow = false; s.receiveShadow = true;
         s.userData.furShell = true; s.userData.coatOf = c; s.renderOrder = (c.renderOrder || 0) + i;
