@@ -1306,12 +1306,12 @@ let _dial = null;
 function dialTex() {
   if (_dial) return _dial;
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 58, 6, 64, 64, 64); g.addColorStop(0, '#22303C'); g.addColorStop(1, '#0B1016'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  x.strokeStyle = '#D8DCE0'; x.lineCap = 'round';
+  const g = x.createRadialGradient(64, 58, 6, 64, 64, 64); g.addColorStop(0, '#F2EFE6'); g.addColorStop(1, '#C9C4B8'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.strokeStyle = '#1C1E22'; x.lineCap = 'round';
   for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, r0 = k % 3 ? 50 : 44; x.lineWidth = k % 3 ? 2 : 4; x.beginPath(); x.moveTo(64 + Math.sin(a) * r0, 64 - Math.cos(a) * r0); x.lineTo(64 + Math.sin(a) * 57, 64 - Math.cos(a) * 57); x.stroke(); }
   const hand = (a, l, w) => { x.lineWidth = w; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + Math.sin(a) * l, 64 - Math.cos(a) * l); x.stroke(); };
   hand(Math.PI * 2 * (10.2 / 12), 30, 5); hand(Math.PI * 2 * (8 / 60), 44, 3.5);
-  x.fillStyle = '#D8DCE0'; x.beginPath(); x.arc(64, 64, 4, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#1C1E22'; x.beginPath(); x.arc(64, 64, 4, 0, Math.PI * 2); x.fill();
   x.fillStyle = '#36E07A'; x.beginPath(); x.arc(64, 98, 4.5, 0, Math.PI * 2); x.fill();
   _dial = new THREE.CanvasTexture(c); _dial.colorSpace = THREE.SRGBColorSpace; _dial.anisotropy = 4; return _dial;
 }
@@ -1319,22 +1319,22 @@ function watch(fig) {
   const B = fig.bones, F = B && handFrame(B, 'L'); if (!F) return null;
   const g = new THREE.Group(); g.name = 'watch';
   // (the wrist's oval, across the side (x) and through the back of the hand (y))
-  const RX = 0.0215, RY = 0.0168, T = 0.0024, W = 0.019;
+  const RX = 0.0262, RY = 0.0205, T = 0.0028, W = 0.02;
   const ring = new THREE.Shape(); ring.absellipse(0, 0, RX + T, RY + T, 0, Math.PI * 2, false, 0);
   const hole = new THREE.Path(); hole.absellipse(0, 0, RX, RY, 0, Math.PI * 2, true, 0); ring.holes.push(hole);
   const sg = new THREE.ExtrudeGeometry(ring, { depth: W, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0006, bevelSegments: 2, curveSegments: 40 }); sg.translate(0, 0, -W / 2);
-  const strap = new THREE.Mesh(sg, std({ color: '#26282B', roughness: 0.78 })); g.add(strap);
-  const steel = std({ color: '#A9ADB2', metalness: 0.9, roughness: 0.32 });
+  const strap = new THREE.Mesh(sg, std({ color: '#5A3A22', roughness: 0.6 })); // (a tan-brown leather strap: it reads round the wrist against the skin and the black tee) g.add(strap);
+  const steel = std({ color: '#C9CDD2', metalness: 0.85, roughness: 0.25, emissive: '#2A2C30' });
   const top = RY + T;
-  const kase = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.009, 0.042, 3, 0.0038), steel); kase.position.set(0, top + 0.0035, 0); g.add(kase);
-  const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.0172, 0.0176, 0.0022, 40), std({ color: '#15171A', metalness: 0.6, roughness: 0.35 })); bezel.position.set(0, top + 0.0085, 0); g.add(bezel);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.0152, 40), new THREE.MeshStandardMaterial({ map: dialTex(), roughness: 0.15, metalness: 0.1, emissive: '#FFFFFF', emissiveMap: dialTex(), emissiveIntensity: 0.12 }));
+  const kase = new THREE.Mesh(new THREE.CylinderGeometry(0.0205, 0.0205, 0.009, 40), steel); // (a round steel case) kase.position.set(0, top + 0.0035, 0); g.add(kase);
+  const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.0195, 0.0205, 0.0022, 40), steel); bezel.position.set(0, top + 0.0085, 0); g.add(bezel);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.0168, 40), new THREE.MeshStandardMaterial({ map: dialTex(), roughness: 0.15, metalness: 0.1, emissive: '#FFFFFF', emissiveMap: dialTex(), emissiveIntensity: 0.35 }));
   face.rotation.x = -Math.PI / 2; face.rotation.z = Math.PI; face.position.set(0, top + 0.0097, 0); g.add(face);
   const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.004, 12), steel); crown.rotation.z = Math.PI / 2; crown.position.set(0.0195, top + 0.0035, 0); g.add(crown);
   // (round the wrist, 3 cm back toward the elbow; the case on the back of the hand's side; z the forearm's axis)
   const at = V().copy(F.wrist).addScaledVector(F.fwd, -0.03), z = F.fwd.clone(), y = F.up.clone(); y.addScaledVector(z, -y.dot(z)).normalize(); const x = V().crossVectors(y, z).normalize();
   g.matrix.makeBasis(x, y, z); g.quaternion.setFromRotationMatrix(g.matrix);
-  g.position.copy(at).addScaledVector(F.up, -0.005);
+  g.position.copy(at).addScaledVector(F.up, -0.003);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
   return onBone(fig, 'wrist_L', g) || onBone(fig, 'lowerarm02_L', g);
 }

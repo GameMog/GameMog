@@ -2313,6 +2313,9 @@ if (world.cast.Duke) world.cast.Duke.idle = 'idle'; if (world.cast.Duke) world.c
 // Squad's made puffer (wardrobe.js puffer: quilted baffles, a stand collar, matte nylon) over their own top, as Jay does,
 // the forged one (and its zip line) hidden under it. Tried in C5.2 and NOT taken: lit by the yard's rim the made shell read
 // as a shiny plastic patch on Duke's arm, worse than before; off unless --c52-goon-puffers)
+// (C5.2, the owner on Jay at the night plaza: "the hands are mangled and black": his black glove shells over the scan's
+// hands broke up as he gestured; Jay's own hands, bare, from C5.2 (--c51-jay-gloves: as C5.1))
+if (!a.includes('--c51-jay-gloves') && world.cast.Jay) world.cast.Jay.wearing = (world.cast.Jay.wearing || []).filter((w: string) => w !== 'gloves');
 if (a.includes('--c52-goon-puffers')) for (const nm of ['Duke', 'Kessler']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'puffer'])]; }
 // (C3.4, the owner: "Mandi must look stunning, show-stopping": she looked far worse here than in Mandi's Revenge on the
 // same file. Every difference was this world's own pipeline (the cast's unmask and cover, the coat's dye: its glow, sheen
