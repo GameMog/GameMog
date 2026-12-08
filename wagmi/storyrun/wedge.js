@@ -412,8 +412,8 @@ function premiumFinish(THREE, X, o) {
   let last = -1;
   p.onBeforeRender = function () {
     const n = nightOf(); if (Math.abs(n - last) < 0.01) return; last = n;
-    p.envMapIntensity = 1.7 - 0.2 * n;
-    if (rimK.u) rimK.u.value = 0.05 + 0.3 * n;
+    p.envMapIntensity = 1.7 + 0.3 * n;
+    if (rimK.u) rimK.u.value = 0.1 + 0.45 * n;
   };
   p.needsUpdate = true;
 }

@@ -595,7 +595,7 @@ function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift', { base = 0, n
 // (the fur's silhouette: where the coat turns from the lens (|n.v| small) it thins out in fibres, its own fur map's strands
 // read at a finer scale deciding which pixels stay (alpha-tested, never blended: no sorting), so its outline is a soft
 // fibrous edge and not the cut edge of a sheet; full and solid where it faces the lens. The mesh is never cut or moved)
-export const FUR_EDGE = { band: 0.35, fibre: 0.45, cut: 0.4, scale: 14 }; // (C5.4: finer and gentler: the coarse cut read as torn paper)
+export const FUR_EDGE = { band: 0.25, fibre: 0.3, cut: 0.4, scale: 18 }; // (C5.4: finer and gentler: the coarse cut read as torn paper)
 function furWhite(fig) {
   const lift = faceLift(fig, 0.32, /^(coat|hairShell)$/, 'fur-white', { neutral: 1, base: 0.04 }); if (!lift) return null;
   const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^coat$/.test(m.name || '') && m.map) mats.add(m); });
@@ -642,10 +642,10 @@ function furShells(fig) {
         m.name = 'coat-fur'; m.alphaTest = 0.5;
         const st = texture(strandMap(), uv().mul(attribute('srep', 'float'))).r;
         // (a strand that reaches this layer: drawn; none at all while she sits)
-        const th = 0.15 + Math.pow(t, 1.2) * 0.75; m.opacityNode = smoothstep(th - 0.1, th + 0.1, st).mul(float(1).sub(sitting));
+        const th = 0.15 + Math.pow(t, 1.1) * 0.8; m.opacityNode = smoothstep(th - 0.1, th + 0.1, st).mul(float(1).sub(sitting));
         m.positionNode = positionLocal.add(normalLocal.mul(FUR_SHELLS.len * t));
         m.colorNode = diffuseColor.rgb; // (the base: its own map and colour)
-        m.emissiveNode = (m0.emissiveNode || null);
+        m.emissiveNode = null;
         m.colorNode = null; m.color.multiplyScalar(FUR_SHELLS.dark + (1 - FUR_SHELLS.dark) * t);
         try { rigged(m); } catch {}
         const s = new THREE.SkinnedMesh(g, m); s.name = 'coat-fur-' + i; s.bind(c.skeleton, c.bindMatrix); s.frustumCulled = false; s.castShadow = false; s.receiveShadow = true;
@@ -658,7 +658,7 @@ function furShells(fig) {
   // stay (measured: the shards are the coat's own scan geometry, not the fins); ?furfins=0 hides them for a look)
   const coatParents = new Set(coats.map((c) => c.parent)), fins = [];
   if (/[?&]furfins=0\b/.test(globalThis.location?.search || '')) fig.root.traverse((o) => { if (o.isMesh && coatParents.has(o.parent) && [].concat(o.material).some((m) => m && /^hairShell$/.test(m.name || ''))) fins.push(o); });
-  return { meshes: made, set(v) { if (v && !made.length) build(); for (const f of fins) { if (f.userData.finVis == null) f.userData.finVis = f.visible; f.visible = v ? false : f.userData.finVis; } for (const s of made) { s.visible = !!v; const e = v ? ([].concat(s.userData.coatOf.material).find((m) => m && /^coat$/.test(m.name || ''))?.emissiveNode) || null : null; if (v && s.material.emissiveNode !== e) { s.material.emissiveNode = e; s.material.needsUpdate = true; } } } };
+  return { meshes: made, set(v) { if (v && !made.length) build(); for (const f of fins) { if (f.userData.finVis == null) f.userData.finVis = f.visible; f.visible = v ? false : f.userData.finVis; } for (const s of made) { s.visible = !!v; const e = null; /* (C5.4 round 3: no lift on the shells: their stacked lift at the silhouette bloomed into a halo) */ if (v && s.material.emissiveNode !== e) { s.material.emissiveNode = e; s.material.needsUpdate = true; } } } };
 }
 function heroGlam(fig, coatRim = 0.55) {
   const nv = max(float(0), dot(normalView, positionViewDirection)), rim = pow(float(1).sub(nv), 3.0);
@@ -933,7 +933,8 @@ function leather(fig, cut = 'moto') {
   // (the car coat hangs from the shoulders: its panels carried on down from the jacket's own body (rising under it to the
   // waist), open at the front all the way, to the knee)
   if (cut === 'long') { const S = skirt(fig, { drop: 0.6, flare: 0.06, front: 0.3, back: 0.05, pad: JACKET.off + JACKET.loose + 0.004, rise: 0.16, coat: true }); if (S) extra.push(S.mesh); }
-  if (cut === 'belted') { const S = skirt(fig, { drop: 0.2, flare: 0.03, front: 0.14, back: 0, name: 'belted-skirt', pad: JACKET.off + JACKET.loose + 0.003, rise: 0.1, coat: true }); if (S) { extra.push(S.mesh); const b = beltOn(fig, S); if (b) extra.push(b); } }
+  // (C5.4, the coordinator: the belted jacket's skirt flared 3 cm off the hips and caught the key as a pale grey wing: 1.2 cm)
+  if (cut === 'belted') { const S = skirt(fig, { drop: 0.2, flare: /[?&]mask=c53\b/.test(globalThis.location?.search || '') ? 0.03 : 0.012, front: 0.14, back: 0, name: 'belted-skirt', pad: JACKET.off + JACKET.loose + 0.003, rise: 0.1, coat: true }); if (S) { extra.push(S.mesh); const b = beltOn(fig, S); if (b) extra.push(b); } }
   // (the sweater's turtleneck, up the neck under the jaw, over the paint's edge)
   { const c = standCollar(fig); if (c) extra.push(c); }
   const cover = outfitSkin(fig);
