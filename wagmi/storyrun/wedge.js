@@ -405,7 +405,7 @@ function realFinish(THREE, X, o) {
   p.color.set(o.premiumColor || '#6420C0');
   Object.assign(p, { metalness: 0.38, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0, envMap: null, envMapIntensity: 1 });
   if ('emissiveNode' in p) p.emissiveNode = null; if (p.emissive) p.emissive.set('#000000');
-  p.userData.premium = true; p.userData.noLift = false;
+  p.userData.premium = true; p.userData.noLift = false; p.userData.noSheen = true;
   p.needsUpdate = true;
 }
 function premiumFinish(THREE, X, o) {

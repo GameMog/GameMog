@@ -30,7 +30,11 @@ export function installHeroLight(W) {
   function beamMat() {
     const u = uv(), along = u.y, across = abs(u.x.sub(0.5)).mul(2);
     const k = pow(float(1).sub(along), 1.6).mul(smoothstep(0, 0.35, along)).mul(smoothstep(1, 0.2, across)).mul(0.014);
-    return add(vec3(1.0, 0.93, 0.8).mul(k).mul(U.night).mul(U.on));
+    // (C5.5, the owner: a white haze over the supercar's hood at night. From the chase lens behind the car the cones are seen
+    // along their axis, every fragment at a grazing angle, and their glow piled up over the hood. Faded where the lens looks
+    // along the cone's surface: from behind they go; from the side or ahead the beam stands, its edges softer)
+    const face = smoothstep(0.12, 0.45, abs(dot(normalView, positionViewDirection)));
+    return add(vec3(1.0, 0.93, 0.8).mul(k).mul(face).mul(U.night).mul(U.on));
   }
   // a pool or a streak on the road: an ellipse, soft all round (its uv 0..1 both ways)
   function cardMat(col, peak, brakeK = 0) {
@@ -90,7 +94,9 @@ export function installHeroLight(W) {
         // (C4.4, the owner: Doug's black coupe read slate at dusk: the sky's share of the sheen (0.25) lit every upward panel of a
         // black car blue-grey. Kept at the edges (the fresnel, the car's shape) and a trace from the sky: it reads black)
         const sky = smoothstep(-0.2, 0.7, reflectView.y), env = vec3(0.55, 0.62, 0.78).mul(fr.mul(0.6).add(sky.mul(0.06))).mul(L.sheen);
-        m.emissiveNode = (m.emissiveNode || materialEmissive).add(key).add(env); m.needsUpdate = true;
+        // (C5.5, the owner: the purple supercar's real paint had a white haze over its hood at night: the sheen's sky share on its
+        // upward panels. A material marked noSheen (wedge.js realFinish) keeps the key, not the sheen)
+        m.emissiveNode = m.userData?.noSheen ? (m.emissiveNode || materialEmissive).add(key) : (m.emissiveNode || materialEmissive).add(key).add(env); m.needsUpdate = true;
       }
     });
   }
