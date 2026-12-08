@@ -307,7 +307,9 @@ export function createCast(W, world) {
     // (C5.5, the owner: Jensen's mouth does not move: on a forged face whose lips the landmark finder misses, the jaw split
     // sits at the default 63 mm under the eyes, at his upper lip, and the lips move together. face.fix { parting, chin,
     // lipZ } (m, measured on the body) puts the split where his lips part)
-    const fk = c.face && typeof c.face === 'object' ? c.face : {}, num = (v, a, b, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
+    // (?facefix=Name:parting,chin,lipZ;Name2:...: a dev knob for fitting a face's lips, in place of its world face.fix)
+    const ffq = (() => { try { const v = new URLSearchParams(location.search).get('facefix'); if (!v) return null; for (const part of v.split(';')) { const [n, nums] = part.split(':'); if (n === name) { const [pa, ch, lz] = nums.split(',').map(Number); return { parting: pa, chin: ch, lipZ: lz }; } } } catch {} return null; })();
+    const fk0 = c.face && typeof c.face === 'object' ? c.face : {}, fk = ffq ? { ...fk0, fix: ffq } : fk0, num = (v, a, b, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
     try { face = createFace(W, { speaker: name, inner, bones, head: true, open: num(fk.open, 0.2, 0.7, 0.45), smile: num(fk.smile, 0, 0.4, 0), stern: fk.stern === true, lids: typeof fk.lids === 'number' ? num(fk.lids, 0, 0.3, 0.3) : null, wake: num(fk.wake, 0, 0.6, 0), ...(fk.fix && typeof fk.fix === 'object' ? { fix: Object.fromEntries(Object.entries(fk.fix).filter(([k, v]) => ['parting', 'chin', 'lipZ', 'lidUp', 'lidMid'].includes(k) && Number.isFinite(v))) } : {}) }); } catch (err) { console.warn('[storyrun] face', name, err.message); }
     // (C5.5, coordinator: a face given face.fix opens its mouth, and the open mouth showed a flat grey slab, then (the atlas
     // texels dropped) a hard bright band. That band was the LOWER row riding up with the jaw; the upper row sat above the
@@ -315,7 +317,7 @@ export function createCast(W, world) {
     // lower lip (hidden), the upper row 30% shorter from its edge, lowered 4 mm and 1 mm back: a narrow upper row under
     // the top lip over the dark mouth; shaded in bind space: value ~0.46 (0.55 read near white under a key light), darker to the corners, toward the back and at the
     // gum, a soft seam between the teeth, matte)
-    if (fk.fix && typeof fk.fix === 'object') teethShade(inner);
+    if (fk.fix && typeof fk.fix === 'object') teethShade(inner, fk.teeth);
     scene.add(root);
     bodyUrls.set(name, url);
     const f = figureOf(name, root, mixer, bones, own, face, () => {
@@ -690,7 +692,7 @@ export function gazeStep(f, dt) {
 
 // (C5.5: a face.fix body's teeth, see createCast: moved once per shared position buffer (bodies cloned from one glb share it),
 // only vertices no other primitive uses; shaded by a colour node on their bind-space position)
-function teethShade(inner) {
+function teethShade(inner, own = null) {
   const meshes = []; inner.traverse((o) => { if (o.isMesh) meshes.push(o); });
   const vertsOf = (g) => { const s = new Set(), ix = g.index; if (ix) for (let i = 0; i < ix.count; i++) s.add(ix.getX(i)); return s; };
   for (const o of meshes) {
@@ -701,7 +703,9 @@ function teethShade(inner) {
     for (const v of mine) { const x = P.getX(v), y = P.getY(v), z = P.getZ(v); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     // (?teeth=upDy,upShort,lowDy,dz[,upDz] in m / fraction: a dev knob for the fit)
     const TQ = (() => { try { const v = new URLSearchParams(location.search).get('teeth'); return v ? v.split(',').map(Number) : null; } catch { return null; } })();
-    const T = TQ && TQ.length >= 4 && TQ.every(Number.isFinite) ? TQ : [-0.004, 0.3, -0.012, -0.003, -0.001];
+    const ok = (v) => Array.isArray(v) && v.length >= 4 && v.every(Number.isFinite) && v.every((x) => Math.abs(x) < 0.9);
+    // (a body's own fit: its cast face.teeth [upDy, upShort, lowDy, dz, upDz], else Jensen's)
+    const T = ok(TQ) ? TQ : ok(own) ? own : [-0.004, 0.3, -0.012, -0.003, -0.001];
     const dy = up ? T[0] : T[2], dz = up && T.length > 4 ? T[4] : T[3], key = up ? '__teethUpMoved' : '__teethLowMoved';
     // (the upper row shortened by T[1] of its height from its biting edge, hung from its gum line)
     const sq = (y) => (up ? y1 - (y1 - y) * (1 - T[1]) : y);
@@ -713,7 +717,7 @@ function teethShade(inner) {
     const d = min(min(ax, abs(ax.sub(0.008))), min(abs(ax.sub(0.0135)), abs(ax.sub(0.018))));
     const seam = float(0.8).add(smoothstep(0.0001, 0.0009, d).mul(0.2));
     // (under the top lip's shadow at the gum, a little lighter at the biting edge)
-    const yt = y1 + dy, lip = tclamp(float(yt).sub(p.y).div(up ? Math.max(0.001, (y1 - y0) * (1 - T[1])) : y1 - y0), 0, 1), gum = float(0.62).add(lip.mul(0.2));
+    const yt = y1 + dy, lip = tclamp(float(yt).sub(p.y).div(up ? Math.max(0.001, (y1 - y0) * (1 - T[1])) : y1 - y0), 0, 1), gum = float(0.86).add(lip.mul(0.14));
     const base = up ? vec3(0.46, 0.43, 0.38) : vec3(0.2, 0.17, 0.15);
     const c = m.clone(); c.map = null; c.color?.setRGB(1, 1, 1); c.colorNode = base.mul(corner).mul(back).mul(seam).mul(gum);
     c.roughness = 0.9; c.metalness = 0; if ('envMapIntensity' in c) c.envMapIntensity = 0.15; if ('specularIntensity' in c) c.specularIntensity = 0.3; c.userData = { ...m.userData, teethToned: true }; o.material = c;
