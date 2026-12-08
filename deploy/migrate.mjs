@@ -3275,6 +3275,19 @@ export const MIGRATIONS = [
     run: (db, path) => hwSealRecord(db, path, HW_C51_FROM, { story: true, bodies: HW_C51_BODIES, voices: false }),
   },
   {
+    // 7 Dec, Goonstown C5.2 (HW_C52_FROM: what 2026-12-07-goonstown-c51 sealed), the owner's notes after playing C5.1. Jenna
+    // re-made (HW_C52_BODIES, HotelWeek/cast/c52/jenna-c52.mjs on mandi-c34): the black bustier gone for a white triangle
+    // string bikini (fabric lifted off her skin, the scan's painted bra and bottom taken off the skin map), the coat white fur
+    // again (soft facets, fur shells, a fringe on its open edges, its sawtooth edges straightened, slimmer at the sides and back,
+    // clear of her hands), her hair one blonde (no grey cap seam), her teeth no longer self-lit. The world: every police car a
+    // scene parks or a chase sends is the marked interceptor (world.policeCar), Jenna's coat lift and rim softer (no ghost
+    // glow). Engine-side in the same release (MogCity goonstown-c52): the watch, the worn car's boost plume, Jay's puffer
+    // sleeves. LINK ONLY as it was; no new clip
+    id: '2026-12-07-goonstown-c52',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C52_FROM, { story: true, bodies: HW_C52_BODIES, voices: false }),
+  },
+  {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
     // suit sleeves' fins (triangles bound wholly to his upper arms that stood out from the shoulder as he moved) pulled in
     // (HotelWeek/tools/sleevefin.mjs on doug-final), his body and phone body new; the world otherwise as
@@ -3630,6 +3643,8 @@ export const HW_C5_FROM = '37c3cc5445c86094d9152ffa786e1e3871a8c99a1d8d4d859e0d3
 export const HW_C5_BODIES = ['art:title-fold.webp', 'art:title-land.webp', 'art:title-port.webp'];
 export const HW_C51_FROM = 'e4d2767e90fb136ae09b19461d23f0fc9cdd310b9d8bd038558c8179efdc66c2'; // (C5's world)
 export const HW_C51_BODIES = ['glb:doug', 'phone:doug'];
+export const HW_C52_FROM = '95577395e86577b5babb895d2b99688d30994bd0c951f9d9cd263b232cc13908'; // (C5.1's world)
+export const HW_C52_BODIES = ['glb:mandi-c52', 'phone:mandi-c52'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
