@@ -534,7 +534,20 @@ export function createRunner(ctx) {
   /* --------------------------------------------------------------- the steps -- */
   const STEPS = {};
   // place: the player there (in the car, or on foot), the time of day
-  STEPS.place = async (d) => { const p = placeOf(d.at), mode = (typeof d.at === 'object' && d.at.mode) || (M.def.vehicle ? 'car' : 'walk'); mustReach(p.x, p.z, mode === 'car' ? rideRule() : 'person', d, p); putPlayer(p, mode); if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); } M.timer.add(d.bonus || 0); };
+  // (the mission's own ride worn by the hero's car (mission start, and again after a driven ride or a Waymo left it out of
+  // sight: C5.1.1, M11's purple supercar after the Waymo to Park's office)
+  async function wearOwnRide(def) {
+    const sheet = (def0.rides && def.vehicle && def0.rides[def.vehicle]) || null;
+        // (a car he took in a town, wagmi/jack.js, 'jack-' worn: it stays his unless this mission has a ride of its own)
+        const took = String(car.roadster?.__worn?.id || '').startsWith('jack-');
+        // (Hotel Week: the mission's car on the cast crew's model, Det. Doug's interceptor in Missions 03-04, Jake's hatch in
+        // 14: ride.js wearHotel; the hero's car seen again if a driven ride left it out of sight, hw-drive.js)
+        const hm = sheet && def0.carModels?.[def.vehicle];
+        if (W.hwShowCar) W.hwShowCar();
+        if (typeof hm === 'string' && hm.startsWith('hotel/')) { try { const R = await importRetry(() => import('./ride.js')), H = await importRetry(() => import('./vehicles/hotel-cars.js')), T = await importRetry(() => import('./vehicles/tune.js')); await H.preloadHotelCars([hm.slice(6)]); const hc = H.buildHotelCar(THREE, hm.slice(6)); const w = hc && R.wearHotel(THREE, car, hc, sheet, T.driveTune); if (w) R.seatOnHotel(THREE, car, w); else R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] hotel ride', e); } }
+        else if (sheet || (car.roadster?.__worn?.id && !took)) { try { const R = await importRetry(() => import('./ride.js')); R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] ride', e); } }
+  }
+  STEPS.place = async (d) => { const p = placeOf(d.at), mode = (typeof d.at === 'object' && d.at.mode) || (M.def.vehicle ? 'car' : 'walk'); mustReach(p.x, p.z, mode === 'car' ? rideRule() : 'person', d, p); if (mode === 'car' && M.def.vehicle && W.hwCarHidden) { await wearOwnRide(M.def); M?.log.push(['own-ride', 'place']); } putPlayer(p, mode); if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); } M.timer.add(d.bonus || 0); };
   // (a say's `radio`: true or false forces the line's look, over the air or in person)
   // (a car-phone call's line on screen: heard out first, up to 6 s, so a mission's line never cuts it and it is never said
   // twice (calls.js says a line cut short again): M1's arena stop cut "I've watched nineteen from the wings" and it was
@@ -5607,15 +5620,7 @@ export function createRunner(ctx) {
     }
     // (the mission's own ride: a world's rides sheet its vehicle names is worn by the hero's car for it (ride.js
     // wearRide); every other mission puts the hero car's own body back)
-    { const sheet = (def0.rides && def.vehicle && def0.rides[def.vehicle]) || null;
-      // (a car he took in a town, wagmi/jack.js, 'jack-' worn: it stays his unless this mission has a ride of its own)
-      const took = String(car.roadster?.__worn?.id || '').startsWith('jack-');
-      // (Hotel Week: the mission's car on the cast crew's model, Det. Doug's interceptor in Missions 03-04, Jake's hatch in
-      // 14: ride.js wearHotel; the hero's car seen again if a driven ride left it out of sight, hw-drive.js)
-      const hm = sheet && def0.carModels?.[def.vehicle];
-      if (W.hwShowCar) W.hwShowCar();
-      if (typeof hm === 'string' && hm.startsWith('hotel/')) { try { const R = await importRetry(() => import('./ride.js')), H = await importRetry(() => import('./vehicles/hotel-cars.js')), T = await importRetry(() => import('./vehicles/tune.js')); await H.preloadHotelCars([hm.slice(6)]); const hc = H.buildHotelCar(THREE, hm.slice(6)); const w = hc && R.wearHotel(THREE, car, hc, sheet, T.driveTune); if (w) R.seatOnHotel(THREE, car, w); else R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] hotel ride', e); } }
-      else if (sheet || (car.roadster?.__worn?.id && !took)) { try { const R = await importRetry(() => import('./ride.js')); R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] ride', e); } } }
+    await wearOwnRide(def);
     if (cp && cp.from) {
       // (a start at a step, Mission select or ?step=: where its `from` puts him)
       const fr = cp.from;
