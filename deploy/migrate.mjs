@@ -3305,7 +3305,7 @@ export const MIGRATIONS = [
   },
   {
     // 8 Dec, Goonstown C5.4, the owner's round-5 notes on top of C5.3 (overnight): Jake's tee let out straight (jake-c54),
-    // Jensen Wong's shirt front a clean white shirt and black tie (jensen-c54), Mr. Hoang's collar slit (noodle-owner-c54)
+    // Jensen Wong's shirt front a clean white shirt and black tie (jensen-c54), Mr. Hoang's collar slit (noodle-owner-c54), Sal and Auntie on a relaxed idle (their crossed arms clipped)
     // (HW_C54_BODIES, HotelWeek/cast/c54/). Engine-side (MogCity goonstown-c54): the traffic's police cruisers the
     // interceptor, the purple supercar's finish, fur shells on Jenna's coat, the cloth's weave, the women's skin under the
     // outfit, the MEGA 7's driver on its floor, no subtitles. From C5.3's world (HW_C54_FROM). LINK ONLY as it was; no new clip
