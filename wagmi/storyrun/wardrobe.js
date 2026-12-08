@@ -601,7 +601,10 @@ function furWhite(fig) {
   const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^coat$/.test(m.name || '') && m.map) mats.add(m); });
   const was = new Map(), o = new THREE.Object3D(); o.name = 'fur-white'; o.add(lift);
   const shells = furShells(fig);
-  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; if (shells) shells.set(!!v); for (const m of mats) {
+  // (C5.4 round 2: the coat's shards (the scan's own panels, each lit flat on its own facet) eased: the coat's normals welded and
+  // smoothed as the cloth's are (smoothNormals), so the panels shade as one soft pile; nothing moves. ?coatsmooth=0)
+  const coatSm = /[?&]coatsmooth=0\b/.test(globalThis.location?.search || '') ? [] : (() => { const out = []; fig.root.traverse((o) => { if (o.isSkinnedMesh && !o.userData.furShell && [].concat(o.material).some((m) => m && /^coat$/.test(m.name || ''))) out.push(o); }); return out; })();
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; if (shells) shells.set(!!v); for (const c of coatSm) { const g = c.geometry; if (v) { if (!g.userData.coatN0) { g.userData.coatN0 = g.attributes.normal; g.userData.coatN1 = smoothNormals(g); } if (g.userData.coatN1) g.setAttribute('normal', g.userData.coatN1); } else if (g.userData.coatN0) g.setAttribute('normal', g.userData.coatN0); } for (const m of mats) {
     if (v && !was.has(m)) { was.set(m, [m.opacityNode || null, m.alphaTest]);
       const nv = abs(dot(normalView, positionViewDirection)), f = texture(m.map, uv().mul(FUR_EDGE.scale)).r, fib = f.sub(0.5).mul(FUR_EDGE.fibre);
       m.opacityNode = smoothstep(0, FUR_EDGE.band, nv).add(fib).clamp(0, 1); m.alphaTest = FUR_EDGE.cut; m.needsUpdate = true; }
