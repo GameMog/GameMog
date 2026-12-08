@@ -3301,7 +3301,7 @@ export const MIGRATIONS = [
     async: true,
     // (C5.4's build: where C5.3 never went out, this seals C5.1's (or C5.2's) world straight to this build's record, C5.4's,
     // with C5.4's new bodies too; where it did, it has run already and C5.4's own migration below moves the game on)
-    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: [...HW_C53_BODIES, ...HW_C54_BODIES], voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
+    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: [...HW_C53_BODIES, ...HW_C54_BODIES, ...HW_C541_BODIES], voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
   },
   {
     // 8 Dec, Goonstown C5.4, the owner's round-5 notes on top of C5.3 (overnight): Jake's tee let out straight (jake-c54),
@@ -3311,7 +3311,20 @@ export const MIGRATIONS = [
     // outfit, the MEGA 7's driver on its floor, no subtitles. From C5.3's world (HW_C54_FROM). LINK ONLY as it was; no new clip
     id: '2026-12-08-goonstown-c54',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: HW_C54_BODIES, voices: false }),
+    // (C5.4.1's build: where C5.4 never went out, this seals C5.3's world straight to this build's record, C5.4.1's, with the
+    // hotfix's body too; where it did, it has run already and C5.4.1's own migration below moves the game on)
+    run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: [...HW_C54_BODIES, ...HW_C541_BODIES], voices: false }),
+  },
+  {
+    // 8 Dec, Goonstown C5.4.1, a hotfix on live C5.4 (the owner: "Sal is missing an arm", "Auntie too"): on the big bodies
+    // (Sal, Auntie, Mr. Hoang) Dan's idle, talk and folded-arms let-go swung the upper arms inside the torso, so an arm read as
+    // missing. They keep their folded arms (armfold.js lays them on their own front): idle 'arms', no let-go (cast fidget:
+    // false), their lines said with the arms folded (cast talk: false; engine goonstown-c541); Sal's idle hang 14 deg out.
+    // Mr. Hoang's C5.3 hair back, the C5.4 collar fix kept (noodle-owner-c541, HotelWeek/cast/c541/). From C5.4's world
+    // (HW_C541_FROM). LINK ONLY as it was; no new clip
+    id: '2026-12-08-goonstown-c541',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C541_FROM, { story: true, bodies: HW_C541_BODIES, voices: false }),
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
@@ -3675,6 +3688,8 @@ export const HW_C53_FROM = [HW_C52_FROM, '17acfc282ea9e5023a16cd1e9492f754a2ebea
 export const HW_C53_BODIES = ['glb:mandi-c53', 'phone:mandi-c53'];
 export const HW_C54_FROM = 'd4f4f64ee2833ddbf2321d59abd8731546864886ce7c5965f0c6c674d01dccce'; // (C5.3's world)
 export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54', 'phone:jensen-c54', 'glb:noodle-owner-c54', 'phone:noodle-owner-c54', 'glb:sal-c54', 'phone:sal-c54', 'glb:auntie-c54', 'phone:auntie-c54', 'glb:mandi-c54', 'phone:mandi-c54'];
+export const HW_C541_FROM = '5c130ff5b7f62a1375b7033f77e7e5f29f4c49c90cebdc45ae9fa62cdbeddf8c'; // (C5.4's world)
+export const HW_C541_BODIES = ['glb:noodle-owner-c541', 'phone:noodle-owner-c541'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
