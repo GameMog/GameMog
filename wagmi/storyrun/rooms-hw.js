@@ -1753,7 +1753,9 @@ function bodyShopBooth(K, def) {
   // the plastic: the floor's sheeting (a creased surface as one mesh), up the walls' foot, taped
   { const g = new THREE.PlaneGeometry(w - 0.1, d - 0.4, 48, 64), p = g.attributes.position, r = K.rng(481);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.01 + Math.abs(Math.sin(x * 3.1 + y * 0.7) * Math.cos(y * 2.3 - x)) * 0.025 + r() * 0.006); } g.computeVertexNormals();
-    const pm = K.std({ color: '#E8EEF2', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false }); pm.envMapIntensity = 1.8; const m = new THREE.Mesh(g, pm); m.rotation.x = -PI / 2; m.position.set(0, 0.002, -0.2); m.renderOrder = 1; K.group.add(m);
+    // (C5.5, the owner's kidnap room: the sheeting's sharp highlights of the lamps read as white blobs on the floor by Junie
+    // (a glitch, not plastic): a little less glossy, so they spread into a sheen)
+    const pm = K.std({ color: '#E8EEF2', roughness: 0.3, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false }); pm.envMapIntensity = 1.2; const m = new THREE.Mesh(g, pm); m.rotation.x = -PI / 2; m.position.set(0, 0.002, -0.2); m.renderOrder = 1; K.group.add(m);
     for (const s of [-1, 1]) { const wm = K.box(0.01, 0.6, d - 0.4, pm, s * (w / 2 - 0.03), 0, -0.2, { shadow: false }); wm.renderOrder = 1; } const bm = K.box(w - 0.1, 0.6, 0.01, pm, 0, 0, -d / 2 + 0.03, { shadow: false }); bm.renderOrder = 1;
     for (const s of [-1, 1]) K.box(0.06, 0.005, d - 0.4, K.std({ color: '#3A6AC8', roughness: 0.6 }), s * (w / 2 - 0.08), 0.6, -0.2, { shadow: false }); }
   // (sheets hung down the walls from the ceiling's edge, folded, catching the light)

@@ -628,7 +628,9 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     // cast's 'arms' idle: armfold.js crossed the forearms over the gun every frame, the owner's "arms inverted"))
     if ((P.hand || P.hands) && !(P.hug && !P.walk)) P.fig.handsAt = performance.now();
     if (P.hand && !(P.hug && !P.walk) && !P.press) reachOwn(P.hand);
-    if (P.hands && !(P.hug && !P.walk) && !P.press && !P.kneel) for (const H of P.hands) reachOwn(H);
+    // (C5.5, the owner's kidnap room: Jake down on one knee kept the idle's arms, which go into his wide tee; a hand given
+    // `kneel: true` is placed while kneeling too (its point from the lowered body, as standing))
+    if (P.hands && !(P.hug && !P.walk) && !P.press) for (const H of P.hands) if (!P.kneel || H.kneel) reachOwn(H);
     rest(S, P);
     // (in a call's tile: the talk clip's hands kept under the chin and in close, tilehands.js)
     if (S.inGrid && !P.hand && !P.hold && !(P.hug && !P.walk)) tileArms(P);
