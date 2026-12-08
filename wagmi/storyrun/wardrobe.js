@@ -328,7 +328,7 @@ const MASK_C53 = /[?&]mask=c53\b/.test(globalThis.location?.search || '');
 // (C5.5, the owner's note 32, 8 Dec: the Goon Squad women's faces "still chalk-white and ghostly ... warm, living skin and
 // natural lips". The paint's white over her own features was the cause (not the light, not an unlit material): their own
 // skin now shows under a light, natural make-up: no white, the sockets only a soft smoky shade, the lips their own with a
-// muted rose, the brows back. 'face-paint' is still worn (the story's unmasking takes it off as before). ?paint=c54 as before)
+// muted rose. (Their brows stay hidden as under the paint: shown, the brows' material failed to build its pipeline on WebGPU.) 'face-paint' is still worn (the story's unmasking takes it off as before). ?paint=c54 as before)
 const PAINT_NAT = !/[?&]paint=c54\b/.test(globalThis.location?.search || '');
 export const PAINT = { white: MASK_C53 ? [0.83, 0.82, 0.8] : [0.74, 0.715, 0.67], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: MASK_C53 ? 0.9 : 0.75, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
 function facePaint(fig) {
@@ -373,7 +373,7 @@ function facePaint(fig) {
   if (!swaps.length) return null;
   const o = new THREE.Object3D(); o.name = 'face-paint';
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, pm] of swaps) m.material = v ? pm : was;
-    fig.root.traverse((q) => { if (q.isMesh && (PAINT_NAT ? /^(beard)$/ : /^(brows|beard|eyeOcclusion)$/).test(q.material?.name || '')) { if (q.userData.paintVis == null) q.userData.paintVis = q.visible; q.visible = v ? false : q.userData.paintVis; } }); }, configurable: true });
+    fig.root.traverse((q) => { if (q.isMesh && /^(brows|beard|eyeOcclusion)$/.test(q.material?.name || '')) { if (q.userData.paintVis == null) q.userData.paintVis = q.visible; q.visible = v ? false : q.userData.paintVis; } }); }, configurable: true });
   return o;
 }
 /* --------------------------------------------------------------------------- the gloves -- */
