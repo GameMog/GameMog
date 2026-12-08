@@ -3320,7 +3320,7 @@ export const MIGRATIONS = [
     // (Sal, Auntie, Mr. Hoang) Dan's idle, talk and folded-arms let-go swung the upper arms inside the torso, so an arm read as
     // missing. They keep their folded arms (armfold.js lays them on their own front): idle 'arms', no let-go (cast fidget:
     // false), their lines said with the arms folded (cast talk: false; engine goonstown-c541); Sal's idle hang 14 deg out.
-    // Mr. Hoang's C5.3 hair back, the C5.4 collar fix kept (noodle-owner-c541, HotelWeek/cast/c541/). From C5.4's world
+    // Mr. Hoang's folded arms raised onto his chest (foldAt). His C5.3 hair back, the C5.4 collar fix kept (noodle-owner-c541, HotelWeek/cast/c541/). From C5.4's world
     // (HW_C541_FROM). LINK ONLY as it was; no new clip
     id: '2026-12-08-goonstown-c541',
     async: true,
