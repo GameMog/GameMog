@@ -321,7 +321,11 @@ function smoothOut(S, F, hole) {
 // lips]; her eyes, lashes and teeth as they are; the brows painted out. Worn as 'face-paint'. (Round 5, the lead: the
 // sockets had read as a raccoon's band across the face: now dark only at the lids, smoked out to about an eye's width
 // round it, as the reference's)
-export const PAINT = { white: [0.83, 0.82, 0.8], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: 0.9, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
+// (C5.4, the owner's notes 10/30, 'chalk-white, ghostly faces': the approved smooth white mask kept, but a warm ivory a step
+// under paper (0.83 -> 0.74) and its eye holes' shade a little softer (socketK 0.9 -> 0.75), so it reads as a mask under the
+// room's light and not a ghost's skin. ?mask=c53 as before)
+const MASK_C53 = /[?&]mask=c53\b/.test(globalThis.location?.search || '');
+export const PAINT = { white: MASK_C53 ? [0.83, 0.82, 0.8] : [0.74, 0.715, 0.67], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: MASK_C53 ? 0.9 : 0.75, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
 function facePaint(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
   const F = faceIn(skins, inner); if (!F) return null;
