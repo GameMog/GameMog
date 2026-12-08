@@ -625,8 +625,21 @@ export function createHwDrive(R) {
       const t1 = R.now();
       // (C2: a set piece's call on the car phone after the screen wakes (a side step `on: 'screen'`): the ride holds, him at
       // the wheel, until it is over (90 s at most), so the call is taken in the car and never on foot)
-      const callPending = () => !!(d.setpiece && W.storyEvents?.screen && (d.during || []).some((x) => x && x.on === 'screen') && !W.storyEvents['screen:done']);
-      await R.wait(() => { car.speed *= 0.9; return (talkOver && !callPending()) || R.now() - t1 > (callPending() ? 90000 : 45000); }, t);
+      // (C5.1.1, the owner 'stuck' at the Pier 45 gate (M09): 'screen:done' comes only when the call's side step returns,
+      // long after the call has hung up, so his car sat held for the 90 s cap with nothing on screen. The call is over
+      // once it has been heard (W.calls neither live nor talking) for 1.5 s; and the hold is 60 s at most with a call
+      // (45 s without, as before))
+      let callSeen = false, callGone = 0, screenAt = 0;
+      const callPending = () => {
+        if (!(d.setpiece && W.storyEvents?.screen && (d.during || []).some((x) => x && x.on === 'screen') && !W.storyEvents['screen:done'])) return false;
+        if (!screenAt) screenAt = R.now();
+        const on = !!(W.calls?.live || W.calls?.talking || W.calls?.state?.()?.id);
+        if (on) { callSeen = true; callGone = 0; return true; }
+        if (!callSeen) return R.now() - screenAt < 12000; // (the call not rung yet: 12 s from the screen waking for it to start)
+        if (!callGone) callGone = R.now();
+        return R.now() - callGone < 1500;
+      };
+      await R.wait(() => { car.speed *= 0.9; return (talkOver && !callPending()) || R.now() - t1 > (callPending() ? 60000 : 45000); }, t);
     } finally {
       gone = true; S.state = null; document.body.classList.remove('hw-driving'); if (dot) dot.remove(); if (quietTick) clearInterval(quietTick);
       if (kerbTick) clearInterval(kerbTick);
