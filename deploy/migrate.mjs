@@ -3316,12 +3316,13 @@ export const MIGRATIONS = [
     run: (db, path) => hwSealRecord(db, path, HW_C54_FROM, { story: true, bodies: [...HW_C54_BODIES, ...HW_C541_BODIES], voices: false }),
   },
   {
-    // 8 Dec, Goonstown C5.4.1, a hotfix on live C5.4 (the owner: "Sal is missing an arm", "Auntie too"): on the big bodies
-    // (Sal, Auntie, Mr. Hoang) Dan's idle, talk and folded-arms let-go swung the upper arms inside the torso, so an arm read as
-    // missing. They keep their folded arms (armfold.js lays them on their own front): idle 'arms', no let-go (cast fidget:
-    // false), their lines said with the arms folded (cast talk: false; engine goonstown-c541); Sal's idle hang 14 deg out.
-    // Mr. Hoang's folded arms raised onto his chest (foldAt). His C5.3 hair back, the C5.4 collar fix kept (noodle-owner-c541, HotelWeek/cast/c541/). From C5.4's world
-    // (HW_C541_FROM). LINK ONLY as it was; no new clip
+    // 8 Dec, Goonstown C5.4.1, a hotfix on live C5.4 (the owner: "Sal is missing an arm", "Auntie too", "Sal left hand is
+    // missing", Hoang's hair): on the big bodies (Sal, Auntie, Mr. Hoang) Dan's idle, talk and folded-arms let-go swung the upper
+    // arms inside the torso. They keep their folded arms with both hands on top (idle 'arms', talk: false, fidget: false,
+    // foldHands 'top'; Hoang's raised onto his chest, foldAt 0.13; engine goonstown-c541); Sal's idle hang 14 deg out.
+    // Mr. Hoang's hair a short neat silver cut of strand cards (the owner's option A) over the C5.4 crop, the C5.4 collar fix
+    // kept (noodle-owner-c541, HotelWeek/cast/c541/, cast/c55/hoangcards.mjs). From C5.4's world (HW_C541_FROM). LINK ONLY as
+    // it was; no new clip
     id: '2026-12-08-goonstown-c541',
     async: true,
     run: (db, path) => hwSealRecord(db, path, HW_C541_FROM, { story: true, bodies: HW_C541_BODIES, voices: false }),
