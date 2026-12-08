@@ -2308,6 +2308,12 @@ for (const c of Object.values<any>(world.cast)) if (typeof c?.glb === 'string' &
 // Duke and Jake; Duke's idle the arms-down stand (the folded arms bunched the puffer up over his shoulders))
 for (const nm of ['Jay', 'Duke', 'Jake']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'face-lift'])]; }
 if (world.cast.Duke) world.cast.Duke.idle = 'idle'; if (world.cast.Duke) world.cast.Duke.wearing = [...new Set([...(world.cast.Duke.wearing || []), 'all-black'])]; // (C3.4, the owner: "Duke's chest ... grey": his own grey top dyed to the goons' charcoal with its weave, everywhere, not a painted chest)
+// (C5.2, the owner: Duke's "bare chest" and "the bald man's lumpy black jacket with a white seam line up the zip", and the
+// masked goon's "shirt/chest a crumpled sheet": their forged puffers dyed black read as moulded skin. Both wear the Goon
+// Squad's made puffer (wardrobe.js puffer: quilted baffles, a stand collar, matte nylon) over their own top, as Jay does,
+// the forged one (and its zip line) hidden under it. Tried in C5.2 and NOT taken: lit by the yard's rim the made shell read
+// as a shiny plastic patch on Duke's arm, worse than before; off unless --c52-goon-puffers)
+if (a.includes('--c52-goon-puffers')) for (const nm of ['Duke', 'Kessler']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'puffer'])]; }
 // (C3.4, the owner: "Mandi must look stunning, show-stopping": she looked far worse here than in Mandi's Revenge on the
 // same file. Every difference was this world's own pipeline (the cast's unmask and cover, the coat's dye: its glow, sheen
 // and capped specular flattening the fur, the chin carried up, the 'tall' pose fix). Mandi on Mandi's Revenge's hero path
@@ -2316,7 +2322,7 @@ if (world.cast.Jenna && !a.includes('--c33-mandi')) { const M = world.cast.Jenna
   // (and lit as that world's best shots have her: her fur's own white lifted toward the lens, her face's key (wardrobe.js fur-lift, face-lift))
   // (the owner, on the 3-way: "C3.4 current is better base": fur-lift 0.5 and face-lift, as they were; fur-glow and
   // face-lift-neutral (wardrobe.js) stay available, unused)
-  M.wearing = [...new Set([...(M.wearing || []), 'fur-lift', 'face-lift', 'hero-glam'])];
+  M.wearing = [...new Set([...(M.wearing || []), ...(BODY_OF.mandi === 'mandi-c52' ? ['fur-lift-soft', 'face-lift', 'hero-glam-soft'] : ['fur-lift', 'face-lift', 'hero-glam'])])]; // (C5.2: the white c52 coat's lift and rim softer, wardrobe.js fur-lift-soft)
   // (the owner: "the sleeves are blocking her beautiful body": her arms never in front of her (cast.js heroStance))
   // (C3.4: heroStance and the sleeves' gather (cast.js) kept, off: in the lobby the hip hand and the gathered sleeve opened the
   // coat's side panel; the coat's sleeves need authoring, not a runtime fix)

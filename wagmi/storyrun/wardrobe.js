@@ -565,9 +565,9 @@ function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift', { base = 0, n
 // stands off the background: the coat the brightest thing in the frame), a warm-white rim and a sheen on her hair (it read
 // flat), and her sunglasses' lenses a gradient (the sky's light from above, a glint at their edges) instead of flat black
 // discs. White light only; the meshes as they are; taken off with the wear)
-function heroGlam(fig) {
+function heroGlam(fig, coatRim = 0.55) {
   const nv = max(float(0), dot(normalView, positionViewDirection)), rim = pow(float(1).sub(nv), 3.0);
-  const add = new Map([[/^coat$/, vec3(0.95, 0.95, 0.97).mul(rim).mul(0.55)],
+  const add = new Map([[/^coat$/, vec3(0.95, 0.95, 0.97).mul(rim).mul(coatRim)],
     [/^(hair|hairScan)$/, diffuseColor.rgb.mul(0.5).add(vec3(0.05, 0.045, 0.04)).mul(rim).mul(0.45).add(diffuseColor.rgb.mul(nv.mul(0.1)))],
     [/^sunglasses$/, vec3(0.05, 0.055, 0.065).mul(smoothstep(-0.3, 0.9, normalView.y)).add(vec3(0.35, 0.35, 0.37).mul(pow(float(1).sub(nv), 4.0)))]]);
   const mats = []; fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) for (const [re, n] of add) if (m && re.test(m.name || '')) mats.push([m, n]); });
@@ -886,6 +886,9 @@ const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'kni
   // (C3.4, the owner: "Mandi glows white", her fur as Mandi's Revenge shows it: the same lift on her coat, of the fur's own
   // white (its texture and its folds kept: strongest where it turns to the lens), never a flat glow and never a colour)
   'fur-lift': (fig) => faceLift(fig, 0.5, /^coat$/, 'fur-lift'),
+  // (C5.2, the owner: "she must glow white without the face and coat burning to a flat blob" (the night street's bloom): the
+  // coat is white fur at 0.86 now, so its own lift and its rim about half: it reads white in the dark grade, no ghost)
+  'fur-lift-soft': (fig) => faceLift(fig, 0.36, /^coat$/, 'fur-lift-soft'), 'hero-glam-soft': (fig) => heroGlam(fig, 0.36),
   // (C3.4, the owner's verdict on the hero path, "worse not better": the coat lost its glow and her skin went orange. 'fur-glow':
   // the fur's own white lifted harder toward the lens, over an even white glow of about half C3.3's flat dye (0.16), so the coat
   // glows and its texture still reads; 'face-lift-neutral': her face's key lifted with its colour half taken out (no orange))
@@ -1294,17 +1297,45 @@ const HWSR_THINGS = {
 // Each one placed on the body as it stands when first worn, then carried by its bone (attach keeps it where it is))
 function onBone(fig, bone, obj) { const b = fig.bones?.[bone]; if (!b) return null; fig.root.updateMatrixWorld(true); fig.root.add(obj); obj.updateMatrixWorld(true); b.attach(obj); obj.frustumCulled = false; return obj; }
 function bodyFwd(fig) { const q = new THREE.Quaternion(); fig.root.getWorldQuaternion(q); const f = V(0, 0, 1).applyQuaternion(q); f.y = 0; return f.normalize(); }
+// (C5.2, the owner: "a flat black 'T' bar on his wrist. Refine it into a real watch (case, face, strap that wraps the
+// wrist)". It had been a 6-sided torus with a black box laid across it. Now: a strap 20 mm wide and 2.5 mm thick that
+// wraps the wrist's own oval (an extruded elliptical ring round the forearm's axis, a graphite rubber), a brushed steel case
+// on the back of the wrist with its bezel, a crown on the thumb's side, a glass face showing a dial (hour marks, two
+// hands, the recording's small green dot at six, M11), lit only a little)
+let _dial = null;
+function dialTex() {
+  if (_dial) return _dial;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 58, 6, 64, 64, 64); g.addColorStop(0, '#22303C'); g.addColorStop(1, '#0B1016'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.strokeStyle = '#D8DCE0'; x.lineCap = 'round';
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, r0 = k % 3 ? 50 : 44; x.lineWidth = k % 3 ? 2 : 4; x.beginPath(); x.moveTo(64 + Math.sin(a) * r0, 64 - Math.cos(a) * r0); x.lineTo(64 + Math.sin(a) * 57, 64 - Math.cos(a) * 57); x.stroke(); }
+  const hand = (a, l, w) => { x.lineWidth = w; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + Math.sin(a) * l, 64 - Math.cos(a) * l); x.stroke(); };
+  hand(Math.PI * 2 * (10.2 / 12), 30, 5); hand(Math.PI * 2 * (8 / 60), 44, 3.5);
+  x.fillStyle = '#D8DCE0'; x.beginPath(); x.arc(64, 64, 4, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#36E07A'; x.beginPath(); x.arc(64, 98, 4.5, 0, Math.PI * 2); x.fill();
+  _dial = new THREE.CanvasTexture(c); _dial.colorSpace = THREE.SRGBColorSpace; _dial.anisotropy = 4; return _dial;
+}
 function watch(fig) {
   const B = fig.bones, F = B && handFrame(B, 'L'); if (!F) return null;
   const g = new THREE.Group(); g.name = 'watch';
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.006, 6, 20), std({ color: '#111214', roughness: 0.6 })); band.scale.set(1, 0.75, 1); g.add(band);
-  const face = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.01, 0.042, 2, 0.004), std({ color: '#0B0B0C', metalness: 0.4, roughness: 0.25 })); face.position.set(0, 0.026, 0); g.add(face);
-  const dot = new THREE.Mesh(new THREE.CircleGeometry(0.004, 10), new THREE.MeshBasicMaterial({ color: '#36E07A', toneMapped: false })); dot.rotation.x = -Math.PI / 2; dot.position.set(0, 0.0315, 0); g.add(dot);
-  // (round the wrist, 3 cm back toward the elbow; the face on the back of the hand's side)
-  // (the band, a torus in its x-y plane, goes round its z: the forearm's axis)
-  const at = V().copy(F.wrist).addScaledVector(F.fwd, -0.035), z = F.fwd.clone(), y = F.up.clone(); y.addScaledVector(z, -y.dot(z)).normalize(); const x = V().crossVectors(y, z).normalize();
+  // (the wrist's oval, across the side (x) and through the back of the hand (y))
+  const RX = 0.0215, RY = 0.0168, T = 0.0024, W = 0.019;
+  const ring = new THREE.Shape(); ring.absellipse(0, 0, RX + T, RY + T, 0, Math.PI * 2, false, 0);
+  const hole = new THREE.Path(); hole.absellipse(0, 0, RX, RY, 0, Math.PI * 2, true, 0); ring.holes.push(hole);
+  const sg = new THREE.ExtrudeGeometry(ring, { depth: W, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0006, bevelSegments: 2, curveSegments: 40 }); sg.translate(0, 0, -W / 2);
+  const strap = new THREE.Mesh(sg, std({ color: '#26282B', roughness: 0.78 })); g.add(strap);
+  const steel = std({ color: '#A9ADB2', metalness: 0.9, roughness: 0.32 });
+  const top = RY + T;
+  const kase = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.009, 0.042, 3, 0.0038), steel); kase.position.set(0, top + 0.0035, 0); g.add(kase);
+  const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.0172, 0.0176, 0.0022, 40), std({ color: '#15171A', metalness: 0.6, roughness: 0.35 })); bezel.position.set(0, top + 0.0085, 0); g.add(bezel);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.0152, 40), new THREE.MeshStandardMaterial({ map: dialTex(), roughness: 0.15, metalness: 0.1, emissive: '#FFFFFF', emissiveMap: dialTex(), emissiveIntensity: 0.12 }));
+  face.rotation.x = -Math.PI / 2; face.rotation.z = Math.PI; face.position.set(0, top + 0.0097, 0); g.add(face);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.004, 12), steel); crown.rotation.z = Math.PI / 2; crown.position.set(0.0195, top + 0.0035, 0); g.add(crown);
+  // (round the wrist, 3 cm back toward the elbow; the case on the back of the hand's side; z the forearm's axis)
+  const at = V().copy(F.wrist).addScaledVector(F.fwd, -0.03), z = F.fwd.clone(), y = F.up.clone(); y.addScaledVector(z, -y.dot(z)).normalize(); const x = V().crossVectors(y, z).normalize();
   g.matrix.makeBasis(x, y, z); g.quaternion.setFromRotationMatrix(g.matrix);
-  g.position.copy(at).addScaledVector(F.up, -0.004);
+  g.position.copy(at).addScaledVector(F.up, -0.005);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
   return onBone(fig, 'wrist_L', g) || onBone(fig, 'lowerarm02_L', g);
 }
 function cordGlasses(fig) {
@@ -1391,6 +1422,18 @@ function puffer(fig) {
     parts.push({ src: o, g: S.g });
   });
   if (!parts.length) return null;
+  // (C5.2, the owner on Jay at the night plaza: "the sleeves are torn with skin poking through". Over a T-shirt the puffer
+  // stopped at the tee's short sleeves and the bare forearms came out of it, the elbow's skin through its edge as he
+  // folded his arms. A puffer has long sleeves: the arm's own skin from the tee's sleeve to the wrist bone (the hand left
+  // bare for the gloves) taken into the shell, the same loft and baffles, a cuff gathered in at the wrist)
+  fig.root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry.index || o.userData.keep === false || o.material?.name !== 'skin' || /head/i.test(o.name || '')) return;
+    const ARM = (n) => /^(upperarm0\d|lowerarm0\d)_[LR]$/.test(n), HAND = (n) => /^(wrist|finger)/.test(n), wh = weightOn(o, HAND);
+    const S = shellOf([o], ARM, { min: 0.55, off: (v, p) => { const k = Math.sin((p.y / PUFF.pitch) * Math.PI) ** 2, cuff = Math.min(1, wh[v] * 4); return (PUFF.base * 0.9 + PUFF.loft * 0.6 * k) * (1 - 0.7 * cuff) + 0.002; },
+      extra: { attrs: { color: 3 }, fill(i, v, p) { const s2 = Math.sin((p.y / PUFF.pitch) * Math.PI) ** 2; ex2(i, 0.55 + 0.45 * Math.min(1, s2 * 3)); } } });
+    function ex2() {}
+    if (S && S.tri.length > 60) { const C = S.g.attributes.color; if (C) for (let i = 0; i < C.count; i++) { const y = S.g.attributes.position.getY(i), s2 = Math.sin((y / PUFF.pitch) * Math.PI) ** 2, c = 0.55 + 0.45 * Math.min(1, s2 * 3); C.setXYZ(i, c, c, c); } parts.push({ src: o, g: S.g }); }
+  });
   const mat = new THREE.MeshStandardMaterial({ color: '#1A1B1E', roughness: 0.58, metalness: 0.0, vertexColors: true, side: THREE.DoubleSide });
   mat.name = 'puffer-shell';
   const m = bindAll(parts, mat, 'puffer');
