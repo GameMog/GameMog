@@ -136,7 +136,12 @@ export async function buildWedge(THREE, o = {}) {
     button: S({ color: '#6A0006', emissive: '#C0101A', emissiveIntensity: 0.4 }),
     engine: S({ color: '#1A1B1E', metalness: 0.7, roughness: 0.45, side: DS }),
   };
-  if (o.premium && !/[?&]carpaint=c53\b/.test(globalThis.location?.search || '')) premiumFinish(THREE, X, o);
+  // (C5.5, the owner: "I wanted the car to look real like the Oaktown coupe, not that glow around it": the C5.4 finish's own
+  // studio reflection map and cool fresnel rim key read as a halo. Now a real car's paint lit as the coupe is: realFinish.
+  // ?carpaint=c54 keeps the C5.4 finish, ?carpaint=c53 the plain gloss before it)
+  const CP = /[?&]carpaint=(c53|c54)\b/.exec(globalThis.location?.search || '')?.[1];
+  if (o.premium && CP === 'c54') premiumFinish(THREE, X, o);
+  else if (o.premium && CP !== 'c53') realFinish(THREE, X, o);
   const MAT = { disc: M.disc, lit: M.drl, tail: M.tail, tailCore: M.tailCore, under: M.under };
   // by the source's material names
   const BY = {
@@ -390,6 +395,18 @@ function heroEnv(THREE) {
   soft(18, () => { x.fillStyle = 'rgba(255,214,170,0.22)'; x.fillRect(0, 300, W, 20); });
   const t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
   HERO_ENV = t; return t;
+}
+// (C5.5: a deep metallic purple under a clear coat, the way the coupe's GLB paint is built (metal flake, a hard clear coat, a
+// little roughness), reflecting the city's own environment like every other car (no private map, no envMap boost), no
+// emissive at all, and lit by the same night key as the coupe (herolight's lift: noLift off). Purple and premium by the
+// colour, the flake and the clear coat's long highlights, not by glow)
+function realFinish(THREE, X, o) {
+  const p = X.paint;
+  p.color.set(o.premiumColor || '#4E159A');
+  Object.assign(p, { metalness: 0.62, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.045, iridescence: 0, envMap: null, envMapIntensity: 1 });
+  if ('emissiveNode' in p) p.emissiveNode = null; if (p.emissive) p.emissive.set('#000000');
+  p.userData.premium = true; p.userData.noLift = false;
+  p.needsUpdate = true;
 }
 function premiumFinish(THREE, X, o) {
   const env = heroEnv(THREE), p = X.paint;

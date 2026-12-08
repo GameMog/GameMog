@@ -325,6 +325,11 @@ function smoothOut(S, F, hole) {
 // under paper (0.83 -> 0.74) and its eye holes' shade a little softer (socketK 0.9 -> 0.75), so it reads as a mask under the
 // room's light and not a ghost's skin. ?mask=c53 as before)
 const MASK_C53 = /[?&]mask=c53\b/.test(globalThis.location?.search || '');
+// (C5.5, the owner's note 32, 8 Dec: the Goon Squad women's faces "still chalk-white and ghostly ... warm, living skin and
+// natural lips". The paint's white over her own features was the cause (not the light, not an unlit material): their own
+// skin now shows under a light, natural make-up: no white, the sockets only a soft smoky shade, the lips their own with a
+// muted rose, the brows back. 'face-paint' is still worn (the story's unmasking takes it off as before). ?paint=c54 as before)
+const PAINT_NAT = !/[?&]paint=c54\b/.test(globalThis.location?.search || '');
 export const PAINT = { white: MASK_C53 ? [0.83, 0.82, 0.8] : [0.74, 0.715, 0.67], rough: 0.78, socket: [0.021, 0.015], socketIn: 0.42, socketOut: 1.5, socketK: MASK_C53 ? 0.9 : 0.75, lips: [0.025, 0.0088], lipsIn: 0.75, lipsOut: 1.15, dark: [0.03, 0.022, 0.024], lipsCol: [0.045, 0.02, 0.022], neck: [0.12, 0.5] };
 function facePaint(fig) {
   const inner = fig.root, skins = skinOf(inner); if (!skins.length) return null;
@@ -351,9 +356,13 @@ function facePaint(fig) {
       // (menace, the owner's reference: the paint lit hard from above, as a single overhead key would, its downward faces
       // (under the brows, the nose, the lips, the jaw) falling into shadow on the paint itself)
       const top = smoothstep(-0.55, 0.65, normalWorld.y).mul(0.55).add(0.45);
+      if (PAINT_NAT) { const b = vec3(base.rgb ?? base);
+        pm.colorNode = mix(mix(b, b.mul(vec3(0.55, 0.47, 0.46)), sock.mul(0.35)), b.mul(vec3(0.92, 0.64, 0.64)), lip.mul(0.55));
+        pm.roughnessNode = mix(m0.roughnessNode || float(m0.roughness ?? 0.6), float(0.45), lip.mul(0.6)); }
+      else {
       const c1 = mix(vec3(base.rgb ?? base), vec3(...PAINT.white).mul(top), paint);
       pm.colorNode = mix(mix(c1, vec3(...PAINT.dark), sock), vec3(...PAINT.lipsCol), lip);
-      pm.roughnessNode = mix(mix(m0.roughnessNode || float(m0.roughness ?? 0.6), float(PAINT.rough), paint), float(0.5), lip);
+      pm.roughnessNode = mix(mix(m0.roughnessNode || float(m0.roughness ?? 0.6), float(PAINT.rough), paint), float(0.5), lip); }
       if ('emissiveNode' in pm) pm.emissiveNode = null; if (pm.emissive) pm.emissive.set('#000000');
       if ('sheen' in pm) pm.sheen = 0;
       pm.name = 'skin'; pm.userData = { ...(m0.userData || {}), painted: true, rig: false }; rigged(pm);
@@ -364,7 +373,7 @@ function facePaint(fig) {
   if (!swaps.length) return null;
   const o = new THREE.Object3D(); o.name = 'face-paint';
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, pm] of swaps) m.material = v ? pm : was;
-    fig.root.traverse((q) => { if (q.isMesh && /^(brows|beard|eyeOcclusion)$/.test(q.material?.name || '')) { if (q.userData.paintVis == null) q.userData.paintVis = q.visible; q.visible = v ? false : q.userData.paintVis; } }); }, configurable: true });
+    fig.root.traverse((q) => { if (q.isMesh && (PAINT_NAT ? /^(beard)$/ : /^(brows|beard|eyeOcclusion)$/).test(q.material?.name || '')) { if (q.userData.paintVis == null) q.userData.paintVis = q.visible; q.visible = v ? false : q.userData.paintVis; } }); }, configurable: true });
   return o;
 }
 /* --------------------------------------------------------------------------- the gloves -- */

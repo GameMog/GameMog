@@ -280,7 +280,7 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
   // (the head bone's height over the feet, in the clip's pose now: for a hand held up to the face)
   function headY(P) { const hd = P.fig?.bones?.head; if (!hd) return null; P.fig.root.updateMatrixWorld(true); hd.getWorldPosition(_hy); const y = _hy.y - P.fig.root.position.y; return y > 1.1 && y < 2.1 ? y : null; }
   const _hy = new THREE.Vector3();
-  const clipOf = (P) => (P.kneel || P.pose === 'phone' || P.pose === 'lie' ? 'idle' : !P.pose || P.pose === 'idle' || P.pose === 'talk' ? (P.talking ? 'talk' : P.idle || 'idle') : SIT.has(P.pose) ? (P.talking ? 'sitTalk' : 'sit') : P.pose);
+  const clipOf = (P) => (P.kneel || P.pose === 'phone' || P.pose === 'lie' ? 'idle' : !P.pose || P.pose === 'idle' || P.pose === 'talk' ? (P.talking ? 'talk' : P.idle || 'idle') : SIT.has(P.pose) ? (P.talking && !P.noSitTalk ? 'sitTalk' : 'sit') : P.pose);
   function pose(S, P, fade = 0) {
     const f = P.fig; if (!f) return;
     // (down on one knee, or crouched: idle's upper body over legs bent here, arms())
@@ -352,7 +352,10 @@ export function createSets(W, { cast, castName, heroName, idleOf = () => null, s
     const P = { name: raw, fig, x: p.at?.[0] ?? 0, z: p.at?.[1] ?? 0, y: p.y || 0, y0: p.y || 0, face: p.face, pose: p.pose, seat: p.seat, hidden: !!p.hidden, walk: p.walk || null, hug: p.hug || null, hold: p.hold || null, hand: p.hand || null, look: p.look || (p.pose === 'phone' ? 'prop' : null), autoLook: !p.look && p.pose === 'phone', k: p.k, idle: p.idle || idleOf(raw) || null, hands: Array.isArray(p.hands) ? p.hands : null, stance: p.stance || null, shoulders: p.shoulders || shouldersOf(raw) || null,
       // (C5.4.1, the owner's 'Auntie is missing an arm': a big-bodied cast whose talk gesture sinks the forearms into her front
       // says her lines with her own idle kept (cast field talk: false; a set's person noTalk: true the same))
-      noTalk: !!p.noTalk || talkOf(raw) === false };
+      noTalk: !!p.noTalk || talkOf(raw) === false,
+      // (C5.5, the owner's note 35: Dana's arm 'disappears' at the kitchen table: her seated talk swings an arm behind her back,
+      // the sleeve left as a stub. talk: 'stand' keeps her talk gestures standing and her seated pose while she talks seated)
+      noSitTalk: talkOf(raw) === 'stand' };
     if (p.prop) P.prop = propOf(S, p.prop);
     // (worn while in the set: a balaclava, gloves (wardrobe.js); a phone at the chin, a pencil in the hair; both hands
     // pressed down on someone)
