@@ -3285,7 +3285,21 @@ export const MIGRATIONS = [
     // sleeves. LINK ONLY as it was; no new clip
     id: '2026-12-07-goonstown-c52',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C52_FROM, { story: true, bodies: HW_C52_BODIES, voices: false }),
+    // (C5.3's build: this build's record is C5.3's, not C5.2's; C5.2 never went out alone. Where this runs, C5.3's own
+    // migration below seals from C5.1 or C5.2, whichever the game plays: here a note only)
+    run: () => 'superseded by 2026-12-07-goonstown-c53 (this build carries C5.3)',
+  },
+  {
+    // 7 Dec, Goonstown C5.3, the owner's round-3 notes and the coordinator's M09 note, on top of C5.2 and the live C5.1.1
+    // engine hotfix. Jenna's coat white (HW_C53_BODIES, HotelWeek/cast/c53/coatwhite.mjs on mandi-c52: the scan's baked
+    // shading taken out of the coat's vertex colours, its maps neutral, the fringe white; mesh untouched). The world: every
+    // body's clothes worn 'cloth-smooth', Jenna's coat 'fur-white' with 'hero-glam-hair' (no rim on the coat). Engine-side
+    // (MogCity goonstown-c53): standing/arms/seated posture, the seated coat folded and drivers lower under the roof, Jay's
+    // collar fitted to his neck. From C5.1's world (live) or C5.2's, whichever the game plays (HW_C53_FROM). LINK ONLY as
+    // it was; no new clip
+    id: '2026-12-07-goonstown-c53',
+    async: true,
+    run: async (db, path) => { let last = null; for (const from of HW_C53_FROM) { last = await hwSealRecord(db, path, from, { story: true, bodies: HW_C53_BODIES, voices: false }); if (!/^left alone: \/g\/[^ ]+ plays /.test(String(last))) return last; } return last; },
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
@@ -3645,6 +3659,8 @@ export const HW_C51_FROM = 'e4d2767e90fb136ae09b19461d23f0fc9cdd310b9d8bd038558c
 export const HW_C51_BODIES = ['glb:doug', 'phone:doug'];
 export const HW_C52_FROM = '95577395e86577b5babb895d2b99688d30994bd0c951f9d9cd263b232cc13908'; // (C5.1's world)
 export const HW_C52_BODIES = ['glb:mandi-c52', 'phone:mandi-c52'];
+export const HW_C53_FROM = [HW_C52_FROM, '17acfc282ea9e5023a16cd1e9492f754a2ebeabd89ba4bdcc38966c5ffeed03e']; // (C5.1's world, live; C5.2's, if it went out first)
+export const HW_C53_BODIES = ['glb:mandi-c53', 'phone:mandi-c53'];
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
