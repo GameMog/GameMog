@@ -75,7 +75,7 @@ export const HOTEL_CARS = Object.freeze({
   // plan, 2 Dec), Mog City's own white electric car (wagmi/roadster.js, Dan's), built fresh as a story car: its satin white
   // and gloss black, its slim light line, its turbine wheels, the cyan burn of ALL ELECTRIC. No maker's name or badge)
   'mc-roadster': { noun: 'electric car', label: 'Car', cls: 'coupe', group: 'everyday', mass: 1.6, electric: true, roadster: true },
-  'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1' } },
+  'jensen-wedge': { noun: 'supercar', label: 'Supercar', cls: 'coupe', group: 'everyday', mass: 1.6, wedge: { paint: '#5E1FA6', plate: 'MEGA 1', premium: true } },
   // (C3.2, the owner: Det. Doug's car is a replica of Jake's Oaktown coupe made ALL black, gloss where Jake's is matte, so
   // the two read apart: the body, trim, wheels and the glass's tint black, no livery, no POLICE, nothing on the roof. It
   // replaces the boxy patrol interceptor as his car everywhere (hw-world CAR_OF doug-car and doug-coupe))

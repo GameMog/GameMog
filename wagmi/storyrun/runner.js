@@ -148,7 +148,12 @@ export function createRunner(ctx) {
   const def0 = world.def;
   // (Goonstown C5.2, the owner: every police car a cutscene parks or a chase sends is the marked interceptor the story's
   // police drive, not the cast crew's old boxy patrol car: a world names it (`policeCar`, hw-world.mts); else as before)
-  const POLICE_CAR = String(def0.policeCar || 'hotel/patrol-cruiser').replace(/^hotel\//, '');
+  // (C5.4, the coordinator on M09: a line's subtitle showed at the wheel as the car stopped, though the owner wants none (3 Dec):
+  // only a line the voice plan finds by its exact words is 'voiced' and hidden (mission/ui.js), so a line whose words drift by
+  // a character showed. In Goonstown every story line is voiced: all subtitles hidden unless the player turns them on
+  // (Pause > Settings: body.wg-subs). ?subs=1 shows them as before)
+  if (def0.id === 'hotel-week' && typeof document !== 'undefined' && !document.getElementById('hw-nosubs-css')) { const st = document.createElement('style'); st.id = 'hw-nosubs-css'; st.textContent = 'body.hw-nosubs:not(.wg-subs) #wg .wg-sub { visibility: hidden !important; }'; document.head.appendChild(st); document.body.classList.add('hw-nosubs'); }
+  const POLICE_CAR = String(def0.policeCar || (def0.id === 'hotel-week' ? 'hotel/doug-interceptor' : 'hotel/patrol-cruiser')).replace(/^hotel\//, ''); // (C5.4: Goonstown's police are the interceptor even on a world that does not name it)
   const now = () => (W.clock ? W.clock.now() : performance.now());
   const inCar = () => cm.activeMode === 'car';
   const me = () => (inCar() ? car.position : P.position);

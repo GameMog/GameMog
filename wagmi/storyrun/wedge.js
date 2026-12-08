@@ -15,6 +15,7 @@
 // edge (scissor doors: about an axis across the car, canted out a little).
 //   const rs = await buildWedge(THREE, { paint?, plate?, caliper? })
 import { buildGT } from './gt.js';
+import * as TSLm from 'three/tsl';
 import { loadGLB } from '../glb.js';
 import { CREDITS } from '../credits.js';
 import { wheelKeeps, keepRoom, crumple, crease } from '../crash/dent-geom.js';
@@ -135,6 +136,7 @@ export async function buildWedge(THREE, o = {}) {
     button: S({ color: '#6A0006', emissive: '#C0101A', emissiveIntensity: 0.4 }),
     engine: S({ color: '#1A1B1E', metalness: 0.7, roughness: 0.45, side: DS }),
   };
+  if (o.premium && !/[?&]carpaint=c53\b/.test(globalThis.location?.search || '')) premiumFinish(THREE, X, o);
   const MAT = { disc: M.disc, lit: M.drl, tail: M.tail, tailCore: M.tailCore, under: M.under };
   // by the source's material names
   const BY = {
@@ -358,4 +360,60 @@ export function modelDents(THREE, rs, g) {
       s.done.fill(0); m.geometry.boundingSphere = null; m.geometry.boundingBox = null;
     }
   };
+}
+
+// (Goonstown C5.4, the owner's note 26: "the purple supercar does NOT look impressive under current lighting". Its paint was
+// a plain gloss (#5E1FA6, metal 0.25, rough 0.3) lit only by the city's sky environment, which is near black after dark
+// (scene.environmentIntensity under the cinematic grade), so the clear coat had nothing to mirror and read as flat plastic,
+// then the night hero light (crash/herolight.js) added a flat emissive lift that flattened it further. Here, for a wedge
+// built with { premium } (the world's 'jensen-wedge'): a candy purple over a metallic flake base, a thin glass-smooth clear
+// coat with a touch of pearl (iridescence), and the car's OWN reflection environment: a photographer's street at night
+// (soft overhead strips, a row of warm lamps and cool signs along the horizon, a dark wet ground), so every body line
+// carries long highlights in the chase lens and in every cutscene, day or night. Its strength follows the city's night
+// (brighter by day), and a cool fresnel rim key lifts the silhouette off a dark street. ?carpaint=c53 keeps the old paint.
+let HERO_ENV = null;
+function heroEnv(THREE) {
+  if (HERO_ENV) return HERO_ENV;
+  const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#0B0C14'); gr.addColorStop(0.38, '#151622'); gr.addColorStop(0.5, '#2A2630'); gr.addColorStop(0.56, '#0E0E12'); gr.addColorStop(1, '#040405');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const soft = (b, f) => { x.save(); x.filter = `blur(${b}px)`; f(); x.restore(); };
+  // three long softboxes overhead (the studio key a car is photographed under), across the whole sky
+  soft(10, () => { x.fillStyle = '#F4F1FF'; for (const [y, h] of [[52, 26], [104, 18], [150, 12]]) x.fillRect(0, y, W, h); });
+  // two tall strips at the sides (the rim lights): left and right of the car's nose
+  soft(8, () => { x.fillStyle = '#E8ECFF'; x.fillRect(W * 0.22, 110, 34, 150); x.fillRect(W * 0.72, 110, 34, 150); });
+  // the street's warm lamps and cool signs along the horizon
+  soft(4, () => { for (let i = 0; i < 26; i++) { const u = (i * 0.0391 + 0.013) % 1; x.fillStyle = i % 3 ? '#FFC98A' : '#9FD8FF'; x.fillRect(u * W, 232 + (i % 4) * 5, 10 + (i % 5) * 4, 7); } });
+  soft(14, () => { x.fillStyle = 'rgba(255,70,170,0.55)'; x.fillRect(W * 0.08, 224, 70, 22); x.fillStyle = 'rgba(60,200,255,0.5)'; x.fillRect(W * 0.58, 220, 80, 24); });
+  // the wet road's glint under it
+  soft(18, () => { x.fillStyle = 'rgba(255,214,170,0.22)'; x.fillRect(0, 300, W, 20); });
+  const t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  HERO_ENV = t; return t;
+}
+function premiumFinish(THREE, X, o) {
+  const env = heroEnv(THREE), p = X.paint;
+  p.color.set(o.premiumColor || '#6B1BC4');
+  Object.assign(p, { metalness: 0.5, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.015, iridescence: 0.08, iridescenceIOR: 1.4, envMap: env, envMapIntensity: 1.6 });
+  p.userData.noLift = true; p.userData.premium = true;
+  // (the gloss parts that sit beside the paint mirror the same street, a little less)
+  for (const k of ['piano', 'rim', 'darkChrome', 'carbon', 'window', 'mirror', 'tip', 'caliper']) { const m = X[k]; if (!m) continue; m.envMap = env; m.envMapIntensity = k === 'window' ? 0.55 : 0.7; m.userData.noLift = true; m.needsUpdate = true; }
+  // (the night: the street's own light down, the reflections and the rim up; by day the sky does more of the work)
+  const nightOf = () => { const u = globalThis.window?.NYC?.cityUniforms?.uInteriorGlow; const n = u ? Math.min(1, Math.max(0, (u.value - 0.6) / 0.55)) : 0; return n * n * (3 - 2 * n); };
+  const rimK = { value: 0 };
+  try {
+    const T = TSLm;
+    if (T && T.uniform) {
+      const U = T.uniform(0), nv = T.max(T.float(0), T.dot(T.normalView, T.positionViewDirection)), fr = T.pow(T.float(1).sub(nv), 4.0);
+      p.emissiveNode = T.vec3(0.78, 0.74, 1.0).mul(fr).mul(U);
+      rimK.u = U;
+    }
+  } catch (e) { console.warn('[wedge] rim', e); }
+  let last = -1;
+  p.onBeforeRender = function () {
+    const n = nightOf(); if (Math.abs(n - last) < 0.01) return; last = n;
+    p.envMapIntensity = 1.7 - 0.2 * n;
+    if (rimK.u) rimK.u.value = 0.05 + 0.3 * n;
+  };
+  p.needsUpdate = true;
 }

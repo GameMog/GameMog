@@ -100,6 +100,18 @@ function fleetCruiser(i) {
 
 export function buildChaseCar(kind = 'suits', i = 0, o = {}) {
   try { const h = modelChase(kind, i, o); if (h) return h; } catch (err) { console.warn('[hotel-cars] chase', err); }
+  // (C5.4, the owner's note 25: no old police car anywhere. A world that names its police model (setChaseModels) but whose
+  // file is not in yet gets the built-in body for now, and the model put into it as soon as it has loaded: the same car
+  // object (the chase holds it), its body, rims, beacons and update swapped in)
+  const want = kind === 'police' && !o.model && typeof CHASE_MODELS.police === 'string' && CHASE_MODELS.police.startsWith('hotel/') ? CHASE_MODELS.police : null;
+  if (want) {
+    const c = buildChaseCar0(kind, i, o);
+    preloadHotelCars([want.slice(6)]).then(() => { try { const h = modelChase(kind, i, o); if (!h) return; c.tilt.clear(); for (const ch of [...h.tilt.children]) c.tilt.add(ch); c.rims.length = 0; c.rims.push(...h.rims); for (const k of ['hw', 'hl', 'roof', 'wheelR', 'mass', 'beacons', 'setSiren', 'setSteer', 'update', 'model']) if (h[k] !== undefined) c[k] = h[k]; if (c.siren != null && h.setSiren) h.setSiren(c.siren); c.swapped = true; } catch (e) { console.warn('[hotel-cars] late police swap', e); } }).catch(() => {});
+    return c;
+  }
+  return buildChaseCar0(kind, i, o);
+}
+function buildChaseCar0(kind = 'suits', i = 0, o = {}) {
   if (kind === 'police') { try { const f = fleetCruiser(i); if (f) return f; } catch (err) { console.warn('[fleet] cruiser', err); } }
   const C = shared(), N = C.N, police = kind === 'police';
   const group = new THREE.Group(); group.name = `wagmi-chase-${kind}-${i}`;

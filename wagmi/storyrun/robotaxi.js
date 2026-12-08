@@ -142,6 +142,8 @@ const _hv = new THREE.Vector3();
 // body's crown kept SEAT_ROOM further under its roof than C4.1's 5 cm (head bone + 20 cm: a big hairdo's top was 9 cm under
 // the canopy's skin, and the clear canopy shows all of it): sat lower, up to 33 cm. ?seatroom=0: as C5.2)
 const SEAT_MAX = 0.45;
+// (C5.4: the most a seated body is lowered for its roof before it sits a little smaller instead (crownCheck); ?seatcap=0 as C5.3)
+const dropCap = () => (/[?&]seatcap=0\b/.test(globalThis.location?.search || '') ? SEAT_MAX : 0.12);
 const SEAT_ROOM = () => { try { const q = new URLSearchParams(globalThis.location?.search || '').get('seatroom'); return q == null ? 0.07 : Math.max(0, Math.min(0.15, +q || 0)); } catch { return 0.07; } };
 // (how far a seated body's drawn crown stands over 'room' under its car's roof: > 0 = too high)
 function drawnOver(obj, f, room) {
@@ -205,7 +207,7 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       if (!h) { const dn = new THREE.Raycaster(hp.clone().addScaledVector(up, 1.0), up.clone().negate(), 0, 1.05); const d = dn.intersectObjects(hits, false).find((x) => x.point.y > hp.y - 0.05); if (d) h = { point: d.point.clone().addScaledVector(up, -0.03) }; }
       // (and a car whose shell no ray returns (a sheet coupe's merged body): its own top, less the roof's thickness)
       if (!h) { const bx = new THREE.Box3(); for (const o of hits) bx.expandByObject(o); if (Number.isFinite(bx.max.y) && bx.max.y > hp.y - 0.05 && bx.max.y < hp.y + 1.2) h = { point: new THREE.Vector3(hp.x, bx.max.y - 0.07, hp.z) }; }
-      if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(SEAT_ROOM() ? 0.33 : 0.25, over); f.root.position.y -= f.seatDrop; } }
+      if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(SEAT_ROOM() ? 0.33 : 0.25, dropCap(), over); f.root.position.y -= f.seatDrop; f.root.userData.seatDrop = f.seatDrop; } }
       // (C4.2, the owner again: "heads sticking out" of Doug's coupe on the Tenderloin patrol. Leaned back its 0.3 and
       // lowered, the head was still under the windshield's slope ahead of the roof (the crown 15 cm through the glass): the
       // seat's mark sits forward of the roof in that car. Checked once more where the head now is, the roof above it found
@@ -216,7 +218,7 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       const back = new THREE.Vector3(0, 0, -1).applyQuaternion(f.root.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(obj.getWorldQuaternion(new THREE.Quaternion())));
       let slid = 0, sunk = 0, over2 = crownOver();
       while (over2 > 0.005 && slid < 0.15) { f.root.position.addScaledVector(back, 0.03); slid += 0.03; over2 = crownOver(); }
-      if (over2 > 0.005) { sunk = Math.min(0.1, over2); f.root.position.y -= sunk; f.seatDrop = (f.seatDrop || 0) + sunk; }
+      if (over2 > 0.005) { sunk = Math.min(0.1, Math.max(0, dropCap() - (f.seatDrop || 0)), over2); f.root.position.y -= sunk; f.seatDrop = (f.seatDrop || 0) + sunk; f.root.userData.seatDrop = f.seatDrop; }
       if (slid || sunk) f.seatBack = slid;
     }
   } catch {}
@@ -226,7 +228,13 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
   // there, its skin the highest of them), sat lower until it is SEAT_ROOM + 5 cm under it, up to 33 cm in all)
   // (and again as it settles in (the sitting clip and the car's own placing move it after this): at 0.6, 2 and 5 s, while
   // it is still in this seat; lowered at most SEAT_MAX in all)
-  const crownCheck = (tag) => { try { if (SEAT_ROOM() <= 0 || f.root.parent !== obj) return; const over = drawnOver(obj, f, tag === 'seated' ? 0.05 + SEAT_ROOM() : 0.03); if (over > 0.005) { const dy = Math.min(Math.max(0, SEAT_MAX - (f.seatDrop || 0)), over); if (dy > 0) { f.root.position.y -= dy; f.seatDrop = (f.seatDrop || 0) + dy; console.info(`[seat] ${who}: drawn crown ${(over * 100).toFixed(1)} cm too high (${tag}), sat ${(dy * 100).toFixed(1)} cm lower`); } } } catch (e) { console.warn('[robotaxi] seat crown', e); } };
+  // (C5.4: a body lowered for its roof goes through the car's floor past DROP_CAP (Jenna at the MEGA 7's wheel: her seat and
+  // coat under the sill, the owner's 'M09 white blob'). Past it, the rest is taken by sitting a little smaller about the
+  // hips (at most 12 %, inside a car, never seen as a size): the crown comes under the roof and the seat stays on the floor.
+  // ?seatcap=0: as C5.3)
+  const DROP_CAP = dropCap();
+  const crownCheck = (tag) => { try { if (SEAT_ROOM() <= 0 || f.root.parent !== obj) return; const over = drawnOver(obj, f, tag === 'seated' ? 0.05 + SEAT_ROOM() : 0.03); if (over > 0.005) { const dy = Math.min(Math.max(0, DROP_CAP - (f.seatDrop || 0)), over); if (dy > 0) { f.root.position.y -= dy; f.seatDrop = (f.seatDrop || 0) + dy; f.root.userData.seatDrop = f.seatDrop; try { tuck(f.root, true); } catch {} console.info(`[seat] ${who}: drawn crown ${(over * 100).toFixed(1)} cm too high (${tag}), sat ${(dy * 100).toFixed(1)} cm lower`); }
+      const rest = over - dy; if (rest > 0.005) { const hipY = (f.bones?.root || f.bones?.pelvis)?.getWorldPosition(new THREE.Vector3()).y ?? f.root.getWorldPosition(new THREE.Vector3()).y, h = Math.max(0.5, (f.root.userData.crownY ?? (hipY + 0.85)) - hipY); const s0 = f.root.scale.x, k = Math.max(0.88 / (f.root.userData.seatScale0 || s0) * s0, s0 * (1 - rest / h)) / s0; if (f.root.userData.seatScale0 == null) f.root.userData.seatScale0 = s0; const hb = f.bones?.root || f.bones?.pelvis, h0 = hb ? hb.getWorldPosition(new THREE.Vector3()).y : null; f.root.scale.multiplyScalar(k); if (hb) { f.root.updateMatrixWorld(true); f.root.position.y += h0 - hb.getWorldPosition(new THREE.Vector3()).y; } console.info(`[seat] ${who}: crown still ${(rest * 100).toFixed(1)} cm high, sat at ${(f.root.scale.x / f.root.userData.seatScale0 * 100).toFixed(0)} % size`); } } } catch (e) { console.warn('[robotaxi] seat crown', e); } };
   crownCheck('seated'); for (const ms of [600, 2000, 5000]) setTimeout(() => crownCheck(ms + ' ms'), ms);
   f.root.visible = true; f.who = who;
   // (its feet tucked away while it sits: tuck.js)
@@ -254,7 +262,7 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
 }
 // (C3.4: a body the story already stood up in the street (taken out of the car: cast.js spawn) is not the car's to put away:
 // the parked car leaving later hid Mandi mid-scene at M09's florist)
-export function unseatFrom(R, f) { if (!f) return; if (f.root?.parent?.isScene && f.root.visible && !f.root.userData.seatedIn) return; try { tuck(f.root, false); } catch {} try { f.post = null; R.app.scene.attach(f.root); f.root.rotation.x = 0; f.root.rotation.z = 0; try { standUp(f); } catch {} /* (and its seated pose let go: cast.js standUp) */ /* (C3.4: a rider let go stands upright: the seat's recline and the car's pitch were kept, Mandi stood tilted at M09's florist) */ if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
+export function unseatFrom(R, f) { if (!f) return; if (f.root?.parent?.isScene && f.root.visible && !f.root.userData.seatedIn) return; try { tuck(f.root, false); } catch {} if (f.root.userData.seatScale0 != null) { f.root.scale.setScalar(f.root.userData.seatScale0); delete f.root.userData.seatScale0; } f.seatDrop = 0; f.root.userData.seatDrop = 0; try { f.post = null; R.app.scene.attach(f.root); f.root.rotation.x = 0; f.root.rotation.z = 0; try { standUp(f); } catch {} /* (and its seated pose let go: cast.js standUp) */ /* (C3.4: a rider let go stands upright: the seat's recline and the car's pitch were kept, Mandi stood tilted at M09's florist) */ if (f.who === R.heroName) f.root.visible = false; else R.cast.hide?.(f.who); } catch {} }
 
 // ---------------------------------------------------------------------------------------- the empty car drives off --
 // the car left at the kerb by a ride (W.hwTaxi: { obj, lamps, half }) drives off empty (Mission 02: he ends the trip from

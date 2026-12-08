@@ -18,7 +18,7 @@
 //                                               up the back of the hand, side toward the thumb
 //   onHead(fig, obj, [side, up, fwd], [rx, ry, rz])  a thing worn on the head (the face's own frame, eyes level)
 import * as THREE from 'three/webgpu';
-import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, diffuseColor, Fn, uv, cross, sign, abs, normalize, positionView, normalViewGeometry, normalMap, sin, normalWorld } from 'three/tsl';
+import { attribute, smoothstep, mix, texture, vec3, float, max, dot, pow, normalView, positionViewDirection, materialEmissive, diffuseColor, Fn, uv, cross, sign, abs, normalize, positionView, normalViewGeometry, normalMap, sin, normalWorld, positionLocal, normalLocal, uniform, faceDirection } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { faceFit, eyePoints, metresPer, bindPoints, sweep } from './eyewear.js';
@@ -261,6 +261,11 @@ function balaclava(fig, style = null) {
   // besides the white kicker on its edges, a soft white key on the knit where it faces the lens, its own stitch kept (the
   // map), so the mask reads as black wool under a light and not a hole; a white, never a colour)
   if (black) { mat.color.set('#2A2A2E'); const nvK = max(float(0), dot(normalView, positionViewDirection)); mat.emissiveNode = coolRim(1.3).add(texture(map).rgb.mul(0.22).mul(pow(nvK, 1.5))); }
+  // (C5.4, the owner's notes 10/30, the women's 'chalk-white faces, ghostly, over-lit': the approved smooth white mask kept as it
+  // is (smooth, white, three holes), but no longer brighter than anything in the room: its full sheen (1.0, a white glow at
+  // every glancing angle) was what read as a ghost's skin. Now a soft ivory wool: the sheen a quarter, a warm ivory a step
+  // under paper-white, so it sits in the scene's light like fabric. ?mask=c53 brings back the old finish)
+  if (white && !/[?&]mask=c53\b/.test(globalThis.location?.search || '')) { mat.sheen = 0.18; mat.sheenColor.set('#E4D8C6'); mat.color.set('#C9C0B2'); }
   mat.name = 'balaclava';
   if (style) { const pt = attribute('paint'); mat.colorNode = mix(texture(map).rgb, vec3(0.97, 0.97, 0.96), pt); mat.emissiveNode = vec3(0.85, 0.9, 1.0).mul(pt).mul(1.15); }
   // (the openings cut, their edge a soft ellipse at the face's own resolution)
@@ -424,7 +429,11 @@ const GOON_BLACK = /^(clothes|puffer|puffer-shell|puffer-hem|puffer-collar|cap|t
 // moon behind him would): only the edges turned to the frame's right and up catch it; the front to the lens and the near
 // side stay dark)
 function coolRim(k = 0.5) { const nv = max(float(0), dot(normalView, positionViewDirection)), side = smoothstep(0.25, 0.85, normalView.x.mul(0.85).add(normalView.y.mul(0.35)));
-  return materialEmissive.add(vec3(0.78, 0.82, 0.9).mul(pow(float(1).sub(nv), 3.0)).mul(side).mul(k)); } // (C3.4, the owner: a clean white kicker, the masked faces and goggles read)
+  // (C5.4, the owner's note 28, the women's 'disjointed arm' / torn white panels: a double-sided garment's INSIDE (a jacket's
+  // lining seen past its open front or its cuff, a skirt's back) took the kicker too, its normals turned to the lens, and
+  // glowed white edge-on beside the black leather. The kicker is the outside's only now; ?rim=c53 as before)
+  const outside = /[?&]rim=c53\b/.test(globalThis.location?.search || '') ? float(1) : faceDirection.max(0);
+  return materialEmissive.add(vec3(0.78, 0.82, 0.9).mul(pow(float(1).sub(nv), 3.0)).mul(side).mul(k).mul(outside)); } // (C3.4, the owner: a clean white kicker, the masked faces and goggles read)
 function allBlack(fig) {
   // (the materials are looked up each time it is put on: a forged body's cloth is finished (polish.js) after it is first
   // built, a node material with its own colour node, which a material's colour alone no longer reaches)
@@ -582,17 +591,70 @@ function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift', { base = 0, n
 // (the fur's silhouette: where the coat turns from the lens (|n.v| small) it thins out in fibres, its own fur map's strands
 // read at a finer scale deciding which pixels stay (alpha-tested, never blended: no sorting), so its outline is a soft
 // fibrous edge and not the cut edge of a sheet; full and solid where it faces the lens. The mesh is never cut or moved)
-export const FUR_EDGE = { band: 0.6, fibre: 0.9, cut: 0.4, scale: 6 };
+export const FUR_EDGE = { band: 0.35, fibre: 0.45, cut: 0.4, scale: 14 }; // (C5.4: finer and gentler: the coarse cut read as torn paper)
 function furWhite(fig) {
   const lift = faceLift(fig, 0.32, /^(coat|hairShell)$/, 'fur-white', { neutral: 1, base: 0.04 }); if (!lift) return null;
   const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^coat$/.test(m.name || '') && m.map) mats.add(m); });
   const was = new Map(), o = new THREE.Object3D(); o.name = 'fur-white'; o.add(lift);
-  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; for (const m of mats) {
+  const shells = furShells(fig);
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; if (shells) shells.set(!!v); for (const m of mats) {
     if (v && !was.has(m)) { was.set(m, [m.opacityNode || null, m.alphaTest]);
       const nv = abs(dot(normalView, positionViewDirection)), f = texture(m.map, uv().mul(FUR_EDGE.scale)).r, fib = f.sub(0.5).mul(FUR_EDGE.fibre);
       m.opacityNode = smoothstep(0, FUR_EDGE.band, nv).add(fib).clamp(0, 1); m.alphaTest = FUR_EDGE.cut; m.needsUpdate = true; }
     else if (!v && was.has(m)) { const [op, at] = was.get(m); m.opacityNode = op; m.alphaTest = at; was.delete(m); m.needsUpdate = true; } } }, configurable: true });
   return o;
+}
+// (C5.4, the owner's notes 29/30: "so much work can be done on Jenna ... coat edges (fluffy, not flat panels)". The coat was
+// one surface with an alpha-feathered outline, so close up it read as panels of white card. Now the fur has depth: FUR_SHELLS
+// layers of the coat's own surface, each a few millimetres further out along its normal (12 mm at the tips), drawn only
+// where a strand reaches that high (a strand map: one random height per strand, ~3 mm apart on the body, its own scale
+// from the mesh's uvs), the deeper layers a touch darker (the fur's own shade), so the coat reads as a pile of fibres that
+// breaks the light and the silhouette everywhere, not just at its edge. The coat mesh itself is never cut, moved or
+// thinned; the shells share its geometry and skeleton (one draw each), and fold away while she sits (seatcoat.js's state:
+// none drawn) so nothing stands through a car's roof. A phone gets 3, a desktop 6. ?furshell=0 leaves the coat as it was)
+export const FUR_SHELLS = { n: 7, phone: 3, len: 0.016, strand: 0.0035, dark: 0.97 };
+let _strands = null;
+function strandMap() {
+  if (_strands) return _strands;
+  const N = 256, d = new Uint8Array(N * N * 4); let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < N * N; i++) { const v = Math.round((0.15 + 0.85 * Math.pow(rnd(), 0.7)) * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  _strands = new THREE.DataTexture(d, N, N); _strands.wrapS = _strands.wrapT = THREE.RepeatWrapping; _strands.magFilter = THREE.LinearFilter; _strands.minFilter = THREE.LinearMipmapLinearFilter; _strands.generateMipmaps = true; _strands.needsUpdate = true; _strands.userData.keep = true;
+  return _strands;
+}
+function furShells(fig) {
+  if (/[?&]furshell=0\b/.test(globalThis.location?.search || '')) return null;
+  const coats = []; fig.root.traverse((o) => { if (o.isSkinnedMesh && !o.userData.furShell && [].concat(o.material).some((m) => m && /^coat$/.test(m.name || ''))) coats.push(o); });
+  if (!coats.length) return null;
+  const tier = globalThis.window?.NYC?.quality?.tier || 'high', N = tier === 'phone' || tier === 'low' ? FUR_SHELLS.phone : FUR_SHELLS.n;
+  const made = [];
+  function build() {
+    for (const c of coats) {
+      const m0 = [].concat(c.material).find((m) => m && /^coat$/.test(m.name || '')); if (!m0) continue;
+      const g = c.geometry; if (!g.attributes.uv || !g.attributes.normal) continue;
+      if (!g.attributes.srep) g.setAttribute('srep', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(mPerUv(g) / (FUR_SHELLS.strand * 256)), 1));
+      const sitting = uniform(0).onObjectUpdate(({ object }) => { const c0 = object.userData.coatOf; return !c0 || c0.visible === false || c0.userData?.seatCoat?.on ? 1 : 0; });
+      for (let i = 1; i <= N; i++) {
+        const t = i / N, m = new THREE.MeshStandardNodeMaterial({ map: m0.map || null, color: m0.color ? m0.color.clone() : new THREE.Color(1, 1, 1), roughness: Math.max(0.85, m0.roughness ?? 0.9), metalness: 0, side: THREE.FrontSide, vertexColors: !!m0.vertexColors });
+        m.name = 'coat-fur'; m.alphaTest = 0.5;
+        const st = texture(strandMap(), uv().mul(attribute('srep', 'float'))).r;
+        // (a strand that reaches this layer: drawn; none at all while she sits)
+        const th = 0.15 + Math.pow(t, 1.2) * 0.75; m.opacityNode = smoothstep(th - 0.1, th + 0.1, st).mul(float(1).sub(sitting));
+        m.positionNode = positionLocal.add(normalLocal.mul(FUR_SHELLS.len * t));
+        m.colorNode = diffuseColor.rgb; // (the base: its own map and colour)
+        m.emissiveNode = (m0.emissiveNode || null);
+        m.colorNode = null; m.color.multiplyScalar(FUR_SHELLS.dark + (1 - FUR_SHELLS.dark) * t);
+        try { rigged(m); } catch {}
+        const s = new THREE.SkinnedMesh(g, m); s.name = 'coat-fur-' + i; s.bind(c.skeleton, c.bindMatrix); s.frustumCulled = false; s.castShadow = false; s.receiveShadow = true;
+        s.userData.furShell = true; s.userData.coatOf = c; s.renderOrder = (c.renderOrder || 0) + i;
+        c.parent.add(s); made.push(s);
+      }
+    }
+  }
+  // (the coat's fringe fins (C5.2's hairShell cards on its open edges: the 'jagged paper shards' of the owner's close-ups)
+  // stay (measured: the shards are the coat's own scan geometry, not the fins); ?furfins=0 hides them for a look)
+  const coatParents = new Set(coats.map((c) => c.parent)), fins = [];
+  if (/[?&]furfins=0\b/.test(globalThis.location?.search || '')) fig.root.traverse((o) => { if (o.isMesh && coatParents.has(o.parent) && [].concat(o.material).some((m) => m && /^hairShell$/.test(m.name || ''))) fins.push(o); });
+  return { meshes: made, set(v) { if (v && !made.length) build(); for (const f of fins) { if (f.userData.finVis == null) f.userData.finVis = f.visible; f.visible = v ? false : f.userData.finVis; } for (const s of made) { s.visible = !!v; const e = v ? ([].concat(s.userData.coatOf.material).find((m) => m && /^coat$/.test(m.name || ''))?.emissiveNode) || null : null; if (v && s.material.emissiveNode !== e) { s.material.emissiveNode = e; s.material.needsUpdate = true; } } } };
 }
 function heroGlam(fig, coatRim = 0.55) {
   const nv = max(float(0), dot(normalView, positionViewDirection)), rim = pow(float(1).sub(nv), 3.0);
@@ -648,6 +710,21 @@ function smoothNormals(g, keep = null) {
 function headWeight(m) { const sk = m.skeleton, J = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight; if (!sk || !J || !W) return null;
   const hb = sk.bones.map((b) => /^(head|neck0[1-3]|jaw|eye|lid|brow|lip|tongue|teeth|special)/i.test(b.name || ''));
   return (i) => { let w = 0; for (let k = 0; k < 4; k++) if (hb[J.getComponent(i, k)]) w += W.getComponent(i, k); return Math.min(1, w * 2); }; }
+// (C5.4, the owner's note 24: "their characters need refinement, everyone in the room": the cotton and the jersey of every
+// garment read as smooth plastic up close, the forge's clothes having no weave at all. With 'cloth-smooth', each garment's
+// surface gets the fabric's own grain: the knit's stitches (knitMaps) as a height, ~2.4 cm a tile of the body (the mesh's
+// own uv scale, mPerUv), turned into the normal over the garment's own normal map (the baked wrinkles kept), so the light
+// breaks on the weave the way it does on cloth; a garment already finished by a wear of its own (leather, wool) is left.
+// ?fabric=0 leaves them smooth)
+export const FABRIC = { tile: 0.024, depth: 0.00022 };
+function fabricOn(mesh, mt) {
+  if (mt.normalNode || mt.userData.leather || /^(wool|leather)/.test(mt.name || '') || /[?&]fabric=0\b/.test(globalThis.location?.search || '')) return;
+  const g = mesh.geometry; if (!g?.attributes?.uv) return;
+  if (!g.attributes.frep) g.setAttribute('frep', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(mPerUv(g) / FABRIC.tile), 1));
+  const { map } = knitMaps(false), h = texture(map, uv().mul(attribute('frep', 'float'))).r.mul(FABRIC.depth);
+  const n0 = mt.normalMap ? normalMap(texture(mt.normalMap), mt.normalScale ? mt.normalScale.clone() : new THREE.Vector2(1, 1)) : normalViewGeometry;
+  mt.normalNode = bumped(h, n0); mt.userData.fabric = true;
+}
 function skinSmooth(fig) { return clothSmooth(fig, true); }
 function clothSmooth(fig, skin = false) {
   let suited = false; fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^suit/.test(m.name || '')) suited = true; });
@@ -657,10 +734,10 @@ function clothSmooth(fig, skin = false) {
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const m of parts) {
     const g = m.geometry;
     if (v && !was.has(m)) { if (skin && g.morphAttributes?.position?.length && m.morphTargetInfluences?.some?.(() => true) && headWeight(m) == null) continue; const sm = g.userData[key] || (g.userData[key] = smoothNormals(g, skin ? headWeight(m) : null)); if (!sm) continue; const st = { n: g.attributes.normal, mats: [] }; g.setAttribute('normal', sm);
-      for (const mt of [].concat(m.material)) { if (!mt || skin || !CLOTH_RE.test(mt.name || '')) continue; st.mats.push([mt, mt.normalScale ? mt.normalScale.clone() : null, mt.color ? mt.color.clone() : null]); if (mt.normalScale) mt.normalScale.multiplyScalar(CLOTH_SMOOTH.normal);
+      for (const mt of [].concat(m.material)) { if (!mt || skin || !CLOTH_RE.test(mt.name || '')) continue; st.mats.push([mt, mt.normalScale ? mt.normalScale.clone() : null, mt.color ? mt.color.clone() : null, mt.normalNode]); if (mt.normalScale) mt.normalScale.multiplyScalar(CLOTH_SMOOTH.normal); fabricOn(m, mt);
         if ((/^shirt/i.test(mt.name) || (suited && /^clothes$/.test(mt.name))) && mt.color) { const hsl = {}; mt.color.getHSL(hsl); if (hsl.l > 0.8 && hsl.s < 0.2) mt.color.multiplyScalar(CLOTH_SMOOTH.shirt); } mt.needsUpdate = true; }
       was.set(m, st); }
-    else if (!v && was.has(m)) { const st = was.get(m); g.setAttribute('normal', st.n); for (const [mt, ns, col] of st.mats) { if (ns) mt.normalScale.copy(ns); if (col) mt.color.copy(col); mt.needsUpdate = true; } was.delete(m); } } }, configurable: true });
+    else if (!v && was.has(m)) { const st = was.get(m); g.setAttribute('normal', st.n); for (const [mt, ns, col, nn] of st.mats) { if (ns) mt.normalScale.copy(ns); if (col) mt.color.copy(col); if (mt.userData.fabric) { mt.normalNode = nn || null; delete mt.userData.fabric; } mt.needsUpdate = true; } was.delete(m); } } }, configurable: true });
   return o;
 }
 
@@ -855,9 +932,34 @@ function leather(fig, cut = 'moto') {
   if (cut === 'belted') { const S = skirt(fig, { drop: 0.2, flare: 0.03, front: 0.14, back: 0, name: 'belted-skirt', pad: JACKET.off + JACKET.loose + 0.003, rise: 0.1, coat: true }); if (S) { extra.push(S.mesh); const b = beltOn(fig, S); if (b) extra.push(b); } }
   // (the sweater's turtleneck, up the neck under the jaw, over the paint's edge)
   { const c = standCollar(fig); if (c) extra.push(c); }
+  const cover = outfitSkin(fig);
   const o = new THREE.Object3D(); o.name = 'leather-' + cut; o.userData.parts = extra.map((x) => x.name);
-  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, lm] of swaps) { m.material = v ? lm : was; if (v) m.userData.was = was.name; } for (const x of extra) x.visible = !!v; }, configurable: true });
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, was, lm] of swaps) { m.material = v ? lm : was; if (v) m.userData.was = was.name; } for (const x of extra) x.visible = !!v; cover?.(!!v); }, configurable: true });
   return o;
+}
+// (C5.4, the owner's note 28: the women of the squad 'disjointed' at the shoulder and elbow, torn white panels on the
+// chest. Measured (a lens beside Whiteout, each part hidden in turn): the white is her own skin, through the knit and
+// the jacket wherever the body's points stand outside the garments' (the chest, the shoulder caps, the elbows when the
+// arm bends), lit flat and pale under the paint. Under the full outfit nothing of the body is meant to be seen below the
+// neck and above the wrists and ankles: the skin's triangles there (every corner held 97 % or more by the torso's, the
+// arms' and the legs' own bones, never the neck, the head, the hands or the feet) are left out of its index while the
+// outfit is worn, and put back when it comes off. ?skincover=0 leaves the body whole)
+const COVER_BONES = /^(root|pelvis|spine0[1-5]|breast_[LR]|clavicle_[LR]|shoulder01_[LR]|upperarm0[12]_[LR]|lowerarm01_[LR]|upperleg0[12]_[LR]|lowerleg0[12]_[LR])$/;
+function outfitSkin(fig) {
+  if (/[?&]skincover=0\b/.test(globalThis.location?.search || '')) return null;
+  const parts = []; fig.root.traverse((o) => { if (o.isSkinnedMesh && o.material?.name === 'skin' && o.geometry?.index && o.skeleton) parts.push(o); });
+  if (!parts.length) return null;
+  // (a geometry of its own for each mesh, the same attributes, the covered triangles left out of its index: swapped in
+  // while the outfit is worn (the renderer keeps a geometry's index as it first drew it, so the cut is a new geometry))
+  const st = parts.map((m) => { const g = m.geometry, J = g.attributes.skinIndex, W = g.attributes.skinWeight, cb = m.skeleton.bones.map((b) => COVER_BONES.test(b.name || ''));
+    const cov = new Uint8Array(J.count); for (let i = 0; i < J.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (cb[J.getComponent(i, k)]) w += W.getComponent(i, k); cov[i] = w >= 0.97 ? 1 : 0; }
+    const ix = g.index.array, keep = []; for (let t = 0; t < ix.length; t += 3) if (!(cov[ix[t]] && cov[ix[t + 1]] && cov[ix[t + 2]])) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+    const c = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) c.setAttribute(k, a);
+    for (const [k, a] of Object.entries(g.morphAttributes || {})) c.morphAttributes[k] = a; c.morphTargetsRelative = g.morphTargetsRelative;
+    c.setIndex(new THREE.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(keep) : new Uint16Array(keep), 1));
+    c.boundingSphere = g.boundingSphere; c.boundingBox = g.boundingBox; c.userData = g.userData; c.name = (g.name || 'skin') + '-outfit';
+    return { m, g, c }; });
+  return (on) => { for (const s of st) s.m.geometry = on ? s.c : s.g; };
 }
 // (the sweater and the trousers under the jacket: a dark matte knit, the people's light on it)
 let _wool = null;

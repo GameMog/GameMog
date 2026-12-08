@@ -75,7 +75,7 @@ export const POLISH = {
     // depth (m) at which an under layer is fully under, and depth, how dark its light is there; shadow, how much of the
     // light a shadow takes (hair passes some of it: the crown's own cards no black patches on each other); kk and wrap,
     // the sheen's bands (as kk above) and the diffuse's wrap for these cards)
-    cards: { mip: 0.3, edge: [0.04, 0.3], edgeMin: 0.3, deep: 0.035, depth: 0.3, shadow: 0.6, kk: [90, 0.08, 26, 0.2, 0.12], tint: 0.4, wrap: 0.4 } },
+    cards: { mip: 0.3, edge: [0.04, 0.3], edgeMin: 0.3, deep: 0.035, depth: 0.3, depthLight: 0.14, shadow: 0.6, kk: [90, 0.08, 26, 0.2, 0.12], tint: 0.4, wrap: 0.4 } },
   skin: {
     gain: 0.88, sat: 1.08, warm: [1.025, 0.99, 0.975], dark: 0.03, sheen: [0.06, 0.035, 0.025], sheenRough: 0.75,
     // the hairline: the blur's mip level and reach (texels of a 2048 map), the band's coverage window, the line's place
@@ -405,7 +405,7 @@ function softCard(m, msaa, strands, deep = false, mh = false) {
   // centimetres across) taken down, the single strands over it kept a little crisper)
   // (people7: a light head of hair (the forge's hairTone 'light': grey, silver, blond) calmer: more of its mottle taken
   // down, its strands softer against each other, less sheen: the grandmother's silver read as crumpled foil)
-  const light = isHair && m.userData?.hairTone === 'light', L7 = POLISH.hair.light;
+  const light = isHair && (m.userData?.hairTone === 'light' || lightHair(m)), L7 = POLISH.hair.light;
   let rgb = tex.rgb;
   const a = tex.a;
   if (isHair && H.mottle > 0) { const m2 = texture(map).level(2).rgb, m5 = texture(map).level(5).rgb; rgb = m5.add(m2.sub(m5).mul(1 - (light ? L7.mottle : H.mottle))).add(tex.rgb.sub(m2).mul(1 + (light ? L7.crisp : H.crisp))).max(0); }
@@ -429,7 +429,9 @@ function softCard(m, msaa, strands, deep = false, mh = false) {
     const C = H.cards; n.cards = C;
     // (the under layers' light: the depth under the outer layer (shapeHair: the tangent's w), the sky's light as well as
     // the lamps')
-    n.underNode = attribute('tangent', 'vec4').w.mul(C.depth).oneMinus();
+    // (C5.4, the owner's note 29: Jenna's blonde cards' under layers took down to 70 % and read as brown chunks round her neck:
+    // a GLB's own strand cards (Mandi's, extras.hair) to 86 % only)
+    n.underNode = attribute('tangent', 'vec4').w.mul(m.userData?.hair === true ? (C.depthLight ?? C.depth) : C.depth).oneMinus();
     n.aoNode = n.underNode;
     // (a shadow on hair is not black: some of the light goes through)
     n.receivedShadowNode = (s) => s.mul(C.shadow).add(1 - C.shadow);
@@ -451,6 +453,23 @@ function softCard(m, msaa, strands, deep = false, mh = false) {
   return n;
 }
 
+// (C5.4, the owner's note 30, 'Hoang's foil hair': a grey or silver head of hair whose GLB does not say so (no hairTone
+// 'light' in its extras: the noodle-counter's Mr. Hoang) got the dark hair's strong white sheen bands and crisp mottle, and
+// read as crumpled foil. A grey head of hair is light when its own map says so (bright and unsaturated): the mean of its covered texels, read once off
+// a tiny copy, brighter than LIGHT_HAIR. ?lighthair=0 asks the GLB only, as before)
+const LIGHT_HAIR = 0.28, _light = new WeakMap();
+function lightHair(m) {
+  const t = m.map, img = t?.image; if (!img || /[?&]lighthair=0\b/.test(globalThis.location?.search || '')) return false;
+  if (_light.has(t)) return _light.get(t);
+  let v = false;
+  try { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let s = 0, w = 0;
+    let sat = 0; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; if (a < 0.4) continue; s += a * (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); sat += a * (mx ? (mx - mn) / mx : 0); w += a; }
+    const k = m.color ? (0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b) : 1;
+    // (grey and silver only: a blonde (saturated, the cast's approved colour) keeps its own finish)
+    const cs = m.color ? (Math.max(m.color.r, m.color.g, m.color.b) - Math.min(m.color.r, m.color.g, m.color.b)) / Math.max(1e-3, Math.max(m.color.r, m.color.g, m.color.b)) : 0, L = (s / w) * k;
+    v = w > 4 && L > LIGHT_HAIR && L < 0.75 && sat / w < 0.15 && cs < 0.15; } catch { v = false; }
+  _light.set(t, v); return v;
+}
 // (mandi-hair) a strand card's texture as its mips need it: the texels cut away (alpha ~0) given the strands' own mean
 // colour. A card pack paints them anything (Mandi's: a dark grey at 51 against strands at 203), and the mips and the
 // bilinear filter average them into the strands: a dark rim on every strand up close and, down the mips, the whole head

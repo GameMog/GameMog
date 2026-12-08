@@ -20,7 +20,7 @@ function foldCoat(m0) {
   let m = m0; if (!m0.isNodeMaterial) { const K = m0.isMeshPhysicalMaterial ? MeshPhysicalNodeMaterial : MeshStandardNodeMaterial; m = new K(); for (const k in m0) { if (k === 'uuid' || k === 'id' || k === 'type' || /^is[A-Z]/.test(k)) continue; try { m[k] = m0[k]; } catch {} } m.userData = { ...m0.userData }; } else m = m0.clone();
   const on = uniform(0).onObjectUpdate(({ object }) => (seatOf(object) ? 1 : 0));
   const neck = uniform(new Vector3()).onObjectUpdate(({ object }, u) => { const s = seatOf(object), v = u.value; if (s?.neck) s.neck.getWorldPosition(v); else v.set(0, 1e4, 0); return v; });
-  const floor = uniform(-1e4).onObjectUpdate(({ object }) => { const s = seatOf(object); return s?.hip ? s.hip.getWorldPosition(_h).y - SEAT_COAT.below : -1e4; });
+  const floor = uniform(-1e4).onObjectUpdate(({ object }) => { const s = seatOf(object); const sd = s?.root?.userData?.seatDrop || 0; return s?.hip ? s.hip.getWorldPosition(_h).y + (sd > 0.1 ? 0.04 : -SEAT_COAT.below) : -1e4; });
   const inv = uniform(new Matrix4()).onObjectUpdate(({ object }, u) => u.value.copy(object.matrixWorld).invert());
   const base = m.positionNode || positionLocal;
   const w = modelWorldMatrix.mul(vec4(base, 1)).xyz, cap = neck.y.add(SEAT_COAT.cap), over = max(w.y.sub(cap), 0);
@@ -34,7 +34,7 @@ export function seatCoat(root, on) {
   if (!root?.traverse || !seatCoatOn()) return 0;
   let neck = null, hip = null; root.traverse((b) => { if (b.isBone && b.name === 'neck01') neck = b; if (b.isBone && (b.name === 'root' || b.name === 'pelvis') && !hip) hip = b; });
   if (!neck || !hip) return 0;
-  let n = 0; const st = { on: !!on, neck, hip };
+  let n = 0; const st = { on: !!on, neck, hip, root };
   const coatParents = new Set(); root.traverse((o) => { if (o.isSkinnedMesh && [].concat(o.material).some((m) => m && SEAT_COAT.re.test(m.name || ''))) coatParents.add(o.parent); });
   root.traverse((o) => { if (!o.isSkinnedMesh) return; const ms = [].concat(o.material).filter((m) => m && (SEAT_COAT.re.test(m.name || '') || (SEAT_COAT.fringe.test(m.name || '') && coatParents.has(o.parent)))); if (!ms.length) return; if (on) { if (!o.userData.seatCoatWas) { o.userData.seatCoatWas = o.material; o.material = Array.isArray(o.material) ? o.material.map((m) => (ms.includes(m) ? foldCoat(m) : m)) : foldCoat(o.material); } } else if (o.userData.seatCoatWas) { const f2 = [].concat(o.material); o.material = o.userData.seatCoatWas; o.userData.seatCoatWas = null; for (const m of f2) if (!([].concat(o.material)).includes(m)) m.dispose?.(); } o.userData.seatCoat = on ? st : null; n++; });
   return n;

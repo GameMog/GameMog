@@ -10,7 +10,12 @@ export function tuck(root, on) {
   if (!root?.traverse) return 0;
   let n = 0;
   try { SEAT_HOOK?.(root, on); } catch (e) { console.warn("[tuck] seat coat", e); }
+  // (C5.4, the owner's 'M09 white blob': a body sat lower than C4.1's to keep its crown under the roof (seatDrop over
+  // 10 cm: Jenna at the MEGA 7's wheel) had its bare shins and its coat's hem out through the car's floor, a pale shape
+  // under the sill in every side view. Such a body's shins are tucked too, from the knee; ?shins=0 as before)
+  const shins = on && (root.userData?.seatDrop || 0) > 0.1 && !/[?&]shins=0\b/.test(globalThis.location?.search || '');
   root.traverse((b) => {
+    if (b.isBone && /^lowerleg01_[LR]$/.test(b.name)) { if (shins) { if (!SAVED.has(b)) SAVED.set(b, b.scale.clone()); b.scale.setScalar(0.001); n++; } else if (!on && SAVED.has(b)) { b.scale.copy(SAVED.get(b)); SAVED.delete(b); n++; } return; }
     if (!b.isBone || !FEET.test(b.name)) return;
     if (on) { if (!SAVED.has(b)) SAVED.set(b, b.scale.clone()); b.scale.setScalar(0.001); n++; }
     else if (SAVED.has(b)) { b.scale.copy(SAVED.get(b)); SAVED.delete(b); n++; }

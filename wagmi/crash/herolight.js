@@ -81,7 +81,7 @@ export function installHeroLight(W) {
     root?.traverse((o) => {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material || [])) {
-        if (!m || lifted.has(m) || m.isMeshBasicMaterial || m.isMeshBasicNodeMaterial || m.transparent || m.transmission > 0) continue;
+        if (!m || lifted.has(m) || m.userData?.noLift || m.isMeshBasicMaterial || m.isMeshBasicNodeMaterial || m.transparent || m.transmission > 0) continue;
         if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.05) continue;
         if (/glass|window|lamp|light|beacon|screen/i.test(m.name || '')) continue;
         lifted.add(m);

@@ -2358,7 +2358,7 @@ function createTrafficSystem(scene, sidewalks, obstacles, opts = {}) {
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     if (skin) skin.draw(c, dummy.matrix, near); else bodyInst.setMatrixAt(slot, dummy.matrix);
-    if (c.isNYPD) nypdBarInst.setMatrixAt(nypdDrawn++, dummy.matrix);
+    if (c.isNYPD && !skin) nypdBarInst.setMatrixAt(nypdDrawn++, dummy.matrix); // (C5.4: a skinned cruiser has its own bar)
     // (SF 2040: its doors left open)
     if (abandoned && near && c.doors) {
       const hingeZ = spec.doors ? spec.doors[0] : 0.8, hw = (spec.halfWidth ? spec.halfWidth[1][1] : 0.92) - 0.02;

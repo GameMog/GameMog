@@ -11,6 +11,7 @@
 import * as THREE from 'three/webgpu';
 import { createBank } from './bank.js';
 import { installCoupes } from './coupe-traffic.js';
+import { installPoliceSkins } from './police-traffic.js';
 import { installHeroLight } from './herolight.js';
 import { CREDITS } from '../credits.js';
 import { createPileup } from './pileup.js';
@@ -58,6 +59,8 @@ export function installDirector(W, api) {
   // (Goonstown's own extras only where asked for (chaosFull): every other world keeps its traffic and its light)
   if (chaosFull(W)) {
     try { Dr.coupes = installCoupes(W, api, bank); } catch (e) { console.warn('[crash] coupes', e); }
+    // (C5.4, the owner's note 25: the traffic's police cruisers are the world's police car, the interceptor)
+    try { Dr.cops = installPoliceSkins(W); } catch (e) { console.warn('[crash] police skins', e); }
     try { Dr.hero = installHeroLight(W); } catch (e) { console.warn('[crash] hero light', e); }
   }
   // (C3.1, the owner: NO explosions and NO fire after a crash, anywhere: fire.js is no longer installed (no ignite, no
