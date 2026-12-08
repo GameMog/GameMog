@@ -550,7 +550,20 @@ export function createRunner(ctx) {
         if (typeof hm === 'string' && hm.startsWith('hotel/')) { try { const R = await importRetry(() => import('./ride.js')), H = await importRetry(() => import('./vehicles/hotel-cars.js')), T = await importRetry(() => import('./vehicles/tune.js')); await H.preloadHotelCars([hm.slice(6)]); const hc = H.buildHotelCar(THREE, hm.slice(6)); const w = hc && R.wearHotel(THREE, car, hc, sheet, T.driveTune); if (w) R.seatOnHotel(THREE, car, w); else R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] hotel ride', e); } }
         else if (sheet || (car.roadster?.__worn?.id && !took)) { try { const R = await importRetry(() => import('./ride.js')); R.wearRide(THREE, car, sheet); } catch (e) { console.warn('[storyrun] ride', e); } }
   }
-  STEPS.place = async (d) => { const p = placeOf(d.at), mode = (typeof d.at === 'object' && d.at.mode) || (M.def.vehicle ? 'car' : 'walk'); mustReach(p.x, p.z, mode === 'car' ? rideRule() : 'person', d, p); if (mode === 'car' && M.def.vehicle && W.hwCarHidden) { await wearOwnRide(M.def); M?.log.push(['own-ride', 'place']); } putPlayer(p, mode); if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); } M.timer.add(d.bonus || 0); };
+  // (C5.3, the owner's note 23: after M11's keys scene the place step at @emb_mission moved him ~1.7 km and the car would
+  // not move for ~4 s with the throttle held: the new area's ground and colliders still streaming in. A place step that
+  // puts him in the car far from where he was (ARRIVE_FAR) holds the car braked (whatever is pressed) through a short
+  // arriving beat: at least ARRIVE_MIN, then until the frames run smooth again (ARRIVE_SMOOTH frames in a row under
+  // ARRIVE_FRAME ms: the streaming's hitches over), at most ARRIVE_MAX. ?arrive=0: as before)
+  const ARRIVE_FAR = 300, ARRIVE_MIN = 900, ARRIVE_MAX = 6000, ARRIVE_SMOOTH = 20, ARRIVE_FRAME = 50;
+  const arriveOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('arrive') !== '0'; } catch { return true; } };
+  async function settleArrival() {
+    const t0 = performance.now(), halt0 = car.halt || 0; let good = 0, last = t0;
+    car.halt = Math.max(halt0, 40); car.speed = 0;
+    try { while (performance.now() - t0 < ARRIVE_MAX) { await new Promise((r) => requestAnimationFrame(r)); const now = performance.now(), dt = now - last; last = now; good = dt < ARRIVE_FRAME ? good + 1 : 0; if (good >= ARRIVE_SMOOTH && now - t0 > ARRIVE_MIN) break; } } catch {}
+    car.halt = halt0; M?.log?.push?.(['arrive', Math.round(performance.now() - t0)]);
+  }
+  STEPS.place = async (d) => { const p = placeOf(d.at), mode = (typeof d.at === 'object' && d.at.mode) || (M.def.vehicle ? 'car' : 'walk'); mustReach(p.x, p.z, mode === 'car' ? rideRule() : 'person', d, p); if (mode === 'car' && M.def.vehicle && W.hwCarHidden) { await wearOwnRide(M.def); M?.log.push(['own-ride', 'place']); } const far = mode === 'car' && arriveOn() && Math.hypot(p.x - (car.position?.x ?? p.x), p.z - (car.position?.z ?? p.z)) > ARRIVE_FAR; putPlayer(p, mode); if (far) await settleArrival(); if (d.time) { if (M.pin) pinTo(d.time); else setTime(d.time); } M.timer.add(d.bonus || 0); };
   // (a say's `radio`: true or false forces the line's look, over the air or in person)
   // (a car-phone call's line on screen: heard out first, up to 6 s, so a mission's line never cuts it and it is never said
   // twice (calls.js says a line cut short again): M1's arena stop cut "I've watched nineteen from the wings" and it was
