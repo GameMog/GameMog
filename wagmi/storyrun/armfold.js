@@ -17,7 +17,7 @@ const V = () => new THREE.Vector3();
 // bind matrix, the shoulder joints from the skeleton's inverse bind matrices: the same space whatever the armature's turn
 // does at run time): [{ d (m below the shoulders), z (m in front of the shoulder joints) }]
 function measureFront(inner) {
-  const p = V(), m = new THREE.Matrix4(), bands = [0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4].map((d) => ({ d, z: -Infinity }));
+  const p = V(), m = new THREE.Matrix4(), bands = [0.1, 0.13, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4].map((d) => ({ d, z: -Infinity }));
   let found = false, half = 0;
   inner.traverse((o) => {
     if (!o.isSkinnedMesh || !o.skeleton || !o.geometry?.attributes?.position || o.visible === false) return;
@@ -38,7 +38,7 @@ function measureFront(inner) {
   const out = bands.filter((b) => Number.isFinite(b.z)); out.half = half; return out;
 }
 
-export function createArmFold(inner, root, bones, mixer, armsClip) {
+export function createArmFold(inner, root, bones, mixer, armsClip, opts = {}) {
   const B = bones;
   if (!armsClip || !B.upperarm01_L || !B.upperarm01_R || !B.lowerarm01_L || !B.wrist_L || !B.wrist_R) return null;
   let front = null;
@@ -48,6 +48,9 @@ export function createArmFold(inner, root, bones, mixer, armsClip) {
   // body's likely depth is not trusted)
   let cross = 0.29, deep = -Infinity; for (const b of front) if (b.d >= 0.25 && b.d <= 0.33 && b.z > deep) { deep = b.z; cross = b.d; }
   if (!(deep > 0.06 && deep < 0.3)) return null;
+  // (C5.4.1, coordinator: a cast's `foldAt` (m under the shoulders, 0.1..0.36) raises the folded arms onto the chest, where a
+  // waist-up lens over a counter still sees both forearms and both hands (Mr. Hoang))
+  const AT = Number.isFinite(opts.at) ? Math.min(0.36, Math.max(0.1, opts.at)) : null; if (AT != null) cross = AT;
   const act = mixer.clipAction(armsClip), _m = new THREE.Matrix4(), tL = V(), tR = V(), pL = V(), pR = V(), _a = V(), _b = V();
   const W_ = (v) => v.applyMatrix4(root.matrixWorld);
   // (hwfix 1 Dec, the owner's Victor at the till and Dana at the door: on the standard bodies (shoulders at their own
@@ -61,7 +64,7 @@ export function createArmFold(inner, root, bones, mixer, armsClip) {
   let pick = null, sc = 0;
   const choose = (y0, x0, z0, half, aL, aR) => {
     const lat0 = Math.max(0.08, half * 0.55), lats = [lat0, lat0 * 0.75, lat0 * 0.5, 0.03], cands = [];
-    for (const b of front) if (b.d >= 0.2 && b.d <= 0.36) for (let li = 0; li < lats.length; li++) {
+    for (const b of front) if (b.d >= (AT != null ? Math.min(0.16, AT) : 0.2) && b.d <= 0.36) for (let li = 0; li < lats.length; li++) {
       const lat = lats[li], yc = y0 - b.d * sc, zf = z0 + b.z * sc + 0.045;
       const kL = Math.hypot(x0 - lat - aL.x, yc + 0.01 - aL.y, zf - aL.z) / armLen.L, kR = Math.hypot(x0 + lat - aR.x, yc - 0.03 - aR.y, zf + 0.075 - aR.z) / armLen.R;
       cands.push({ d: b.d, z: b.z, lat, k: Math.max(kL, kR), cost: Math.abs(b.d - cross) * 4 + li * 0.15 });

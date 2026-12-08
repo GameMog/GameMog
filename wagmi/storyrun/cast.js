@@ -339,7 +339,7 @@ export function createCast(W, world) {
       // (C5.4.1: cast field fidget: false keeps the arms folded (Auntie: her let-go idle sank her forearms into her front))
       if (fa && fr && fr !== fa && c.fidget !== false) f.fidget = fidget(mixer, mixer.clipAction(fa), mixer.clipAction(fr), h);
       // (and while they are folded, the forearms laid on this body's own front, armfold.js)
-      if (fa && !nat) try { f.fold = createArmFold(inner, root, bones, mixer, fa); } catch (e) { console.warn('[storyrun] arm fold', name, e); } }
+      if (fa && !nat) try { f.fold = createArmFold(inner, root, bones, mixer, fa, { at: c.foldAt }); } catch (e) { console.warn('[storyrun] arm fold', name, e); } }
     // (its leg over Dan's: a gait's capture speed times it is the pace its feet stay planted at, sets.js / runner.js walks)
     f.legRatio = legRatio * walkSp;
     // (played: evaluated at once, so its bones are the clip's from the first read, not the state they were first bound in: sets.js blend)
