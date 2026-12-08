@@ -8,6 +8,7 @@
 // (c) Kamil @unable0_ and Mr.doob, MIT; cities/sf/NOTICE.md). No brand string was copied; none was there.
 // Plain parts (tests/hw-robotaxi.test.mjs): lawSpeed, turnAt, signalsAlong, mph (robotaxi-law.js).
 import { tuck } from './tuck.js';
+import './seatcoat.js'; // (C5.3: the coat folded in while seated)
 import { standUp, snapStand } from './cast.js';
 import * as THREE from 'three/webgpu';
 
@@ -137,6 +138,36 @@ export function createRideAudio() {
 // R: the runner's parts (runner.js hwParts). wheel: at the wheel, both hands on it
 const ARMS = ['upperarm01_', 'lowerarm01_', 'wrist_'];
 const _hv = new THREE.Vector3();
+// (C5.3, the owner on the live M09: Jenna's head and collar over the MEGA 7's roofline in the chase camera. A seated
+// body's crown kept SEAT_ROOM further under its roof than C4.1's 5 cm (head bone + 20 cm: a big hairdo's top was 9 cm under
+// the canopy's skin, and the clear canopy shows all of it): sat lower, up to 33 cm. ?seatroom=0: as C5.2)
+const SEAT_MAX = 0.45;
+const SEAT_ROOM = () => { try { const q = new URLSearchParams(globalThis.location?.search || '').get('seatroom'); return q == null ? 0.07 : Math.max(0, Math.min(0.15, +q || 0)); } catch { return 0.07; } };
+// (how far a seated body's drawn crown stands over 'room' under its car's roof: > 0 = too high)
+function drawnOver(obj, f, room) {
+  obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true);
+  const v = new THREE.Vector3(); let top = null;
+  f.root.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || !o.geometry?.attributes?.position) return; const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 4000));
+    for (let i = 0; i < P.count; i += st) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); if (!top || v.y > top.y) top = v.clone(); } });
+  if (!top) return 0;
+  const shown = (o) => { for (let q = o; q && q !== obj; q = q.parent) if (!q.visible || /^storyrun-/.test(q.name || '')) return false; return true; };
+  // (a roof runs across the car: a surface over the crown counts only where one stands at about its height over the car's
+  // middle too (a headrest or a door's trim under an open top does not))
+  const ysAt = (x, z) => { const ys = [], pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3();
+    obj.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh || !shown(m) || m.material?.visible === false) return; const P = m.geometry?.attributes?.position, I = m.geometry?.index; if (!P) return; const n = I ? I.count : P.count; if (n > 3e6) return;
+      for (let t = 0; t < n; t += 3) { const ia = I ? I.getX(t) : t, ib = I ? I.getX(t + 1) : t + 1, ic = I ? I.getX(t + 2) : t + 2;
+        pa.fromBufferAttribute(P, ia).applyMatrix4(m.matrixWorld); pb.fromBufferAttribute(P, ib).applyMatrix4(m.matrixWorld); pc.fromBufferAttribute(P, ic).applyMatrix4(m.matrixWorld);
+        if (Math.max(pa.x, pb.x, pc.x) < x || Math.min(pa.x, pb.x, pc.x) > x || Math.max(pa.z, pb.z, pc.z) < z || Math.min(pa.z, pb.z, pc.z) > z) continue;
+        const d0 = (pb.z - pc.z) * (pa.x - pc.x) + (pc.x - pb.x) * (pa.z - pc.z); if (Math.abs(d0) < 1e-10) continue;
+        const l1 = ((pb.z - pc.z) * (x - pc.x) + (pc.x - pb.x) * (z - pc.z)) / d0, l2 = ((pc.z - pa.z) * (x - pc.x) + (pa.x - pc.x) * (z - pc.z)) / d0, l3 = 1 - l1 - l2; if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+        ys.push(l1 * pa.y + l2 * pb.y + l3 * pc.y); } });
+    return ys; };
+  const loc = obj.worldToLocal(top.clone()), mid = obj.localToWorld(new THREE.Vector3(0, loc.y, loc.z));
+  const here = ysAt(top.x, top.z).filter((y) => y > top.y - 0.3 && y < top.y + 1.2), centre = ysAt(mid.x, mid.z);
+  const roofs = here.filter((y) => centre.some((c) => Math.abs(c - y) < 0.1));
+  const roofY = roofs.length ? Math.max(...roofs) : null;
+  return roofY == null ? 0 : top.y - (roofY - room);
+}
 export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
   if (!who || !R.cast?.spawn) return null;
   // (the hero as the cast's double of him: the cast's spawn refuses the hero's own name)
@@ -164,7 +195,7 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
   try {
     obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true);
     const head = f.bones?.head; if (head) {
-      const hp = head.getWorldPosition(new THREE.Vector3()), top = hp.y + 0.2, up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
+      const hp = head.getWorldPosition(new THREE.Vector3()), top = hp.y + 0.2 + SEAT_ROOM(), up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
       const hits = [];
       obj.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o.visible) { let p = o, people = false; while (p && p !== obj) { if (/^storyrun-/.test(p.name)) people = true; p = p.parent; } if (!people) hits.push(o); } });
       // (C4.1, the owner: heads out through the coupe's roof on every ride. The ray up from inside met only the roof's back
@@ -174,14 +205,14 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       if (!h) { const dn = new THREE.Raycaster(hp.clone().addScaledVector(up, 1.0), up.clone().negate(), 0, 1.05); const d = dn.intersectObjects(hits, false).find((x) => x.point.y > hp.y - 0.05); if (d) h = { point: d.point.clone().addScaledVector(up, -0.03) }; }
       // (and a car whose shell no ray returns (a sheet coupe's merged body): its own top, less the roof's thickness)
       if (!h) { const bx = new THREE.Box3(); for (const o of hits) bx.expandByObject(o); if (Number.isFinite(bx.max.y) && bx.max.y > hp.y - 0.05 && bx.max.y < hp.y + 1.2) h = { point: new THREE.Vector3(hp.x, bx.max.y - 0.07, hp.z) }; }
-      if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(0.25, over); f.root.position.y -= f.seatDrop; } }
+      if (h) { const over = top - (h.point.y - 0.05); if (over > 0) { f.seatDrop = Math.min(SEAT_ROOM() ? 0.33 : 0.25, over); f.root.position.y -= f.seatDrop; } }
       // (C4.2, the owner again: "heads sticking out" of Doug's coupe on the Tenderloin patrol. Leaned back its 0.3 and
       // lowered, the head was still under the windshield's slope ahead of the roof (the crown 15 cm through the glass): the
       // seat's mark sits forward of the roof in that car. Checked once more where the head now is, the roof above it found
       // from above; still through it, the body slid back along the car (up to 15 cm) and down (up to 10 cm more) until clear)
       const crownOver = () => { obj.updateMatrixWorld(true); f.root.updateMatrixWorld(true); const q = head.getWorldPosition(new THREE.Vector3());
         const d = new THREE.Raycaster(q.clone().addScaledVector(up, 1.2), up.clone().negate(), 0, 1.25).intersectObjects(hits, false).find((x) => x.point.y > q.y - 0.05);
-        return d ? q.y + 0.2 - (d.point.y - 0.05) : 0; };
+        return d ? q.y + 0.2 + SEAT_ROOM() - (d.point.y - 0.05) : 0; };
       const back = new THREE.Vector3(0, 0, -1).applyQuaternion(f.root.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(obj.getWorldQuaternion(new THREE.Quaternion())));
       let slid = 0, sunk = 0, over2 = crownOver();
       while (over2 > 0.005 && slid < 0.15) { f.root.position.addScaledVector(back, 0.03); slid += 0.03; over2 = crownOver(); }
@@ -189,6 +220,14 @@ export async function seatIn(R, obj, who, mark, heading = 0, wheel = false) {
       if (slid || sunk) f.seatBack = slid;
     }
   } catch {}
+  // (C5.3, the coordinator's class: the checks above read the head BONE and a ray; a story car's model takes no rays and a
+  // scanned head or a hairdo stands taller than the bone: Det. Doug's crown 22 cm through his black coupe's roof on M03's
+  // drive. Last, the body as DRAWN: its highest point against the car's own roof straight over it (the car's triangles
+  // there, its skin the highest of them), sat lower until it is SEAT_ROOM + 5 cm under it, up to 33 cm in all)
+  // (and again as it settles in (the sitting clip and the car's own placing move it after this): at 0.6, 2 and 5 s, while
+  // it is still in this seat; lowered at most SEAT_MAX in all)
+  const crownCheck = (tag) => { try { if (SEAT_ROOM() <= 0 || f.root.parent !== obj) return; const over = drawnOver(obj, f, tag === 'seated' ? 0.05 + SEAT_ROOM() : 0.03); if (over > 0.005) { const dy = Math.min(Math.max(0, SEAT_MAX - (f.seatDrop || 0)), over); if (dy > 0) { f.root.position.y -= dy; f.seatDrop = (f.seatDrop || 0) + dy; console.info(`[seat] ${who}: drawn crown ${(over * 100).toFixed(1)} cm too high (${tag}), sat ${(dy * 100).toFixed(1)} cm lower`); } } } catch (e) { console.warn('[robotaxi] seat crown', e); } };
+  crownCheck('seated'); for (const ms of [600, 2000, 5000]) setTimeout(() => crownCheck(ms + ' ms'), ms);
   f.root.visible = true; f.who = who;
   // (its feet tucked away while it sits: tuck.js)
   try { tuck(f.root, true); } catch {}

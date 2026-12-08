@@ -9,6 +9,7 @@ const SAVED = new WeakMap();
 export function tuck(root, on) {
   if (!root?.traverse) return 0;
   let n = 0;
+  try { SEAT_HOOK?.(root, on); } catch (e) { console.warn("[tuck] seat coat", e); }
   root.traverse((b) => {
     if (!b.isBone || !FEET.test(b.name)) return;
     if (on) { if (!SAVED.has(b)) SAVED.set(b, b.scale.clone()); b.scale.setScalar(0.001); n++; }
@@ -16,3 +17,7 @@ export function tuck(root, on) {
   });
   return n;
 }
+
+// (C5.3: a seated body's coat folded in while it sits: seatcoat.js registers it (it needs the node materials))
+let SEAT_HOOK = null;
+export function onSeat(fn) { SEAT_HOOK = fn; }

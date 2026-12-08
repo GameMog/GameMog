@@ -35,6 +35,9 @@ export const POSE_FIX = Object.freeze({
 // trunk, head and shoulders on the standing takes, then the relaxed hands of 'hands' (the clip's own gestures kept); the
 // hand-only fix where a take holds or does something. Opt-in per body: a world's cast field poseFix: { '*': 'tall' })
 const FIXES = new Set(['lady', 'ear', 'upright', 'hands', 'tall']);
+// (C5.3: under 'tall', the arms-crossed takes upright in the trunk and head only ('tallArms'), the seated ones 'sitTall';
+// ?posefix=c52 keeps C5.2's (arms and sits untouched))
+const C53 = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('posefix') !== 'c52'; } catch { return true; } };
 const TALL_CLIPS = /^(idle|shift|talk|stand|arms|listen|nod|shrug|explain|gesture|think|wait|walk)/i;
 const HANDS_CLIPS = /^(idle|shift|talk|stand|arms|sit|walk|listen|nod|shrug|explain|gesture|lean|think|wait)/i, HANDS_NOT = /phone|point|wave|fist|punch|gun|aim|hold|carry|grab|clap|cheer|salute|drink|eat|type|write/i;
 export const poseFixOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('posefix') !== '0'; } catch { return true; } };
@@ -134,6 +137,7 @@ export function fixPoses(THREE, clips, bodyGltf, fix) {
   // standing upright: the trunk over the hips (no more than UP_LEAN forward), the chest lifted, the head back over the
   // shoulders, the shoulders back and down, a soft bend at the elbows, the hands relaxed
   // (C3.2, the owner's standing class: chest a little more open, the shoulders further down and back than r57's)
+const UP_SWAY = 0.03, UP_SIDE = 0.03, UP_HEAD_SH = 0.03;   // (C5.3: see upright)
 const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_BACK = 0.16, UP_CLAV_DOWN = 0.08, UP_ELBOW = 0.22;
   function upright(ctx) {
     const X = V(1, 0, 0);
@@ -144,12 +148,28 @@ const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_
       // forward (the sway-back) brought up over the hips too, the shoulders over the hips, not behind them)
       else if (pitch < -UP_BACK) turn(B.spine05, _q.setFromAxisAngle(X, -(pitch + UP_BACK) * 0.8));
     }
+    // (C5.3, the owner: "Det. Doug doesn't stand straight (hunched/leaning)": measured on the live idle, the line from his
+    // hips (the thighs' joints) to his shoulders 10 degrees behind upright (the hips pushed forward of the shoulders: Dan's
+    // sway), 8 degrees to one side, and the head 12 cm forward of the shoulders. The shoulders brought over the hips, both
+    // ways (UP_SWAY, UP_SIDE), the whole of what is past them, at the lower back)
+    if (C53() && B.upperarm01_L && B.upperarm01_R && B.upperleg01_L && B.upperleg01_R) {
+      const sh = () => wp(B.upperarm01_L).add(wp(B.upperarm01_R)).multiplyScalar(0.5), hp = wp(B.upperleg01_L).add(wp(B.upperleg01_R)).multiplyScalar(0.5);
+      let d = sh().sub(hp); const pitch = Math.atan2(d.z, d.y);
+      if (Math.abs(pitch) > UP_SWAY) turn(B.spine05, _q.setFromAxisAngle(X, -(pitch - Math.sign(pitch) * UP_SWAY)));
+      d = sh().sub(hp); const roll = Math.atan2(d.x, d.y);
+      if (Math.abs(roll) > UP_SIDE) turn(B.spine05, _q.setFromAxisAngle(V(0, 0, 1), roll - Math.sign(roll) * UP_SIDE));
+    }
     if (B.spine01) turn(B.spine01, _q.setFromAxisAngle(X, -UP_CHEST));   // (chest up)
     if (B.neck01 && B.head) {   // (the head over the shoulders: its offset forward of the neck's base taken back to UP_HEAD)
       const nb = wp(B.neck01), h = wp(B.head), dz = h.z - nb.z, dy = h.y - nb.y;
       if (dz > UP_HEAD && dy > 0.02) turn(B.neck01, _q.setFromAxisAngle(X, -Math.atan2(dz - UP_HEAD, dy)));
+      if (C53() && B.upperarm01_L && B.upperarm01_R) {   // (C5.3: and the head no more than UP_HEAD_SH forward of the shoulders' middle)
+        const sm = wp(B.upperarm01_L).add(wp(B.upperarm01_R)).multiplyScalar(0.5), nb2 = wp(B.neck01), h2 = wp(B.head), over = h2.z - sm.z - UP_HEAD_SH;
+        if (over > 0) { const r = Math.max(0.05, h2.y - nb2.y); turn(B.neck01, _q.setFromAxisAngle(X, -Math.min(0.35, Math.atan2(over, r)))); }
+      }
       levelHead(0.6, 0);   // (and the face back to level: the neck's turn back must not tip the chin up)
     }
+    if (ctx.keepArms) return;   // (C5.3: a take whose arms do something of their own (crossed): the trunk and head only)
     for (const s of ['L', 'R']) {
       const c = B['clavicle_' + s]; if (c) { turn(c, _q.setFromAxisAngle(V(0, 1, 0), side(s) * UP_CLAV_BACK)); turn(c, _q.setFromAxisAngle(V(0, 0, 1), -side(s) * UP_CLAV_DOWN)); }
       const ua = B['upperarm01_' + s], la = B['lowerarm01_' + s], wr = B['wrist_' + s];
@@ -161,6 +181,23 @@ const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_
     }
   }
 
+  // (C5.3, the owner: "Det. Doug doesn't stand straight", at the bar too: Dan's sit leans the trunk ~16 degrees over the
+  // hips and the neck ~24 (the head 22 cm out in front), a slump on every story person at a counter or a table. 'sitTall':
+  // the trunk brought back to SIT_LEAN forward of upright (no more), the chest up, the head over the shoulders and level;
+  // legs and arms as the take has them)
+  const SIT_LEAN = 0.1;
+  function sitTall() {
+    if (B.neck01) {
+      const n = wp(B.neck01).sub(wp(B.spine05)); const pitch = Math.atan2(n.z, n.y);
+      if (pitch > SIT_LEAN) turn(B.spine05, _q.setFromAxisAngle(V(1, 0, 0), -(pitch - SIT_LEAN)));
+    }
+    if (B.spine01) turn(B.spine01, _q.setFromAxisAngle(V(1, 0, 0), -UP_CHEST * 0.6));
+    if (B.neck01 && B.head) {
+      const nb = wp(B.neck01), h = wp(B.head), dz = h.z - nb.z, dy = h.y - nb.y;
+      if (dz > UP_HEAD && dy > 0.02) turn(B.neck01, _q.setFromAxisAngle(V(1, 0, 0), -Math.atan2(dz - UP_HEAD, dy)));
+      levelHead(0.6, 0);
+    }
+  }
   // the hands relaxed: each finger curled from the rest (a talk's a little more), the four drawn in toward the middle one
   function hands(ctx) {
     for (const s of ['L', 'R']) {
@@ -282,7 +319,7 @@ const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_
     times.forEach((t, k) => {
       pose(t);
       if (mean) { ctx.sway = {}; for (const s of ['L', 'R']) { const d = wp(B['wrist_' + s]).sub(mean[s]).multiplyScalar(s === 'R' ? 0.3 : 0.15); d.y = Math.max(-0.02, Math.min(0.06, d.y)); d.clampLength(0, 0.07); ctx.sway[s] = d; } }
-      try { if (kind === 'tall') { upright(ctx); hands(ctx); } else (kind === 'lady' ? lady : kind === 'upright' ? upright : kind === 'hands' ? hands : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
+      try { if (kind === 'tall') { upright(ctx); hands(ctx); } else if (kind === 'tallArms') { ctx.keepArms = true; upright(ctx); } else if (kind === 'sitTall') { sitTall(); if (!HANDS_NOT.test(clip.name)) hands(ctx); } else (kind === 'lady' ? lady : kind === 'upright' ? upright : kind === 'hands' ? hands : ear)(ctx); } catch (err) { if (k === 0) console.warn('[pose-fix]', clip.name, err); }
       for (const { o, v } of keep.values()) o.quaternion.toArray(v, k * 4);
       B.root.position.toArray(rootP, k * 3);
     });
@@ -293,6 +330,6 @@ const UP_LEAN = 0.03, UP_BACK = 0.02, UP_CHEST = 0.09, UP_HEAD = 0.015, UP_CLAV_
     return k;
   }
   void restH;
-  const star = (c) => (fix['*'] === 'tall' ? (TALL_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) && !/sit|lie|crouch|kneel|arms/i.test(c.name) ? 'tall' : HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : null);
+  const star = (c) => (fix['*'] === 'tall' ? (C53() && /^arms/i.test(c.name) ? 'tallArms' : C53() && /^sit/i.test(c.name) && !/lie|crouch|kneel/i.test(c.name) ? 'sitTall' : TALL_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) && !/sit|lie|crouch|kneel|arms/i.test(c.name) ? 'tall' : HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : null);
   return clips.map((c) => { const kind = fix[c.name] || star(c) || (fix['*'] === 'tall' ? null : fix['*'] === 'hands' ? (HANDS_CLIPS.test(c.name) && !HANDS_NOT.test(c.name) ? 'hands' : null) : fix['*'] && !/sit|lie|crouch|kneel/i.test(c.name) ? fix['*'] : null); if (!kind) return c; try { return bake(c, kind); } catch (err) { console.warn('[pose-fix]', c.name, err); return c; } });
 }

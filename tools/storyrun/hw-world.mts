@@ -106,6 +106,10 @@ if (BODY_OF.mandi === 'mandi-c34' && !a.includes('--c34-mandi') && existsSync(pa
 // fur (softened facets, fur shells, a fringe on every open edge, slimmed toward her, clear of her hands where they hang), the
 // hair one blonde (cap feathered, the scan's grey/brown recoloured), ivory teeth set 1 mm in -> mandi-c52; --c5-mandi: C4.7's)
 if (BODY_OF.mandi === 'mandi-c35' && !a.includes('--c5-mandi') && existsSync(path.join(BODIES, 'mandi-c52.glb')) && existsSync(path.join(BODIES, 'mandi-c52-phone.glb'))) BODY_OF.mandi = 'mandi-c52';
+// (C5.3, the owner: the coat STILL cream with dark streak edges: mandi-c52's coat with its baked scan shading (vertex colours
+// down to 0.21) taken out, its maps neutral, the fringe white: HotelWeek/cast/c53/coatwhite.mjs -> mandi-c53; worn with
+// 'fur-white' (wardrobe.js: a neutral lift). --c52-mandi: as C5.2)
+if (BODY_OF.mandi === 'mandi-c52' && !a.includes('--c52-mandi') && existsSync(path.join(BODIES, 'mandi-c53.glb')) && existsSync(path.join(BODIES, 'mandi-c53-phone.glb'))) BODY_OF.mandi = 'mandi-c53';
 // (C3.2, the owner: the women on their ship bodies (cast/metahuman/women/ship: w1-w3 and Lucy, HASHES-ship.txt), Rocky
 // (w2) approved; --no-ship: the t2 faces as C3.1)
 if (!a.includes('--no-ship')) for (const k of ['w1', 'w2', 'w3', 'lucy']) if (existsSync(path.join(BODIES, `${k}-ship.glb`)) && existsSync(path.join(BODIES, `${k}-ship-phone.glb`))) BODY_OF[k] = `${k}-ship`;
@@ -2316,6 +2320,13 @@ if (world.cast.Duke) world.cast.Duke.idle = 'idle'; if (world.cast.Duke) world.c
 // (C5.2, the owner on Jay at the night plaza: "the hands are mangled and black": his black glove shells over the scan's
 // hands broke up as he gestured; Jay's own hands, bare, from C5.2 (--c51-jay-gloves: as C5.1))
 if (!a.includes('--c51-jay-gloves') && world.cast.Jay) world.cast.Jay.wearing = (world.cast.Jay.wearing || []).filter((w: string) => w !== 'gloves');
+// (C5.3, the owner's round 3: lumpy jacket fronts, white shirt bibs, faceted lapels, seam lines, Jake's tee shoulders:
+// every body's clothes drawn with welded, eased normals and shallower baked wrinkles, a white shirt under a suit a step
+// off paper-white (wardrobe.js cloth-smooth); every cast member with a body. --c52-cloth: as C5.2)
+if (!a.includes('--c52-cloth')) for (const C of Object.values(world.cast) as any[]) if (C && C.glb) C.wearing = [...new Set([...(C.wearing || []), 'cloth-smooth'])];
+// (C5.3 round 4, the owner: Jay's bare arms "faceted, low-poly shoulders and arms", the women of the Goon Squad's flat torsos,
+// the bald goon's bare chest: their skin below the neck drawn smooth too (wardrobe.js skin-smooth; the face's shading kept))
+if (!a.includes('--c52-cloth')) for (const nm of ['Jay', 'Whiteout', 'Rocky', 'Stitch', 'Duke', 'Kessler']) { const C = world.cast[nm]; if (C && C.glb) C.wearing = [...new Set([...(C.wearing || []), 'skin-smooth'])]; }
 if (a.includes('--c52-goon-puffers')) for (const nm of ['Duke', 'Kessler']) { const c = world.cast[nm]; if (c) c.wearing = [...new Set([...(c.wearing || []), 'puffer'])]; }
 // (C3.4, the owner: "Mandi must look stunning, show-stopping": she looked far worse here than in Mandi's Revenge on the
 // same file. Every difference was this world's own pipeline (the cast's unmask and cover, the coat's dye: its glow, sheen
@@ -2325,7 +2336,7 @@ if (world.cast.Jenna && !a.includes('--c33-mandi')) { const M = world.cast.Jenna
   // (and lit as that world's best shots have her: her fur's own white lifted toward the lens, her face's key (wardrobe.js fur-lift, face-lift))
   // (the owner, on the 3-way: "C3.4 current is better base": fur-lift 0.5 and face-lift, as they were; fur-glow and
   // face-lift-neutral (wardrobe.js) stay available, unused)
-  M.wearing = [...new Set([...(M.wearing || []), ...(BODY_OF.mandi === 'mandi-c52' ? ['fur-lift-soft', 'face-lift', 'hero-glam-soft'] : ['fur-lift', 'face-lift', 'hero-glam'])])]; // (C5.2: the white c52 coat's lift and rim softer, wardrobe.js fur-lift-soft)
+  M.wearing = [...new Set([...(M.wearing || []), ...(BODY_OF.mandi === 'mandi-c53' ? ['fur-white', 'face-lift', 'hero-glam-hair'] : BODY_OF.mandi === 'mandi-c52' ? ['fur-lift-soft', 'face-lift', 'hero-glam-soft'] : ['fur-lift', 'face-lift', 'hero-glam'])])]; // (C5.2: the white c52 coat's lift and rim softer, wardrobe.js fur-lift-soft)
   // (the owner: "the sleeves are blocking her beautiful body": her arms never in front of her (cast.js heroStance))
   // (C3.4: heroStance and the sleeves' gather (cast.js) kept, off: in the lobby the hip hand and the gathered sleeve opened the
   // coat's side panel; the coat's sleeves need authoring, not a runtime fix)

@@ -248,6 +248,7 @@ export function seatOnHotel(THREE, car, w) {
     const want = hc.seats.driver.getWorldPosition(new THREE.Vector3()), have = rs.anchor.localToWorld(new THREE.Vector3(...rs.seat.hip));
     const d = want.sub(have);
     for (const [o] of st.base.seatAt) { const at = o.getWorldPosition(new THREE.Vector3()).add(d); o.position.copy(o.parent.worldToLocal(at)); }
+    try { rs.__driver?.refit?.(); } catch {}   // (C5.3: his head room read again under this car's own roof)
     return true;
   } catch (err) { console.warn('[storyrun] hotel seat', err); return false; }
 }

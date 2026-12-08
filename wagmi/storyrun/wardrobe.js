@@ -514,6 +514,16 @@ function gunSling(fig, slung = false) {
 // body is a mesh of its own whose cut at the neck is a ragged open edge; where no garment rises over it, it shows. 'neck-band':
 // the head's open edge found (its unshared edges, the highest ring of them), and, only where the garments stop short of it, a
 // close matte band round the neck from under the cut to just over it, in the top garment's dark, carried by the neck's bone)
+const NECK_FIT = { over: 0.004, on: () => { try { return new URLSearchParams(globalThis.location?.search || '').get('neckfit') !== '0'; } catch { return true; } } };
+// (the neck's half-width and half-depth about the line from neck01 up 'up', facing f, from its skin in the band's height)
+function neckSize(fig, a, up, f, h) {
+  const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize(), lx = [], lz = [], w = V(), d = V();
+  fig.root.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || ![].concat(o.material).some((m) => m && /^skin$/.test(m.name || ''))) return;
+    const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 20000));
+    for (let i = 0; i < P.count; i += st) { o.getVertexPosition(i, w); w.applyMatrix4(o.matrixWorld); d.subVectors(w, a); const y = d.dot(up); if (y < 0.005 || y > Math.min(0.07, h * 0.6)) continue; const px = d.dot(x), pz = d.dot(z); if (Math.hypot(px, pz) > 0.11) continue; lx.push(Math.abs(px)); lz.push(Math.abs(pz)); } });
+  if (lx.length < 40) return null; const q = (v) => { v.sort((p, s2) => p - s2); return v[Math.floor(v.length * 0.95)]; };
+  return { rx: q(lx), rz: q(lz), n: lx.length };
+}
 export function neckBand(fig, { color = '#121214', short = false } = {}) {
   // (a black knit neck gaiter round the neck from the jacket's collar up over the head's cut: measured on the body as it
   // stands (the neck's bones, the head's), in metres whatever the mesh's units, and carried by the neck)
@@ -522,7 +532,11 @@ export function neckBand(fig, { color = '#121214', short = false } = {}) {
   const a = n1.getWorldPosition(V()), b = hd.getWorldPosition(V()), len = a.distanceTo(b); if (!(len > 0.03 && len < 0.3)) return null;
   const up = V().subVectors(b, a).normalize(), f = bodyFwd(fig);
   // (short: a shirt's collar band, white, low on the neck: a suit's open collar over a forged shirt front's ragged edge)
-  const r = short ? 0.066 : 0.068, h = short ? 0.055 : len * 0.72 + 0.03;
+  let r = short ? 0.066 : 0.068, zs = short ? 0.92 : 0.9; const h = short ? 0.055 : len * 0.72 + 0.03;
+  // (C5.3, the owner: "Jay's turtleneck collar ring floats off his neck": a 6.8 cm ring round a neck of 5.2 x 4.6 stood
+  // 1.5 cm clear of it all round. The neck measured as it stands (its skin's points in the band's height, their reach to
+  // the side and to the front from the neck's line) and the collar sized to sit on it, NECK_FIT over the skin)
+  if (!short && NECK_FIT.on()) { const m = neckSize(fig, a, up, f, h); if (m) { r = Math.max(0.045, Math.min(0.075, m.rx + NECK_FIT.over)); zs = Math.max(0.75, Math.min(1.1, (m.rz + NECK_FIT.over) / r)); } }
   const g = new THREE.Group(); g.name = 'neck-band';
   const mat = new THREE.MeshStandardMaterial({ color, roughness: short ? 0.7 : 0.88, side: THREE.DoubleSide, ...(short ? {} : { map: knitMaps(false).map }) }); mat.name = 'neck-band';
   if (short) {
@@ -537,8 +551,8 @@ export function neckBand(fig, { color = '#121214', short = false } = {}) {
     if (shell) mat.color.copy(shell.color); mat.roughness = shell ? shell.roughness : 0.58; mat.metalness = 0; mat.map = null; mat.needsUpdate = true;
     const hh = h * 0.82, y0 = -0.035, prof = [];
     for (let i = 0; i <= 10; i++) { const t = i / 10; prof.push(new THREE.Vector2(r * (0.97 + 0.42 * Math.pow(1 - t, 2.2)), y0 + hh * t)); }
-    const tube = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), mat); tube.scale.set(1, 1, 0.9); tube.position.set(0, 0, 0.006); g.add(tube);
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.98, 0.006, 8, 36), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, 0.9, 1); lip.position.set(0, y0 + hh, 0.006); g.add(lip);
+    const tube = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), mat); tube.scale.set(1, 1, zs); tube.position.set(0, 0, 0.006); g.add(tube);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.98, 0.006, 8, 36), mat); lip.rotation.x = Math.PI / 2; lip.scale.set(1, zs, 1); lip.position.set(0, y0 + hh, 0.006); g.add(lip);
   }
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
   const x = V().crossVectors(up, f).normalize(), z = V().crossVectors(x, up).normalize();
@@ -565,6 +579,21 @@ function faceLift(fig, k = 0.32, re = /^skin$/, tag = 'face-lift', { base = 0, n
 // stands off the background: the coat the brightest thing in the frame), a warm-white rim and a sheen on her hair (it read
 // flat), and her sunglasses' lenses a gradient (the sky's light from above, a glint at their edges) instead of flat black
 // discs. White light only; the meshes as they are; taken off with the wear)
+// (the fur's silhouette: where the coat turns from the lens (|n.v| small) it thins out in fibres, its own fur map's strands
+// read at a finer scale deciding which pixels stay (alpha-tested, never blended: no sorting), so its outline is a soft
+// fibrous edge and not the cut edge of a sheet; full and solid where it faces the lens. The mesh is never cut or moved)
+export const FUR_EDGE = { band: 0.6, fibre: 0.9, cut: 0.4, scale: 6 };
+function furWhite(fig) {
+  const lift = faceLift(fig, 0.32, /^(coat|hairShell)$/, 'fur-white', { neutral: 1, base: 0.04 }); if (!lift) return null;
+  const mats = new Set(); fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^coat$/.test(m.name || '') && m.map) mats.add(m); });
+  const was = new Map(), o = new THREE.Object3D(); o.name = 'fur-white'; o.add(lift);
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; lift.visible = !!v; for (const m of mats) {
+    if (v && !was.has(m)) { was.set(m, [m.opacityNode || null, m.alphaTest]);
+      const nv = abs(dot(normalView, positionViewDirection)), f = texture(m.map, uv().mul(FUR_EDGE.scale)).r, fib = f.sub(0.5).mul(FUR_EDGE.fibre);
+      m.opacityNode = smoothstep(0, FUR_EDGE.band, nv).add(fib).clamp(0, 1); m.alphaTest = FUR_EDGE.cut; m.needsUpdate = true; }
+    else if (!v && was.has(m)) { const [op, at] = was.get(m); m.opacityNode = op; m.alphaTest = at; was.delete(m); m.needsUpdate = true; } } }, configurable: true });
+  return o;
+}
 function heroGlam(fig, coatRim = 0.55) {
   const nv = max(float(0), dot(normalView, positionViewDirection)), rim = pow(float(1).sub(nv), 3.0);
   const add = new Map([[/^coat$/, vec3(0.95, 0.95, 0.97).mul(rim).mul(coatRim)],
@@ -576,6 +605,62 @@ function heroGlam(fig, coatRim = 0.55) {
   Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const [m, n] of mats) {
     if (v && !was.has(m)) { was.set(m, [m.emissiveNode || null, m.roughness]); m.emissiveNode = (m.emissiveNode || materialEmissive).add(n); if (/^sunglasses$/.test(m.name)) { was.get(m).push(m.metalness, m.envMapIntensity); m.roughness = 0.1; m.metalness = 0.75; m.envMapIntensity = 1.4; } m.needsUpdate = true; }
     else if (!v && was.has(m)) { const [e, r, mt, ei] = was.get(m); m.emissiveNode = e; m.roughness = r; if (mt != null) { m.metalness = mt; m.envMapIntensity = ei; } was.delete(m); m.needsUpdate = true; } } }, configurable: true });
+  return o;
+}
+
+// (C5.3, the owner's round 3: "these characters could be refined more": Mercer/Price-type men at the M08 party and
+// terrace with lumpy jacket fronts and white shirt bibs, the grey jacket at the hotel doors with flat faceted lapels, Jake's
+// tee shoulders, a seam line down Jay's sleeve. The forge's and the scans' clothes are drawn with split normals: a
+// hard crease at every uv seam and panel edge (the seam lines), flat facets where a lapel or a collar is a few big
+// triangles, and baked cloth wrinkles in the normal maps that light as lumps under a low key. 'cloth-smooth': on every
+// garment of the body (CLOTH_RE, never skin, hair, eyes, mouth or a coat of fur), its normals welded across seams and
+// panels (points within 2.5 mm one normal) and eased once toward their neighbours' (no facets), the baked wrinkles a
+// third as deep, and a white shirt front a step off paper-white (no glowing bib). The mesh never moves; taken off with
+// the wear (the body's own normals back))
+const CLOTH_RE = /^(suit|clothes|neckline|tie|shirt|shirt-front|jacket|lapels?|collar|tee|t-?shirt|uniform|blazer|trousers|pants|slacks|hoodie|polo|sweater|turtleneck|knit|puffer|puffer-shell|cargos|vest|henley|dress|skirt|top|western|loose-trousers|apron|cardigan|overcoat|raincoat)/i;
+export const CLOTH_SMOOTH = { weld: 0.0025, ease: 0.5, normal: 0.35, shirt: 0.86 };
+function smoothNormals(g, keep = null) {
+  const P = g.attributes.position, N = g.attributes.normal, I = g.index; if (!P || !N || !I) return null;
+  const n = P.count, key = new Int32Array(n), map = new Map(), q = CLOTH_SMOOTH.weld;
+  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) / q) + ',' + Math.round(P.getY(i) / q) + ',' + Math.round(P.getZ(i) / q); let id = map.get(k); if (id == null) map.set(k, (id = map.size)); key[i] = id; }
+  const K = map.size, acc = new Float32Array(K * 3);
+  // (area-weighted face normals, so a sliver's crease does not count as much as a panel)
+  const ix = I.array, a = V(), b = V(), c = V(), e1 = V(), e2 = V();
+  for (let t = 0; t < ix.length; t += 3) { a.fromBufferAttribute(P, ix[t]); b.fromBufferAttribute(P, ix[t + 1]); c.fromBufferAttribute(P, ix[t + 2]); e1.subVectors(b, a); e2.subVectors(c, a); e1.cross(e2);
+    // (a face whose own corners' normals point the other way (a back panel, a lining): oriented by its corners)
+    const o = N.getX(ix[t]) * e1.x + N.getY(ix[t]) * e1.y + N.getZ(ix[t]) * e1.z < 0 ? -1 : 1;
+    for (let k = 0; k < 3; k++) { const id = key[ix[t + k]]; acc[id * 3] += e1.x * o; acc[id * 3 + 1] += e1.y * o; acc[id * 3 + 2] += e1.z * o; } }
+  // (one easing pass over the welded points' neighbours)
+  const nb = new Float32Array(K * 3), cnt = new Float32Array(K);
+  for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) { const u = key[ix[t + k]], v = key[ix[t + (k + 1) % 3]]; if (u === v) continue; for (let j = 0; j < 3; j++) { nb[u * 3 + j] += acc[v * 3 + j]; nb[v * 3 + j] += acc[u * 3 + j]; } cnt[u]++; cnt[v]++; }
+  const out = new Float32Array(n * 3), w = CLOTH_SMOOTH.ease;
+  for (let i = 0; i < n; i++) { const id = key[i]; let x = acc[id * 3], y = acc[id * 3 + 1], z = acc[id * 3 + 2]; const l0 = Math.hypot(x, y, z) || 1; x /= l0; y /= l0; z /= l0;
+    if (cnt[id]) { let nx = nb[id * 3], ny = nb[id * 3 + 1], nz = nb[id * 3 + 2]; const l1 = Math.hypot(nx, ny, nz) || 1; x = x * (1 - w) + (nx / l1) * w; y = y * (1 - w) + (ny / l1) * w; z = z * (1 - w) + (nz / l1) * w; }
+    // (a point whose own normal faced away from the smoothed one (a two-sided lining) keeps its side)
+    if (x * N.getX(i) + y * N.getY(i) + z * N.getZ(i) < -0.2) { x = -x; y = -y; z = -z; }
+    if (keep) { const k = keep(i); if (k > 0) { x = x * (1 - k) + N.getX(i) * k; y = y * (1 - k) + N.getY(i) * k; z = z * (1 - k) + N.getZ(i) * k; } }
+    const l = Math.hypot(x, y, z) || 1; out[i * 3] = x / l; out[i * 3 + 1] = y / l; out[i * 3 + 2] = z / l; }
+  return new THREE.BufferAttribute(out, 3);
+}
+// (C5.3 round 4, the owner: Jay's bare arms in the bar "faceted, low-poly shoulders and arms", the women's flat torsos:
+// 'skin-smooth' does the same to the body's skin below the neck (a point's own normal kept by its head and neck weight,
+// so the face's shading is untouched)
+function headWeight(m) { const sk = m.skeleton, J = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight; if (!sk || !J || !W) return null;
+  const hb = sk.bones.map((b) => /^(head|neck0[1-3]|jaw|eye|lid|brow|lip|tongue|teeth|special)/i.test(b.name || ''));
+  return (i) => { let w = 0; for (let k = 0; k < 4; k++) if (hb[J.getComponent(i, k)]) w += W.getComponent(i, k); return Math.min(1, w * 2); }; }
+function skinSmooth(fig) { return clothSmooth(fig, true); }
+function clothSmooth(fig, skin = false) {
+  let suited = false; fig.root.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^suit/.test(m.name || '')) suited = true; });
+  const parts = []; fig.root.traverse((o) => { if (!o.isMesh || !o.geometry) return; const ms = [].concat(o.material).filter(Boolean); if (o.isSkinnedMesh && ms.some((m) => (skin ? /^skin$/.test(m.name || '') : CLOTH_RE.test(m.name || '') && !/fur|coat$|puffer-shell/i.test(m.name || '')))) parts.push(o); });
+  if (!parts.length) return null;
+  const o = new THREE.Object3D(); o.name = skin ? 'skin-smooth' : 'cloth-smooth'; const was = new Map(), key = skin ? 'skinSmooth' : 'clothSmooth';
+  Object.defineProperty(o, 'visible', { get() { return !!this._on; }, set(v) { this._on = !!v; for (const m of parts) {
+    const g = m.geometry;
+    if (v && !was.has(m)) { if (skin && g.morphAttributes?.position?.length && m.morphTargetInfluences?.some?.(() => true) && headWeight(m) == null) continue; const sm = g.userData[key] || (g.userData[key] = smoothNormals(g, skin ? headWeight(m) : null)); if (!sm) continue; const st = { n: g.attributes.normal, mats: [] }; g.setAttribute('normal', sm);
+      for (const mt of [].concat(m.material)) { if (!mt || skin || !CLOTH_RE.test(mt.name || '')) continue; st.mats.push([mt, mt.normalScale ? mt.normalScale.clone() : null, mt.color ? mt.color.clone() : null]); if (mt.normalScale) mt.normalScale.multiplyScalar(CLOTH_SMOOTH.normal);
+        if ((/^shirt/i.test(mt.name) || (suited && /^clothes$/.test(mt.name))) && mt.color) { const hsl = {}; mt.color.getHSL(hsl); if (hsl.l > 0.8 && hsl.s < 0.2) mt.color.multiplyScalar(CLOTH_SMOOTH.shirt); } mt.needsUpdate = true; }
+      was.set(m, st); }
+    else if (!v && was.has(m)) { const st = was.get(m); g.setAttribute('normal', st.n); for (const [mt, ns, col] of st.mats) { if (ns) mt.normalScale.copy(ns); if (col) mt.color.copy(col); mt.needsUpdate = true; } was.delete(m); } } }, configurable: true });
   return o;
 }
 
@@ -888,7 +973,15 @@ const MAKERS = { balaclava, 'balaclava-knit-white': (fig) => balaclava(fig, 'kni
   'fur-lift': (fig) => faceLift(fig, 0.5, /^coat$/, 'fur-lift'),
   // (C5.2, the owner: "she must glow white without the face and coat burning to a flat blob" (the night street's bloom): the
   // coat is white fur at 0.86 now, so its own lift and its rim about half: it reads white in the dark grade, no ghost)
-  'fur-lift-soft': (fig) => faceLift(fig, 0.36, /^coat$/, 'fur-lift-soft'), 'hero-glam-soft': (fig) => heroGlam(fig, 0.36),
+  'fur-lift-soft': (fig) => faceLift(fig, 0.36, /^coat$/, 'fur-lift-soft'),
+  // (C5.3, the owner: "Jenna's coat STILL isn't white (cream/beige with dark streak edges in every shot)": on the neutral
+  // coat of mandi-c53 (HotelWeek/cast/c53/coatwhite.mjs) a lift with its colour taken out (no warm cast from an amber key)
+  // and a small even white floor, its fringe with it, so the fur reads white in the dark grade without burning out)
+  'cloth-smooth': (fig) => clothSmooth(fig), 'skin-smooth': skinSmooth,
+  // (C5.3 round 2, the coordinator on the first stills: a bloom halo on the coat's lit edge (the ghost glow back: the
+  // rim's light on top of the lift) and the edges still stacked paper sheets. The lift as before (neutral, no warm cast), the hero
+  // rim off the coat ('hero-glam-hair': her hair and glasses only), and the coat's silhouette feathered (furEdge))
+  'fur-white': (fig) => furWhite(fig), 'hero-glam-hair': (fig) => heroGlam(fig, 0), 'hero-glam-soft': (fig) => heroGlam(fig, 0.36),
   // (C3.4, the owner's verdict on the hero path, "worse not better": the coat lost its glow and her skin went orange. 'fur-glow':
   // the fur's own white lifted harder toward the lens, over an even white glow of about half C3.3's flat dye (0.16), so the coat
   // glows and its texture still reads; 'face-lift-neutral': her face's key lifted with its colour half taken out (no orange))

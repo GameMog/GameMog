@@ -923,6 +923,12 @@ export function buildRoadster(THREE, o = {}) {
 // roof as it was read is still tried (fitHead's very last resort).
 // how far a driver's hips come forward along the seat, at most, for his hands to reach the wheel (createDriver's fitHead)
 const REACH_FWD = 0.16, REACH_LEAN = 0.16;
+// (C5.3, the coordinator's class on the owner's M09 note "Jenna sticking out the head of roof": a body at the wheel of a
+// story car the roadster wears (ride.js wearHotel: Doug's black coupe, the MEGA 7, the interceptor) was fitted as if under
+// the game's own roadster's roof (a built car's: a roof surface only where one mesh runs on across), so the coupe's lower
+// roof was never read and Jake's crown stood 22 cm through it on M03's drive. A worn story car is fitted as a ready-made
+// model is (its roof on any of its meshes, its own seat that doesn't move). ?hotelfit=0: as C5.2)
+const HOTEL_FIT = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('hotelfit') !== '0'; } catch { return true; } };
 export function seatFit(crown, roofAt, hip, { gap = 0.03, skin: skinGap = 0.02, reach = 0.3, deep = 0.45, head = 0.17, minHip = -Infinity, minHipAt = null,
   pivot = [0, 0.2, 0], maxSlide = 0.12, minSlide = 0, maxRecline = 0.35, minShrink = 0.96, last = null, shoulders = [], reachOk = null, handCost = null, settle = false, guard = true } = {}) {
   const [hx, hy, hz] = hip;
@@ -1266,7 +1272,7 @@ export function createDriver(THREE, rs, q, { fade = 0.22 } = {}) {
     // (over the back of his head, a roof also runs on forward over the rest of it, level (a model's, or rising: its roof
     // falling to its back glass): a headrest under the back of his crown doesn't)
     // (a ready-made model's roof may run on across onto another of its meshes, a glass panel, at the same height)
-    const model = !!(rs.fleet || worn?.fleet);
+    const model = !!(rs.fleet || worn?.fleet || (worn?.hotel && HOTEL_FIT()));
     const roofAt = (x, z, back) => {
       const a = at(x + inward, z), f = back ? at(x, z + 0.1) : null;
       const ys = at(x, z).filter(([y, o]) => a.some(([y2, o2]) => Math.abs(y2 - y) < (o2 === o ? 0.12 : model ? 0.05 : -1)) && (!f || f.some(([y2]) => y2 - y > -0.06 && y2 - y < (model ? 0.3 : 0.06))))
@@ -1283,7 +1289,7 @@ export function createDriver(THREE, rs, q, { fade = 0.22 } = {}) {
     // at each of the lowest points of him under his pelvis (crown.butt), the top of the seat under it; his hips no lower
     // than lets the middle of them sink 2 cm into it at most (no deeper than they are, where they already do). Slid
     // forward (slide < 0), the same points over the pan further on)
-    const fleet = !!(rs.fleet || worn?.fleet);
+    const fleet = !!(rs.fleet || worn?.fleet || (worn?.hotel && HOTEL_FIT()));
     const butt = crown.butt || [], memo = new Map();
     // (the seat under him with his hip mark at h: its faces that look up, no higher than 10 cm over it, nor than 2 cm
     // over where the mark was: what is over that is its back)
@@ -1391,8 +1397,44 @@ export function createDriver(THREE, rs, q, { fade = 0.22 } = {}) {
     for (const a of [sit, idle]) { a.enabled = true; if (!a.isRunning()) a.play(); }
     sit.time = 0; sit.setEffectiveWeight(sw); idle.setEffectiveWeight(1 - sw);
   }
+  // (C5.3, the coordinator's class (the owner's M09 note): fitted, a driver's head is still checked as he is DRAWN, once
+  // he has settled into the seat: the highest point of everything of his that is skinned (a scanned head or a hairdo
+  // stands taller than the crown the fit reads off his head bone: Jake's crown 22 cm through Doug's black coupe's roof on
+  // M03), against the car's own roof straight over it (a ray down onto the car's meshes). Through it, or nearer its skin
+  // than CROWN_ROOM, he is sat lower by that much (up to CROWN_MAX). ?crownguard=0: as C5.2)
+  const guard = { done: false, n: 0 }, CROWN_ROOM = 0.06, CROWN_MAX = 0.3;
+  const crownGuardOn = () => { try { return new URLSearchParams(globalThis.location?.search || '').get('crownguard') !== '0'; } catch { return true; } };
+  function crownGuard() {
+    guard.done = true; if (!crownGuardOn()) return;
+    try {
+      body.updateMatrixWorld(true); const v = V(); let top = null;
+      body.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || !o.geometry?.attributes?.position) return; const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 4000));
+        for (let i = 0; i < P.count; i += st) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); if (!top || v.y > top.y) top = v.clone(); } });
+      if (!top) return;
+      const root = rs.group.parent || rs.group, mine = new Set(); body.traverse((o) => mine.add(o)); anchor.traverse((o) => mine.add(o)); const worn = rs.__worn?.id ? rs.__worn.rigs?.[rs.__worn.id] : null; for (const p of [...(rs.seatParts || []), ...(worn?.seatParts || [])]) p.traverse?.((o) => mine.add(o));
+      const shown = (o) => { for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return false; return true; };
+      const meshes = []; root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !mine.has(o) && o.material?.visible !== false && shown(o)) meshes.push(o); });
+      // (the roof straight over the crown: the car's triangles that cross the vertical there, its highest (the roof's skin), no more than 25 cm
+      // under the crown (a ray would miss a model whose meshes take no rays))
+      let roofY = null; const pa = V(), pb = V(), pc = V(), x = top.x, z = top.z;
+      for (const m of meshes) { const P = m.geometry?.attributes?.position, I = m.geometry?.index; if (!P) continue; const n = I ? I.count : P.count; if (n > 600000) continue; m.updateWorldMatrix(true, false);
+        for (let t = 0; t < n; t += 3) { const ia = I ? I.getX(t) : t, ib = I ? I.getX(t + 1) : t + 1, ic = I ? I.getX(t + 2) : t + 2;
+          pa.fromBufferAttribute(P, ia).applyMatrix4(m.matrixWorld); pb.fromBufferAttribute(P, ib).applyMatrix4(m.matrixWorld); pc.fromBufferAttribute(P, ic).applyMatrix4(m.matrixWorld);
+          if (Math.max(pa.x, pb.x, pc.x) < x || Math.min(pa.x, pb.x, pc.x) > x || Math.max(pa.z, pb.z, pc.z) < z || Math.min(pa.z, pb.z, pc.z) > z) continue;
+          const d0 = (pb.z - pc.z) * (pa.x - pc.x) + (pc.x - pb.x) * (pa.z - pc.z); if (Math.abs(d0) < 1e-10) continue;
+          const l1 = ((pb.z - pc.z) * (x - pc.x) + (pc.x - pb.x) * (z - pc.z)) / d0, l2 = ((pc.z - pa.z) * (x - pc.x) + (pa.x - pc.x) * (z - pc.z)) / d0, l3 = 1 - l1 - l2; if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+          const y = l1 * pa.y + l2 * pb.y + l3 * pc.y; if (y > top.y - 0.25 && y < top.y + 0.6 && (roofY == null || y > roofY)) roofY = y; } }
+      if (roofY == null) return;
+      const over = top.y - (roofY - CROWN_ROOM);
+      if (over > 0.005) { const dy = Math.min(CROWN_MAX, over); hy -= dy; fy = Math.max(fy - dy, fy0 - 0.5); for (const p of [...(rs.seatParts || [])]) { p.userData.at0 ??= p.position.clone(); p.position.y -= dy; }
+        if (d.headRoom) { d.headRoom.seated = +hy.toFixed(3); d.headRoom.crownGuard = +dy.toFixed(3); }
+        console.info(`[driver] head room: drawn crown ${(over * 100).toFixed(1)} cm over the roof's mark, sat ${(dy * 100).toFixed(1)} cm lower (hip ${hy.toFixed(3)})`); }
+    } catch (err) { console.warn('[driver] crown guard', err); }
+  }
   const d = {
     door: DOOR, attached: false,
+    // (C5.3: fitted again where he now sits, after a story car is worn and its seat moved under him (ride.js seatOnHotel))
+    refit() { if (!d.attached) return; try { fitHead(); } catch (err) { console.warn('[driver] head room', err); } guard.done = false; guard.n = 0; },
     // into the car, from wherever (and however) he stands: the pose he is in eased over to the one asked for
     attach(ease = fade) {
       anchor.updateWorldMatrix(true, false); body.updateWorldMatrix(true, false);
@@ -1410,7 +1452,7 @@ export function createDriver(THREE, rs, q, { fade = 0.22 } = {}) {
         body.position.copy(p0); body.quaternion.copy(q0);
       }
       try { fitHead(); } catch (err) { hy = hy0; fy = fy0; slide = recline = hunch = 0; shrink = 1; console.warn('[driver] head room', err); }
-      d.attached = true;
+      d.attached = true; guard.done = false; guard.n = 0; setTimeout(() => { if (d.attached && !guard.done) crownGuard(); }, 1800);
     },
     detach(parent) {
       parent.add(body); body.position.set(0, 0, 0); body.quaternion.identity();
@@ -1464,7 +1506,9 @@ export function createDriver(THREE, rs, q, { fade = 0.22 } = {}) {
       }
       wroteHands();
       if (NK.wrote) NK.wrote = (NK.w ||= new THREE.Quaternion()).copy(B.neck01.quaternion);
+      if (k >= 1 && !snap.on && !guard.done && ++guard.n > 3) crownGuard();
     },
   };
+  rs.__driver = d;
   return d;
 }
