@@ -3349,7 +3349,7 @@ export const MIGRATIONS = [
     // 8 Dec, Goonstown C5.5.2 hotfix (the owner: two Jakes in the car at the train tracks): M07's rampage r4 had Jake as its own
     // passenger (with a 'playAs' the engine does not have: he drove too); its passenger is Det. Doug (HotelWeek/tools/c552/
     // world-c552.py). With it: M10's fog ride in Jenna's MEGA 7 and the four rewritten lines (their clips, voices), the missions'
-    // default car the story's ride, Junie's one-hand phone grip, and Mrs. Navarro behind the desk with her arms folded in a new
+    // default car the story's ride (Junie's hands left as C5.5.1's: the owner), and Mrs. Navarro behind the desk with her arms folded in a new
     // body (lucy-c552: her neck under the head's stepped edge in the head's own skin colour; HW_C552_BODIES). From C5.5.1's
     // world (HW_C552_FROM). LINK ONLY
     id: '2026-12-08-goonstown-c552',
