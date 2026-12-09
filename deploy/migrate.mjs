@@ -3338,6 +3338,14 @@ export const MIGRATIONS = [
     run: (db, path) => hwSealRecord(db, path, HW_C55_FROM, { story: true, bodies: HW_C55_BODIES, voices: false }),
   },
   {
+    // 8 Dec, Goonstown C5.5.1 hotfix (the owner on live C5.5: Junie "has no arms" in the kidnap room): Junie's hands placed in
+    // M11's shop, booth and booth-1 (both forearms in front of him at his phone, the elbows out; raised for the picture), the
+    // world only (HotelWeek/tools/c551/world-c551.py). No new body, clip or voice. From C5.5's world (HW_C551_FROM). LINK ONLY
+    id: '2026-12-08-goonstown-c551',
+    async: true,
+    run: (db, path) => hwSealRecord(db, path, HW_C551_FROM, { story: true, bodies: [], voices: false }),
+  },
+  {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
     // suit sleeves' fins (triangles bound wholly to his upper arms that stood out from the shoulder as he moved) pulled in
     // (HotelWeek/tools/sleevefin.mjs on doug-final), his body and phone body new; the world otherwise as
@@ -3702,6 +3710,7 @@ export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54'
 export const HW_C541_FROM = '5c130ff5b7f62a1375b7033f77e7e5f29f4c49c90cebdc45ae9fa62cdbeddf8c'; // (C5.4's world)
 export const HW_C541_BODIES = ['glb:noodle-owner-c541', 'phone:noodle-owner-c541'];
 export const HW_C55_FROM = 'efc1115d69250be8bb7d93389b8f0e2b8ac719e0a1ee68dfd5f16b9ace66bfc9'; // (C5.4.1's world)
+export const HW_C551_FROM = '904a34688eef3c4c4fd4723d314087641f25e6f2dd6cc5b3548307468e1202ec'; // (C5.5's world)
 export const HW_C55_BODIES = ['glb:mandi-c55', 'phone:mandi-c55', 'glb:jensen-c55b', 'phone:jensen-c55b', 'glb:duke-c55', 'phone:duke-c55']; // (round 3: Jensen's live hair back (jensen-c55b), Duke's mouth)
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
