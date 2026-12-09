@@ -3351,7 +3351,7 @@ export const MIGRATIONS = [
     // world-c552.py). The world only; no new file. From C5.5.1's world (HW_C552_FROM). LINK ONLY
     id: '2026-12-08-goonstown-c552',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C552_FROM, { story: true, bodies: [], voices: false }),
+    run: (db, path) => hwSealRecord(db, path, HW_C552_FROM, { story: true, bodies: [], voices: true }),
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
