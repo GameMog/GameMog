@@ -3702,7 +3702,7 @@ export const HW_C54_BODIES = ['glb:jake-c54', 'phone:jake-c54', 'glb:jensen-c54'
 export const HW_C541_FROM = '5c130ff5b7f62a1375b7033f77e7e5f29f4c49c90cebdc45ae9fa62cdbeddf8c'; // (C5.4's world)
 export const HW_C541_BODIES = ['glb:noodle-owner-c541', 'phone:noodle-owner-c541'];
 export const HW_C55_FROM = 'efc1115d69250be8bb7d93389b8f0e2b8ac719e0a1ee68dfd5f16b9ace66bfc9'; // (C5.4.1's world)
-export const HW_C55_BODIES = ['glb:mandi-c55', 'phone:mandi-c55', 'glb:jensen-c55', 'phone:jensen-c55'];
+export const HW_C55_BODIES = ['glb:mandi-c55', 'phone:mandi-c55', 'glb:jensen-c55b', 'phone:jensen-c55b', 'glb:duke-c55', 'phone:duke-c55']; // (round 3: Jensen's live hair back (jensen-c55b), Duke's mouth)
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
   cover: { from: GOON_CARDS_2K.cover.to, to: 'dd719aff1343c656d8f19cf76955d1b4b796aa604ae7ab14632e99d18339d421' },
