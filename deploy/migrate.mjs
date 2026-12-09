@@ -3348,10 +3348,13 @@ export const MIGRATIONS = [
   {
     // 8 Dec, Goonstown C5.5.2 hotfix (the owner: two Jakes in the car at the train tracks): M07's rampage r4 had Jake as its own
     // passenger (with a 'playAs' the engine does not have: he drove too); its passenger is Det. Doug (HotelWeek/tools/c552/
-    // world-c552.py). The world only; no new file. From C5.5.1's world (HW_C552_FROM). LINK ONLY
+    // world-c552.py). With it: M10's fog ride in Jenna's MEGA 7 and the four rewritten lines (their clips, voices), the missions'
+    // default car the story's ride, Junie's one-hand phone grip, and Mrs. Navarro behind the desk with her arms folded in a new
+    // body (lucy-c552: her neck under the head's stepped edge in the head's own skin colour; HW_C552_BODIES). From C5.5.1's
+    // world (HW_C552_FROM). LINK ONLY
     id: '2026-12-08-goonstown-c552',
     async: true,
-    run: (db, path) => hwSealRecord(db, path, HW_C552_FROM, { story: true, bodies: [], voices: true }),
+    run: (db, path) => hwSealRecord(db, path, HW_C552_FROM, { story: true, bodies: HW_C552_BODIES, voices: true }),
   },
   {
     // 7 Dec, Homecoming Code, the owner: "fix Doug's shoulder flap". deploy/migrations/homecoming-code-3: Doug Halloran's
@@ -3720,6 +3723,7 @@ export const HW_C541_BODIES = ['glb:noodle-owner-c541', 'phone:noodle-owner-c541
 export const HW_C55_FROM = 'efc1115d69250be8bb7d93389b8f0e2b8ac719e0a1ee68dfd5f16b9ace66bfc9'; // (C5.4.1's world)
 export const HW_C551_FROM = '904a34688eef3c4c4fd4723d314087641f25e6f2dd6cc5b3548307468e1202ec'; // (C5.5's world)
 export const HW_C552_FROM = 'cd1f55237788aeedafc024e4ef1d88316310089cd665c2bb54b22ae89d2913b0'; // (C5.5.1's world)
+export const HW_C552_BODIES = ['glb:lucy-c552', 'phone:lucy-c552']; // (Mrs. Navarro's neck: HotelWeek/cast/c55/navneck.mjs)
 export const HW_C55_BODIES = ['glb:mandi-c55', 'phone:mandi-c55', 'glb:jensen-c55b', 'phone:jensen-c55b', 'glb:duke-c55', 'phone:duke-c55']; // (round 3: Jensen's live hair back (jensen-c55b), Duke's mouth)
 /** Goonstown's card with the supercar's nose clean (2026-12-03-goonstown-cards-r59): r58.1's 2K card (from) and its r59 copy (to). */
 export const GOON_CARDS_R59 = {
