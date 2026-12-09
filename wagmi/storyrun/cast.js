@@ -317,7 +317,9 @@ export function createCast(W, world) {
     // lower lip (hidden), the upper row 30% shorter from its edge, lowered 4 mm and 1 mm back: a narrow upper row under
     // the top lip over the dark mouth; shaded in bind space: value ~0.46 (0.55 read near white under a key light), darker to the corners, toward the back and at the
     // gum, a soft seam between the teeth, matte)
-    if (fk.fix && typeof fk.fix === 'object') teethShade(inner, fk.teeth);
+    // (C5.5: a face the finder reads itself (no fix) may still give its own teeth fit, face.teeth, to have its rows toned: Jenna's
+    // bright upper row read as a white strip once her face came clear of the collar)
+    if ((fk.fix && typeof fk.fix === 'object') || Array.isArray(fk.teeth)) teethShade(inner, fk.teeth);
     scene.add(root);
     bodyUrls.set(name, url);
     const f = figureOf(name, root, mixer, bones, own, face, () => {
@@ -725,6 +727,8 @@ function teethShade(inner, own = null) {
     const edge = soft > 0 ? float(1).sub(smoothstep(1 - soft, 1, lip).mul(0.75)) : float(1);
     const base = up ? vec3(0.46 * vk, 0.43 * vk, 0.38 * vk) : vec3(0.2, 0.17, 0.15);
     const c = m.clone(); c.map = null; c.color?.setRGB(1, 1, 1); c.colorNode = base.mul(corner).mul(back).mul(seam).mul(gum).mul(edge);
+    // (Jenna's teeth also glow by an emissive map of their own: off, so the tone is the tone)
+    c.emissiveMap = null; c.emissive?.setRGB(0, 0, 0); c.emissiveNode = null;
     c.roughness = 0.9; c.metalness = 0; if ('envMapIntensity' in c) c.envMapIntensity = 0.15; if ('specularIntensity' in c) c.specularIntensity = 0.3; c.userData = { ...m.userData, teethToned: true }; o.material = c;
   }
 }
