@@ -219,6 +219,13 @@ function roadsterCar(THREE, id, meta) {
   if (!ROADSTER_BUILD.fn) return null;
   const r = ROADSTER_BUILD.fn(THREE, { plate: meta.plate || 'MEGA 7' });
   try { r.setElectric?.(true); } catch {}
+  // (C5.5.2, the owner: "when you remove glow, add contrast, for hypercar, supercar": the MEGA 7's white a touch off pure white,
+  // a harder, glassier clearcoat (crisper highlights of the street), its black lower body and underside darker and glossier,
+  // and no lift from the hero light: lit by the scene, its shape read by its shadows. ?carpaint=c54 / c53: as C5.5.1)
+  if (!/[?&]carpaint=(c53|c54)\b/.test(globalThis.location?.search || '')) { const seen = new Set(); r.group.traverse((m) => { if (!m.isMesh) return; for (const x of [].concat(m.material || [])) { if (!x || seen.has(x)) continue; seen.add(x);
+    const c = x.color ? x.color.getHSL({}) : null, white = c && c.l > 0.8 && c.s < 0.15 && !x.transparent && !(x.emissiveIntensity > 0 && x.emissive && x.emissive.getHex());
+    if (white && x.isMeshPhysicalNodeMaterial) { x.color.multiplyScalar(0.9); x.roughness = Math.min(x.roughness ?? 0.36, 0.24); x.clearcoat = 1; x.clearcoatRoughness = 0.03; x.metalness = Math.max(x.metalness ?? 0.3, 0.32); x.userData = { ...x.userData, noLift: true }; x.needsUpdate = true; }
+    else if (c && c.l < 0.06 && !x.transparent && x.isMeshPhysicalNodeMaterial) { x.color.multiplyScalar(0.7); x.userData = { ...x.userData, noLift: true }; x.needsUpdate = true; } } }); }
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt); tilt.add(r.group);
   r.group.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material?.transparent; m.receiveShadow = true; } if (m.isSprite) m.raycast = () => {}; });
@@ -338,6 +345,22 @@ function buildHotelCar0(THREE, id0, o = {}) {
   // (a marked car's headlamps flash with its siren: its own copy of the Headlight material)
   const heads = [];
   if (meta.flash) src.traverse((m) => { if (m.isMesh && m.material?.name === 'Headlight') { m.material = heads[0]?.material || m.material.clone(); if (!heads.length) heads.push(m); m.userData.headBase = m.material.emissiveIntensity ?? 1; } });
+  // (C5.5.2, the owner: "police car in Act III has too much glow" and "when you remove glow, add contrast": a police car's
+  // beacons and flashing headlamps at about half (they lit the white body into a bloom halo), its white paint and livery off
+  // pure white (0.86 -> 0.74 of the light, so the city's key models it and bloom leaves it), a harder clearcoat, its black trim
+  // and lower parts darker, and no lift from the hero light (contrast, not glow). ?copfinish=0: as C5.5.1)
+  if (meta.group === 'police' && !/[?&]copfinish=0\b/.test(globalThis.location?.search || '')) {
+    for (const b of Object.values(beacons)) if (b?.userData) b.userData.base = (b.userData.base ?? 1) * 0.5;
+    for (const h of heads) if (h.material) { h.material.emissiveIntensity = (h.userData.headBase ?? 1) * 0.55; h.userData.headBase = h.material.emissiveIntensity; }
+    const done = new Set();
+    src.traverse((m) => { if (!m.isMesh) return; const mats = [].concat(m.material || []); m.material = Array.isArray(m.material) ? mats.map((x) => fin(x)) : fin(m.material); });
+    function fin(x) { if (!x || done.has(x)) return x; const n = x.name || ''; if (!/^(Paint|Livery|Trim|Wheel|Chrome)/.test(n)) return x; const c = x.clone(); done.add(c);
+      if (/^(Paint|Livery)/.test(n)) { c.color?.multiplyScalar(0.84); c.roughness = Math.min(c.roughness ?? 0.3, 0.2); if ('clearcoat' in c) { c.clearcoat = 1; c.clearcoatRoughness = 0.05; } }
+      if (/^Trim/.test(n)) { c.color?.multiplyScalar(0.6); }
+      if (/^Wheel/.test(n)) { c.color?.multiplyScalar(0.8); }
+      if (c.emissive && !/^(Beacon|Screen)/.test(n)) c.emissive.set('#000000');
+      c.userData = { ...c.userData, noLift: true }; c.needsUpdate = true; return c; }
+  }
   const headMat = heads[0]?.material || null, headBase = headMat ? (headMat.emissiveIntensity ?? 1) : 0;
   const lidar = find('lidar_spin') || null;
   const seats = { driver: find('seat_driver') || null, passenger: find('seat_passenger') || null, rear: find('seat_rear') || null };

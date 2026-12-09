@@ -402,10 +402,14 @@ function heroEnv(THREE) {
 // colour, the flake and the clear coat's long highlights, not by glow)
 function realFinish(THREE, X, o) {
   const p = X.paint;
-  p.color.set(o.premiumColor || '#6420C0');
-  Object.assign(p, { metalness: 0.38, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0, envMap: null, envMapIntensity: 1 });
+  // (C5.5.2, the owner: "when you remove glow, add contrast": a deeper, richer purple, a crisper clearcoat and highlight, no
+  // lift from the hero light (its shadows kept), its black trim and carbon a shade darker; ?carpaint=c55 as C5.5)
+  const C55 = /[?&]carpaint=c55\b/.test(globalThis.location?.search || '');
+  p.color.set(o.premiumColor || (C55 ? '#6420C0' : '#5818B4'));
+  Object.assign(p, C55 ? { metalness: 0.38, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0, envMap: null, envMapIntensity: 1 } : { metalness: 0.42, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.022, iridescence: 0, envMap: null, envMapIntensity: 1 });
   if ('emissiveNode' in p) p.emissiveNode = null; if (p.emissive) p.emissive.set('#000000');
-  p.userData.premium = true; p.userData.noLift = false; p.userData.noSheen = true;
+  p.userData.premium = true; p.userData.noLift = !C55; p.userData.noSheen = true;
+  if (!C55) for (const k of ['trim', 'carbon']) { const m = X[k]; if (m?.color) { m.color.multiplyScalar(0.75); m.userData.noLift = true; m.needsUpdate = true; } }
   p.needsUpdate = true;
 }
 function premiumFinish(THREE, X, o) {
