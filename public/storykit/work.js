@@ -205,7 +205,9 @@ async function voicing(world) {
 // chase to the precinct, drove on with progress past 6 min (1,863 m still to go) and past 10 (in its last cutscene);
 // every other mission fits well inside it)
 const DRIVE_LIMITS = (() => {
-  const L = { load: 120_000, step: 90_000, mission: 15 * 60_000, between: 60_000, drive: 20 * 60_000, hidden: 30 * 60_000 };
+  // (opening: from the world's ready to Mission 1's start: the title card, the opening and any cutscenes before the first
+  // step; 8 Dec 2026)
+  const L = { load: 120_000, opening: 240_000, step: 90_000, mission: 15 * 60_000, between: 60_000, drive: 20 * 60_000, hidden: 30 * 60_000 };
   const q = (Q.get('limits') || '').split(',').map(Number);
   if (q[0] > 0) L.step = q[0] * 1000; if (q[1] > 0) L.mission = q[1] * 1000;
   return L;
@@ -287,7 +289,7 @@ async function driving(world, status) {
     show(); report({ drive: { missions: states(), ...errInfo(), note: W.driveNote || null } });
   };
   // the time this tab was in front (live) and behind (hidden); every limit counts live time only
-  let live = 0, hidden = 0, lastT = performance.now(), wasHidden = false, reason = null, stuck = null;
+  let live = 0, hidden = 0, lastT = performance.now(), wasHidden = false, reason = null, stuck = null, readyAt = null;
   // progress: the mission and its step, and the metres left (a drop of 5 m or more) when Mog City says them
   let prog = { key: '', left: Infinity, at: 0 }, mStart = { id: null, at: 0 }, now = null, betweenAt = null;
   const heard = (d) => {
@@ -380,7 +382,12 @@ async function driving(world, status) {
     // the world never got to its missions: Mog City refused it, or it did not load
     if (ready && !ready.ok) { stop(`Mog City did not load the world: ${ready.why}.`); break; }
     if (!mStart.id) {
-      if (live > LIMIT.load) { stop(ready ? `The world loaded in Mog City but its first mission did not start in ${Math.round(LIMIT.load / 1000)} s.` : `Mog City did not load the world in ${Math.round(LIMIT.load / 1000)} s${errors.length ? `: ${errors[0]}` : ''}.`); break; }
+      // (the load's limit is the load's: once Mog City says the world is ready, its title, opening and first cutscenes get
+      // their own LIMIT.opening, counted from then. The owner, 8 Dec 2026: "Everyone Says Yes" loaded a big town, played a
+      // long opening, and was stopped at 120 s before Mission 1, so it published with no key art)
+      if (!ready && live > LIMIT.load) { stop(`Mog City did not load the world in ${Math.round(LIMIT.load / 1000)} s${errors.length ? `: ${errors[0]}` : ''}.`); break; }
+      if (ready && readyAt == null) readyAt = live;
+      if (ready && live - readyAt > LIMIT.opening) { stop(`The world loaded in Mog City but its first mission did not start in ${Math.round(LIMIT.opening / 1000)} s after it loaded (its opening).`); break; }
       await sleep(250); continue;
     }
     if (endFail) {
