@@ -266,7 +266,7 @@ export async function POST(req: Request) {
             endBuild(row, {
               status: result ? (result.type === 'done' ? 'done' : 'error') : stop.signal.aborted ? 'abandoned' : 'error',
               attempts: result?.type === 'done' ? result.attempts : attempts,
-              findings: result?.type === 'error' ? result.problems ?? [result.error] : thrown && !stop.signal.aborted ? [thrown] : [],
+              findings: result?.type === 'error' ? result.problems ?? [result.error] : result?.type === 'done' && result.notes?.length ? result.notes.map((n) => `Published with notes: ${n}`) : thrown && !stop.signal.aborted ? [thrown] : [],
               ms: Date.now() - started, draftId, usage: c?.usage, usd: c?.usd,
             });
           } catch (e) { console.error('builds: the end of a build could not be logged', e); }

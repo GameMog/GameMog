@@ -779,6 +779,34 @@ async function checkNames(client: Anthropic, model: string, batches: { at: strin
   return found;
 }
 
+/** A problem realNameSentBack raises (a real person or brand named), not any other rule's. */
+export const isRealNameProblem = (p: string) => p.startsWith('Real people are never named') || p.startsWith('Real companies, brands and products are never named');
+
+/**
+ * The last pass's names-only repair: one short call that gives each real name found an original name of the same kind
+ * for the story's place. Null when the call fails or misses a name (the build then fails as before).
+ */
+export async function renameReal(client: Anthropic, model: string, names: string[], city: string, attempt: number, hooks: Hooks): Promise<[string, string][] | null> {
+  const real = [...new Set(names.map((n) => n.trim()).filter(Boolean))];
+  if (!real.length) return null;
+  try {
+    const r = await client.beta.messages.create({ model, max_tokens: 1000,
+      system: 'You rename real things in a fictional story. For each real business, brand, institution or person given, invent an original name of the same kind that fits the story\'s place: never a real business, brand, product or person, and never the same name. Keep the same shape (a museum stays a museum, a police department a police department). Reply with one JSON object only, each real name as written mapped to its original name.',
+      messages: [{ role: 'user', content: `The story is set in ${city}. The real names:\n${real.map((n) => `- ${n}`).join('\n')}` }] }, { signal: hooks.signal });
+    hooks.usage?.({ attempt, model: r.model, usage: r.usage });
+    const t = r.content.filter((b) => b.type === 'text').map((b) => (b as Anthropic.Beta.BetaTextBlock).text).join('\n');
+    const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)) as Record<string, unknown>;
+    const out: [string, string][] = [];
+    for (const n of real) {
+      const to = typeof j[n] === 'string' ? (j[n] as string).trim() : '';
+      if (!to || to.toLowerCase() === n.toLowerCase() || /["\\\n]/.test(to)) return null;
+      out.push([n, to]);
+    }
+    // (the longest first, so "Davis PD" inside "Davis PD Station" is not swapped first)
+    return out.sort((a, b) => b[0].length - a[0].length);
+  } catch { return null; }
+}
+
 /**
  * STORYKIT_FAKE_REPLY=<file> (development only, refused when NODE_ENV=production): the builder replays that file's
  * { meta, pack } as the model's reply on every pass and the real-name check finds nothing, with no model call at all.
@@ -827,12 +855,19 @@ export async function generateStorykit(
   let lastProblems: string[] = [];
   const passes: { attempt: number; stop: string | null; replyChars: number; sentBack: string[]; pacing?: string[]; dialogue?: string[] }[] = [];
   let limit = STORYKIT_MAX_ATTEMPTS, cuts = 0;
+  // (the last pass's names-only repair, once: its reply with the real names swapped for original ones, checked again in
+  // place of a new pass; and the original names it chose, which its own meta lists may still carry as "real")
+  let renamedReply: string | null = null, renameTried = false;
+  const renamed = new Set<string>();
   for (let attempt = 1; attempt <= limit; attempt++) {
     if (stopped()) return;
     emit({ type: 'stage', stage: attempt === 1 ? 'thinking' : 'repairing', attempt });
     let final: Anthropic.Beta.BetaMessage;
     let live: { currentMessage: Anthropic.Beta.BetaMessage | undefined } | undefined;
-    if (fake) {
+    if (renamedReply) {
+      final = { content: [{ type: 'text', text: renamedReply }], stop_reason: 'end_turn', model: 'names-repair', usage: {} } as unknown as Anthropic.Beta.BetaMessage;
+      renamedReply = null;
+    } else if (fake) {
       emit({ type: 'stage', stage: 'writing', attempt });
       final = { content: [{ type: 'text', text: fake }], stop_reason: 'end_turn', model: 'fixture', usage: {} } as unknown as Anthropic.Beta.BetaMessage;
     } else try {
@@ -856,7 +891,7 @@ export async function generateStorykit(
         : e instanceof Anthropic.APIError ? `The Anthropic API returned ${e.status}: ${e.message}` : (e as Error).message;
       return emit({ type: 'error', error });
     }
-    if (!fake) input.usage?.({ attempt, model: final.model, usage: final.usage });
+    if (!fake && final.model !== 'names-repair') input.usage?.({ attempt, model: final.model, usage: final.usage });
     if (final.stop_reason === 'refusal') return emit({ type: 'error', error: 'The model declined this request. Try describing the story differently.' });
 
     const text = final.content.filter((b) => b.type === 'text').map((b) => (b as Anthropic.Beta.BetaTextBlock).text).join('\n');
@@ -903,12 +938,42 @@ export async function generateStorykit(
     const talk = !sk.mog && raw && typeof raw === 'object' && !Array.isArray(raw) ? dialogueNotes(raw, { max: 8 }) : [];
     account.dialogue = talk.map((p) => p.slice(0, 200));
     if (attempt === 1 && (problems.length || dialogueSendsBack(talk))) problems.push(...talk);
+    // the last pass: what only the builder's own story rules still find (the opening's length, Mission 1's payoff, the
+    // count of missions ...) no longer fails a world whose gate passed: it ships, with those as notes the admin sees (the
+    // owner, 8 Dec 2026: "publish incomplete, never fail"; a Create had spent 23 minutes and failed). The gate's, the
+    // town's, the safety rules' and the real names' problems still fail it.
+    const last = attempt === limit;
+    let notes: string[] = [];
+    if (last && problems.length && raw && typeof raw === 'object' && !Array.isArray(raw) && meta && gated?.pack) {
+      const soft = new Set(town ? (sk.mog ? [] : builderProblems(raw, { hero: sk.hero ?? undefined } as StorykitInput, meta)) : builderProblems(raw, sk, meta));
+      if (problems.every((p) => soft.has(p))) notes = problems.splice(0);
+    }
+    let realFound: { people: string[]; brands: string[] } | null = null;
     if (raw && typeof raw === 'object' && !Array.isArray(raw) && gated) {
       if (!problems.length && meta && gated.pack) {
         const checked = fake ? { people: [], brands: [] } : await checkNames(client, input.model, namesBatches(gated.pack, meta, parent), gated.pack, attempt, input);
         if (stopped()) return;
         if (!checked) return emit({ type: 'error', error: 'The names in this story could not be checked right now. Try again in a minute.' });
-        problems.push(...realNameSentBack({ people: [...meta.people, ...checked.people], brands: [...meta.brands, ...checked.brands] }, input.consent));
+        // (an original name the repair below chose is never one of its "real" names again)
+        const keep = (n: string) => !renamed.has(n.trim());
+        realFound = { people: [...meta.people, ...checked.people].filter(keep), brands: [...meta.brands, ...checked.brands].filter(keep) };
+        problems.push(...realNameSentBack(realFound, input.consent));
+      }
+    }
+    // the last pass, named a real business or person and nothing else wrong: the names are swapped for original ones by
+    // one short call and the pass is checked again, once, in place of failing the build (#131, 8 Dec: its last pass was
+    // clean but for one real museum's name)
+    if (last && !renameTried && !fake && problems.length && realFound && problems.every(isRealNameProblem)) {
+      renameTried = true;
+      const swap = await renameReal(client, input.model, [...realFound.people, ...realFound.brands], city, attempt, input);
+      if (stopped()) return;
+      if (swap) {
+        let t = text;
+        for (const [from, to] of swap) { t = t.split(from).join(to); renamed.add(to); }
+        renamedReply = t; limit++;
+        account.sentBack = [`(real names swapped for original ones and checked again: ${swap.map(([a, b]) => `${a} -> ${b}`).join('; ').slice(0, 300)})`];
+        emit({ type: 'problems', attempt, problems: ['A real name was in the story; giving it an original name and checking again.'] });
+        continue;
       }
     }
 
@@ -928,9 +993,10 @@ export async function generateStorykit(
       // the browser's work, still to do: forge the new people, voice the new lines, the autopilot run and the key art
       // (STORY-KIT-PLAN 2.2 stages 3 to 6); until it reports, the draft is unverified, never a pass
       const report = {
-        ok: true, problems: [] as string[], advisories: [] as string[], levelReached: 0, kind: 'storykit', status: 'unverified',
+        ok: true, problems: [] as string[], advisories: notes, levelReached: 0, kind: 'storykit', status: 'unverified',
         codeHash: createHash('sha256').update(code).digest('hex').slice(0, 16), warnings: gated.warnings, clamped: gated.clamped, fitted,
-        inherit, store: { draft: opened.id, files: opened.inherited }, trail: { passes, shipped: attempt, why: 'it passed the gate' },
+        inherit, store: { draft: opened.id, files: opened.inherited },
+        trail: { passes, shipped: attempt, why: notes.length ? `it passed the gate on its last pass, with ${notes.length} story note${notes.length === 1 ? '' : 's'} still open` : 'it passed the gate' },
       };
       db.prepare('DELETE FROM drafts WHERE id = ?').run(draftId);
       insertDraft({ id: draftId, prompt: input.prompt, meta: stored, code, report, format: 'world', parentId: (sk.mog?.lineage ?? sk.mog?.parent)?.id ?? null, mogPrompt: sk.mog?.instruction ?? null });
@@ -940,7 +1006,7 @@ export async function generateStorykit(
       emit({ type: 'story', city, ...(town ? { town: townName(town) } : {}), title: pack.title, voices: { done: inherit.lines.inherited, total: inherit.lines.total },
         cast: pack.cast.filter((c: PackV2) => c.sheet || (c.model && !c.voiceOnly)).map((c: PackV2) => { const st = inherit.cast.find((x) => x.id === c.id)?.sheet;
           return { id: c.id, name: name(c), color: c.color, role: c.sheet?.role ?? c.role, state: st === 'model' || (st === 'inherited' && opened.inherited) ? 'done' : 'waiting' }; }) });
-      return emit({ type: 'done', draftId, meta: stored as never, runtime: report as never, attempts: attempt, ms: Date.now() - started, mc: storykitMc(),
+      return emit({ type: 'done', draftId, meta: stored as never, runtime: report as never, attempts: attempt, ms: Date.now() - started, mc: storykitMc(), ...(notes.length ? { notes } : {}),
         story: { draft: opened.id, token: opened.token, pack: pack.id, city, forge: inherit.todo.forge, voice: inherit.todo.voice, inherited: opened.inherited } });
     }
 

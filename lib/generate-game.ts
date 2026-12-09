@@ -47,6 +47,8 @@ export type GameEvent =
   // kept: the world that ships is an earlier pass, because the repair of its notes was worse (lib/look.ts pickPass)
   // (a story world, 4 Nov, lib/storykit-build.ts: its store draft and write token for the creator's browser, sent once)
   | { type: 'done'; draftId: string; meta: WorldMeta; runtime: Omit<WorldReport, 'cover'>; attempts: number; ms: number; kept?: { attempt: number; why: string }; mc?: string;
+      // (a story world that shipped with notes still open on its last pass: logged as the build's findings, so the admin sees it)
+      notes?: string[];
       story?: { draft: string; token: string; pack: string; city: string; forge: string[]; voice: number; inherited: number } }
   // a story world's browser work, as the build show reads it (app/create/story-show.tsx StoryWork)
   | { type: 'story'; [k: string]: unknown }

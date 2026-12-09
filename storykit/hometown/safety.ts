@@ -228,7 +228,22 @@ export function nameForms(name: string, ctx: NameContext = nameContext()): strin
   return [...forms];
 }
 /** Whether a text names a place (by its full name, its core or a short form), case- and punctuation-insensitively. */
-export const namedIn = (text: string, forms: string[]) => { const t = norm(text); return forms.some((f) => t.includes(` ${f} `)); };
+// A one-word form ("comfort" of "Comfort Inn") is often a plain English word too: it names the place only where the text
+// writes it as a name, capitalised ("staying at Comfort tonight"), never in prose ("not the comfort you think it is").
+// (the owner, 8 Dec 2026: a Create failed on "the comfort you think it is" read as the hotel chain)
+const LETTER = /[\p{L}\p{N}]/u;
+const capitalisedIn = (text: string, word: string) => {
+  const t = text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’`]/g, ''), lower = t.toLowerCase();
+  for (let i = lower.indexOf(word); i >= 0; i = lower.indexOf(word, i + 1)) {
+    if ((i > 0 && LETTER.test(t[i - 1])) || (i + word.length < t.length && LETTER.test(t[i + word.length]))) continue;
+    if (/\p{Lu}/u.test(t[i])) return true;
+  }
+  return false;
+};
+export const namedIn = (text: string, forms: string[]) => {
+  const t = norm(text);
+  return forms.some((f) => t.includes(` ${f} `) && (f.includes(' ') || capitalisedIn(text, f)));
+};
 
 /** The names a package withholds (never in a player's words): its homes', businesses', brands' and memorials'. */
 export function withheldNames(pkg: CityPackage): { name: string; why: string }[] {
