@@ -728,7 +728,8 @@ function teethShade(inner, own = null) {
     const base = up ? vec3(0.46 * vk, 0.43 * vk, 0.38 * vk) : vec3(0.2, 0.17, 0.15);
     const c = m.clone(); c.map = null; c.color?.setRGB(1, 1, 1); c.colorNode = base.mul(corner).mul(back).mul(seam).mul(gum).mul(edge);
     // (Jenna's teeth also glow by an emissive map of their own: off, so the tone is the tone)
-    c.emissiveMap = null; c.emissive?.setRGB(0, 0, 0); c.emissiveNode = null;
+    // (the map kept bound, its colour black: dropping the map from the clone failed its WebGPU pipeline in M05's curb)
+    c.emissive?.setRGB(0, 0, 0); if ('emissiveIntensity' in c) c.emissiveIntensity = 0;
     c.roughness = 0.9; c.metalness = 0; if ('envMapIntensity' in c) c.envMapIntensity = 0.15; if ('specularIntensity' in c) c.specularIntensity = 0.3; c.userData = { ...m.userData, teethToned: true }; o.material = c;
   }
 }
