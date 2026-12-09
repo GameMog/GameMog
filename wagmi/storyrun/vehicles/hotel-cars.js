@@ -213,6 +213,22 @@ function wedgeFill(id, n = 2) {
 }
 // (V2.1: the Kastell's builder, ../kastell.js, once loaded)
 const KASTELL_BUILD = { m: null };
+// (C5.5.2: the MEGA 7's own street in its clear coat: a dark sky, a row of warm lamps and cool signs along the horizon, tall
+// lit shop fronts between them, a wet dark road with a lamp glint; no overhead softboxes, no bright sky: highlights, not glow)
+let STREET_ENV = null;
+function streetEnv(THREE) {
+  if (STREET_ENV) return STREET_ENV;
+  const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#2C3038'); gr.addColorStop(0.42, '#3A3E46'); gr.addColorStop(0.5, '#1C1C20'); gr.addColorStop(0.56, '#0A0A0C'); gr.addColorStop(1, '#030304');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const soft = (b, f) => { x.save(); x.filter = `blur(${b}px)`; f(); x.restore(); };
+  soft(3, () => { for (let i = 0; i < 18; i++) { const u = (i * 0.0557 + 0.021) % 1; x.fillStyle = i % 4 === 1 ? '#3A3428' : '#2A2620'; x.fillRect(u * W, 170 + (i % 3) * 14, 26 + (i % 4) * 10, 80); } });
+  soft(2, () => { for (let i = 0; i < 30; i++) { const u = (i * 0.0337 + 0.007) % 1; x.fillStyle = i % 3 ? '#FFD8A0' : '#D8EEFF'; x.fillRect(u * W, 226 + (i % 4) * 4, 6 + (i % 3) * 4, 5); } });
+  soft(6, () => { x.fillStyle = 'rgba(255,200,140,0.18)'; x.fillRect(0, 290, W, 14); });
+  const t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  STREET_ENV = t; return t;
+}
 // (Mog City's own car as a story car (mc-roadster): its seats on its anchor, its wheels by corner, its own update)
 const ROADSTER_BUILD = { fn: null };
 function roadsterCar(THREE, id, meta) {
@@ -226,6 +242,27 @@ function roadsterCar(THREE, id, meta) {
     const c = x.color ? x.color.getHSL({}) : null, white = c && c.l > 0.8 && c.s < 0.15 && !x.transparent && !(x.emissiveIntensity > 0 && x.emissive && x.emissive.getHex());
     if (white && x.isMeshPhysicalNodeMaterial) { x.color.multiplyScalar(0.9); x.roughness = Math.min(x.roughness ?? 0.36, 0.24); x.clearcoat = 1; x.clearcoatRoughness = 0.03; x.metalness = Math.max(x.metalness ?? 0.3, 0.32); x.userData = { ...x.userData, noLift: true }; x.needsUpdate = true; }
     else if (c && c.l < 0.06 && !x.transparent && x.isMeshPhysicalNodeMaterial) { x.color.multiplyScalar(0.7); x.userData = { ...x.userData, noLift: true }; x.needsUpdate = true; } } }); }
+  // (C5.5.2 round 2, the coordinator: the first pass read too little at chase-cam size. By the roadster's own materials: its
+  // sills and black lower body near black and glassy, the wheel wells and the under parts a matte black that drinks the light,
+  // the white left as the first pass made it (a private env, less metal or a sharper coat all greyed it at night: its white
+  // comes from the city's night sky blurred in its coat, work/c552/cars3-6), and
+  // a street of its own in the black gloss only: a dark night street's
+  // lamps and signs along the horizon and a wet road's glint, no overhead softboxes (C5.4's studio env read as glow), its
+  // strength by the night (the sky does more by day). The tail bar crisper: its core brighter, the lens round it dimmer.
+  // ?carpaint=c552a: the first pass only)
+  const RM = r.materials;
+  if (RM && !/[?&]carpaint=(c53|c54|c552a)\b/.test(globalThis.location?.search || '')) {
+    const env = streetEnv(THREE), dark = (m, hex, o2) => { if (!m) return; m.color?.set(hex); Object.assign(m, o2); m.userData = { ...m.userData, noLift: true, noSheen: true }; m.needsUpdate = true; };
+    dark(RM.lower, '#040506', { metalness: 0.3, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.02, envMap: env, envMapIntensity: 1.5 });
+    dark(RM.under, '#020203', { metalness: 0, roughness: 0.95 });
+    dark(RM.trim, '#050608', {});
+    dark(RM.spoke, '#060709', { envMap: env, envMapIntensity: 1.2 });
+    if (RM.tail) { RM.tail.emissiveIntensity = 0.5; RM.tail.needsUpdate = true; }
+    if (RM.tailCore) { RM.tailCore.emissiveIntensity = 3.2; RM.tailCore.needsUpdate = true; }
+    const nightOf = () => { const u = globalThis.window?.NYC?.cityUniforms?.uInteriorGlow; const n = u ? Math.min(1, Math.max(0, (u.value - 0.6) / 0.55)) : 0; return n * n * (3 - 2 * n); };
+    let last = -1; const L0 = RM.lower;
+    if (L0) L0.onBeforeRender = function () { const n = nightOf(); if (Math.abs(n - last) < 0.02) return; last = n; L0.envMapIntensity = 1.7 - 0.5 * n; };
+  }
   const group = new THREE.Group(); group.name = `hotel-car-${id}`;
   const tilt = new THREE.Group(); group.add(tilt); tilt.add(r.group);
   r.group.traverse((m) => { if (m.isMesh) { m.castShadow = !m.material?.transparent; m.receiveShadow = true; } if (m.isSprite) m.raycast = () => {}; });
@@ -347,19 +384,22 @@ function buildHotelCar0(THREE, id0, o = {}) {
   if (meta.flash) src.traverse((m) => { if (m.isMesh && m.material?.name === 'Headlight') { m.material = heads[0]?.material || m.material.clone(); if (!heads.length) heads.push(m); m.userData.headBase = m.material.emissiveIntensity ?? 1; } });
   // (C5.5.2, the owner: "police car in Act III has too much glow" and "when you remove glow, add contrast": a police car's
   // beacons and flashing headlamps at about half (they lit the white body into a bloom halo), its white paint and livery off
-  // pure white (0.86 -> 0.74 of the light, so the city's key models it and bloom leaves it), a harder clearcoat, its black trim
-  // and lower parts darker, and no lift from the hero light (contrast, not glow). ?copfinish=0: as C5.5.1)
+  // pure white (x0.9, so the city's key models it and bloom leaves it), a harder clearcoat, its black trim and lower parts
+  // darker; the hero light's night key and edge sheen kept (without them it went black: round 2). ?copfinish=0: as C5.5.1)
   if (meta.group === 'police' && !/[?&]copfinish=0\b/.test(globalThis.location?.search || '')) {
     for (const b of Object.values(beacons)) if (b?.userData) b.userData.base = (b.userData.base ?? 1) * 0.5;
     for (const h of heads) if (h.material) { h.material.emissiveIntensity = (h.userData.headBase ?? 1) * 0.55; h.userData.headBase = h.material.emissiveIntensity; }
     const done = new Set();
     src.traverse((m) => { if (!m.isMesh) return; const mats = [].concat(m.material || []); m.material = Array.isArray(m.material) ? mats.map((x) => fin(x)) : fin(m.material); });
     function fin(x) { if (!x || done.has(x)) return x; const n = x.name || ''; if (!/^(Paint|Livery|Trim|Wheel|Chrome)/.test(n)) return x; const c = x.clone(); done.add(c);
-      if (/^(Paint|Livery)/.test(n)) { c.color?.multiplyScalar(0.84); c.roughness = Math.min(c.roughness ?? 0.3, 0.2); if ('clearcoat' in c) { c.clearcoat = 1; c.clearcoatRoughness = 0.05; } }
+      if (/^(Paint|Livery)/.test(n)) { c.color?.multiplyScalar(0.9); c.roughness = Math.min(c.roughness ?? 0.3, 0.2); if ('clearcoat' in c) { c.clearcoat = 1; c.clearcoatRoughness = 0.05; } }
       if (/^Trim/.test(n)) { c.color?.multiplyScalar(0.6); }
       if (/^Wheel/.test(n)) { c.color?.multiplyScalar(0.8); }
       if (c.emissive && !/^(Beacon|Screen)/.test(n)) c.emissive.set('#000000');
-      c.userData = { ...c.userData, noLift: true }; c.needsUpdate = true; return c; }
+      // (round 2: NOT noLift: without herolight's night key and its edge sheen the car went black at night, its shape lost and
+      // its POLICE lettering lit blue by the bar (C3.1's very note; work/c552/cars2-3). Both kept: the glow is the bar's and
+      // the lamps' (halved above) and the paint's pure white (toned above), not the key)
+      c.userData = { ...c.userData }; c.needsUpdate = true; return c; }
   }
   const headMat = heads[0]?.material || null, headBase = headMat ? (headMat.emissiveIntensity ?? 1) : 0;
   const lidar = find('lidar_spin') || null;
